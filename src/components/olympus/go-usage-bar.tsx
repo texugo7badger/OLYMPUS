@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, Gauge, RefreshCw } from 'lucide-react';
 import { mobileFetch } from '@/lib/mobile-fetch';
+import { useLanguage, t } from '@/lib/i18n';
 
 type Plan = 'go' | 'go-plus' | 'go-teams';
 type WindowKey = 'h5' | 'd7' | 'month';
@@ -47,7 +48,7 @@ interface Usage {
   ledgerRows?: number;
 }
 
-const WINDOW_LABEL: Record<WindowKey, string> = { h5: '5h', d7: 'week', month: 'month' };
+const WINDOW_KEY: Record<WindowKey, string> = { h5: '5h', d7: 'cost.week', month: 'cost.accountMonth' };
 const PLAN_LABEL: Record<Plan, string> = { go: 'GO', 'go-plus': 'GO Plus', 'go-teams': 'GO Teams' };
 
 function fmtMoney(n: number): string {
@@ -87,6 +88,7 @@ function textTint(pct: number | null): string {
 }
 
 export default function GoUsageBar({ token }: { token?: string | null }) {
+  const language = useLanguage();
   const [data, setData] = useState<Usage | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -117,14 +119,16 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
       setError(null);
       try { localStorage.setItem('olympus:go-usage-cache', JSON.stringify(d)); } catch { /* private */ }
     } catch (e: any) {
-      setError(e?.message || 'usage unavailable');
+      setError(e?.name === 'AbortError' ? t('burn.errorTimeout', language) : (e?.message || t('go.usage.unavailable', language)));
     }
-  }, [token]);
+  }, [token, language]);
 
   useEffect(() => {
     void load();
     const t = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 30_000);
-    return () => clearInterval(t);
+    const onSync = () => { if (document.visibilityState !== 'hidden') void load(); };
+    window.addEventListener('olympus:go-console-synced', onSync);
+    return () => { clearInterval(t); window.removeEventListener('olympus:go-console-synced', onSync); };
   }, [load]);
 
   const setPlan = useCallback(async (plan: Plan) => {
@@ -149,7 +153,7 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
         <div className="flex items-center gap-1.5">
           <Gauge size={10} className="text-olympus-cyan shrink-0" />
           <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">GO Plus</span>
-          <span className="min-w-0 flex-1 truncate text-[8px] font-mono text-olympus-text-dim">reading the ledger…</span>
+          <span className="min-w-0 flex-1 truncate text-[8px] font-mono text-olympus-text-dim">{t('go.usage.reading', language)}</span>
         </div>
         <div className="mt-1 h-1 overflow-hidden rounded bg-olympus-bg">
           <div className="h-full w-1/3 animate-pulse rounded bg-olympus-gold/40" />
@@ -172,8 +176,8 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
       <div className="flex items-center gap-1.5">
         <Gauge size={10} className="text-olympus-cyan shrink-0" />
         <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">{data ? PLAN_LABEL[data.plan] : 'GO'}</span>
-        <span className="min-w-0 flex-1 truncate text-[8px] font-mono text-olympus-text-dim" data-tip={hasAccount ? 'account-wide console anchor + local delta' : binding ? `${binding.model} · ${WINDOW_LABEL[binding.window]}` : 'no ledger'}>
-          {unavailable ? 'ledger unavailable' : hasAccount ? `account · month ${fmtPct(accountPct.month)}` : binding ? `${binding.model} · ${WINDOW_LABEL[binding.window]} ${fmtPct(binding.pct)}` : 'no usage yet'}
+        <span className="min-w-0 flex-1 truncate text-[8px] font-mono text-olympus-text-dim" data-tip={hasAccount ? 'account-wide console anchor + local delta' : binding ? `${binding.model} · ${t(WINDOW_KEY[binding.window], language)}` : 'no ledger'}>
+          {unavailable ? t('go.usage.unavailable', language) : hasAccount ? `${t('go.usage.account', language)} ${fmtPct(accountPct.month)}` : binding ? `${binding.model} · ${t(WINDOW_KEY[binding.window], language)} ${fmtPct(binding.pct)}` : t('go.usage.noUsage', language)}
         </span>
         <button
           onClick={() => setOpen((v) => !v)}
@@ -197,8 +201,8 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
               : (data?.windows?.h5?.resetAt ?? null);
           const reset = fmtReset(resetIso);
           return (
-            <div key={w} className="flex items-center gap-1.5" data-tip={`${WINDOW_LABEL[w]}: ${fmtPct(pct)}${accountValue != null ? ' · account' : data?.windows?.[w]?.model ? ` · ${data.windows[w].model}` : ''}`}>
-              <span className="w-8 shrink-0 text-[7.5px] font-mono uppercase text-olympus-text-dim">{WINDOW_LABEL[w]}</span>
+            <div key={w} className="flex items-center gap-1.5" data-tip={`${t(WINDOW_KEY[w], language)}: ${fmtPct(pct)}${accountValue != null ? ' · account' : data?.windows?.[w]?.model ? ` · ${data.windows[w].model}` : ''}`}>
+              <span className="w-8 shrink-0 text-[7.5px] font-mono uppercase text-olympus-text-dim">{t(WINDOW_KEY[w], language)}</span>
               <div className="h-1 flex-1 overflow-hidden rounded bg-olympus-bg">
                 <div
                   className={`h-full w-full origin-left rounded ${tint(pct)}`}
@@ -215,7 +219,7 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
       {open && data && (
         <div className="mt-2 border-t border-olympus-gold/10 pt-1.5">
           <div className="flex items-center gap-1.5">
-            <span className="text-[7px] font-mono uppercase text-olympus-text-dim">plan</span>
+            <span className="text-[7px] font-mono uppercase text-olympus-text-dim">{t('go.usage.plan', language)}</span>
             <select
               value={data.plan}
               onChange={(e) => void setPlan(e.target.value as Plan)}
@@ -225,7 +229,7 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
             >
               {(['go', 'go-plus', 'go-teams'] as Plan[]).map((p) => <option key={p} value={p}>{PLAN_LABEL[p]}</option>)}
             </select>
-            <span className="ml-auto text-[7px] font-mono text-olympus-text-dim">{data.ledgerRows ?? 0} turns · {data.catalogSource ?? '—'}</span>
+            <span className="ml-auto text-[7px] font-mono text-olympus-text-dim">{data.ledgerRows ?? 0} {t('go.usage.turns', language)} · {data.catalogSource ?? '—'}</span>
           </div>
           <div className="mt-1 max-h-40 overflow-y-auto custom-scroll">
             <table className="w-full text-[7.5px] font-mono">

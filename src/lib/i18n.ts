@@ -368,6 +368,7 @@ import { UI_DICTS } from './i18n-ui';
 import { STUDIO_DICTS } from './i18n-studio';
 import { PROJECT_DICTS } from './i18n-projects';
 import { MOBILE_DICTS } from './i18n-mobile';
+import { COST_DICTS } from './i18n-cost';
 for (const [lang, dict] of Object.entries(UI_DICTS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
@@ -380,6 +381,9 @@ for (const [lang, dict] of Object.entries(PROJECT_DICTS)) {
 }
 // v0.0.63 — the phone surface (`/m`, `/m/studio`) in all seven languages.
 for (const [lang, dict] of Object.entries(MOBILE_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+for (const [lang, dict] of Object.entries(COST_DICTS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
 

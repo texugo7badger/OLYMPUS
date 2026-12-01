@@ -68,7 +68,9 @@ confidence, and the gate short-circuits only when both specific tags match.
 
 ## Latest
 
-**v0.1.15 — OpenCode 2.4.3.** The isolated conformance gate approved v2.4.3 (v2 API, sessions, token usage, abort, schema); CLI and plugin are pinned to 2.4.3, the patch-notes surface records the gate, and the cross-spawn advisory is closed by a 7.1.2 override. The 2.4.2 session/DB path remains the rollback.
+**v0.1.16 — Cost truth, Smart Burn and i18n.** The account percentage is overlaid live from the console anchor, so the chart and the account line cannot disagree; the Y scale rounds in 25s and never turns a 101% projection into a 0–200 chart; the current point is anchored at `now`. A single slow cost poll no longer flashes the reconnect banner. Smart Burn normalizes aborts, opens the isolated GO console from its header, and receives the sync event in the main renderer. Cost/Burn/Chart/UsageBar, the Vault/Frames tabs and PLANNING are translated across the seven languages.
+
+**v0.1.15 was OpenCode 2.4.3.** The isolated conformance gate approved v2.4.3 (v2 API, sessions, token usage, abort, schema); CLI and plugin are pinned to 2.4.3, the patch-notes surface records the gate, and the cross-spawn advisory is closed by a 7.1.2 override. The 2.4.2 session/DB path remains the rollback.
 
 **v0.1.14 was Stability & walk truth.** The watchdog now uses the I/O-free `/ping`, never replaces a live Next process, and treats an active Apollo turn or a live walk as a hard no-restart. A restart restores the persisted project even without a walk lock. Memory pressure pauses background work and reduces hop concurrency; the first GPU crash relaunches into software mode without killing Next; dev-server RSS is surfaced. The walker's preflight respects `after`, finalize is invalidated by unfinished hops, QA repairs key by the root hop (no recursive names), and the hop ceiling/silence are 10 min/90 s. The AIME run is re-finalized with the deterministic gate.
 
@@ -126,7 +128,7 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**70 PASS / 0 FAIL / 0 declared skip** across 70 suites is the v0.1.15 stable
+**71 PASS / 0 FAIL / 0 declared skip** across 71 suites is the v0.1.16 stable
 gate (37 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.2 gate was 57/57.
 `npm run hygiene -- --battery` runs all eight gates. The 100-hop deterministic

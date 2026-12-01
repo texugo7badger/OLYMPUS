@@ -27,8 +27,8 @@ const pkg = JSON.parse(fs.readFileSync(OLYMPUS + '/package.json', 'utf-8'));
 expect('C-1: the cost route accepts a real window', /windowId/.test(route) && /'5h'/.test(route) && /'30d'/.test(route) && /window: \{ id/.test(route), 'the route is 5h-only');
 expect('C-2: the cache key includes the window', /costs:\$\{windowId\}/.test(route), 'switching windows can serve a stale cache');
 expect('C-3: the dashboard exposes 5h/24h/7d/30d/session', /'5h','24h','7d','30d','session'/.test(dash), 'no selector');
-expect('C-4: step, list and invoice stay separated', /step\/list\/invoice/.test(dash) && /invoice unknown/.test(dash), 'the numbers are summed');
-expect('C-5: quota is unverified unless the provider reports it', /quota unverified/.test(dash) && /cap5h == null/.test(dash), 'a fake cap can appear');
+expect('C-4: step, list and invoice stay separated', /cost\.stepCost/.test(dash) && /cost\.invoiceUnknown/.test(dash), 'the numbers are summed');
+expect('C-5: quota is unverified unless the provider reports it', /cost\.quotaUnverified/.test(dash) && /cap5h == null/.test(dash), 'a fake cap can appear');
 expect('C-6: tokens/s is shown', /tok\/s/.test(dash), 'agility has no rate');
 expect('C-7: the campaign report joins plan/state/telemetry/activity/cost',
   /dispatch-plan\.json/.test(report) && /hop-telemetry/.test(report) && /live\.jsonl/.test(report) && /cost\.jsonl/.test(report),

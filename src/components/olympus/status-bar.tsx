@@ -156,7 +156,7 @@ export default function StatusBar({
  <span>OLYMPUS</span>
               {!hideVersion && (
    <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.15'}
+     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.16'}
    </span>
 )}
    <button
@@ -398,6 +398,7 @@ export default function StatusBar({
    #105 law applied to liveness: no probe, no claim. A `disk-only` answer
    renders the literal refusal, never a green dot. */
 function RunStatePill() {
+ const language = useLanguage();
  const docVisible = useDocVisible();
  const [state, setState] = useState<{
   verdict: 'RUNNING' | 'PLANNING' | 'PARKED' | 'IDLE' | 'UNVERIFIED';
@@ -460,7 +461,7 @@ function RunStatePill() {
    data-tip={`${state.line}\n\nevidence: ${state.evidence}${state.blockedCount ? `\n\n${state.blockedCount} dead model lane(s):\n${state.blockedLanes.map((l) => `• ${l.lane} — ${l.status}${l.retryUntil ? ` until ${new Date(l.retryUntil).toLocaleTimeString()}` : ''}`).join('\n')}\n\nClick to open Settings → LLM Strategy and retry a lane.` : ''}`}
   >
    <span className={cn('w-1.5 h-1.5 rounded-full', dot)} />
-   <span className="hidden xl:inline">{state.verdict}</span>
+   <span className="hidden xl:inline">{t(`runstate.${state.verdict.toLowerCase()}`, language)}</span>
    {state.verdict === 'RUNNING' && (state.god || state.model) && (
     <span className="hidden 2xl:inline text-olympus-text-dim">
      · {[state.god, state.model, state.hopId, state.elapsedLabel].filter(Boolean).join(' · ')}

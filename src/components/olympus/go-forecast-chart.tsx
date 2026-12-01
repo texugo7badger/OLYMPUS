@@ -13,6 +13,7 @@
 
 import { useEffect, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
+import { useLanguage, t } from '@/lib/i18n';
 
 interface Point { ts: string; pct: number }
 interface Forecast {
@@ -70,6 +71,7 @@ function sanitizeForecast(raw: Forecast | null | undefined): Forecast | null {
 }
 
 export default function GoForecastChart() {
+  const language = useLanguage();
   const [data, setData] = useState<Usage | null>(null);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,7 +109,9 @@ export default function GoForecastChart() {
     };
     void load();
     const iv = setInterval(() => { void load(); }, 60_000);
-    return () => { cancelled = true; clearInterval(iv); };
+    const onSync = () => { if (!cancelled) void load(); };
+    window.addEventListener('olympus:go-console-synced', onSync);
+    return () => { cancelled = true; clearInterval(iv); window.removeEventListener('olympus:go-console-synced', onSync); };
   }, []);
 
   if (error && !data) {
@@ -128,6 +132,7 @@ export default function GoForecastChart() {
   // v0.1.12 — reject invalid dates/NaN points before they become an SVG path.
   const f = sanitizeForecast(data.account?.forecast ?? data.forecast);
   const accountSource = data.account?.source;
+  if (f) f.currentPct = Math.max(0, finite(data.account?.monthlyPct, f.currentPct));
   const plan = PLAN_LABEL[String(data.plan || 'go-plus')] ?? 'Go Plus';
   const anchorPct = finite(data.account?.monthlyPct, NaN);
   if (!f) {
@@ -136,10 +141,10 @@ export default function GoForecastChart() {
         <div className="flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-wide text-olympus-gold"><TrendingUp size={11} /> {plan} pace</div>
         {Number.isFinite(anchorPct) ? (
           <p className="mt-1 text-[10px] text-olympus-text-dim">
-            Console anchor: <span className="text-olympus-gold">{moneyPct(anchorPct)}</span> of the monthly limit. A forecast needs a valid subscription period and cap; the console remains authoritative.
+            Console anchor: <span className="text-olympus-gold">{moneyPct(anchorPct)}</span> — the console remains authoritative.
           </p>
         ) : (
-          <p className="mt-1 text-[10px] text-olympus-text-dim">No measured monthly usage yet — the forecast starts with the first priced turn. The console is authoritative.</p>
+          <p className="mt-1 text-[10px] text-olympus-text-dim">{t('go.forecast.noData', language)}</p>
         )}
       </div>
     );
@@ -151,20 +156,32 @@ export default function GoForecastChart() {
   const reset = Date.parse(f.resetAt);
   const now = Date.now();
   const span = Math.max(1, reset - start);
-  const yMax = Math.max(100, Math.ceil(Math.max(f.projectedPct, f.currentPct * 1.15, 100) / 100) * 100);
+  // v0.1.16 — a projection just over 100% must not turn the whole chart into
+  // a 0–200 scale (the AIME 75% / 200% specimen). Round in 25s, cap at 200.
+  const yMax = Math.max(100, Math.min(200, Math.ceil(Math.max(f.projectedPct, f.currentPct * 1.05, 100) / 25) * 25));
   const x = (ts: number) => M.l + ((Math.min(reset, Math.max(start, ts)) - start) / span) * (W - M.l - M.r);
   const y = (pct: number) => H - M.b - (Math.min(yMax, Math.max(0, pct)) / yMax) * (H - M.t - M.b);
   const xNow = x(now);
   const xReset = x(reset);
   const hitTs = f.hitAt ? Date.parse(f.hitAt) : null;
   const xHit = hitTs ? x(hitTs) : null;
-  const actual = f.points;
-  const actualPath = actual.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(Date.parse(p.ts)).toFixed(1)} ${y(p.pct).toFixed(1)}`).join(' ');
+  const liveNow = new Date(now).toISOString();
+  const actual = [...f.points];
+  if (actual.length === 0 || Date.parse(actual[actual.length - 1].ts) < now - 3_600_000) {
+    actual.push({ ts: liveNow, pct: f.currentPct });
+  } else {
+    actual[actual.length - 1] = { ts: liveNow, pct: f.currentPct };
+  }
+  actual.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  const actualPath = actual.length >= 2
+    ? actual.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(Date.parse(p.ts)).toFixed(1)} ${y(p.pct).toFixed(1)}`).join(' ')
+    : '';
   const stale = refreshing || Boolean(error) || (typeof data.ledgerAgeMs === 'number' && data.ledgerAgeMs > 10 * 60_000);
   const forecastPath = `M ${xNow.toFixed(1)} ${y(f.currentPct).toFixed(1)} L ${xReset.toFixed(1)} ${y(f.projectedPct).toFixed(1)}`;
   const hatchPath = `M ${xNow.toFixed(1)} ${y(f.currentPct).toFixed(1)} L ${xReset.toFixed(1)} ${y(f.projectedPct).toFixed(1)} L ${xReset.toFixed(1)} ${y(0).toFixed(1)} L ${xNow.toFixed(1)} ${y(0).toFixed(1)} Z`;
+  const gridStep = Math.max(25, Math.ceil(yMax / 4 / 25) * 25);
   const gridValues: number[] = [];
-  for (let v = 0; v <= yMax; v += 100) gridValues.push(v);
+  for (let v = 0; v <= yMax; v += gridStep) gridValues.push(v);
   // The hit date lives in the pill; the axis uses the period midpoint so
   // Dec 3 and Dec 5 never collide at the right edge.
   const midTs = start + span / 2;
@@ -176,7 +193,7 @@ export default function GoForecastChart() {
         <div className="min-w-0">
           <div className="text-[24px] font-semibold leading-none text-olympus-gold">{moneyPct(f.currentPct)}</div>
           <div className="mt-1 text-[9px] font-mono text-olympus-text-dim">
-            {plan} usage · Renews {dateLabel(f.resetAt)}
+            {plan} {t('cost.usage', language)} · {t('go.forecast.renews', language)} {dateLabel(f.resetAt)}
             {accountSource === 'console' ? ' · console anchor' : accountSource === 'mixed' ? ' · anchor + local delta' : data.source === 'local-ledger' ? ' · local ledger' : ''}
           </div>
         </div>
@@ -184,9 +201,9 @@ export default function GoForecastChart() {
           className={`shrink-0 rounded-full border px-2 py-1 text-[8px] font-mono ${
             f.hitAt ? 'border-olympus-gold/35 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-green/30 bg-olympus-green/10 text-olympus-green'
           }`}
-          data-tip={f.hitAt ? 'The forecast crosses 100% before the renewal at the measured pace.' : 'The measured pace stays under 100% until the renewal.'}
+          data-tip={f.hitAt ? t('go.forecast.onPace', language) : t('go.forecast.withinLimit', language)}
         >
-          {f.hitAt ? `On pace to hit the limit ${dateLabel(f.hitAt)}` : 'Within the limit this period'}
+          {f.hitAt ? `${t('go.forecast.onPace', language)} ${dateLabel(f.hitAt)}` : t('go.forecast.withinLimit', language)}
         </span>
       </header>
 
@@ -210,7 +227,7 @@ export default function GoForecastChart() {
 
         {/* The 100% monthly limit. */}
         <line x1={M.l} y1={y(100)} x2={W - M.r} y2={y(100)} stroke="#C4756A" strokeWidth="1" strokeDasharray="4 4" opacity="0.85" />
-        <text x={W - M.r} y={y(100) - 4} textAnchor="end" fontSize="8" fill="#C4756A" fontFamily="ui-monospace, monospace">MONTHLY LIMIT</text>
+        <text x={W - M.r} y={y(100) - 4} textAnchor="end" fontSize="8" fill="#C4756A" fontFamily="ui-monospace, monospace">{t('go.forecast.monthlyLimit', language)}</text>
 
         {/* The forecast area is hatched, never a filled promise. */}
         <path d={hatchPath} fill="url(#go-forecast-hatch)" />
@@ -238,13 +255,13 @@ export default function GoForecastChart() {
 
       <footer className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[8px] font-mono text-olympus-text-dim">
         <span>
-          Average {pace}% a day · {actual.length} ledger point{actual.length === 1 ? '' : 's'}
-          {stale ? <span className="ml-1 text-olympus-gold/80">· {refreshing ? 'refreshing…' : 'stale — console authoritative'}</span> : null}
+          {t('go.forecast.average', language)} {pace}% / {t('go.forecast.points', language)} {actual.length}
+          {stale ? <span className="ml-1 text-olympus-gold/80">· {refreshing ? t('go.forecast.refreshing', language) : t('go.forecast.stale', language)}</span> : null}
         </span>
         <span className="flex items-center gap-2">
-          <span className="flex items-center gap-1"><span className="h-[2px] w-4 bg-olympus-green" /> Usage</span>
-          <span className="flex items-center gap-1"><span className="h-[2px] w-4 border-t border-dashed border-olympus-gold" /> Forecast</span>
-          <span className="flex items-center gap-1"><span className="h-[2px] w-4 border-t border-dashed border-olympus-red" /> Monthly limit</span>
+          <span className="flex items-center gap-1"><span className="h-[2px] w-4 bg-olympus-green" /> {t('go.forecast.usage', language)}</span>
+          <span className="flex items-center gap-1"><span className="h-[2px] w-4 border-t border-dashed border-olympus-gold" /> {t('go.forecast.forecast', language)}</span>
+          <span className="flex items-center gap-1"><span className="h-[2px] w-4 border-t border-dashed border-olympus-red" /> {t('go.forecast.monthlyLimit', language)}</span>
         </span>
       </footer>
       <p className="mt-1 text-[7px] font-mono leading-relaxed text-olympus-text-dim/80">

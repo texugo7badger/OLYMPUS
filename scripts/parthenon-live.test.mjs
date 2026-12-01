@@ -110,8 +110,8 @@ expect('P-27: the warden route exposes continue/new-project/dismiss and never di
     && !/runGodTurn|askAtlas|--agent/.test(wardenRoute),
   'the warden can prompt Apollo or has no decision route');
 expect('P-28: the GO forecast chart is mounted on the cost screen and the phone, with the pace + limit',
-  /GoForecastChart/.test(dashboardSrc) && /GoForecastChart/.test(mobile) && /On pace to hit the limit/.test(forecast)
-    && /Average \{pace\}% a day/.test(forecast) && /MONTHLY LIMIT/.test(forecast) && /go-forecast-hatch/.test(forecast),
+  /GoForecastChart/.test(dashboardSrc) && /GoForecastChart/.test(mobile) && /go\.forecast\.onPace/.test(forecast)
+    && /go\.forecast\.average/.test(forecast) && /go\.forecast\.monthlyLimit/.test(forecast) && /go-forecast-hatch/.test(forecast),
   'the cost window still has no forecast');
 expect('P-29: the animated Nakkas SVG and its static twin are shipped and stable-switchable',
   fs.existsSync(path.join(ROOT, 'public/diagrams/parthenon-nakkas.svg'))

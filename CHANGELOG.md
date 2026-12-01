@@ -2,6 +2,25 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.16] — 2026-12-01
+
+### Cost truth, Smart Burn and i18n
+
+- **Live anchor overlay:** the cached attribution is overlaid with the current
+  console anchor on every request; the chart headline and account month show
+  the same percentage (76/76, not 75/76).
+- **Chart geometry:** Y scale in 25s, capped at 200; 76/88 uses 100, not 200;
+  the live point is anchored at `now`; the actual path requires two points.
+- **Cost resilience:** three consecutive misses are required before the
+  reconnect banner; one slow poll keeps the last good ledger.
+- **Smart Burn:** AbortError is normalized to a localized timeout message;
+  the isolated GO console opens from the header and its sync event reaches
+  the main renderer (`olympus:go-console-synced`).
+- **i18n:** Cost, Burn, Chart and UsageBar labels, Vault/Frames tabs and the
+  PLANNING state are translated in all seven languages; `i18n-audit` includes
+  the cost dictionary and reports COMPLETE.
+- **Gates:** 8/8 hygiene, **71/71 suites**, v0.1.16 UI gate, `build:app`.
+
 ## [v0.1.15] — 2026-12-01
 
 ### OpenCode 2.4.3

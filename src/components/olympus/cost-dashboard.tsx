@@ -12,6 +12,7 @@ import { GOD_ICONS } from '@/lib/olympus-store';
 import { Activity, BarChart3, DollarSign, Zap, Server, CheckCircle2, ChevronRight, ChevronDown, Cpu, FileText, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { demigodShortDescription } from '@/lib/demigod-short-desc';
+import { useLanguage, t } from '@/lib/i18n';
 import DemigodPromptModal from './demigod-prompt-modal';
 import OlympusLoader from './olympus-loader';
 
@@ -162,6 +163,7 @@ async function fetchAllDispatchCatalogs(): Promise<Record<string, GodDispatchInf
 /* - Tightened copy throughout. Provider banner is one line. */
 /* ------------------------------------------------------------------ */
 export default function CostDashboard({ active = true }: { active?: boolean }) {
+ const language = useLanguage();
  const [data, setData] = useState<CostSummary | null>(null);
  const [costError, setCostError] = useState<string | null>(null);
  const [retryTick, setRetryTick] = useState(0);
@@ -176,6 +178,16 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  const [strategy, setStrategy] = useState<string | null>(null);
  const [pulseGods, setPulseGods] = useState<Set<string>>(new Set());
  const prevReqRef = useRef<Record<string, number>>({});
+ const costFailRef = useRef(0);
+
+ // v0.1.16 — the isolated GO console syncs in another renderer; forward its
+ // IPC event to the same DOM event the Go frames already use.
+ useEffect(() => {
+  const off = window.olympus?.onGoConsoleSynced?.(() => {
+    try { window.dispatchEvent(new CustomEvent('olympus:go-console-synced')); } catch { /* non-DOM */ }
+  });
+  return () => { try { off?.(); } catch { /* gone */ } };
+ }, []);
 
  useEffect(() => {
   // #197: hidden panes must not poll — when inactive (focus mode hides
@@ -200,6 +212,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  const d = await r.json();
  if (cancelled) return;
  setCostError(null);
+ costFailRef.current = 0;
  // Detect per-god request count increments and trigger
  // a 500ms gold pulse on each god that dispatched since the last poll.
  const next: Record<string, number> = {};
@@ -217,9 +230,10 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  setData(d);
  } catch {
  if (cancelled) return;
- // v0.1.0 — never replace a good ledger with zeros on a transient timeout.
- // Keep the last known data and show an explicit degraded banner + retry.
- setCostError('Cost telemetry is reconnecting; showing the last known ledger.');
+ costFailRef.current += 1;
+ // v0.1.16 — a single slow poll must not flash the reconnect banner over a
+ // valid ledger. Three consecutive misses are a real degradation.
+ if (costFailRef.current >= 3) setCostError(t('cost.reconnecting', language));
  setData(prev => prev ?? fallbackCostSummary('Cost telemetry unavailable'));
  }
  };
@@ -281,7 +295,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
     window.removeEventListener('olympus:strategy-changed', onStrategyChange);
     window.removeEventListener('olympus:demigods-changed', onDemigodsChanged);
   };
- }, [active, costWindow, retryTick]);
+ }, [active, costWindow, retryTick, language]);
 
  if (!data) {
  // v0.1.6 — one loader language: the branded OLYMPUS mark, not a second
@@ -291,10 +305,10 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  <div className="h-full overflow-y-auto custom-scroll bg-olympus-bg p-4" data-testid="cost-loading">
   <div className="flex items-center gap-2 mb-4">
    <DollarSign size={16} className="text-olympus-gold" />
-   <h2 className="text-sm font-semibold text-olympus-gold">Cost</h2>
+   <h2 className="text-sm font-semibold text-olympus-gold">{t('cost.title', language)}</h2>
   </div>
   <div className="py-8">
-   <OlympusLoader size={96} label="reading the ledger" />
+   <OlympusLoader size={96} label={t('go.usage.reading', language)} />
   </div>
  </div>
  );
@@ -326,7 +340,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  {/* Header — one line */}
  <div className="flex items-center gap-2 mb-4 flex-wrap">
  <DollarSign size={16} className={prov.isFree ? 'text-olympus-green' : 'text-olympus-gold'} />
- <h2 className="text-sm font-semibold text-olympus-gold">Cost</h2>
+ <h2 className="text-sm font-semibold text-olympus-gold">{t('cost.title', language)}</h2>
  {/* LIVE indicator pulses when cost.jsonl has been
  written in the last 30s (i.e. the olympus-hooks plugin is loaded
  and capturing). When gray, the plugin hasn't loaded or no
@@ -342,7 +356,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  reconnect state). */}
  {strategy && (
  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/30 uppercase tracking-wide">
- STRATEGY: {strategy}
+ {t('cost.strategy', language)}: {strategy}
  </span>
  )}
  <span className={cn(
@@ -350,7 +364,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  !hasRealCosts && 'animate-pulse',
  )}>
  {!hasRealCosts && <span className="w-1 h-1 rounded-full bg-olympus-amber-soft" />}
- {prov.capsDisplay} · refresh 10s
+ {prov.capsDisplay} · {t('cost.refresh', language)} 10s
  </span>
  </div>
 
@@ -361,7 +375,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  <div className="mb-3 flex items-center gap-2 rounded-lg border border-olympus-amber-soft/30 bg-olympus-amber-soft/10 px-3 py-2 text-[10px] font-mono text-olympus-amber-soft">
  <Zap size={11} className="shrink-0" />
  <span className="min-w-0 flex-1">{costError}</span>
- <button onClick={() => setRetryTick((n) => n + 1)} className="shrink-0 rounded border border-olympus-amber-soft/30 px-2 py-0.5 hover:bg-olympus-amber-soft/10">retry</button>
+ <button onClick={() => setRetryTick((n) => n + 1)} className="shrink-0 rounded border border-olympus-amber-soft/30 px-2 py-0.5 hover:bg-olympus-amber-soft/10">{t('cost.retry', language)}</button>
  </div>
  )}
 
@@ -389,7 +403,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
   {(['5h','24h','7d','30d','session'] as const).map((w) => (
    <button key={w} onClick={() => setCostWindow(w)} className={cn('text-[9px] font-mono px-1.5 py-0.5 rounded-full border', costWindow === w ? 'border-olympus-gold/50 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>{w}</button>
   ))}
-  <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">{data?.window?.label ?? costWindow} · step/list/invoice separated</span>
+  <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">{data?.window?.label ?? costWindow} · {t('cost.stepCost', language)}/{t('cost.listValue', language)}/{t('cost.invoiceUnknown', language)}</span>
  </div>
 
  {/* Provider banner — single line */}
@@ -405,7 +419,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  <span className="text-[9px] px-1.5 py-0.5 rounded bg-olympus-green/20 text-olympus-green ring-1 ring-olympus-green/30">FREE</span>
  )}
  {data.cap5h == null && (
- <span className="text-[8px] font-mono text-olympus-text-dim" data-tip="The provider does not report a 5h cap; measured requests are real, the quota is not guessed">quota unverified</span>
+ <span className="text-[8px] font-mono text-olympus-text-dim" data-tip="The provider does not report a 5h cap; measured requests are real, the quota is not guessed">{t('cost.quotaUnverified', language)}</span>
  )}
  </div>
 
@@ -414,7 +428,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
 	 {prov.isFree ? (
 	 <SummaryCard
 	 icon={FileText}
-	 label={`Tokens (${costWindow})`}
+	 label={`${t('cost.usage', language)} (${costWindow})`}
 	 value={fmt(totalTokens)}
 	 sub={hasRealCosts ? 'input + output' : 'idle — free, no spend'}
 	 color="green"
@@ -422,19 +436,19 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
 	 ) : (
 	 <SummaryCard
 	 icon={DollarSign}
-	 label={`Step cost (${costWindow})`}
+	 label={`${t('cost.stepCost', language)} (${costWindow})`}
 	 value={fmtUsd(displaySpend)}
-	 sub={hasListValue ? `list ${fmtUsd(listValueUsd)} · invoice unknown` : 'invoice unknown'}
+	 sub={hasListValue ? `${t('cost.listValue', language)} ${fmtUsd(listValueUsd)} · ${t('cost.invoiceUnknown', language)}` : t('cost.invoiceUnknown', language)}
 	 pct={data.pctOfCap ?? undefined}
 	 color="green"
 	 />
 	 )}
-	 <SummaryCard icon={Zap} label="Requests" value={fmt(data.totalReqs)} sub={`${data.activeGods} gods active`} color="gold" />
-	 <SummaryCard icon={Cpu} label="Sub-agent capacity" value={String(totalSubAgentRoutes)} sub="demigod catalog across all gods" color="teal" />
+	 <SummaryCard icon={Zap} label={t('cost.requests', language)} value={fmt(data.totalReqs)} sub={`${data.activeGods} ${t('nav.gods', language)}`} color="gold" />
+	 <SummaryCard icon={Cpu} label={t('cost.subagentCapacity', language)} value={String(totalSubAgentRoutes)} sub={t('cost.quotaUnverified', language)} color="teal" />
 	 {prov.isFree ? (
 	 <SummaryCard icon={CheckCircle2} label="Token rate" value={hasRealCosts ? `${fmt(tokenRate)}/h` : '—'} sub={hasRealCosts && data.window ? `${(totalTokens / Math.max(1, (data.window.now - data.window.sinceMs) / 1000)).toFixed(2)} tok/s` : `${costWindow} avg`} color="green" />
 	 ) : (
-	 <SummaryCard icon={CheckCircle2} label="Step cost/h" value={hasRealCosts ? `${fmtUsd(burnRate)}/h` : '—'} sub={hasListValue ? `list ${fmtUsd(listValueUsd / 5)}/h` : `${costWindow} avg`} color="green" />
+	 <SummaryCard icon={CheckCircle2} label={t('cost.stepPerHour', language)} value={hasRealCosts ? `${fmtUsd(burnRate)}/h` : '—'} sub={hasListValue ? `list ${fmtUsd(listValueUsd / 5)}/h` : `${costWindow} avg`} color="green" />
 	 )}
 	 </div>
 
@@ -443,7 +457,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-3">
  <div className="flex items-center gap-2 mb-2">
  <BarChart3 size={12} className="text-olympus-cyan" />
- <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">Usage · {costWindow}</span>
+ <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('cost.usage', language)} · {costWindow}</span>
  <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">
  {fmt(data.hourly.reduce((n, h) => n + h.input + h.output, 0))} tokens · {data.hourly.reduce((n, h) => n + h.requests, 0)} step(s){data.hourly.length < 4 ? ' · sparse window — fills as the ledger grows' : ''}
  </span>
@@ -478,7 +492,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-3">
   <div className="flex items-center gap-2 mb-2">
    <BarChart3 size={12} className="text-olympus-cyan" />
-   <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">Usage · {costWindow}</span>
+   <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('cost.usage', language)} · {costWindow}</span>
    <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">no ledger rows in this window yet</span>
   </div>
   <div className="flex h-16 items-center justify-center rounded border border-dashed border-olympus-gold/15 text-[9px] font-mono text-olympus-text-dim">

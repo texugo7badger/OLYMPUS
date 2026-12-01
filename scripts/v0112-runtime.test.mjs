@@ -127,7 +127,7 @@ ok('G5: the forecast rejects invalid dates/NaN and keeps the last graph', () => 
   assert.match(chart, /20_000/);
   assert.match(chart, /setRefreshing\(true\)/);
   assert.doesNotMatch(chart, /12_000/);
-  assert.match(chart, /stale — console authoritative/);
+  assert.match(chart, /t\('go\.forecast\.stale'/);
 });
 
 ok('G6: the GO console is isolated in its own window with a crash boundary', () => {

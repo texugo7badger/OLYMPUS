@@ -737,6 +737,63 @@ export async function getUsageSnapshot(plan: GoPlan, force = false): Promise<Usa
  * ledger is only attribution. This returns in milliseconds and NEVER scans
  * the 812 MB OpenCode DB on the Next request thread.
  */
+/**
+ * v0.1.16 — overlay the LIVE console anchor on a cached attribution snapshot.
+ * The compact cache may be minutes old; the account percentage must not be.
+ * Only the account line + the final forecast point are rewritten; the local
+ * per-model attribution stays exactly as measured.
+ */
+export function overlayLiveAnchor(usage: GoUsage, now = Date.now()): GoUsage {
+  const anchor = readGoConsoleAnchor();
+  if (!anchor) return usage;
+  const aw = accountWindows({
+    anchor,
+    spendMonthUsd: usage.account.spendMonthUsd,
+    spend5hUsd: usage.account.spend5hUsd,
+    spend7dUsd: usage.account.spend7dUsd,
+    spendWeekUsd: usage.account.spendWeekUsd,
+    now,
+  });
+  const account: GoAccountUsage = {
+    ...usage.account,
+    monthlyPct: aw.monthlyPct,
+    h5Pct: aw.h5Pct,
+    weeklyPct: aw.weeklyPct,
+    capUsd: aw.capUsd ?? usage.account.capUsd,
+    source: aw.source,
+    anchorAt: aw.anchorAt,
+    anchorAgeMs: aw.anchorAgeMs,
+    weeklyResetAt: aw.weeklyResetAt || usage.account.weeklyResetAt,
+    rollingResetAt: aw.rollingResetAt ?? usage.account.rollingResetAt,
+    resetAt: aw.monthlyResetAt ?? usage.account.resetAt,
+  };
+  const raw = usage.account.forecast;
+  if (raw && Number.isFinite(Number(raw.currentPct)) && aw.monthlyPct != null) {
+    const start = Date.parse(raw.periodStart);
+    const reset = Date.parse(account.resetAt ?? raw.resetAt);
+    const currentPct = Math.max(0, Number(aw.monthlyPct));
+    const elapsedDays = Number.isFinite(start) ? Math.max(1 / 24, (now - start) / 86400_000) : 1;
+    const remainingDays = Number.isFinite(reset) ? Math.max(0, (reset - now) / 86400_000) : 0;
+    const dailyPct = currentPct / elapsedDays;
+    const projectedPct = Math.min(999, currentPct + dailyPct * remainingDays);
+    const points = Array.isArray(raw.points) ? raw.points.filter((p) => Number.isFinite(Date.parse(p.ts)) && Number.isFinite(Number(p.pct))) : [];
+    const last = points[points.length - 1];
+    const livePoint = { ts: new Date(now).toISOString(), pct: currentPct };
+    if (!last || Date.parse(last.ts) < now - 1_000) points.push(livePoint);
+    else points[points.length - 1] = livePoint;
+    account.forecast = {
+      ...raw,
+      currentPct,
+      dailyPct,
+      projectedPct,
+      hitAt: currentPct >= 100 ? new Date(now).toISOString() : (dailyPct > 0 && Number.isFinite(reset) && now + ((100 - currentPct) / dailyPct) * 86400_000 <= reset ? new Date(now + ((100 - currentPct) / dailyPct) * 86400_000).toISOString() : null),
+      resetAt: account.resetAt ?? raw.resetAt,
+      points,
+    };
+  }
+  return { ...usage, account };
+}
+
 export function getFastUsageSnapshot(plan: GoPlan = readGoPlan()): UsageSnapshot {
   const now = Date.now();
   // v0.1.12 — the compact cache is written by the chunked background ledger.
@@ -744,7 +801,7 @@ export function getFastUsageSnapshot(plan: GoPlan = readGoPlan()): UsageSnapshot
   const cached = readLedgerUsage(plan);
   if (cached) {
     return {
-      usage: cached.usage,
+      usage: overlayLiveAnchor(cached.usage, now),
       catalogSource: cached.catalogSource,
       catalogModels: cached.catalogModels,
       ledgerRows: cached.ledgerRows,

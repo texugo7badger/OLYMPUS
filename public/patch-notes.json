@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-01",
-  "current": "0.1.15",
+  "current": "0.1.16",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.3",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.3 passed the full gate on 2026-12-01 (v2 API, sessions, token usage, abort and schema all green)."
   },
   "releases": [
+    {
+      "version": "0.1.16",
+      "date": "2026-12-01",
+      "title": "Cost truth, Smart Burn and i18n",
+      "highlights": [
+        "The console anchor is overlaid on the cached cost attribution: the chart and the account month show the same live percentage.",
+        "The cost chart rounds the Y axis in 25s and caps at 200, so a 101\u2013125% projection no longer turns the chart into a 0\u2013200 scale; the live point is anchored at now.",
+        "A single slow /costs poll keeps the last ledger; the reconnect banner needs three consecutive misses.",
+        "Smart Burn normalizes abort errors, opens the isolated GO console from its header and receives the console sync event in the main renderer.",
+        "Cost, Burn, Chart, UsageBar, Vault/Frames tabs and PLANNING are translated in all seven languages.",
+        "Gates: 8/8 hygiene, 71/71 suites, v0.1.16 UI gate, build:app."
+      ]
+    },
     {
       "version": "0.1.15",
       "date": "2026-12-01",

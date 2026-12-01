@@ -17,7 +17,8 @@ declare global {
       getAppVersion: () => string;
       openExternal: (url: string) => void;
       /** v0.1.12 — isolated GO console window. */
-      openGoConsole?: (url: string) => Promise<boolean>;
+      openGoConsole?: (url: string, hidden?: boolean) => Promise<boolean>;
+      onGoConsoleSynced?: (cb: (anchor: unknown) => void) => () => void;
       executeWebviewJs: (urlHint: string, code: string) => Promise<unknown>;
       reloadWebview: (urlHint: string) => Promise<boolean>;
       /** v0.1.13 — screenshot / short recording of the preview surface. */

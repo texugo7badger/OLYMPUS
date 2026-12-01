@@ -20,6 +20,7 @@ import { MOBILE_DICTS } from '../src/lib/i18n-mobile.ts';
 import { STUDIO_DICTS } from '../src/lib/i18n-studio.ts';
 import { PROJECT_DICTS } from '../src/lib/i18n-projects.ts';
 import { BASE_DICTS } from '../src/lib/i18n.ts';
+import { COST_DICTS } from '../src/lib/i18n-cost.ts';
 
 const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh'];
 const DICTS = [
@@ -29,6 +30,7 @@ const DICTS = [
   ['mobile', MOBILE_DICTS],
   ['studio', STUDIO_DICTS],
   ['projects', PROJECT_DICTS],
+  ['cost', COST_DICTS],
 ];
 
 const json = process.argv.includes('--json');
@@ -44,6 +46,7 @@ for (const [lang, dict] of Object.entries(EXTRA_DICTS)) core[lang] = { ...dict }
 for (const [lang, dict] of Object.entries(UI_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(STUDIO_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(PROJECT_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(COST_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 
 const allKeys = new Set();
 for (const lang of LANGS) for (const k of Object.keys(core[lang] ?? {})) allKeys.add(k);

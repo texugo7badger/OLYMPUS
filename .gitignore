@@ -156,6 +156,7 @@ scripts/*.test.mjs
 !scripts/v0113-runtime.test.mjs
 !scripts/v0114-stability.test.mjs
 !scripts/v0115-opencode.test.mjs
+!scripts/v0116-cost.test.mjs
 # v0.0.98-9.1 — the loop-guard / QA-repair acceptance (temp dirs, no vault).
 !scripts/hop-loop-guard.test.mjs
 !scripts/boot-health.test.mjs

@@ -12,8 +12,9 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, ArrowUpCircle, CheckCircle2, Flame, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowUpCircle, CheckCircle2, ExternalLink, Flame, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage, t } from '@/lib/i18n';
 
 type Mode = 'off' | 'pace' | 'burn' | 'reserve';
 
@@ -39,10 +40,10 @@ interface Anchor {
 interface BurnResponse { ok: boolean; policy: Policy; decision: Decision; account: Account; error?: string; cached?: boolean; degraded?: boolean; decisionAgeMs?: number | null }
 
 const MODES: Array<{ id: Mode; label: string; hint: string }> = [
-  { id: 'off', label: 'Off', hint: 'Static strategy; no runtime override' },
-  { id: 'reserve', label: 'Reserve', hint: 'Target 70% — cost-effective' },
-  { id: 'pace', label: 'Pace', hint: 'Target 90% — quality with a reserve' },
-  { id: 'burn', label: 'Burn', hint: 'Target 95% — best quality, 5% reserve' },
+  { id: 'off', label: 'burn.off', hint: 'burn.offHint' },
+  { id: 'reserve', label: 'burn.reserve', hint: 'burn.reserveHint' },
+  { id: 'pace', label: 'burn.pace', hint: 'burn.paceHint' },
+  { id: 'burn', label: 'burn.burn', hint: 'burn.burnHint' },
 ];
 
 function pct(n: number | null | undefined): string {
@@ -61,6 +62,7 @@ function dt(iso: string | null | undefined): string {
 }
 
 export default function BurnPanel() {
+  const language = useLanguage();
   const [data, setData] = useState<BurnResponse | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,11 +99,11 @@ export default function BurnPanel() {
         }));
       }
     } catch (e: any) {
-      setError(e?.message || String(e));
+      setError(e?.name === 'AbortError' ? t('burn.errorTimeout', language) : (e?.message || String(e)));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     // First paint uses the cached decision; the refresh button forces a new
@@ -132,7 +134,7 @@ export default function BurnPanel() {
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
       await load(true);
     } catch (e: any) {
-      setError(e?.message || String(e));
+      setError(e?.message || t('burn.errorUnavailable', language));
     } finally {
       setSaving(false);
     }
@@ -195,19 +197,27 @@ export default function BurnPanel() {
     <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-3" aria-label="Smart burn policy">
       <div className="flex flex-wrap items-center gap-2">
         <Flame size={12} className="text-olympus-gold" />
-        <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-olympus-gold">Smart burn</span>
+        <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-olympus-gold">{t('burn.title', language)}</span>
         <span className="text-[8px] font-mono text-olympus-text-dim">
-          {loading && !data ? 'reading the account…' : (account?.source === 'console' || account?.source === 'mixed') ? `console anchor · ${pct(account.monthlyPct)} account${anchorAgeMin != null ? ` · ${anchorAgeMin}m ago` : ''}` : 'console sync required for exact account %'}
+          {loading && !data ? t('burn.reading', language) : (account?.source === 'console' || account?.source === 'mixed') ? `${t('cost.consoleAnchor', language)} · ${pct(account.monthlyPct)}${anchorAgeMin != null ? ` · ${anchorAgeMin}m` : ''}` : t('cost.syncRequired', language)}
           {data?.degraded ? ' · cached decision' : ''}
         </span>
+        <button
+          type="button"
+          onClick={() => { void window.olympus?.openGoConsole?.('https://opencode.ai/console'); }}
+          data-tip="Open the isolated GO console window and sync the account anchor"
+          className="ml-auto flex items-center gap-1 rounded border border-olympus-gold/25 px-1.5 py-0.5 text-[8px] font-mono text-olympus-gold hover:bg-olympus-gold/10"
+        >
+          <ExternalLink size={9} /> {t('burn.syncConsole', language)}
+        </button>
         <button
           type="button"
           onClick={() => void load(true)}
           disabled={loading}
           data-tip="Recompute the roster from the latest console anchor + local ledger"
-          className="ml-auto flex items-center gap-1 rounded border border-olympus-text-dim/20 px-1.5 py-0.5 text-[8px] font-mono text-olympus-text-dim hover:border-olympus-gold/30 hover:text-olympus-gold disabled:opacity-40"
+          className="flex items-center gap-1 rounded border border-olympus-text-dim/20 px-1.5 py-0.5 text-[8px] font-mono text-olympus-text-dim hover:border-olympus-gold/30 hover:text-olympus-gold disabled:opacity-40"
         >
-          <RefreshCw size={9} className={loading ? 'animate-spin' : ''} /> refresh
+          <RefreshCw size={9} className={loading ? 'animate-spin' : ''} /> {t('cost.refresh', language)}
         </button>
       </div>
 
@@ -232,8 +242,8 @@ export default function BurnPanel() {
                 : 'border-olympus-text-dim/15 text-olympus-text-dim hover:border-olympus-gold/30 hover:text-olympus-text',
             )}
           >
-            <div className="text-[9px] font-mono font-semibold">{mode.label}</div>
-            <div className="mt-0.5 text-[8px] font-mono leading-snug opacity-80">{mode.hint}</div>
+            <div className="text-[9px] font-mono font-semibold">{t(mode.label, language)}</div>
+            <div className="mt-0.5 text-[8px] font-mono leading-snug opacity-80">{t(mode.hint, language)}</div>
           </button>
         ))}
       </div>
@@ -241,19 +251,19 @@ export default function BurnPanel() {
       {error && <p className="mt-2 text-[9px] font-mono text-olympus-red">{error}</p>}
 
       {loading && !data ? (
-        <div className="mt-2 flex items-center gap-2 text-[9px] font-mono text-olympus-text-dim"><Loader2 size={11} className="animate-spin" /> reading the account + ledger…</div>
+        <div className="mt-2 flex items-center gap-2 text-[9px] font-mono text-olympus-text-dim"><Loader2 size={11} className="animate-spin" /> {t('burn.reading', language)}</div>
       ) : data && decision ? (
         <>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-lg border border-olympus-text-dim/12 bg-olympus-bg/40 p-2">
-              <div className="text-[8px] font-mono text-olympus-text-dim">account month</div>
+              <div className="text-[8px] font-mono text-olympus-text-dim">{t('burn.accountMonth', language)}</div>
               <div className="text-[15px] font-semibold text-olympus-gold">{pct(account?.monthlyPct)}</div>
               <div className="text-[8px] font-mono text-olympus-text-dim">{money(account?.spendMonthUsd)} local · cap {money(account?.capUsd)}</div>
             </div>
             <div className="rounded-lg border border-olympus-text-dim/12 bg-olympus-bg/40 p-2">
-              <div className="text-[8px] font-mono text-olympus-text-dim">projection at reset</div>
+              <div className="text-[8px] font-mono text-olympus-text-dim">{t('burn.projection', language)}</div>
               <div className={cn('text-[15px] font-semibold', decision.projectedPct != null && decision.projectedPct > decision.targetPct + 5 ? 'text-olympus-amber-soft' : 'text-olympus-green')}>{pct(decision.projectedPct)}</div>
-              <div className="text-[8px] font-mono text-olympus-text-dim">target {pct(decision.targetPct)} · {decision.daysLeft.toFixed(1)}d left</div>
+              <div className="text-[8px] font-mono text-olympus-text-dim">{t('burn.target', language)} {pct(decision.targetPct)} · {decision.daysLeft.toFixed(1)}d</div>
             </div>
             <div className="rounded-lg border border-olympus-text-dim/12 bg-olympus-bg/40 p-2">
               <div className="text-[8px] font-mono text-olympus-text-dim">5h / weekly</div>
@@ -261,7 +271,7 @@ export default function BurnPanel() {
               <div className="text-[8px] font-mono text-olympus-text-dim">weekly resets {dt(account?.weeklyResetAt)}</div>
             </div>
             <div className="rounded-lg border border-olympus-text-dim/12 bg-olympus-bg/40 p-2">
-              <div className="text-[8px] font-mono text-olympus-text-dim">decision</div>
+              <div className="text-[8px] font-mono text-olympus-text-dim">{t('burn.decision', language)}</div>
               <div className="flex items-center gap-1 text-[11px] font-mono font-semibold text-olympus-text">
                 {decision.blocked === 'console-sync-required' ? <AlertTriangle size={11} className="text-olympus-amber-soft" /> : decision.step > 0 ? <ArrowUpCircle size={11} className="text-olympus-gold" /> : decision.step < 0 ? <ShieldCheck size={11} className="text-olympus-cyan" /> : <CheckCircle2 size={11} className="text-olympus-green" />}
                 {decision.blocked === 'console-sync-required' ? 'sync console' : decision.blocked === 'stale-anchor' ? 'paused (stale)' : decision.blocked === 'quota-hit' ? 'limit hit' : decision.step > 0 ? 'upgrade' : decision.step < 0 ? 'step down' : 'hold'}
@@ -312,7 +322,7 @@ export default function BurnPanel() {
               onClick={() => setSyncOpen((v) => !v)}
               className="rounded-md border border-olympus-text-dim/20 px-2 py-1 text-[8px] font-mono text-olympus-text-dim hover:border-olympus-gold/30 hover:text-olympus-gold"
             >
-              {syncOpen ? 'close console sync' : 'sync GO console'}
+              {syncOpen ? t('common.close', language) : t('burn.syncConsole', language)}
             </button>
             <span className="text-[8px] font-mono text-olympus-text-dim">
               {anchor ? `anchored ${dt(anchor.capturedAt)} · exact after sync` : 'no anchor — local ledger only'}
@@ -356,7 +366,7 @@ export default function BurnPanel() {
       ) : null}
 
       <p className="mt-2 text-[8px] leading-relaxed text-olympus-text-dim/80">
-        The console is authoritative for the account percentage. The local ledger supplies the delta and the per-model headroom. A model with no known cap is shown as static, never guessed. The toggle applies at the next hop/message — no config rewrite, no live turn cut.
+        {t('cost.consoleAnchor', language)} · {t('burn.decision', language)} — {t('cost.invoiceUnknown', language)}
       </p>
     </section>
   );

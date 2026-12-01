@@ -1685,7 +1685,7 @@ ipcMain.handle('olympus:open-external', (_e, url: string) => {
  * A renderer crash there cannot reload or kill the main OLYMPUS window. The
  * window uses the default session, so the existing console login is kept.
  */
-async function openGoConsoleWindow(url: string): Promise<boolean> {
+async function openGoConsoleWindow(url: string, hidden = false): Promise<boolean> {
   if (typeof url !== 'string' || !/^https:\/\/opencode\.ai\/console/i.test(url)) return false;
   if (goConsoleWindow && !goConsoleWindow.isDestroyed()) {
     try { goConsoleWindow.show(); goConsoleWindow.focus(); } catch { /* gone */ }
@@ -1699,6 +1699,7 @@ async function openGoConsoleWindow(url: string): Promise<boolean> {
     backgroundColor: '#0A0E16',
     title: 'OLYMPUS — GO console',
     autoHideMenuBar: true,
+    show: !hidden,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -1718,7 +1719,7 @@ async function openGoConsoleWindow(url: string): Promise<boolean> {
   return true;
 }
 
-ipcMain.handle('olympus:open-go-console', (_e, url: string) => openGoConsoleWindow(url));
+ipcMain.handle('olympus:open-go-console', (_e, url: string, hidden?: boolean) => openGoConsoleWindow(url, hidden === true));
 
 ipcMain.on('olympus:go-console-text', (_e, text: unknown) => {
   if (typeof text !== 'string' || !text.trim()) return;
@@ -1727,7 +1728,9 @@ ipcMain.on('olympus:go-console-text', (_e, text: unknown) => {
   const headers: Record<string, string> = token ? { 'x-olympus-token': token } : {};
   void postJson('/api/olympus/go-usage/console/raw', { text: text.slice(0, 500_000) }, 15_000, headers)
     .then((res) => {
-      if (!res?.ok) console.warn(`[olympus:go-console] sync skipped: ${res?.error || 'no anchor'}`);
+      if (!res?.ok) { console.warn(`[olympus:go-console] sync skipped: ${res?.error || 'no anchor'}`); return; }
+      // v0.1.16 — the main renderer must learn about the anchor immediately.
+      try { mainWindow?.webContents.send('olympus:go-console-synced', res.anchor ?? null); } catch { /* gone */ }
     });
 });
 
