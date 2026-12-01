@@ -582,10 +582,10 @@ async function main() {
   expect('R3: resolveHopTimeoutMs exported (the per-hop ceiling knob)', !!mod && typeof mod.resolveHopTimeoutMs === 'function',
     'absent — walker.ts spawns every hop with a hard-coded 25 * 60_000');
   if (mod && typeof mod.resolveHopTimeoutMs === 'function') {
-    expect('R3: the default ceiling is 25 min (1500000ms)', mod.resolveHopTimeoutMs({}) === 1500000, JSON.stringify(mod.resolveHopTimeoutMs({})));
+    expect('R3: the default ceiling is 10 min (600000ms)', mod.resolveHopTimeoutMs({}) === 600000, JSON.stringify(mod.resolveHopTimeoutMs({})));
     expect('R3: OLYMPUS_HOP_TIMEOUT_MS overrides (30000 -> 30000)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '30000' }) === 30000, JSON.stringify(mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '30000' })));
-    expect('R3: junk env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: 'abc' }) === 1500000, '?');
-    expect('R3: zero/negative env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '0' }) === 1500000, '?');
+    expect('R3: junk env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: 'abc' }) === 600000, '?');
+    expect('R3: zero/negative env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '0' }) === 600000, '?');
   }
   const walkerSrc = fs.readFileSync(OLYMPUS + '/src/lib/hop-runtime/walker.ts', 'utf-8');
   expect('v0.0.59: a null token pair is filled from the session row',
@@ -812,9 +812,9 @@ async function main() {
   expect('UAT5: the variant knob is wired (resolveHopVariant + the dispatcher threads --variant)',
     /resolveHopVariant/.test(walkerSrc) && /--variant/.test(walkerSrc),
     'the B5 OBS measured an ~83% thinking-token cut with --variant low — the biggest peak-hour lever is unwired');
-  expect('UAT5: the hop ceiling default is 25 min (the B7 evidence: a 21-min green hop)',
-    /25 \* 60_000/.test(walkerSrc),
-    'the 15-min default kills green hops during peak hours');
+  expect('UAT5: the hop ceiling default is 10 min (memory-safe)',
+    /10 \* 60_000/.test(walkerSrc),
+    'the 25-min default lets a hung hop occupy the machine');
   expect('UAT5: the max-runtime is env-tunable (OLYMPUS_MAX_RUNTIME_MS, default 30 min)',
     /OLYMPUS_MAX_RUNTIME_MS/.test(routeSrc) && /30 \* 60_000/.test(routeSrc),
     'the 15-min ceiling killed AIME c13b-sakuga-ingest mid-artifact');

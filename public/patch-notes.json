@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-01",
-  "current": "0.1.13",
+  "current": "0.1.14",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.2",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.2 passed the full gate on 2026-11-26 (the first run hit a transient v2-session-list 503; the clean retry passed all checks)."
   },
   "releases": [
+    {
+      "version": "0.1.14",
+      "date": "2026-12-01",
+      "title": "Stability & walk truth",
+      "highlights": [
+        "Watchdog uses /ping, never replaces a live Next process, and respects active-turn/active-walk markers; a restart restores the persisted project.",
+        "Memory pressure pauses background ledger/index work and caps hop concurrency at 1; first GPU crash enters software mode without killing Next.",
+        "Preflight respects after; finalize is invalidated by unfinished hops; parks are cleared on success; QA repair keys by root hop and stops after 2 cycles.",
+        "Per-hop ceiling 10 min, silence 90 s, first byte 120 s; verify-final runs tsc/lint/build outside the model.",
+        "Gates: 8/8 hygiene, 69/69 suites, v0.1.14 UI gate, build:app."
+      ]
+    },
     {
       "version": "0.1.13",
       "date": "2026-12-01",

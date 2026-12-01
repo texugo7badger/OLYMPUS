@@ -152,7 +152,11 @@ export function planQaRepair(input: {
   }
   const generation = Number(plan.generation ?? 1);
   const file = readRepairs(laneRoot);
-  const prev = file.hops[qaHop.id];
+  // v0.1.14 — key the budget by the ROOT hop, not by the repair's own name.
+  // The old code used qaHop.id, so every renamed repair got a fresh 2-cycle
+  // budget and the chain became qa-harness-harness-harness-... (AIME).
+  const rootId = String((qaHop as any).rootHopId ?? (qaHop as any).repairOf ?? qaHop.id);
+  const prev = file.hops[rootId] ?? file.hops[qaHop.id];
   // A generation the repair did not write is a human replan: fresh count.
   const sameRepairLine = prev && Number(prev.lastGeneration) === generation;
   const cycles = sameRepairLine ? Number(prev.count) || 0 : 0;
@@ -171,7 +175,7 @@ export function planQaRepair(input: {
   const failureClass = String(input.failureClass ?? '').toLowerCase();
   const harness = failureClass === 'tool-budget' || failureClass === 'script' || failureClass === 'timeout';
   const cycle = cycles + 1;
-  const suffix = String(qaHop.id).replace(/^(qa|gate|design-gate)[-_]/, '');
+  const suffix = rootId.replace(/^(qa|gate|design-gate)[-_]/, '');
   const fixId = harness ? `qa-harness-${suffix}-${cycle}` : `fix-${suffix}-${cycle}`;
   const fixGod = harness ? 'hephaestus' : chooseFixGod(evidenceText, qaHop);
   const evidenceFile = evidence?.file ?? `evidence/qa/${suffix}.md`;
@@ -201,6 +205,9 @@ export function planQaRepair(input: {
     verify: { review: 'deterministic', checks: harness ? [`file-exists:evidence/qa/${suffix}.json`] : [] },
     budgetTokens: harness ? 8_192 : 6_144,
     toolBudget: harness ? 24 : 20,
+    rootHopId: rootId,
+    repairOf: qaHop.id,
+    repairCycle: cycle,
     ...(files.length > 0 && !harness ? { artifacts: [...files, `evidence/qa/${suffix}-repair-${cycle}.md`] } : {}),
   };
 
@@ -214,6 +221,8 @@ export function planQaRepair(input: {
     after: [...baseAfter, fixId],
     toolBudget: Math.min(verificationJudgeBudget(qaHop), Number(qaHop.toolBudget ?? 26)),
     budgetTokens: Math.min(4_096, Number(qaHop.budgetTokens ?? 4_096)),
+    rootHopId: rootId,
+    repairCycle: cycle,
   };
 
   if (fs.existsSync(nextPlanPath(laneRoot))) {
@@ -247,7 +256,7 @@ export function planQaRepair(input: {
     return { status: 'refused', cycles, reason: `${qaHop.id}: the repair generation was written but not applied.` };
   }
 
-  file.hops[qaHop.id] = {
+  file.hops[rootId] = {
     count: cycle,
     lastGeneration: applied.generation ?? nextGeneration,
     lastAt: new Date().toISOString(),

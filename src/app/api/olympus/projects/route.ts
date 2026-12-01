@@ -40,10 +40,17 @@ export async function GET(req: NextRequest) {
         const activeRecovered = projects.find((p) => p.slug === recovered.slug) ?? getProject(recovered.slug);
         return NextResponse.json({ projects, active: activeRecovered, lastProject: activeRecovered, recovered: true, recovery: recovered });
       }
-      const lastSlug = getLastProjectSlug() ?? activeSlug;
+      // v0.1.14 — a restart is not a clean boot. Restore the project pointer
+      // the user had; only an explicit close (active pointer null) is clean.
+      if (activeSlug) {
+        const restoredProject = projects.find((p) => p.slug === activeSlug) ?? getProject(activeSlug);
+        if (restoredProject) {
+          return NextResponse.json({ projects, active: restoredProject, lastProject: restoredProject, recovered: false, restored: true });
+        }
+      }
+      const lastSlug = getLastProjectSlug();
       const lastProject = lastSlug ? projects.find((p) => p.slug === lastSlug) ?? getProject(lastSlug) : null;
-      setActiveProject(null);
-      return NextResponse.json({ projects, active: null, lastProject, recovered: false });
+      return NextResponse.json({ projects, active: null, lastProject, recovered: false, restored: false });
     }
     return NextResponse.json({ projects, active });
   } catch (e: any) { return NextResponse.json({ error: e.message }, { status: 500 }); }

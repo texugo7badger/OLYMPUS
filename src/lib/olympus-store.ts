@@ -268,6 +268,9 @@ interface OlympusStore {
   activeProject: ProjectNote | null;
   /** v0.1.6 — the last project, shown as "Continue <slug>" on a clean boot. */
   lastProject: ProjectNote | null;
+  /** v0.1.14 — a project/campaign restored after a process restart. */
+  restoreNotice: string | null;
+  dismissRestoreNotice: () => void;
   projectsBootstrapped: boolean;
   setActiveProject: (p: ProjectNote | null) => void;
   /** Phase 2 (P4.D): set active project by slug. */
@@ -446,6 +449,8 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   /* ─── Project context ──────────────────────────────────────────── */
   activeProject: null,
   lastProject: null,
+  restoreNotice: null,
+  dismissRestoreNotice: () => set({ restoreNotice: null }),
   projectsBootstrapped: false,
   setActiveProject: (p) => {
     set({ activeProject: p, ...(p ? { lastProject: p } : {}) });
@@ -474,8 +479,14 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
       const projects: ProjectNote[] = Array.isArray(d.projects) ? d.projects : [];
       set({ availableProjects: projects, projectsBootstrapped: true });
       if (boot) {
-        // A recovered live/parked campaign becomes active; a clean boot stays null.
-        set({ activeProject: d.active ?? null, lastProject: d.lastProject ?? null });
+        // A recovered campaign or the persisted active project is the truth.
+        const restored = Boolean(d.active && (d.restored || d.recovered));
+        const name = d.active?.name ?? d.active?.slug ?? '';
+        set({
+          activeProject: d.active ?? null,
+          lastProject: d.lastProject ?? null,
+          restoreNotice: restored ? `Projeto ${name} restaurado após reinício.` : null,
+        });
       }
     } catch {}
   },

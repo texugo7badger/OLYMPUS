@@ -72,6 +72,7 @@ import { blockedLoopHops, clearLoopHop, isLoopClass, markLoopNotified, noteLoopF
 import { isVerificationHop, verificationDeadlineMs, verificationToolBudget } from './verification-hop';
 import { profilePlanCheck, resolveProfile } from '../delivery-profiles';
 import { resolveLaneProfile } from '../delivery-profile-store';
+import { isMemoryPressure } from '../memory-pressure';
 
 /** The #106 law: never more than 3 gods riding pools at once. */
 export const MAX_HOP_CONCURRENCY = 4;
@@ -594,11 +595,11 @@ function parseJsonEvents(raw: string): JsonEventParse {
  * on exhaustion). Env-tunable: OLYMPUS_HOP_FIRST_BYTE_MS (default 240s —
  * above the slowest measured legitimate TTFT: gemma-4-31b at 111s).
  */
-export const DEFAULT_HOP_FIRST_BYTE_MS = 240_000;
+export const DEFAULT_HOP_FIRST_BYTE_MS = 120_000;
 // v0.0.30 — 10 minutes of silence was a blind wait (the d3-media specimen).
 // Detect a stalled step in 5 minutes; the auto transport then retries on
 // spawn before the hop parks. Env-tunable as before.
-export const DEFAULT_HOP_SILENCE_MS = 300_000;
+export const DEFAULT_HOP_SILENCE_MS = 90_000;
 export function resolveHopSilenceMs(env: NodeJS.ProcessEnv = process.env): number {
   const n = Number.parseInt(env.OLYMPUS_HOP_SILENCE_MS ?? '', 10);
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_HOP_SILENCE_MS;
@@ -616,7 +617,7 @@ export function resolveHopFirstByteMs(env: NodeJS.ProcessEnv = process.env): num
  * unchanged (15 min: the hop is SMALL by doctrine, <= 16k out, so the
  * ceiling stays generous wall-clock, never the monolith's minutes).
  */
-export const DEFAULT_HOP_TIMEOUT_MS = 25 * 60_000;
+export const DEFAULT_HOP_TIMEOUT_MS = 10 * 60_000;
 export function resolveHopTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
   const n = Number.parseInt(env.OLYMPUS_HOP_TIMEOUT_MS ?? '', 10);
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_HOP_TIMEOUT_MS;
@@ -1497,23 +1498,58 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
   }
   const rows: HopTelemetryRow[] = [];
 
+  // v0.1.14 — COMPLETION IS A DAG INVARIANT, NOT A FLAT SET. A hop marked
+  // completed while one of its `after` deps is pending is stale and re-runs.
+  // This is the design-review-final/finalize specimen: preflight marked them
+  // done before qa-harness, and finalize ran with the campaign unfinished.
+  let completionPruned = true;
+  while (completionPruned) {
+    completionPruned = false;
+    for (const h of plan.hops) {
+      if (!completed.has(h.id)) continue;
+      if ((h.after ?? []).every((dep) => completed.has(dep))) continue;
+      completed.delete(h.id);
+      parkMap.delete(h.id);
+      completionPruned = true;
+      console.log(`[hop-runtime] completion invariant: '${h.id}' re-runs — dependency unfinished`);
+    }
+  }
+  // finalize is a terminal invariant: it cannot be complete while any other
+  // hop is pending. A repair generation inserted after it invalidates it.
+  if (completed.has('finalize') && plan.hops.some((h) => h.id !== 'finalize' && !completed.has(h.id))) {
+    completed.delete('finalize');
+    parkMap.delete('finalize');
+    console.log('[hop-runtime] finalize invalidated — the campaign has unfinished hops after it');
+  }
+
   // v0.0.92 — VERIFY THE DISK BEFORE RE-RUNNING THE PLAN. The AIME roots had
   // complete artifacts on disk but the state was empty; the walk re-ran them
   // from scratch and parked. A hop whose file-only checks already pass is
   // done, at zero tokens. Build/lint/test gates are left to the hop itself
   // (they are expensive and may need the dev server).
   const preflight: string[] = [];
-  for (const h of plan.hops) {
-    if (completed.has(h.id)) continue;
-    const checks = h.verify?.checks ?? [];
-    if (checks.length === 0) continue;
-    if (checks.some((c) => /^(build|lint|test|typecheck)$/.test(c))) continue;
-    try {
-      if (verifyHopDeterministic(h, laneRoot).ok) {
-        completed.add(h.id);
-        preflight.push(h.id);
-      }
-    } catch { /* a broken artifact is not a completion */ }
+  // v0.1.14 — preflight is a DAG, not a flat scan. A hop whose artifact
+  // exists but whose `after` dependency is parked/pending is NOT done; the
+  // old flat loop marked design-review-final done and unlocked finalize
+  // before qa-harness had run (AIME 2026-12-01).
+  let preflightChanged = true;
+  while (preflightChanged) {
+    preflightChanged = false;
+    for (const h of plan.hops) {
+      if (completed.has(h.id)) continue;
+      if (!(h.after ?? []).every((dep) => completed.has(dep))) continue;
+      const checks = h.verify?.checks ?? [];
+      if (checks.length === 0) continue;
+      if (checks.some((c) => /^(build|lint|test|typecheck)$/.test(c))) continue;
+      try {
+        if (verifyHopDeterministic(h, laneRoot).ok) {
+          completed.add(h.id);
+          parkMap.delete(h.id);
+          preflight.push(h.id);
+          preflightChanged = true;
+        }
+      } catch { /* a broken artifact is not a completion */ }
+    }
   }
   if (preflight.length) {
     console.log(`[hop-runtime] preflight verified ${preflight.length} hop(s) from disk: ${preflight.join(', ')} — no tokens spent`);
@@ -1523,7 +1559,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
   // initialized `parkedHop` before preflight; a parked hop whose artifact now
   // passed remained in the state/UI even though it was completed. Clear the
   // park and its quarantine when the disk proves the hop done.
-  if (parkedHop && completed.has(parkedHop.hopId)) parkedHop = null;
+  if (parkedHop && completed.has(parkedHop.hopId)) { parkMap.delete(parkedHop.hopId); parkedHop = null; }
   for (const id of [...quarantined]) {
     if (completed.has(id)) quarantined.delete(id);
   }
@@ -1868,6 +1904,9 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
   await new Promise<void>((resolveWalk) => {
     const inFlight = new Map<string, WalkTask>();
     let concurrency = resolveHopConcurrency();
+    // v0.1.14 — memory-aware scheduling: never open 3-4 warm servers while
+    // the host is swapping. The pressure file is refreshed by Electron.
+    if (isMemoryPressure()) concurrency = 1;
     // W-D2 (v0.0.6 MISSION-CONTROL-TRUE): the persisted RUNNING set — written
     // on every launch + settle, so the tasks sheet has GROUND TRUTH about
     // which hops are running right now (telemetry rows land only at settle;
@@ -2074,6 +2113,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
           concurrency = nextConcurrency(concurrency, result.ok
             ? 'ok'
             : (/overload|429|rate.?limit/i.test(result.error ?? '') ? 'overload' : 'hang'));
+          if (isMemoryPressure()) concurrency = Math.min(concurrency, 1);
           // v0.0.27 — ARTIFACT RESCUE. The 21:47 specimen: the hop wrote
           // dashboard/page.tsx, then the stream hung to the ceiling and the
           // walker parked a FINISHED hop for 10 minutes. Verify BEFORE

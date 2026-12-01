@@ -497,6 +497,7 @@ export function buildTasksSheet(opts: {
   const state = safeJson<any>(path.join(lane, '.olympus-hop-state.json'), { completed: [], parked: null, inFlight: [] });
   const completed: string[] = Array.isArray(state.completed) ? state.completed : [];
   const inFlight: Array<{ hopId: string; startedAt: string }> = Array.isArray(state.inFlight) ? state.inFlight : [];
+  const parks: Record<string, any> = state.parks && typeof state.parks === 'object' ? state.parks : {};
   // v0.0.30 — running != lost. The 30-minute heuristic below marked a dead
   // walker's hop as "running" for half an hour. The lock is the liveness
   // evidence; when it is dead, the inFlight records are LOST, not running.
@@ -554,7 +555,8 @@ export function buildTasksSheet(opts: {
   const tasks: TaskRecord[] = (Array.isArray(plan.hops) ? plan.hops : []).map((h: any) => {
     const tel = telemetry.get(String(h?.id)) || null;
     const isCompleted = completed.includes(String(h?.id));
-    const isParked = !!state.parked && state.parked.hopId === h?.id;
+    const parkRec = parks[String(h?.id)] ?? (state.parked?.hopId === h?.id ? state.parked : null);
+    const isParked = !!parkRec;
     // W-D2: the RUNNING ground truth — the walker's inFlight record. This
     // kills the fresh-first-hop lie (no telemetry row yet, the old 30-min
     // window never fired) and lights the timer + progress bar.
@@ -612,7 +614,7 @@ export function buildTasksSheet(opts: {
       mcps: Array.isArray(h?.mcps) ? h.mcps.map(String).slice(0, 3) : (typeof h?.mcp === 'string' ? [h.mcp] : []),
       demigods: Array.isArray(h?.demigods) ? h.demigods.map(String).slice(0, 5) : (typeof h?.demigod === 'string' ? [h.demigod] : []),
       status,
-      parkedReason: isParked ? (state.parked?.reason ?? null) : null,
+      parkedReason: isParked ? (parkRec?.reason ?? null) : null,
       ts: tel?.ts,
       startedAt,
       tokensIn: tel?.tokensIn ?? (live ? live.tokensIn : null),

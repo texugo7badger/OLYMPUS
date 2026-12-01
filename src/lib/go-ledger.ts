@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { isMemoryPressure } from './memory-pressure';
 import {
   aggregate,
   dbPaths,
@@ -357,6 +358,9 @@ let lastAttempt = 0;
  */
 export function ensureLedgerRefresh(maxAgeMs = COMPACT_TTL_MS): void {
   if (inflight) return;
+  // v0.1.14 — a background attribution refresh must not compete with a
+  // swapping host or an active hop. The last compact cache stays authoritative.
+  if (isMemoryPressure()) return;
   const age = readLedgerCacheAgeMs();
   if (age != null && age >= 0 && age < maxAgeMs) return;
   if (Date.now() - lastAttempt < 5_000) return;

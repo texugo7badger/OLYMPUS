@@ -156,7 +156,7 @@ export default function StatusBar({
  <span>OLYMPUS</span>
               {!hideVersion && (
    <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.13'}
+     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.14'}
    </span>
 )}
    <button
@@ -400,7 +400,7 @@ export default function StatusBar({
 function RunStatePill() {
  const docVisible = useDocVisible();
  const [state, setState] = useState<{
-  verdict: 'RUNNING' | 'PARKED' | 'IDLE' | 'UNVERIFIED';
+  verdict: 'RUNNING' | 'PLANNING' | 'PARKED' | 'IDLE' | 'UNVERIFIED';
   line: string;
   evidence: string;
   blockedCount: number;
@@ -443,11 +443,13 @@ function RunStatePill() {
 
  const tone =
   state.verdict === 'RUNNING' ? 'text-olympus-green'
+  : state.verdict === 'PLANNING' ? 'text-olympus-gold'
   : state.verdict === 'PARKED' ? 'text-olympus-red'
   : state.verdict === 'UNVERIFIED' ? 'text-olympus-gold'
   : 'text-olympus-text-dim';
  const dot =
   state.verdict === 'RUNNING' ? 'bg-olympus-green animate-pulse'
+  : state.verdict === 'PLANNING' ? 'bg-olympus-gold animate-pulse'
   : state.verdict === 'PARKED' ? 'bg-olympus-red'
   : state.verdict === 'UNVERIFIED' ? 'bg-olympus-gold'
   : 'bg-olympus-text-dim/50';

@@ -68,6 +68,11 @@ export interface PlanHop {
   /** The verify policy. Deterministic-first (0 tokens); 'llm' is the opt-in
    *  reviewer on a different pool — default OFF, not wired tonight. */
   verify?: { review?: HopReview; checks?: string[] };
+  /** v0.1.14 — stable repair identity. A repair chain always points at the
+   *  ROOT hop id; its own id never becomes the next root (no recursive names). */
+  rootHopId?: string;
+  repairOf?: string;
+  repairCycle?: number;
   /** v0.1.4 — the recursive-envelope edge (depth 1..2). A depth-1 hop has
    *  no parent; a depth-2 hop names its depth-1 parent. */
   rlmParent?: string;

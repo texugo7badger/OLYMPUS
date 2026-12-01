@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Olympus \u2014 a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -124,7 +124,8 @@
     "instincts:reset": "node scripts/instinct-reset-v017.mjs --apply",
     "knowledge:verify": "node scripts/knowledge-verify-v017.mjs",
     "retrieval:prune": "tsx scripts/retrieval-prune.mjs",
-    "bench:report": "node scripts/bench-aime-report.mjs"
+    "bench:report": "node scripts/bench-aime-report.mjs",
+    "verify:final": "node scripts/verify-final.mjs"
   },
   "dependencies": {
     "@alloc/quick-lru": "^5.2.0",
@@ -227,7 +228,8 @@
       "undici": "7.30.1"
     },
     "fast-uri": "3.1.9",
-    "minimatch": "^11.0.5"
+    "minimatch": "^11.0.5",
+    "cross-spawn": "7.1.2"
   },
   "allowScripts": {
     "@fission-ai/openspec": true,

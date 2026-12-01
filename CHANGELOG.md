@@ -2,6 +2,26 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.14] — 2026-12-01
+
+### Stability & walk truth
+
+- **Watchdog:** `/api/olympus/ping`, process-alive first, `active-turn.json`
+  and `active-walk.json` guards; a live Next is never spawned over and the
+  window is not blind-reloaded.
+- **Restart recovery:** boot restores `active-project.json` even when no walk
+  lock exists; explicit close remains the only clean boot.
+- **Memory/GPU:** memory-pressure signal pauses ledger/background work and
+  caps hop concurrency at 1; the first GPU crash enters software mode without
+  killing Next; dev-server RSS is visible at 1.2 GB.
+- **Walk truth:** preflight is DAG-aware; a completed hop with an unfinished
+  dependency is re-run; finalize is invalidated by pending hops; `parks` is
+  cleared on completion; QA repairs key by root hop and stop after 2 cycles.
+- **Timeouts:** per-hop ceiling 10 min, silence 90 s, first byte 120 s.
+- **Final gate:** `scripts/verify-final.mjs` runs tsc/lint/build with a hard
+  timeout outside the model and writes `evidence/final-gate.json`.
+- **Gates:** 8/8 hygiene, **69/69 suites**, v0.1.14 UI gate, `build:app`.
+
 ## [v0.1.13] — 2026-12-01
 
 ### Marks 2.0 — element, screenshot, recording

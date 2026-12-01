@@ -54,6 +54,7 @@ import { campaignContextBlock } from '@/lib/campaign-context';
 import { loadPermissions, decidePermission } from '@/lib/permissions';
 
 import { suspendCovers } from './power-suspend';
+import { beginActiveTurn, endActiveTurn, heartbeatActiveTurns } from './active-turn';
 
 const OLYMPUS_HOME = path.join(os.homedir(), '.olympus');
 // Vault root — mirrors src/app/api/olympus/upload/route.ts. Used by the
@@ -523,12 +524,19 @@ async function resolveFreshServer(reason: string): Promise<ServerInfo | null> {
 // of polling a dead handle until the 10-minute bound.
 // ---------------------------------------------------------------------------
 interface ActiveRunHandle {
+  id: string;
   reason: string | null;
   abort: (reason: string) => void;
 }
 
 const activeRuns = new Set<ActiveRunHandle>();
 let pendingStrategyKill = false;
+// v0.1.14 — the watchdog reads this marker from Electron; heartbeat it while
+// any chat turn is alive so a swapped-out Next is never mistaken for dead.
+const activeTurnHeartbeat = setInterval(() => {
+  if (activeRuns.size > 0) heartbeatActiveTurns();
+}, 15_000);
+activeTurnHeartbeat.unref?.();
 
 function abortActiveRuns(reason: string): number {
   let count = 0;
@@ -2755,6 +2763,7 @@ async function runWarmMessageAttempt(
     // #175: register this attempt so a warm-server kill/reset can abort it
     // WITH A NAME (the catch surfaces 'aborted: <reason>' instead of hanging).
     const runHandle: ActiveRunHandle = {
+      id: randomBytes(8).toString('hex'),
       reason: null,
       abort: (reason: string) => {
         runHandle.reason = reason;
@@ -2763,6 +2772,7 @@ async function runWarmMessageAttempt(
       },
     };
     activeRuns.add(runHandle);
+    beginActiveTurn({ id: runHandle.id, sessionId: opts.sessionId, startedAt: new Date().toISOString() });
 
     // #60 (BATCH 13): bound the server-side run after the SSE client is
     // gone. Client abort no longer only stops WATCHING — after a grace
@@ -3528,6 +3538,7 @@ async function runWarmMessageAttempt(
       if (graceTimer) clearTimeout(graceTimer);
       if (outerSignal) outerSignal.removeEventListener('abort', onAbort);
       activeRuns.delete(runHandle);
+      endActiveTurn(runHandle.id);
       // #176: the deferred strategy kill applies the moment the last live
       // run ends; the terminal names it before the stream closes.
       if (applyPendingStrategyKill()) {

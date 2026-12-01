@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import OlympusLoader from '@/components/olympus/olympus-loader';
 import { PatchNotesOverlay } from '@/components/olympus/patch-notes';
 import NotificationToast from '@/components/olympus/notification-toast';
+import ProjectRestoreNotice from '@/components/olympus/project-restore-notice';
 import { getPanelLoadingCount, panelLoadingBump, subscribePanelLoading } from '@/lib/panel-loading-bus';
 import { useLanguage, t } from '@/lib/i18n';
 import { initTheme } from '@/lib/theme-store';
@@ -811,6 +812,7 @@ export default function OlympusWorkspace() {
         />
       )}
       <StatusBar health={brainHealth ?? health} />
+      <ProjectRestoreNotice />
 
       <div suppressHydrationWarning className="flex-1 flex min-h-0">
         {/* Focus Mode: hide the entire left dashboard so the right pane

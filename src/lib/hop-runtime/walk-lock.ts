@@ -24,9 +24,25 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export const WALK_LOCK_FILENAME = '.olympus-walk.lock';
+const ACTIVE_WALK_FILE = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'active-walk.json');
+
+function writeActiveWalk(holder: WalkLockHolder): void {
+  try {
+    fs.mkdirSync(path.dirname(ACTIVE_WALK_FILE), { recursive: true });
+    fs.writeFileSync(ACTIVE_WALK_FILE, JSON.stringify({ ...holder, at: new Date().toISOString() }), { mode: 0o600 });
+  } catch { /* best effort */ }
+}
+
+function clearActiveWalk(holder: WalkLockHolder): void {
+  try {
+    const cur = JSON.parse(fs.readFileSync(ACTIVE_WALK_FILE, 'utf-8'));
+    if (Number(cur?.pid) === holder.pid && String(cur?.campaignId ?? '') === holder.campaignId) fs.unlinkSync(ACTIVE_WALK_FILE);
+  } catch { /* already gone */ }
+}
 
 /** A holder that has not heartbeat'd in this long is presumed dead. */
 export const WALK_LOCK_STALE_MS = 5 * 60_000;
@@ -162,6 +178,7 @@ export function acquireWalkLock(
     try {
       const now = new Date();
       fs.utimesSync(lockPath, now, now);
+      writeActiveWalk(holder);
     } catch { /* a lost heartbeat only risks a steal after the TTL */ }
   };
 
@@ -174,10 +191,12 @@ export function acquireWalkLock(
       // Never remove somebody else's lock (we may have been stolen from).
       if (!current || (current.pid === holder.pid && current.campaignId === holder.campaignId)) {
         fs.unlinkSync(lockPath);
+        clearActiveWalk(holder);
       }
     } catch { /* already gone */ }
   };
 
+  writeActiveWalk(holder);
   return { ok: true, path: lockPath, holder, release, heartbeat };
 }
 

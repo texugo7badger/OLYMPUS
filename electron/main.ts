@@ -42,6 +42,7 @@ import { resolveBootMode } from './boot-mode.js';
 import { registerTerminalBridge, shutdownTerminalBridge } from './terminal-bridge.js';
 import { ensureLinuxSandboxReady } from './linux-sandbox.js';
 import { isPortListening } from './port-probe.js';
+import { decideWatchdog } from './watchdog-policy.js';
 import { NOTIFY_COLORS, NOTIFY_LABELS, isNotifyType, themeMarkPng, trayPng, decideNotification, initialNotifyOffset, EMPTY_NOTIFY_STATE, type NotifyType, type NotifyPolicyState } from './desktop-notify.js';
 
 // __dirname / __filename are available natively in CommonJS (electron/tsconfig.json
@@ -173,6 +174,57 @@ let nextWasSpawnedExternally = false;
 // v0.0.98-11 — the boot-health evidence the UI reads. One file, written on
 // spawn/exit/watchdog events; no IPC coupling between Electron and Next.
 const BOOT_HEALTH_FILE = join(nodeOs.homedir(), '.olympus', 'boot-health.json');
+const ACTIVE_TURN_FILE = join(nodeOs.homedir(), '.olympus', 'active-turn.json');
+const ACTIVE_WALK_FILE = join(nodeOs.homedir(), '.olympus', 'active-walk.json');
+const MEMORY_PRESSURE_FILE = join(nodeOs.homedir(), '.olympus', 'memory-pressure.json');
+
+function readJsonFile(file: string): any | null {
+  try { return JSON.parse(readFileSync(file, 'utf-8')); } catch { return null; }
+}
+function freshJson(file: string, field: 'updatedAt' | 'at', ttlMs: number): any | null {
+  const d = readJsonFile(file);
+  if (!d) return null;
+  const at = Date.parse(String(d[field] ?? ''));
+  return Number.isFinite(at) && Date.now() - at <= ttlMs ? d : null;
+}
+function hasActiveTurnMarker(): boolean {
+  const d = freshJson(ACTIVE_TURN_FILE, 'updatedAt', 120_000);
+  return !!d && Number(d.count) > 0;
+}
+function hasActiveWalkMarker(): boolean {
+  const d = freshJson(ACTIVE_WALK_FILE, 'at', 90_000);
+  if (!d) return false;
+  try { process.kill(Number(d.pid), 0); return true; } catch (e: any) { return e?.code === 'EPERM'; }
+}
+function memoryPressureNow(): { pressure: boolean; availableMB: number; swapFreeMB: number; swapUsedPct: number; at: string } {
+  try {
+    const info: Record<string, number> = {};
+    for (const line of readFileSync('/proc/meminfo', 'utf-8').split('\n')) {
+      const m = line.match(/^(\w+):\s+(\d+)\s+kB/i);
+      if (m) info[m[1]] = Number(m[2]) * 1024;
+    }
+    const total = Number(info.MemTotal) || 0;
+    const available = Number(info.MemAvailable) || (total ? total - (Number(info.MemFree) || 0) : 0);
+    const swapTotal = Number(info.SwapTotal) || 0;
+    const swapFree = Number(info.SwapFree) || 0;
+    const availableMB = Math.round(available / 1024 / 1024);
+    const swapFreeMB = Math.round(swapFree / 1024 / 1024);
+    const swapUsedPct = swapTotal > 0 ? Math.round(((swapTotal - swapFree) / swapTotal) * 100) : 0;
+    return { pressure: availableMB < 1536 || swapUsedPct >= 90, availableMB, swapFreeMB, swapUsedPct, at: new Date().toISOString() };
+  } catch {
+    return { pressure: false, availableMB: 0, swapFreeMB: 0, swapUsedPct: 0, at: new Date().toISOString() };
+  }
+}
+function writeMemoryPressureProbe(): void {
+  try {
+    mkdirSync(dirname(MEMORY_PRESSURE_FILE), { recursive: true });
+    writeFileSync(MEMORY_PRESSURE_FILE, JSON.stringify(memoryPressureNow()), { mode: 0o600 });
+  } catch { /* best effort */ }
+}
+function memoryPressureMarker(): boolean {
+  const d = freshJson(MEMORY_PRESSURE_FILE, 'at', 90_000);
+  return !!d && d.pressure === true;
+}
 const BOOT_ID = `${Date.now().toString(36)}-${process.pid}`;
 let watchdogRespawns = 0;
 let lastRespawnAt: string | null = null;
@@ -194,6 +246,9 @@ function writeBootHealth(extra: Record<string, unknown> = {}): void {
       watchdogRespawns,
       lastRespawnAt,
       lastWatchdogAt,
+      activeTurn: hasActiveTurnMarker(),
+      activeWalk: hasActiveWalkMarker(),
+      memoryPressure: memoryPressureMarker(),
       ...extra,
     };
     writeFileSync(BOOT_HEALTH_FILE, JSON.stringify(payload, null, 2) + '\n', { mode: 0o600 });
@@ -226,14 +281,14 @@ async function isNextAlreadyRunning(): Promise<boolean> {
   // the 174-EADDRINUSE cure: no second spawn on an occupied 3737.
   const tcpAlive = await isPortListening('127.0.0.1', PORT, 750);
   if (!tcpAlive) return false;
-  const CHECK_TIMEOUT_MS = 1500; // the port is alive; only confirm the app answers
+  const CHECK_TIMEOUT_MS = 2500; // the port is alive; only confirm the app answers
   const start = Date.now();
   return new Promise((resolve) => {
     // v0.0.91 fix — the health route can be momentarily unavailable while a
     // server is booting; the root page is enough to prove a Next.js server is
     // listening. Alternate the two so an orphan that answers `/` is reused
     // instead of spawning a duplicate that dies with EADDRINUSE.
-    const urls = [`${BASE_URL}/api/olympus/health`, `${BASE_URL}/`];
+    const urls = [`${BASE_URL}/api/olympus/ping`, `${BASE_URL}/`];
     let attemptIndex = 0;
     function attempt() {
       if (Date.now() - start > CHECK_TIMEOUT_MS) {
@@ -243,7 +298,7 @@ async function isNextAlreadyRunning(): Promise<boolean> {
       const url = urls[attemptIndex++ % urls.length];
       const req = http.get(
         url,
-        { timeout: 1000 },
+        { timeout: 1200 },
         (res) => {
           res.resume();
           if (res.statusCode && res.statusCode < 500) {
@@ -259,7 +314,7 @@ async function isNextAlreadyRunning(): Promise<boolean> {
         setTimeout(attempt, 300);
       });
     }
-    attempt();
+    void attempt();
   });
 }
 
@@ -465,15 +520,21 @@ function waitForNext(): Promise<void> {
       setTimeout(() => nextProcess?.stdout?.off('data', onReady), 10_000);
     }
 
-    function attempt() {
+    async function attempt(): Promise<void> {
       const elapsed = Date.now() - start;
       if (elapsed > POLL_TIMEOUT_MS) {
+        const alive = !!nextProcess && nextProcess.exitCode === null && nextProcess.signalCode === null;
+        if (alive || (await isPortListening('127.0.0.1', PORT, 750))) {
+          console.warn('[olympus:electron] next is alive but its HTTP lane is busy — opening the window without a respawn');
+          resolve();
+          return;
+        }
         reject(new Error(`Next.js did not start within ${POLL_TIMEOUT_MS}ms`));
         return;
       }
       const req = http.get(
-        `${BASE_URL}/api/olympus/health`,
-        { timeout: 15_000 }, // 15s per-request — Turbopack's first compilation can take 3-10s
+        `${BASE_URL}/api/olympus/ping`,
+        { timeout: 3_000 },
         (res) => {
           res.resume();
           if (res.statusCode && res.statusCode < 500) {
@@ -487,14 +548,14 @@ function waitForNext(): Promise<void> {
             warm.on('error', () => setTimeout(resolve, 900));
             warm.on('timeout', () => { warm.destroy(); setTimeout(resolve, 900); });
           } else {
-            setTimeout(attempt, POLL_INTERVAL_MS);
+            setTimeout(() => { void attempt(); }, POLL_INTERVAL_MS);
           }
         },
       );
-      req.on('error', () => setTimeout(attempt, POLL_INTERVAL_MS));
+      req.on('error', () => setTimeout(() => { void attempt(); }, POLL_INTERVAL_MS));
       req.on('timeout', () => {
         req.destroy();
-        setTimeout(attempt, POLL_INTERVAL_MS);
+        setTimeout(() => { void attempt(); }, POLL_INTERVAL_MS);
       });
     }
     attempt();
@@ -1388,82 +1449,90 @@ function createWindow() {
   mainWindow.on('maximize', () => {
     mainWindow?.webContents.send('olympus:window-maximize-changed', true);
   });
-  // v0.0.70 — THE SERVER WATCHDOG. A dev server can die while the window is
-  // idle (OOM pressure, a hop, a manual kill); the reconnect page only fires
-  // on navigation. Probe the health lane every 10s; two misses in a row
-  // respawn the server and reload the window when it answers.
+  // v0.1.14 — THE SERVER WATCHDOG THAT NEVER REPLACES A LIVE PROCESS.
+  // The health route can be busy during a planning turn, a walk or swap
+  // pressure. Process liveness + /ping are the truth; a live Next is never
+  // spawned over, and a turn/walk/memory-pressure is never cut.
   let healthMisses = 0;
-  let silentRounds = 0;
   let nextWatchdogAt = 0;
   let watchdogBusy = false;
+  writeMemoryPressureProbe();
+  const memoryProbe = setInterval(writeMemoryPressureProbe, 15_000);
+  memoryProbe.unref?.();
   const watchdog = setInterval(() => {
     if (!mainWindow || app.isQuitting) return;
     if (watchdogBusy) return;
     lastWatchdogAt = new Date().toISOString();
     writeBootHealth();
     if (Date.now() < nextWatchdogAt) return;
-    const req = http.get(`${BASE_URL}/api/olympus/health`, { timeout: 4000 }, (res) => {
+    const req = http.get(`${BASE_URL}/api/olympus/ping`, { timeout: 2_000 }, (res) => {
       res.resume();
-      if (res.statusCode && res.statusCode < 500) { healthMisses = 0; silentRounds = 0; return; }
+      if (res.statusCode && res.statusCode < 500) { healthMisses = 0; return; }
       healthMisses += 1;
     });
     req.on('error', () => { healthMisses += 1; });
     req.on('timeout', () => { req.destroy(); healthMisses += 1; });
-    if (healthMisses >= 3) {
-      healthMisses = 0;
-      silentRounds += 1;
-      nextWatchdogAt = Date.now() + 30_000;
-      watchdogBusy = true;
-      const alive = !!nextProcess && nextProcess.exitCode === null && nextProcess.signalCode === null;
-      // v0.0.84 edit — a live Next server that is still compiling is NOT dead.
-      // The old loop respawned/reloaded every ~20s during hibernate wake and
-      // cold start, which read as "OLYMPUS reiniciando sozinho". Only respawn
-      // a dead process, or a live one silent for two full rounds (60s).
-      void (async () => {
+    if (healthMisses < 3) return;
+    healthMisses = 0;
+    watchdogBusy = true;
+    void (async () => {
+      try {
+        const alive = !!nextProcess && nextProcess.exitCode === null && nextProcess.signalCode === null;
+        const portAlive = alive ? true : await isPortListening('127.0.0.1', PORT, 750);
+        const decision = decideWatchdog({
+          pingOk: false,
+          processAlive: alive,
+          portAlive,
+          activeTurn: hasActiveTurnMarker(),
+          activeWalk: hasActiveWalkMarker(),
+          memoryPressure: memoryPressureMarker(),
+        });
+        writeBootHealth({ watchdog: decision.action, watchdogReason: decision.reason });
+        if (decision.action === 'healthy' || decision.action === 'busy') {
+          // Keep the window and the campaign. A busy server is not a dead one.
+          nextWatchdogAt = Date.now() + 30_000;
+          return;
+        }
+        if (decision.action === 'attach') {
+          nextWatchdogAt = Date.now() + 30_000;
+          const current = (() => { try { return mainWindow?.webContents.getURL() || ''; } catch { return ''; } })();
+          if (!current.startsWith(APP_URL)) {
+            try { mainWindow?.loadURL(APP_URL); } catch { /* the error page owns it */ }
+          }
+          return;
+        }
+        // Only a dead process with a free port reaches here.
+        watchdogRespawns += 1;
+        lastRespawnAt = new Date().toISOString();
+        console.log(`[olympus:electron] watchdog: spawning Next (${decision.reason}) (${watchdogRespawns})`);
         try {
-          // v0.0.98-11 — TCP first, then HTTP. Never spawn a second server on
-          // an occupied 3737 (the EADDRINUSE -> kill -> reload loop).
-          const portAlive = (await isPortListening('127.0.0.1', PORT, 750)) || (await isNextAlreadyRunning());
-          if (portAlive) {
-            silentRounds = 0;
-            healthMisses = 0;
-            writeBootHealth({ watchdog: 'attach-existing' });
-            // v0.1.11 — do not reload a healthy page just because /health is
-            // briefly busy. Reload only when the window is still on the
-            // splash/error surface.
+          nextProcess = spawnNext();
+          nextWatchdogAt = Date.now() + 60_000;
+          writeBootHealth({ watchdog: 'respawn', watchdogReason: decision.reason });
+        } catch (e) {
+          console.error('[olympus:electron] watchdog respawn failed', e);
+          nextWatchdogAt = Date.now() + 30_000;
+          return;
+        }
+        const started = Date.now();
+        while (Date.now() - started < 30_000) {
+          if (await isNextAlreadyRunning()) {
+            writeBootHealth({ watchdog: 'ready', watchdogReason: decision.reason });
             const current = (() => { try { return mainWindow?.webContents.getURL() || ''; } catch { return ''; } })();
             if (!current.startsWith(APP_URL)) {
               try { mainWindow?.loadURL(APP_URL); } catch { /* the error page owns it */ }
             }
             return;
           }
-          if (!alive || silentRounds >= 2) {
-            silentRounds = 0;
-            watchdogRespawns += 1;
-            lastRespawnAt = new Date().toISOString();
-            console.log(`[olympus:electron] watchdog: server ${alive ? 'silent for 60s' : 'dead'} — respawning (${watchdogRespawns})`);
-            try {
-              nextProcess = spawnNext();
-              nextWatchdogAt = Date.now() + 60_000;
-              writeBootHealth({ watchdog: 'respawn' });
-            } catch (e) { console.error('[olympus:electron] watchdog respawn failed', e); }
-          }
-          const start = Date.now();
-          while (Date.now() - start < 30_000) {
-            if (await isNextAlreadyRunning()) {
-              writeBootHealth({ watchdog: 'ready' });
-              try { mainWindow?.loadURL(APP_URL); } catch { /* the error page owns it */ }
-              return;
-            }
-            await new Promise((r) => setTimeout(r, 1500));
-          }
-        } finally {
-          watchdogBusy = false;
+          await new Promise((r) => setTimeout(r, 1500));
         }
-      })();
-    }
+      } finally {
+        watchdogBusy = false;
+      }
+    })();
   }, 10_000);
   watchdog.unref?.();
+  mainWindow.on('closed', () => { clearInterval(watchdog); clearInterval(memoryProbe); });
   mainWindow.on('closed', () => clearInterval(watchdog));
 
   mainWindow.on('unmaximize', () => {
@@ -2571,7 +2640,7 @@ if (!gotLock) {
         // and relaunch once with acceleration disabled. The marker makes the
         // recovery stick across launches (disableHardwareAcceleration is a
         // pre-ready switch).
-        if (gpuCrashCount >= 2 && !process.argv.includes(GPU_FALLBACK_ARG)) {
+        if (gpuCrashCount >= 1 && !process.argv.includes(GPU_FALLBACK_ARG)) {
           try {
             mkdirSync(dirname(GPU_FALLBACK_MARKER), { recursive: true });
             writeFileSync(GPU_FALLBACK_MARKER, new Date().toISOString(), 'utf-8');
@@ -2581,21 +2650,12 @@ if (!gotLock) {
             // still on (the errors.log specimen). The marker is the real
             // mechanism: the next boot reads it BEFORE app.whenReady() and
             // disables acceleration in the only window where it takes effect.
-            safeConsole('error', '[olympus:electron] GPU crashed twice — persisting the fallback marker and relaunching '
+            safeConsole('error', '[olympus:electron] GPU crashed — persisting the fallback marker and relaunching '
               + '(acceleration is disabled at the next boot, before ready).');
-            // v0.0.91 fix — app.exit() bypasses before-quit, so the Next child
-            // survived the GPU crash and kept port 3737, making the relaunch
-            // look like "OLYMPUS não abre". Kill it first, then relaunch the
-            // AppImage itself (not the Electron binary inside the temp mount,
-            // which is unmounted after exit).
-            try {
-              if (nextProcess) {
-                const proc = nextProcess;
-                nextProcess = null;
-                proc.kill('SIGKILL');
-                console.log('[olympus:electron] killed the Next.js child before the GPU relaunch.');
-              }
-            } catch { /* already gone */ }
+            // v0.1.14 — NEVER kill Next for a GPU relaunch. The new Electron
+            // attaches to the live server on 3737, so the campaign and the
+            // active turn survive the renderer restart.
+            console.log('[olympus:electron] GPU relaunch keeps the Next.js server alive; the new window attaches to it.');
             const relaunchArgs = process.argv.slice(1)
               .filter((a) => !a.startsWith('--olympus-disable-gpu'))
               .concat(GPU_FALLBACK_ARG);

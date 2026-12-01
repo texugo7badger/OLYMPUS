@@ -1162,11 +1162,11 @@ function DevServerControls({ status, onDone }: { status: ProbeStatus | null; onD
   }
   if (managed) {
     const rss = status?.manager?.rssMB;
-    const heavy = typeof rss === 'number' && rss > 2400;
+    const heavy = typeof rss === 'number' && rss > 1200;
     return (
       <span className="flex items-center gap-1">
         {typeof rss === 'number' && (
-          <span className={heavy ? 'text-[9px] font-mono text-olympus-amber-soft' : 'text-[9px] font-mono text-olympus-text-dim'} data-tip={`Dev server RSS ${rss} MB`}>
+          <span className={heavy ? 'text-[9px] font-mono text-olympus-amber-soft' : 'text-[9px] font-mono text-olympus-text-dim'} data-tip={`Dev server RSS ${rss} MB${rss > 1500 ? ' — high; restart the preview when idle' : ''}`}>
             {rss > 1024 ? `${(rss / 1024).toFixed(1)}G` : `${Math.round(rss)}M`}
           </span>
         )}

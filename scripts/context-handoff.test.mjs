@@ -102,7 +102,7 @@ expect('T-4: the header exposes copy + clear buttons', /Copy chat worklog/.test(
 expect('T-5: the worklog includes the full transcript', /worklogText/.test(terminal) && /m\.type/.test(terminal) && /m\.text/.test(terminal), 'worklog is incomplete');
 
 // v0.0.84 edit — the stability batch.
-expect('T-6: the watchdog does not blind-reload a live/compiling Next', /silentRounds/.test(main) && /nextWatchdogAt/.test(main) && /silent for 60s/.test(main), 'watchdog still churns');
+expect('T-6: the watchdog does not blind-reload a live/compiling Next', /decideWatchdog/.test(main) && /activeTurn/.test(main) && /api\/olympus\/ping/.test(main), 'watchdog still churns');
 expect('T-7: the lane config is keyed by the ROOT hash, not the lane mtime', /syncLaneConfigFile/.test(walker) && /rootHash/.test(walker) && /lane-config/.test(walker), 'lane config rewrites every hop');
 expect('T-8: boot resumes a finished walk that has a parked hop', /status === 'finished'/.test(supervisor) && /retryParkedHop: true/.test(supervisor) && /resumed parked hop/.test(supervisor), 'parked walk stays stuck');
 expect('T-9: the phone retries a transient delivery failure once', /for \(let attempt = 0; attempt < 2/.test(mobile) && /HTTP \$\{res\?\.status/.test(mobile), 'mobile has no retry');

@@ -68,7 +68,9 @@ confidence, and the gate short-circuits only when both specific tags match.
 
 ## Latest
 
-**v0.1.13 — Marks 2.0.** A mark is now an artifact: the DOM element behind the click (stable selector, tag, role, `aria-label`, `data-testid`, text, rect, styles and a short HTML snippet) plus a PNG screenshot and an optional 6s recording assembled to WebM by ffmpeg. Both preview windows capture them, the mark store only accepts paths inside `~/.olympus/marks`, and the Apollo prompt names the selector and files instead of forbidding the browser. A failed capture never drops the mark; it falls back to the element plus coordinates.
+**v0.1.14 — Stability & walk truth.** The watchdog now uses the I/O-free `/ping`, never replaces a live Next process, and treats an active Apollo turn or a live walk as a hard no-restart. A restart restores the persisted project even without a walk lock. Memory pressure pauses background work and reduces hop concurrency; the first GPU crash relaunches into software mode without killing Next; dev-server RSS is surfaced. The walker's preflight respects `after`, finalize is invalidated by unfinished hops, QA repairs key by the root hop (no recursive names), and the hop ceiling/silence are 10 min/90 s. The AIME run is re-finalized with the deterministic gate.
+
+**v0.1.13 was Marks 2.0.** A mark is now an artifact: the DOM element behind the click (stable selector, tag, role, `aria-label`, `data-testid`, text, rect, styles and a short HTML snippet) plus a PNG screenshot and an optional 6s recording assembled to WebM by ffmpeg. Both preview windows capture them, the mark store only accepts paths inside `~/.olympus/marks`, and the Apollo prompt names the selector and files instead of forbidding the browser. A failed capture never drops the mark; it falls back to the element plus coordinates.
 
 **v0.1.12 was Cost/GO stability.** The local attribution comes from a chunked, incremental ledger served from a compact cache: `/go-usage` and `/burn` answer in milliseconds while the 812 MB DB is scanned by `time_created` rowid in the background. The forecast rejects invalid dates and NaN points and keeps the last valid graph labelled stale. The authenticated GO console opens in its own BrowserWindow, so a console renderer crash cannot reload OLYMPUS.
 
@@ -122,7 +124,7 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**68 PASS / 0 FAIL / 0 declared skip** across 68 suites is the v0.1.13 stable
+**69 PASS / 0 FAIL / 0 declared skip** across 69 suites is the v0.1.14 stable
 gate (37 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.2 gate was 57/57.
 `npm run hygiene -- --battery` runs all eight gates. The 100-hop deterministic

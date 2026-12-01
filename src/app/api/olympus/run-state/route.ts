@@ -40,6 +40,7 @@ import { getVaultRoot } from '@/lib/vault-root';
 import { getProject } from '@/lib/project-context';
 import { buildCampaignHealth } from '@/lib/campaign-health';
 import { findRecoverableCampaign } from '@/lib/campaign-recovery';
+import { readActiveTurn } from '@/lib/active-turn';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -196,8 +197,12 @@ export async function GET(req: NextRequest) {
       : `${Math.round(provenance.elapsedMs / 1000)}s`)
     : null;
 
+  // v0.1.14 — an Apollo planning turn is WORK, even when no walk lock exists.
+  // The old verdict read IDLE while the terminal was visibly working.
+  const chatTurn = readActiveTurn();
   const verdict =
     campaign.state === 'running' ? 'RUNNING'
+    : chatTurn ? 'PLANNING'
     : parked ? 'PARKED'
     : campaign.state === 'unverified' ? 'UNVERIFIED'
     : diskInFlight.length > 0 ? 'INTERRUPTED'
@@ -210,6 +215,8 @@ export async function GET(req: NextRequest) {
   const line =
     verdict === 'RUNNING'
       ? `RUNNING · ${who || (campaign.state === 'running' ? campaign.campaignId : 'campaign')}${elapsedLabel ? ` · ${elapsedLabel}` : ''} · ${completed} hop(s) ok`
+      : verdict === 'PLANNING'
+        ? `PLANNING · Apollo${chatTurn?.turns?.[0]?.startedAt ? ` · ${Math.max(0, Math.round((Date.now() - Date.parse(chatTurn.turns[0].startedAt)) / 1000))}s` : ''}`
       : verdict === 'PARKED'
         ? `PARKED · ${parked?.hopId ?? '?'} · ${parked?.reason ?? 'no recorded cause'}`
         : verdict === 'UNVERIFIED'
@@ -257,6 +264,7 @@ export async function GET(req: NextRequest) {
       updatedAt: hopState?.updatedAt ?? null,
     },
     telemetry,
+    chatTurn: chatTurn ? { count: chatTurn.count, startedAt: chatTurn.turns?.[0]?.startedAt ?? null } : null,
     laneHealth: {
       blocked,
       // v0.0.86 — the chip must NAME the lane and the reason, not just count
