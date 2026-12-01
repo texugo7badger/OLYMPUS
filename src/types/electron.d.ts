@@ -20,6 +20,9 @@ declare global {
       openGoConsole?: (url: string) => Promise<boolean>;
       executeWebviewJs: (urlHint: string, code: string) => Promise<unknown>;
       reloadWebview: (urlHint: string) => Promise<boolean>;
+      /** v0.1.13 — screenshot / short recording of the preview surface. */
+      captureWebview?: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }) => Promise<{ dataUrl: string; width?: number; height?: number } | null>;
+      recordWebview?: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }, durationMs?: number) => Promise<{ frames: string[]; durationMs: number } | null>;
 
       /** Returns OS info for xterm.js windowsPty option. Synchronous. */
       getOsInfo: () => {

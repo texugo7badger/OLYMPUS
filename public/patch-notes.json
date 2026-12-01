@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-01",
-  "current": "0.1.12",
+  "current": "0.1.13",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.2",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.2 passed the full gate on 2026-11-26 (the first run hit a transient v2-session-list 503; the clean retry passed all checks)."
   },
   "releases": [
+    {
+      "version": "0.1.13",
+      "date": "2026-12-01",
+      "title": "Marks 2.0",
+      "highlights": [
+        "A mark captures the DOM element behind the click: selector, tag, role, aria-label, data-testid, text, rect, styles and short HTML.",
+        "A PNG screenshot is captured at click time; an optional 6s recording is assembled to WebM by ffmpeg (frames kept as fallback).",
+        "The mark store accepts only paths inside ~/.olympus/marks; the Apollo prompt names the selector/screenshot/recording and no longer forbids the browser as a blanket rule.",
+        "Both the main Live Preview and the large preview window capture the element/screenshot; a browser iframe degrades honestly to coordinates.",
+        "Gates: 8/8 hygiene, 68/68 suites, v0.1.13 UI gate, build:app."
+      ]
+    },
     {
       "version": "0.1.12",
       "date": "2026-12-01",

@@ -77,7 +77,7 @@ interface OlympusHealth {
 function checkPortFast(port: number): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = new net.Socket();
-    socket.setTimeout(800); // 800ms max — faster than curl's 1s
+    socket.setTimeout(300); // 300ms max — a local port must answer fast; health stays <500ms
     let settled = false;
     const done = (ok: boolean) => {
       if (settled) return;

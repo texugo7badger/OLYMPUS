@@ -33,6 +33,46 @@ function marksPath(slug: string): string {
   return path.join(marksDir(), `${safeSlug(slug)}.json`);
 }
 
+/** Only paths inside the marks root are allowed into a prompt. */
+function safeAssetPath(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  const root = path.resolve(marksDir());
+  const resolved = path.resolve(value);
+  return resolved === root || resolved.startsWith(root + path.sep) ? resolved : undefined;
+}
+
+function cleanScreenshot(input: any): PreviewMark['screenshot'] {
+  if (!input || typeof input !== 'object') return undefined;
+  const file = safeAssetPath(input.path);
+  if (!file) return undefined;
+  const width = Number(input.width);
+  const height = Number(input.height);
+  return {
+    path: file,
+    ...(Number.isFinite(width) && width > 0 ? { width: Math.round(width) } : {}),
+    ...(Number.isFinite(height) && height > 0 ? { height: Math.round(height) } : {}),
+    ...(typeof input.format === 'string' ? { format: input.format.slice(0, 12) } : {}),
+    capturedAt: typeof input.capturedAt === 'string' ? input.capturedAt : new Date().toISOString(),
+  };
+}
+
+function cleanRecording(input: any): PreviewMark['recording'] {
+  if (!input || typeof input !== 'object') return undefined;
+  const file = safeAssetPath(input.path);
+  const framePaths = Array.isArray(input.framePaths)
+    ? input.framePaths.map(safeAssetPath).filter((p: string | undefined): p is string => Boolean(p)).slice(0, 40)
+    : [];
+  if (!file && framePaths.length === 0) return undefined;
+  const durationMs = Number(input.durationMs);
+  return {
+    ...(file ? { path: file } : {}),
+    ...(framePaths.length ? { framePaths } : {}),
+    durationMs: Number.isFinite(durationMs) ? Math.max(0, Math.round(durationMs)) : 0,
+    format: file ? 'webm' : 'frames',
+    capturedAt: typeof input.capturedAt === 'string' ? input.capturedAt : new Date().toISOString(),
+  };
+}
+
 function cleanMark(input: any, slug: string): PreviewMark | null {
   const x = Number(input?.x);
   const y = Number(input?.y);
@@ -65,6 +105,9 @@ function cleanMark(input: any, slug: string): PreviewMark | null {
         html: input.element.html ? String(input.element.html).slice(0, 1800) : undefined,
       }
       : undefined,
+    screenshot: cleanScreenshot(input?.screenshot),
+    recording: cleanRecording(input?.recording),
+    vision: input?.vision ? String(input.vision).slice(0, 2000) : undefined,
     createdAt: typeof input?.createdAt === 'string' ? input.createdAt : new Date().toISOString(),
   };
 }

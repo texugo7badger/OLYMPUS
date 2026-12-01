@@ -68,7 +68,9 @@ confidence, and the gate short-circuits only when both specific tags match.
 
 ## Latest
 
-**v0.1.12 — Cost/GO stability.** The local attribution now comes from a chunked, incremental ledger served from a compact cache: `/go-usage` and `/burn` answer in milliseconds while the 812 MB DB is scanned by `time_created` rowid in the background. The forecast rejects invalid dates and NaN points and keeps the last valid graph labelled stale. The authenticated GO console opens in its own BrowserWindow, so a console renderer crash cannot reload OLYMPUS. Marks now capture the DOM element behind the click; screenshot and 5–10s recording follow in v0.1.13.
+**v0.1.13 — Marks 2.0.** A mark is now an artifact: the DOM element behind the click (stable selector, tag, role, `aria-label`, `data-testid`, text, rect, styles and a short HTML snippet) plus a PNG screenshot and an optional 6s recording assembled to WebM by ffmpeg. Both preview windows capture them, the mark store only accepts paths inside `~/.olympus/marks`, and the Apollo prompt names the selector and files instead of forbidding the browser. A failed capture never drops the mark; it falls back to the element plus coordinates.
+
+**v0.1.12 was Cost/GO stability.** The local attribution comes from a chunked, incremental ledger served from a compact cache: `/go-usage` and `/burn` answer in milliseconds while the 812 MB DB is scanned by `time_created` rowid in the background. The forecast rejects invalid dates and NaN points and keeps the last valid graph labelled stale. The authenticated GO console opens in its own BrowserWindow, so a console renderer crash cannot reload OLYMPUS.
 
 **v0.1.11 was the P0 stability hotfix.** Cost/GO no longer scans the 812 MB ledger on the request thread, external Next servers are attached without a 60s wait, a restart mid-walk restores its campaign, and OLYMPUS is no longer pinned in the dock: close/hibernate lives in the Linux tray/statusbar.
 
@@ -120,8 +122,8 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**67 PASS / 0 FAIL / 0 declared skip** across 67 suites is the v0.1.12 stable
-gate (36 public in a clean clone; the tracked-local suites need the live
+**68 PASS / 0 FAIL / 0 declared skip** across 68 suites is the v0.1.13 stable
+gate (37 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.2 gate was 57/57.
 `npm run hygiene -- --battery` runs all eight gates. The 100-hop deterministic
 certification passed (100/100, p50/p95 189/225 ms); the 8-hour model soak is

@@ -5,7 +5,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · Symphony protocol · Standalone Electron desktop app
 >
-> **v0.1.9 truth notes.** 10 gods + **61 live demigods = 71 agents** (the
+> **v0.1.13 truth notes.** 10 gods + **61 live demigods = 71 agents** (the
 > v0.0.88 census cut archived 61 never-dispatched demigods with a one-command
 > restore; the historical 122/132 roster is below, labelled). The committed MCP
 > default is the curated six (**39 tools measured 2026-11-01**); a campaign's
@@ -18,10 +18,15 @@
 > **0** until cross-project proof. Symphony's
 > Resonance Index aggregates **8,235 outcomes → 609 signatures** (hop ids and
 > fixtures are rejected). The
-> deterministic gates are **8/8 hygiene, 66/66 suites**. The context indicator
+> deterministic gates are **8/8 hygiene, 68/68 suites**. The context indicator
 > reads the OpenCode v2 SQLite tables and shows "—" when it cannot verify —
 > never a fake 0%. Cost is **step cost / list value / invoice unknown**, never
-> a silent sum.
+> a silent sum. v0.1.12 moved the GO ledger off the request path (compact
+> cache + incremental `time_created`/rowid scan) and isolated the authenticated
+> console in its own window. v0.1.13 makes every mark an artifact: DOM element,
+> PNG screenshot and optional WebM recording, with paths confined to
+> `~/.olympus/marks`. v0.1.11 added campaign recovery on restart and tray-only
+> hibernate.
 
 ## The 10 Gods
 

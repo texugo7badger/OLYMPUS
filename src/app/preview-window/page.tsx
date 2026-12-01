@@ -17,6 +17,7 @@ import OlympusLoader from '@/components/olympus/olympus-loader';
 import PreviewSurface from '@/components/olympus/preview-surface';
 import { useHopParts } from '@/lib/hop-stream';
 import { marksMarkdown, type PreviewMark } from '@/lib/marks-format';
+import { capturePreviewElement, capturePreviewScreenshot, type PreviewElement } from '@/lib/preview-element';
 
 interface PreviewState {
   ok: boolean;
@@ -47,7 +48,10 @@ export default function PreviewWindowPage() {
   // the queue on disk (not just localStorage), then copy or send the whole
   // batch to Apollo in one planning turn.
   const [markMode, setMarkMode] = useState(false);
-  const [draft, setDraft] = useState<{ x: number; y: number; page: string; viewport: { width: number; height: number } } | null>(null);
+  const [draft, setDraft] = useState<{
+    x: number; y: number; page: string; viewport: { width: number; height: number };
+    element?: PreviewElement | null; screenshotData?: string;
+  } | null>(null);
   const [markText, setMarkText] = useState('');
   const [pageText, setPageText] = useState('');
   const [marks, setMarks] = useState<PreviewMark[]>([]);
@@ -197,27 +201,46 @@ export default function PreviewWindowPage() {
     const r = e.currentTarget.getBoundingClientRect();
     const viewport = { width: Math.round(r.width), height: Math.round(r.height) };
     const page = url || '/';
-    setDraft({
-      x: Math.round(e.clientX - r.left),
-      y: Math.round(e.clientY - r.top),
-      page,
-      viewport,
-    });
+    const x = Math.round(e.clientX - r.left);
+    const y = Math.round(e.clientY - r.top);
+    setDraft({ x, y, page, viewport });
     setPageText(page);
     setMarkText('');
     setMarkMode(false);
+    // v0.1.13 — element + rendered screenshot, same as the main preview.
+    void capturePreviewElement(url, x, y).then((element) => {
+      if (element) setDraft((prev) => (prev && prev.x === x && prev.y === y ? { ...prev, element } : prev));
+    });
+    void capturePreviewScreenshot(url, viewport.width, viewport.height).then((shot) => {
+      if (shot?.dataUrl) setDraft((prev) => (prev && prev.x === x && prev.y === y ? { ...prev, screenshotData: shot.dataUrl } : prev));
+    });
   };
 
-  const addMark = () => {
+  const addMark = async () => {
     if (!draft || !markText.trim()) return;
+    const id = `mark-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    let screenshot: unknown;
+    if (slug && draft.screenshotData) {
+      try {
+        const r = await fetch('/api/olympus/marks/assets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, markId: id, kind: 'screenshot', dataUrl: draft.screenshotData }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d?.ok && d.asset) screenshot = d.asset;
+      } catch { /* the element still identifies the target */ }
+    }
     setMarks((prev) => [...prev, {
-      id: `mark-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id,
       x: draft.x,
       y: draft.y,
       page: pageText.trim() || draft.page,
       instruction: markText.trim(),
       viewport: draft.viewport,
       url: url || undefined,
+      element: draft.element ?? undefined,
+      ...(screenshot ? { screenshot: screenshot as PreviewMark['screenshot'] } : {}),
       createdAt: new Date().toISOString(),
     }]);
     setDraft(null);
@@ -336,7 +359,7 @@ export default function PreviewWindowPage() {
             className="min-w-0 flex-[2] rounded border border-olympus-gold/20 bg-olympus-bg px-2 py-1 text-[10px] text-olympus-text outline-none"
             placeholder="what should change here?"
           />
-          <button type="button" onClick={addMark} disabled={!markText.trim()} className="rounded border border-olympus-green/40 bg-olympus-green/15 px-2 py-1 text-olympus-green disabled:opacity-40">add</button>
+          <button type="button" onClick={() => void addMark()} disabled={!markText.trim()} className="rounded border border-olympus-green/40 bg-olympus-green/15 px-2 py-1 text-olympus-green disabled:opacity-40">add</button>
           <button type="button" onClick={() => { setDraft(null); setMarkText(''); setPageText(''); }} className="px-1 text-olympus-text-dim hover:text-olympus-text">cancel</button>
         </div>
       )}

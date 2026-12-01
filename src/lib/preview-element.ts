@@ -62,6 +62,47 @@ function probeScript(x: number, y: number): string {
   })()`;
 }
 
+export interface PreviewScreenshot {
+  dataUrl: string;
+  width?: number;
+  height?: number;
+}
+
+export interface PreviewRecording {
+  frames: string[];
+  durationMs: number;
+}
+
+/** v0.1.13 — capture the preview surface as a PNG (Electron webview only). */
+export async function capturePreviewScreenshot(url: string, width: number, height: number): Promise<PreviewScreenshot | null> {
+  try {
+    const api = (globalThis as any)?.window?.olympus?.captureWebview;
+    if (typeof api !== 'function' || !url) return null;
+    const rect = { x: 0, y: 0, width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
+    const raw = await api(url, rect);
+    if (!raw || typeof raw.dataUrl !== 'string' || !raw.dataUrl.startsWith('data:image/')) return null;
+    return {
+      dataUrl: raw.dataUrl,
+      width: Number.isFinite(Number(raw.width)) ? Number(raw.width) : rect.width,
+      height: Number.isFinite(Number(raw.height)) ? Number(raw.height) : rect.height,
+    };
+  } catch { return null; }
+}
+
+/** v0.1.13 — a 3–10s visual sample (JPEG frames) of the preview surface. */
+export async function capturePreviewRecording(url: string, width: number, height: number, durationMs = 6000): Promise<PreviewRecording | null> {
+  try {
+    const api = (globalThis as any)?.window?.olympus?.recordWebview;
+    if (typeof api !== 'function' || !url) return null;
+    const rect = { x: 0, y: 0, width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
+    const raw = await api(url, rect, durationMs);
+    if (!raw || !Array.isArray(raw.frames) || raw.frames.length === 0) return null;
+    const frames = raw.frames.filter((f: unknown) => typeof f === 'string' && String(f).startsWith('data:image/'));
+    if (!frames.length) return null;
+    return { frames, durationMs: Math.max(0, Number(raw.durationMs) || durationMs) };
+  } catch { return null; }
+}
+
 /** Best-effort: the browser iframe lane cannot inspect a cross-origin DOM. */
 export async function capturePreviewElement(url: string, x: number, y: number): Promise<PreviewElement | null> {
   try {

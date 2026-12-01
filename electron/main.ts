@@ -1795,6 +1795,36 @@ ipcMain.handle('olympus:focus-window', () => {
 });
 
 /**
+ * v0.1.13 — find the guest webContents behind a URL hint. Prefer a real
+ * <webview>; fall back to any matching contents so the preview keeps working
+ * if Electron reports a different type.
+ */
+function findWebContents(urlHint: string, preferredType?: string): any | null {
+  const { webContents } = require('electron');
+  let fallback: any = null;
+  for (const wc of webContents.getAllWebContents()) {
+    try {
+      const u = wc.getURL();
+      if (!u || !urlMatches(u, urlHint)) continue;
+      if (!preferredType || wc.getType() === preferredType) return wc;
+      if (!fallback) fallback = wc;
+    } catch { /* contents gone */ }
+  }
+  return fallback;
+}
+
+function captureRect(rect: any): { x: number; y: number; width: number; height: number } | undefined {
+  const x = Number(rect?.x), y = Number(rect?.y), width = Number(rect?.width), height = Number(rect?.height);
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) return undefined;
+  return {
+    x: Math.max(0, Math.round(x)),
+    y: Math.max(0, Math.round(y)),
+    width: Math.min(10_000, Math.round(width)),
+    height: Math.min(10_000, Math.round(height)),
+  };
+}
+
+/**
  * Execute JavaScript inside a <webview> identified by the URL it currently
  * displays.
  */
@@ -1820,19 +1850,50 @@ ipcMain.handle(
  * Reload a <webview> by URL hint.
  */
 ipcMain.handle('olympus:reload-webview', async (_e, urlHint: string) => {
-  const { webContents } = require('electron');
-  const all = webContents.getAllWebContents();
-  for (const wc of all) {
-    try {
-      const u = wc.getURL();
-      if (!u) continue;
-      if (urlMatches(u, urlHint)) {
-        wc.reload();
-        return true;
-      }
-    } catch {}
-  }
-  return false;
+  const wc = findWebContents(urlHint);
+  if (!wc) return false;
+  try { wc.reload(); return true; } catch { return false; }
+});
+
+/**
+ * v0.1.13 — capture the visible preview surface as PNG. The rect is the
+ * preview's CSS viewport (marks already use those coordinates); no page data
+ * or cookie leaves the guest.
+ */
+ipcMain.handle('olympus:capture-webview', async (_e, urlHint: string, rect: any) => {
+  const wc = findWebContents(urlHint, 'webview');
+  if (!wc) return null;
+  try {
+    const image = await wc.capturePage(captureRect(rect));
+    if (!image || image.isEmpty()) return null;
+    const size = image.getSize();
+    return {
+      dataUrl: `data:image/png;base64,${image.toPNG().toString('base64')}`,
+      width: size.width,
+      height: size.height,
+    };
+  } catch { return null; }
+});
+
+/**
+ * v0.1.13 — a short visual sample (2 fps JPEG) for motion/animation bugs.
+ * The server assembles the frames into WebM with ffmpeg; if that fails, the
+ * frames remain an auditable fallback. The loop is bounded to 10s.
+ */
+ipcMain.handle('olympus:record-webview', async (_e, urlHint: string, rect: any, durationMs: number) => {
+  const wc = findWebContents(urlHint, 'webview');
+  if (!wc) return null;
+  const duration = Math.max(3_000, Math.min(10_000, Number(durationMs) || 6_000));
+  const started = Date.now();
+  const frames: string[] = [];
+  try {
+    while (Date.now() - started < duration) {
+      const image = await wc.capturePage(captureRect(rect));
+      if (image && !image.isEmpty()) frames.push(`data:image/jpeg;base64,${image.toJPEG(72).toString('base64')}`);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  } catch { /* keep the frames already captured */ }
+  return frames.length ? { frames, durationMs: Date.now() - started } : null;
 });
 
 function urlMatches(actual: string, hint: string): boolean {

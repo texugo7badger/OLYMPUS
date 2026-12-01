@@ -13,13 +13,13 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import OlympusLoader from './olympus-loader';
-import { Eye, EyeOff, RefreshCw, MousePointerClick, Send, Loader2, ChevronLeft, ChevronRight, Share2, Copy, X, MonitorUp, Zap, Maximize2, Minimize2, Smartphone, Tablet, Monitor } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, MousePointerClick, Send, Loader2, ChevronLeft, ChevronRight, Share2, Copy, X, MonitorUp, Zap, Maximize2, Minimize2, Smartphone, Tablet, Monitor, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { useOlympus } from '@/lib/olympus-store';
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip'; // P9 — replaces native title=
 import { normalizePreviewUrl } from '@/lib/live-preview-url';
-import { capturePreviewElement, type PreviewElement } from '@/lib/preview-element';
+import { capturePreviewElement, capturePreviewRecording, capturePreviewScreenshot, type PreviewElement } from '@/lib/preview-element';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import PreviewSurface from './preview-surface';
 import { useHopParts } from '@/lib/hop-stream';
@@ -71,11 +71,21 @@ export default function LivePreview() {
   const [shareError, setShareError] = useState<string | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [dMode, setDMode] = useState<'live-tunnel' | 'proxy' | null>(null);
-  const [pendingMark, setPendingMark] = useState<{ x: number; y: number; element?: PreviewElement | null } | null>(null);
+  type PendingMark = {
+    x: number;
+    y: number;
+    element?: PreviewElement | null;
+    /** v0.1.13 — the rendered surface at click time (data URL until upload). */
+    screenshotData?: string;
+    /** v0.1.13 — 3–10s JPEG sample, uploaded when the mark is saved. */
+    recording?: { frames: string[]; durationMs: number };
+  };
+  const [pendingMark, setPendingMark] = useState<PendingMark | null>(null);
+  const [recording, setRecording] = useState(false);
   const [instruction, setInstruction] = useState('');
   // v0.1.0 — THE MARK QUEUE. Marks accumulate (durable on disk) and one
   // button sends the whole batch to Apollo in a single planning turn.
-  type QueuedMark = { id?: string; x: number; y: number; page: string; instruction: string; viewport?: { width: number; height: number }; url?: string; element?: PreviewElement | null; createdAt?: string };
+  type QueuedMark = { id?: string; x: number; y: number; page: string; instruction: string; viewport?: { width: number; height: number }; url?: string; element?: PreviewElement | null; screenshot?: unknown; recording?: unknown; createdAt?: string };
   const [queuedMarks, setQueuedMarks] = useState<QueuedMark[]>([]);
   const [queueBusy, setQueueBusy] = useState(false);
   const [queueTick, setQueueTick] = useState(0);
@@ -220,9 +230,15 @@ export default function LivePreview() {
     const y = Math.round(e.clientY - rect.top);
     setPendingMark({ x, y });
     setMarkMode(false);
+    const target = customUrl ?? preferredUrl;
     // v0.1.12 — capture the element behind the click (Electron webview).
-    void capturePreviewElement(customUrl ?? preferredUrl, x, y).then((element) => {
+    void capturePreviewElement(target, x, y).then((element) => {
       if (element) setPendingMark((prev) => (prev && prev.x === x && prev.y === y ? { ...prev, element } : prev));
+    });
+    // v0.1.13 — capture the rendered surface too. A screenshot failure must
+    // never block the mark; the element/coordinate still reach Apollo.
+    void capturePreviewScreenshot(target, Math.round(rect.width), Math.round(rect.height)).then((shot) => {
+      if (shot?.dataUrl) setPendingMark((prev) => (prev && prev.x === x && prev.y === y ? { ...prev, screenshotData: shot.dataUrl } : prev));
     });
   }, [markMode, customUrl, preferredUrl]);
 
@@ -238,6 +254,56 @@ export default function LivePreview() {
       devicePixelRatio: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
     };
   }, []);
+
+  /** v0.1.13 — record a 6s visual sample of the preview surface. */
+  const recordPendingMark = useCallback(async () => {
+    if (!pendingMark || recording) return;
+    const viewport = markViewport();
+    setRecording(true);
+    try {
+      const rec = await capturePreviewRecording(customUrl ?? preferredUrl, viewport.width, viewport.height, 6000);
+      if (!rec) {
+        toast.error('Recording unavailable', { description: 'The preview must be the Electron webview and visible while recording.' });
+        return;
+      }
+      setPendingMark((prev) => (prev ? { ...prev, recording: rec } : prev));
+    } finally {
+      setRecording(false);
+    }
+  }, [pendingMark, recording, markViewport, customUrl, preferredUrl]);
+
+  /** v0.1.13 — persist the pending screenshot/recording before the mark JSON. */
+  const uploadMarkAssets = useCallback(async (slug: string, mark: QueuedMark): Promise<QueuedMark> => {
+    if (!pendingMark || !mark.id) return mark;
+    const next: QueuedMark = { ...mark };
+    if (pendingMark.screenshotData) {
+      try {
+        const r = await fetch('/api/olympus/marks/assets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, markId: mark.id, kind: 'screenshot', dataUrl: pendingMark.screenshotData }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d?.ok && d.asset) next.screenshot = d.asset;
+      } catch { /* the element still carries the identity */ }
+    }
+    if (pendingMark.recording?.frames?.length) {
+      try {
+        const r = await fetch('/api/olympus/marks/assets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug, markId: mark.id, kind: 'recording',
+            frames: pendingMark.recording.frames,
+            durationMs: pendingMark.recording.durationMs,
+          }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d?.ok && d.asset) next.recording = d.asset;
+      } catch { /* the screenshot/element still reach Apollo */ }
+    }
+    return next;
+  }, [pendingMark]);
 
   // Load the durable queue for this project; the preview window and the phone
   // write the same file, so a mark placed anywhere is visible here.
@@ -258,7 +324,7 @@ export default function LivePreview() {
     }
     setQueueBusy(true);
     try {
-      const mark: QueuedMark = {
+      const draft: QueuedMark = {
         id: `mark-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         x: pendingMark.x, y: pendingMark.y,
         page: markPage(),
@@ -268,6 +334,8 @@ export default function LivePreview() {
         element: pendingMark.element ?? undefined,
         createdAt: new Date().toISOString(),
       };
+      // v0.1.13 — screenshot/recording are uploaded before the mark JSON.
+      const mark = await uploadMarkAssets(activeProject.slug, draft);
       const r = await fetch('/api/olympus/marks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -287,7 +355,7 @@ export default function LivePreview() {
     } finally {
       setQueueBusy(false);
     }
-  }, [pendingMark, instruction, activeProject, queueBusy, markPage, markViewport, markTargetUrl, queuedMarks]);
+  }, [pendingMark, instruction, activeProject, queueBusy, markPage, markViewport, markTargetUrl, queuedMarks, uploadMarkAssets]);
 
   const clearQueue = useCallback(async () => {
     if (!activeProject?.slug) return;
@@ -309,7 +377,7 @@ export default function LivePreview() {
       let all: QueuedMark[] = queuedMarks;
       // A mark described but not yet added is included in the same batch.
       if (pendingMark && instruction.trim()) {
-        const mark: QueuedMark = {
+        const draft: QueuedMark = {
           id: `mark-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           x: pendingMark.x, y: pendingMark.y,
           page: markPage(),
@@ -319,6 +387,7 @@ export default function LivePreview() {
           element: pendingMark.element ?? undefined,
           createdAt: new Date().toISOString(),
         };
+        const mark = await uploadMarkAssets(activeProject.slug, draft);
         const saved = await fetch('/api/olympus/marks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -359,7 +428,7 @@ export default function LivePreview() {
     } finally {
       setQueueBusy(false);
     }
-  }, [activeProject, queuedMarks, pendingMark, instruction, queueBusy, markPage, markViewport, markTargetUrl, pushEvent]);
+  }, [activeProject, queuedMarks, pendingMark, instruction, queueBusy, markPage, markViewport, markTargetUrl, pushEvent, uploadMarkAssets]);
 
   const sendQuickEdit = async () => {
     if (!pendingMark || !instruction.trim()) return;
@@ -864,6 +933,35 @@ export default function LivePreview() {
               {queueBusy ? <Loader2 size={10} className="animate-spin" /> : <Send size={10} />}
               Send all to Apollo
             </button>
+          </div>
+          <div className="flex items-center gap-2 min-w-0 text-[9px] text-olympus-text-dim">
+            {pendingMark.screenshotData ? (
+              <img
+                src={pendingMark.screenshotData}
+                alt="Preview screenshot captured with this mark"
+                className="h-9 w-14 shrink-0 rounded border border-olympus-gold/25 object-cover"
+              />
+            ) : (
+              <span className="shrink-0 rounded border border-olympus-gold/15 px-1.5 py-1 text-[8px]">no screenshot</span>
+            )}
+            <button
+              type="button"
+              onClick={() => void recordPendingMark()}
+              disabled={recording || sending || queueBusy}
+              className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 ring-1 ring-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold disabled:opacity-50"
+              data-tip="Capture 6 seconds of the preview (Electron webview). The server assembles WebM."
+            >
+              {recording ? <Loader2 size={10} className="animate-spin" /> : <Video size={10} />}
+              {recording ? 'recording…' : pendingMark.recording ? 'Re-record 6s' : 'Record 6s'}
+            </button>
+            {pendingMark.recording && (
+              <span className="shrink-0 text-olympus-cyan">
+                {Math.round(pendingMark.recording.durationMs / 1000)}s · {pendingMark.recording.frames.length} frames
+              </span>
+            )}
+            {pendingMark.element?.selector && (
+              <code className="truncate text-olympus-text-dim/80" data-tip={pendingMark.element.selector}>{pendingMark.element.selector}</code>
+            )}
           </div>
         </div>
       )}

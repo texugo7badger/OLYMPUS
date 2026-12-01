@@ -110,7 +110,8 @@ ok('G3: the request path never calls the blocking ledger scan', () => {
 ok('G4: the ledger is chunked, incremental and time-indexed', () => {
   const ledger = src('src/lib/go-ledger.ts');
   assert.match(ledger, /setImmediate/);
-  assert.match(ledger, /LIMIT 500/);
+  assert.match(ledger, /LIMIT 200/);
+  assert.match(ledger, /i % 40 === 0/);
   assert.match(ledger, /time_created >= \?/);
   assert.match(ledger, /cache\.jsonl/);
   assert.match(ledger, /writeLedgerUsageCache/);

@@ -54,6 +54,17 @@ export function readLedgerUsage(plan: GoPlan): LedgerUsage | null {
   };
 }
 
+export function touchLedgerUsageCache(): boolean {
+  try {
+    const file = usageCacheFile();
+    const cached = JSON.parse(fs.readFileSync(file, 'utf-8')) as LedgerUsageCache;
+    if (!cached || cached.version !== CACHE_VERSION) return false;
+    cached.generatedAt = new Date().toISOString();
+    writeLedgerUsageCache(cached);
+    return true;
+  } catch { return false; }
+}
+
 export function ledgerCacheAgeMs(): number | null {
   try {
     const cached = JSON.parse(fs.readFileSync(usageCacheFile(), 'utf-8')) as LedgerUsageCache;

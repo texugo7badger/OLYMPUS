@@ -82,6 +82,14 @@ const olympusApi = {
   reloadWebview: (urlHint: string): Promise<boolean> =>
     ipcRenderer.invoke('olympus:reload-webview', urlHint),
 
+  /** v0.1.13 — screenshot of the preview surface (PNG data URL). */
+  captureWebview: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }) =>
+    (validUrl(urlHint) ? ipcRenderer.invoke('olympus:capture-webview', urlHint, rect) : Promise.resolve(null)),
+
+  /** v0.1.13 — 3–10s visual sample (JPEG frames) of the preview surface. */
+  recordWebview: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }, durationMs = 6_000) =>
+    (validUrl(urlHint) ? ipcRenderer.invoke('olympus:record-webview', urlHint, rect, durationMs) : Promise.resolve(null)),
+
   /**
    * ─── Native Terminal API (node-pty + xterm.js) ───────────────────────────
    *

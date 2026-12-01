@@ -2,6 +2,25 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.13] — 2026-12-01
+
+### Marks 2.0 — element, screenshot, recording
+
+- **Element identity.** The click probes `elementFromPoint` inside the
+  Electron `<webview>` and stores the stable selector, tag, id/classes, role,
+  `aria-label`, `data-testid`, visible text, rect, computed styles and a short
+  HTML snippet.
+- **Screenshot.** The preview surface is captured as PNG at click time and
+  saved under `~/.olympus/marks/<slug>/<mark-id>/screenshot.png`.
+- **Recording.** An on-demand 6s sample (2 fps JPEG) is assembled into
+  `recording.webm`; the raw frames stay under `frames/` when ffmpeg is absent.
+- **Durability + prompt.** The store accepts only paths inside the marks root.
+  The Apollo prompt names the selector, screenshot and recording and removes
+  the blanket “do not launch a browser” rule.
+- **Both surfaces.** The main Live Preview and the large preview window capture
+  the element/screenshot; a browser iframe degrades honestly to coordinates.
+- **Gates.** 8/8 hygiene, **68/68 suites**, v0.1.13 UI gate, `build:app`.
+
 ## [v0.1.12] — 2026-12-01
 
 ### Cost/GO stability and the isolated console

@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { markUserActivity } from '@/lib/user-activity';
-import { readMarks } from '@/lib/marks-store';
+import { readMarks, writeMarks } from '@/lib/marks-store';
 import { enqueuePrompt } from '@/lib/prompt-queue';
 import { marksPrompt, type PreviewMark } from '@/lib/marks-format';
 
@@ -33,7 +33,9 @@ export async function POST(req: NextRequest) {
   const previewUrl = body?.previewUrl ? String(body.previewUrl).slice(0, 1000) : undefined;
 
   const incoming: PreviewMark[] = Array.isArray(body?.marks) ? body.marks : readMarks(slug);
-  const marks = incoming
+  // v0.1.13 — persist/clean through the store so only paths inside the marks
+  // root can reach the Apollo prompt, even when the body came from the phone.
+  const marks = writeMarks(slug, incoming)
     .filter((m) => Number.isFinite(Number(m?.x)) && Number.isFinite(Number(m?.y)) && String(m?.instruction ?? '').trim())
     .slice(0, 20);
   if (marks.length === 0) {

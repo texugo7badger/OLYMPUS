@@ -274,9 +274,12 @@ Measured on v0.0.97: the frame synced 46% monthly / 100% rolling / 52% weekly
 and the quota guard parked the walk; after the rolling window reset the frame
 reported 0% rolling (then 1%) and the guard released. The 30s sync reads a
 resolved 120s snapshot or the previous anchor's attribution and **never starts
-a cold 57k-row scan** — the first boot sync used to block the event loop long
-enough for the burn route to time out. The Cost/usage route warms the cache
-for the next sync.
+a cold ledger scan**. Since v0.1.12 the local attribution is a compact
+`~/.olympus/go-usage-cache.json` written by an incremental ledger: the current
+subscription window is found through the `time_created` index, read in small
+rowid batches with a yield between slices, and `cost.jsonl` is read from its
+last byte offset. `/go-usage` and `/burn` answer from the compact cache in
+milliseconds; the first request only schedules the background pass.
 
 ## 8. v0.0.98 — the wait, the recovery and the flight recorder
 
@@ -297,8 +300,8 @@ dependencies, and is posted to Apollo's inbox; the terminal polls the durable
 campaign entries.
 
 The new **Logs** workspace (Visão geral, Hops, Walks, Models, Economy) reads
-one cached server slice — never the 57k-row ledger on the request path — and
-shows step cost, list value and `invoice unknown` side by side. The terminal
+one cached server slice — never the ledger on the request path — and shows step
+cost, list value and `invoice unknown` side by side. The terminal
 header's **usage meter** reads only the anchor (5h by default; one button
 cycles weekly/monthly), labels a stale anchor and a quota hit, and never
 fabricates 0%.
@@ -411,3 +414,18 @@ detail box still shows the 0.85 gate, samples and last outcomes.
 
 The 2-hour night drill and the 8h/100-hop certification remain unclaimed.
 
+## 20. v0.1.12–v0.1.13 — cost truth and mark artifacts
+
+The GO ledger is incremental, not a per-request scan. The request path reads
+only the compact cache; the background pass yields between 40-row slices and
+between plan aggregations. Measured p50 **6–8 ms**, p95 **14 ms** for
+`/go-usage`, and `/health` **p95 100 ms** during a cold ledger rebuild (its
+uncached path probes local ports with a 300 ms cap). `/api/olympus/ping` does no
+I/O and answers in **3–6 ms** warm.
+
+A mark is no longer a pixel: it carries the element selector/text/role/test id,
+a PNG screenshot and an optional 6s WebM recording. The screenshot is an input
+to the plan, not a separate manual step; the prompt names the file paths and
+only permits a browser when the captured state is genuinely insufficient.
+Paths outside `~/.olympus/marks` are rejected by the store before a prompt is
+built.

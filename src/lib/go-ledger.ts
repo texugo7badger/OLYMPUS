@@ -35,12 +35,18 @@ import {
 import {
   LEDGER_CACHE_VERSION,
   ledgerCacheAgeMs as readLedgerCacheAgeMs,
+  readLedgerUsage,
+  touchLedgerUsageCache,
   writeLedgerUsageCache,
   type LedgerUsageCache,
 } from './go-ledger-cache';
 
 const CACHE_VERSION = LEDGER_CACHE_VERSION;
-const COMPACT_TTL_MS = 120_000;
+const DEBUG = process.env.OLYMPUS_LEDGER_DEBUG === '1';
+function mark(label: string, started: number): void {
+  if (DEBUG) console.log(`[go-ledger] ${label} ${(performance.now() - started).toFixed(0)}ms`);
+}
+const COMPACT_TTL_MS = 300_000;
 const LOCK_STALE_MS = 30 * 60_000;
 const MAX_CACHE_AGE_MS = 45 * 24 * 3600_000;
 
@@ -169,20 +175,28 @@ async function scanDb(
     // is correct even when rowid order and time_created disagree.
     let cursor = 0;
     while (cursor < max) {
+      const sliceStarted = performance.now();
       const ids = database.prepare(
-        `SELECT rowid AS rowid FROM ${table} WHERE time_created >= ? AND rowid > ? ORDER BY rowid ASC LIMIT 500`,
+        `SELECT rowid AS rowid FROM ${table} WHERE time_created >= ? AND rowid > ? ORDER BY rowid ASC LIMIT 200`,
       ).all(since, cursor) as Array<{ rowid: number }>;
       if (!ids.length) break;
       const min = ids[0].rowid;
       const last = ids[ids.length - 1].rowid;
+      // Fetch exactly the qualifying rowids. A rowid range would also read
+      // every non-Go row between them (the 2.8s health stall this replaces).
+      const marks = ids.map((row) => '?').join(',');
       const batch = database.prepare(
-        `SELECT rowid AS rowid, data, time_created FROM ${table} WHERE rowid >= ? AND rowid <= ? AND time_created >= ? ORDER BY rowid ASC`,
-      ).all(min, last, since) as Array<{ rowid: number; data: string; time_created: number }>;
-      for (const row of batch) {
+        `SELECT rowid AS rowid, data, time_created FROM ${table} WHERE rowid IN (${marks}) ORDER BY rowid ASC`,
+      ).all(...ids.map((row) => row.rowid)) as Array<{ rowid: number; data: string; time_created: number }>;
+      for (let i = 0; i < batch.length; i++) {
+        const row = batch[i];
         const spend = spendFromMessage(dbPath, row.rowid, row.data, Number(row.time_created), catalog);
         if (spend) out.push({ ...spend, key: `${dbPath}:${row.rowid}` });
+        if (i > 0 && i % 40 === 0) await tick();
       }
       cursor = last;
+      const sliceMs = performance.now() - sliceStarted;
+      if (DEBUG && sliceMs > 150) console.log(`[go-ledger] slow backfill slice ${sliceMs.toFixed(0)}ms rows=${batch.length} range=${min}-${last}`);
       await tick();
     }
     cache.dbs[dbPath] = { maxRowid: max, backfillDone: true };
@@ -190,16 +204,21 @@ async function scanDb(
     // Incremental pass: only new rowids since the last run.
     let cursor = Math.max(1, state.maxRowid + 1);
     while (cursor <= max) {
+      const sliceStarted = performance.now();
       const batch = database.prepare(
-        `SELECT rowid AS rowid, data, time_created FROM ${table} WHERE rowid >= ? AND rowid <= ? ORDER BY rowid ASC LIMIT 1000`,
+        `SELECT rowid AS rowid, data, time_created FROM ${table} WHERE rowid >= ? AND rowid <= ? ORDER BY rowid ASC LIMIT 200`,
       ).all(cursor, max) as Array<{ rowid: number; data: string; time_created: number }>;
       if (!batch.length) break;
-      for (const row of batch) {
+      for (let i = 0; i < batch.length; i++) {
+        const row = batch[i];
         if (Number(row.time_created) < since) continue;
         const spend = spendFromMessage(dbPath, row.rowid, row.data, Number(row.time_created), catalog);
         if (spend) out.push({ ...spend, key: `${dbPath}:${row.rowid}` });
+        if (i > 0 && i % 40 === 0) await tick();
       }
       cursor = batch[batch.length - 1].rowid + 1;
+      const sliceMs = performance.now() - sliceStarted;
+      if (DEBUG && sliceMs > 150) console.log(`[go-ledger] slow forward slice ${sliceMs.toFixed(0)}ms rows=${batch.length}`);
       await tick();
     }
     cache.dbs[dbPath] = { maxRowid: max, backfillDone: true };
@@ -224,6 +243,7 @@ async function scanJsonl(catalog: Map<string, CatalogModel>, cache: LedgerCache,
     let partial = '';
     while (position < end) {
       const want = Math.min(chunk.length, end - position);
+      const chunkStarted = performance.now();
       const { bytesRead } = await handle.read(chunk, 0, want, position);
       if (bytesRead <= 0) break;
       position += bytesRead;
@@ -234,6 +254,8 @@ async function scanJsonl(catalog: Map<string, CatalogModel>, cache: LedgerCache,
         const spend = spendFromCostLine(line, catalog, since);
         if (spend) out.push({ ...spend, key: `${spend.model}:${Math.round(spend.ts / 5000)}:${spend.input}:${spend.output}:${spend.cacheRead}:${spend.cacheWrite}` });
       }
+      const chunkMs = performance.now() - chunkStarted;
+      if (DEBUG && chunkMs > 150) console.log(`[go-ledger] slow jsonl chunk ${chunkMs.toFixed(0)}ms bytes=${bytesRead}`);
       await tick();
     }
     if (partial.trim()) {
@@ -262,9 +284,12 @@ export async function refreshLedger(force = false): Promise<void> {
     if (since < cache.since - 3600_000) cache = emptyCache(since);
     cache.since = Math.min(cache.since || since, since);
 
+    let phase = performance.now();
     const catalog = await loadCatalog();
+    mark('catalog', phase);
     const added: GoSpendRow[] = [];
     const Database = loadBetterSqlite();
+    phase = performance.now();
     if (Database) {
       for (const dbPath of dbPaths()) {
         try { if (!fs.existsSync(dbPath)) continue; } catch { continue; }
@@ -278,13 +303,28 @@ export async function refreshLedger(force = false): Promise<void> {
         finally { try { database?.close(); } catch { /* gone */ } }
       }
     }
+    mark('db scan', phase);
+    phase = performance.now();
     added.push(...await scanJsonl(catalog.models, cache, since));
-
+    mark('jsonl scan', phase);
+    // No new spend: keep the compact graph fresh without re-merging and
+    // rewriting the 12 MB row cache or re-aggregating three plans. The
+    // anchored chart only needs a new timestamp; the numbers did not change.
+    if (added.length === 0 && cache.rows.length > 0 && readLedgerUsage('go-plus')) {
+      touchLedgerUsageCache();
+      mark('no new rows', phase);
+      return;
+    }
+    phase = performance.now();
     cache.rows = mergeRows(cache.rows, added);
+    mark('merge', phase);
+    phase = performance.now();
     cache.generatedAt = new Date().toISOString();
     cache.catalogSource = catalog.source;
     cache.catalogModels = catalog.models.size;
     writeAtomic(ledgerFile(), cache);
+    mark('write ledger', phase);
+    phase = performance.now();
 
     const usage: LedgerUsageCache = {
       version: CACHE_VERSION,
@@ -296,9 +336,13 @@ export async function refreshLedger(force = false): Promise<void> {
       plans: {},
     };
     for (const plan of ['go', 'go-plus', 'go-teams'] as GoPlan[]) {
+      const started = performance.now();
       usage.plans[plan] = aggregate(cache.rows, plan, now, readGoPlanStart(now));
+      mark(`aggregate ${plan}`, started);
+      await tick();
     }
     writeLedgerUsageCache(usage);
+    mark('write usage', phase);
   } finally {
     releaseLock();
   }
@@ -317,7 +361,13 @@ export function ensureLedgerRefresh(maxAgeMs = COMPACT_TTL_MS): void {
   if (age != null && age >= 0 && age < maxAgeMs) return;
   if (Date.now() - lastAttempt < 5_000) return;
   lastAttempt = Date.now();
-  inflight = refreshLedger(false)
-    .catch(() => { /* keep the last good cache */ })
-    .finally(() => { inflight = null; });
+  // Defer the first synchronous stretch until after the request (and its
+  // response) has had a turn. The scan itself yields between 40-row slices.
+  inflight = new Promise<void>((resolve) => {
+    setImmediate(() => {
+      refreshLedger(false)
+        .catch(() => { /* keep the last good cache */ })
+        .finally(() => { inflight = null; resolve(); });
+    });
+  });
 }

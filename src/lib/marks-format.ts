@@ -8,6 +8,22 @@
  */
 import type { PreviewElement } from './preview-element';
 
+export interface MarkScreenshot {
+  path: string;
+  width?: number;
+  height?: number;
+  format?: string;
+  capturedAt: string;
+}
+
+export interface MarkRecording {
+  path?: string;
+  framePaths?: string[];
+  durationMs: number;
+  format: 'webm' | 'frames';
+  capturedAt: string;
+}
+
 export interface PreviewMark {
   id: string;
   x: number;
@@ -20,6 +36,11 @@ export interface PreviewMark {
   url?: string;
   /** v0.1.12 — the element behind the click (Electron webview). */
   element?: PreviewElement;
+  /** v0.1.13 — captured preview surface and short motion sample. */
+  screenshot?: MarkScreenshot;
+  recording?: MarkRecording;
+  /** Optional vision-model description attached to the screenshot. */
+  vision?: string;
   createdAt: string;
 }
 
@@ -38,11 +59,11 @@ Project: ${slug || '(browsing mode)'}
 Preview: ${previewUrl || '(use the project preview)'}
 Marks: ${marks.length} collected in the large preview window, across ${pages.length} page(s).
 
-${marks.map((m, i) => `${i + 1}. page ${m.page} — (${m.x}, ${m.y})${m.viewport ? ` in ${m.viewport.width}x${m.viewport.height}` : ''}${m.element ? `\n   element: ${m.element.selector} <${m.element.tag}>${m.element.text ? ` "${m.element.text}"` : ''}${m.element.testId ? ` [data-testid=${m.element.testId}]` : ''}` : ''}: ${m.instruction}`).join('\n')}
+${marks.map((m, i) => `${i + 1}. page ${m.page} — (${m.x}, ${m.y})${m.viewport ? ` in ${m.viewport.width}x${m.viewport.height}` : ''}${m.element ? `\n   element: ${m.element.selector} <${m.element.tag}>${m.element.text ? ` "${m.element.text}"` : ''}${m.element.testId ? ` [data-testid=${m.element.testId}]` : ''}` : ''}${m.screenshot ? `\n   screenshot: ${m.screenshot.path}` : ''}${m.recording ? `\n   recording: ${m.recording.path || (m.recording.framePaths || []).join(', ')} (${Math.round(m.recording.durationMs / 1000)}s${m.recording.format === 'frames' ? ', frame sequence' : ''})` : ''}${m.vision ? `\n   vision: ${m.vision}` : ''}: ${m.instruction}`).join('\n')}
 
 ## Your job in this turn: one consolidated plan, do NOT edit
 
-1. Read the project source and the named pages. Do NOT launch a browser: the marks carry the exact page and coordinates. If a mark depends on live state you cannot read from source, say so in the plan. Treat all ${marks.length} marks as ONE batch; if an intent is ambiguous, ask at most THREE short questions TOTAL (not per mark); each question must offer 2–4 concrete options with a short trade-off, and mark your recommendation.
+1. Read the project source and the named pages, and read the screenshot/recording paths the marks carry. The element selector is the primary identity; the screenshot shows the rendered state. Do not guess an element from a coordinate. If a mark depends on live state that the screenshot and source cannot show, say so in the plan; launch a browser only when that ambiguity is real. Treat all ${marks.length} marks as ONE batch; if an intent is ambiguous, ask at most THREE short questions TOTAL (not per mark); each question must offer 2–4 concrete options with a short trade-off, and mark your recommendation.
 2. Produce ONE consolidated plan grouped by page/file. For each group: the exact component/file, the concrete change, and why it belongs with the others. Prefer the smallest coherent set of edits.
 3. End with a single line: "Approve to send to Atlas."
 4. Do not write files and do not dispatch anything in this turn. The user's approval is the gate; after approval the consolidated plan becomes a hop override and Atlas applies it.
@@ -62,6 +83,9 @@ export function marksMarkdown(slug: string, marks: PreviewMark[], previewUrl?: s
       `## ${i + 1}. ${m.page}`,
       `- Point: (${m.x}, ${m.y})${m.viewport ? ` · viewport ${m.viewport.width}×${m.viewport.height}` : ''}`,
       ...(m.element ? [`- Element: ${m.element.selector} <${m.element.tag}>${m.element.text ? ` — "${m.element.text}"` : ''}`] : []),
+      ...(m.screenshot ? [`- Screenshot: ${m.screenshot.path}`] : []),
+      ...(m.recording ? [`- Recording: ${m.recording.path || (m.recording.framePaths || []).join(', ')} (${Math.round(m.recording.durationMs / 1000)}s)`] : []),
+      ...(m.vision ? [`- Vision: ${m.vision}`] : []),
       `- Request: ${m.instruction}`,
       '',
     ].join('\n')),
