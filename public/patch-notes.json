@@ -1,16 +1,28 @@
 {
   "updatedAt": "2026-12-01",
-  "current": "0.1.14",
+  "current": "0.1.15",
   "opencode": {
     "package": "@opencode/cli",
-    "tested": "2.4.2",
+    "tested": "2.4.3",
     "min": "2.3.0",
     "gate": "approved",
-    "gateDate": "2026-11-26",
+    "gateDate": "2026-12-01",
     "gateCommand": "npm run opencode:gate -- --version <version> --install",
-    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.2 passed the full gate on 2026-11-26 (the first run hit a transient v2-session-list 503; the clean retry passed all checks)."
+    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.3 passed the full gate on 2026-12-01 (v2 API, sessions, token usage, abort and schema all green)."
   },
   "releases": [
+    {
+      "version": "0.1.15",
+      "date": "2026-12-01",
+      "title": "OpenCode 2.4.3",
+      "highlights": [
+        "The isolated gate approved OpenCode 2.4.3: v2 API, sessions, token usage, abort and schema.",
+        "CLI and plugin are pinned to 2.4.3; the installed binary reports opencode v2.4.3.",
+        "The cross-spawn 7.1.2 override closes the newly disclosed critical advisory inherited by the 2.4.2 tree.",
+        "Rollback remains @opencode 2.4.2 plus the pre-update DB/auth backup.",
+        "Gates: 8/8 hygiene, 70/70 suites, v0.1.15 UI gate, build:app."
+      ]
+    },
     {
       "version": "0.1.14",
       "date": "2026-12-01",

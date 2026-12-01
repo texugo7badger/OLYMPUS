@@ -68,7 +68,9 @@ confidence, and the gate short-circuits only when both specific tags match.
 
 ## Latest
 
-**v0.1.14 — Stability & walk truth.** The watchdog now uses the I/O-free `/ping`, never replaces a live Next process, and treats an active Apollo turn or a live walk as a hard no-restart. A restart restores the persisted project even without a walk lock. Memory pressure pauses background work and reduces hop concurrency; the first GPU crash relaunches into software mode without killing Next; dev-server RSS is surfaced. The walker's preflight respects `after`, finalize is invalidated by unfinished hops, QA repairs key by the root hop (no recursive names), and the hop ceiling/silence are 10 min/90 s. The AIME run is re-finalized with the deterministic gate.
+**v0.1.15 — OpenCode 2.4.3.** The isolated conformance gate approved v2.4.3 (v2 API, sessions, token usage, abort, schema); CLI and plugin are pinned to 2.4.3, the patch-notes surface records the gate, and the cross-spawn advisory is closed by a 7.1.2 override. The 2.4.2 session/DB path remains the rollback.
+
+**v0.1.14 was Stability & walk truth.** The watchdog now uses the I/O-free `/ping`, never replaces a live Next process, and treats an active Apollo turn or a live walk as a hard no-restart. A restart restores the persisted project even without a walk lock. Memory pressure pauses background work and reduces hop concurrency; the first GPU crash relaunches into software mode without killing Next; dev-server RSS is surfaced. The walker's preflight respects `after`, finalize is invalidated by unfinished hops, QA repairs key by the root hop (no recursive names), and the hop ceiling/silence are 10 min/90 s. The AIME run is re-finalized with the deterministic gate.
 
 **v0.1.13 was Marks 2.0.** A mark is now an artifact: the DOM element behind the click (stable selector, tag, role, `aria-label`, `data-testid`, text, rect, styles and a short HTML snippet) plus a PNG screenshot and an optional 6s recording assembled to WebM by ffmpeg. Both preview windows capture them, the mark store only accepts paths inside `~/.olympus/marks`, and the Apollo prompt names the selector and files instead of forbidding the browser. A failed capture never drops the mark; it falls back to the element plus coordinates.
 
@@ -124,7 +126,7 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**69 PASS / 0 FAIL / 0 declared skip** across 69 suites is the v0.1.14 stable
+**70 PASS / 0 FAIL / 0 declared skip** across 70 suites is the v0.1.15 stable
 gate (37 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.2 gate was 57/57.
 `npm run hygiene -- --battery` runs all eight gates. The 100-hop deterministic

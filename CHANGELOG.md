@@ -2,6 +2,20 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.15] — 2026-12-01
+
+### OpenCode 2.4.3
+
+- **Approved by the isolated gate:** v2 API, session list/create, agent/model
+  select, token usage, abort and schema all passed on 2.4.3.
+- **Pins:** `@opencode/cli` and `@opencode/plugin` 2.4.2 → 2.4.3; the real
+  binary reports `opencode v2.4.3`.
+- **Security:** `cross-spawn` 7.1.2 override closes the critical advisory
+  inherited by the 2.4.2 tree.
+- **Rollback:** the 2.4.2 packages and the pre-update DB/auth backup remain
+  the rollback path; the gate report is `~/.olympus/opencode-updates/2.4.3/`.
+- **Gates:** 8/8 hygiene, **70/70 suites**, v0.1.15 UI gate, `build:app`.
+
 ## [v0.1.14] — 2026-12-01
 
 ### Stability & walk truth
