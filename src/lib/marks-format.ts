@@ -6,6 +6,8 @@
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
+import type { PreviewElement } from './preview-element';
+
 export interface PreviewMark {
   id: string;
   x: number;
@@ -16,6 +18,8 @@ export interface PreviewMark {
   viewport?: { width: number; height: number };
   /** the preview URL at capture time (useful when the port changes) */
   url?: string;
+  /** v0.1.12 — the element behind the click (Electron webview). */
+  element?: PreviewElement;
   createdAt: string;
 }
 
@@ -34,7 +38,7 @@ Project: ${slug || '(browsing mode)'}
 Preview: ${previewUrl || '(use the project preview)'}
 Marks: ${marks.length} collected in the large preview window, across ${pages.length} page(s).
 
-${marks.map((m, i) => `${i + 1}. page ${m.page} — (${m.x}, ${m.y})${m.viewport ? ` in ${m.viewport.width}x${m.viewport.height}` : ''}: ${m.instruction}`).join('\n')}
+${marks.map((m, i) => `${i + 1}. page ${m.page} — (${m.x}, ${m.y})${m.viewport ? ` in ${m.viewport.width}x${m.viewport.height}` : ''}${m.element ? `\n   element: ${m.element.selector} <${m.element.tag}>${m.element.text ? ` "${m.element.text}"` : ''}${m.element.testId ? ` [data-testid=${m.element.testId}]` : ''}` : ''}: ${m.instruction}`).join('\n')}
 
 ## Your job in this turn: one consolidated plan, do NOT edit
 
@@ -57,6 +61,7 @@ export function marksMarkdown(slug: string, marks: PreviewMark[], previewUrl?: s
     ...marks.map((m, i) => [
       `## ${i + 1}. ${m.page}`,
       `- Point: (${m.x}, ${m.y})${m.viewport ? ` · viewport ${m.viewport.width}×${m.viewport.height}` : ''}`,
+      ...(m.element ? [`- Element: ${m.element.selector} <${m.element.tag}>${m.element.text ? ` — "${m.element.text}"` : ''}`] : []),
       `- Request: ${m.instruction}`,
       '',
     ].join('\n')),

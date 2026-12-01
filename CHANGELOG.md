@@ -2,6 +2,30 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.12] — 2026-12-01
+
+### Cost/GO stability and the isolated console
+
+- **Incremental ledger, off the request path.** `go-ledger.ts` uses the
+  `time_created` index to find the current subscription window by rowid,
+  reads it in 500-row batches with a yield between each, then scans forward by
+  rowid. `cost.jsonl` is read from its last byte offset. The compact
+  `~/.olympus/go-usage-cache.json` is all `/go-usage` and `/burn` read.
+- **Correct backfill.** Rowid order and `time_created` can disagree; the first
+  pass no longer stops at the first old row. Current window: 57,947 rows,
+  US$ 98.8 local attribution, US$ 149.6 cap, 241 forecast points.
+- **GO console isolated.** A separate BrowserWindow with its own preload reads
+  the visible percentages every 30s and posts them to
+  `/api/olympus/go-usage/console/raw`; `render-process-gone` is contained.
+- **Chart guards.** Invalid dates, NaN points and empty series are rejected;
+  a slow response keeps the last graph and labels it stale; the 12s abort is
+  gone.
+- **Marks foundation.** A click now captures the DOM element (selector, tag,
+  role, aria-label, test id, text, rect, styles, short HTML) through
+  `executeWebviewJs`; the prompt names it. Screenshot and recording follow in
+  v0.1.13.
+- **Gates.** 8/8 hygiene, **67/67 suites**, v0.1.12 UI gate, `build:app`.
+
 ## [v0.1.11] — 2026-11-30
 
 ### P0 stability hotfix

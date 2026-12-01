@@ -27,6 +27,9 @@ interface Usage {
     monthlyPct: number | null; source: 'console' | 'mixed' | 'local';
     forecast?: Forecast | null; anchorAt?: string | null;
   };
+  ledgerRows?: number;
+  ledgerAgeMs?: number | null;
+  warming?: boolean;
 }
 
 const PLAN_LABEL: Record<string, string> = { go: 'Go', 'go-plus': 'Go Plus', 'go-teams': 'Go Teams' };
@@ -43,9 +46,33 @@ function moneyPct(v: number): string {
   return `${v >= 100 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, '')}%`;
 }
 
+const finite = (v: unknown, fallback = 0): number => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+const validDate = (v?: string | null): boolean => Number.isFinite(Date.parse(String(v ?? '')));
+
+function sanitizeForecast(raw: Forecast | null | undefined): Forecast | null {
+  if (!raw || !validDate(raw.periodStart) || !validDate(raw.resetAt)) return null;
+  const points = Array.isArray(raw.points)
+    ? raw.points
+      .filter((p) => p && validDate(p.ts) && Number.isFinite(Number(p.pct)))
+      .map((p) => ({ ts: String(p.ts), pct: Math.max(0, Math.min(999, Number(p.pct))) }))
+      .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts))
+    : [];
+  return {
+    ...raw,
+    currentPct: Math.max(0, finite(raw.currentPct)),
+    projectedPct: Math.max(0, finite(raw.projectedPct)),
+    dailyPct: Math.max(0, finite(raw.dailyPct)),
+    points,
+  };
+}
+
 export default function GoForecastChart() {
   const [data, setData] = useState<Usage | null>(null);
   const [error, setError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,19 +87,23 @@ export default function GoForecastChart() {
       }
     } catch { /* private mode */ }
     const load = async () => {
+      // v0.1.12 — never abort at 12s and blank a chart that already has data.
+      // The route is a compact-cache read; a slow response keeps the last
+      // valid graph and shows "stale", it does not become a skeleton.
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 12_000);
+      const timer = setTimeout(() => ctrl.abort(), 20_000);
+      if (!cancelled) setRefreshing(true);
       try {
         const r = await fetch('/api/olympus/go-usage', { cache: 'no-store', signal: ctrl.signal });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const d = await r.json();
-        if (!cancelled) {
+        if (!cancelled && d && typeof d === 'object') {
           setData(d);
           setError(false);
           try { localStorage.setItem('olympus:go-usage-cache', JSON.stringify(d)); } catch { /* private */ }
         }
       } catch { if (!cancelled) setError(true); }
-      finally { clearTimeout(timer); }
+      finally { clearTimeout(timer); if (!cancelled) setRefreshing(false); }
     };
     void load();
     const iv = setInterval(() => { void load(); }, 60_000);
@@ -94,14 +125,22 @@ export default function GoForecastChart() {
 
   // v0.0.96 — the account forecast (console anchor + local delta) is the
   // top line; the per-model forecast remains the fallback when no anchor.
-  const f = data.account?.forecast ?? data.forecast;
+  // v0.1.12 — reject invalid dates/NaN points before they become an SVG path.
+  const f = sanitizeForecast(data.account?.forecast ?? data.forecast);
   const accountSource = data.account?.source;
   const plan = PLAN_LABEL[String(data.plan || 'go-plus')] ?? 'Go Plus';
+  const anchorPct = finite(data.account?.monthlyPct, NaN);
   if (!f) {
     return (
       <div className="rounded-xl border border-olympus-gold/15 bg-olympus-card px-3 py-2.5">
         <div className="flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-wide text-olympus-gold"><TrendingUp size={11} /> {plan} pace</div>
-        <p className="mt-1 text-[10px] text-olympus-text-dim">No measured monthly usage in the local ledger yet — the forecast starts with the first priced turn. The console is authoritative.</p>
+        {Number.isFinite(anchorPct) ? (
+          <p className="mt-1 text-[10px] text-olympus-text-dim">
+            Console anchor: <span className="text-olympus-gold">{moneyPct(anchorPct)}</span> of the monthly limit. A forecast needs a valid subscription period and cap; the console remains authoritative.
+          </p>
+        ) : (
+          <p className="mt-1 text-[10px] text-olympus-text-dim">No measured monthly usage yet — the forecast starts with the first priced turn. The console is authoritative.</p>
+        )}
       </div>
     );
   }
@@ -119,8 +158,9 @@ export default function GoForecastChart() {
   const xReset = x(reset);
   const hitTs = f.hitAt ? Date.parse(f.hitAt) : null;
   const xHit = hitTs ? x(hitTs) : null;
-  const actual = [...f.points].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  const actual = f.points;
   const actualPath = actual.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(Date.parse(p.ts)).toFixed(1)} ${y(p.pct).toFixed(1)}`).join(' ');
+  const stale = refreshing || Boolean(error) || (typeof data.ledgerAgeMs === 'number' && data.ledgerAgeMs > 10 * 60_000);
   const forecastPath = `M ${xNow.toFixed(1)} ${y(f.currentPct).toFixed(1)} L ${xReset.toFixed(1)} ${y(f.projectedPct).toFixed(1)}`;
   const hatchPath = `M ${xNow.toFixed(1)} ${y(f.currentPct).toFixed(1)} L ${xReset.toFixed(1)} ${y(f.projectedPct).toFixed(1)} L ${xReset.toFixed(1)} ${y(0).toFixed(1)} L ${xNow.toFixed(1)} ${y(0).toFixed(1)} Z`;
   const gridValues: number[] = [];
@@ -174,7 +214,7 @@ export default function GoForecastChart() {
 
         {/* The forecast area is hatched, never a filled promise. */}
         <path d={hatchPath} fill="url(#go-forecast-hatch)" />
-        <path d={actualPath} fill="none" stroke="#7BAE8E" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        {actualPath && <path d={actualPath} fill="none" stroke="#7BAE8E" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
         <path d={forecastPath} fill="none" stroke="#D4A574" strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round" />
 
         {xHit !== null && (
@@ -197,7 +237,10 @@ export default function GoForecastChart() {
       </svg>
 
       <footer className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[8px] font-mono text-olympus-text-dim">
-        <span>Average {pace}% a day · {f.points.length} ledger point{f.points.length === 1 ? '' : 's'}</span>
+        <span>
+          Average {pace}% a day · {actual.length} ledger point{actual.length === 1 ? '' : 's'}
+          {stale ? <span className="ml-1 text-olympus-gold/80">· {refreshing ? 'refreshing…' : 'stale — console authoritative'}</span> : null}
+        </span>
         <span className="flex items-center gap-2">
           <span className="flex items-center gap-1"><span className="h-[2px] w-4 bg-olympus-green" /> Usage</span>
           <span className="flex items-center gap-1"><span className="h-[2px] w-4 border-t border-dashed border-olympus-gold" /> Forecast</span>

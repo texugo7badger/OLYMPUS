@@ -68,7 +68,9 @@ confidence, and the gate short-circuits only when both specific tags match.
 
 ## Latest
 
-**v0.1.11 — P0 stability hotfix.** Cost/GO no longer scans the 812 MB ledger on the request thread (the restart/EADDRINUSE loop), external Next servers are attached without a 60s wait, a restart mid-walk restores its campaign, and OLYMPUS is no longer pinned in the dock: close/hibernate lives in the Linux tray/statusbar. Marks 2.0 and the isolated GO console follow in v0.1.12/v0.1.13.
+**v0.1.12 — Cost/GO stability.** The local attribution now comes from a chunked, incremental ledger served from a compact cache: `/go-usage` and `/burn` answer in milliseconds while the 812 MB DB is scanned by `time_created` rowid in the background. The forecast rejects invalid dates and NaN points and keeps the last valid graph labelled stale. The authenticated GO console opens in its own BrowserWindow, so a console renderer crash cannot reload OLYMPUS. Marks now capture the DOM element behind the click; screenshot and 5–10s recording follow in v0.1.13.
+
+**v0.1.11 was the P0 stability hotfix.** Cost/GO no longer scans the 812 MB ledger on the request thread, external Next servers are attached without a 60s wait, a restart mid-walk restores its campaign, and OLYMPUS is no longer pinned in the dock: close/hibernate lives in the Linux tray/statusbar.
 
 **v0.1.10 was the modal and i18n patch.** The Atlas evidence modal now portals to the body with the same high z-index and strong blur as the task sheet, so the resize grip, brain controls and status bar can never sit above it. Settings headings follow all seven languages. Everything from v0.1.9 remains: the clean 1920×1080 screenshot, the 79-seed/51-knowledge/187-project-memory base, MCP profiles + Craft focus, clean boot/Smooth and the cost-free status bar.
 
@@ -118,8 +120,8 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**66 PASS / 0 FAIL / 0 declared skip** across 66 suites is the v0.1.7 stable
-gate (35 public in a clean clone; the tracked-local suites need the live
+**67 PASS / 0 FAIL / 0 declared skip** across 67 suites is the v0.1.12 stable
+gate (36 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.2 gate was 57/57.
 `npm run hygiene -- --battery` runs all eight gates. The 100-hop deterministic
 certification passed (100/100, p50/p95 189/225 ms); the 8-hour model soak is

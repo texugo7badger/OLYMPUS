@@ -19,6 +19,7 @@ import { useOlympus } from '@/lib/olympus-store';
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip'; // P9 — replaces native title=
 import { normalizePreviewUrl } from '@/lib/live-preview-url';
+import { capturePreviewElement, type PreviewElement } from '@/lib/preview-element';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import PreviewSurface from './preview-surface';
 import { useHopParts } from '@/lib/hop-stream';
@@ -70,11 +71,11 @@ export default function LivePreview() {
   const [shareError, setShareError] = useState<string | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [dMode, setDMode] = useState<'live-tunnel' | 'proxy' | null>(null);
-  const [pendingMark, setPendingMark] = useState<{ x: number; y: number } | null>(null);
+  const [pendingMark, setPendingMark] = useState<{ x: number; y: number; element?: PreviewElement | null } | null>(null);
   const [instruction, setInstruction] = useState('');
   // v0.1.0 — THE MARK QUEUE. Marks accumulate (durable on disk) and one
   // button sends the whole batch to Apollo in a single planning turn.
-  type QueuedMark = { id?: string; x: number; y: number; page: string; instruction: string; viewport?: { width: number; height: number }; url?: string; createdAt?: string };
+  type QueuedMark = { id?: string; x: number; y: number; page: string; instruction: string; viewport?: { width: number; height: number }; url?: string; element?: PreviewElement | null; createdAt?: string };
   const [queuedMarks, setQueuedMarks] = useState<QueuedMark[]>([]);
   const [queueBusy, setQueueBusy] = useState(false);
   const [queueTick, setQueueTick] = useState(0);
@@ -212,13 +213,18 @@ export default function LivePreview() {
     if (!markMode) return;
     noteInteraction();
     // v0.0.90 — the pixel is the PREVIEW SURFACE's CSS pixel, not the app
-    // container's: a phone/tablet preset can be narrower than the pane. Both
-    // the mark and the viewport Athena receives come from the same rect.
+    // container's: a phone/tablet preset can be narrower than the pane.
     const rect = (surfaceRef.current ?? containerRef.current)?.getBoundingClientRect();
     if (!rect) return;
-    setPendingMark({ x: Math.round(e.clientX - rect.left), y: Math.round(e.clientY - rect.top) });
+    const x = Math.round(e.clientX - rect.left);
+    const y = Math.round(e.clientY - rect.top);
+    setPendingMark({ x, y });
     setMarkMode(false);
-  }, [markMode]);
+    // v0.1.12 — capture the element behind the click (Electron webview).
+    void capturePreviewElement(customUrl ?? preferredUrl, x, y).then((element) => {
+      if (element) setPendingMark((prev) => (prev && prev.x === x && prev.y === y ? { ...prev, element } : prev));
+    });
+  }, [markMode, customUrl, preferredUrl]);
 
   const markTargetUrl = useCallback(() => customUrl ?? preferredUrl, [customUrl, preferredUrl]);
   const markPage = useCallback(() => {
@@ -259,6 +265,7 @@ export default function LivePreview() {
         instruction: instruction.trim(),
         viewport: markViewport(),
         url: markTargetUrl(),
+        element: pendingMark.element ?? undefined,
         createdAt: new Date().toISOString(),
       };
       const r = await fetch('/api/olympus/marks', {
@@ -309,6 +316,7 @@ export default function LivePreview() {
           instruction: instruction.trim(),
           viewport: markViewport(),
           url: markTargetUrl(),
+          element: pendingMark.element ?? undefined,
           createdAt: new Date().toISOString(),
         };
         const saved = await fetch('/api/olympus/marks', {
@@ -395,7 +403,7 @@ export default function LivePreview() {
         body: JSON.stringify({
           slug: activeProject?.slug,
           instruction: instruction.trim(),
-          mark: { x: pendingMark.x, y: pendingMark.y },
+          mark: { x: pendingMark.x, y: pendingMark.y, element: pendingMark.element ?? undefined },
           viewport,
           previewUrl: previewTarget,
           route: previewPath,

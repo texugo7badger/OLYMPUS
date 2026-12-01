@@ -64,6 +64,13 @@ const olympusApi = {
   },
 
   /**
+   * v0.1.12 — open the GO console in an isolated window (never the main
+   * renderer). The window syncs its own anchor every 30s.
+   */
+  openGoConsole: (url: string): Promise<boolean> =>
+    (validUrl(url) ? ipcRenderer.invoke('olympus:open-go-console', url) : Promise.resolve(false)),
+
+  /**
    * Execute JavaScript inside a <webview> identified by URL hint.
    */
   executeWebviewJs: (urlHint: string, code: string): Promise<unknown> =>

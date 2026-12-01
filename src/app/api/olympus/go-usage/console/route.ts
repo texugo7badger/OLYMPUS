@@ -14,7 +14,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
-import { peekUsageSnapshot, readGoPlan, writeGoPlan, type GoPlan } from '@/lib/go-usage';
+import { getFastUsageSnapshot, peekUsageSnapshot, readGoPlan, writeGoPlan, type GoPlan } from '@/lib/go-usage';
+import { ensureLedgerRefresh } from '@/lib/go-ledger';
 import { normalizeAnchor, readGoConsoleAnchor, writeGoConsoleAnchor } from '@/lib/go-console';
 
 export const runtime = 'nodejs';
@@ -61,7 +62,10 @@ export async function POST(req: NextRequest) {
   // snapshot when one exists, otherwise the previous anchor's attribution —
   // the console percentages are the graph, and the next sync picks up the
   // fresh spend once the Cost/usage route has warmed the cache.
-  const snap = peekUsageSnapshot(plan);
+  // v0.1.12 — the background compact cache is a fast fallback when no
+  // in-memory snapshot exists; it never scans the ledger on this request.
+  const snap = peekUsageSnapshot(plan) ?? getFastUsageSnapshot(plan);
+  void ensureLedgerRefresh();
   const prev = readGoConsoleAnchor();
   const account = snap?.usage.account;
   const spendMonthUsd = account?.spendMonthUsd ?? prev?.localSpendMonthUsd ?? 0;

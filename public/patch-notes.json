@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-28",
-  "current": "0.1.11",
+  "updatedAt": "2026-12-01",
+  "current": "0.1.12",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.2",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.2 passed the full gate on 2026-11-26 (the first run hit a transient v2-session-list 503; the clean retry passed all checks)."
   },
   "releases": [
+    {
+      "version": "0.1.12",
+      "date": "2026-12-01",
+      "title": "Cost/GO stability",
+      "highlights": [
+        "The GO ledger runs incrementally in the background: time-indexed rowid batches, a byte-offset cost.jsonl read, and a compact cache. /go-usage and /burn answer in milliseconds; /health stays responsive.",
+        "The forecast rejects invalid dates and NaN points, keeps the last valid graph and labels it stale instead of blanking; the 12s abort is gone.",
+        "The authenticated GO console opens in an isolated BrowserWindow with its own preload and crash boundary; a console renderer crash cannot reload OLYMPUS.",
+        "Marks capture the DOM element behind the click (selector, role, test id, text, rect, styles, HTML) and the Apollo prompt names it.",
+        "Gates: 8/8 hygiene, 67/67 suites, v0.1.12 UI gate, build:app."
+      ]
+    },
     {
       "version": "0.1.11",
       "date": "2026-11-30",

@@ -14,7 +14,7 @@ import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { withTtl } from '@/lib/ttl-cache';
 import { accountWindows, readGoConsoleAnchor } from '@/lib/go-console';
-import { peekUsageSnapshot, readGoPlan } from '@/lib/go-usage';
+import { getFastUsageSnapshot, peekUsageSnapshot, readGoPlan } from '@/lib/go-usage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   const body = await withTtl('go-usage-meter', () => {
     const plan = readGoPlan();
     const anchor = readGoConsoleAnchor();
-    const snap = peekUsageSnapshot(plan);
+    const snap = peekUsageSnapshot(plan) ?? getFastUsageSnapshot(plan);
     const usage = snap?.usage ?? null;
     const aw = accountWindows({
       anchor,

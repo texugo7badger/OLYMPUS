@@ -506,6 +506,8 @@ function waitForNext(): Promise<void> {
 let mainWindow: BrowserWindow | null = null;
 // v0.0.84 edit — the live hibernation HUD (a compact /m window, not the app).
 let hudWindow: BrowserWindow | null = null;
+/** v0.1.12 — the GO console lives in its own renderer, never the main window. */
+let goConsoleWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let hibernating = false;
 let hibernationWatch: ReturnType<typeof setInterval> | null = null;
@@ -925,12 +927,12 @@ function getJson(pathname: string): Promise<any> {
   });
 }
 
-function postJson(pathname: string, body: unknown, timeoutMs = 5_000): Promise<any> {
+function postJson(pathname: string, body: unknown, timeoutMs = 5_000, extraHeaders: Record<string, string> = {}): Promise<any> {
   return new Promise((resolve) => {
     const payload = JSON.stringify(body ?? {});
     const req = http.request(`${BASE_URL}${pathname}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), ...extraHeaders },
       timeout: timeoutMs,
     }, (res) => {
       let text = '';
@@ -1607,6 +1609,57 @@ function createWindow() {
 ipcMain.handle('olympus:open-external', (_e, url: string) => {
   if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return;
   shell.openExternal(url);
+});
+
+/**
+ * v0.1.12 — open the authenticated GO console in an isolated BrowserWindow.
+ * A renderer crash there cannot reload or kill the main OLYMPUS window. The
+ * window uses the default session, so the existing console login is kept.
+ */
+async function openGoConsoleWindow(url: string): Promise<boolean> {
+  if (typeof url !== 'string' || !/^https:\/\/opencode\.ai\/console/i.test(url)) return false;
+  if (goConsoleWindow && !goConsoleWindow.isDestroyed()) {
+    try { goConsoleWindow.show(); goConsoleWindow.focus(); } catch { /* gone */ }
+    return true;
+  }
+  const win = new BrowserWindow({
+    width: 1100,
+    height: 820,
+    minWidth: 720,
+    minHeight: 520,
+    backgroundColor: '#0A0E16',
+    title: 'OLYMPUS — GO console',
+    autoHideMenuBar: true,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, 'go-console-preload.js'),
+    },
+  });
+  goConsoleWindow = win;
+  win.on('closed', () => { if (goConsoleWindow === win) goConsoleWindow = null; });
+  win.webContents.on('render-process-gone', (_e, details) => {
+    console.error(`[olympus:go-console] renderer gone (${details.reason}); main window untouched`);
+  });
+  try { await win.loadURL(url); } catch (err: any) {
+    console.error(`[olympus:go-console] load failed: ${err?.message || err}`);
+    return false;
+  }
+  return true;
+}
+
+ipcMain.handle('olympus:open-go-console', (_e, url: string) => openGoConsoleWindow(url));
+
+ipcMain.on('olympus:go-console-text', (_e, text: unknown) => {
+  if (typeof text !== 'string' || !text.trim()) return;
+  let token = '';
+  try { token = readFileSync(join(nodeOs.homedir(), '.olympus', 'session-token'), 'utf-8').trim(); } catch { /* local mode */ }
+  const headers: Record<string, string> = token ? { 'x-olympus-token': token } : {};
+  void postJson('/api/olympus/go-usage/console/raw', { text: text.slice(0, 500_000) }, 15_000, headers)
+    .then((res) => {
+      if (!res?.ok) console.warn(`[olympus:go-console] sync skipped: ${res?.error || 'no anchor'}`);
+    });
 });
 
 ipcMain.handle('olympus:is-electron', () => true);

@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { accountWindows, nextWeeklyReset, readGoConsoleAnchor } from './go-console';
+import { readLedgerUsage } from './go-ledger-cache';
 
 export type GoPlan = 'go' | 'go-plus' | 'go-teams';
 export type GoWindow = 'h5' | 'd7' | 'month';
@@ -102,6 +103,8 @@ interface MultiplierWhen {
 }
 
 export interface GoSpendRow {
+  /** Cache identity (db path + rowid, or JSONL model+time+token key). */
+  key?: string;
   ts: number;
   model: string;
   input: number;
@@ -565,7 +568,7 @@ export async function loadCatalog(): Promise<{ models: Map<string, CatalogModel>
 
 // ── Local ledger ───────────────────────────────────────────────────────────
 
-function dbPaths(): string[] {
+export function dbPaths(): string[] {
   return [
     process.env.OPENCODE_DATA_DIR ? path.join(process.env.OPENCODE_DATA_DIR, 'opencode.db') : '',
     path.join(os.homedir(), '.local', 'share', 'opencode', 'opencode.db'),
@@ -573,6 +576,58 @@ function dbPaths(): string[] {
     path.join(os.homedir(), '.olympus', 'opencode', 'opencode.db'),
     path.join(os.homedir(), '.config', 'opencode', 'opencode.db'),
   ].filter(Boolean);
+}
+
+/** Parse one OpenCode message row into a priced Go spend row. */
+export function spendFromMessage(
+  dbPath: string,
+  rowid: number,
+  data: string,
+  timeCreated: number,
+  catalog: Map<string, CatalogModel>,
+): GoSpendRow | null {
+  let d: any;
+  try { d = JSON.parse(data); } catch { return null; }
+  // v0.0.87 — the hop-data DB writes the flat v1 shape
+  // (`providerID`, `modelID`); the global v2 DB writes `model`.
+  // Reading only `d.model.providerID` skipped every AIME hop row.
+  const provider = typeof d?.model?.providerID === 'string' ? d.model.providerID
+    : typeof d?.providerID === 'string' ? d.providerID : '';
+  if (provider !== 'opencode-go') return null;
+  const model = typeof d?.model?.id === 'string' ? d.model.id
+    : typeof d?.modelID === 'string' ? d.modelID : '';
+  if (!model || !d?.tokens || typeof d.tokens !== 'object') return null;
+  const out = Number(d.tokens.output ?? 0);
+  const input = Number(d.tokens.input ?? 0);
+  const cacheRead = Number(d.tokens.cache?.read ?? 0);
+  const cacheWrite = Number(d.tokens.cache?.write ?? 0);
+  if (out + input + cacheRead + cacheWrite <= 0) return null;
+  const ts = Number(d?.time?.completed ?? d?.time?.streamed ?? timeCreated) || timeCreated;
+  const cost = Number(d?.cost) > 0 ? Number(d.cost) : priceTurn(catalog.get(model), { input, output: out, cacheRead, cacheWrite }, ts);
+  return { ts, model, input, output: out, reasoning: Number(d.tokens.reasoning ?? 0), cacheRead, cacheWrite, cost };
+}
+
+/** Parse one step-finish row from the app's own cost.jsonl ledger. */
+export function spendFromCostLine(
+  line: string,
+  catalog: Map<string, CatalogModel>,
+  since: number,
+): GoSpendRow | null {
+  let r: any;
+  try { r = JSON.parse(line); } catch { return null; }
+  if (r?.tool !== '_step-finish_') return null;
+  const fullModel = String(r.model || '');
+  if (!fullModel.startsWith('opencode-go/')) return null;
+  const model = fullModel.slice('opencode-go/'.length);
+  const ts = Date.parse(r.ts) || 0;
+  if (!ts || ts < since) return null;
+  const input = Number(r.input_tokens ?? 0);
+  const out = Number(r.output_tokens ?? 0);
+  const cacheRead = Number(r.cached_tokens ?? 0);
+  const cacheWrite = Number(r.cache_write_tokens ?? 0);
+  if (input + out + cacheRead + cacheWrite <= 0) return null;
+  const cost = Number(r.spend_usd) > 0 ? Number(r.spend_usd) : priceTurn(catalog.get(model), { input, output: out, cacheRead, cacheWrite }, ts);
+  return { ts, model, input, output: out, reasoning: Number(r.reasoning_tokens ?? 0), cacheRead, cacheWrite, cost };
 }
 
 /** Read the OpenCode message ledger (global + the hop-lane DB) and price
@@ -594,28 +649,12 @@ export function readSpendRows(catalog: Map<string, CatalogModel>, now = Date.now
         const table = hasV2 ? 'session_message' : 'message';
         const list = db.prepare(`SELECT rowid as rowid, data, time_created FROM ${table} WHERE time_created >= ? AND data LIKE '%opencode-go%' ORDER BY time_created DESC LIMIT 50000`).all(since) as Array<{ rowid: number; data: string; time_created: number }>;
         for (const row of list) {
-          let d: any;
-          try { d = JSON.parse(row.data); } catch { continue; }
-          // v0.0.87 — the hop-data DB writes the flat v1 shape
-          // (`providerID`, `modelID`); the global v2 DB writes `model`.
-          // Reading only `d.model.providerID` skipped every AIME hop row.
-          const provider = typeof d?.model?.providerID === 'string' ? d.model.providerID
-            : typeof d?.providerID === 'string' ? d.providerID : '';
-          if (provider !== 'opencode-go') continue;
-          const model = typeof d?.model?.id === 'string' ? d.model.id
-            : typeof d?.modelID === 'string' ? d.modelID : '';
-          if (!model || !d?.tokens || typeof d.tokens !== 'object') continue;
-          const out = Number(d.tokens.output ?? 0);
-          const input = Number(d.tokens.input ?? 0);
-          const cacheRead = Number(d.tokens.cache?.read ?? 0);
-          const cacheWrite = Number(d.tokens.cache?.write ?? 0);
-          if (out + input + cacheRead + cacheWrite <= 0) continue;
+          const spend = spendFromMessage(dbPath, row.rowid, row.data, row.time_created, catalog);
+          if (!spend) continue;
           const key = `${dbPath}:${row.rowid}`;
           if (seen.has(key)) continue;
           seen.add(key);
-          const ts = Number(d?.time?.completed ?? d?.time?.streamed ?? row.time_created) || row.time_created;
-          const cost = Number(d?.cost) > 0 ? Number(d.cost) : priceTurn(catalog.get(model), { input, output: out, cacheRead, cacheWrite }, ts);
-          rows.push({ ts, model, input, output: out, reasoning: Number(d.tokens.reasoning ?? 0), cacheRead, cacheWrite, cost });
+          rows.push(spend);
         }
       } finally { db.close(); }
     } catch { /* a locked/absent DB must not hide the others */ }
@@ -627,24 +666,12 @@ export function readSpendRows(catalog: Map<string, CatalogModel>, now = Date.now
     const ledger = path.join(home(), 'metrics', 'cost.jsonl');
     const lines = fs.readFileSync(ledger, 'utf-8').trim().split('\n').slice(-60_000);
     for (const line of lines) {
-      let r: any;
-      try { r = JSON.parse(line); } catch { continue; }
-      if (r?.tool !== '_step-finish_') continue;
-      const fullModel = String(r.model || '');
-      if (!fullModel.startsWith('opencode-go/')) continue;
-      const model = fullModel.slice('opencode-go/'.length);
-      const ts = Date.parse(r.ts) || 0;
-      if (!ts || ts < since) continue;
-      const input = Number(r.input_tokens ?? 0);
-      const out = Number(r.output_tokens ?? 0);
-      const cacheRead = Number(r.cached_tokens ?? 0);
-      const cacheWrite = Number(r.cache_write_tokens ?? 0);
-      if (input + out + cacheRead + cacheWrite <= 0) continue;
-      const key = `${model}:${Math.round(ts / 5000)}:${input}:${out}`;
+      const spend = spendFromCostLine(line, catalog, since);
+      if (!spend) continue;
+      const key = `${spend.model}:${Math.round(spend.ts / 5000)}:${spend.input}:${spend.output}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const cost = Number(r.spend_usd) > 0 ? Number(r.spend_usd) : priceTurn(catalog.get(model), { input, output: out, cacheRead, cacheWrite }, ts);
-      rows.push({ ts, model, input, output: out, reasoning: Number(r.reasoning_tokens ?? 0), cacheRead, cacheWrite, cost });
+      rows.push(spend);
     }
   } catch { /* no ledger is not a crash */ }
   return rows;
@@ -668,6 +695,10 @@ interface UsageSnapshot {
   catalogModels: number;
   ledgerRows: number;
   fetchedAt: string;
+  /** v0.1.12 — age of the background ledger pass (null when never run). */
+  ledgerAgeMs?: number | null;
+  /** True while the first background pass is still warming the ledger. */
+  warming?: boolean;
 }
 
 let snapshotCache: { at: number; plan: GoPlan; promise: Promise<UsageSnapshot>; value?: UsageSnapshot } | null = null;
@@ -708,6 +739,20 @@ export async function getUsageSnapshot(plan: GoPlan, force = false): Promise<Usa
  */
 export function getFastUsageSnapshot(plan: GoPlan = readGoPlan()): UsageSnapshot {
   const now = Date.now();
+  // v0.1.12 — the compact cache is written by the chunked background ledger.
+  // Reading it is small and synchronous; the heavy pass never runs here.
+  const cached = readLedgerUsage(plan);
+  if (cached) {
+    return {
+      usage: cached.usage,
+      catalogSource: cached.catalogSource,
+      catalogModels: cached.catalogModels,
+      ledgerRows: cached.ledgerRows,
+      fetchedAt: cached.generatedAt,
+      ledgerAgeMs: Math.max(0, now - (Date.parse(cached.generatedAt) || now)),
+      warming: false,
+    };
+  }
   const usage = aggregate([], plan, now, readGoPlanStart(now));
   return {
     usage,
@@ -715,5 +760,7 @@ export function getFastUsageSnapshot(plan: GoPlan = readGoPlan()): UsageSnapshot
     catalogModels: 0,
     ledgerRows: 0,
     fetchedAt: new Date(now).toISOString(),
+    ledgerAgeMs: null,
+    warming: true,
   };
 }

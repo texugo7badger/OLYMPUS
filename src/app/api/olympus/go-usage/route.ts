@@ -14,15 +14,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { getFastUsageSnapshot, readGoPlan, writeGoPlan, type GoPlan } from '@/lib/go-usage';
+import { ensureLedgerRefresh } from '@/lib/go-ledger';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-// v0.0.83 — the ledger scan reads the chat DB + the hop DB and prices every
-// turn; the first call on a cold process takes seconds. The bar polls every
-// 30s, so a 20s cache turns every later call into ~0.02s and the UI shows a
-// skeleton on the cold one.
-let usageCache: { at: number; plan: GoPlan; data: any } | null = null;
 
 function isPlan(v: unknown): v is GoPlan {
   return v === 'go' || v === 'go-plus' || v === 'go-teams';
@@ -33,18 +28,22 @@ export async function GET(req: NextRequest) {
   if (denied) return denied;
   const requested = req.nextUrl.searchParams.get('plan');
   const plan = isPlan(requested) ? requested : readGoPlan();
-  if (usageCache && usageCache.plan === plan && Date.now() - usageCache.at < 120_000) {
-    return NextResponse.json({ ...usageCache.data, cached: true }, { headers: NO_CACHE_HEADERS });
-  }
   const snap = getFastUsageSnapshot(plan);
+  // Fire-and-forget: the first request warms the incremental ledger, the
+  // response never waits for the 812 MB scan.
+  void ensureLedgerRefresh();
   const payload = {
     ok: true,
     ...snap.usage,
     catalogSource: snap.catalogSource,
     catalogModels: snap.catalogModels,
     ledgerRows: snap.ledgerRows,
+    // v0.1.12 — the compact cache is served immediately; the background pass
+    // refreshes it. A cold ledger is honest about it instead of blocking.
+    cached: snap.ledgerRows > 0,
+    warming: snap.warming === true,
+    ledgerAgeMs: snap.ledgerAgeMs ?? null,
   };
-  usageCache = { at: Date.now(), plan, data: payload };
   return NextResponse.json(payload, { headers: NO_CACHE_HEADERS });
 }
 

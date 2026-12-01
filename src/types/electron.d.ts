@@ -16,6 +16,8 @@ declare global {
       isDev: () => boolean;
       getAppVersion: () => string;
       openExternal: (url: string) => void;
+      /** v0.1.12 — isolated GO console window. */
+      openGoConsole?: (url: string) => Promise<boolean>;
       executeWebviewJs: (urlHint: string, code: string) => Promise<unknown>;
       reloadWebview: (urlHint: string) => Promise<boolean>;
 

@@ -50,6 +50,21 @@ function cleanMark(input: any, slug: string): PreviewMark | null {
       ? { width: Math.max(0, Math.round(vw)), height: Math.max(0, Math.round(vh)) }
       : undefined,
     url: input?.url ? String(input.url).slice(0, MAX_PAGE) : undefined,
+    element: input?.element && typeof input.element === 'object'
+      ? {
+        selector: String(input.element.selector ?? '').slice(0, 500),
+        tag: String(input.element.tag ?? '').slice(0, 40),
+        id: input.element.id ? String(input.element.id).slice(0, 200) : undefined,
+        classes: Array.isArray(input.element.classes) ? input.element.classes.map(String).slice(0, 12) : [],
+        role: input.element.role ? String(input.element.role).slice(0, 80) : undefined,
+        ariaLabel: input.element.ariaLabel ? String(input.element.ariaLabel).slice(0, 300) : undefined,
+        testId: input.element.testId ? String(input.element.testId).slice(0, 200) : undefined,
+        text: input.element.text ? String(input.element.text).slice(0, 300) : undefined,
+        rect: input.element.rect,
+        styles: input.element.styles,
+        html: input.element.html ? String(input.element.html).slice(0, 1800) : undefined,
+      }
+      : undefined,
     createdAt: typeof input?.createdAt === 'string' ? input.createdAt : new Date().toISOString(),
   };
 }

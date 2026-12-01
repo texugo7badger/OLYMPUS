@@ -332,7 +332,14 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
  const ref = useRef<any>(null);
  const [syncStatus, setSyncStatus] = useState<string | null>(null);
  const [syncTick, setSyncTick] = useState(0);
+ const [isolated, setIsolated] = useState(false);
  const isGoConsole = /opencode\.ai\/console/i.test(frame.url);
+
+ // v0.1.12 — the GO console is a separate BrowserWindow when Electron is
+ // available. Its renderer crash cannot reload or close the main window.
+ useEffect(() => {
+   setIsolated(typeof window !== 'undefined' && typeof window.olympus?.openGoConsole === 'function');
+ }, []);
 
  // v0.0.97 — the console is already a trusted, authenticated webview. Read
  // its visible usage every 30s and anchor the GO graph to it. The parser is
@@ -395,6 +402,38 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
      el?.removeEventListener('dom-ready', start);
    };
  }, [isGoConsole, frame.url, syncTick]);
+
+ if (isGoConsole && isolated) {
+   return (
+     <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-olympus-bg px-6 text-center">
+       <div className="flex h-14 w-14 items-center justify-center rounded-full border border-olympus-gold/25 bg-olympus-gold/10">
+         <Globe size={24} className="text-olympus-gold" />
+       </div>
+       <div className="max-w-md">
+         <h3 className="text-sm font-mono text-olympus-text">GO console runs in its own window</h3>
+         <p className="mt-2 text-[10px] leading-relaxed text-olympus-text-dim font-mono">
+           The authenticated console is isolated from the OLYMPUS renderer: a console crash cannot reload the app or interrupt a campaign.
+           It syncs the monthly / rolling / weekly anchor every 30 seconds.
+         </p>
+       </div>
+       <div className="flex flex-wrap items-center justify-center gap-2">
+         <button
+           onClick={() => { void window.olympus?.openGoConsole?.(frame.url); }}
+           className="flex items-center gap-2 rounded-md border border-olympus-gold/30 bg-olympus-gold/15 px-4 py-2 text-[11px] font-mono text-olympus-gold hover:bg-olympus-gold/25 transition-colors"
+         >
+           <ExternalLink size={12} /> Open console window
+         </button>
+         <button
+           onClick={() => window.olympus?.openExternal?.(frame.url)}
+           className="flex items-center gap-2 rounded-md border border-olympus-gold/15 px-4 py-2 text-[11px] font-mono text-olympus-text-dim hover:text-olympus-gold transition-colors"
+         >
+           Open in browser
+         </button>
+       </div>
+       <p className="text-[9px] font-mono text-olympus-text-dim/70">{syncStatus || 'The isolated window owns the login; the main app only reads the visible percentages.'}</p>
+     </div>
+   );
+ }
 
  return (
  <div className="w-full h-full flex flex-col bg-olympus-bg">
