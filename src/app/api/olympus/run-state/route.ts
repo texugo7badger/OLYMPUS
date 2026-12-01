@@ -39,6 +39,7 @@ import { workspaceLaneDir } from '@/lib/opencode-spawn';
 import { getVaultRoot } from '@/lib/vault-root';
 import { getProject } from '@/lib/project-context';
 import { buildCampaignHealth } from '@/lib/campaign-health';
+import { findRecoverableCampaign } from '@/lib/campaign-recovery';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -120,7 +121,7 @@ export async function GET(req: NextRequest) {
   // v0.0.22 (W2) — reading the state also performs the one-time migration
   // from the legacy files; no reconcile writes on every poll.
   const strategyState = readStrategyState();
-  const slug = activeSlug();
+  const slug = activeSlug() ?? findRecoverableCampaign()?.slug ?? null;
   const lanes = candidateLanes(slug);
 
   // The lane the campaign actually holds — first one with a lock, else the

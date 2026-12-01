@@ -2,6 +2,24 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.11] — 2026-11-30
+
+### P0 stability hotfix
+
+- **Cost/GO fast path.** `/go-usage` and `/burn` return the console anchor +
+  cached snapshot immediately; the 812 MB ledger scan no longer runs on the
+  Next request thread. Health stays responsive, so the watchdog no longer
+  respawns a live server.
+- **External server/watchdog.** Boot skips the 60s wait when an external Next
+  server is already listening; the watchdog never spawns on an occupied port
+  and does not reload a healthy page just because `/health` is briefly busy.
+- **Campaign recovery.** Boot restores a live/parked campaign (walk lock or
+  in-flight/parked hop state); `run-state`, `tasks-sheet` and the Parthenon see
+  it. Clean boot only when no campaign exists.
+- **Window/dock.** Removed the GNOME favorite append. Opening is a normal
+  window; close/hibernate lives only in the Linux tray/statusbar, with no
+  taskbar HUD.
+- Marks 2.0 and the isolated GO console are the next 0.1.x patches.
 ## [v0.1.10] — 2026-11-28
 
 ### Modal and i18n patch

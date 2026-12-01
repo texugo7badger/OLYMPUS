@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
-import { getUsageSnapshot, readGoPlan, writeGoPlan, type GoPlan } from '@/lib/go-usage';
+import { getFastUsageSnapshot, readGoPlan, writeGoPlan, type GoPlan } from '@/lib/go-usage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
   if (usageCache && usageCache.plan === plan && Date.now() - usageCache.at < 120_000) {
     return NextResponse.json({ ...usageCache.data, cached: true }, { headers: NO_CACHE_HEADERS });
   }
-  const snap = await getUsageSnapshot(plan, false);
+  const snap = getFastUsageSnapshot(plan);
   const payload = {
     ok: true,
     ...snap.usage,

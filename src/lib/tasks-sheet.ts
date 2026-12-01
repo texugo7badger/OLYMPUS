@@ -39,6 +39,7 @@ import { patrolLane } from './atlas-patrol';
 import { buildCampaignHealth, type CampaignHealth } from './campaign-health';
 import { buildEtaModel, type EtaConfidence } from './eta';
 import { readLaneHealth } from './lane-health';
+import { findRecoverableCampaign } from './campaign-recovery';
 
 /** The walker's concurrency law (the projection's honesty bound). */
 const MAX_HOP_CONCURRENCY = 4;
@@ -132,6 +133,8 @@ export interface TasksSheet {
   lane: string;
   project: string;
   updatedAt: string;
+  /** v0.1.11 — this sheet came from a recovered live/parked campaign. */
+  recovered?: boolean;
   tasks: TaskRecord[];
   gods: Record<string, { total: number; completed: number; running: number; lost?: number; tokensIn: number; tokensOut: number; demigods: DemigodLive[] }>;
   stats: {
@@ -472,7 +475,15 @@ export function buildTasksSheet(opts: {
     },
     atlasPatrol: undefined,
   };
-  if (!opts.lane && !activeSlug) return empty;
+  if (!opts.lane && !activeSlug) {
+    const recovered = findRecoverableCampaign();
+    if (!recovered) return empty;
+    // A live/parked campaign remains visible after a restart.
+    const recoveredPlan = path.join(recovered.lane, 'dispatch-plan.json');
+    if (!fs.existsSync(recoveredPlan)) return empty;
+    const recoveredSheet = buildTasksSheet({ ...opts, lane: recovered.lane });
+    return { ...recoveredSheet, recovered: true };
+  }
   if (!active) return empty;
   const lane = active.lane;
 

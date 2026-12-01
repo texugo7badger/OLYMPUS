@@ -474,7 +474,8 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
       const projects: ProjectNote[] = Array.isArray(d.projects) ? d.projects : [];
       set({ availableProjects: projects, projectsBootstrapped: true });
       if (boot) {
-        set({ activeProject: null, lastProject: d.lastProject ?? null });
+        // A recovered live/parked campaign becomes active; a clean boot stays null.
+        set({ activeProject: d.active ?? null, lastProject: d.lastProject ?? null });
       }
     } catch {}
   },

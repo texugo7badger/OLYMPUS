@@ -68,7 +68,9 @@ confidence, and the gate short-circuits only when both specific tags match.
 
 ## Latest
 
-**v0.1.10 — modal and i18n patch.** The Atlas evidence modal now portals to the body with the same high z-index and strong blur as the task sheet, so the resize grip, brain controls and status bar can never sit above it. Settings headings follow all seven languages. Everything from v0.1.9 remains: the clean 1920×1080 screenshot, the 79-seed/51-knowledge/187-project-memory base, MCP profiles + Craft focus, clean boot/Smooth and the cost-free status bar.
+**v0.1.11 — P0 stability hotfix.** Cost/GO no longer scans the 812 MB ledger on the request thread (the restart/EADDRINUSE loop), external Next servers are attached without a 60s wait, a restart mid-walk restores its campaign, and OLYMPUS is no longer pinned in the dock: close/hibernate lives in the Linux tray/statusbar. Marks 2.0 and the isolated GO console follow in v0.1.12/v0.1.13.
+
+**v0.1.10 was the modal and i18n patch.** The Atlas evidence modal now portals to the body with the same high z-index and strong blur as the task sheet, so the resize grip, brain controls and status bar can never sit above it. Settings headings follow all seven languages. Everything from v0.1.9 remains: the clean 1920×1080 screenshot, the 79-seed/51-knowledge/187-project-memory base, MCP profiles + Craft focus, clean boot/Smooth and the cost-free status bar.
 
 **v0.1.9 was final polish and truth.** OLYMPUS opens clean: no project, an empty
 Parthenon and the brain in **Smooth**. The base brain is intentional — 79 seed

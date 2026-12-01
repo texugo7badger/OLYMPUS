@@ -445,6 +445,9 @@ function spawnNext(): ChildProcess {
 }
 
 function waitForNext(): Promise<void> {
+  // An external server owns the port; the boot path skips this, and any
+  // legacy caller must not block on a busy health route.
+  if (nextWasSpawnedExternally) return Promise.resolve();
   const start = Date.now();
   return new Promise((resolve, reject) => {
     // Listen for the 'Ready' message on the Next.js child process stdout.
@@ -618,35 +621,6 @@ function ensureLinuxDesktopEntry(): void {
   } catch (err) {
     // Non-fatal — the app still works, just with a generic taskbar icon.
     console.warn('[olympus:electron] could not write .desktop entry:', err);
-  }
-}
-
-/**
- * v0.1.7 — OLYMPUS in the GNOME dock, not only in the window list.
- *
- * The .desktop entry already sets StartupWMClass=olympus and the launcher
- * passes --class=olympus. GNOME only shows an app in the dash when it is a
- * favourite, so append the entry once (never reorder the user's existing
- * favourites). Non-GNOME desktops are left untouched.
- */
-function ensureLinuxDockFavorite(): void {
-  if (process.platform !== 'linux') return;
-  const desktop = process.env.XDG_CURRENT_DESKTOP || '';
-  if (!/gnome|unity|budgie|pantheon/i.test(desktop)) return;
-  const id = 'olympus.desktop';
-  try {
-    const raw = execFileSync('gsettings', ['get', 'org.gnome.shell', 'favorite-apps'], {
-      encoding: 'utf-8', timeout: 3000,
-    }).trim();
-    const existing = [...raw.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-    if (existing.includes(id)) return;
-    const next = [...existing, id];
-    const value = `[${next.map((x) => `'${x.replace(/'/g, "\'")}'`).join(', ')}]`;
-    execFileSync('gsettings', ['set', 'org.gnome.shell', 'favorite-apps', value], { timeout: 3000 });
-    console.log('[olympus:electron] added OLYMPUS to the GNOME dock favourites');
-  } catch (err: any) {
-    // A missing gsettings (KDE, WSL, headless) is not an app failure.
-    console.warn('[olympus:electron] could not pin OLYMPUS in the dock:', err?.message || err);
   }
 }
 
@@ -1021,13 +995,12 @@ async function hibernateNow(forceFree = false): Promise<void> {
     setTimeout(() => { try { win.destroy(); } catch { /* gone */ } }, 0);
   }
   startHibernationWatch();
-  // The HUD IS the notification: themed, live, and it does not wake the app.
-  setTimeout(() => {
-    try { showHud(true); } catch { /* fallback below */ }
-    if (!hudWindow) {
-      notifyDesktop('walk', 'OLYMPUS hibernating', 'The window is closed; the campaign keeps running and you will be notified on done/park.');
-    }
-  }, 500);
+  // v0.1.11 — hibernation lives in the Linux tray/statusbar only.
+  // Never create a taskbar window: closing the window is not "open another".
+  try {
+    tray?.setToolTip('OLYMPUS — hibernating (campaign running; notifications on)');
+    notifyDesktop('walk', 'OLYMPUS hibernating', 'The window is closed; the campaign keeps running and you will be notified on done/park. Restore from the tray.');
+  } catch { /* tray may be gone */ }
   console.log(`[olympus:hibernate] renderer destroyed; chat stopped; preview stopped=${(result.devServers || []).join(',') || 'none'} kept=${(result.kept || []).join(',') || 'none'}; campaign stays alive`);
 }
 
@@ -1066,7 +1039,7 @@ function showHud(hibernateMode = false): void {
     frame: false,
     resizable: true,
     alwaysOnTop: !hibernateMode,
-    skipTaskbar: false,
+    skipTaskbar: true,
     backgroundColor: '#0A0E16',
     title: hibernateMode ? 'OLYMPUS — hibernating' : 'OLYMPUS — live status',
     webPreferences: {
@@ -1451,8 +1424,15 @@ function createWindow() {
           const portAlive = (await isPortListening('127.0.0.1', PORT, 750)) || (await isNextAlreadyRunning());
           if (portAlive) {
             silentRounds = 0;
+            healthMisses = 0;
             writeBootHealth({ watchdog: 'attach-existing' });
-            try { mainWindow?.loadURL(APP_URL); } catch { /* the error page owns it */ }
+            // v0.1.11 — do not reload a healthy page just because /health is
+            // briefly busy. Reload only when the window is still on the
+            // splash/error surface.
+            const current = (() => { try { return mainWindow?.webContents.getURL() || ''; } catch { return ''; } })();
+            if (!current.startsWith(APP_URL)) {
+              try { mainWindow?.loadURL(APP_URL); } catch { /* the error page owns it */ }
+            }
             return;
           }
           if (!alive || silentRounds >= 2) {
@@ -2358,8 +2338,15 @@ if (!gotLock) {
     }
 
     try {
-      console.log(`[olympus:electron] waiting for ${BASE_URL}...`);
-      await waitForNext();
+      if (alreadyRunning) {
+        // v0.1.11 — an external server is already listening. Never wait 60s
+        // on its health route: a busy ledger scan used to look "dead" and
+        // make the watchdog spawn a duplicate (EADDRINUSE loop).
+        console.log('[olympus:electron] external Next.js is already listening; skipping the 60s wait.');
+      } else {
+        console.log(`[olympus:electron] waiting for ${BASE_URL}...`);
+        await waitForNext();
+      }
       console.log('[olympus:electron] Next.js is ready. Creating window.');
       writeBootHealth({ boot: nextWasSpawnedExternally ? 'external-ready' : 'ready' });
     } catch (err: any) {
@@ -2386,7 +2373,6 @@ if (!gotLock) {
     // Register a Linux .desktop entry so the taskbar shows the OLYMPUS
     // logo instead of the generic gear icon (Ubuntu/GNOME Wayland).
     ensureLinuxDesktopEntry();
-    ensureLinuxDockFavorite();
 
     createWindow();
 

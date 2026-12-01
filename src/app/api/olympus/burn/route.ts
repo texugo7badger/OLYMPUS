@@ -12,7 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
-import { getUsageSnapshot, readGoPlan } from '@/lib/go-usage';
+import { getFastUsageSnapshot, readGoPlan } from '@/lib/go-usage';
 import { BURN_GODS, chooseBurnRoster, type BurnModelUsage } from '@/lib/burn-policy';
 import { readBurnPolicy, readBurnDecision, writeBurnDecision, writeBurnPolicy, burnDecisionAgeMs } from '@/lib/burn-state';
 
@@ -59,7 +59,7 @@ function fallbackDecision(policy: any, reason: string) {
 }
 
 async function compute() {
-  const snap = await getUsageSnapshot(readGoPlan(), false);
+  const snap = getFastUsageSnapshot(readGoPlan());
   const usage = snap.usage;
   const account = usage.account;
   const reset = account.resetAt ? Date.parse(account.resetAt) : NaN;

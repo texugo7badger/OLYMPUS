@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-11-28",
-  "current": "0.1.10",
+  "current": "0.1.11",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.2",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.2 passed the full gate on 2026-11-26 (the first run hit a transient v2-session-list 503; the clean retry passed all checks)."
   },
   "releases": [
+    {
+      "version": "0.1.11",
+      "date": "2026-11-30",
+      "title": "P0 stability hotfix",
+      "highlights": [
+        "Cost/GO no longer blocks the Next server: /go-usage and /burn return the console anchor + cached snapshot in milliseconds instead of scanning the 812 MB ledger on the request thread. Health stays responsive and the restart/EADDRINUSE loop stops.",
+        "External Next server: boot skips the 60s wait; the watchdog never spawns on an occupied port and only reloads the splash/error surface, not a healthy page.",
+        "Campaign recovery: a restart mid-walk restores the live/parked project and the Parthenon/tasks/run-state see it; clean boot only when no campaign exists.",
+        "Dock/hibernate: no GNOME pin; open as a normal window, close/hibernate only in the Linux tray/statusbar (no taskbar window).",
+        "Marks/GO console improvements are in the next 0.1.x patches (v0.1.12/v0.1.13)."
+      ]
+    },
     {
       "version": "0.1.10",
       "date": "2026-11-28",

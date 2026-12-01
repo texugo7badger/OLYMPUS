@@ -700,3 +700,20 @@ export async function getUsageSnapshot(plan: GoPlan, force = false): Promise<Usa
   promise.then((v) => { if (snapshotCache === entry) { entry.value = v; entry.at = Date.now(); } }).catch(() => { /* the getter reports it */ });
   try { return await promise; } catch (e) { snapshotCache = null; throw e; }
 }
+
+/**
+ * v0.1.11 — the P0 fast path. The anchor is the console truth; the local
+ * ledger is only attribution. This returns in milliseconds and NEVER scans
+ * the 812 MB OpenCode DB on the Next request thread.
+ */
+export function getFastUsageSnapshot(plan: GoPlan = readGoPlan()): UsageSnapshot {
+  const now = Date.now();
+  const usage = aggregate([], plan, now, readGoPlanStart(now));
+  return {
+    usage,
+    catalogSource: 'cache',
+    catalogModels: 0,
+    ledgerRows: 0,
+    fetchedAt: new Date(now).toISOString(),
+  };
+}
