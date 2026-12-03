@@ -1,16 +1,28 @@
 {
-  "updatedAt": "2026-12-01",
-  "current": "0.1.16",
+  "updatedAt": "2026-12-03",
+  "current": "0.1.17",
   "opencode": {
     "package": "@opencode/cli",
-    "tested": "2.4.3",
+    "tested": "2.4.4",
     "min": "2.3.0",
     "gate": "approved",
-    "gateDate": "2026-12-01",
+    "gateDate": "2026-12-03",
     "gateCommand": "npm run opencode:gate -- --version <version> --install",
-    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.3 passed the full gate on 2026-12-01 (v2 API, sessions, token usage, abort and schema all green)."
+    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.4 passed the full gate on 2026-12-03 (v2 API, sessions, token usage, abort and schema all green)."
   },
   "releases": [
+    {
+      "version": "0.1.17",
+      "date": "2026-12-03",
+      "title": "Share links and OpenCode 2.4.4",
+      "highlights": [
+        "The public share starts the preview when it is closed, waits for a probe, and only returns a cloudflared quick-tunnel URL.",
+        "Stale or dead quick tunnels are health-checked and replaced; cloudflared uses HTTP/2 to avoid the QUIC datagram timeouts; the phone preview auto-opens the tunnel.",
+        "The broken HTML proxy fallback is no longer returned as a live share: a Next app keeps its chunks, API calls and login.",
+        "OpenCode 2.4.4 was approved by the isolated gate and is pinned in the CLI/plugin.",
+        "Gates: 8/8 hygiene, 72/72 suites, v0.1.17 UI gate, build:app."
+      ]
+    },
     {
       "version": "0.1.16",
       "date": "2026-12-01",

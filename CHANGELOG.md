@@ -2,6 +2,23 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.17] — 2026-12-03
+
+### Share links and OpenCode 2.4.4
+
+- **Share starts the preview:** POST `/preview/share` starts the managed dev
+  server when it is closed and waits for a probe before opening a public door.
+- **Tunnel-only share:** cloudflared is health-checked; stale quick-tunnel
+  URLs are replaced; the HTML-rewriting proxy fallback is no longer returned
+  as a “live” share. A Next app keeps its chunks, API calls and login.
+- **HTTP/2 transport:** `TUNNEL_TRANSPORT_PROTOCOL=http2` avoids the QUIC
+  datagram timeouts seen in the preview log; phone preview auto-opens the
+  tunnel on the first remote poll.
+- **Verified live:** `https://appendix-carrying-terminal-illustrated.trycloudflare.com`
+  served the real AIME home (200) and `/login` (200) through the quick tunnel.
+- **OpenCode 2.4.4:** isolated gate approved; CLI/plugin pinned to 2.4.4.
+- **Gates:** 8/8 hygiene, **72/72 suites**, v0.1.17 UI gate, `build:app`.
+
 ## [v0.1.16] — 2026-12-01
 
 ### Cost truth, Smart Burn and i18n

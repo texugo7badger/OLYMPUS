@@ -5,7 +5,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · Symphony protocol · Standalone Electron desktop app
 >
-> **v0.1.16 truth notes.** 10 gods + **61 live demigods = 71 agents** (the
+> **v0.1.17 truth notes.** 10 gods + **61 live demigods = 71 agents** (the
 > v0.0.88 census cut archived 61 never-dispatched demigods with a one-command
 > restore; the historical 122/132 roster is below, labelled). The committed MCP
 > default is the curated six (**39 tools measured 2026-11-01**); a campaign's
@@ -18,7 +18,7 @@
 > **0** until cross-project proof. Symphony's
 > Resonance Index aggregates **8,235 outcomes → 609 signatures** (hop ids and
 > fixtures are rejected). The
-> deterministic gates are **8/8 hygiene, 71/71 suites**. The context indicator
+> deterministic gates are **8/8 hygiene, 72/72 suites**. The context indicator
 > reads the OpenCode v2 SQLite tables and shows "—" when it cannot verify —
 > never a fake 0%. Cost is **step cost / list value / invoice unknown**, never
 > a silent sum. v0.1.12 moved the GO ledger off the request path (compact
@@ -26,7 +26,7 @@
 > console in its own window. v0.1.13 made every mark an artifact: DOM element,
 > PNG screenshot and optional WebM recording, with paths confined to
 > `~/.olympus/marks`. v0.1.11 added campaign recovery on restart and tray-only
-> hibernate. v0.1.16 overlays the live console anchor on the cost chart, translates the cost/burn/menu surfaces and forwards the isolated console sync to the renderer. v0.1.15 moves OpenCode to 2.4.3 (gate-approved) and closes the cross-spawn advisory. v0.1.14 makes the watchdog never replace a live Next, restores
+> hibernate. v0.1.17 makes the public share a real cloudflared tunnel (auto-start, health-checked, HTTP/2) and moves OpenCode to 2.4.4. v0.1.16 overlays the live console anchor on the cost chart, translates the cost/burn/menu surfaces and forwards the isolated console sync to the renderer. v0.1.15 moves OpenCode to 2.4.3 (gate-approved) and closes the cross-spawn advisory. v0.1.14 makes the watchdog never replace a live Next, restores
 > the project after any restart, pauses under memory pressure, and makes the
 > walk DAG/finalize truth explicit.
 

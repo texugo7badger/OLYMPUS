@@ -48,6 +48,7 @@ type PreviewState = {
   tunnelUrl: string | null;
   recommendedUrl: string | null;
   tunnelAvailable: boolean;
+  tunnelStarting?: boolean;
   probeMs: number | null;
   note: string;
   error?: string;
@@ -81,6 +82,11 @@ async function describe(slug: string, host: string | null): Promise<PreviewState
   const localUrl = port ? `http://127.0.0.1:${port}` : '';
   const lanUrl = port && lan ? `http://${lan}:${port}` : null;
   const tunnelUrl = tunnel?.running ? tunnel.url : null;
+  // v0.1.17 — the phone's first preview GET opens the HTTPS door in the
+  // background; the old UI required a second tap and often landed on a null
+  // recommendedUrl. The next poll returns the published URL.
+  const tunnelStarting = Boolean(remote && running && port && !tunnelUrl && tunnel?.binary);
+  if (tunnelStarting && port) void startPreviewTunnel(port, 90_000).catch(() => { /* next poll retries */ });
 
   // Remote pages are HTTPS: only an HTTPS tunnel URL is usable there. LAN
   // pages are HTTP: the LAN address is the direct, fastest path.
@@ -93,7 +99,7 @@ async function describe(slug: string, host: string | null): Promise<PreviewState
   const note = !running
     ? `the preview server is not running (${where}) — start it from this screen`
     : remote && !tunnelUrl
-      ? `running on ${where} — open a preview tunnel to reach it from this network`
+      ? `running on ${where} — opening the HTTPS tunnel…`
       : remote
         ? `running on ${where} — HTTPS tunnel (public but unguessable; stop it when done)`
         : `running on ${where} — same Wi-Fi, direct LAN`;
@@ -110,6 +116,7 @@ async function describe(slug: string, host: string | null): Promise<PreviewState
     tunnelUrl,
     recommendedUrl: running ? recommendedUrl : null,
     tunnelAvailable: Boolean(tunnel?.binary ?? false),
+    tunnelStarting,
     probeMs: probe.responseTimeMs ?? null,
     note,
   };

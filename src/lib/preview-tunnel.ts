@@ -88,9 +88,32 @@ export function stopAllPreviewTunnels(): void {
  * Start (or reuse) the quick tunnel for one preview port. Throws with an
  * honest message when cloudflared is absent or prints no URL in time.
  */
-export async function startPreviewTunnel(port: number, timeoutMs = 30_000): Promise<PreviewTunnelStatus> {
+async function tunnelHealthy(url: string): Promise<boolean> {
+  // Quick-tunnel DNS is published a few seconds after the URL appears; a
+  // single ENOTFOUND must not kill a healthy tunnel. Retry for ~15s.
+  for (let i = 0; i < 6; i++) {
+    try {
+      const r = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(6_000) });
+      if (r.status > 0 && r.status < 500) return true;
+    } catch { /* DNS/edge still warming */ }
+    await new Promise((r) => setTimeout(r, 2_000));
+  }
+  return false;
+}
+
+const startingPorts = new Set<number>();
+
+export async function startPreviewTunnel(port: number, timeoutMs = 60_000): Promise<PreviewTunnelStatus> {
+  if (startingPorts.has(port)) return previewTunnelStatus(port);
+  startingPorts.add(port);
+  try {
   const current = previewTunnelStatus(port);
-  if (current.running) return current;
+  if (current.running && current.url) {
+    // v0.1.17 — a live pid is not proof the edge is still connected. The
+    // stale trycloudflare URL was the "share creates a dead link" specimen.
+    if (await tunnelHealthy(current.url)) return current;
+    stopPreviewTunnel(port);
+  }
   const binary = cloudflaredBinary();
   if (!binary) {
     throw new Error('cloudflared is not installed — install it in ~/.local/bin to open the preview outside the house (LAN preview works without it).');
@@ -103,7 +126,9 @@ export async function startPreviewTunnel(port: number, timeoutMs = 30_000): Prom
     const child = spawn(binary, ['tunnel', '--url', `http://127.0.0.1:${port}`, '--no-autoupdate'], {
       detached: true,
       stdio: ['ignore', out, out],
-      env: { ...process.env },
+      // QUIC on this host flaps (the logs show datagram timeouts); HTTP/2 is
+      // the precheck's own suggestion and is stable through the same edge.
+      env: { ...process.env, TUNNEL_TRANSPORT_PROTOCOL: 'http2' },
     });
     child.unref();
     const startedAt = new Date().toISOString();
@@ -132,6 +157,9 @@ export async function startPreviewTunnel(port: number, timeoutMs = 30_000): Prom
     throw new Error(`cloudflared did not print a URL within ${Math.round(timeoutMs / 1000)}s — see ${log}`);
   } finally {
     try { fs.closeSync(out); } catch { /* closed */ }
+  }
+  } finally {
+    startingPorts.delete(port);
   }
 }
 

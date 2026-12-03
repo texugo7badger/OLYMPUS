@@ -108,7 +108,7 @@ export async function startTunnel(timeoutMs = 30_000): Promise<TunnelStatus> {
     const child = spawn(binary, ['tunnel', '--url', `http://127.0.0.1:${TARGET_PORT}`, '--no-autoupdate'], {
       detached: true,
       stdio: ['ignore', out, out],
-      env: { ...process.env },
+      env: { ...process.env, TUNNEL_TRANSPORT_PROTOCOL: 'http2' },
     });
     child.unref();
     const startedAt = new Date().toISOString();
