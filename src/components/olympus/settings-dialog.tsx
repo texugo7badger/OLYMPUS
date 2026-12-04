@@ -275,6 +275,18 @@ const ALL_CLASSES = [
 // Do NOT edit by hand — update the canonical file and run `npm run check-strategy-sync`.
 // Enforced by scripts/check-strategy-sync.js in CI.
 const STRATEGY_MODELS: Record<string, Record<string, string>> = {
+  'go-ultra': {
+    apollo: 'opencode-go/deepseek-v4.1-flash',
+    atlas: 'opencode-go/hy3',
+    artemis: 'opencode-go/kimi-k3.1-pro',
+    athena: 'opencode-go/kimi-k3.1-pro',
+    dionysus: 'opencode-go/hy4-preview',
+    hephaestus: 'opencode-go/kimi-k3.1-pro',
+    hermes: 'opencode-go/mimo-v2.6-pro',
+    persephone: 'opencode-go/gpt-5.6-luna',
+    prometheus: 'opencode-go/gpt-5.6-luna',
+    callimachus: 'opencode-go/deepseek-v4.1-flash',
+  },
   'go-max-quality': {
     apollo: 'opencode-go/deepseek-v4.1-flash',
     atlas: 'opencode-go/hy3',
@@ -1018,7 +1030,9 @@ export default function SettingsDialog() {
                     : s.id.includes('max-quality') ? (s.id.startsWith('go') ? 'goMax' : 'zenMax')
                     : s.id.includes('balanced') ? (s.id.startsWith('go') ? 'goBalanced' : 'zenBalanced')
                     : s.id.startsWith('go') ? 'goBudget' : 'zenBudget';
-                  const description = t(`strategy.${strategyKey}`, language) || s.description;
+                  const description = s.id === 'go-ultra'
+                    ? s.description
+                    : (t(`strategy.${strategyKey}`, language) || s.description);
                   return (
                     <button
                       key={s.id}

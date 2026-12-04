@@ -2,6 +2,32 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.18] — 2026-12-04
+
+### GO Ultra and planner-sized hops
+
+- **GO Ultra**: a new maximum-quality strategy — DeepSeek V4.1 Flash keeps the
+  1M planner/context floor; Hy3 orchestrates; Kimi K3.1 Pro covers backend,
+  frontend and security; Hy4 Preview runs QA; MiMo V2.6 Pro runs integrations;
+  GPT-5.6 Luna covers data and DevOps. Every lane was probe-verified on
+  2026-12-04; Argon (HTTP 404) and the Qwen/MiniMax auth-denied lanes are never
+  assigned.
+- **Planner-sized hops**: the output ceiling rises 16k → 64k, the per-hop tool
+  budget 20 → 60 (ceiling 120), the hop ceiling 10 → 20 minutes and the
+  campaign budget 60 → 120 minutes. Apollo chooses each hop's budget from its
+  complexity in the planner prompt; the budget is a ceiling, not a target.
+- **Settings truth**: the per-god model map now follows the selected strategy
+  instantly (custom strategies included), and a pure strategy switch makes one
+  apply instead of ten.
+- **Apply truth**: L4 validates every id against the live `opencode models`
+  catalogue and suggests the nearest live id; the 33-id GO catalogue is synced
+  across the strategy, pricing and prompt mirrors.
+- **Security**: DOMPurify 3.4.17 → 3.5.1 closes GHSA-qm7q-q8h9-jg8q and
+  GHSA-hrxw-jjj6-2g2j.
+- **Gates**: hygiene 7/7 (typescript, lint, docs, strategy-sync, privacy,
+  suite-manifest, audit-high); targeted hop-runtime and hop-deadline suites
+  green.
+
 ## [v0.1.17] — 2026-12-03
 
 ### Share links and OpenCode 2.4.4

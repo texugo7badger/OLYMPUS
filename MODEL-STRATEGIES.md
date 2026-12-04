@@ -12,6 +12,7 @@
 
 | Strategy | Plan | Cost | Apollo | Atlas | When |
 |---|---|---|---|---|---|
+| `go-ultra` | GO | highest | DeepSeek V4.1 Flash | Hy3 | Maximum verified quality — Kimi K3.1 Pro on code/frontend/security, Hy4 Preview on QA, MiMo V2.6 Pro on integrations, GPT-5.6 Luna on data/DevOps |
 | `go-max-quality` | GO | higher | DeepSeek V4.1 Flash | Hy3 | Quality over everything; Kimi K3.1 Pro on the hard code/security hops |
 | `go-balanced` (default) | GO | moderate | DeepSeek V4.1 Flash | Hy3 | Day-to-day 8h/day; DeepSeek/MiMo specialists |
 | `go-budget` | GO | low | DeepSeek V4.1 Flash | Hy3 | Maximum savings; MiMo on the volume gods |
@@ -54,6 +55,16 @@ Command: `olympus apply-strategy go-balanced` (or `go-max-quality` / `go-budget`
 | Callimachus (vault) | `deepseek-v4.1-flash` | `deepseek-v4.1-flash` | `mimo-v2.6-flash` |
 
 Vault writes use `deepseek-v4.1-flash` on all three GO strategies.
+
+### GO Ultra (maximum verified quality)
+
+`go-ultra` is the highest-burn GO map, built for testing the full potential:
+Apollo keeps the 1M-context DeepSeek V4.1 Flash planner, Atlas orchestrates on
+Hy3, **Hephaestus/Athena/Artemis** ride **Kimi K3.1 Pro**, **Dionysus** rides
+**Hy4 Preview**, **Hermes** rides **MiMo V2.6 Pro**, **Persephone/Prometheus**
+ride **GPT-5.6 Luna**, and Callimachus stays on DeepSeek V4.1 Flash. Every lane
+was probe-verified on 2026-12-04. This is not an 8-hour default; it burns much
+faster than `go-max-quality`.
 
 ### Lane truth (verified on this account)
 

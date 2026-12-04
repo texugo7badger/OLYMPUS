@@ -15,6 +15,11 @@
   },
   "versions": [
     {
+      "version": "0.1.18",
+      "tag": "v0.1.18",
+      "stable": false
+    },
+    {
       "version": "0.1.17",
       "tag": "v0.1.17",
       "stable": true

@@ -58,7 +58,7 @@ ok('W4: memory pressure exposes the real thresholds', () => {
 });
 
 ok('W5: hop ceilings are bounded for this machine', () => {
-  assert.equal(walker.DEFAULT_HOP_TIMEOUT_MS, 10 * 60_000);
+  assert.equal(walker.DEFAULT_HOP_TIMEOUT_MS, 20 * 60_000);
   assert.equal(walker.DEFAULT_HOP_SILENCE_MS, 90_000);
   assert.equal(walker.DEFAULT_HOP_FIRST_BYTE_MS, 120_000);
 });

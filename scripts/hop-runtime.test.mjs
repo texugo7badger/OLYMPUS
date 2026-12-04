@@ -6,9 +6,9 @@
  * The doctrine: models are lanes; the cable carries context. SESSIONS ARE
  * LANES; THE DISK CARRIES THE CAMPAIGN. An architectural task stops being
  * one 150k-token god-session (the user's 2026-10-09 death at ~80%) and
- * becomes a deterministic spine (a script, zero LLM tokens) walking small
- * LLM hops — each <= 16k output, one god, artifacts on disk, park-on-
- * exhaustion with resume.
+ * becomes a deterministic spine (a script, zero LLM tokens) walking
+ * planner-sized LLM hops — default 16k output, ceiling 64k, one god,
+ * artifacts on disk, park-on-exhaustion with resume.
  *
  * The fixture INJECTS the dispatcher (no live pools in the battery): the
  * suite proves the SPINE's laws — schema validation (garbage dies loudly),
@@ -223,7 +223,7 @@ async function main() {
   const { validateDispatchPlan, MAX_HOP_BUDGET_TOKENS } = schema;
 
   // ── 1. The schema: garbage plans die loudly ─────────────────────────────
-  expect('S: MAX_HOP_BUDGET_TOKENS = 16384 (the #76 bar)', MAX_HOP_BUDGET_TOKENS === 16384, String(MAX_HOP_BUDGET_TOKENS));
+  expect('S: MAX_HOP_BUDGET_TOKENS = 65536 (the v0.1.18 quality ceiling)', MAX_HOP_BUDGET_TOKENS === 65536, String(MAX_HOP_BUDGET_TOKENS));
   const okLane = tempLane();
   const okV = validateDispatchPlan(validPlan(okLane));
   expect('S: the valid plan passes', okV.ok === true, JSON.stringify(okV).slice(0, 200));
@@ -582,10 +582,10 @@ async function main() {
   expect('R3: resolveHopTimeoutMs exported (the per-hop ceiling knob)', !!mod && typeof mod.resolveHopTimeoutMs === 'function',
     'absent — walker.ts spawns every hop with a hard-coded 25 * 60_000');
   if (mod && typeof mod.resolveHopTimeoutMs === 'function') {
-    expect('R3: the default ceiling is 10 min (600000ms)', mod.resolveHopTimeoutMs({}) === 600000, JSON.stringify(mod.resolveHopTimeoutMs({})));
+    expect('R3: the default ceiling is 20 min (1200000ms)', mod.resolveHopTimeoutMs({}) === 1_200_000, JSON.stringify(mod.resolveHopTimeoutMs({})));
     expect('R3: OLYMPUS_HOP_TIMEOUT_MS overrides (30000 -> 30000)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '30000' }) === 30000, JSON.stringify(mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '30000' })));
-    expect('R3: junk env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: 'abc' }) === 600000, '?');
-    expect('R3: zero/negative env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '0' }) === 600000, '?');
+    expect('R3: junk env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: 'abc' }) === 1_200_000, '?');
+    expect('R3: zero/negative env tolerated (falls back to the default)', mod.resolveHopTimeoutMs({ OLYMPUS_HOP_TIMEOUT_MS: '0' }) === 1_200_000, '?');
   }
   const walkerSrc = fs.readFileSync(OLYMPUS + '/src/lib/hop-runtime/walker.ts', 'utf-8');
   expect('v0.0.59: a null token pair is filled from the session row',
@@ -599,10 +599,10 @@ async function main() {
     'the call site still hard-codes the ceiling');
   // v0.0.38 — the 60-minute project budget: default, clamp, and the hop
   // ceiling clipped to the time that remains (never another 15 min at 59').
-  expect('R38: campaign budget defaults to 60 min and never exceeds it',
+  expect('R38: campaign budget defaults to 120 min and never exceeds it',
     typeof mod.resolveCampaignBudgetMs === 'function'
-      && mod.resolveCampaignBudgetMs({}) === 60 * 60_000
-      && mod.resolveCampaignBudgetMs({ OLYMPUS_CAMPAIGN_BUDGET_MS: '7200000' }) === 60 * 60_000
+      && mod.resolveCampaignBudgetMs({}) === 120 * 60_000
+      && mod.resolveCampaignBudgetMs({ OLYMPUS_CAMPAIGN_BUDGET_MS: '7200000' }) === 120 * 60_000
       && mod.resolveCampaignBudgetMs({ OLYMPUS_CAMPAIGN_BUDGET_MS: '60000' }) === 5 * 60_000,
     'the budget resolver is missing or unbounded');
   expect('R38: the timeout call site is clipped by the deadline',

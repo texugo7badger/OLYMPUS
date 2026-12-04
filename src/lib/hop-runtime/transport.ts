@@ -151,7 +151,7 @@ export class SpawnTransport implements HopTransport {
       // v0.0.58 — the tool budget must hold on the SPAWN path too. v0.0.53
       // enforced it on the warm transport only; the AIME resume then rode
       // `opencode run` and explored for 20+ minutes with no bound.
-      const tools = createToolBudgetCounter(req.toolBudget ?? 14);
+      const tools = createToolBudgetCounter(req.toolBudget ?? 60);
       let budgetHit = false;
       armCeiling();
       armFirstByte();

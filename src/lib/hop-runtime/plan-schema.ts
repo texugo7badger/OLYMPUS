@@ -13,9 +13,13 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-/** The #76 bar — every hop's output budget. The config caps already
- *  enforce it at the model lane; the schema enforces it at plan time. */
-export const MAX_HOP_BUDGET_TOKENS = 16_384;
+/** The default output budget for a hop that does not name one. */
+export const DEFAULT_HOP_BUDGET_TOKENS = 16_384;
+
+/** The quality ceiling — the planner may size a complex hop up to 64k output
+ *  tokens instead of splitting it into artificial 16k fragments. The model
+ *  lanes still carry their own provider output caps. */
+export const MAX_HOP_BUDGET_TOKENS = 65_536;
 
 import { normalizeRlmConfig, validateRlmTree, type RlmPlanConfig } from '../rlm/envelope';
 
@@ -77,9 +81,10 @@ export interface PlanHop {
    *  no parent; a depth-2 hop names its depth-1 parent. */
   rlmParent?: string;
   rlmDepth?: number;
-  /** Output budget. Defaults to MAX_HOP_BUDGET_TOKENS; never above it. */
+  /** Output budget. Defaults to DEFAULT_HOP_BUDGET_TOKENS; the planner may
+   *  choose up to MAX_HOP_BUDGET_TOKENS (64k) for a complex hop. */
   budgetTokens?: number;
-  /** v0.0.88 — per-hop tool-call budget (1..40). The walker falls back to
+  /** Per-hop tool-call budget (1..120). The walker falls back to
    *  OLYMPUS_HOP_TOOL_BUDGET/default when absent. A tool-budget park can be
    *  recovered by a hop override without rewriting the plan. */
   toolBudget?: number;
@@ -180,13 +185,13 @@ export function validateDispatchPlan(raw: unknown): PlanValidation {
     if (!Array.isArray(h.artifacts) || h.artifacts.some((a) => typeof a !== 'string')) {
       errors.push(`${where}.artifacts: required array of relative path strings`);
     }
-    let budget: number = MAX_HOP_BUDGET_TOKENS;
+    let budget: number = DEFAULT_HOP_BUDGET_TOKENS;
     if (h.budgetTokens !== undefined) {
       const b = h.budgetTokens;
       if (typeof b !== 'number' || !Number.isInteger(b) || b <= 0) {
         errors.push(`${where}.budgetTokens: must be a positive integer`);
       } else if (b > MAX_HOP_BUDGET_TOKENS) {
-        errors.push(`${where}.budgetTokens: ${b} exceeds the #76 bar (${MAX_HOP_BUDGET_TOKENS}) — split the hop`);
+        errors.push(`${where}.budgetTokens: ${b} exceeds the quality ceiling (${MAX_HOP_BUDGET_TOKENS}) — split the hop`);
       } else budget = b;
     }
     let review: HopReview = 'deterministic';
@@ -243,7 +248,7 @@ export function validateDispatchPlan(raw: unknown): PlanValidation {
         ? { rlmDepth: Math.max(1, Math.min(2, Math.round(h.rlmDepth))) }
         : {}),
       ...(typeof h.toolBudget === 'number' && Number.isFinite(h.toolBudget) && h.toolBudget > 0
-        ? { toolBudget: Math.max(1, Math.min(40, Math.round(h.toolBudget))) }
+        ? { toolBudget: Math.max(1, Math.min(120, Math.round(h.toolBudget))) }
         : {}),
       after, verify: { review, checks }, budgetTokens: budget,
     });

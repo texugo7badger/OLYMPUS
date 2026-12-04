@@ -92,6 +92,7 @@ export const ZEN_PLAN_DOCS_URL = 'https://opencode.ai/docs/zen/';
 export type LLMStrategyTier = 'quality' | 'balanced' | 'budget' | 'local' | 'custom';
 
 export type LLMStrategy =
+  | 'go-ultra'               // Maximum verified quality: Kimi K3.1 Pro code/frontend/security, Hy4 Preview QA, MiMo V2.6 Pro integrations, GPT-5.6 Luna data/DevOps — highest burn
   | 'go-max-quality'         // DeepSeek V4.1 Flash planners + Kimi K3.1 Pro code/security + the live GO specialist roster — best quality within GO caps
   | 'go-balanced'            // DeepSeek V4.1 Flash planner + Hy3 orchestration + DeepSeek/MiMo specialists — sustainable 8h/day
   | 'go-budget'              // DeepSeek V4.1 Flash everywhere but Atlas (Hy3) — lowest sustainable GO cost
@@ -142,6 +143,30 @@ export interface LLMStrategyConfig {
 }
 
 export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LLMStrategyConfig> = {
+  'go-ultra': {
+    label: 'GO Ultra',
+    description:
+      'Maximum verified quality on the GO plan. Apollo keeps DeepSeek V4.1 Flash for the 1M planner context; Atlas orchestrates on Hy3; Hephaestus, Athena and Artemis ride Kimi K3.1 Pro; Dionysus uses Hy4 Preview; Hermes uses MiMo-V2.6-Pro; Persephone and Prometheus use GPT-5.6 Luna; Callimachus stays on DeepSeek V4.1 Flash. Every lane was probe-verified on 2026-12-04. Highest burn — for testing the full potential, not an all-day default.',
+    plan: 'GO',
+    tier: 'quality',
+    reasoningModel: 'deepseek-v4.1-flash',
+    codeModel: 'kimi-k3.1-pro',
+    terminalModel: 'opencode-go/deepseek-v4.1-flash',
+    gods: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
+      athena:      'opencode-go/kimi-k3.1-pro',
+      artemis:     'opencode-go/kimi-k3.1-pro',
+      dionysus:    'opencode-go/hy4-preview',
+      hermes:      'opencode-go/mimo-v2.6-pro',
+      persephone:  'opencode-go/gpt-5.6-luna',
+      prometheus:  'opencode-go/gpt-5.6-luna',
+      callimachus: 'opencode-go/deepseek-v4.1-flash',
+    },
+    vaultLlm: 'opencode-go/deepseek-v4.1-flash',
+    estCostPerDay: 'higher',
+  },
   'go-max-quality': {
     label: 'GO Max Quality',
     description:
@@ -523,6 +548,9 @@ export const GO_SAFE_FALLBACKS = [
   'opencode-go/hy3',
   'opencode-go/kimi-k3.1-pro',
   'opencode-go/glm-5.3-flash',
+  'opencode-go/hy4-preview',
+  'opencode-go/mimo-v2.6-pro',
+  'opencode-go/gpt-5.6-luna',
 ] as const;
 
 export const DEFAULT_LLM_STRATEGY: LLMStrategy = 'go-balanced';

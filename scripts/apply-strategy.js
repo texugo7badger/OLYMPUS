@@ -10,7 +10,7 @@
  * looks up the per-god model map, and rewrites opencode.json to match
  * the strategy's requirements:
  *
- *   GO-plan strategies (go-balanced, go-budget, go-max-quality, custom-*):
+ *   GO-plan strategies (go-ultra, go-balanced, go-budget, go-max-quality, custom-*):
  *     - All 128 agents present (10 gods + 118 demigods merged from
  *       opencode.demigods.json)
  *     - God prompts use {file:...} references (full prompt fidelity)
@@ -416,6 +416,23 @@ export function resolveFreeHybridMap() {
 
 
 const BUILTIN_STRATEGIES = {
+  // GO Ultra — the maximum verified quality map. Every lane was probe-verified
+  // on 2026-12-04; Apollo keeps the 1M-context DeepSeek planner, the three
+  // code/frontend/security gods ride Kimi K3.1 Pro, QA rides Hy4 Preview, and
+  // integrations/data/DevOps ride MiMo V2.6 Pro / GPT-5.6 Luna. Highest burn.
+  // Mirrors go-ultra in src/lib/model-strategies.ts (check-strategy-sync).
+  'go-ultra': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/kimi-k3.1-pro',
+    athena:       'opencode-go/kimi-k3.1-pro',
+    dionysus:     'opencode-go/hy4-preview',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
+    hermes:       'opencode-go/mimo-v2.6-pro',
+    persephone:   'opencode-go/gpt-5.6-luna',
+    prometheus:   'opencode-go/gpt-5.6-luna',
+    callimachus:  'opencode-go/deepseek-v4.1-flash',
+  },
   'go-max-quality': {
     apollo:       'opencode-go/deepseek-v4.1-flash',
     atlas:        'opencode-go/hy3',
@@ -1226,7 +1243,7 @@ async function getModelMap(strategy) {
     return cfg.gods;
   }
   throw new Error(
-    `Unknown strategy: ${strategy}. Valid: go-max-quality, go-balanced, go-budget, zen-max-quality, zen-balanced, zen-budget (Zen), local (your own hardware), custom-*`
+    `Unknown strategy: ${strategy}. Valid: go-ultra, go-max-quality, go-balanced, go-budget, zen-max-quality, zen-balanced, zen-budget (Zen), local (your own hardware), custom-*`
   );
 }
 
@@ -2601,7 +2618,7 @@ function printHelp() {
 
 Options:
   --strategy <id>    Apply a strategy. Valid:
-                       go-max-quality, go-balanced, go-budget,
+                       go-ultra, go-max-quality, go-balanced, go-budget,
                        zen-max-quality, zen-balanced, zen-budget ("Zen"),
                        local (your own hardware — Ollama / LM Studio /
                               vLLM / llama.cpp / any OpenAI-compatible),
@@ -2622,7 +2639,7 @@ Options:
   --help, -h         Show this help.
 
 Strategy shapes:
-  GO-plan strategies (go-max-quality, go-balanced, go-budget, custom-*):
+  GO-plan strategies (go-ultra, go-max-quality, go-balanced, go-budget, custom-*):
     - All 81 configured agents present (10 gods + 61 demigods + 10 hop executors)
     - God prompts use {file:...} references (full prompt fidelity)
     - Plugin array includes all 4 local plugins

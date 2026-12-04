@@ -31,7 +31,7 @@ import { syncLaneFile } from '@/lib/lane-config';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { readGoConsoleAnchor } from '@/lib/go-console';
 import { guardedModelForGod } from '@/lib/agent-model';
-import { validateDispatchPlan, MAX_HOP_BUDGET_TOKENS, type DispatchPlan, type PlanHop } from './plan-schema';
+import { validateDispatchPlan, DEFAULT_HOP_BUDGET_TOKENS, type DispatchPlan, type PlanHop } from './plan-schema';
 import { balancePlan } from './plan-balance';
 import { loadHopState, saveHopState, hopStatePath, pruneStaleInFlight, type HopPark } from './hop-state';
 import { userIsActive } from '../user-activity';
@@ -100,7 +100,7 @@ export function resolveHopConcurrency(env: NodeJS.ProcessEnv = process.env): num
  * resume point named `campaign-budget` — it never parks forever and never
  * spends 90–120 minutes on one project.
  */
-export const DEFAULT_CAMPAIGN_BUDGET_MS = 60 * 60_000;
+export const DEFAULT_CAMPAIGN_BUDGET_MS = 120 * 60_000;
 export const MIN_CAMPAIGN_BUDGET_MS = 5 * 60_000;
 /** v0.0.59 — the launch floor. A hop launched with seconds left on the
  *  campaign clock is a guaranteed ceiling-kill park (the 12:28 AIME specimen
@@ -114,13 +114,14 @@ export function resolveCampaignBudgetMs(env: NodeJS.ProcessEnv = process.env): n
   return DEFAULT_CAMPAIGN_BUDGET_MS;
 }
 
-/** v0.0.53 — the exploration budget: a bounded number of distinct tool calls
- *  per hop. 14 is above a normal 5-10 file read/build loop and below the
- *  20-27-step listing loops that burned 25-45 minutes. */
-export const DEFAULT_HOP_TOOL_BUDGET = 20;
+/** The exploration budget: a bounded number of distinct tool calls per hop.
+ *  v0.1.18 — the quality release raises the default 20 -> 60 and the ceiling
+ *  40 -> 120 so a real audit can read, verify and fix without parking on an
+ *  artificial 20-call wall. The planner may set a per-hop `toolBudget`. */
+export const DEFAULT_HOP_TOOL_BUDGET = 60;
 export function resolveHopToolBudget(env: NodeJS.ProcessEnv = process.env): number {
   const n = Number.parseInt(env.OLYMPUS_HOP_TOOL_BUDGET ?? '', 10);
-  return Number.isFinite(n) && n > 0 ? Math.min(40, n) : DEFAULT_HOP_TOOL_BUDGET;
+  return Number.isFinite(n) && n > 0 ? Math.min(120, n) : DEFAULT_HOP_TOOL_BUDGET;
 }
 
 export function nextConcurrency(current: number, outcome: 'ok' | 'overload' | 'hang'): number {
@@ -293,7 +294,8 @@ export function composeHopPrompt(hop: PlanHop, laneRoot: string): string {
   if (hop.artifacts.length > 0) {
     lines.push(`Write these artifacts (paths relative to the lane root): ${hop.artifacts.join(', ')}`);
   }
-  lines.push(`Budget: at most ${hop.budgetTokens ?? MAX_HOP_BUDGET_TOKENS} output tokens — a small hop, one god, artifacts on disk.`);
+  lines.push(`Budget: at most ${hop.budgetTokens ?? DEFAULT_HOP_BUDGET_TOKENS} output tokens — one coherent hop, one god, artifacts on disk. The budget is a ceiling, not a target.`);
+  lines.push(`Tool budget: at most ${hop.toolBudget ?? DEFAULT_HOP_TOOL_BUDGET} distinct tool calls — batch reads, write the artifact before optional probing, and verify the artifacts rather than exploring further.`);
   lines.push('The spine verifies the artifacts deterministically (file-exists / build / lint). Sessions are lanes; the disk carries the campaign.');
   // v0.0.92 — THE CONTRACT WAS INVISIBLE. The plan asked for
   // `file-contains:evidence/…::## Result`; the hop prompt only said "write
@@ -614,10 +616,10 @@ export function resolveHopFirstByteMs(env: NodeJS.ProcessEnv = process.env): num
  * SMOKE-1 rider R3: the per-hop ceiling, env-tunable. FLUENCY-1's resume
  * was killed at the hard-coded 15-min ceiling SECONDS after the artifacts
  * landed — the knob now exists (OLYMPUS_HOP_TIMEOUT_MS), the default
- * unchanged (15 min: the hop is SMALL by doctrine, <= 16k out, so the
- * ceiling stays generous wall-clock, never the monolith's minutes).
+ * v0.1.18 — the quality release raises the default 10 -> 20 min because a
+ * planner-sized hop may now emit up to 64k tokens and run a broader audit.
  */
-export const DEFAULT_HOP_TIMEOUT_MS = 10 * 60_000;
+export const DEFAULT_HOP_TIMEOUT_MS = 20 * 60_000;
 export function resolveHopTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
   const n = Number.parseInt(env.OLYMPUS_HOP_TIMEOUT_MS ?? '', 10);
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_HOP_TIMEOUT_MS;
@@ -813,7 +815,7 @@ async function attemptLane(
       };
     }
     // The per-hop runtime budget (#R3: env-tunable — OLYMPUS_HOP_TIMEOUT_MS;
-    // the default stays 15 min).
+    // the default stays 20 min).
     last = await ctx.transport.run({
       // v0.0.28 — THE HOP RUNS AS ITS GOD, NOT AS APOLLO. The spawn lane
       // used to pass only `--model`, so every hop ran the default agent
@@ -839,7 +841,7 @@ async function attemptLane(
         ? Math.max(60_000, Math.min(hardCeilingMs(resolveHopTimeoutMs()), ctx.deadlineAt - Date.now()))
         : hardCeilingMs(resolveHopTimeoutMs()),
       toolBudget: Math.min(
-        isVerificationHop(hop) ? verificationToolBudget(hop) : 40,
+        isVerificationHop(hop) ? verificationToolBudget(hop) : 120,
         readHopOverride(ctx.laneRoot, hop.id)?.toolBudget ?? hop.toolBudget ?? resolveHopToolBudget(),
       ),
       firstByteMs: resolveHopFirstByteMs(),

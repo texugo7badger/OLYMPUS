@@ -364,7 +364,19 @@ function getGodModel(godId: string): string {
       // Inline the strategy map (mirror of scripts/apply-strategy.js
       // BUILTIN_STRATEGIES — kept short to avoid bloating the plugin).
       const STRATEGY_GODS: Record<string, Record<string, string>> = {
-                "go-max-quality": {
+                "go-ultra": {
+          apollo:      "opencode-go/deepseek-v4.1-flash",
+          atlas:       "opencode-go/hy3",
+          artemis:     "opencode-go/kimi-k3.1-pro",
+          athena:      "opencode-go/kimi-k3.1-pro",
+          dionysus:    "opencode-go/hy4-preview",
+          hephaestus:  "opencode-go/kimi-k3.1-pro",
+          hermes:      "opencode-go/mimo-v2.6-pro",
+          persephone:  "opencode-go/gpt-5.6-luna",
+          prometheus:  "opencode-go/gpt-5.6-luna",
+          callimachus: "opencode-go/deepseek-v4.1-flash",
+        },
+        "go-max-quality": {
           apollo:      "opencode-go/deepseek-v4.1-flash",
           atlas:       "opencode-go/hy3",
           artemis:     "opencode-go/kimi-k3.1-pro",

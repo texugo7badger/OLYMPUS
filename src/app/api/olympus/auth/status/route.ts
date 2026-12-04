@@ -119,7 +119,7 @@ export async function GET() {
 
   if (goPlan.configured) {
     recommendedStrategy = 'go-balanced';
-    recommendedReason = 'GO plan detected — use go-balanced for the full 71-agent OLYMPUS experience. Switch to go-budget for savings or go-max-quality for best quality.';
+    recommendedReason = 'GO plan detected — use go-balanced for the full 71-agent OLYMPUS experience. Switch to go-budget for savings, go-max-quality for best sustainable quality, or go-ultra for the maximum verified quality (highest burn).';
   } else if (zenPlan.configured) {
     recommendedStrategy = 'zen-balanced';
     recommendedReason = 'OpenCode Zen detected — use zen-balanced for the full 71-agent OLYMPUS experience on pay-as-you-go models (no request caps). Zero-retention, charged per request.';

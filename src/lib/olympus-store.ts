@@ -139,6 +139,7 @@ export type ProjectFilterMode = 'strict' | 'cross-stack' | 'browsing';
 /* 3 GO + 3 Zen + 3 free strategies + user-defined custom-*.           */
 /* ------------------------------------------------------------------ */
 export type LLMStrategy =
+  | 'go-ultra'
   | 'go-max-quality'
   | 'go-balanced'
   | 'go-budget'

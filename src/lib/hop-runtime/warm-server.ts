@@ -686,7 +686,7 @@ export async function runWarmHop(opts: {
   // v0.0.53 — the exploration budget. A hop that keeps listing files is not
   // working; it is burning the provider window. Count DISTINCT tool parts and
   // abort once, then let deterministic verify decide whether artifacts exist.
-  const toolBudget = Math.max(1, opts.toolBudget ?? 14);
+  const toolBudget = Math.max(1, opts.toolBudget ?? 60);
   const seenToolParts = new Set<string>();
   let toolBudgetHit = false;
   const abortTurn = () => {

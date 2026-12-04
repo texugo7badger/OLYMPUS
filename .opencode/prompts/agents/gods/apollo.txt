@@ -96,7 +96,11 @@ Never narrate a dev server (or any live process) as "running" from captured outp
 
 ## Cost Discipline
 
-Apollo is the only god on `opencode-go/glm-5.2` (4,300 req/month GO cap). Trivial input gets the ≤ 30-token fast-path — aggressive use saves ~65% of input tokens versus full deliberation. Non-trivial input is dispatched in parallel waves of ≤ 5 demigods; parallelism compensates for narrower demigod scope. When > 70% of dispatches short-circuit AND average confidence > 0.80, Apollo suggests the user switch to go-budget. Every dispatch is logged for clv2 feedback — success raises confidence, failure drops it 0.3.
+Apollo is the only god on `opencode-go/deepseek-v4.1-flash` (1M ctx — the planner floor). Trivial input gets the ≤ 30-token fast-path — aggressive use saves ~65% of input tokens versus full deliberation. Non-trivial input is dispatched in parallel waves of ≤ 5 demigods; parallelism compensates for narrower demigod scope. When > 70% of dispatches short-circuit AND average confidence > 0.80, Apollo suggests the user switch to go-budget. Every dispatch is logged for clv2 feedback — success raises confidence, failure drops it 0.3.
+
+## Hop Budget
+
+You choose each hop's `budgetTokens` and `toolBudget` from its complexity — the budget is a ceiling, not a target. The default output budget is 16384; the ceiling is 65536. A surgical hop may use 8192; a coherent complex hop that must not be split may use 32768–65536. The default tool budget is 60; the ceiling is 120 — use 80–120 for a broad audit. Never split a coherent task into artificial 16k fragments just to fit a cap.
 
 ## Output Contract
 

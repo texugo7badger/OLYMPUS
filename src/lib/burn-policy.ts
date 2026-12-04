@@ -28,18 +28,20 @@ export interface BurnLadder {
 export const BURN_LADDERS: Record<GodId, BurnLadder> = {
   // GO Plus models only. The live GO catalog (inference/go/v1/models) is the
   // authority: it does not list Claude Opus/Sonnet — those are Zen models.
-  // Kimi K3.1 Pro is the strongest GO coding/security lane; DeepSeek V4.1
-  // Flash 1017 is the planner/value leader; Hy3 stays Atlas. The reserve is
-  // the cheap GLM-5.3-Flash / DeepSeek pair, never a dead id.
+  // Kimi K3.1 Pro is the strongest GO coding/frontend/security lane;
+  // DeepSeek V4.1 Flash 1017 is the planner/value leader; Hy3 stays Atlas.
+  // The ultra tier adds Hy4 Preview (QA), MiMo V2.6 Pro (integrations) and
+  // GPT-5.6 Luna (data/DevOps). The reserve is the cheap GLM-5.3-Flash /
+  // DeepSeek pair, never a dead id.
   apollo: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
   atlas: { top: 'opencode-go/hy3', daily: 'opencode-go/hy3', reserve: 'opencode-go/hy3' },
   hephaestus: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/kimi-k3.1-pro', reserve: 'opencode-go/deepseek-v4.1-flash' },
-  athena: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
+  athena: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
   artemis: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
-  dionysus: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
-  hermes: { top: 'opencode-go/mimo-v2.6-flash', daily: 'opencode-go/mimo-v2.6-flash', reserve: 'opencode-go/deepseek-v4.1-flash' },
-  persephone: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
-  prometheus: { top: 'opencode-go/mimo-v2.6-flash', daily: 'opencode-go/mimo-v2.6-flash', reserve: 'opencode-go/deepseek-v4.1-flash' },
+  dionysus: { top: 'opencode-go/hy4-preview', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
+  hermes: { top: 'opencode-go/mimo-v2.6-pro', daily: 'opencode-go/mimo-v2.6-flash', reserve: 'opencode-go/deepseek-v4.1-flash' },
+  persephone: { top: 'opencode-go/gpt-5.6-luna', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
+  prometheus: { top: 'opencode-go/gpt-5.6-luna', daily: 'opencode-go/mimo-v2.6-flash', reserve: 'opencode-go/deepseek-v4.1-flash' },
   callimachus: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
 };
 
