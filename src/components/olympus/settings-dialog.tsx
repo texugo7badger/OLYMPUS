@@ -377,6 +377,9 @@ const FALLBACK_CLASS_FAMILIES: Record<'GO' | 'ZEN' | 'FREE', string[]> = {
 type StrategyFamilyKey = 'GO' | 'ZEN' | 'LOCAL' | 'ALL';
 function familyForStrategy(s: StrategyEntry | undefined): StrategyFamilyKey {
   if (!s) return 'GO';
+  // Custom strategies may mix any registered provider; the plan field is a
+  // label, not a catalogue restriction.
+  if (s.id.startsWith('custom-')) return 'ALL';
   if (s.plan === 'GO') return 'GO';
   if (s.plan === 'ZEN') return 'ZEN';
   // v0.0.22 — local is the user's own hardware; it borrows the GO catalog for
@@ -577,32 +580,28 @@ export default function SettingsDialog() {
     }
   };
 
-  const isDirty = (god: string) => edits[god] !== (data?.perGodClass[god] ?? DEFAULT_CLASSES[god]);
+  // A god is "dirty" only when the user pinned a model that differs from the
+  // SELECTED strategy's default. A strategy switch is a preview, not an
+  // override — the save path compares against the same default.
+  const isDirty = (god: string) => edits[god] !== strategyDefaultFor(god);
 
-  // REAL-TIME Per-God Model Class updates.
-  // When the user changes the LLM strategy (without saving), the per-god
-  // model classes update immediately to reflect the strategy's model map.
-  // Free strategies show their curated defaults here (the live refresh in
-  // apply-strategy.js may pick a newer model at apply time).
-  useEffect(() => {
-    if (!data) return;
-    const newEdits: Record<string, string> = { ...edits };
-
-    // Apply the selected strategy's curated model map (the live refresh in
-    // apply-strategy.js may pick a newer model at apply time). Custom
-    // strategies have no curated entry — their own gods map (already applied)
-    // stays as-is.
-    const models = STRATEGY_MODELS[strategy];
-    if (models) {
+  // Strategy selection is a PREVIEW: update the per-god dropdowns to the
+  // selected strategy's map immediately. Without this, custom strategies
+  // (which live in ~/.olympus/custom-strategies.json, not STRATEGY_MODELS)
+  // kept the previously applied values — the "GO AIME Sprint is selected but
+  // Hephaestus still shows hy3" bug.
+  const selectStrategy = useCallback((id: LLMStrategy) => {
+    setStrategy(id);
+    const models = STRATEGY_MODELS[id] ?? customGodModels[id];
+    if (!models) return;
+    setEdits((prev) => {
+      const next = { ...prev };
       for (const god of GOD_IDS) {
-        if (models[god]) newEdits[god] = models[god];
+        if (models[god]) next[god] = models[god];
       }
-    }
-
-    // Groq override removed. Everything stays within the GO plan.
-
-    setEdits(newEdits);
-  }, [strategy, provider]);
+      return next;
+    });
+  }, [customGodModels]);
 
   const deleteCustomStrategy = async (customStrategyId: string) => {
     if (!confirm(`Delete custom strategy ${customStrategyId}?`)) return;
@@ -639,27 +638,29 @@ export default function SettingsDialog() {
     setError(null);
     try {
       for (const god of GOD_IDS) {
-        const cls = edits[god] || DEFAULT_CLASSES[god];
-        // Compare against the SELECTED strategy's curated default (not the
-        // previously-applied model): the edits-sync effect above already put
-        // every god on the target strategy's default, so a pure strategy
-        // switch produces no spurious override POSTs. Only genuine manual
-        // pins (or values that differ from both) reach the API.
-        const orig = STRATEGY_MODELS[strategy]?.[god] ?? data.perGodClass[god] ?? DEFAULT_CLASSES[god];
-        const override = cls !== DEFAULT_CLASSES[god] ? { class: cls } : null;
-        if (cls !== orig) {
-          const res = await fetch('/api/olympus/providers/gods', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            // Send the target strategy so the API validates this override
-            // against the target's catalog (a stale persisted strategy would
-            // otherwise reject a valid pin from a retired strategy).
-            body: JSON.stringify({ god, override, strategy }),
-          });
-          if (!res.ok) {
-            const j = await res.json().catch(() => ({}));
-            throw new Error(j.error || `Failed to save ${god} (${res.status})`);
-          }
+        const cls = edits[god] || strategyDefaultFor(god);
+        // The selected strategy's default, including custom maps. A value
+        // equal to the default is NOT an override: the strategy apply owns it.
+        const strategyDefault = strategyDefaultFor(god);
+        const current = data.perGodClass[god] ?? DEFAULT_CLASSES[god];
+        // Two cases need a POST:
+        //   1. the user pinned a non-default model -> write the override;
+        //   2. the value is the strategy default but an old override is still
+        //      active (current differs) -> clear it, or `--keep-overrides`
+        //      would keep the stale pin across the strategy switch.
+        if (cls === strategyDefault && current === strategyDefault) continue;
+        const override = cls !== strategyDefault ? { class: cls } : null;
+        const res = await fetch('/api/olympus/providers/gods', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          // Send the target strategy so the API validates this override
+          // against the target's catalog (a stale persisted strategy would
+          // otherwise reject a valid pin from a retired strategy).
+          body: JSON.stringify({ god, override, strategy }),
+        });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.error || `Failed to save ${god} (${res.status})`);
         }
       }
       if (strategy !== data.strategy) {
@@ -1015,7 +1016,7 @@ export default function SettingsDialog() {
                       key={s.id}
                       disabled={blocked}
                       aria-pressed={isActive}
-                      onClick={() => setStrategy(s.id as LLMStrategy)}
+                      onClick={() => selectStrategy(s.id as LLMStrategy)}
                       className={cn(
                         'rounded-md border p-2 text-left transition-all overflow-hidden',
                         isActive
@@ -1051,7 +1052,7 @@ export default function SettingsDialog() {
                     return (
                       <div key={s.id} className="flex items-center gap-1">
                         <button
-                          onClick={() => setStrategy(s.id as LLMStrategy)}
+                          onClick={() => selectStrategy(s.id as LLMStrategy)}
                           className={cn(
                             'flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono transition-all',
                             isActive
