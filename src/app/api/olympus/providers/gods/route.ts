@@ -152,22 +152,28 @@ function listCustomStrategies() {
     const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
     if (!raw || typeof raw !== 'object') return [];
     return Object.entries(raw)
-      .filter(([id, cfg]: [string, any]) => id.startsWith('custom-') && cfg && cfg.gods && cfg.terminal_llm)
-      .map(([id, cfg]: [string, any]) => ({
-        id,
-        label: cfg.name || id,
-        description: cfg.description || '',
-        plan: cfg.plan || 'CUSTOM',
-        tier: (cfg.tier as LLMStrategyTier) || 'custom',
-        reasoningModel: cfg.gods?.apollo?.model || cfg.terminal_llm?.model || '',
-        codeModel: cfg.gods?.hephaestus?.model || '',
-        terminalModel: cfg.terminal_llm?.model || '',
-        estCostPerDay: cfg.estCostPerDay || 'varies',
-        // Raw per-god map — used by the Settings dialog for the "(default)"
-        // marker on custom strategies (custom strategies are FREE-ONLY).
-        gods: cfg.gods,
-        isCustom: true,
-      }));
+      .filter(([id, cfg]: [string, any]) => id.startsWith('custom-') && cfg && cfg.gods)
+      .map(([id, cfg]: [string, any]) => {
+        const gods = cfg.gods as Record<string, string>;
+        const terminal = typeof cfg.terminal_llm === 'string'
+          ? cfg.terminal_llm
+          : (cfg.terminal_llm?.model || gods?.apollo || '');
+        return {
+          id,
+          label: cfg.label || cfg.name || id,
+          description: cfg.description || '',
+          plan: cfg.plan || 'CUSTOM',
+          tier: (cfg.tier as LLMStrategyTier) || 'custom',
+          reasoningModel: gods?.apollo || terminal,
+          codeModel: gods?.hephaestus || '',
+          terminalModel: terminal,
+          estCostPerDay: cfg.estCostPerDay || 'varies',
+          // Raw per-god map — used by the Settings dialog for the "(default)"
+          // marker on custom strategies.
+          gods,
+          isCustom: true,
+        };
+      });
   } catch {
     return [];
   }

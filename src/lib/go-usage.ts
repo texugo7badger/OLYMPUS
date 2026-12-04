@@ -24,43 +24,43 @@ import { readLedgerUsage } from './go-ledger-cache';
 export type GoPlan = 'go' | 'go-plus' | 'go-teams';
 export type GoWindow = 'h5' | 'd7' | 'month';
 
-/** Monthly USD limits, transcribed from the Console Go page (2026-11-05). */
+/** Monthly USD limits, synced from the live GO catalogue (2026-12-04). */
 export const GO_LIMITS: Record<GoPlan, Record<string, number>> = {
   go: {
-    'glm-5.3-flash': 60, 'glm-5.3': 15, 'glm-5.2': 60,
-    'kimi-k3.1-pro': 15, 'kimi-k3': 15, 'kimi-k2.7-code': 60,
-    'longcat-2.0': 60, 'step-5-preview': 15,
-    'mimo-v2.6-flash': 60, 'mimo-v2.6-pro': 15, 'mimo-v2.5': 60, 'mimo-v2.5-pro': 15,
+    'glm-5.3-flash': 60, 'glm-5.3': 200, 'glm-5.4': 15,
+    'kimi-k3.1-pro': 60, 'kimi-k3': 15,
+    'longcat-2.5': 60, 'step-5': 15,
+    'mimo-v2.6-flash': 60, 'mimo-v2.6-pro': 15,
     'minimax-m3.1-flash': 20, 'minimax-m3': 60,
-    'qwen3.8-max': 15, 'qwen3.8-flash': 30, 'qwen3.7-plus': 60,
+    'qwen4-max': 15, 'qwen3.8-max': 15, 'qwen3.8-flash': 30, 'qwen3.7-plus': 60,
     'deepseek-v4.1-flash': 100, 'deepseek-v4-pro': 15,
-    hy4: 60, 'hy4-preview': 30, hy3: 60,
+    hy4: 60, 'hy4-flash': 100, 'hy4-preview': 30, hy3: 60,
     'grok-4.7': 15, 'gpt-6-luna': 15, 'gpt-5.6-luna': 15,
-    'claude-haiku-5-5': 15, 'gemini-4-argon': 30,
+    'claude-haiku-5-5': 15, 'gemini-4-argon': 15,
   },
   'go-plus': {
-    'glm-5.3-flash': 180, 'glm-5.3': 120, 'glm-5.2': 180,
-    'kimi-k3.1-pro': 60, 'kimi-k3': 60, 'kimi-k2.7-code': 180,
-    'longcat-2.0': 240, 'step-5-preview': 60,
-    'mimo-v2.6-flash': 120, 'mimo-v2.6-pro': 60, 'mimo-v2.5': 120, 'mimo-v2.5-pro': 60,
+    'glm-5.3-flash': 180, 'glm-5.3': 400, 'glm-5.4': 60,
+    'kimi-k3.1-pro': 120, 'kimi-k3': 60,
+    'longcat-2.5': 240, 'step-5': 60,
+    'mimo-v2.6-flash': 120, 'mimo-v2.6-pro': 60,
     'minimax-m3.1-flash': 80, 'minimax-m3': 180,
-    'qwen3.8-max': 60, 'qwen3.8-flash': 90, 'qwen3.7-plus': 180,
+    'qwen4-max': 60, 'qwen3.8-max': 60, 'qwen3.8-flash': 90, 'qwen3.7-plus': 180,
     'deepseek-v4.1-flash': 200, 'deepseek-v4-pro': 60,
-    hy4: 240, 'hy4-preview': 120, hy3: 240,
+    hy4: 240, 'hy4-flash': 200, 'hy4-preview': 120, hy3: 240,
     'grok-4.7': 60, 'gpt-6-luna': 60, 'gpt-5.6-luna': 60,
-    'claude-haiku-5-5': 60, 'gemini-4-argon': 120,
+    'claude-haiku-5-5': 60, 'gemini-4-argon': 60,
   },
   'go-teams': {
-    'glm-5.3-flash': 65, 'glm-5.3': 20, 'glm-5.2': 65,
-    'kimi-k3.1-pro': 20, 'kimi-k3': 20, 'kimi-k2.7-code': 65,
-    'longcat-2.0': 65, 'step-5-preview': 20,
-    'mimo-v2.6-flash': 65, 'mimo-v2.6-pro': 20, 'mimo-v2.5': 65, 'mimo-v2.5-pro': 20,
+    'glm-5.3-flash': 65, 'glm-5.3': 205, 'glm-5.4': 20,
+    'kimi-k3.1-pro': 65, 'kimi-k3': 20,
+    'longcat-2.5': 65, 'step-5': 20,
+    'mimo-v2.6-flash': 65, 'mimo-v2.6-pro': 20,
     'minimax-m3.1-flash': 25, 'minimax-m3': 65,
-    'qwen3.8-max': 20, 'qwen3.8-flash': 35, 'qwen3.7-plus': 65,
+    'qwen4-max': 20, 'qwen3.8-max': 20, 'qwen3.8-flash': 35, 'qwen3.7-plus': 65,
     'deepseek-v4.1-flash': 105, 'deepseek-v4-pro': 20,
-    hy4: 65, 'hy4-preview': 35, hy3: 65,
+    hy4: 65, 'hy4-flash': 105, 'hy4-preview': 35, hy3: 65,
     'grok-4.7': 20, 'gpt-6-luna': 20, 'gpt-5.6-luna': 20,
-    'claude-haiku-5-5': 20, 'gemini-4-argon': 35,
+    'claude-haiku-5-5': 20, 'gemini-4-argon': 20,
   },
 };
 
@@ -80,10 +80,16 @@ const FALLBACK_COST: Record<string, CatalogModel['cost']> = {
   hy3: { text: { input: { price: 0.14, cache: { read: 0.035 } }, output: { price: 0.58 } } },
   'minimax-m3': { text: { input: { price: 0.3, cache: { read: 0.06 } }, output: { price: 1.2 } } },
   'claude-haiku-5-5': { text: { input: { price: 0.1, cache: { read: 0.01, write: 0.125 } }, output: { price: 0.5 } } },
-  'gemini-4-argon': { text: { input: { price: 2.0, cache: { read: 0.1 } }, output: { price: 10.0 } } },
+  'gemini-4-argon': { text: { input: { price: 4.0, cache: { read: 0.2 } }, output: { price: 20.0 } } },
   'gpt-6-luna': { text: { input: { price: 0.1, cache: { read: 0.01, write: 0.125 } }, output: { price: 0.5 } } },
   'kimi-k3': { text: { input: { price: 3.0, cache: { read: 0.3, write: 3.0 } }, output: { price: 15.0 } } },
   'kimi-k3.1-pro': { text: { input: { price: 2.0, cache: { read: 0.2, write: 2.0 } }, output: { price: 10.0 } } },
+  'glm-5.4': { text: { input: { price: 1.4, cache: { read: 0.26 } }, output: { price: 4.4 } } },
+  'qwen4-max': { text: { input: { price: 1.5, cache: { read: 0.075, write: 1.875 } }, output: { price: 4.5 } } },
+  hy4: { text: { input: { price: 0.834, cache: { read: 0.042 } }, output: { price: 2.501 } } },
+  'hy4-flash': { text: { input: { price: 0.07, cache: { read: 0.003 } }, output: { price: 0.281 } } },
+  'step-5': { text: { input: { price: 1.0, cache: { read: 0.1 } }, output: { price: 2.7 } } },
+  'longcat-2.5': { text: { input: { price: 0.3, cache: { read: 0.006, write: 0 } }, output: { price: 1.2 } } },
 };
 
 export interface CatalogModel {

@@ -419,10 +419,10 @@ const BUILTIN_STRATEGIES = {
   'go-max-quality': {
     apollo:       'opencode-go/deepseek-v4.1-flash',
     atlas:        'opencode-go/hy3',
-    artemis:      'opencode-go/kimi-k2.7-code',
+    artemis:      'opencode-go/kimi-k3.1-pro',
     athena:       'opencode-go/deepseek-v4.1-flash',
     dionysus:     'opencode-go/deepseek-v4.1-flash',
-    hephaestus:   'opencode-go/kimi-k2.7-code',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
     hermes:       'opencode-go/mimo-v2.6-flash',
     persephone:   'opencode-go/deepseek-v4.1-flash',
     prometheus:   'opencode-go/mimo-v2.6-flash',
@@ -523,7 +523,7 @@ const BUILTIN_STRATEGIES = {
     artemis:      'opencode-go/glm-5.3-flash',
     athena:       'opencode-go/deepseek-v4.1-flash',
     dionysus:     'opencode-go/deepseek-v4.1-flash',
-    hephaestus:   'opencode-go/kimi-k2.7-code',
+    hephaestus:   'opencode-go/deepseek-v4.1-flash',
     hermes:       'opencode-go/mimo-v2.6-flash',
     persephone:   'opencode-go/deepseek-v4.1-flash',
     prometheus:   'opencode-go/mimo-v2.6-flash',
@@ -736,18 +736,41 @@ const KNOWN_FREE_MODELS = new Set([
     .map(([id]) => id),
 ]);
 const KNOWN_GO_MODELS = new Set([
-  'opencode-go/hy3', 'opencode-go/glm-5.3', 'opencode-go/glm-5.3-flash',
-  'opencode-go/glm-5.2', 'opencode-go/beam-free', 'opencode-go/kimi-k3',
-  'opencode-go/kimi-k2.7-code',
-  'opencode-go/kimi-k2.6', 'opencode-go/deepseek-v4.1-flash',
-  'opencode-go/deepseek-v4-pro', 'opencode-go/deepseek-v4-flash',
-  'opencode-go/qwen3.8-max', 'opencode-go/qwen3.8-flash',
-  'opencode-go/qwen3.7-plus', 'opencode-go/mimo-v2.6-flash',
-  'opencode-go/mimo-v2.6-pro', 'opencode-go/mimo-v2.5',
-  'opencode-go/grok-4.7', 'opencode-go/grok-4.6', 'opencode-go/grok-4.5',
-  'opencode-go/minimax-m3', 'opencode-go/minimax-m2.7',
-  'opencode-go/gpt-6-luna', 'opencode-go/gpt-5.6-luna',
-  'opencode-go/longcat-2.0',
+  // The live GO catalogue, verified 2026-12-04 via `opencode models`.
+  // Keep this set in sync with GO_MODEL_CLASSES in src/lib/model-strategies.ts.
+  'opencode-go/deepseek-v4.1-flash',
+  'opencode-go/deepseek-v4-flash',
+  'opencode-go/deepseek-v4-pro',
+  'opencode-go/mimo-v2.6-flash',
+  'opencode-go/mimo-v2.6-pro',
+  'opencode-go/hy3',
+  'opencode-go/hy4',
+  'opencode-go/hy4-flash',
+  'opencode-go/hy4-preview',
+  'opencode-go/glm-5.3',
+  'opencode-go/glm-5.3-flash',
+  'opencode-go/glm-5.4',
+  'opencode-go/qwen3.7-plus',
+  'opencode-go/qwen3.8-flash',
+  'opencode-go/qwen3.8-max',
+  'opencode-go/qwen4-max',
+  'opencode-go/gpt-5.6-luna',
+  'opencode-go/gpt-6-luna',
+  'opencode-go/claude-haiku-5-5',
+  'opencode-go/minimax-m3',
+  'opencode-go/minimax-m3.1-flash',
+  'opencode-go/minimax-m4',
+  'opencode-go/longcat-2.5',
+  'opencode-go/step-5',
+  'opencode-go/kimi-k3',
+  'opencode-go/kimi-k3.1-pro',
+  'opencode-go/grok-4.7',
+  'opencode-go/gemini-4-argon',
+  'opencode-go/beam-free',
+  'opencode-go/beam-contributor',
+  'opencode-go/iceman-contributor-free',
+  'opencode-go/muse-spark-1.2-contributor',
+  'opencode-go/muse-spark-1.3-contributor',
 ]);
 // Models a user may legitimately pin per-god while on the Zen strategy
 // (opencode/<id> — OpenCode Zen). Mirrors ZEN_MODEL_CLASSES in
@@ -2189,6 +2212,36 @@ function applyFreeConfigShape(config, modelMap, strategy) {
  *   Both escape with --force (the operator takes responsibility, loudly —
  *   same doctrine as the #56 key validation).
  */
+/** Levenshtein distance — used to suggest the closest live lane for a dead id. */
+function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+/** The three live ids closest to a dead id (same provider), best first. */
+function closestLiveIds(deadId, liveLines, limit = 3) {
+  const model = (id) => id.slice(id.indexOf('/') + 1).toLowerCase();
+  const target = model(deadId);
+  return [...liveLines]
+    .sort((a, b) => {
+      const da = editDistance(target, model(a));
+      const db = editDistance(target, model(b));
+      if (da !== db) return da - db;
+      return a.localeCompare(b);
+    })
+    .slice(0, limit);
+}
+
 function preflightModelCatalogue(config, opts = {}) {
   // Collect distinct model ids from the candidate config.
   const ids = new Set();
@@ -2305,9 +2358,10 @@ function preflightModelCatalogue(config, opts = {}) {
     const lines = new Set(catalogue.split('\n').map(l => l.trim()).filter(Boolean));
     for (const id of providerIds) {
       if (!lines.has(id)) {
-        // Suggest close matches from the live catalogue (same family).
-        const family = id.split('/').slice(0, -1).join('/');
-        const suggestions = [...lines].filter(l => l.startsWith(family + '/')).slice(0, 3);
+        // Suggest the closest live ids (edit distance on the model part) —
+        // the D19 failure should name its live successor, not the first three
+        // lines of the provider catalogue.
+        const suggestions = closestLiveIds(id, [...lines]);
         failures.push({ id, provider, suggestions });
       }
     }

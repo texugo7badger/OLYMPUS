@@ -21,12 +21,22 @@ import { fileURLToPath } from 'node:url';
 import { markLaneAlive, markLaneDead } from '../src/lib/lane-health';
 
 const LANES = [
+  // Workhorses + the applied AIME sprint map.
   'opencode-go/deepseek-v4.1-flash',
   'opencode-go/mimo-v2.6-flash',
+  'opencode-go/mimo-v2.6-pro',
   'opencode-go/hy3',
-  'opencode-go/kimi-k2.7-code',
+  'opencode-go/kimi-k3.1-pro',
   'opencode-go/glm-5.3-flash',
+  'opencode-go/gpt-6-luna',
+  'opencode-go/gpt-5.6-luna',
+  // Premium lanes (catalogue-only candidates must be probed before use).
+  'opencode-go/kimi-k3',
+  'opencode-go/hy4-preview',
+  'opencode-go/gemini-4-argon',
+  // Known-denied on this account — the probe records the exact cause.
   'opencode-go/qwen3.8-flash',
+  'opencode-go/qwen3.8-max',
   'opencode-go/qwen3.7-plus',
   'opencode-go/minimax-m3',
 ];
@@ -49,7 +59,7 @@ function probe(lane: string): { ok: boolean; status: 'alive' | 'auth' | 'no-rout
   if (/requires an API key|authentication_error|provider\.auth/i.test(output)) {
     return { ok: false, status: 'auth', detail: output.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 300), latencyMs };
   }
-  if (/provider\.no-route|model not found|does not exist/i.test(output)) {
+  if (/provider\.no-route|model not found|does not exist|HTTP 404|404 Not Found/i.test(output)) {
     return { ok: false, status: 'no-route', detail: output.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 300), latencyMs };
   }
   if (/\bOK\b/.test(output) && r.status === 0) return { ok: true, status: 'alive', detail: 'OK', latencyMs };

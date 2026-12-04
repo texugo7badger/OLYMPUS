@@ -28,15 +28,14 @@ export interface BurnLadder {
 export const BURN_LADDERS: Record<GodId, BurnLadder> = {
   // GO Plus models only. The live GO catalog (inference/go/v1/models) is the
   // authority: it does not list Claude Opus/Sonnet — those are Zen models.
-  // Kimi K3 is the strongest GO reasoning/code-review lane; Kimi K2.7 Code
-  // is the coding daily driver; DeepSeek V4.1 Flash 1017 is the value leader;
-  // Qwen3.7 Plus covers frontend/integrations; Hy3 stays Atlas; MiniMax M3
-  // covers DevOps. Claude Haiku 5.5 is the cheap reserve.
-  apollo: { top: 'opencode-go/kimi-k2.7-code', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
+  // Kimi K3.1 Pro is the strongest GO coding/security lane; DeepSeek V4.1
+  // Flash 1017 is the planner/value leader; Hy3 stays Atlas. The reserve is
+  // the cheap GLM-5.3-Flash / DeepSeek pair, never a dead id.
+  apollo: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
   atlas: { top: 'opencode-go/hy3', daily: 'opencode-go/hy3', reserve: 'opencode-go/hy3' },
-  hephaestus: { top: 'opencode-go/kimi-k2.7-code', daily: 'opencode-go/kimi-k2.7-code', reserve: 'opencode-go/deepseek-v4.1-flash' },
+  hephaestus: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/kimi-k3.1-pro', reserve: 'opencode-go/deepseek-v4.1-flash' },
   athena: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
-  artemis: { top: 'opencode-go/kimi-k2.7-code', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
+  artemis: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
   dionysus: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
   hermes: { top: 'opencode-go/mimo-v2.6-flash', daily: 'opencode-go/mimo-v2.6-flash', reserve: 'opencode-go/deepseek-v4.1-flash' },
   persephone: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },

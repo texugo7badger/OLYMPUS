@@ -1186,7 +1186,7 @@ function getGodModelClasses(): Record<string, string> {
   const baseModels: Record<string, string> = strategyConfig?.gods || {
     apollo:      'opencode-go/glm-5.3-flash',
     atlas:       'opencode-go/hy3',
-    hephaestus:  'opencode-go/kimi-k2.7-code',
+    hephaestus:  'opencode-go/deepseek-v4.1-flash',
     athena:      'opencode-go/deepseek-v4.1-flash',
     hermes:      'opencode-go/mimo-v2.6-flash',
     artemis:     'opencode-go/glm-5.3-flash',

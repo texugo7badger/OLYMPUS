@@ -19,8 +19,9 @@
  *     planner floor; the old GLM-5.3 sacred rule was retired in v0.0.23).
  *     Atlas stays on Hy3; specialists use DeepSeek/MiMo/Kimi per the verified
  *     roster. A dead lane fails over to the GO-safe set, never to a free lane.
- *   - Kimi K3 (in go-max-quality for top specialists) joins Kimi K2.7 Code,
- *     DeepSeek V4 Pro/Flash, Qwen3.7 Plus, MiMo V2.5, Grok 4.5, MiniMax M3/M2.7.
+ *   - Kimi K3.1 Pro (the go-max-quality code/security specialist) and the
+ *     live GO roster (DeepSeek V4.1/V4, Qwen3.8/3.7, MiMo V2.6, GLM-5.3/5.4,
+ *     Grok 4.7, MiniMax M3/M4, Hy3/Hy4, GPT-6 Luna, Gemini 4 Argon).
  *   - Callimachus always uses DeepSeek V4 Flash (background vault curation).
  *   - The free strategies are provider-specific: free-openrouter is the
  *     OpenRouter-only split; free-big-pickle runs every god — including
@@ -56,7 +57,7 @@
  *
  * Format: ISO 8601 date (YYYY-MM-DD) in UTC.
  */
-export const GO_PLAN_LAST_VERIFIED = '2026-10-25';
+export const GO_PLAN_LAST_VERIFIED = '2026-12-04';
 
 /** Canonical docs URL — shown in the UI next to the last-verified date. */
 export const GO_PLAN_DOCS_URL = 'https://opencode.ai/docs/go/';
@@ -76,7 +77,7 @@ export const ZEN_PLAN_DOCS_URL = 'https://opencode.ai/docs/zen/';
 /**
  * Strategy tier — every strategy exposes a quality/balance/budget tier so
  * users can reason about quality vs cost.
- *  - quality : Apollo DeepSeek V4.1 Flash, Atlas Hy3, Kimi K2.7 Code for the
+ *  - quality : Apollo DeepSeek V4.1 Flash, Atlas Hy3, Kimi K3.1 Pro for the
  *              deep code/security roles, MiMo-V2.6-Flash for volume gods
  *  - balanced: Apollo DeepSeek V4.1 Flash, Atlas Hy3, DeepSeek/MiMo for the
  *              specialists (the default)
@@ -91,9 +92,9 @@ export const ZEN_PLAN_DOCS_URL = 'https://opencode.ai/docs/zen/';
 export type LLMStrategyTier = 'quality' | 'balanced' | 'budget' | 'local' | 'custom';
 
 export type LLMStrategy =
-  | 'go-max-quality'         // GLM-5.3 (Apollo+Artemis) + Kimi K2.7 Code / GLM-5.3-Flash / MiniMax M3 (specialists) + GLM-5.3-Flash (vault) — best quality within GO caps
-  | 'go-balanced'            // GLM-5.3-Flash (Apollo, cap-aware) + Kimi K2.7 Code / Qwen3.7 Plus / GLM-5.3-Flash / MiniMax M3 (specialists) + GLM-5.3-Flash (vault) — sustainable 5h/day
-  | 'go-budget'              // GLM-5.3-Flash everywhere but Atlas (Hy3) — sustainable 8h/day within GO caps
+  | 'go-max-quality'         // DeepSeek V4.1 Flash planners + Kimi K3.1 Pro code/security + the live GO specialist roster — best quality within GO caps
+  | 'go-balanced'            // DeepSeek V4.1 Flash planner + Hy3 orchestration + DeepSeek/MiMo specialists — sustainable 8h/day
+  | 'go-budget'              // DeepSeek V4.1 Flash everywhere but Atlas (Hy3) — lowest sustainable GO cost
   | 'zen-max-quality'        // "ZEN Max Quality" — proprietary frontier on OpenCode Zen (Claude Sonnet 5 coding + GPT-5.4 reasoning, opencode/<id>, no caps)
   | 'zen-balanced'           // "ZEN" — full 128-agent OLYMPUS on OpenCode Zen's proprietary models (opencode/<id>), no request caps
   | 'zen-budget'             // "ZEN Budget" — lowest cost on OpenCode Zen (MiniMax M2.7 everywhere but Apollo), still proprietary
@@ -144,7 +145,7 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
   'go-max-quality': {
     label: 'GO Max Quality',
     description:
-      'Best quality within GO caps. Apollo plans on DeepSeek V4.1 Flash (1M ctx / 384k out — the 1017 benchmark leader at $0.15/$0.60), Atlas orchestrates on Hy3, Hephaestus on Kimi K2.7 Code (262k out), Athena on DeepSeek V4.1 Flash, Artemis on Kimi K2.7 Code (security depth), Dionysus/Persephone/Callimachus on DeepSeek V4.1 Flash, Hermes/Prometheus on MiMo-V2.6-Flash. Qwen3.7/3.8 and MiniMax M3 are probed at dispatch; this GO account currently answers "requires an API key" for them, so no role is assigned to a lane the provider denies.',
+      'Best quality within GO caps. Apollo plans on DeepSeek V4.1 Flash (1M ctx — the 1017 benchmark leader), Atlas orchestrates on Hy3, Hephaestus and Artemis ride Kimi K3.1 Pro (the strongest GO coding/security lane, 1M ctx), Athena/Dionysus/Persephone/Callimachus on DeepSeek V4.1 Flash, Hermes/Prometheus on MiMo-V2.6-Flash. The live GO catalogue is validated at apply time; a lane the provider denies is never assigned a role.',
     plan: 'GO',
     tier: 'quality',
     reasoningModel: 'deepseek-v4.1-flash',
@@ -153,9 +154,9 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
     gods: {
       apollo:      'opencode-go/deepseek-v4.1-flash',
       atlas:       'opencode-go/hy3',
-      hephaestus:  'opencode-go/kimi-k2.7-code',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
       athena:      'opencode-go/deepseek-v4.1-flash',
-      artemis:     'opencode-go/kimi-k2.7-code',
+      artemis:     'opencode-go/kimi-k3.1-pro',
       dionysus:    'opencode-go/deepseek-v4.1-flash',
       hermes:      'opencode-go/mimo-v2.6-flash',
       persephone:  'opencode-go/deepseek-v4.1-flash',
@@ -373,7 +374,7 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       artemis:     'opencode-go/glm-5.3-flash',
       athena:      'opencode-go/deepseek-v4.1-flash',
       dionysus:    'opencode-go/deepseek-v4.1-flash',
-      hephaestus:  'opencode-go/kimi-k2.7-code',
+      hephaestus:  'opencode-go/deepseek-v4.1-flash',
       hermes:      'opencode-go/mimo-v2.6-flash',
       persephone:  'opencode-go/deepseek-v4.1-flash',
       prometheus:  'opencode-go/mimo-v2.6-flash',
@@ -511,17 +512,16 @@ export const FREE_HYBRID_ROSTER: Record<GodId, FreeHybridLane[]> = {
 
 /** GO lanes verified on this account; used as the GO/Zen fallback roster. */
 /**
- * The GO-safe fallback roster, in preference order. Updated 2026-11-25 after
- * real 1-token probes: qwen3.8-flash and minimax-m3 answer
- * "OpenCode Go requires an API key" on this account while deepseek-v4.1-flash,
- * mimo-v2.6-flash, hy3, kimi-k2.7-code and glm-5.3-flash answer normally.
- * A GO campaign must never fall out of its plan onto a free lane.
+ * The GO-safe fallback roster, in preference order. Updated 2026-12-04
+ * against the live `opencode models` catalogue: every id below is queryable
+ * on this account. A GO campaign must never fall out of its plan onto a free
+ * lane.
  */
 export const GO_SAFE_FALLBACKS = [
   'opencode-go/deepseek-v4.1-flash',
   'opencode-go/mimo-v2.6-flash',
   'opencode-go/hy3',
-  'opencode-go/kimi-k2.7-code',
+  'opencode-go/kimi-k3.1-pro',
   'opencode-go/glm-5.3-flash',
 ] as const;
 
@@ -782,31 +782,43 @@ export function strategyApiRequirement(strategy: string): StrategyApiRequirement
  * proprietary-API catalog.
  */
 export const GO_MODEL_CLASSES = [
-  'opencode-go/hy3',
-  'opencode-go/glm-5.3',
-  'opencode-go/glm-5.3-flash',
-  'opencode-go/glm-5.2',
-  'opencode-go/beam-free',
-  'opencode-go/kimi-k3',
-  'opencode-go/kimi-k2.7-code',
-  'opencode-go/kimi-k2.6',
+  // Workhorses — cheap, high-volume lanes.
   'opencode-go/deepseek-v4.1-flash',
-  'opencode-go/deepseek-v4-pro',
   'opencode-go/deepseek-v4-flash',
-  'opencode-go/qwen3.8-max',
-  'opencode-go/qwen3.8-flash',
-  'opencode-go/qwen3.7-plus',
   'opencode-go/mimo-v2.6-flash',
   'opencode-go/mimo-v2.6-pro',
-  'opencode-go/mimo-v2.5',
-  'opencode-go/grok-4.7',
-  'opencode-go/grok-4.6',
-  'opencode-go/grok-4.5',
-  'opencode-go/minimax-m3',
-  'opencode-go/minimax-m2.7',
+  'opencode-go/hy3',
+  'opencode-go/hy4-flash',
+  'opencode-go/hy4',
+  'opencode-go/hy4-preview',
+  'opencode-go/glm-5.3-flash',
+  'opencode-go/qwen3.8-flash',
+  'opencode-go/qwen3.7-plus',
   'opencode-go/gpt-6-luna',
   'opencode-go/gpt-5.6-luna',
-  'opencode-go/longcat-2.0',
+  'opencode-go/claude-haiku-5-5',
+  'opencode-go/minimax-m3.1-flash',
+  'opencode-go/minimax-m3',
+  'opencode-go/minimax-m4',
+  'opencode-go/longcat-2.5',
+  'opencode-go/step-5',
+  // Strong specialists.
+  'opencode-go/kimi-k3.1-pro',
+  'opencode-go/kimi-k3',
+  'opencode-go/qwen3.8-max',
+  'opencode-go/qwen4-max',
+  'opencode-go/glm-5.3',
+  'opencode-go/glm-5.4',
+  'opencode-go/grok-4.7',
+  'opencode-go/deepseek-v4-pro',
+  // Premium/proprietary.
+  'opencode-go/gemini-4-argon',
+  // Free promotional / contributor lanes (zero-cost, quota-gated).
+  'opencode-go/beam-free',
+  'opencode-go/beam-contributor',
+  'opencode-go/iceman-contributor-free',
+  'opencode-go/muse-spark-1.2-contributor',
+  'opencode-go/muse-spark-1.3-contributor',
 ];
 
 /**

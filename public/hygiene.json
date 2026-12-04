@@ -1,52 +1,43 @@
 {
   "version": "0.1.17",
-  "generatedAt": "2026-12-03T13:57:45.302Z",
+  "generatedAt": "2026-12-04T01:16:33.157Z",
   "ok": true,
   "gates": [
     {
       "name": "typescript",
       "ok": true,
-      "ms": 18642
+      "ms": 9621
     },
     {
       "name": "lint",
       "ok": true,
-      "ms": 115115
+      "ms": 99301
     },
     {
       "name": "docs",
       "ok": true,
-      "ms": 349
+      "ms": 282
     },
     {
       "name": "strategy-sync",
       "ok": true,
-      "ms": 94
+      "ms": 68
     },
     {
       "name": "privacy",
       "ok": true,
-      "ms": 346
+      "ms": 285
     },
     {
       "name": "suite-manifest",
       "ok": true,
-      "ms": 94
+      "ms": 67
     },
     {
       "name": "audit-high",
       "ok": true,
-      "ms": 5127
-    },
-    {
-      "name": "battery",
-      "ok": true,
-      "ms": 145503
+      "ms": 5633
     }
   ],
-  "battery": {
-    "pass": 72,
-    "fail": 0,
-    "suites": 72
-  }
+  "battery": null
 }
