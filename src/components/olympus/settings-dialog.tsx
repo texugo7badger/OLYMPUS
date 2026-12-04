@@ -89,6 +89,8 @@ interface SettingsData {
   defaultProvider: string;
   availableProviders: ProviderEntry[];
   perGodClass: Record<string, string>;
+  /** gods with an active server-side override (class only). */
+  overrides: Record<string, string>;
   availableClasses: string[];
   /** All model classes grouped by strategy family (GO / ZEN / FREE). */
   classFamilies?: Record<'GO' | 'ZEN' | 'FREE', string[]>;
@@ -399,6 +401,7 @@ function fallbackData(): SettingsData {
       { id: 'opencode', displayName: 'OpenCode ZEN', isFree: false, description: 'Pay-as-you-go — see docs for current pricing' },
     ],
     perGodClass: initial,
+    overrides: {},
     availableClasses: ALL_CLASSES,
     classFamilies: FALLBACK_CLASS_FAMILIES,
     strategy: 'go-balanced',
@@ -460,8 +463,12 @@ export default function SettingsDialog() {
       if (!d || typeof d !== 'object' || !Array.isArray(d.gods)) throw new Error('Invalid API response');
 
       const initial: Record<string, string> = {};
+      const overrides: Record<string, string> = {};
       for (const g of d.gods) {
-        if (g && g.id) initial[g.id] = g.current_class || g.override?.class || g.default_class || DEFAULT_CLASSES[g.id];
+        if (g && g.id) {
+          initial[g.id] = g.current_class || g.override?.class || g.default_class || DEFAULT_CLASSES[g.id];
+          if (g.override?.class) overrides[g.id] = g.override.class;
+        }
       }
       for (const god of GOD_IDS) if (!initial[god]) initial[god] = DEFAULT_CLASSES[god] || ALL_CLASSES[2];
 
@@ -478,6 +485,7 @@ export default function SettingsDialog() {
         defaultProvider: d.default_provider || 'opencode-go',
         availableProviders: Array.isArray(d.availableProviders) ? d.availableProviders : [],
         perGodClass: initial,
+        overrides,
         availableClasses: d.available_classes || ALL_CLASSES,
         classFamilies: d.class_families || FALLBACK_CLASS_FAMILIES,
         strategy: (d.strategy as LLMStrategy) || 'go-balanced',
@@ -642,13 +650,13 @@ export default function SettingsDialog() {
         // The selected strategy's default, including custom maps. A value
         // equal to the default is NOT an override: the strategy apply owns it.
         const strategyDefault = strategyDefaultFor(god);
-        const current = data.perGodClass[god] ?? DEFAULT_CLASSES[god];
+        const activeOverride = data.overrides?.[god];
         // Two cases need a POST:
         //   1. the user pinned a non-default model -> write the override;
-        //   2. the value is the strategy default but an old override is still
-        //      active (current differs) -> clear it, or `--keep-overrides`
-        //      would keep the stale pin across the strategy switch.
-        if (cls === strategyDefault && current === strategyDefault) continue;
+        //   2. the value is the strategy default but a server-side override is
+        //      still active -> clear it, or `--keep-overrides` would keep the
+        //      stale pin across the strategy switch.
+        if (cls === strategyDefault && !activeOverride) continue;
         const override = cls !== strategyDefault ? { class: cls } : null;
         const res = await fetch('/api/olympus/providers/gods', {
           method: 'POST',
