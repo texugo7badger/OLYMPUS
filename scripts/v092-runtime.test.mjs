@@ -873,4 +873,20 @@ ok('PN25: God Intelligence and Recent Activity are localized in all eight langua
   assert.match(src('src/components/olympus/activity-timeline.tsx'), /timeAgo\(ep\.ts, language\)/);
 });
 
+ok('PN26: the image ladder exposes quality, cost AND time; the interview has all eight locales', () => {
+  assert.ok(imageProviders.IMAGE_MODELS.length >= 11);
+  for (const m of imageProviders.IMAGE_MODELS) {
+    assert.ok(typeof m.timeHint === 'string' && m.timeHint.length > 1, `${m.id} timeHint`);
+  }
+  assert.match(src('src/components/olympus/atelier-panel.tsx'), /timeHint/);
+  assert.match(src('src/app/api/olympus/atelier/models/route.ts'), /timeHint/);
+  assert.match(src('MEDIA.md'), /\| Time \(est\.\) \|/);
+  const interview = src('src/components/olympus/apollo-interview-card.tsx');
+  for (const lang of ["en:", "'pt-BR':", "es:", "fr:", "de:", "ja:", "zh:", "ar:"]) {
+    assert.ok(interview.includes(lang), `interview locale ${lang}`);
+  }
+  assert.match(interview, /start: 'Começar'/);
+  assert.match(interview, /start: 'ابدأ'/);
+});
+
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

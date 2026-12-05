@@ -17,7 +17,7 @@ export async function GET() {
   const keys = readImageProviderKeys();
   const comfyui = await probeComfyUi();
   const models = availableImageModels(keys, { comfyui }).map((m) => ({
-    id: m.id, label: m.label, tier: m.tier, priceHint: m.priceHint,
+    id: m.id, label: m.label, tier: m.tier, priceHint: m.priceHint, timeHint: m.timeHint,
     provider: m.provider, available: m.available, needsKey: m.needsKey, needs: m.needs,
     supportsEdit: m.supportsEdit,
   }));

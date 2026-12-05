@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24 · README.es.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · README.es.md</sub>
 
-> **v0.1.24 — Media & Growth. La matriz honesta de media está viva: `GET /api/olympus/media` sondea la GPU/VRAM/RAM/ComfyUI reales, recomienda el tier de modelo local (8/12/24 GB), lista la escalera de imagen free/BYOK y etiqueta cada app Craft por madurez — PhotoCraft/PdfCraft son early alpha; CAD, un editor de vídeo completo y un pipeline de juego completo NO se reclaman. `POST /api/olympus/media/pack` genera 1–4 activos reales por la misma escalera hacia el Media Vault (el piloto de juegos/marketing). Sin gasto autónomo en anuncios, sin pipeline falso. Lee [MEDIA.md](MEDIA.md); el historial completo vive en [CHANGELOG.md](CHANGELOG.md). La statusbar vuelve a mostrar la comparación de coste (step/list, factura desconocida) y la misma estrategia que Settings; la entrevista y los costes de Apolo siguen el idioma elegido, y GO Ultra es el tier extremo. La escalera de imagen añade ComfyUI local (workflow KSampler) y Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram), bloqueada y nombrada sin MUAPI_KEY.**
+> ****v0.1.24-hotfix.1 — Tiempo e i18n.** El loop crítico encontró y corrigió el único requisito de medios que faltaba: cada rung de imagen muestra ahora **calidad · coste · tiempo** en el Atelier y en [MEDIA.md](MEDIA.md) (estimaciones honestas, nunca garantías). También verificó la estrategia única (`GO Balanced` en todas partes, `GO Ultra = extremo`), el chip de la statusbar `step / list / factura desconocida`, el Partenón y el brain en tema claro, y los dashboards God Intelligence/Actividad en portugués. La cola larga de i18n queda en la lista de v0.1.25. Las notas completas de v0.1.24 siguen en [CHANGELOG.md](CHANGELOG.md).**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-v0.1.24 — Media & Growth. La matriz honesta de media está viva: `GET /api/olympus/media` sondea la GPU/VRAM/RAM/ComfyUI reales, recomienda el tier de modelo local (8/12/24 GB), lista la escalera de imagen free/BYOK y etiqueta cada app Craft por madurez — PhotoCraft/PdfCraft son early alpha; CAD, un editor de vídeo completo y un pipeline de juego completo NO se reclaman. `POST /api/olympus/media/pack` genera 1–4 activos reales por la misma escalera hacia el Media Vault (el piloto de juegos/marketing). Sin gasto autónomo en anuncios, sin pipeline falso. Lee [MEDIA.md](MEDIA.md); el historial completo vive en [CHANGELOG.md](CHANGELOG.md). La statusbar vuelve a mostrar la comparación de coste (step/list, factura desconocida) y la misma estrategia que Settings; la entrevista y los costes de Apolo siguen el idioma elegido, y GO Ultra es el tier extremo. La escalera de imagen añade ComfyUI local (workflow KSampler) y Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram), bloqueada y nombrada sin MUAPI_KEY.
+**v0.1.24-hotfix.1 — Tiempo e i18n.** El loop crítico encontró y corrigió el único requisito de medios que faltaba: cada rung de imagen muestra ahora **calidad · coste · tiempo** en el Atelier y en [MEDIA.md](MEDIA.md) (estimaciones honestas, nunca garantías). También verificó la estrategia única (`GO Balanced` en todas partes, `GO Ultra = extremo`), el chip de la statusbar `step / list / factura desconocida`, el Partenón y el brain en tema claro, y los dashboards God Intelligence/Actividad en portugués. La cola larga de i18n queda en la lista de v0.1.25. Las notas completas de v0.1.24 siguen en [CHANGELOG.md](CHANGELOG.md).
 
 ## Arquitectura de un vistazo
 
@@ -301,4 +301,4 @@ Todos los contribuidores deben aceptar el [Contributor License Agreement (CLA)](
 
 </div>
 
-<sub>OLYMPUS v0.1.24 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>

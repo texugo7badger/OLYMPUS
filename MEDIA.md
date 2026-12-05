@@ -38,16 +38,20 @@ recommendation to the BYOK ladder. The probe never installs anything.
 
 ## The image ladder
 
-| Lane | Model | Price | Key |
-|---|---|---|---|
-| free | Pollinations FLUX | $0 | none |
-| local | ComfyUI · standard KSampler workflow | $0 · local GPU | none (server on `:8188`) |
-| draft | SDXL Turbo (fal) | ~$0.0002/img | `FAL_KEY` |
-| draft | FLUX schnell (fal) | ~$0.003/img | `FAL_KEY` |
-| final | Nano Banana edit (fal) | ~$0.02/img | `FAL_KEY` |
-| final | Nano Banana (Google) | ~$0.02/img | `GOOGLE_AI_KEY` |
-| draft | Muapi · FLUX schnell / FLUX dev / SDXL | Muapi credit | `MUAPI_KEY` |
-| final | Muapi · Nano Banana / Ideogram V2 | Muapi credit | `MUAPI_KEY` |
+| Lane | Model | Price | Time (est.) | Key |
+|---|---|---|---|---|
+| free | Pollinations FLUX | $0 | ~10–20s | none |
+| local | ComfyUI · standard KSampler workflow | $0 · local GPU | ~20–60s | none (server on `:8188`) |
+| draft | SDXL Turbo (fal) | ~$0.0002/img | ~3–8s | `FAL_KEY` |
+| draft | FLUX schnell (fal) | ~$0.003/img | ~5–12s | `FAL_KEY` |
+| final | Nano Banana edit (fal) | ~$0.02/img | ~10–30s | `FAL_KEY` |
+| final | Nano Banana (Google) | ~$0.02/img | ~10–30s | `GOOGLE_AI_KEY` |
+| draft | Muapi · FLUX schnell / FLUX dev / SDXL | Muapi credit | ~15–60s | `MUAPI_KEY` |
+| final | Muapi · Nano Banana / Ideogram V2 | Muapi credit | ~15–60s | `MUAPI_KEY` |
+
+The **Time** column is an honest wall-clock estimate for a single image on a
+normal connection/machine, not a guarantee; ComfyUI depends on the GPU and
+checkpoint. The Atelier selector shows **quality (tier) · price · time**. 
 
 The catalog and availability come from `src/lib/image-providers.ts`; the
 generation route is `POST /api/olympus/atelier/generate`; the pack pilot is

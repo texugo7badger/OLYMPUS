@@ -1,10 +1,9 @@
 # OLYMPUS — Known issues and post-0.1.0 backlog
 
-> v0.1.5 · 2026-11-27 · **Nothing here is hidden.** These are the limits the
-> release does not claim, with the reason and the next step. The
-> deterministic gates are green; the battery is 66 suites; the v0.1.5 live UI
-> gate is `node scripts/verify-v015-ui.mjs` (the v0.1.4 test gate remains
-> `verify-v014-ui.mjs`; the stable v0.1.2 gate remains `verify-v012-ui.mjs`).
+> v0.1.24-hotfix.1 · 2026-12-05 · **Nothing here is hidden.** These are the limits the
+> release does not claim, with the reason and the next step. The deterministic
+> gates are green (hygiene 9/9, runtime 52/52); the last full stable battery is
+> 72/72 suites (v0.1.17).
 
 ## Declared limits (not errors)
 
@@ -17,11 +16,12 @@
 | Per-model cost caps / invoice reconciliation | Partial | Step cost, list value and “invoice unknown” are surfaced; the per-hop ledger and cache are in place. The provider invoice is not exposed by the GO API, so it cannot be claimed. |
 | Per-god chats (10 tabs) | **Intentionally retired** | v0.1.0 makes Apollo the only conversational god and adds the latest-activity sheet per god. Ten parallel chat lanes multiplied the dead-lane/context failure modes this release fixes. The decision is recorded in this file and the Activity Inspector. |
 | Magic-wand DOM/component picker | **Superseded** | The durable mark queue (preview window + live preview), batch-to-Apollo and Quick Edit cover the outcome without a second planning lane. |
-| 23 moderate transitive advisories | Declared | 0 high / 0 critical; `npm audit --audit-level=high` is the gate. The dependency lane is tracked separately. |
+| 1 moderate Dependabot alert | Declared | Runtime high/critical = 0; `npm run security:audit` is the gate. The GitHub alert is tracked separately. |
 | AIME campaign still walking | Active lane | The campaign is the launch evidence and remains user-owned; it is not a release blocker. |
 | Initial retrieval index build | **Heavy on this host** | 644 docs / 1,032 chunks / 14.3 MB took 955 s. Run `npm run retrieval:index` once before a campaign; incremental is 1 s. Hibernate pauses the worker safely. |
 | Hybrid query latency | **Model-bound** | Warm `nomic-embed-text:v1.5` query ~150 ms; hybrid p95 **235–286 ms**. FTS-only fallback is 2 ms. |
 | Retrieval eval set | **Small (15 queries)** | In-repo regression set, P@5 100% vs 73% FTS. Grow it from real project tasks before claiming universal gains. |
+| i18n long tail | **v0.1.25** | The God Intelligence Dashboard and Recent Activity are localized (8 languages). Craft apps, MCP config, Parthenon tooltips, terminal composer placeholders and the immersive/status/settings/notification/provider-settings copy remain. |
 | AIME instinct cleanup | **Audit done, apply pending** | 190 empirical: 187 AIME project-scoped, 1 fixture, **0 true duplicates** (38 trigger-similarity candidates rejected), 0 stale/global-AIME. `npm run instincts:audit` is read-only; quarantine/restore are byte-verified. Nothing moved before the AIME v0.1.3 test. |
 | Resonance quick circuits | **0 real today** | 8,235 rows → 609 signatures. The first backfill's 31 hits were hop ids, and 3 were fixtures; the vocabulary rejects both. The mechanism is tested (12/13 = 0.867 fires); the new writer logs the hop prompt, so real repeats will earn the first one. |
 | Derived build promotion | **Evidence-gated, manual** | Derived loadouts are validated and cold; promotion needs 5+ samples at 80%+ coherence plus a human click. No automatic promotion. |

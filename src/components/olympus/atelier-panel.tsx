@@ -46,7 +46,7 @@ export default function AtelierPanel() {
   const [proving, setProving] = useState(false);
   const [genPrompt, setGenPrompt] = useState('');
   // W-B IMAGE-GEN: the model selector + seed (the LIVE ladder) + the edit lane.
-  const [models, setModels] = useState<Array<{ id: string; label: string; tier: string; priceHint: string; available: boolean; needsKey: string | null; needs?: string; supportsEdit: boolean }>>([]);
+  const [models, setModels] = useState<Array<{ id: string; label: string; tier: string; priceHint: string; timeHint: string; available: boolean; needsKey: string | null; needs?: string; supportsEdit: boolean }>>([]);
   const [genModel, setGenModel] = useState('pollinations/flux');
   const [genSeed, setGenSeed] = useState('');
   const [editPrompt, setEditPrompt] = useState<{ assetId: string; value: string } | null>(null);
@@ -298,7 +298,7 @@ export default function AtelierPanel() {
           <div className="rounded border border-olympus-cyan/15 bg-olympus-bg/40 p-2">
             <div className="mb-1 flex items-center gap-1.5">
               <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-cyan">asset pack · games & marketing pilot</span>
-              <span className="ml-auto text-[7.5px] font-mono text-olympus-text-dim">{models.find((m) => m.id === genModel)?.priceHint ?? '$0'} · max 4</span>
+              <span className="ml-auto text-[7.5px] font-mono text-olympus-text-dim">{models.find((m) => m.id === genModel)?.priceHint ?? '$0'} · {models.find((m) => m.id === genModel)?.timeHint ?? '~10–20s'} · max 4</span>
             </div>
             <textarea
               value={packPrompts}
@@ -344,7 +344,7 @@ export default function AtelierPanel() {
           <Sparkles size={11} className="text-olympus-cyan" />
           <span className="text-[10px] font-mono font-semibold text-olympus-cyan uppercase">image-generator · the ladder</span>
           <span className="text-[8px] text-olympus-text-dim ml-auto font-mono">
-            {models.find(m => m.id === genModel)?.priceHint ?? '$0'} · seed optional
+            {models.find(m => m.id === genModel)?.priceHint ?? '$0'} · {models.find(m => m.id === genModel)?.timeHint ?? '~10–20s'} · seed optional
           </span>
         </div>
         {/* W-B3: the model selector + seed — the honest catalog (locked rungs
@@ -358,7 +358,7 @@ export default function AtelierPanel() {
           >
             {models.map(m => (
               <option key={m.id} value={m.id} disabled={!m.available}>
-                {m.label} · {m.priceHint}{m.available ? '' : ` (needs ${m.needsKey || m.needs || 'a provider'})`}
+                {m.label} · {m.priceHint} · {m.timeHint}{m.available ? '' : ` (needs ${m.needsKey || m.needs || 'a provider'})`}
               </option>
             ))}
           </select>

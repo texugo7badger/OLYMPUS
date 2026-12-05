@@ -79,6 +79,8 @@ export interface ImageModelOption {
   label: string;
   tier: 'free' | 'draft' | 'final';
   priceHint: string;
+  /** Honest wall-clock estimate for this lane (not a guarantee). */
+  timeHint: string;
   provider: 'pollinations' | 'fal' | 'google' | 'comfyui' | 'muapi';
   /** The env var that gates the rung (null = no key required). */
   needsKey: string | null;
@@ -91,17 +93,17 @@ export interface ImageModelOption {
 }
 
 export const IMAGE_MODELS: Omit<ImageModelOption, 'available'>[] = [
-  { id: 'pollinations/flux', label: 'Pollinations FLUX', tier: 'free', priceHint: '$0', provider: 'pollinations', needsKey: null, supportsEdit: false },
-  { id: 'local/comfyui', label: 'ComfyUI (local)', tier: 'draft', priceHint: '$0 · local GPU', provider: 'comfyui', needsKey: null, needs: 'ComfyUI on :8188', supportsEdit: false },
-  { id: 'byok/sdxl-turbo', label: 'SDXL Turbo', tier: 'draft', priceHint: '~$0.0002/img', provider: 'fal', needsKey: 'FAL_KEY', supportsEdit: false },
-  { id: 'byok/flux-schnell', label: 'FLUX schnell', tier: 'draft', priceHint: '~$0.003/img', provider: 'fal', needsKey: 'FAL_KEY', supportsEdit: false },
-  { id: 'byok/nano-banana-edit', label: 'Nano Banana (edit)', tier: 'final', priceHint: '~$0.02/img', provider: 'fal', needsKey: 'FAL_KEY', supportsEdit: true },
-  { id: 'byok/nano-banana', label: 'Nano Banana (Google)', tier: 'final', priceHint: '~$0.02/img', provider: 'google', needsKey: 'GOOGLE_AI_KEY', supportsEdit: true },
-  { id: 'byok/muapi-flux-schnell', label: 'Muapi · FLUX schnell', tier: 'draft', priceHint: 'Muapi credit', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
-  { id: 'byok/muapi-flux-dev', label: 'Muapi · FLUX dev', tier: 'draft', priceHint: 'Muapi credit', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
-  { id: 'byok/muapi-sdxl', label: 'Muapi · SDXL', tier: 'draft', priceHint: 'Muapi credit', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
-  { id: 'byok/muapi-nano-banana', label: 'Muapi · Nano Banana', tier: 'final', priceHint: 'Muapi credit', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
-  { id: 'byok/muapi-ideogram', label: 'Muapi · Ideogram V2', tier: 'final', priceHint: 'Muapi credit', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
+  { id: 'pollinations/flux', label: 'Pollinations FLUX', tier: 'free', priceHint: '$0', timeHint: '~10–20s', provider: 'pollinations', needsKey: null, supportsEdit: false },
+  { id: 'local/comfyui', label: 'ComfyUI (local)', tier: 'draft', priceHint: '$0 · local GPU', timeHint: '~20–60s local', provider: 'comfyui', needsKey: null, needs: 'ComfyUI on :8188', supportsEdit: false },
+  { id: 'byok/sdxl-turbo', label: 'SDXL Turbo', tier: 'draft', priceHint: '~$0.0002/img', timeHint: '~3–8s', provider: 'fal', needsKey: 'FAL_KEY', supportsEdit: false },
+  { id: 'byok/flux-schnell', label: 'FLUX schnell', tier: 'draft', priceHint: '~$0.003/img', timeHint: '~5–12s', provider: 'fal', needsKey: 'FAL_KEY', supportsEdit: false },
+  { id: 'byok/nano-banana-edit', label: 'Nano Banana (edit)', tier: 'final', priceHint: '~$0.02/img', timeHint: '~10–30s', provider: 'fal', needsKey: 'FAL_KEY', supportsEdit: true },
+  { id: 'byok/nano-banana', label: 'Nano Banana (Google)', tier: 'final', priceHint: '~$0.02/img', timeHint: '~10–30s', provider: 'google', needsKey: 'GOOGLE_AI_KEY', supportsEdit: true },
+  { id: 'byok/muapi-flux-schnell', label: 'Muapi · FLUX schnell', tier: 'draft', priceHint: 'Muapi credit', timeHint: '~15–60s', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
+  { id: 'byok/muapi-flux-dev', label: 'Muapi · FLUX dev', tier: 'draft', priceHint: 'Muapi credit', timeHint: '~15–60s', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
+  { id: 'byok/muapi-sdxl', label: 'Muapi · SDXL', tier: 'draft', priceHint: 'Muapi credit', timeHint: '~15–60s', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
+  { id: 'byok/muapi-nano-banana', label: 'Muapi · Nano Banana', tier: 'final', priceHint: 'Muapi credit', timeHint: '~15–60s', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
+  { id: 'byok/muapi-ideogram', label: 'Muapi · Ideogram V2', tier: 'final', priceHint: 'Muapi credit', timeHint: '~15–60s', provider: 'muapi', needsKey: 'MUAPI_KEY', supportsEdit: false },
 ];
 
 /** The catalog + availability for the keys in hand and a live ComfyUI probe. */

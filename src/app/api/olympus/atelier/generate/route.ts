@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     const asset = saveAsset(buf, mime, chosen.id);
     return NextResponse.json({
       ok: true, asset,
-      model: chosen.id, label: chosen.label, tier: chosen.tier, priceHint: chosen.priceHint,
+      model: chosen.id, label: chosen.label, tier: chosen.tier, priceHint: chosen.priceHint, timeHint: chosen.timeHint,
       prompt: prompt.trim(),
     }, { headers: NO_CACHE_HEADERS });
   } catch (e: any) {

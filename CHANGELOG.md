@@ -2,6 +2,25 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.24-hotfix.1] — 2026-12-05
+
+### Time & i18n polish (critical loop)
+
+- **Quality × cost × time:** every image rung now carries an honest wall-clock
+  `timeHint` (Pollinations ~10–20s, ComfyUI ~20–60s local, fal ~3–30s,
+  Muapi ~15–60s), shown in the Atelier selector, the pack header and
+  `MEDIA.md`. It is an estimate, never a guarantee.
+- **Critical-loop verification:** the single strategy (Settings/Cost/statusbar/
+  interview = **GO Balanced**; **GO Ultra = EXTREMO**), the statusbar
+  `step / list / invoice unknown` chip, the Parthenon and brain in light mode
+  (pointer + ink contrast), the God Intelligence/Recent Activity dashboards in
+  Portuguese, and AIME still walking were all checked live.
+- **Docs audit:** `V1-READINESS` now says 8 languages + the v0.1.25 i18n list;
+  `KNOWN-ISSUES` carries the current 1 moderate GitHub Dependabot alert
+  (runtime high/critical 0); `ROADMAP` records the v0.1.25 scope.
+- **Runtime:** 52/52 assertions (PN26 pins the time hints and the eight
+  interview locales).
+
 ## [v0.1.24] — 2026-12-05
 
 ### Media & Growth

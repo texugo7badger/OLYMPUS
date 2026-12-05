@@ -2,7 +2,7 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.24 · 2026-12-05 · **MEDIA & GROWTH — the honest matrix, the hardware probe, the asset pilot.** `GET /api/olympus/media` probes the real GPU/VRAM/RAM/ComfyUI and labels every modality real/alpha/partial/not-yet/pilot; PhotoCraft/PdfCraft are early alpha and CAD/full video/full game pipeline are not claimed. `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault with no autonomous ad spend. Seven localized READMEs are complete (same 23 sections) and localized SVG screens/guide are version-stamped on every push (docs-check D-12/D-13). v0.1.23 was Arabic RTL + eight READMEs + the money story. v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
+> v0.1.24-hotfix.1 · 2026-12-05 · **TIME & I18N POLISH — the critical loop found the missing time rung and verified the session.** The image ladder now shows quality · cost · time; the single strategy (GO Balanced, GO Ultra = extreme), the statusbar step/list/invoice-unknown chip, the Parthenon/brain light mode, and the God Intelligence/Recent Activity dashboards in Portuguese were checked live. v0.1.24 was **MEDIA & GROWTH — the honest matrix, the hardware probe, the asset pilot.** `GET /api/olympus/media` probes the real GPU/VRAM/RAM/ComfyUI and labels every modality real/alpha/partial/not-yet/pilot; PhotoCraft/PdfCraft are early alpha and CAD/full video/full game pipeline are not claimed. `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault with no autonomous ad spend. Seven localized READMEs are complete (same 23 sections) and localized SVG screens/guide are version-stamped on every push (docs-check D-12/D-13). v0.1.23 was Arabic RTL + eight READMEs + the money story. v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >
@@ -68,7 +68,7 @@
 | Memory bounded | available min **7,956 MB** (governor floor 1.2 GB); OLYMPUS RSS 4,457 → 4,331 MB (**−126 MB**), 32 processes |
 | Test battery | **170 PASS / 0 FAIL / 1 declared skip** (171 suites) at v0.0.90 — the same stable core plus the mark planning/approval gate, the GO auth fallback and the preview window |
 | Types/lint | `tsc --noEmit` and `lint` clean |
-| Security | `npm run security:audit` → **0 high / 0 critical**; 54 moderate transitive `glob/minimatch` advisories via the opencode/electron/npm tree, no safe non-breaking fix; the 3 Dependabot alerts are dismissed with that reason and 0 remain open |
+| Security | `npm run security:audit` → **0 high / 0 critical** in the runtime audit; GitHub reports 1 moderate Dependabot alert. The high/critical gate is `npm run security:audit`. |
 | Governor | live snapshot 15,459 MB total · 8,426 MB available · 45% · 36 processes · green |
 | Editor | VSIX `olympus-bridge-0.0.15.vsix` (9 files, 27 KB), compiled + packaged |
 | Projects | AIME campaign `cmp_mw0lu2wt9cwo16`: 24/41 at 09:15Z, 3 in flight, 0 parked; per-hop report in `campaign-report-aime.md` |
@@ -97,13 +97,16 @@ Machine-local evidence: `~/Documents/OLYMPUS-plan/soak-v0.0.50.md`; the latest c
 
 - **Originkit `plasma-ring` exact source**: free quota (3/day) exhausted; the
   local organic study is in use.
-- **Deep i18n sweep**: the project surface is complete in 7 languages; other
-  panels still have English-only copy.
+- **Deep i18n sweep**: 8 languages; the God Intelligence Dashboard and Recent
+  Activity are complete (v0.1.24-hotfix.1). The v0.1.25 audit list: craft-apps,
+  MCP config, Parthenon tooltips, terminal composer placeholders,
+  immersive/status/settings/notification/provider-settings.
 - **Multi-user** (accounts, permissions, live sharing) is not shipped; the
   passport is a file the user shares.
 - **Concurrent campaigns** across projects are serialized by the walk lock;
   the cross-lane scheduler (R39-03) is not shipped.
-- **Moderate advisories**: 27 transitive `glob/minimatch`; high/critical = 0.
+- **Moderate advisories**: 1 GitHub Dependabot alert (moderate); runtime
+  high/critical = 0.
 - **Engine defects** from the roadmap baseline (E-01…E-16) are partly cured
   (park breaker, lane config, budget, MCP curation); a line-by-line closure
   table is not claimed.

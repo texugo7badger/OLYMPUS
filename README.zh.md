@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · README.zh.md</sub>
 
-> **v0.1.24 — Media & Growth。诚实媒体矩阵已上线：`GET /api/olympus/media` 探测真实 GPU/VRAM/RAM/ComfyUI，推荐本地模型档位（8/12/24 GB），列出免费/BYOK 图像阶梯，并按成熟度标注每个 Craft 应用 — PhotoCraft/PdfCraft 为 Early Alpha；CAD、完整视频编辑器和完整游戏管线**不予声称**。`POST /api/olympus/media/pack` 通过同一阶梯生成 1–4 个真实资产到 Media Vault（游戏/营销试点）。没有自动广告支出，没有虚假管线。阅读 [MEDIA.md](MEDIA.md)；完整历史在 [CHANGELOG.md](CHANGELOG.md)。 状态栏重新显示成本对比（step/list，发票未知）和与 Settings 相同的策略；Apollo 访谈与成本跟随所选语言，GO Ultra 为 extreme 档。 图像阶梯新增本地 ComfyUI（KSampler 工作流）和 Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）；没有 MUAPI_KEY 时锁定并标明。**
+> ****v0.1.24-hotfix.1 — 时间与 i18n。** 关键回路发现并修复了唯一缺失的媒体要求：每个图像档位现在在 Atelier 和 [MEDIA.md](MEDIA.md) 中显示 **质量 · 成本 · 时间**（诚实估算，不是保证）。它还验证了单一策略（各处 `GO Balanced`，`GO Ultra = extreme`）、statusbar 的 `step / list / 发票未知` 芯片、浅色主题的 Parthenon 与 brain，以及葡萄牙语的 God Intelligence/Activity 仪表盘。i18n 长尾保留在 v0.1.25 清单中。v0.1.24 的完整说明仍在 [CHANGELOG.md](CHANGELOG.md)。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.24 — Media & Growth。诚实媒体矩阵已上线：`GET /api/olympus/media` 探测真实 GPU/VRAM/RAM/ComfyUI，推荐本地模型档位（8/12/24 GB），列出免费/BYOK 图像阶梯，并按成熟度标注每个 Craft 应用 — PhotoCraft/PdfCraft 为 Early Alpha；CAD、完整视频编辑器和完整游戏管线**不予声称**。`POST /api/olympus/media/pack` 通过同一阶梯生成 1–4 个真实资产到 Media Vault（游戏/营销试点）。没有自动广告支出，没有虚假管线。阅读 [MEDIA.md](MEDIA.md)；完整历史在 [CHANGELOG.md](CHANGELOG.md)。 状态栏重新显示成本对比（step/list，发票未知）和与 Settings 相同的策略；Apollo 访谈与成本跟随所选语言，GO Ultra 为 extreme 档。 图像阶梯新增本地 ComfyUI（KSampler 工作流）和 Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）；没有 MUAPI_KEY 时锁定并标明。
+**v0.1.24-hotfix.1 — 时间与 i18n。** 关键回路发现并修复了唯一缺失的媒体要求：每个图像档位现在在 Atelier 和 [MEDIA.md](MEDIA.md) 中显示 **质量 · 成本 · 时间**（诚实估算，不是保证）。它还验证了单一策略（各处 `GO Balanced`，`GO Ultra = extreme`）、statusbar 的 `step / list / 发票未知` 芯片、浅色主题的 Parthenon 与 brain，以及葡萄牙语的 God Intelligence/Activity 仪表盘。i18n 长尾保留在 v0.1.25 清单中。v0.1.24 的完整说明仍在 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 架构一览
 
@@ -301,4 +301,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.24 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

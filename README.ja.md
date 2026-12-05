@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · README.ja.md</sub>
 
-> **v0.1.24 — Media & Growth。正直なメディアマトリクスが公開されました。`GET /api/olympus/media` は実際の GPU/VRAM/RAM/ComfyUI を検査し、ローカルモデルの段階（8/12/24 GB）を推奨し、Free/BYOK の画像ラダーを一覧し、各 Craft アプリを成熟度でラベルします — PhotoCraft/PdfCraft は Early Alpha、CAD・完全な動画編集・完全なゲームパイプラインは**主張しません**。`POST /api/olympus/media/pack` は同じラダーで 1〜4 個の実アセットを Media Vault に生成します（ゲーム/マーケティングのパイロット）。広告費の自動支出も、偽のパイプラインもありません。詳しくは [MEDIA.md](MEDIA.md)、全履歴は [CHANGELOG.md](CHANGELOG.md)。 ステータスバーにコスト比較（step/list、請求書不明）と Settings と同じ戦略が戻りました。Apollo のインタビューとコストは選択言語に従い、GO Ultra は extreme ティアです。 画像ラダーにローカル ComfyUI（KSampler ワークフロー）と Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）を追加。MUAPI_KEY なしではロックされ、名前が表示されます。**
+> ****v0.1.24-hotfix.1 — 時間と i18n。** クリティカルループで、欠けていたメディア要件を1つ発見して修正しました。各画像 rung は Atelier と [MEDIA.md](MEDIA.md) で **品質 · コスト · 時間** を表示します（正直な見積もりで、保証ではありません）。単一戦略（どこでも `GO Balanced`、`GO Ultra = extreme`）、statusbar の `step / list / 請求書不明` チップ、ライトテーマの Parthenon と brain、ポルトガル語の God Intelligence/Activity ダッシュボードも検証済みです。i18n の長い尾は v0.1.25 のリストに残ります。v0.1.24 の完全なノートは [CHANGELOG.md](CHANGELOG.md) にあります。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.24 — Media & Growth。正直なメディアマトリクスが公開されました。`GET /api/olympus/media` は実際の GPU/VRAM/RAM/ComfyUI を検査し、ローカルモデルの段階（8/12/24 GB）を推奨し、Free/BYOK の画像ラダーを一覧し、各 Craft アプリを成熟度でラベルします — PhotoCraft/PdfCraft は Early Alpha、CAD・完全な動画編集・完全なゲームパイプラインは**主張しません**。`POST /api/olympus/media/pack` は同じラダーで 1〜4 個の実アセットを Media Vault に生成します（ゲーム/マーケティングのパイロット）。広告費の自動支出も、偽のパイプラインもありません。詳しくは [MEDIA.md](MEDIA.md)、全履歴は [CHANGELOG.md](CHANGELOG.md)。 ステータスバーにコスト比較（step/list、請求書不明）と Settings と同じ戦略が戻りました。Apollo のインタビューとコストは選択言語に従い、GO Ultra は extreme ティアです。 画像ラダーにローカル ComfyUI（KSampler ワークフロー）と Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）を追加。MUAPI_KEY なしではロックされ、名前が表示されます。
+**v0.1.24-hotfix.1 — 時間と i18n。** クリティカルループで、欠けていたメディア要件を1つ発見して修正しました。各画像 rung は Atelier と [MEDIA.md](MEDIA.md) で **品質 · コスト · 時間** を表示します（正直な見積もりで、保証ではありません）。単一戦略（どこでも `GO Balanced`、`GO Ultra = extreme`）、statusbar の `step / list / 請求書不明` チップ、ライトテーマの Parthenon と brain、ポルトガル語の God Intelligence/Activity ダッシュボードも検証済みです。i18n の長い尾は v0.1.25 のリストに残ります。v0.1.24 の完全なノートは [CHANGELOG.md](CHANGELOG.md) にあります。
 
 ## アーキテクチャ概観
 
@@ -301,4 +301,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.24 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

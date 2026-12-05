@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · README.ar.md</sub>
 
-> **v0.1.24 — Media & Growth. مصفوفة الوسائط الصادقة متاحة الآن: `GET /api/olympus/media` يفحص GPU/VRAM/RAM/ComfyUI الحقيقية، ويوصي بفئة النموذج المحلي (8/12/24 GB)، ويسرد سلم الصور free/BYOK، ويصنّف كل تطبيق Craft حسب النضج — PhotoCraft/PdfCraft في Early Alpha؛ CAD ومحرر فيديو كامل وخط إنتاج ألعاب كامل غير مطلوبة. `POST /api/olympus/media/pack` يولّد 1–4 أصول حقيقية عبر السلم نفسه إلى Media Vault (تجربة الألعاب/التسويق). لا إنفاق إعلاني تلقائي ولا خط إنتاج وهمي. اقرأ [MEDIA.md](MEDIA.md)؛ السجل الكامل في [CHANGELOG.md](CHANGELOG.md). يعرض شريط الحالة مجددًا مقارنة التكلفة (step/list، الفاتورة غير معروفة) والاستراتيجية نفسها كما في Settings؛ مقابلة أبولو والتكاليف تتبع اللغة المختارة، وGO Ultra هو المستوى الأقصى. أضيف إلى سلم الصور ComfyUI المحلي (سير عمل KSampler) وMuapi BYOK (FLUX/SDXL/Nano Banana/Ideogram)، ويُقفل ويُسمّى بدون MUAPI_KEY.**
+> ****v0.1.24-hotfix.1 — الوقت وi18n.** وجدت الحلقة الحرجة متطلب الوسائط الوحيد المفقود وأصلحته: كل درجة صور تعرض الآن **الجودة · التكلفة · الوقت** في Atelier و[MEDIA.md](MEDIA.md) (تقديرات صادقة، وليست ضمانات). تحققت أيضًا من الاستراتيجية الواحدة (`GO Balanced` في كل مكان، `GO Ultra = أقصى`)، وشريحة statusbar `step / list / الفاتورة غير معروفة`، وParthenon والدماغ في السمة الفاتحة، ولوحات God Intelligence/Activity بالبرتغالية. تبقى ذيل i18n الطويل في قائمة v0.1.25. تبقى ملاحظات v0.1.24 الكاملة في [CHANGELOG.md](CHANGELOG.md).**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.24 — Media & Growth. مصفوفة الوسائط الصادقة متاحة الآن: `GET /api/olympus/media` يفحص GPU/VRAM/RAM/ComfyUI الحقيقية، ويوصي بفئة النموذج المحلي (8/12/24 GB)، ويسرد سلم الصور free/BYOK، ويصنّف كل تطبيق Craft حسب النضج — PhotoCraft/PdfCraft في Early Alpha؛ CAD ومحرر فيديو كامل وخط إنتاج ألعاب كامل غير مطلوبة. `POST /api/olympus/media/pack` يولّد 1–4 أصول حقيقية عبر السلم نفسه إلى Media Vault (تجربة الألعاب/التسويق). لا إنفاق إعلاني تلقائي ولا خط إنتاج وهمي. اقرأ [MEDIA.md](MEDIA.md)؛ السجل الكامل في [CHANGELOG.md](CHANGELOG.md). يعرض شريط الحالة مجددًا مقارنة التكلفة (step/list، الفاتورة غير معروفة) والاستراتيجية نفسها كما في Settings؛ مقابلة أبولو والتكاليف تتبع اللغة المختارة، وGO Ultra هو المستوى الأقصى. أضيف إلى سلم الصور ComfyUI المحلي (سير عمل KSampler) وMuapi BYOK (FLUX/SDXL/Nano Banana/Ideogram)، ويُقفل ويُسمّى بدون MUAPI_KEY.
+**v0.1.24-hotfix.1 — الوقت وi18n.** وجدت الحلقة الحرجة متطلب الوسائط الوحيد المفقود وأصلحته: كل درجة صور تعرض الآن **الجودة · التكلفة · الوقت** في Atelier و[MEDIA.md](MEDIA.md) (تقديرات صادقة، وليست ضمانات). تحققت أيضًا من الاستراتيجية الواحدة (`GO Balanced` في كل مكان، `GO Ultra = أقصى`)، وشريحة statusbar `step / list / الفاتورة غير معروفة`، وParthenon والدماغ في السمة الفاتحة، ولوحات God Intelligence/Activity بالبرتغالية. تبقى ذيل i18n الطويل في قائمة v0.1.25. تبقى ملاحظات v0.1.24 الكاملة في [CHANGELOG.md](CHANGELOG.md).
 
 ## البنية في لمحة
 
@@ -303,6 +303,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.24 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

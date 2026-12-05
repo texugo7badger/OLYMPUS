@@ -68,6 +68,7 @@ export async function POST(req: NextRequest) {
       label: chosen.label,
       tier: chosen.tier,
       priceHint: chosen.priceHint,
+      timeHint: chosen.timeHint,
       count: assets.length,
       assets,
       errors,

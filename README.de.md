@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24 · README.de.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · README.de.md</sub>
 
-> **v0.1.24 — Media & Growth. Die ehrliche Medienmatrix ist live: `GET /api/olympus/media` prüft die echte GPU/VRAM/RAM/ComfyUI, empfiehlt die lokale Modellstufe (8/12/24 GB), listet die Free/BYOK-Bildleiter und kennzeichnet jede Craft-App nach Reife — PhotoCraft/PdfCraft sind Early Alpha; CAD, ein vollständiger Videoeditor und eine vollständige Spiel-Pipeline werden NICHT behauptet. `POST /api/olympus/media/pack` erzeugt 1–4 echte Assets über dieselbe Leiter in den Media Vault (der Spiele-/Marketing-Pilot). Keine autonomen Werbeausgaben, keine falsche Pipeline. Lies [MEDIA.md](MEDIA.md); die vollständige Historie steht in [CHANGELOG.md](CHANGELOG.md). Die Statusleiste zeigt wieder den Kostenvergleich (Step/List, Rechnung unbekannt) und dieselbe Strategie wie Settings; Interview und Apollo-Kosten folgen der gewählten Sprache, GO Ultra ist der Extreme-Tier. Die Bildleiter enthält jetzt lokales ComfyUI (KSampler-Workflow) und Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram) — ohne MUAPI_KEY gesperrt und benannt.**
+> ****v0.1.24-hotfix.1 — Zeit & i18n.** Die kritische Schleife fand und schloss die eine fehlende Medienanforderung: Jede Bild-Stufe zeigt jetzt **Qualität · Kosten · Zeit** im Atelier und in [MEDIA.md](MEDIA.md) (ehrliche Schätzungen, keine Garantien). Sie verifizierte außerdem die eine Strategie (`GO Balanced` überall, `GO Ultra = extrem`), den Statusbar-Chip `step / list / Rechnung unbekannt`, Parthenon und Brain im hellen Theme sowie die God-Intelligence/Activity-Dashboards auf Portugiesisch. Der i18n-Langschwanz bleibt auf der v0.1.25-Liste. Die vollständigen v0.1.24-Notizen stehen im [CHANGELOG.md](CHANGELOG.md).**
 
 ## Schnellstart
 
@@ -76,7 +76,7 @@ Die Differenz ist kein Rabattgutschein: Es sind Cache-Hits, Routing zur richtige
 
 ## Letzte Version
 
-v0.1.24 — Media & Growth. Die ehrliche Medienmatrix ist live: `GET /api/olympus/media` prüft die echte GPU/VRAM/RAM/ComfyUI, empfiehlt die lokale Modellstufe (8/12/24 GB), listet die Free/BYOK-Bildleiter und kennzeichnet jede Craft-App nach Reife — PhotoCraft/PdfCraft sind Early Alpha; CAD, ein vollständiger Videoeditor und eine vollständige Spiel-Pipeline werden NICHT behauptet. `POST /api/olympus/media/pack` erzeugt 1–4 echte Assets über dieselbe Leiter in den Media Vault (der Spiele-/Marketing-Pilot). Keine autonomen Werbeausgaben, keine falsche Pipeline. Lies [MEDIA.md](MEDIA.md); die vollständige Historie steht in [CHANGELOG.md](CHANGELOG.md). Die Statusleiste zeigt wieder den Kostenvergleich (Step/List, Rechnung unbekannt) und dieselbe Strategie wie Settings; Interview und Apollo-Kosten folgen der gewählten Sprache, GO Ultra ist der Extreme-Tier. Die Bildleiter enthält jetzt lokales ComfyUI (KSampler-Workflow) und Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram) — ohne MUAPI_KEY gesperrt und benannt.
+**v0.1.24-hotfix.1 — Zeit & i18n.** Die kritische Schleife fand und schloss die eine fehlende Medienanforderung: Jede Bild-Stufe zeigt jetzt **Qualität · Kosten · Zeit** im Atelier und in [MEDIA.md](MEDIA.md) (ehrliche Schätzungen, keine Garantien). Sie verifizierte außerdem die eine Strategie (`GO Balanced` überall, `GO Ultra = extrem`), den Statusbar-Chip `step / list / Rechnung unbekannt`, Parthenon und Brain im hellen Theme sowie die God-Intelligence/Activity-Dashboards auf Portugiesisch. Der i18n-Langschwanz bleibt auf der v0.1.25-Liste. Die vollständigen v0.1.24-Notizen stehen im [CHANGELOG.md](CHANGELOG.md).
 
 ## Architektur auf einen Blick
 
@@ -301,4 +301,4 @@ Alle Beitragenden müssen dem [Contributor License Agreement (CLA)](CLA.md) zust
 
 </div>
 
-<sub>OLYMPUS v0.1.24 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>

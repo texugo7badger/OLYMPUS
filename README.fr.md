@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · README.fr.md</sub>
 
-> **v0.1.24 — Media & Growth. La matrice honnête des médias est en ligne : `GET /api/olympus/media` sonde le GPU/VRAM/RAM/ComfyUI réel, recommande le palier de modèle local (8/12/24 Go), liste l'échelle d'images free/BYOK et étiquette chaque app Craft par maturité — PhotoCraft/PdfCraft sont en early alpha ; le CAD, un éditeur vidéo complet et un pipeline de jeu complet ne sont PAS revendiqués. `POST /api/olympus/media/pack` génère 1 à 4 assets réels via la même échelle vers le Media Vault (le pilote jeux/marketing). Aucune dépense publicitaire autonome, aucun pipeline factice. Lire [MEDIA.md](MEDIA.md) ; l'historique complet vit dans [CHANGELOG.md](CHANGELOG.md). La barre d'état affiche de nouveau la comparaison de coût (step/list, facture inconnue) et la même stratégie que Settings ; l'entretien et les coûts d'Apollon suivent la langue choisie, et GO Ultra est le tier extrême. L'échelle d'images ajoute ComfyUI local (workflow KSampler) et Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram), verrouillée et nommée sans MUAPI_KEY.**
+> ****v0.1.24-hotfix.1 — Temps & i18n.** La boucle critique a trouvé et corrigé l'unique exigence média manquante : chaque rung d'image affiche désormais **qualité · coût · temps** dans l'Atelier et dans [MEDIA.md](MEDIA.md) (estimations honnêtes, jamais des garanties). Elle a aussi vérifié la stratégie unique (`GO Balanced` partout, `GO Ultra = extrême`), le chip de la statusbar `step / list / facture inconnue`, le Parthénon et le brain en thème clair, et les dashboards God Intelligence/Activité en portugais. La longue traîne i18n reste dans la liste v0.1.25. Les notes complètes de la v0.1.24 restent dans [CHANGELOG.md](CHANGELOG.md).**
 
 ## Démarrage rapide
 
@@ -76,7 +76,7 @@ La différence n'est pas un coupon de réduction : ce sont des cache hits, le ro
 
 ## Dernière version
 
-v0.1.24 — Media & Growth. La matrice honnête des médias est en ligne : `GET /api/olympus/media` sonde le GPU/VRAM/RAM/ComfyUI réel, recommande le palier de modèle local (8/12/24 Go), liste l'échelle d'images free/BYOK et étiquette chaque app Craft par maturité — PhotoCraft/PdfCraft sont en early alpha ; le CAD, un éditeur vidéo complet et un pipeline de jeu complet ne sont PAS revendiqués. `POST /api/olympus/media/pack` génère 1 à 4 assets réels via la même échelle vers le Media Vault (le pilote jeux/marketing). Aucune dépense publicitaire autonome, aucun pipeline factice. Lire [MEDIA.md](MEDIA.md) ; l'historique complet vit dans [CHANGELOG.md](CHANGELOG.md). La barre d'état affiche de nouveau la comparaison de coût (step/list, facture inconnue) et la même stratégie que Settings ; l'entretien et les coûts d'Apollon suivent la langue choisie, et GO Ultra est le tier extrême. L'échelle d'images ajoute ComfyUI local (workflow KSampler) et Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram), verrouillée et nommée sans MUAPI_KEY.
+**v0.1.24-hotfix.1 — Temps & i18n.** La boucle critique a trouvé et corrigé l'unique exigence média manquante : chaque rung d'image affiche désormais **qualité · coût · temps** dans l'Atelier et dans [MEDIA.md](MEDIA.md) (estimations honnêtes, jamais des garanties). Elle a aussi vérifié la stratégie unique (`GO Balanced` partout, `GO Ultra = extrême`), le chip de la statusbar `step / list / facture inconnue`, le Parthénon et le brain en thème clair, et les dashboards God Intelligence/Activité en portugais. La longue traîne i18n reste dans la liste v0.1.25. Les notes complètes de la v0.1.24 restent dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture en un coup d'œil
 
@@ -301,4 +301,4 @@ Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)]
 
 </div>
 
-<sub>OLYMPUS v0.1.24 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.1 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
