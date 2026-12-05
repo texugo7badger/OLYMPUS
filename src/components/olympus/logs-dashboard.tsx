@@ -125,6 +125,9 @@ export default function LogsDashboard() {
   const [selectedWalk, setSelectedWalk] = useState<LogWalk | null>(null);
   const [visible, setVisible] = useState(120);
   const [copied, setCopied] = useState(false);
+  // v0.1.22 — SSE invalidation: the hops stream says "something changed";
+  // the dashboard coalesces one refetch per ~1s. The 30s poll is the fallback.
+  const [live, setLive] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -145,8 +148,31 @@ export default function LogsDashboard() {
     const iv = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       void load();
-    }, 15_000);
+    }, 30_000);
     return () => clearInterval(iv);
+  }, [load]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let es: EventSource | null = null;
+    const schedule = () => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        if (document.visibilityState !== 'hidden') void load();
+      }, 900);
+    };
+    try {
+      es = new EventSource('/api/olympus/hops/stream');
+      es.onopen = () => setLive(true);
+      es.onerror = () => setLive(false);
+      es.onmessage = schedule;
+    } catch { setLive(false); }
+    return () => {
+      if (timer) clearTimeout(timer);
+      es?.close();
+      setLive(false);
+    };
   }, [load]);
 
   const lanes = useMemo(() => {
@@ -258,6 +284,13 @@ export default function LogsDashboard() {
               <option value="">{t('logs.allLanes', language)}</option>
               {lanes.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
+            <span
+              className={`flex h-8 items-center gap-1 rounded-md px-1.5 text-[9px] font-mono ${live ? 'text-olympus-green' : 'text-olympus-text-dim'}`}
+              data-tip={live ? 'SSE connected — one coalesced refetch per ~1s' : 'SSE offline — 30s fallback poll'}
+            >
+              <span className={`inline-block h-1.5 w-1.5 rounded-full ${live ? 'bg-olympus-green animate-pulse' : 'bg-olympus-text-dim/50'}`} />
+              {live ? 'live' : 'poll'}
+            </span>
             <button onClick={() => void load()} className="flex h-8 items-center gap-1.5 rounded-md border border-olympus-gold/15 px-2 text-[11px] font-mono text-olympus-text-dim hover:text-olympus-gold" aria-label="Refresh logs">
               <RefreshCw size={11} className={loading ? 'animate-spin' : ''} /> {t('logs.refresh', language)}
             </button>

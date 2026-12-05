@@ -36,6 +36,7 @@ import PermissionsPanel from './permissions-panel';
 // prompt. Replaces the removed Design Studio modal.
 import DesignChoiceCard from './design-choice-card';
 import CampaignReportCard from './campaign-report-card';
+import ApolloInterviewCard, { type InterviewChoice } from './apollo-interview-card';
 // #212 — the honest OpenCode v2 update indicator (renders only when a
 // newer npm `latest` exists; OLYMPUS controls the update lane).
 import OpencodeUpdateBadge from './opencode-update-badge';
@@ -371,6 +372,12 @@ export default function InteractiveTerminal() {
   // next prompt the user writes, and every item stays visible until removed.
   // Declared above `submit` (which reads it) to avoid the block-scoped TDZ.
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
+  // v0.1.22 — the pre-plan interview. The draft is held here until the user
+  // starts or skips; `independentRef` suppresses hop narration in chat.
+  const [interviewOpen, setInterviewOpen] = useState(false);
+  const [interviewPrompt, setInterviewPrompt] = useState('');
+  const interviewDraftRef = useRef<{ text: string; context?: string; attachments?: PendingAttachment[] } | null>(null);
+  const independentRef = useRef(false);
   const removeAttachment = useCallback((id: string) => {
     setPendingAttachments(prev => prev.filter((a) => {
       if (a.id === id && a.kind === 'image') URL.revokeObjectURL(a.thumbnailUrl);
@@ -999,7 +1006,12 @@ export default function InteractiveTerminal() {
       // feed carries it across sessions (publishActivity, the #85 base).
       // #DESIGN-INTELLIGENCE D4: the PROGRESS CARD — a structured walk
       // summary line (the user sees a dashboard, not a linear log).
-      if (ev.msg) { removeThinking(); addMessage({ type: 'system', text: ev.msg }); }
+      if (ev.msg) {
+        removeThinking();
+        // Independent mode: the chat stays quiet until the walk ends; the
+        // Parthenon still shows the live god/atlas activity.
+        if (!independentRef.current) addMessage({ type: 'system', text: ev.msg });
+      }
       // #MINITASK (2026-10-24): surface the god's arsenal (the demigods it
       // commands) on hop_start, so the user can see WHO the god can dispatch
       // for this minitask. Collapsed into a single line to keep the log
@@ -1007,7 +1019,7 @@ export default function InteractiveTerminal() {
       if (ev.type === 'hop_start' && Array.isArray(ev.arsenal) && ev.arsenal.length > 0) {
         const roster = (ev.arsenal as string[]).slice(0, 6).join(', ');
         const more = (ev.arsenal as string[]).length > 6 ? ` +${(ev.arsenal as string[]).length - 6} more` : '';
-        addMessage({ type: 'system', text: `  ↳ ${ev.god} commands ${ev.arsenal.length} demigod(s): ${roster}${more}` });
+        if (!independentRef.current) addMessage({ type: 'system', text: `  ↳ ${ev.god} commands ${ev.arsenal.length} demigod(s): ${roster}${more}` });
       }
       updateGodActivity(ev.god || 'hephaestus', ev.type === 'hop_done' ? 'done' : ev.type === 'hop_parked' ? 'idle' : 'working', ev.msg || '', {
         // #PANTHEON-RAIL: the hop's deliverable files ride the start event —
@@ -1027,7 +1039,7 @@ export default function InteractiveTerminal() {
       // D4: the hop counter line (compact, non-intrusive)
       if (ev.type === 'hop_done' && ev.msg) {
         const m = ev.msg.match(/Hop '([^']+)'/);
-        if (m) addMessage({ type: 'system', text: `  ✓ ${m[1]} — done` });
+        if (m && !independentRef.current) addMessage({ type: 'system', text: `  ✓ ${m[1]} — done` });
       }
       return;
     }
@@ -1037,7 +1049,9 @@ export default function InteractiveTerminal() {
       // action_done census below: unwalked hops never read as "completed".
       removeThinking();
       runWalkSummary.current = ev.msg || 'the plan walk ended';
+      // The end summary is the ONE report independent mode promised.
       addMessage({ type: 'system', text: ev.msg || 'The plan walk ended.' });
+      independentRef.current = false;
       return;
     }
     if (ev.type === 'project_created') {
@@ -1137,6 +1151,7 @@ export default function InteractiveTerminal() {
     }
     if (ev.type === 'action_done') {
       removeThinking();
+      independentRef.current = false;
       setSubmitting(false); setAwaitingAnswer(false); setAwaitingContext(false); updateGodActivity('apollo', 'idle');
       // v0.0.34 — when the studio voice is on, the gods ANSWER OUT LOUD in
       // the terminal too, with the speaking god's own voice and language.
@@ -1490,6 +1505,58 @@ export default function InteractiveTerminal() {
       setSubmitting(false); updateGodActivity('apollo', 'idle'); inputRef.current?.focus(); setUploadedFiles([]); setUploadedFileDetails([]);
     }
   }, [submitting, addMessage, updateGodActivity, pushEvent, pushPulse, setActiveGod, handleServerEvent, uploadedFileDetails, pendingAttachments, activeProject?.slug]);
+
+  // v0.1.22 — the composer goes through the interview unless the user opted
+  // out, asked to skip, or typed a local command / a trivial follow-up.
+  const requestSubmit = useCallback((text: string, contextText?: string, attachments?: PendingAttachment[]) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const staged = attachments ?? pendingAttachments;
+    let enabled = true;
+    try { enabled = localStorage.getItem('olympus:interview-enabled') !== '0'; } catch { /* private */ }
+    const trivial = trimmed.startsWith('/')
+      || trimmed.length < 8
+      || /^(sim|ok|okay|continuar|continue|prossiga|go on|valeu|obrigado)\b/i.test(trimmed);
+    if (!enabled || trivial) { void submit(text, contextText, staged); return; }
+    interviewDraftRef.current = { text, context: contextText, attachments: staged };
+    setInterviewPrompt(trimmed.slice(0, 600));
+    setInterviewOpen(true);
+  }, [submit, pendingAttachments]);
+
+  const startInterview = useCallback(async (choice: InterviewChoice) => {
+    const draft = interviewDraftRef.current;
+    if (!draft) return;
+    // Apply only a real change; the interview defaults to the current
+    // strategy so a simple Start never kills the warm server for nothing.
+    if (choice.strategy && choice.strategy !== choice.activeStrategy) {
+      const r = await fetch('/api/olympus/strategy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ strategy: choice.strategy }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `strategy apply failed (HTTP ${r.status})`);
+      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: choice.strategy } })); } catch { /* non-DOM */ }
+    }
+    independentRef.current = choice.mode === 'independent';
+    const notes = choice.notes ? ` notes=${JSON.stringify(choice.notes)}` : '';
+    const prefix = `[OLYMPUS-INTERVIEW] strategy=${choice.strategy} timeBudget=${choice.timeBudget} mode=${choice.mode}${notes}`;
+    setInterviewOpen(false);
+    interviewDraftRef.current = null;
+    void submit(`${prefix}\n\n${draft.text}`, draft.context, draft.attachments);
+  }, [submit]);
+
+  const skipInterview = useCallback(() => {
+    const draft = interviewDraftRef.current;
+    setInterviewOpen(false);
+    interviewDraftRef.current = null;
+    if (draft) void submit(draft.text, draft.context, draft.attachments);
+  }, [submit]);
+
+  const dontAskAgain = useCallback(() => {
+    try { localStorage.setItem('olympus:interview-enabled', '0'); } catch { /* private */ }
+    skipInterview();
+  }, [skipInterview]);
 
   // v0.0.98 — the durable campaign reporter. A detached walk writes to
   // Apollo's inbox; the terminal polls the campaign entries so a hop that
@@ -2598,6 +2665,13 @@ export default function InteractiveTerminal() {
           )}
 
           <div className="shrink-0 border-t border-olympus-gold/10 bg-olympus-panel px-3 py-2">
+            <ApolloInterviewCard
+              open={interviewOpen}
+              prompt={interviewPrompt}
+              onStart={startInterview}
+              onSkip={skipInterview}
+              onDontAskAgain={dontAskAgain}
+            />
             {/* v0.1.21 — every staged attachment is a visible, removable chip.
                 Images, marks and files all share the rail; nothing overwrites. */}
             {(pendingAttachments.length > 0 || uploadedFileDetails.length > 0) && (
@@ -2653,7 +2727,7 @@ export default function InteractiveTerminal() {
                 // Enter sends; Shift+Enter inserts a paragraph break.
                 if (e.key === 'Enter' && !e.shiftKey && !awaitingAnswer && !awaitingContext) {
                   e.preventDefault();
-                  submit(input, context, pendingAttachments);
+                  requestSubmit(input, context, pendingAttachments);
                 }
               }}
               disabled={awaitingAnswer || awaitingContext}
@@ -2738,7 +2812,7 @@ export default function InteractiveTerminal() {
               <div className="flex items-center gap-1.5 shrink-0">
                 <OlympusTooltip content="Queue this message (posts when the run idles)" side="top">
                   <button
-                    onClick={() => submit(input, context, pendingAttachments)}
+                    onClick={() => requestSubmit(input, context, pendingAttachments)}
                     disabled={!input.trim()}
                     className={cn(
                       'flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono transition-all shrink-0',
@@ -2762,7 +2836,7 @@ export default function InteractiveTerminal() {
               <OlympusTooltip content={input.trim() ? 'Send to Apollo (Enter)' : 'Type something to send'} side="top">
                 {/* empty-input: keep Send icon */}
                 <button
-                  onClick={() => submit(input, context, pendingAttachments)}
+                  onClick={() => requestSubmit(input, context, pendingAttachments)}
                   disabled={!input.trim()}
                   className={cn(
                     'flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono transition-all shrink-0',

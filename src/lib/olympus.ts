@@ -1180,8 +1180,8 @@ function getGodModelClasses(): Record<string, string> {
     }
   } catch {}
 
-  // Get the strategy's god models
-  const { LLM_STRATEGIES } = require('./model-strategies');
+  // Get the strategy's god models (the module is imported at the top; the
+  // old inline require() broke the ESM runtime test and was redundant).
   const strategyConfig = (LLM_STRATEGIES as any)[strategy];
   const baseModels: Record<string, string> = strategyConfig?.gods || {
     apollo:      'opencode-go/glm-5.3-flash',
@@ -1423,6 +1423,20 @@ function readRealCosts(rows: any[] = readCostRows()): RealCostAggregate {
  */
 function readGodCosts(rows: any[] = readCostRows()): GodCost[] {
   const costs = emptyGodCosts();
+  // v0.1.22 — the Cost table must show the model opencode.json ACTUALLY
+  // applies, not the static GOD_META default. The v0.1.21 report showed the
+  // GO base map in Cost while Settings showed the GO Plus map: both screens
+  // were "right" about different sources. The applied config is the source
+  // of truth; GOD_META remains the fallback when the file is unreadable.
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(OLYMPUS_ROOT, 'opencode.json'), 'utf-8'));
+    for (const c of costs) {
+      const applied = cfg?.agent?.[c.god]?.model;
+      if (typeof applied === 'string' && applied.trim()) {
+        c.model = applied.trim().replace(/^["']|["']$/g, '');
+      }
+    }
+  } catch { /* no config — the static fallback stands */ }
   const byGod: Record<string, {
     requests: number; allRows: number; input: number; output: number;
     cached: number; cacheWrite: number; reasoning: number;

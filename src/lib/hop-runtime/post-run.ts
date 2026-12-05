@@ -23,6 +23,10 @@
 import { isHibernating, readHibernationPlan } from '@/lib/hibernation';
 import { existsSync, readFileSync, writeFileSync, unlinkSync, mkdirSync, statSync } from 'node:fs';
 import { collectCampaignFiles, collectRepoHygiene, renderFilesMarkdown, summarizeCampaignFiles } from './walk-report';
+import { forecastWalk, actualWalkCost } from './cost-forecast';
+import { resolveStrategyGods } from '@/lib/model-strategies';
+import { readGoPlan } from '@/lib/go-usage';
+import { readStrategyState } from '@/lib/strategy-state';
 
 /**
  * W-S PLAN-SANITIZE (the 23:32 specimen — 'Bad control character in
@@ -1082,7 +1086,28 @@ export async function maybeWalkThePlan(opts: {
       const files = collectCampaignFiles(opts.laneRoot);
       const fileSummary = summarizeCampaignFiles(files);
       const hygiene = collectRepoHygiene(opts.laneRoot);
-      const digestWithFiles = `${digest}\n\n${renderFilesMarkdown(files)}\n`;
+      // v0.1.22 — predicted vs actual, both list value. The prediction prices
+      // the plan's own budgets at the applied strategy's lanes; the actual
+      // prices the telemetry rows' real tokens. Invoice unknown, always.
+      const strategy = readStrategyState().strategy;
+      const modelByGod = resolveStrategyGods(strategy, readGoPlan());
+      const predicted = await forecastWalk((planOnDisk as any)?.hops ?? [], modelByGod);
+      const actual = await actualWalkCost(rows.map((r: any) => ({
+        lane: r?.lane ?? r?.model,
+        tokensIn: r?.tokensIn,
+        tokensOut: r?.tokensOut,
+        ts: r?.ts,
+      })));
+      const costMarkdown = [
+        '',
+        '## Cost',
+        '',
+        `Forecast: ~${predicted.tokens.toLocaleString('en-US')} tokens · $${predicted.usd.toFixed(2)} list value`,
+        `Actual: ${(actual.tokensIn + actual.tokensOut).toLocaleString('en-US')} tokens · $${actual.usd.toFixed(2)} list value${actual.unpricedRows ? ` · ${actual.unpricedRows} unpriced row(s)` : ''}`,
+        '',
+        `_${predicted.assumptions}. Actual is list value from telemetry; invoice unknown._`,
+      ].join('\n');
+      const digestWithFiles = `${digest}\n\n${renderFilesMarkdown(files)}${costMarkdown}\n`;
       const digestPath = writeOvernightDigest(opts.laneRoot, digestWithFiles);
       // v0.0.98 — the report lands in the chat even when the walk is detached.
       try {
@@ -1102,6 +1127,7 @@ export async function maybeWalkThePlan(opts: {
             files: files.slice(0, 200),
             fileSummary,
             hygiene,
+            cost: { predicted: { tokens: predicted.tokens, usd: predicted.usd, assumptions: predicted.assumptions }, actual },
             preview: `/preview-window?slug=${encodeURIComponent(opts.slug)}`,
           },
         });

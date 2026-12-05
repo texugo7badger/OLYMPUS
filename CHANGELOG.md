@@ -2,6 +2,32 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.22] — 2026-12-05
+
+### Apollo Interview, Cost & Live Logs
+
+- **Interview in the chat:** strategy (four GO tiers, Apollo recommends from
+  the plan + fresh quota), time budget (8h/5h/3h/custom), interactive vs
+  independent mode, free-text notes. The default is the **current** strategy;
+  a change applies only when the user picks another tier.
+- **Pre-plan forecast:** `cost-forecast.ts` prices a representative six-hop
+  shape at the recommended lanes with the live catalogue (35% input ratio,
+  minimum 2k, list prices). It is labelled an estimate; the real DAG replaces
+  it.
+- **Predicted vs actual:** the end-of-walk report prices the plan's budgets
+  and the telemetry's real tokens; the card and digest show both, with
+  unpriced rows counted rather than invented. Invoice remains unknown.
+- **Independent mode:** the chat suppresses hop narration and reports the
+  walk's end summary; the Parthenon still shows live god/atlas activity.
+- **Live Logs:** the dashboard subscribes to the hops SSE, coalesces one
+  refetch per ~1s and keeps a 30s fallback poll. A live/poll badge names the
+  source.
+- **Cost/Settings consistency fix:** the Cost table now reads the model
+  actually applied in `opencode.json` instead of the static GO base map. A
+  regression test pins Cost = Settings = applied config for all ten gods.
+- **Cost table model source:** the row model is the configured model; recent
+  requests still show the model that actually ran.
+
 ## [v0.1.21] — 2026-12-05
 
 ### Chat, Marks & Walk Report

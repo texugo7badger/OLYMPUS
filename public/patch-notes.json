@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.21",
+  "current": "0.1.22",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,20 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.22",
+      "date": "2026-12-05",
+      "title": "Apollo Interview, Cost & Live Logs",
+      "highlights": [
+        "Apollo interviews before planning: the four GO tiers with a plan-aware recommendation, 8h/5h/3h/custom time budget, interactive vs independent mode and free-text notes.",
+        "The interview defaults to the CURRENT strategy; a different tier is applied only when the user explicitly picks it.",
+        "A pre-plan forecast prices a representative six-hop shape from the live catalogue (35% input ratio, list prices, invoice unknown).",
+        "The end-of-walk report compares predicted vs actual tokens and list value; unpriced rows are counted, never invented.",
+        "Independent mode suppresses hop narration and reports only when the walk ends; the Parthenon still shows live activity.",
+        "Logs are live: the hops SSE invalidates the dashboard with one coalesced refetch at ~1s and a 30s fallback.",
+        "Fixes the v0.1.21 Cost/Settings mismatch: Cost now reads the model actually applied in opencode.json; a regression test pins Cost = Settings = config for all ten gods."
+      ]
+    },
     {
       "version": "0.1.21",
       "date": "2026-12-05",

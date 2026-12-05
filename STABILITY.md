@@ -2,7 +2,7 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.21 · 2026-12-05 · Chat, Marks & Walk Report: multi-attachment composer (images + marks + files, nothing overwritten), marks that land in the chat with automatic photo/6s-video capture and named assets, and a GLM-style end-of-walk report with an A/M/D/R file ledger, Zed links, digest table and deterministic hygiene strip. v0.1.20 was Strategy & Control Plane: four plan-aware GO tiers with distinct GO/GO Plus maps, ZEN USD/token ceilings, editable/duplicable custom strategies, OpenCode 2.4.5 gate-approved, and an honest GO lane probe (Argon 404; qwen/minimax need a key). The last full 72-suite stable gate remains v0.1.17.
+> v0.1.22 · 2026-12-05 · Apollo Interview, Cost & Live Logs: pre-plan interview (strategy recommendation, 8h/5h/3h/custom time budget, interactive vs independent, free-text notes), live-catalogue forecast, predicted vs actual in the walk report, independent mode with an end-only report, and a Logs dashboard driven by the hops SSE with a ~1s coalesced refetch. The v0.1.21 Cost/Settings mismatch is fixed (Cost reads the applied `opencode.json` model; regression-tested). v0.1.21 was Chat, Marks & Walk Report (multi-attachments, marks in chat, A/M/D/R report with Zed links). The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

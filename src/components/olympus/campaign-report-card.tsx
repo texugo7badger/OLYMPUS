@@ -33,6 +33,10 @@ interface Meta {
   files?: CampaignFile[];
   fileSummary?: { added: number; modified: number; deleted: number; renamed: number; total: number };
   hygiene?: Array<{ id: string; ok: boolean; detail: string }>;
+  cost?: {
+    predicted?: { tokens: number; usd: number; assumptions?: string };
+    actual?: { tokensIn: number; tokensOut: number; usd: number; unpricedRows?: number };
+  };
   preview?: string;
 }
 
@@ -111,6 +115,23 @@ export default function CampaignReportCard({ meta, text }: { meta: Meta; text: s
       </div>
 
       <p className="mt-1 text-[9px] font-mono leading-relaxed text-olympus-text-dim">{text}</p>
+
+      {meta.cost && (
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-[8px] font-mono">
+          {meta.cost.predicted && (
+            <span className="text-olympus-cyan" data-tip={meta.cost.predicted.assumptions}>
+              forecast ~{meta.cost.predicted.tokens.toLocaleString('en-US')} tok · ${meta.cost.predicted.usd.toFixed(2)}
+            </span>
+          )}
+          {meta.cost.actual && (
+            <span className="text-olympus-gold">
+              actual {(meta.cost.actual.tokensIn + meta.cost.actual.tokensOut).toLocaleString('en-US')} tok · ${meta.cost.actual.usd.toFixed(2)}
+              {meta.cost.actual.unpricedRows ? ` · ${meta.cost.actual.unpricedRows} unpriced` : ''}
+            </span>
+          )}
+          <span className="text-olympus-text-dim/70">list value · invoice unknown</span>
+        </div>
+      )}
 
       {files.length > 0 && (
         <div className="mt-2 max-h-64 overflow-y-auto custom-scroll">

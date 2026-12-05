@@ -52,6 +52,7 @@ const postRun = await import(ROOT + '/src/lib/hop-runtime/post-run.ts');
 const strategies = await import(ROOT + '/src/lib/model-strategies.ts');
 const costCaps = await import(ROOT + '/src/lib/cost-caps.ts');
 const walkReport = await import(ROOT + '/src/lib/hop-runtime/walk-report.ts');
+const olympusData = await import(ROOT + '/src/lib/olympus.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -677,6 +678,39 @@ ok('PN16: v0.1.21 multi-attachments, marks-to-chat and the file ledger', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+ok('PN17: Cost, Settings and the applied config show the same GO Plus map', () => {
+  const applied = JSON.parse(src('opencode.json'));
+  const summary = olympusData.costSummary({ sinceMs: 0 });
+  const gods = ['apollo', 'atlas', 'hephaestus', 'athena', 'artemis', 'dionysus', 'hermes', 'persephone', 'prometheus', 'callimachus'];
+  for (const god of gods) {
+    const row = summary.costs.find((c) => c.god === god);
+    assert.ok(row, `Cost is missing the ${god} row`);
+    assert.equal(row.model, applied.agent[god].model, `${god}: Cost must show the applied model`);
+  }
+  const settings = strategies.resolveStrategyGods('go-balanced', 'go-plus');
+  assert.equal(settings.hephaestus, applied.agent.hephaestus.model);
+  assert.equal(settings.prometheus, applied.agent.prometheus.model);
+});
+
+ok('PN18: v0.1.22 interview, forecast and live logs are wired', () => {
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/app/api/olympus/interview/route.ts')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/lib/hop-runtime/cost-forecast.ts')));
+  const card = src('src/components/olympus/apollo-interview-card.tsx');
+  assert.match(card, /pre-plan estimate/);
+  assert.match(card, /independent/);
+  const term = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(term, /ApolloInterviewCard/);
+  assert.match(term, /\[OLYMPUS-INTERVIEW\]/);
+  assert.match(term, /independentRef/);
+  const logs = src('src/components/olympus/logs-dashboard.tsx');
+  assert.match(logs, /new EventSource\('\/api\/olympus\/hops\/stream'\)/);
+  assert.match(logs, /\}, 900\)/);
+  const forecast = src('src/lib/hop-runtime/cost-forecast.ts');
+  assert.match(forecast, /forecastWalk/);
+  assert.match(forecast, /actualWalkCost/);
+  assert.match(src('src/lib/olympus.ts'), /cfg\?\.agent\?\.\[c\.god\]\?\.model/);
 });
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);
