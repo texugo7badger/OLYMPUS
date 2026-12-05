@@ -1,16 +1,29 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.19-hotfix.1",
+  "current": "0.1.20",
   "opencode": {
     "package": "@opencode/cli",
-    "tested": "2.4.4",
+    "tested": "2.4.5",
     "min": "2.3.0",
     "gate": "approved",
-    "gateDate": "2026-12-03",
+    "gateDate": "2026-12-05",
     "gateCommand": "npm run opencode:gate -- --version <version> --install",
-    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.4 passed the full gate on 2026-12-03 (v2 API, sessions, token usage, abort and schema all green)."
+    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.20",
+      "date": "2026-12-05",
+      "title": "Strategy & Control Plane",
+      "highlights": [
+        "Four plan-aware GO tiers: Ultra, Quality, Balanced, Budget — each with a distinct GO and GO Plus map resolved from the console plan.",
+        "Settings shows the active plan and the map that will actually run; the preview uses the canonical resolver, not a hand-written mirror.",
+        "ZEN Max Quality/Balanced/Budget declare explicit 5h/weekly/monthly USD and token ceilings; the spend brake takes the stricter of strategy and user caps.",
+        "Custom strategies can be edited, duplicated and deleted, with optional monthly USD/token caps and no fixed count limit.",
+        "OpenCode 2.4.5 passed the isolated gate (v2 API, schema, tokens, abort) and is pinned.",
+        "GO lane probe, measured: DeepSeek, MiMo Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview answer; Argon returns HTTP 404 at the provider and qwen/minimax need a key — none are assigned."
+      ]
+    },
     {
       "version": "0.1.19-hotfix.1",
       "date": "2026-12-05",

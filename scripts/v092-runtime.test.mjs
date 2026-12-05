@@ -48,6 +48,8 @@ const agentModel = await import(ROOT + '/src/lib/agent-model.ts');
 const failureClass = await import(ROOT + '/src/lib/hop-runtime/failure-class.ts');
 const overnight = await import(ROOT + '/src/lib/hop-runtime/overnight.ts');
 const postRun = await import(ROOT + '/src/lib/hop-runtime/post-run.ts');
+const strategies = await import(ROOT + '/src/lib/model-strategies.ts');
+const costCaps = await import(ROOT + '/src/lib/cost-caps.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -338,10 +340,10 @@ await okAsync('P1: a preflight-completed hop cannot leave a phantom park', async
   assert.ok(!state.quarantined.includes('a'));
 });
 
-ok('PN1: OpenCode 2.4.4 is pinned and the patch-notes surface is wired', () => {
+ok('PN1: OpenCode 2.4.5 is pinned and the patch-notes surface is wired', () => {
   const pkg = JSON.parse(src('package.json'));
-  assert.equal(pkg.dependencies['@opencode/cli'], '2.4.4');
-  assert.equal(pkg.dependencies['@opencode/plugin'], '2.4.4');
+  assert.equal(pkg.dependencies['@opencode/cli'], '2.4.5');
+  assert.equal(pkg.dependencies['@opencode/plugin'], '2.4.5');
   const notes = JSON.parse(src('public/patch-notes.json'));
   assert.equal(notes.current, pkg.version);
   assert.equal(notes.opencode.tested, pkg.dependencies['@opencode/cli']);
@@ -438,7 +440,7 @@ ok('PN4: hibernate v2 gates active turns, keeps a live preview, and restores idl
   assert.match(main, /if \(hibernating\) return;\n    app\.quit\(\);/);
   assert.match(main, /postJson\('\/api\/olympus\/chat\/hibernate', \{ waitMs: 60_000, forceFree \}, 70_000\)/);
   const prefs = JSON.parse(src('package.json'));
-  assert.match(prefs.version, /^\d+\.\d+\.\d+$/);
+  assert.match(prefs.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
 });
 
 ok('PN5: the hibernate HUD collapses to a compact strip from a real button', () => {
@@ -600,6 +602,41 @@ ok('PN14: minimize keeps the window; closing hibernates by default', () => {
   assert.match(main, /readCloseToHibernate\(\)[\s\S]{0,120}void hibernateNow\(\)/);
   const prefs = src('src/lib/power-prefs.ts');
   assert.match(prefs, /closeToHibernate: true/);
+});
+
+ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
+  const entries = strategies.strategyEntries();
+  const ids = entries.map((e) => e.id);
+  assert.deepEqual(
+    ids.filter((id) => id.startsWith('go-')),
+    ['go-ultra', 'go-quality', 'go-balanced', 'go-budget'],
+  );
+  const go = strategies.resolveStrategyGods('go-balanced', 'go');
+  const plus = strategies.resolveStrategyGods('go-balanced', 'go-plus');
+  assert.equal(go.hephaestus, 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(plus.hephaestus, 'opencode-go/kimi-k3.1-pro');
+  assert.notEqual(go.prometheus, plus.prometheus);
+  const zen = strategies.LLM_STRATEGIES['zen-balanced'];
+  assert.ok(zen.caps?.monthlyUsd > 0 && zen.caps?.monthlyTokens > 0);
+  assert.ok(strategies.LLM_STRATEGIES['zen-max-quality'].caps.monthlyUsd > zen.caps.monthlyUsd);
+  assert.ok(strategies.LLM_STRATEGIES['zen-budget'].caps.monthlyUsd < zen.caps.monthlyUsd);
+  assert.match(src('src/app/api/olympus/strategy/custom/route.ts'), /export async function PUT/);
+  assert.match(src('src/app/api/olympus/strategy/custom/route.ts'), /export async function DELETE/);
+  assert.match(src('src/components/olympus/strategy-builder.tsx'), /method: editSlug \? 'PUT' : 'POST'/);
+  assert.match(src('src/lib/cost-caps.ts'), /strategyCaps/);
+  assert.match(src('scripts/apply-strategy.js'), /BUILTIN_STRATEGIES_GO_PLUS/);
+  // The strategy ceiling is merged with the user's cap; the stricter wins.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-caps-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'strategy.json'), JSON.stringify({ strategy: 'zen-budget' }));
+    fs.writeFileSync(path.join(tmp, 'cost-caps.json'), JSON.stringify({ global: { monthlyUsd: 1000 } }));
+    const merged = costCaps.readCostCaps(tmp);
+    assert.equal(merged.strategy, 'zen-budget');
+    assert.equal(merged.global.monthlyUsd, 50);
+    assert.equal(merged.global.monthlyTokens, 60_000_000);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

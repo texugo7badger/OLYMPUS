@@ -100,7 +100,18 @@ const DEMIGODS_JSON = path.join(OLYMPUS_ROOT, 'opencode.demigods.json');
 const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 const PROVIDERS_FILE = path.join(OLYMPUS_HOME, 'llm-providers.json');
 const CUSTOM_STRATEGIES_FILE = path.join(OLYMPUS_HOME, 'custom-strategies.json');
+const GO_PLAN_FILE = path.join(OLYMPUS_HOME, 'go-plan.json');
 const BACKUP_DIR = path.join(OLYMPUS_HOME, 'backups');
+
+/** v0.1.20 — the plan decides the map: GO vs GO Plus (default go-plus). */
+function readGoPlan() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(GO_PLAN_FILE, 'utf-8'));
+    return raw?.plan === 'go' ? 'go' : raw?.plan === 'go-teams' ? 'go-teams' : 'go-plus';
+  } catch {
+    return 'go-plus';
+  }
+}
 const STATE_FILE = path.join(OLYMPUS_HOME, 'active-strategy.json');
 const MAX_BACKUPS = 10;
 
@@ -433,6 +444,19 @@ const BUILTIN_STRATEGIES = {
     prometheus:   'opencode-go/gpt-5.6-luna',
     callimachus:  'opencode-go/deepseek-v4.1-flash',
   },
+  'go-quality': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/kimi-k3.1-pro',
+    athena:       'opencode-go/deepseek-v4.1-flash',
+    dionysus:     'opencode-go/deepseek-v4.1-flash',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
+    hermes:       'opencode-go/mimo-v2.6-flash',
+    persephone:   'opencode-go/deepseek-v4.1-flash',
+    prometheus:   'opencode-go/mimo-v2.6-flash',
+    callimachus:  'opencode-go/deepseek-v4.1-flash',
+  },
+  // LEGACY alias — an old saved state still applies; the picker hides it.
   'go-max-quality': {
     apollo:       'opencode-go/deepseek-v4.1-flash',
     atlas:        'opencode-go/hy3',
@@ -545,6 +569,75 @@ const BUILTIN_STRATEGIES = {
     persephone:   'opencode-go/deepseek-v4.1-flash',
     prometheus:   'opencode-go/mimo-v2.6-flash',
     callimachus:  'opencode-go/glm-5.3-flash',
+  },
+};
+
+/**
+ * v0.1.20 — the GO Plus layer. When ~/.olympus/go-plan.json says go-plus
+ * (or go-teams), the same four tiers resolve to this stronger map. It is a
+ * superset of the GO maps: quality rises where GO Plus's higher limits can
+ * pay for it, never a lane the catalogue does not carry.
+ */
+const BUILTIN_STRATEGIES_GO_PLUS = {
+  'go-ultra': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/kimi-k3.1-pro',
+    athena:       'opencode-go/kimi-k3.1-pro',
+    dionysus:     'opencode-go/hy4-preview',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
+    hermes:       'opencode-go/mimo-v2.6-pro',
+    persephone:   'opencode-go/gpt-5.6-luna',
+    prometheus:   'opencode-go/gpt-5.6-luna',
+    callimachus:  'opencode-go/deepseek-v4.1-flash',
+  },
+  'go-quality': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/kimi-k3.1-pro',
+    athena:       'opencode-go/kimi-k3.1-pro',
+    dionysus:     'opencode-go/hy4-preview',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
+    hermes:       'opencode-go/mimo-v2.6-pro',
+    persephone:   'opencode-go/gpt-5.6-luna',
+    prometheus:   'opencode-go/gpt-5.6-luna',
+    callimachus:  'opencode-go/deepseek-v4.1-flash',
+  },
+  'go-max-quality': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/kimi-k3.1-pro',
+    athena:       'opencode-go/kimi-k3.1-pro',
+    dionysus:     'opencode-go/hy4-preview',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
+    hermes:       'opencode-go/mimo-v2.6-pro',
+    persephone:   'opencode-go/gpt-5.6-luna',
+    prometheus:   'opencode-go/gpt-5.6-luna',
+    callimachus:  'opencode-go/deepseek-v4.1-flash',
+  },
+  'go-balanced': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/kimi-k3.1-pro',
+    athena:       'opencode-go/deepseek-v4.1-flash',
+    dionysus:     'opencode-go/hy4-preview',
+    hephaestus:   'opencode-go/kimi-k3.1-pro',
+    hermes:       'opencode-go/mimo-v2.6-pro',
+    persephone:   'opencode-go/deepseek-v4.1-flash',
+    prometheus:   'opencode-go/gpt-5.6-luna',
+    callimachus:  'opencode-go/deepseek-v4.1-flash',
+  },
+  'go-budget': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy3',
+    artemis:      'opencode-go/deepseek-v4.1-flash',
+    athena:       'opencode-go/deepseek-v4.1-flash',
+    dionysus:     'opencode-go/mimo-v2.6-pro',
+    hephaestus:   'opencode-go/deepseek-v4.1-flash',
+    hermes:       'opencode-go/mimo-v2.6-pro',
+    persephone:   'opencode-go/deepseek-v4.1-flash',
+    prometheus:   'opencode-go/mimo-v2.6-pro',
+    callimachus:  'opencode-go/mimo-v2.6-flash',
   },
 };
 
@@ -1223,6 +1316,15 @@ async function getModelMap(strategy) {
     return Object.fromEntries(GOD_NAMES_LIST.map((g) => [g, `local/${local.model}`]));
   }
   if (BUILTIN_STRATEGIES[strategy]) {
+    // v0.1.20 — plan-aware: GO Plus (and GO Teams) get the stronger map when
+    // the tier declares one. The plan is read from the same file the GO
+    // usage panel uses, so the UI and the applied config cannot disagree.
+    const plan = readGoPlan();
+    if (plan !== 'go' && BUILTIN_STRATEGIES_GO_PLUS[strategy]) {
+      log(`  Plan: ${plan} — ${strategy} uses the GO Plus map`);
+      return BUILTIN_STRATEGIES_GO_PLUS[strategy];
+    }
+    log(`  Plan: ${plan} — ${strategy} uses the GO map`);
     return BUILTIN_STRATEGIES[strategy];
   }
   if (strategy.startsWith('custom-')) {
@@ -1240,10 +1342,18 @@ async function getModelMap(strategy) {
       }
       // v0.0.23: custom strategies may use any model registered in OpenCode.
     }
+    // v0.1.20 — a custom strategy may also declare a GO Plus map.
+    if (readGoPlan() !== 'go' && cfg.godsGoPlus && typeof cfg.godsGoPlus === 'object') {
+      const missing = GOD_IDS.filter((g) => !cfg.godsGoPlus[g]);
+      if (missing.length === 0) {
+        log(`  Plan: GO Plus — ${strategy} uses its godsGoPlus map`);
+        return cfg.godsGoPlus;
+      }
+    }
     return cfg.gods;
   }
   throw new Error(
-    `Unknown strategy: ${strategy}. Valid: go-ultra, go-max-quality, go-balanced, go-budget, zen-max-quality, zen-balanced, zen-budget (Zen), local (your own hardware), custom-*`
+    `Unknown strategy: ${strategy}. Valid: go-ultra, go-quality, go-balanced, go-budget (go-max-quality legacy), zen-max-quality, zen-balanced, zen-budget (Zen), local (your own hardware), custom-*`
   );
 }
 
@@ -2618,7 +2728,7 @@ function printHelp() {
 
 Options:
   --strategy <id>    Apply a strategy. Valid:
-                       go-ultra, go-max-quality, go-balanced, go-budget,
+                       go-ultra, go-quality, go-balanced, go-budget,
                        zen-max-quality, zen-balanced, zen-budget ("Zen"),
                        local (your own hardware — Ollama / LM Studio /
                               vLLM / llama.cpp / any OpenAI-compatible),
@@ -2639,7 +2749,7 @@ Options:
   --help, -h         Show this help.
 
 Strategy shapes:
-  GO-plan strategies (go-ultra, go-max-quality, go-balanced, go-budget, custom-*):
+  GO-plan strategies (go-ultra, go-quality, go-balanced, go-budget; go-max-quality legacy, custom-*):
     - All 81 configured agents present (10 gods + 61 demigods + 10 hop executors)
     - God prompts use {file:...} references (full prompt fidelity)
     - Plugin array includes all 4 local plugins

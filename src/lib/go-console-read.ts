@@ -77,7 +77,7 @@ export function parseGoConsoleText(text: string, now = Date.now()): GoConsoleRea
   for (const m of modelsSection.matchAll(/((?:[A-Za-z0-9][A-Za-z0-9 .:+_-]{2,40}?))\s+(\d{1,3})%\s*(?=$|\s)/g)) {
     const model = m[1].trim();
     const p = Number(m[2]);
-    if (!model || !Number.isFinite(p) || /^(Monthly|Weekly|Rolling|Models|Limits|Extra)$/i.test(model)) continue;
+    if (!model || !Number.isFinite(p) || /^(Monthly|Weekly|Rolling|Models|Limits|Extra|My usage|Go Plus|Most used this period)$/i.test(model)) continue;
     if (mix.some((x) => x.model === model)) continue;
     mix.push({ model, pct: Math.max(0, Math.min(100, p)) });
     if (mix.length >= 8) break;

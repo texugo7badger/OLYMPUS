@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.19-hotfix.1",
+  "version": "0.1.20",
   "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -132,8 +132,8 @@
     "@alloc/quick-lru": "^5.2.0",
     "@excalidraw/excalidraw": "^0.18.1",
     "@google/model-viewer": "^4.4.0",
-    "@opencode/cli": "2.4.4",
-    "@opencode/plugin": "2.4.4",
+    "@opencode/cli": "2.4.5",
+    "@opencode/plugin": "2.4.5",
     "@radix-ui/primitive": "^1.2.0",
     "better-sqlite3": "^13.0.2",
     "chokidar": "^5.0.0",

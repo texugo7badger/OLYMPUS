@@ -93,7 +93,8 @@ export type LLMStrategyTier = 'quality' | 'balanced' | 'budget' | 'local' | 'cus
 
 export type LLMStrategy =
   | 'go-ultra'               // Maximum verified quality: Kimi K3.1 Pro code/frontend/security, Hy4 Preview QA, MiMo V2.6 Pro integrations, GPT-5.6 Luna data/DevOps — highest burn
-  | 'go-max-quality'         // DeepSeek V4.1 Flash planners + Kimi K3.1 Pro code/security + the live GO specialist roster — best quality within GO caps
+  | 'go-quality'             // High quality within GO/GO Plus: Kimi K3.1 Pro on code/security, DeepSeek/MiMo Pro specialists
+  | 'go-max-quality'         // LEGACY alias of go-quality (kept so an old saved state still applies)
   | 'go-balanced'            // DeepSeek V4.1 Flash planner + Hy3 orchestration + DeepSeek/MiMo specialists — sustainable 8h/day
   | 'go-budget'              // DeepSeek V4.1 Flash everywhere but Atlas (Hy3) — lowest sustainable GO cost
   | 'zen-max-quality'        // "ZEN Max Quality" — proprietary frontier on OpenCode Zen (Claude Sonnet 5 coding + GPT-5.4 reasoning, opencode/<id>, no caps)
@@ -123,6 +124,15 @@ export type GodId = typeof GOD_IDS[number];
  * current tier structure (see GO_PLAN_LAST_VERIFIED). Free strategies use
  * 'free' and display a FREE badge in the LLM Strategy menu.
  */
+export interface StrategyCaps {
+  fiveHourUsd?: number;
+  weeklyUsd?: number;
+  monthlyUsd?: number;
+  fiveHourTokens?: number;
+  weeklyTokens?: number;
+  monthlyTokens?: number;
+}
+
 export interface LLMStrategyConfig {
   label: string;
   description: string;
@@ -134,8 +144,15 @@ export interface LLMStrategyConfig {
   codeModel: string;
   /** The model ID used for the OpenCode `model` top-level field (= Apollo's model). */
   terminalModel: string;
-  /** Per-god model map. Keys are GodId, values are `opencode-go/<model-id>` (GO), `opencode/<model-id>` (Zen) or free-tier ids. */
+  /** Per-god model map for the GO plan (or the only map when plan is ZEN/LOCAL). */
   gods: Record<GodId, string>;
+  /**
+   * v0.1.20 — GO Plus gets a stronger map than GO. Resolved at apply time
+   * from ~/.olympus/go-plan.json; absent means "same map on both plans".
+   */
+  godsGoPlus?: Record<GodId, string>;
+  /** v0.1.20 — explicit spend/token ceilings (ZEN PAYG and custom plans). */
+  caps?: StrategyCaps;
   /** Model used for vault documentation writes (instincts, session logs, plans). */
   vaultLlm: string;
   /** Qualitative cost hint — see GO_PLAN_DOCS_URL / ZEN_PLAN_DOCS_URL for current pricing. */
@@ -164,11 +181,61 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       prometheus:  'opencode-go/gpt-5.6-luna',
       callimachus: 'opencode-go/deepseek-v4.1-flash',
     },
+    // GO Plus can afford the same top roster; the plan is not the constraint
+    // at this tier. The explicit map keeps the UI honest about what runs.
+    godsGoPlus: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
+      athena:      'opencode-go/kimi-k3.1-pro',
+      artemis:     'opencode-go/kimi-k3.1-pro',
+      dionysus:    'opencode-go/hy4-preview',
+      hermes:      'opencode-go/mimo-v2.6-pro',
+      persephone:  'opencode-go/gpt-5.6-luna',
+      prometheus:  'opencode-go/gpt-5.6-luna',
+      callimachus: 'opencode-go/deepseek-v4.1-flash',
+    },
+    vaultLlm: 'opencode-go/deepseek-v4.1-flash',
+    estCostPerDay: 'higher',
+  },
+  'go-quality': {
+    label: 'GO Quality',
+    description:
+      'High quality within GO caps, with a stronger GO Plus map. On GO: Apollo plans on DeepSeek V4.1 Flash, Atlas orchestrates on Hy3, Hephaestus and Artemis ride Kimi K3.1 Pro, the rest stay on DeepSeek/MiMo Flash. On GO Plus: Athena joins Kimi K3.1 Pro, QA moves to Hy4 Preview, integrations use MiMo V2.6 Pro and data/DevOps use GPT-5.6 Luna. The strongest quality-per-dollar tier before Ultra.',
+    plan: 'GO',
+    tier: 'quality',
+    reasoningModel: 'deepseek-v4.1-flash',
+    codeModel: 'kimi-k3.1-pro',
+    terminalModel: 'opencode-go/deepseek-v4.1-flash',
+    gods: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
+      athena:      'opencode-go/deepseek-v4.1-flash',
+      artemis:     'opencode-go/kimi-k3.1-pro',
+      dionysus:    'opencode-go/deepseek-v4.1-flash',
+      hermes:      'opencode-go/mimo-v2.6-flash',
+      persephone:  'opencode-go/deepseek-v4.1-flash',
+      prometheus:  'opencode-go/mimo-v2.6-flash',
+      callimachus: 'opencode-go/deepseek-v4.1-flash',
+    },
+    godsGoPlus: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
+      athena:      'opencode-go/kimi-k3.1-pro',
+      artemis:     'opencode-go/kimi-k3.1-pro',
+      dionysus:    'opencode-go/hy4-preview',
+      hermes:      'opencode-go/mimo-v2.6-pro',
+      persephone:  'opencode-go/gpt-5.6-luna',
+      prometheus:  'opencode-go/gpt-5.6-luna',
+      callimachus: 'opencode-go/deepseek-v4.1-flash',
+    },
     vaultLlm: 'opencode-go/deepseek-v4.1-flash',
     estCostPerDay: 'higher',
   },
   'go-max-quality': {
-    label: 'GO Max Quality',
+    label: 'GO Max Quality (legacy)',
     description:
       'Best quality within GO caps. Apollo plans on DeepSeek V4.1 Flash (1M ctx — the 1017 benchmark leader), Atlas orchestrates on Hy3, Hephaestus and Artemis ride Kimi K3.1 Pro (the strongest GO coding/security lane, 1M ctx), Athena/Dionysus/Persephone/Callimachus on DeepSeek V4.1 Flash, Hermes/Prometheus on MiMo-V2.6-Flash. The live GO catalogue is validated at apply time; a lane the provider denies is never assigned a role.',
     plan: 'GO',
@@ -186,6 +253,18 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       hermes:      'opencode-go/mimo-v2.6-flash',
       persephone:  'opencode-go/deepseek-v4.1-flash',
       prometheus:  'opencode-go/mimo-v2.6-flash',
+      callimachus: 'opencode-go/deepseek-v4.1-flash',
+    },
+    godsGoPlus: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
+      athena:      'opencode-go/kimi-k3.1-pro',
+      artemis:     'opencode-go/kimi-k3.1-pro',
+      dionysus:    'opencode-go/hy4-preview',
+      hermes:      'opencode-go/mimo-v2.6-pro',
+      persephone:  'opencode-go/gpt-5.6-luna',
+      prometheus:  'opencode-go/gpt-5.6-luna',
       callimachus: 'opencode-go/deepseek-v4.1-flash',
     },
     vaultLlm: 'opencode-go/deepseek-v4.1-flash',
@@ -212,6 +291,18 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       prometheus:  'opencode-go/mimo-v2.6-flash',
       callimachus: 'opencode-go/deepseek-v4.1-flash',
     },
+    godsGoPlus: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/kimi-k3.1-pro',
+      athena:      'opencode-go/deepseek-v4.1-flash',
+      artemis:     'opencode-go/kimi-k3.1-pro',
+      dionysus:    'opencode-go/hy4-preview',
+      hermes:      'opencode-go/mimo-v2.6-pro',
+      persephone:  'opencode-go/deepseek-v4.1-flash',
+      prometheus:  'opencode-go/gpt-5.6-luna',
+      callimachus: 'opencode-go/deepseek-v4.1-flash',
+    },
     vaultLlm: 'opencode-go/deepseek-v4.1-flash',
     estCostPerDay: 'moderate',
   },
@@ -234,6 +325,18 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       hermes:      'opencode-go/mimo-v2.6-flash',
       persephone:  'opencode-go/deepseek-v4.1-flash',
       prometheus:  'opencode-go/mimo-v2.6-flash',
+      callimachus: 'opencode-go/mimo-v2.6-flash',
+    },
+    godsGoPlus: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy3',
+      hephaestus:  'opencode-go/deepseek-v4.1-flash',
+      athena:      'opencode-go/deepseek-v4.1-flash',
+      artemis:     'opencode-go/deepseek-v4.1-flash',
+      dionysus:    'opencode-go/mimo-v2.6-pro',
+      hermes:      'opencode-go/mimo-v2.6-pro',
+      persephone:  'opencode-go/deepseek-v4.1-flash',
+      prometheus:  'opencode-go/mimo-v2.6-pro',
       callimachus: 'opencode-go/mimo-v2.6-flash',
     },
     vaultLlm: 'opencode-go/deepseek-v4.1-flash',
@@ -275,6 +378,12 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       persephone:  'opencode/gemini-3.1-pro',
       prometheus:  'opencode/grok-4.7',
       callimachus: 'opencode/claude-haiku-5-5',
+    },
+    // ZEN is PAYG — these are explicit ceilings, not an invoice. The brake
+    // stops a hop before it crosses them; the user can lower them in Settings.
+    caps: {
+      fiveHourUsd: 20, weeklyUsd: 100, monthlyUsd: 400,
+      fiveHourTokens: 20_000_000, weeklyTokens: 100_000_000, monthlyTokens: 400_000_000,
     },
     vaultLlm: 'opencode/glm-5.3-flash',
     estCostPerDay: 'higher',
@@ -322,6 +431,10 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       prometheus:  'opencode/grok-build-0.1',
       callimachus: 'opencode/claude-haiku-5-5',
     },
+    caps: {
+      fiveHourUsd: 8, weeklyUsd: 40, monthlyUsd: 150,
+      fiveHourTokens: 8_000_000, weeklyTokens: 40_000_000, monthlyTokens: 150_000_000,
+    },
     vaultLlm: 'opencode/glm-5.3-flash',
     estCostPerDay: 'moderate',
   },
@@ -352,6 +465,10 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       persephone:  'opencode/deepseek-v4.1-flash',
       prometheus:  'opencode/glm-5.3-flash',
       callimachus: 'opencode/claude-haiku-5-5',
+    },
+    caps: {
+      fiveHourUsd: 3, weeklyUsd: 12, monthlyUsd: 50,
+      fiveHourTokens: 3_000_000, weeklyTokens: 15_000_000, monthlyTokens: 60_000_000,
     },
     vaultLlm: 'opencode/glm-5.3-flash',
     estCostPerDay: 'low',
@@ -426,21 +543,48 @@ export interface StrategyEntry {
   tier: LLMStrategyTier;
   terminalModel: string;
   estCostPerDay: LLMStrategyConfig['estCostPerDay'];
+  /** v0.1.20 — explicit ceilings (ZEN PAYG / custom). */
+  caps?: StrategyCaps;
+  /** v0.1.20 — this GO tier ships a distinct GO Plus map. */
+  planAware?: boolean;
 }
 
 export function strategyEntries(): StrategyEntry[] {
-  return (Object.keys(LLM_STRATEGIES) as Array<keyof typeof LLM_STRATEGIES>).map((id) => {
-    const cfg = LLM_STRATEGIES[id];
-    return {
-      id,
-      label: cfg.label,
-      description: cfg.description,
-      plan: cfg.plan,
-      tier: cfg.tier,
-      terminalModel: cfg.terminalModel,
-      estCostPerDay: cfg.estCostPerDay,
-    };
-  });
+  return (Object.keys(LLM_STRATEGIES) as Array<keyof typeof LLM_STRATEGIES>)
+    // The legacy alias still applies from an old saved state, but the
+    // Settings picker shows the canonical four GO tiers only.
+    .filter((id) => id !== 'go-max-quality')
+    .map((id) => {
+      const cfg = LLM_STRATEGIES[id];
+      return {
+        id,
+        label: cfg.label,
+        description: cfg.description,
+        plan: cfg.plan,
+        tier: cfg.tier,
+        terminalModel: cfg.terminalModel,
+        estCostPerDay: cfg.estCostPerDay,
+        caps: cfg.caps,
+        planAware: Boolean(cfg.godsGoPlus),
+      };
+    });
+}
+
+export type GoPlanId = 'go' | 'go-plus' | 'go-teams';
+
+/**
+ * v0.1.20 — the plan-aware map. GO Plus gets `godsGoPlus` when the strategy
+ * declares one; GO (and any strategy without a distinct map) gets `gods`.
+ * Custom strategies are not in LLM_STRATEGIES and return null here.
+ */
+export function resolveStrategyGods(
+  id: string,
+  plan: GoPlanId = 'go-plus',
+): Record<GodId, string> | null {
+  if (!(id in LLM_STRATEGIES)) return null;
+  const cfg = LLM_STRATEGIES[id as keyof typeof LLM_STRATEGIES];
+  if ((plan === 'go-plus' || plan === 'go-teams') && cfg.godsGoPlus) return cfg.godsGoPlus;
+  return cfg.gods;
 }
 
 /**

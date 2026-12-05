@@ -376,6 +376,18 @@ function getGodModel(godId: string): string {
           prometheus:  "opencode-go/gpt-5.6-luna",
           callimachus: "opencode-go/deepseek-v4.1-flash",
         },
+        "go-quality": {
+          apollo:      "opencode-go/deepseek-v4.1-flash",
+          atlas:       "opencode-go/hy3",
+          artemis:     "opencode-go/kimi-k3.1-pro",
+          athena:      "opencode-go/deepseek-v4.1-flash",
+          dionysus:    "opencode-go/deepseek-v4.1-flash",
+          hephaestus:  "opencode-go/kimi-k3.1-pro",
+          hermes:      "opencode-go/mimo-v2.6-flash",
+          persephone:  "opencode-go/deepseek-v4.1-flash",
+          prometheus:  "opencode-go/mimo-v2.6-flash",
+          callimachus: "opencode-go/deepseek-v4.1-flash",
+        },
         "go-max-quality": {
           apollo:      "opencode-go/deepseek-v4.1-flash",
           atlas:       "opencode-go/hy3",

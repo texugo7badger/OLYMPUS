@@ -136,10 +136,11 @@ export type ProjectFilterMode = 'strict' | 'cross-stack' | 'browsing';
 
 /* ------------------------------------------------------------------ */
 /* LLM strategy type (mirrors src/lib/model-strategies.ts).            */
-/* 3 GO + 3 Zen + 3 free strategies + user-defined custom-*.           */
+/* 4 GO + 3 Zen + local + user-defined custom-*.                       */
 /* ------------------------------------------------------------------ */
 export type LLMStrategy =
   | 'go-ultra'
+  | 'go-quality'
   | 'go-max-quality'
   | 'go-balanced'
   | 'go-budget'

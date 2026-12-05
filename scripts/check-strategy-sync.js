@@ -113,8 +113,13 @@ while ((m = msStrategyRegex.exec(msContent)) !== null) {
 // block uses the FREE_BIG_PICKLE_MODEL constant for god values.
 const GOD_NAMES = new Set(['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus']);
 const asStrategies = {};
+// v0.1.20 — the GO Plus layer repeats the same strategy keys with a stronger
+// map. The sync contract covers the BASE map; only scan the first
+// BUILTIN_STRATEGIES object, or the last match (GO Plus) would overwrite it
+// and report every upgraded lane as drift.
+const asBuiltin = asContent.split('const BUILTIN_STRATEGIES_GO_PLUS')[0];
 const asStrategyRegex = /['"]((?:go|free|zen|byok)-[a-z-]+)['"]:\s*\{([^}]*)\}/g;
-while ((m = asStrategyRegex.exec(asContent)) !== null) {
+while ((m = asStrategyRegex.exec(asBuiltin)) !== null) {
   const stratName = m[1];
   const godsBlock = m[2];
   const gods = {};

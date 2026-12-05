@@ -47,6 +47,10 @@ interface Props {
   onClose: () => void;
   /** Starting map (e.g. the active strategy's roster). */
   initial?: Record<string, string>;
+  /** v0.1.20 — edit an existing custom strategy instead of creating one. */
+  editSlug?: string;
+  initialName?: string;
+  initialCaps?: { monthlyUsd?: number; monthlyTokens?: number };
   onApplied?: (strategy: string) => void;
 }
 
@@ -69,11 +73,13 @@ function price(m: ModelEntry): string {
   return `$${m.inputCost ?? 0}/$${m.outputCost ?? 0}`;
 }
 
-export default function StrategyBuilder({ open, onClose, initial, onApplied }: Props) {
+export default function StrategyBuilder({ open, onClose, initial, editSlug, initialName, initialCaps, onApplied }: Props) {
   const [models, setModels] = useState<ModelEntry[]>([]);
   const [providers, setProviders] = useState<ProviderSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('My strategy');
+  const [capUsd, setCapUsd] = useState('');
+  const [capTokens, setCapTokens] = useState('');
   const [query, setQuery] = useState('');
   const [activeGod, setActiveGod] = useState<string>('apollo');
   const [gods, setGods] = useState<Record<string, string>>({});
@@ -97,7 +103,10 @@ export default function StrategyBuilder({ open, onClose, initial, onApplied }: P
       .catch(() => { setModels([]); setProviders([]); })
       .finally(() => setLoading(false));
     if (initial && Object.keys(initial).length === 10) setGods(initial);
-  }, [open, initial]);
+    setName(initialName || 'My strategy');
+    setCapUsd(initialCaps?.monthlyUsd ? String(initialCaps.monthlyUsd) : '');
+    setCapTokens(initialCaps?.monthlyTokens ? String(initialCaps.monthlyTokens) : '');
+  }, [open, initial, initialName, initialCaps]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -143,10 +152,14 @@ export default function StrategyBuilder({ open, onClose, initial, onApplied }: P
     setError(null);
     setSaving(true);
     try {
+      const caps = {
+        ...(Number(capUsd) > 0 ? { monthlyUsd: Number(capUsd) } : {}),
+        ...(Number(capTokens) > 0 ? { monthlyTokens: Number(capTokens) } : {}),
+      };
       const r = await fetch('/api/olympus/strategy/custom', {
-        method: 'POST',
+        method: editSlug ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, gods }),
+        body: JSON.stringify(editSlug ? { slug: editSlug, name, gods, caps } : { name, gods, caps }),
       });
       const d = await r.json();
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
@@ -171,8 +184,8 @@ export default function StrategyBuilder({ open, onClose, initial, onApplied }: P
         <div className="flex items-center justify-between border-b border-olympus-gold/10 px-4 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <Cpu size={13} className="text-olympus-gold shrink-0" />
-            <span className="text-[11px] font-mono text-olympus-text">Strategy Builder</span>
-            <span className="text-[9px] font-mono text-olympus-text-dim truncate">pick a model per god — registered in OpenCode</span>
+            <span className="text-[11px] font-mono text-olympus-text">{editSlug ? 'Edit strategy' : 'Strategy Builder'}</span>
+            <span className="text-[9px] font-mono text-olympus-text-dim truncate">{editSlug ? `editing ${editSlug}` : 'pick a model per god — registered in OpenCode'}</span>
           </div>
           <button onClick={onClose} className="text-olympus-text-dim hover:text-olympus-text" aria-label="Close"><X size={14} /></button>
         </div>
@@ -318,13 +331,30 @@ export default function StrategyBuilder({ open, onClose, initial, onApplied }: P
             <span className="flex items-center gap-1 text-[9px] font-mono text-olympus-text-dim">
               <DollarSign size={9} /> {estimated}
             </span>
+            <span className="text-[8px] font-mono text-olympus-text-dim uppercase" data-tip="Optional monthly ceilings for this custom strategy — the spend brake stops a hop before crossing them">caps</span>
+            <input
+              value={capUsd}
+              onChange={(e) => setCapUsd(e.target.value.replace(/[^0-9.]/g, ''))}
+              inputMode="decimal"
+              placeholder="$/mo"
+              aria-label="Monthly USD cap (optional)"
+              className="w-14 bg-olympus-card/40 border border-olympus-gold/15 rounded px-1.5 py-1 text-[9px] font-mono text-olympus-text outline-none focus:border-olympus-gold/40"
+            />
+            <input
+              value={capTokens}
+              onChange={(e) => setCapTokens(e.target.value.replace(/[^0-9]/g, ''))}
+              inputMode="numeric"
+              placeholder="tok/mo"
+              aria-label="Monthly token cap (optional)"
+              className="w-20 bg-olympus-card/40 border border-olympus-gold/15 rounded px-1.5 py-1 text-[9px] font-mono text-olympus-text outline-none focus:border-olympus-gold/40"
+            />
             <button
               onClick={save}
               disabled={saving || Object.keys(gods).length < 10}
               className="flex items-center gap-1 rounded border border-olympus-gold/30 bg-olympus-gold/10 px-2.5 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/20 disabled:opacity-40"
             >
               {saving ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
-              Save & apply
+              {editSlug ? 'Save changes' : 'Save & apply'}
             </button>
           </div>
           {error && <div className="text-[9.5px] font-mono text-olympus-red">{error}</div>}

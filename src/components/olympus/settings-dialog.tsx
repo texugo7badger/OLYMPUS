@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useOlympus, GOD_ICONS, GOD_IDS, type LLMStrategy } from '@/lib/olympus-store';
-import { Settings, Save, Loader2, Check, AlertCircle, AlertTriangle, Zap, BarChart3, Lock, Plus, X, Trash2, Calculator, Palette, Sun, Moon, RefreshCw } from 'lucide-react';
+import { Settings, Save, Loader2, Check, AlertCircle, AlertTriangle, Zap, BarChart3, Lock, Plus, X, Trash2, Calculator, Palette, Sun, Moon, RefreshCw, Pencil, Copy } from 'lucide-react';
 import { THEME_PRESETS, resolvePalette } from '@/lib/theme';
 import { MoonModeIcon, SunModeIcon } from './theme-mode-icons';
 import { generateThemePalette, randomSeed, type PaletteLabSeed } from '@/lib/theme-generator';
@@ -24,7 +24,7 @@ import { getPerformanceMode, setPerformanceMode } from '@/lib/performance-mode';
 import { useLanguage, setLanguage, t, LANGUAGES } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { strategyApiRequirement, modelClassesForStrategy, strategyEntries, GO_PLAN_LAST_VERIFIED } from '@/lib/model-strategies';
+import { strategyApiRequirement, modelClassesForStrategy, strategyEntries, resolveStrategyGods, GO_PLAN_LAST_VERIFIED, type GoPlanId } from '@/lib/model-strategies';
 import StrategyBuilder from './strategy-builder';
 import ResourceGovernorCard from './resource-governor-card';
 import SystemHealthCard from './system-health-card';
@@ -62,6 +62,8 @@ interface StrategyEntry {
   estCostPerDay: 'low' | 'moderate' | 'higher' | 'free' | string;
   /** Per-god model map (custom strategies only — loaded from disk). */
   gods?: Record<string, string>;
+  caps?: { fiveHourUsd?: number; weeklyUsd?: number; monthlyUsd?: number; fiveHourTokens?: number; weeklyTokens?: number; monthlyTokens?: number };
+  planAware?: boolean;
 }
 
 interface ProviderEntry {
@@ -95,6 +97,9 @@ interface SettingsData {
   /** All model classes grouped by strategy family (GO / ZEN / FREE). */
   classFamilies?: Record<'GO' | 'ZEN' | 'FREE', string[]>;
   strategy: LLMStrategy;
+  /** v0.1.20 — the active GO plan (decides the effective map). */
+  goPlan?: GoPlanId;
+  effectiveGods?: Record<string, string> | null;
   availableStrategies: StrategyEntry[];
   customStrategies?: StrategyEntry[];
   /** null = unknown (offline fallback) → never block. */
@@ -287,6 +292,18 @@ const STRATEGY_MODELS: Record<string, Record<string, string>> = {
     prometheus: 'opencode-go/gpt-5.6-luna',
     callimachus: 'opencode-go/deepseek-v4.1-flash',
   },
+  'go-quality': {
+    apollo: 'opencode-go/deepseek-v4.1-flash',
+    atlas: 'opencode-go/hy3',
+    artemis: 'opencode-go/kimi-k3.1-pro',
+    athena: 'opencode-go/deepseek-v4.1-flash',
+    dionysus: 'opencode-go/deepseek-v4.1-flash',
+    hephaestus: 'opencode-go/kimi-k3.1-pro',
+    hermes: 'opencode-go/mimo-v2.6-flash',
+    persephone: 'opencode-go/deepseek-v4.1-flash',
+    prometheus: 'opencode-go/mimo-v2.6-flash',
+    callimachus: 'opencode-go/deepseek-v4.1-flash',
+  },
   'go-max-quality': {
     apollo: 'opencode-go/deepseek-v4.1-flash',
     atlas: 'opencode-go/hy3',
@@ -458,6 +475,13 @@ export default function SettingsDialog() {
   const [benchSaving, setBenchSaving] = useState(false);
   // v0.0.23 — the interactive Strategy Builder (search by model/provider).
   const [builderOpen, setBuilderOpen] = useState(false);
+  // v0.1.20 — the builder is also the editor. `builderEdit` is the custom slug
+  // being edited (null = create); `builderGods` seeds the map from that
+  // strategy instead of the active one.
+  const [builderEdit, setBuilderEdit] = useState<string | null>(null);
+  const [builderName, setBuilderName] = useState('');
+  const [builderCaps, setBuilderCaps] = useState<{ monthlyUsd?: number; monthlyTokens?: number }>({});
+  const [builderGods, setBuilderGods] = useState<Record<string, string> | undefined>(undefined);
   const [overrideCount, setOverrideCount] = useState(0);
   const [clearingOverrides, setClearingOverrides] = useState(false);
 
@@ -612,7 +636,11 @@ export default function SettingsDialog() {
   // Hephaestus still shows hy3" bug.
   const selectStrategy = useCallback((id: LLMStrategy) => {
     setStrategy(id);
-    const models = STRATEGY_MODELS[id] ?? customGodModels[id];
+    // v0.1.20 — preview the map the backend will actually apply: custom map
+    // first, then the canonical plan-aware map (GO vs GO Plus).
+    const models = customGodModels[id]
+      ?? resolveStrategyGods(id, data?.goPlan ?? 'go-plus')
+      ?? STRATEGY_MODELS[id];
     if (!models) return;
     setEdits((prev) => {
       const next = { ...prev };
@@ -818,7 +846,12 @@ export default function SettingsDialog() {
   // strategies carry their own gods map from disk). Falls back to the first
   // option of the visible list so the select always has a valid value.
   const strategyDefaultFor = (god: string) => {
-    const d = STRATEGY_MODELS[strategy]?.[god] || customGodModels[strategy]?.[god] || DEFAULT_CLASSES[god];
+    // v0.1.20 — custom map, then the canonical plan-aware map, then the
+    // legacy mirror as the offline fallback.
+    const d = customGodModels[strategy]?.[god]
+      || resolveStrategyGods(strategy, data?.goPlan ?? 'go-plus')?.[god]
+      || STRATEGY_MODELS[strategy]?.[god]
+      || DEFAULT_CLASSES[god];
     return d && displayClasses.includes(d) ? d : (displayClasses[0] || DEFAULT_CLASSES[god] || ALL_CLASSES[2]);
   };
 
@@ -1002,9 +1035,24 @@ export default function SettingsDialog() {
                 <Zap size={12} className="text-olympus-gold" />
                 <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('settings.llmStrategy', language)}</h3>
                 <span className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/20" data-tip="The strategy currently applied to opencode.json">active: {strategy}</span>
+                {data?.goPlan && (
+                  <span
+                    className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/20"
+                    data-tip="The GO plan decides which per-god map apply-strategy.js writes"
+                  >
+                    {data.goPlan === 'go' ? 'GO map' : data.goPlan === 'go-teams' ? 'GO Teams map' : 'GO Plus map'}
+                  </span>
+                )}
                 <Button
                   variant="ghost"
-                  onClick={() => { setOpen(false); setBuilderOpen(true); }}
+                  onClick={() => {
+                    setBuilderEdit(null);
+                    setBuilderName('');
+                    setBuilderCaps({});
+                    setBuilderGods(undefined);
+                    setOpen(false);
+                    setBuilderOpen(true);
+                  }}
                   className="ml-auto h-6 px-2 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/10"
                   aria-label="Build a strategy — pick a model per god"
                 >
@@ -1030,7 +1078,7 @@ export default function SettingsDialog() {
                     : s.id.includes('max-quality') ? (s.id.startsWith('go') ? 'goMax' : 'zenMax')
                     : s.id.includes('balanced') ? (s.id.startsWith('go') ? 'goBalanced' : 'zenBalanced')
                     : s.id.startsWith('go') ? 'goBudget' : 'zenBudget';
-                  const description = s.id === 'go-ultra'
+                  const description = s.id === 'go-ultra' || s.id === 'go-quality'
                     ? s.description
                     : (t(`strategy.${strategyKey}`, language) || s.description);
                   return (
@@ -1060,7 +1108,11 @@ export default function SettingsDialog() {
                         {blocked ? (
                           <span className="text-olympus-amber-soft inline-flex items-center gap-1">needs {req?.label} <Lock size={9} /></span>
                         ) : (
-                          <span className="text-olympus-text-dim">{s.tier === 'local' ? 'LOCAL · $0' : `cost: ${s.estCostPerDay}`}</span>
+                          <span className="text-olympus-text-dim">
+                            {s.tier === 'local' ? 'LOCAL · $0' : `cost: ${s.estCostPerDay}`}
+                            {s.caps?.monthlyUsd ? ` · cap $${s.caps.monthlyUsd}/mo` : ''}
+                            {s.planAware ? ` · ${data?.goPlan === 'go' ? 'GO' : 'GO Plus'} map` : ''}
+                          </span>
                         )}
                       </div>
                     </button>
@@ -1084,6 +1136,36 @@ export default function SettingsDialog() {
                         >
                           {isActive && <Check size={9} />}
                           {s.label}
+                        </button>
+                        <button
+                          onClick={() => {
+                            setBuilderEdit(s.id);
+                            setBuilderName(s.label);
+                            setBuilderCaps({ monthlyUsd: s.caps?.monthlyUsd, monthlyTokens: s.caps?.monthlyTokens });
+                            setBuilderGods(s.gods);
+                            setOpen(false);
+                            setBuilderOpen(true);
+                          }}
+                          className="p-1 rounded hover:bg-olympus-gold/10 text-olympus-text-dim hover:text-olympus-gold transition-colors"
+                          aria-label={`Edit ${s.label}`}
+                          data-tip="Edit custom strategy"
+                        >
+                          <Pencil size={10} />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setBuilderEdit(null);
+                            setBuilderName(`Copy of ${s.label}`);
+                            setBuilderCaps({ monthlyUsd: s.caps?.monthlyUsd, monthlyTokens: s.caps?.monthlyTokens });
+                            setBuilderGods(s.gods);
+                            setOpen(false);
+                            setBuilderOpen(true);
+                          }}
+                          className="p-1 rounded hover:bg-olympus-cyan/10 text-olympus-text-dim hover:text-olympus-cyan transition-colors"
+                          aria-label={`Duplicate ${s.label}`}
+                          data-tip="Duplicate custom strategy"
+                        >
+                          <Copy size={10} />
                         </button>
                         <button
                           onClick={() => deleteCustomStrategy(s.id)}
@@ -1288,8 +1370,11 @@ export default function SettingsDialog() {
     {/* The Strategy Builder is the ONLY custom-strategy entry point (v0.0.24). */}
     <StrategyBuilder
       open={builderOpen}
-      onClose={() => setBuilderOpen(false)}
-      initial={STRATEGY_MODELS[strategy]}
+      onClose={() => { setBuilderOpen(false); setBuilderEdit(null); }}
+      initial={builderGods ?? customGodModels[strategy] ?? resolveStrategyGods(strategy, data?.goPlan ?? 'go-plus') ?? STRATEGY_MODELS[strategy]}
+      editSlug={builderEdit ?? undefined}
+      initialName={builderName || undefined}
+      initialCaps={builderCaps}
       onApplied={() => { void loadProvidersData(); }}
     />
     </>

@@ -28,6 +28,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { LLM_STRATEGIES } from './model-strategies';
 
 export interface CostWindowCaps {
   fiveHourUsd?: number;
@@ -39,9 +40,12 @@ export interface CostWindowCaps {
 }
 
 export interface CostCaps {
-  /** A cap file or an env var exists. When false, the brake is off. */
+  /** A cap file, a strategy ceiling or an env var exists. */
   enabled: boolean;
   global: CostWindowCaps;
+  /** v0.1.20 — the active strategy and the ceilings it declares. */
+  strategy?: string;
+  strategyCaps?: CostWindowCaps;
   /**
    * v0.0.84 — per-model caps (issue #277). The GO plan's buckets are
    * workspace-wide per MODEL, not per API key, so a global cap cannot see the
@@ -109,6 +113,44 @@ function hasAnyCap(c: CostWindowCaps): boolean {
   return Object.values(c).some((v) => typeof v === 'number');
 }
 
+const CAP_KEYS: Array<keyof CostWindowCaps> = [
+  'fiveHourUsd', 'weeklyUsd', 'monthlyUsd',
+  'fiveHourTokens', 'weeklyTokens', 'monthlyTokens',
+];
+
+/** Both ceilings apply; the stricter one wins. */
+function mergeCaps(a: CostWindowCaps, b: CostWindowCaps): CostWindowCaps {
+  const out: CostWindowCaps = {};
+  for (const k of CAP_KEYS) {
+    const vals = [a[k], b[k]].filter((v): v is number => typeof v === 'number');
+    if (vals.length) out[k] = Math.min(...vals);
+  }
+  return out;
+}
+
+/**
+ * v0.1.20 — strategy ceilings. ZEN is PAYG, so the tier itself declares the
+ * monthly/weekly/5h brake; a custom strategy may declare its own. The file
+ * ceilings remain the user's explicit override.
+ */
+function readStrategyCaps(home?: string): { strategy: string; caps: CostWindowCaps } {
+  let strategy = '';
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(homeDir(home), 'strategy.json'), 'utf-8'));
+    strategy = String(raw?.strategy ?? '');
+  } catch { /* no strategy file */ }
+  let caps: CostWindowCaps = {};
+  try {
+    if (strategy.startsWith('custom-')) {
+      const raw = JSON.parse(fs.readFileSync(path.join(homeDir(home), 'custom-strategies.json'), 'utf-8'));
+      caps = parseWindows(raw?.[strategy]?.caps ?? {});
+    } else if (strategy && (LLM_STRATEGIES as Record<string, any>)[strategy]?.caps) {
+      caps = parseWindows((LLM_STRATEGIES as Record<string, any>)[strategy].caps);
+    }
+  } catch { /* no caps = no strategy ceiling */ }
+  return { strategy, caps };
+}
+
 /** Read the caps file + env. Never throws: a broken file is "no caps". */
 export function readCostCaps(home?: string): CostCaps {
   let global: CostWindowCaps = {};
@@ -125,6 +167,11 @@ export function readCostCaps(home?: string): CostCaps {
     }
   } catch { /* no file = no caps */ }
 
+  // v0.1.20 — the active strategy's own ceiling. It is a default, not a
+  // replacement: the stricter of the file and the strategy wins.
+  const strategyInfo = readStrategyCaps(home);
+  global = mergeCaps(global, strategyInfo.caps);
+
   const env = process.env;
   global = {
     fiveHourUsd: num(env.OLYMPUS_CAP_5H_USD) ?? global.fiveHourUsd,
@@ -134,8 +181,8 @@ export function readCostCaps(home?: string): CostCaps {
     weeklyTokens: num(env.OLYMPUS_CAP_WEEKLY_TOKENS) ?? global.weeklyTokens,
     monthlyTokens: num(env.OLYMPUS_CAP_MONTHLY_TOKENS) ?? global.monthlyTokens,
   };
-  const enabled = hasAnyCap(global) || Object.keys(models).length > 0;
-  return { enabled, global, models };
+  const enabled = hasAnyCap(global) || hasAnyCap(strategyInfo.caps) || Object.keys(models).length > 0;
+  return { enabled, global, strategy: strategyInfo.strategy, strategyCaps: strategyInfo.caps, models };
 }
 
 /** Read the ledger, cached by mtime — the walker may ask once per hop. */

@@ -816,10 +816,46 @@ export function overlayLiveAnchor(usage: GoUsage, now = Date.now()): GoUsage {
       resetAt: account.resetAt ?? raw.resetAt,
       points,
     };
+  } else if (aw.monthlyPct != null) {
+    // v0.1.20 — the compact cache may have been written while the anchor was
+    // stale (no forecast). A fresh anchor can still produce the honest linear
+    // forecast from the cycle dates; never leave the panel blank just because
+    // the cached snapshot predates the sync.
+    const start = Date.parse(String(usage.account.cycleStartAt ?? ''));
+    const reset = Date.parse(String(account.resetAt ?? ''));
+    const currentPct = Math.max(0, Number(aw.monthlyPct));
+    if (Number.isFinite(start) && Number.isFinite(reset) && reset > now) {
+      const elapsedDays = Math.max(1 / 24, (now - start) / 86400_000);
+      const remainingDays = Math.max(0, (reset - now) / 86400_000);
+      const dailyPct = currentPct / elapsedDays;
+      const projectedPct = Math.min(999, currentPct + dailyPct * remainingDays);
+      const hitAt = currentPct >= 100
+        ? new Date(now).toISOString()
+        : (dailyPct > 0 && now + ((100 - currentPct) / dailyPct) * 86400_000 <= reset
+          ? new Date(now + ((100 - currentPct) / dailyPct) * 86400_000).toISOString()
+          : null);
+      const points = [
+        { ts: new Date(start).toISOString(), pct: 0 },
+        { ts: new Date(now).toISOString(), pct: currentPct },
+      ];
+      if (remainingDays > 0) points.push({ ts: new Date(reset).toISOString(), pct: projectedPct });
+      account.forecast = {
+        model: 'account',
+        currentPct,
+        dailyPct,
+        projectedPct,
+        hitAt,
+        resetAt: new Date(reset).toISOString(),
+        periodStart: new Date(start).toISOString(),
+        points,
+      };
+    } else {
+      account.forecast = null;
+    }
   } else {
-    // v0.1.19.1 — a stale/expired anchor has no current percentage, so the
-    // old forecast is not a prediction any more. Clear it instead of letting
-    // a 99%-era projection survive the reset.
+    // A stale/expired anchor has no current percentage, so the old forecast
+    // is not a prediction any more. Clear it instead of letting a 99%-era
+    // projection survive the reset.
     account.forecast = null;
   }
   return { ...usage, account };

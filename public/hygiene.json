@@ -1,47 +1,47 @@
 {
-  "version": "0.1.19-hotfix.1",
-  "generatedAt": "2026-12-05T20:31:05.246Z",
+  "version": "0.1.20",
+  "generatedAt": "2026-12-05T20:52:12.328Z",
   "ok": true,
   "gates": [
     {
       "name": "typescript",
       "ok": true,
-      "ms": 7601
+      "ms": 10585
     },
     {
       "name": "lint",
       "ok": true,
-      "ms": 78708
+      "ms": 80714
     },
     {
       "name": "docs",
       "ok": true,
-      "ms": 262
+      "ms": 250
     },
     {
       "name": "strategy-sync",
       "ok": true,
-      "ms": 68
+      "ms": 65
     },
     {
       "name": "privacy",
       "ok": true,
-      "ms": 282
+      "ms": 349
     },
     {
       "name": "suite-manifest",
       "ok": true,
-      "ms": 65
+      "ms": 75
     },
     {
       "name": "audit-high",
       "ok": true,
-      "ms": 3287
+      "ms": 2806
     },
     {
       "name": "extension-audit",
       "ok": true,
-      "ms": 1134
+      "ms": 1350
     }
   ],
   "battery": null

@@ -2,7 +2,7 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.19-hotfix.1 · 2026-12-05 · **TRUTH & SPEED — GO usage reset and performance hotfix.** The console anchor expires at its own reset and after five minutes, the billing cycle comes from the console renewal, a hidden console sync keeps usage live, the poll storm is cut, and GPU acceleration is retried after two crashes. v0.1.19 was the security release: clean install and extension audit (node-gyp 13.1.0 + tar 8.0.2, extension ws 8.23.1 + minimatch 11.0.10, root glob 14.0.6, extension audit in CI). The last full 72-suite stable gate remains v0.1.17.
+> v0.1.20 · 2026-12-05 · **STRATEGY & CONTROL PLANE — plan-aware GO tiers, ZEN ceilings and editable custom strategies.** Four GO tiers (Ultra/Quality/Balanced/Budget) resolve a distinct GO Plus map from the console plan; ZEN declares USD/token ceilings merged into the spend brake; custom strategies can be edited, duplicated and deleted with optional caps; OpenCode 2.4.5 passed the isolated gate. The live GO probe is honest: Argon returns HTTP 404 at the provider and qwen/minimax require a key, so no dead lane is assigned. v0.1.19-hotfix.1 was Truth & Speed (GO reset truth and performance). The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

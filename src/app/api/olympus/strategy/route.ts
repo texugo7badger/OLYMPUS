@@ -49,7 +49,7 @@ export async function GET() {
 /**
  * POST /api/olympus/strategy
  *
- * Body: { strategy: 'go-balanced' | 'go-budget' | 'go-max-quality' | `custom-${string}` }
+ * Body: { strategy: 'go-ultra' | 'go-quality' | 'go-balanced' | 'go-budget' | `custom-${string}` }
  *
  * Updates ~/.olympus/llm-providers.json's strategy field, then runs
  * `node scripts/apply-strategy.js --strategy <id>` to rewrite opencode.json

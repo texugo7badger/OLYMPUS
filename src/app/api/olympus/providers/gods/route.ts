@@ -18,10 +18,11 @@ import {
   GO_PLAN_LAST_VERIFIED, GO_PLAN_DOCS_URL,
   ZEN_PLAN_LAST_VERIFIED, ZEN_PLAN_DOCS_URL,
   strategyFamily, modelClassesForStrategy, MODEL_CLASSES_BY_FAMILY,
-  strategyApiRequirement,
-  type LLMStrategy, type LLMStrategyTier,
+  strategyApiRequirement, resolveStrategyGods, strategyEntries,
+  type LLMStrategy, type LLMStrategyTier, type GoPlanId,
   GOD_IDS,
 } from '@/lib/model-strategies';
+import { readGoPlan } from '@/lib/go-usage';
 // Server-only auth detection — which APIs are authorized inside OpenCode.
 // The strategy-activation gate blocks switching to a strategy whose required
 // API is not configured.
@@ -168,6 +169,8 @@ function listCustomStrategies() {
           codeModel: gods?.hephaestus || '',
           terminalModel: terminal,
           estCostPerDay: cfg.estCostPerDay || 'varies',
+          // v0.1.20 — the custom ceilings are editable in the Builder.
+          caps: cfg.caps && typeof cfg.caps === 'object' ? cfg.caps : undefined,
           // Raw per-god map — used by the Settings dialog for the "(default)"
           // marker on custom strategies.
           gods,
@@ -222,18 +225,13 @@ export async function GET() {
     providers_file: PROVIDERS_FILE,
     // Strategy info.
     strategy: cfg.strategy,
-    availableStrategies: Object.entries(LLM_STRATEGIES).map(([id, s]) => ({
-      id,
-      label: s.label,
-      description: s.description,
-      plan: s.plan,
-      tier: s.tier,
-      reasoningModel: s.reasoningModel,
-      codeModel: s.codeModel,
-      terminalModel: s.terminalModel,
-      estCostPerDay: s.estCostPerDay,
-      isCustom: false,
-    })),
+    // v0.1.20 — the active GO plan and the map it resolves to. The Settings
+    // preview uses this instead of a hand-written GO Plus mirror.
+    goPlan: readGoPlan() as GoPlanId,
+    effectiveGods: resolveStrategyGods(cfg.strategy, readGoPlan() as GoPlanId),
+    // strategyEntries() hides the legacy go-max-quality alias and carries the
+    // v0.1.20 caps/planAware fields.
+    availableStrategies: strategyEntries(),
     // Also surface user-defined custom strategies (loaded from disk).
     customStrategies: listCustomStrategies(),
     availableProviders: BUILTIN_PROVIDERS,

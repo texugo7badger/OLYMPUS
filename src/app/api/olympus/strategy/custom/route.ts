@@ -23,6 +23,7 @@ import path from 'node:path';
 
 import { GOD_IDS } from '@/lib/model-strategies';
 import { isProviderRegistered, registeredProviders } from '@/lib/opencode-providers';
+import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -51,6 +52,34 @@ function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40) || 'custom';
+}
+
+/** v0.1.20 — optional explicit ceilings on a custom strategy. */
+function sanitizeCaps(raw: any): Record<string, number> | undefined {
+  const keys = ['fiveHourUsd', 'weeklyUsd', 'monthlyUsd', 'fiveHourTokens', 'weeklyTokens', 'monthlyTokens'];
+  const out: Record<string, number> = {};
+  for (const k of keys) {
+    const n = Number(raw?.[k]);
+    if (Number.isFinite(n) && n > 0) out[k] = n;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function readCustomFile(): Record<string, any> {
+  try {
+    if (fs.existsSync(CUSTOM_FILE)) return JSON.parse(fs.readFileSync(CUSTOM_FILE, 'utf-8')) || {};
+  } catch { /* broken file = empty */ }
+  return {};
+}
+
+function applyStrategy(slug: string, root: string): string {
+  const applyScript = path.join(/*turbopackIgnore: true*/ root, 'scripts', 'apply-strategy.js');
+  return execSync(`node "${applyScript}" --strategy ${slug}`, {
+    cwd: root,
+    encoding: 'utf-8',
+    timeout: 60_000,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -103,16 +132,15 @@ export async function POST(req: NextRequest) {
     }
 
     const slug = `custom-${slugify(name)}`;
-    let cfg: Record<string, any> = {};
-    try {
-      if (fs.existsSync(CUSTOM_FILE)) cfg = JSON.parse(fs.readFileSync(CUSTOM_FILE, 'utf-8'));
-    } catch { cfg = {}; }
+    const caps = sanitizeCaps(body?.caps);
+    const cfg = readCustomFile();
     cfg[slug] = {
       label: name,
       description: description || `User-defined strategy — ${Object.keys(new Set(Object.values(gods))).length} model lane(s)`,
       plan: 'CUSTOM',
       tier: 'custom',
       gods,
+      ...(caps ? { caps } : {}),
       vaultLlm: gods.callimachus ?? gods.apollo,
       estCostPerDay: 'unknown',
       created_at: new Date().toISOString(),
@@ -144,6 +172,121 @@ export async function POST(req: NextRequest) {
     } catch { /* non-fatal */ }
 
     return NextResponse.json({ ok: true, strategy: slug, name, stdout });
+  } catch (e: any) {
+    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+  }
+}
+
+/**
+ * PUT /api/olympus/strategy/custom — edit an existing custom strategy.
+ * Body: { slug, name?, description?, gods?, caps? }
+ * Applying is automatic only when the edited strategy is the active one;
+ * editing a parked strategy must not switch the user's live config.
+ */
+export async function PUT(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
+    if (!/^custom-[a-zA-Z0-9_-]+$/.test(slug)) {
+      return NextResponse.json({ ok: false, error: 'A custom strategy slug is required.' }, { status: 400 });
+    }
+    const cfg = readCustomFile();
+    const existing = cfg[slug];
+    if (!existing) return NextResponse.json({ ok: false, error: `Custom strategy ${slug} not found.` }, { status: 404 });
+
+    const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim() : String(existing.label ?? slug);
+    const description = typeof body.description === 'string' ? body.description.trim() : String(existing.description ?? '');
+    const gods = (body.gods && typeof body.gods === 'object' ? body.gods : existing.gods) as Record<string, string>;
+    const missing = GOD_IDS.filter((g) => typeof gods?.[g] !== 'string' || !gods[g]);
+    if (missing.length) {
+      return NextResponse.json({ ok: false, error: `Every god needs a model. Missing: ${missing.join(', ')}` }, { status: 400 });
+    }
+    const catalogue = catalogueIds();
+    const unknown = Object.entries(gods)
+      .filter(([, m]) => catalogue.size > 0 && !catalogue.has(String(m)))
+      .map(([g, m]) => `${g}=${m}`);
+    if (unknown.length) {
+      return NextResponse.json({ ok: false, error: `Model(s) not registered in OpenCode: ${unknown.join(', ')}` }, { status: 400 });
+    }
+    const registered = registeredProviders();
+    const unregistered = Object.entries(gods)
+      .filter(([, m]) => !isProviderRegistered(String(m), registered))
+      .map(([g, m]) => `${g}=${m}`);
+    if (unregistered.length) {
+      return NextResponse.json({ ok: false, error: `Provider(s) not registered on this machine: ${unregistered.join(', ')}` }, { status: 400 });
+    }
+
+    const caps = sanitizeCaps(body.caps ?? existing.caps);
+    cfg[slug] = {
+      ...existing,
+      label: name,
+      description,
+      gods,
+      ...(caps ? { caps } : { caps: undefined }),
+      vaultLlm: gods.callimachus ?? gods.apollo,
+      updated_at: new Date().toISOString(),
+    };
+    fs.mkdirSync(OLYMPUS_HOME, { recursive: true });
+    fs.writeFileSync(CUSTOM_FILE, JSON.stringify(cfg, null, 2), 'utf-8');
+
+    const active = readStrategyState().strategy === slug;
+    let stdout = '';
+    if (active) {
+      const root = process.cwd();
+      try {
+        stdout = applyStrategy(slug, root);
+      } catch (err: any) {
+        return NextResponse.json({ ok: false, error: `Saved "${name}" but the apply failed: ${err.stderr || err.stdout || err.message}`, strategy: slug }, { status: 500 });
+      }
+      try {
+        const { killWarmServerForStrategy } = await import('@/lib/opencode-session');
+        killWarmServerForStrategy();
+      } catch { /* non-fatal */ }
+    }
+    return NextResponse.json({ ok: true, strategy: slug, name, applied: active, stdout });
+  } catch (e: any) {
+    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+  }
+}
+
+/**
+ * DELETE /api/olympus/strategy/custom — remove a custom strategy.
+ * Body: { slug }. If it was active, the config falls back to go-balanced.
+ */
+export async function DELETE(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    const slug = typeof body?.slug === 'string' ? body.slug.trim() : '';
+    if (!/^custom-[a-zA-Z0-9_-]+$/.test(slug)) {
+      return NextResponse.json({ ok: false, error: 'A custom strategy slug is required.' }, { status: 400 });
+    }
+    const cfg = readCustomFile();
+    if (!cfg[slug]) return NextResponse.json({ ok: false, error: `Custom strategy ${slug} not found.` }, { status: 404 });
+    delete cfg[slug];
+    fs.writeFileSync(CUSTOM_FILE, JSON.stringify(cfg, null, 2), 'utf-8');
+
+    const active = readStrategyState().strategy === slug;
+    let stdout = '';
+    if (active) {
+      const root = process.cwd();
+      try {
+        stdout = applyStrategy('go-balanced', root);
+        const opencode = JSON.parse(fs.readFileSync(path.join(root, 'opencode.json'), 'utf-8'));
+        writeStrategyState({
+          strategy: 'go-balanced',
+          agentCount: Object.keys(opencode?.agent ?? {}).length,
+          plugins: Array.isArray(opencode?.plugin) ? opencode.plugin : null,
+          noOp: false,
+        });
+      } catch (err: any) {
+        return NextResponse.json({ ok: false, error: `Deleted "${slug}" but the fallback apply failed: ${err.stderr || err.stdout || err.message}`, strategy: 'go-balanced' }, { status: 500 });
+      }
+      try {
+        const { killWarmServerForStrategy } = await import('@/lib/opencode-session');
+        killWarmServerForStrategy();
+      } catch { /* non-fatal */ }
+    }
+    return NextResponse.json({ ok: true, deleted: slug, fallback: active ? 'go-balanced' : null, stdout });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
   }

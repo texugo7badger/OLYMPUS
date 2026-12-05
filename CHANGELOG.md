@@ -2,6 +2,33 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.20] — 2026-12-05
+
+### Strategy & Control Plane
+
+- **Four plan-aware GO tiers:** `go-ultra`, `go-quality`, `go-balanced`,
+  `go-budget`. Each declares a GO map and a stronger `godsGoPlus` map;
+  `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one.
+  `go-max-quality` remains a hidden legacy alias.
+- **Settings tells the truth:** the strategy cards show the active plan
+  (GO / GO Plus / GO Teams) and which map will run; the preview uses the
+  canonical `resolveStrategyGods()` instead of a hand-written mirror.
+- **ZEN ceilings:** ZEN Max Quality, Balanced and Budget declare explicit
+  5h/weekly/monthly USD and token caps. `cost-caps.ts` merges the active
+  strategy's ceiling with `cost-caps.json` and the env caps — the stricter
+  value wins.
+- **Custom strategies:** edit, duplicate and delete from Settings. New
+  `PUT`/`DELETE` routes on `/api/olympus/strategy/custom`; optional monthly
+  USD/token caps; no fixed count limit. Editing a parked strategy does not
+  switch the live one; editing the active one re-applies it.
+- **OpenCode 2.4.5:** the isolated gate approved the candidate (serve boot,
+  suspend recovery, v2 session/agent/model/prompt, SSE, tokens, schema, abort,
+  clean exit). CLI/plugin are pinned to 2.4.5.
+- **GO lane probe (measured):** alive — DeepSeek V4.1 Flash, MiMo V2.6
+  Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6 Luna, GPT-5.6 Luna,
+  Hy4 Preview. Dead — Gemini 4 Argon (provider HTTP 404), qwen3.8-flash/max,
+  qwen3.7-plus and minimax-m3 (provider auth). No dead lane is assigned.
+
 ## [v0.1.19-hotfix.1] — 2026-12-05
 
 ### Truth & Speed
