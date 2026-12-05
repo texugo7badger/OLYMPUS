@@ -127,17 +127,29 @@ The honest summary: **the only measured economy today is the hop shape**
 MCP surface** (39 tools instead of 107). Everything else is a hypothesis with
 a test attached.
 
-## 3. The three strategies
+## 3. The strategies
 
 | Strategy | Money | Speed | When |
 |---|---|---|---|
 | `local` (Ollama / LM Studio / vLLM / llama.cpp) | **$0** — your hardware | slow, model-dependent | privacy, offline, zero budget |
+| `go-ultra` | subscription, highest quota burn | slower, top specialists | hard campaigns, full potential |
+| `go-quality` | subscription, higher quota burn | slower, Kimi on code/security | quality-sensitive work |
 | `go-balanced` (default) | subscription (invoice unknown) | p50 ≈ 9 min/hop (measured) | daily work |
-| `go-max-quality` | subscription, higher quota burn | slower, better specialists | hard campaigns |
+| `go-budget` | subscription, lowest sustainable burn | MiMo volume lanes | quota-tight days |
+| `zen-max-quality` / `zen-balanced` / `zen-budget` | PAYG, explicit USD + token caps | model-dependent | proprietary APIs with a hard brake |
 
-`npm run apply-strategy <name>` rewrites the 81-agent config. Since v0.0.72 a
-strategy switch is **refused while a walk is live** — the old behavior could
-break a campaign mid-hop.
+The four GO tiers are **plan-aware**: `go-plan.json` decides whether the GO
+map or the stronger **GO Plus** map is written (`go-quality`/`go-balanced`/
+`go-budget` upgrade code, QA, integrations and DevOps on GO Plus; `go-ultra`
+is the same top roster). ZEN ceilings are merged with `cost-caps.json` and the
+env caps — the stricter value wins. Custom strategies are editable and may
+declare their own monthly USD/token caps.
+
+`npm run apply-strategy <name>` rewrites the 81-agent config. A strategy
+switch is **refused while a walk is live** — the old behavior could break a
+campaign mid-hop. The Cost table reads the model actually applied in
+`opencode.json`; the Settings card shows the active plan and the map that will
+run.
 
 ## 4. How to verify (the commands)
 

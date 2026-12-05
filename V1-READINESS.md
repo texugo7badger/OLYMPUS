@@ -2,7 +2,7 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.23 · 2026-12-05 · **GLOBAL OLYMPUS & ECONOMY — Arabic RTL, eight READMEs, the money story.** Arabic is first-class with a 332/332 desktop core and `dir="rtl"`; the other seven languages are complete (415 core + 130 mobile each); the audit is a release gate (hygiene is 9 gates). Eight READMEs carry self-hosted SVG language buttons, and the economy flowchart shows prompt → plan → hop → model → cache/short-circuit → cost with $40/$190/~$113–125, always step/list/invoice unknown. `npm run push:dry` verifies the release without pushing or force-pushing. v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
+> v0.1.24 · 2026-12-05 · **MEDIA & GROWTH — the honest matrix, the hardware probe, the asset pilot.** `GET /api/olympus/media` probes the real GPU/VRAM/RAM/ComfyUI and labels every modality real/alpha/partial/not-yet/pilot; PhotoCraft/PdfCraft are early alpha and CAD/full video/full game pipeline are not claimed. `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault with no autonomous ad spend. Seven localized READMEs are complete (same 23 sections) and localized SVG screens/guide are version-stamped on every push (docs-check D-12/D-13). v0.1.23 was Arabic RTL + eight READMEs + the money story. v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

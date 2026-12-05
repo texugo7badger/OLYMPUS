@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -127,7 +127,8 @@
     "knowledge:verify": "node scripts/knowledge-verify-v017.mjs",
     "retrieval:prune": "tsx scripts/retrieval-prune.mjs",
     "bench:report": "node scripts/bench-aime-report.mjs",
-    "verify:final": "node scripts/verify-final.mjs"
+    "verify:final": "node scripts/verify-final.mjs",
+    "docs:readmes": "node scripts/generate-readmes.mjs"
   },
   "dependencies": {
     "@alloc/quick-lru": "^5.2.0",

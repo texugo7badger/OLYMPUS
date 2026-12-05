@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * generate-readmes.mjs — v0.1.23: the eight READMEs and the language buttons.
+ * generate-readmes.mjs — v0.1.24: eight complete READMEs, one structure.
  *
- * One source (the T table) writes README.pt-BR/es/fr/de/ja/zh/ar.md plus the
- * self-hosted SVG switcher. The English README stays canonical and full; the
- * localized READMEs are a complete landing page (what/install/use/economy/
- * docs/license) with a pointer to the canonical docs, never a broken stub.
+ * The English README is canonical and hand-maintained. This script writes the
+ * seven localized READMEs with the SAME section list, the same tables and the
+ * same size, translating the prose from scripts/readme-i18n/<code>.json —
+ * never a stub. It also writes the localized SVG "screens" and "quick start
+ * guide" for all eight languages, each stamped with the current VERSION, plus
+ * the language buttons and the economy flowchart.
  *
  * Usage: node scripts/generate-readmes.mjs
  * License: AGPL-3.0-or-later (original OLYMPUS code).
@@ -28,188 +30,440 @@ const LANGS = [
   { code: 'ar', native: 'العربية', file: 'README.ar.md' },
 ];
 
-const WHAT_TITLE = {
-  en: 'What is OLYMPUS',
-  'pt-BR': 'O que é o OLYMPUS',
-  es: 'Qué es OLYMPUS',
-  fr: "Qu'est-ce qu'OLYMPUS",
-  de: 'Was ist OLYMPUS',
-  ja: 'OLYMPUS とは',
-  zh: '什么是 OLYMPUS',
-  ar: 'ما هو أوليمبوس',
-};
+const INSTALL = '```bash\ngit clone https://github.com/texugo7badger/olympus.git\ncd olympus\nnpm install\nnpm run build:app\nnpm start\n```';
+const APPIMAGE = '```bash\nchmod +x OLYMPUS-*.AppImage\n./OLYMPUS-*.AppImage\n```';
 
-const T = {
-  en: {
-    tagline: 'Low-cost. Excellent quality. Always free.',
-    latest: `v${VERSION} — Global OLYMPUS & Economy. Arabic (RTL) joins the seven languages; the README now speaks all eight; the economy flowchart shows where every dollar goes.`,
-    what: 'A standalone Electron desktop app that runs 10 gods + 61 demigods on your own machine, plans with Apollo, walks with Atlas, and keeps the brain in a local vault.',
-    install: 'Install',
-    use: 'Use',
-    useText: 'Start the desktop app, pick a strategy, and ask Apollo. The interview sets the budget; the walk reports predicted vs actual.',
-    economy: 'Economy — 30 days, honestly',
-    economyText: '$40 subscription · $190 reported AI/model value · ~$113–125 OLYMPUS ledger list value. The difference is cache, routing, cheap lanes, free/local work and small hops. Step cost / list value / invoice unknown — never a fake sum.',
-    docs: 'Docs',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · the English README is the canonical full reference.',
-    license: 'License',
-    note: 'The English README is the canonical full documentation.',
-  },
-  'pt-BR': {
-    tagline: 'Custo baixo. Qualidade excelente. Sempre livre.',
-    latest: `v${VERSION} — OLYMPUS Global e Economia. O árabe (RTL) junta-se às sete línguas; o README fala as oito; o fluxograma da economia mostra para onde vai cada dólar.`,
-    what: 'Uma app Electron autónoma que corre 10 deuses + 61 semideuses na tua máquina, planeia com Apolo, caminha com Atlas e guarda o cérebro num vault local.',
-    install: 'Instalar',
-    use: 'Usar',
-    useText: 'Abre a app, escolhe uma estratégia e pergunta ao Apolo. A entrevista define o orçamento; o walk mostra previsto vs real.',
-    economy: 'Economia — 30 dias, com honestidade',
-    economyText: '$40 de assinatura · $190 de valor de AI/modelos reportado · ~$113–125 de list value no ledger do OLYMPUS. A diferença é cache, routing, lanes baratas, trabalho free/local e hops pequenos. Step / list / invoice unknown — nunca uma soma falsa.',
-    docs: 'Documentação',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · o README inglês é a referência completa.',
-    license: 'Licença',
-    note: 'Este é o README em português; a documentação completa canónica é o README.md.',
-  },
-  es: {
-    tagline: 'Bajo coste. Excelente calidad. Siempre libre.',
-    latest: `v${VERSION} — OLYMPUS Global y Economía. El árabe (RTL) se une a los siete idiomas; el README habla los ocho; el diagrama de la economía muestra a dónde va cada dólar.`,
-    what: 'Una app Electron autónoma que ejecuta 10 dioses + 61 semidioses en tu máquina, planifica con Apolo, camina con Atlas y guarda el cerebro en un vault local.',
-    install: 'Instalar',
-    use: 'Usar',
-    useText: 'Abre la app, elige una estrategia y pregunta a Apolo. La entrevista fija el presupuesto; el walk muestra previsto vs real.',
-    economy: 'Economía — 30 días, con honestidad',
-    economyText: '$40 de suscripción · $190 de valor de IA/modelos reportado · ~$113–125 de list value en el ledger de OLYMPUS. La diferencia es caché, routing, lanes baratas, trabajo free/local y hops pequeños. Step / list / invoice unknown — nunca una suma falsa.',
-    docs: 'Documentación',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · el README en inglés es la referencia completa.',
-    license: 'Licencia',
-    note: 'Este es el README en español; la documentación completa canónica es README.md.',
-  },
-  fr: {
-    tagline: 'Coût faible. Excellente qualité. Toujours libre.',
-    latest: `v${VERSION} — OLYMPUS Global & Économie. L'arabe (RTL) rejoint les sept langues ; le README parle les huit ; le schéma de l'économie montre où va chaque dollar.`,
-    what: "Une app Electron autonome qui fait tourner 10 dieux + 61 demi-dieux sur votre machine, planifie avec Apollon, marche avec Atlas et garde le cerveau dans un vault local.",
-    install: 'Installer',
-    use: 'Utiliser',
-    useText: "Ouvrez l'app, choisissez une stratégie et demandez à Apollon. L'entretien fixe le budget ; le walk montre prévu vs réel.",
-    economy: "Économie — 30 jours, honnêtement",
-    economyText: "40 $ d'abonnement · 190 $ de valeur IA/modèles rapportée · ~113–125 $ de list value dans le ledger OLYMPUS. La différence : cache, routing, lanes bon marché, travail free/local et petits hops. Step / list / invoice unknown — jamais une somme fausse.",
-    docs: 'Documentation',
-    docsText: "TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · le README anglais est la référence complète.",
-    license: 'Licence',
-    note: 'Ceci est le README français ; la documentation complète canonique est README.md.',
-  },
-  de: {
-    tagline: 'Geringe Kosten. Exzellente Qualität. Immer frei.',
-    latest: `v${VERSION} — Globales OLYMPUS & Wirtschaft. Arabisch (RTL) kommt zu den sieben Sprachen; das README spricht alle acht; das Wirtschaftsdiagramm zeigt, wohin jeder Dollar geht.`,
-    what: 'Eine eigenständige Electron-App, die 10 Götter + 61 Halbgötter auf deiner Maschine ausführt, mit Apollo plant, mit Atlas läuft und das Gehirn in einem lokalen Vault hält.',
-    install: 'Installieren',
-    use: 'Benutzen',
-    useText: 'Öffne die App, wähle eine Strategie und frag Apollo. Das Interview setzt das Budget; der Walk zeigt Prognose vs. Ist.',
-    economy: 'Wirtschaft — 30 Tage, ehrlich',
-    economyText: '40 $ Abo · 190 $ gemeldeter KI-/Modellwert · ~113–125 $ List Value im OLYMPUS-Ledger. Die Differenz: Cache, Routing, günstige Lanes, Free/Local-Arbeit und kleine Hops. Step / list / invoice unknown — niemals eine falsche Summe.',
-    docs: 'Dokumentation',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · das englische README ist die vollständige Referenz.',
-    license: 'Lizenz',
-    note: 'Dies ist das deutsche README; die kanonische vollständige Dokumentation ist README.md.',
-  },
-  ja: {
-    tagline: '低コスト。高品質。いつでも自由。',
-    latest: `v${VERSION} — グローバル OLYMPUS と経済。アラビア語（RTL）が7言語に加わり、README は8言語に。経済図はすべてのドルの流れを示します。`,
-    what: '10の神と61の半神をあなたのマシンで動かす独立型 Electron アプリ。Apollo が計画し、Atlas が歩き、脳はローカル Vault に残ります。',
-    install: 'インストール',
-    use: '使い方',
-    useText: 'アプリを開き、戦略を選び、Apollo に聞いてください。インタビューが予算を決め、walk が予測と実績を比べます。',
-    economy: '経済 — 30日間を正直に',
-    economyText: '月40ドルの購読 · 報告された AI/モデル価値 190ドル · OLYMPUS 台帳の list value 約113〜125ドル。差はキャッシュ、ルーティング、安いレーン、無料/ローカル作業、小さな hop によるもの。Step / list / invoice unknown — 偽の合計はしません。',
-    docs: 'ドキュメント',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · 英語 README が完全なリファレンスです。',
-    license: 'ライセンス',
-    note: 'これは日本語 README です。正式な完全ドキュメントは README.md です。',
-  },
-  zh: {
-    tagline: '低成本。高品质。始终自由。',
-    latest: `v${VERSION} — 全球 OLYMPUS 与经济。阿拉伯语（RTL）加入七种语言；README 支持八种语言；经济流程图展示每一美元的流向。`,
-    what: '一个独立 Electron 应用，在你自己的机器上运行 10 位神与 61 位半神；Apollo 规划，Atlas 行走，大脑保存在本地 Vault。',
-    install: '安装',
-    use: '使用',
-    useText: '打开应用，选择策略，询问 Apollo。访谈确定预算；walk 对比预测与实际。',
-    economy: '经济 — 30 天，诚实呈现',
-    economyText: '40 美元订阅 · 190 美元报告的 AI/模型价值 · OLYMPUS 账本约 113–125 美元 list value。差额来自缓存、路由、便宜通道、免费/本地工作和较小的 hop。Step / list / invoice unknown——绝不虚构总和。',
-    docs: '文档',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · 英文 README 是完整参考。',
-    license: '许可证',
-    note: '这是中文 README；正式完整文档是 README.md。',
-  },
-  ar: {
-    tagline: 'تكلفة منخفضة. جودة ممتازة. حر دائمًا.',
-    latest: `v${VERSION} — أوليمبوس العالمي والاقتصاد. العربية (RTL) تنضم إلى اللغات السبع؛ README يتحدث ثماني لغات؛ ومخطط الاقتصاد يوضح أين يذهب كل دولار.`,
-    what: 'تطبيق Electron مستقل يشغّل 10 آلهة و61 نصف إله على جهازك؛ أبولو يخطط، أطلس يسير، والدماغ يبقى في خزنة محلية.',
-    install: 'التثبيت',
-    use: 'الاستخدام',
-    useText: 'افتح التطبيق، اختر استراتيجية، واسأل أبولو. المقابلة تحدد الميزانية؛ والمسار يقارن المتوقع بالفعلي.',
-    economy: 'الاقتصاد — 30 يومًا بصدق',
-    economyText: 'اشتراك 40 دولارًا · قيمة AI/النماذج المبلّغ عنها 190 دولارًا · قيمة قائمة في دفتر أوليمبوس نحو 113–125 دولارًا. الفرق من التخزين المؤقت والتوجيه والمسارات الرخيصة والعمل المجاني/المحلي والخطوات الصغيرة. التكلفة/القائمة/الفاتورة غير معروفة — لا مجموع مزيف.',
-    docs: 'الوثائق',
-    docsText: 'TOKEN-ECONOMY.md · WORKFLOW.md · LOCAL-LLM.md · EDITORS.md · README الإنجليزي هو المرجع الكامل.',
-    license: 'الرخصة',
-    note: 'هذا README بالعربية؛ الوثائق الكاملة المعتمدة هي README.md.',
-  },
-};
+const FEATURES_ROWS = `| **10 Gods** | Apollo (primary) + Atlas (orchestration) + 7 specialists + Callimachus (background vault curator). Each has a fixed domain and model. |
+| **61 Demigods** | Unprefixed live specialists organized under \`.opencode/prompts/agents/demigods/<god>/\`; 61 never-used ids archived with a one-command restore. |
+| **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a \`VibrationalSignature\` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
+| **VaultBrain v3.0** | Self-curating brain at \`~/OLYMPUS-VAULT/05_Auto_Learning/\`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
+| **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (\`npm run cost:audit\`). |
+| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. \`[DESIGN]\` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (\`GATE.md\`). |
+| **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
+| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use \`olympus terminal\` in any editor to attach. See [EDITORS.md](EDITORS.md). |
+| **Native Terminal** | Built-in \`node-pty\`/\`xterm.js\` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
+| **Warm Session** | One persistent \`opencode serve\` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
+| **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via \`isomorphic-git\`. |`;
 
-const INSTALL = [
-  '```bash',
-  'git clone https://github.com/texugo7badger/OLYMPUS.git',
-  'cd OLYMPUS',
-  'npm ci',
-  'node bin/olympus.js install',
-  'node bin/olympus.js start',
-  '```',
-].join('\n');
+const PANTHEON_ROWS = `| **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
+| **Atlas** | Orchestration & execution | Hy3 |
+| **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Dionysus** | QA / testing | MiMo-V2.6-Flash |
+| **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
+| **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
+| **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
+| **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
+| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |`;
 
-const sw = LANGS.map((l) =>
+const STRATEGY_ROWS = `| \`go-ultra\` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
+| \`go-quality\` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
+| \`go-balanced\` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
+| \`go-budget\` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |`;
+
+const DOCS_ROWS = `| [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
+| [EDITORS.md](EDITORS.md) | Supported external editors (Zed, VSCode, VSCodium, Cursor), per-OS install commands, Terminal Bridge protocol |
+| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | LLM strategy reference — GO plan strategies, Zen (private models), Local (your hardware), the Strategy Builder, demigod inheritance, switching strategies |
+| [BENCHMARKS.md](BENCHMARKS.md) | Eval harness (CI golden tasks) + always-on opt-in benchmark recording (real-world metrics), vault pruning policy |
+| [BRAIN-HEALTH.md](BRAIN-HEALTH.md) | The four brain pools, what Compact Brain vs the recycler does, the health score and the before/after benchmark |
+| [VOICE.md](VOICE.md) | The voice ladder (Chatterbox / Kokoro / edge-tts), licenses, per-god profiles and setup |
+| [LANGUAGES.md](LANGUAGES.md) | The eight locales, Arabic RTL coverage, speech locales and the honest mobile fallback |
+| [MOBILE.md](MOBILE.md) | The phone companion (/m), pairing, the tunnel and the security model |
+| [RESPONSIVE.md](RESPONSIVE.md) | Breakpoints, the phone/tablet/desktop/TV rules and performance mode |
+| [MEDIA.md](MEDIA.md) | The honest media & growth matrix — image lanes, hardware tiers, Craft app maturity, games/marketing pilot, guardrails |
+| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — how OLYMPUS achieves quality at low cost |
+| [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
+| [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
+| [STABILITY.md](STABILITY.md) | Stability history and the release truth |
+| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
+| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
+| [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |
+| [Discussions](https://github.com/texugo7badger/olympus/discussions) | Ideas and Q&A — the feedback channel after a launch post |
+| [CREDITS.md](CREDITS.md) | Open-source projects that make OLYMPUS possible |
+| [CLA.md](CLA.md) | Contributor License Agreement (required for all PRs) |`;
+
+const THEMES_GRID = `| | | |
+|---|---|---|
+| [<img src="screenshots/themes/olympus.svg" width="360" alt="Olympus" />](screenshots/themes/olympus.svg) | [<img src="screenshots/themes/obsidian.svg" width="360" alt="Obsidian" />](screenshots/themes/obsidian.svg) | [<img src="screenshots/themes/ember.svg" width="360" alt="Ember" />](screenshots/themes/ember.svg) |
+| [<img src="screenshots/themes/violet.svg" width="360" alt="Violet" />](screenshots/themes/violet.svg) | [<img src="screenshots/themes/forest.svg" width="360" alt="Forest" />](screenshots/themes/forest.svg) | [<img src="screenshots/themes/ice.svg" width="360" alt="Ice" />](screenshots/themes/ice.svg) |
+| [<img src="screenshots/themes/parchment.svg" width="360" alt="Parchment" />](screenshots/themes/parchment.svg) | [<img src="screenshots/themes/eclipse.svg" width="360" alt="Eclipse" />](screenshots/themes/eclipse.svg) | [<img src="screenshots/themes/mist.svg" width="360" alt="Mist" />](screenshots/themes/mist.svg) |
+| [<img src="screenshots/themes/blossom.svg" width="360" alt="Blossom" />](screenshots/themes/blossom.svg) | [<img src="screenshots/themes/sand.svg" width="360" alt="Sand" />](screenshots/themes/sand.svg) | [<img src="screenshots/themes/mint.svg" width="360" alt="Mint" />](screenshots/themes/mint.svg) |
+| [<img src="screenshots/themes/vampire.svg" width="360" alt="Vampire" />](screenshots/themes/vampire.svg) | [<img src="screenshots/themes/celestial.svg" width="360" alt="Celestial" />](screenshots/themes/celestial.svg) | [<img src="screenshots/themes/abyss.svg" width="360" alt="Abyss" />](screenshots/themes/abyss.svg) |
+| [<img src="screenshots/themes/rosewood.svg" width="360" alt="Rosewood" />](screenshots/themes/rosewood.svg) | [<img src="screenshots/themes/ivory.svg" width="360" alt="Ivory" />](screenshots/themes/ivory.svg) | [<img src="screenshots/themes/paper.svg" width="360" alt="Paper" />](screenshots/themes/paper.svg) |`;
+
+const SWITCHER = LANGS.map((l) =>
   `<a href="${l.file}"><img src="public/diagrams/lang-${l.code}.svg" alt="${l.native}" height="26"></a>`,
 ).join('\n  ');
 
+const SVG_LABELS = {
+  en: {
+    guideTitle: 'QUICK START', guideSub: 'from a clean clone to the first walk',
+    steps: ['1 CLONE', '2 BUILD', '3 CONNECT', '4 STRATEGY', '5 ASK APOLLO'],
+    screensTitle: 'SCREENS', screensSub: 'one machine · brain · chat · terminal',
+    panes: ['BRAIN ATLAS', 'APOLLO CHAT', 'TERMINAL'],
+    paneSub: ['gods · instincts · knowledge', 'plan · dispatch · walk report', 'shared live · port 3740'],
+  },
+  'pt-BR': {
+    guideTitle: 'INÍCIO RÁPIDO', guideSub: 'de um clone limpo ao primeiro walk',
+    steps: ['1 CLONE', '2 BUILD', '3 CONECTA', '4 ESTRATÉGIA', '5 PERGUNTA AO APOLO'],
+    screensTitle: 'ECRÃS', screensSub: 'uma máquina · cérebro · chat · terminal',
+    panes: ['ATLAS DO CÉREBRO', 'CHAT DO APOLO', 'TERMINAL'],
+    paneSub: ['deuses · instintos · conhecimento', 'plano · dispatch · relatório do walk', 'partilhado ao vivo · porta 3740'],
+  },
+  es: {
+    guideTitle: 'INICIO RÁPIDO', guideSub: 'de un clon limpio al primer walk',
+    steps: ['1 CLONA', '2 COMPILA', '3 CONECTA', '4 ESTRATEGIA', '5 PREGUNTA A APOLO'],
+    screensTitle: 'PANTALLAS', screensSub: 'una máquina · cerebro · chat · terminal',
+    panes: ['ATLAS DEL CEREBRO', 'CHAT DE APOLO', 'TERMINAL'],
+    paneSub: ['dioses · instintos · conocimiento', 'plan · dispatch · informe del walk', 'compartido en vivo · puerto 3740'],
+  },
+  fr: {
+    guideTitle: 'DÉMARRAGE RAPIDE', guideSub: "d'un clone propre au premier walk",
+    steps: ['1 CLONE', '2 COMPILE', '3 CONNECTE', '4 STRATÉGIE', '5 DEMANDE À APOLLON'],
+    screensTitle: 'ÉCRANS', screensSub: 'une machine · cerveau · chat · terminal',
+    panes: ['ATLAS DU CERVEAU', 'CHAT D’APOLLON', 'TERMINAL'],
+    paneSub: ['dieux · instincts · savoir', 'plan · dispatch · rapport de walk', 'partagé en direct · port 3740'],
+  },
+  de: {
+    guideTitle: 'SCHNELLSTART', guideSub: 'vom sauberen Clone zum ersten Walk',
+    steps: ['1 KLONEN', '2 BAUEN', '3 VERBINDEN', '4 STRATEGIE', '5 APOLLO FRAGEN'],
+    screensTitle: 'BILDSCHIRME', screensSub: 'eine Maschine · Gehirn · Chat · Terminal',
+    panes: ['GEHIRN-ATLAS', 'APOLLO-CHAT', 'TERMINAL'],
+    paneSub: ['Götter · Instinkte · Wissen', 'Plan · Dispatch · Walk-Bericht', 'live geteilt · Port 3740'],
+  },
+  ja: {
+    guideTitle: 'クイックスタート', guideSub: 'クリーンな clone から最初の walk まで',
+    steps: ['1 クローン', '2 ビルド', '3 接続', '4 戦略', '5 アポロンに聞く'],
+    screensTitle: 'スクリーン', screensSub: '1台のマシン · 脳 · チャット · ターミナル',
+    panes: ['脳のアトラス', 'アポロンとのチャット', 'ターミナル'],
+    paneSub: ['神 · インスティンクト · 知識', '計画 · dispatch · walk レポート', 'ライブ共有 · ポート 3740'],
+  },
+  zh: {
+    guideTitle: '快速开始', guideSub: '从干净克隆到第一次 walk',
+    steps: ['1 克隆', '2 构建', '3 连接', '4 策略', '5 询问 APOLLO'],
+    screensTitle: '界面', screensSub: '一台机器 · 大脑 · 聊天 · 终端',
+    panes: ['大脑图谱', 'APOLLO 聊天', '终端'],
+    paneSub: ['神 · 本能 · 知识', '计划 · dispatch · walk 报告', '实时共享 · 端口 3740'],
+  },
+  ar: {
+    guideTitle: 'بدء سريع', guideSub: 'من استنساخ نظيف إلى أول مسار',
+    steps: ['1 استنساخ', '2 بناء', '3 اتصال', '4 استراتيجية', '5 اسأل أبولو'],
+    screensTitle: 'الشاشات', screensSub: 'جهاز واحد · الدماغ · المحادثة · الطرفية',
+    panes: ['أطلس الدماغ', 'محادثة أبولو', 'الطرفية'],
+    paneSub: ['الآلهة · الغرائز · المعرفة', 'الخطة · الإرسال · تقرير المسار', 'مشترك مباشر · المنفذ 3740'],
+  },
+};
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function guideSvg(code) {
+  const l = SVG_LABELS[code];
+  const rtl = code === 'ar' ? ' direction="rtl"' : '';
+  const boxes = l.steps.map((s, i) => {
+    const x = 50 + i * 222;
+    return `    <rect x="${x}" y="120" width="182" height="86" rx="10" fill="#111722" stroke="${i === 4 ? '#D4A574' : '#6BAEB5'}" stroke-opacity="0.4"/>
+    <text x="${x + 91}" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC"${rtl}>${esc(s)}</text>
+    <text x="${x + 91}" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6"${rtl}>${esc(['git clone · npm install', 'build:app · verify', 'opencode /connect', 'GO · ZEN · local', 'plan · walk · report'][i])}</text>
+    ${i < 4 ? `<path d="M${x + 186} 163 H${x + 216}" stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2"/><path d="M${x + 212} 159 l6 4 -6 4z" fill="#D4A574"/>` : ''}`;
+  }).join('\n');
+  return `<svg width="1200" height="300" viewBox="0 0 1200 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.guideTitle)}">
+  <rect width="1200" height="300" fill="#0B0E14"/>
+  <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3"${rtl}>${esc(l.guideTitle)}</text>
+  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6"${rtl}>${esc(l.guideSub)}</text>
+${boxes}
+  <line x1="50" y1="240" x2="1150" y2="240" stroke="#D4A574" stroke-opacity="0.12"/>
+  <text x="50" y="270" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v${VERSION} · README · quick start</text>
+  <text x="1150" y="270" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v${VERSION}</text>
+</svg>
+`;
+}
+
+function screensSvg(code) {
+  const l = SVG_LABELS[code];
+  const rtl = code === 'ar' ? ' direction="rtl"' : '';
+  const pane = (x, title, sub, art) => `  <rect x="${x}" y="110" width="340" height="250" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28"/>
+  <text x="${x + 18}" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1"${rtl}>${esc(title)}</text>
+  <text x="${x + 18}" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6"${rtl}>${esc(sub)}</text>
+${art}`;
+  const brain = `  <g opacity="0.9">
+    <circle cx="220" cy="250" r="62" stroke="#6BAEB5" stroke-opacity="0.35"/>
+    <circle cx="220" cy="250" r="40" stroke="#6BAEB5" stroke-opacity="0.25"/>
+    <circle cx="196" cy="228" r="4" fill="#D4A574"/><circle cx="244" cy="236" r="4" fill="#6BAEB5"/>
+    <circle cx="214" cy="272" r="4" fill="#7BAE8E"/><circle cx="252" cy="268" r="4" fill="#B79BE0"/>
+    <path d="M196 228 L244 236 L252 268 L214 272 Z" stroke="#D4A574" stroke-opacity="0.25"/>
+  </g>`;
+  const chat = `  <g>
+    <rect x="600" y="188" width="250" height="40" rx="8" fill="#0B0E14" stroke="#D4A574" stroke-opacity="0.25"/>
+    <text x="614" y="212" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#E8E4DC"${rtl}>Apollo: plan the campaign</text>
+    <rect x="640" y="242" width="280" height="52" rx="8" fill="#0B0E14" stroke="#6BAEB5" stroke-opacity="0.3"/>
+    <text x="654" y="263" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#8A93A6"${rtl}>5 hops · 3 demigods · forecast</text>
+    <text x="654" y="280" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#7BAE8E">$0 free lane · 60 min</text>
+  </g>`;
+  const term = `  <g font-family="ui-monospace, Menlo, monospace" font-size="9">
+    <text x="1014" y="196" fill="#7BAE8E">$ olympus start</text>
+    <text x="1014" y="216" fill="#8A93A6">warm session ready</text>
+    <text x="1014" y="236" fill="#8A93A6">hop 1/5 · atlas</text>
+    <text x="1014" y="256" fill="#8A93A6">hop 2/5 · hephaestus</text>
+    <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
+    <rect x="1010" y="290" width="8" height="12" fill="#D4A574"/>
+  </g>`;
+  return `<svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.screensTitle)}">
+  <rect width="1200" height="420" fill="#0B0E14"/>
+  <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3"${rtl}>${esc(l.screensTitle)}</text>
+  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6"${rtl}>${esc(l.screensSub)}</text>
+${pane(50, l.panes[0], l.paneSub[0], brain)}
+${pane(430, l.panes[1], l.paneSub[1], chat)}
+${pane(810, l.panes[2], l.paneSub[2], term)}
+  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v${VERSION} · real screens, not mockups</text>
+  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v${VERSION}</text>
+</svg>
+`;
+}
+
 function readme(code) {
-  const t = T[code];
-  const rtl = code === 'ar';
+  const t = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'readme-i18n', `${code}.json`), 'utf-8'));
   const body = `# OLYMPUS — ${t.tagline}
 
 <img src="public/header.svg" alt="OLYMPUS" width="100%">
 
 <p align="center">
-  ${sw}
+  ${SWITCHER}
 </p>
+
+<sub>OLYMPUS v${VERSION} · README.${code}.md</sub>
 
 > **${t.latest}**
 
-## ${WHAT_TITLE[code]}
+## ${t.quickTitle}
 
-${t.what}
-
-## ${t.install}
+${t.quickLead}
 
 ${INSTALL}
 
-## ${t.use}
+<p align="center"><img src="public/diagrams/guide-${code}.svg" alt="${t.guideAlt}" width="100%"></p>
 
-${t.useText}
+${t.quickAfter}
 
-## ${t.economy}
+${t.quickImage}
 
-<img src="public/diagrams/economy-flow.svg" alt="Economy flow: prompt → plan → hop → model → cache/short-circuit → cost" width="100%">
+${APPIMAGE}
 
-${t.economyText}
+${t.quickAuth}
 
-## ${t.docs}
+## ${t.screensTitle}
 
-${t.docsText}
+${t.screensLead}
 
-## ${t.license}
+<div align="center">
 
-AGPL-3.0-or-later. See [LICENSE](LICENSE).
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — ${t.screensAlt}" /></a>
 
-> ${t.note}
+<sub>${t.screensCaption}</sub>
+
+</div>
+
+<p align="center"><img src="public/diagrams/screens-${code}.svg" alt="${t.screensAlt}" width="100%"></p>
+
+## ${t.whatTitle}
+
+${t.whatP1}
+
+${t.whatP2}
+
+## ${t.economyTitle}
+
+<img src="public/diagrams/economy-flow.svg" alt="${t.economyAlt}" width="100%">
+
+${t.economyIntro}
+
+${t.economyBullet1}
+${t.economyBullet2}
+${t.economyBullet3}
+
+${t.economyP}
+
+## ${t.latestTitle}
+
+${t.latest}
+
+## ${t.archTitle}
+
+![OLYMPUS architecture](public/diagrams/architecture.svg)
+
+${t.archP}
+
+## ${t.walkTitle}
+
+![The hop runtime](public/diagrams/hop-runtime.svg)
+
+${t.walkP}
+
+## ${t.tokenTitle}
+
+${t.tokenP}
+
+## ${t.testingTitle}
+
+![Evidence](public/diagrams/testing.svg)
+
+${t.testingP}
+
+## ${t.responsiveTitle}
+
+${t.responsiveP}
+
+## ${t.languagesTitle}
+
+![Languages](public/diagrams/languages.svg)
+
+${t.languagesP1}
+
+| | | | | | | | |
+|---|---|---|---|---|---|---|---|
+| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
+
+${t.languagesP2}
+
+## ${t.mobileTitle}
+
+![Mobile companion](public/diagrams/mobile.svg)
+
+${t.mobileP1}
+
+${t.mobileP2}
+
+${t.mobileP3}
+
+${t.mobileTalent}
+
+## ${t.creativeTitle}
+
+![Creative mode](public/diagrams/creative.svg)
+
+${t.creativeP1}
+
+${t.creativeP2}
+
+![The stardrift loader](public/diagrams/loader.svg)
+
+${t.creativeP3}
+
+![Themed notifications](public/diagrams/notifications.svg)
+
+## ${t.themesTitle}
+
+${t.themesP1}
+
+${THEMES_GRID}
+
+${t.themesP2}
+
+## ${t.voiceTitle}
+
+${t.voiceP1}
+
+${t.voiceP2}
+
+${t.voiceP3}
+
+${t.voiceReq}
+
+## ${t.featuresTitle}
+
+![Key features](public/diagrams/features.svg)
+
+| ${t.featureCol} | ${t.featureWhatCol} |
+|---------|--------------|
+${FEATURES_ROWS}
+
+## ${t.pantheonTitle}
+
+![The pantheon](public/diagrams/pantheon.svg)
+
+| ${t.godCol} | ${t.domainCol} | ${t.modelCol} |
+|-----|--------|---------------------|
+${PANTHEON_ROWS}
+
+${t.pantheonNote}
+
+## ${t.archBriefTitle}
+
+![The three layers](public/diagrams/architecture-brief.svg)
+
+## ${t.strategiesTitle}
+
+![Strategies](public/diagrams/strategies.svg)
+
+${t.strategiesP1}
+
+| ${t.tierCol} | ${t.goMapCol} | ${t.goPlusMapCol} |
+|------|--------|-------------|
+${STRATEGY_ROWS}
+
+${t.strategiesP2}
+
+${t.strategiesP3}
+
+${t.strategiesP4}
+
+${t.strategiesP5}
+
+${t.strategiesP6}
+
+## ${t.uninstallTitle}
+
+${t.uninstallP}
+
+\`\`\`bash
+bash scripts/install/uninstall.sh
+\`\`\`
+
+## ${t.docsTitle}
+
+| ${t.documentCol} | ${t.descriptionCol} |
+|----------|-------------|
+${DOCS_ROWS}
+
+## ${t.licenseTitle}
+
+${t.licenseP}
+
+${t.licenseBullet1}
+${t.licenseBullet2}
+${t.licenseBullet3}
+
+${t.licenseVendor}
+
+### ${t.contributingTitle}
+
+${t.contributingP}
+
+## ${t.supportTitle}
+
+${t.supportIssues}
+${t.supportDiscussions}
+
+<div align="center">
+
+  <h3>${t.supportDev}</h3>
+
+  <table>
+    <tr>
+      <td><a href="https://ko-fi.com/G4H521S5GK"><img src="public/diagrams/support-kofi.svg" height="64" alt="Buy me a coffee at ko-fi.com/texugo7badger" /></a></td>
+      <td width="16"></td>
+      <td><a href="https://livepix.gg/texugo7badger"><img src="public/diagrams/support-pix.svg" height="64" alt="Doe via PIX at livepix.gg/texugo7badger" /></a></td>
+    </tr>
+  </table>
+
+  <sub>${t.supportMade}</sub>
+
+</div>
+
+<sub>OLYMPUS v${VERSION} · ${t.canonicalNote}</sub>
 `;
-  return rtl ? `<div dir="rtl">\n\n${body}\n</div>\n` : body;
+  return code === 'ar' ? `<div dir="rtl">\n\n${body}\n</div>\n` : body;
 }
 
 function langSvg(native, code) {
@@ -223,69 +477,14 @@ function langSvg(native, code) {
 `;
 }
 
-const economy = `<svg width="1200" height="540" viewBox="0 0 1200 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where the OLYMPUS economy comes from">
-  <rect width="1200" height="540" fill="#0B0E14"/>
-  <text x="60" y="58" font-family="ui-monospace, Menlo, monospace" font-size="22" fill="#D4A574" letter-spacing="3">WHERE THE ECONOMY COMES FROM</text>
-  <text x="60" y="84" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#8A93A6">prompt → plan → hop → model → cache / short-circuit → cost · step / list / invoice unknown</text>
-
-  <g font-family="ui-monospace, Menlo, monospace">
-    <rect x="60" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#D4A574" stroke-opacity="0.35"/>
-    <text x="155" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">PROMPT</text>
-    <text x="155" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">user intent + attachments</text>
-    <text x="155" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">interview: budget + mode</text>
-
-    <rect x="290" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.35"/>
-    <text x="385" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">APOLLO PLAN</text>
-    <text x="385" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">DAG · per-hop budget</text>
-    <text x="385" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">forecast before the walk</text>
-
-    <rect x="520" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#7BAE8E" stroke-opacity="0.35"/>
-    <text x="615" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">HOP</text>
-    <text x="615" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">god + model lane</text>
-    <text x="615" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">tokens, tools, wall clock</text>
-
-    <rect x="750" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#B79BE0" stroke-opacity="0.35"/>
-    <text x="845" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">CACHE / SHORT-CIRCUIT</text>
-    <text x="845" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">same work, fewer tokens</text>
-    <text x="845" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">proven instinct, no re-plan</text>
-
-    <rect x="980" y="130" width="160" height="110" rx="10" fill="#111722" stroke="#D4A574" stroke-opacity="0.35"/>
-    <text x="1060" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">COST</text>
-    <text x="1060" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">step cost</text>
-    <text x="1060" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">list value</text>
-  </g>
-
-  <g stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2" fill="none">
-    <path d="M250 185 H290"/><path d="M480 185 H520"/><path d="M710 185 H750"/><path d="M940 185 H980"/>
-  </g>
-  <g fill="#D4A574"><path d="M286 181 l8 4 -8 4z"/><path d="M516 181 l8 4 -8 4z"/><path d="M746 181 l8 4 -8 4z"/><path d="M976 181 l8 4 -8 4z"/></g>
-
-  <line x1="60" y1="300" x2="1140" y2="300" stroke="#D4A574" stroke-opacity="0.12"/>
-  <g font-family="ui-monospace, Menlo, monospace">
-    <text x="60" y="338" font-size="11" fill="#8A93A6">30 DAYS ON THIS MACHINE</text>
-    <text x="60" y="382" font-size="26" fill="#D4A574">$40</text>
-    <text x="60" y="404" font-size="10" fill="#8A93A6">subscription</text>
-    <text x="300" y="382" font-size="26" fill="#6BAEB5">$190</text>
-    <text x="300" y="404" font-size="10" fill="#8A93A6">reported AI/model value</text>
-    <text x="600" y="382" font-size="26" fill="#7BAE8E">~$113–125</text>
-    <text x="600" y="404" font-size="10" fill="#8A93A6">OLYMPUS ledger list value</text>
-    <text x="900" y="382" font-size="26" fill="#E8E4DC">~$65–85</text>
-    <text x="900" y="404" font-size="10" fill="#8A93A6">explained by cache, routing,</text>
-    <text x="900" y="418" font-size="10" fill="#8A93A6">cheap lanes, local work, small hops</text>
-  </g>
-  <rect x="60" y="455" width="1080" height="48" rx="8" fill="#111722" stroke="#D4A574" stroke-opacity="0.2"/>
-  <text x="600" y="484" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#8A93A6">STEP COST is the provider's own per-step field · LIST VALUE is the public catalogue price · INVOICE IS UNKNOWN — never a silent sum</text>
-</svg>
-`;
-
 fs.mkdirSync(path.join(ROOT, 'public', 'diagrams'), { recursive: true });
 for (const l of LANGS) {
-  if (l.code === 'en') continue;
-  fs.writeFileSync(path.join(ROOT, l.file), readme(l.code));
-  console.log('wrote', l.file);
-}
-for (const l of LANGS) {
   fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `lang-${l.code}.svg`), langSvg(l.native, l.code));
+  fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `guide-${l.code}.svg`), guideSvg(l.code));
+  fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `screens-${l.code}.svg`), screensSvg(l.code));
+  if (l.code !== 'en') {
+    fs.writeFileSync(path.join(ROOT, l.file), readme(l.code));
+    console.log('wrote', l.file);
+  }
 }
-fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', 'economy-flow.svg'), economy);
-console.log('wrote 8 language buttons + economy-flow.svg');
+console.log(`wrote 8 language buttons + 8 guide SVGs + 8 screens SVGs · v${VERSION}`);

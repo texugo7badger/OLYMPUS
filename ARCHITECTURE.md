@@ -276,7 +276,8 @@ plugins were retired in #188/#189 — v2 covers them natively):
 | Commands | 16 |
 | Review tools | 3 (design-review, integration-review, deploy-review) |
 | Hooks | 13 in the Olympus overlay (+ router/dynamic-context hooks) |
-| LLM strategies | 7 built-in (go-max-quality, go-balanced, go-budget, zen-max-quality, zen-balanced, zen-budget, local) + custom-* (the free tier is retired) |
+| LLM strategies | 4 plan-aware GO tiers (`go-ultra`/`go-quality`/`go-balanced`/`go-budget`, each with a GO and a GO Plus map) + 3 ZEN PAYG tiers with USD/token caps + `local` + `custom-*` (`go-max-quality` is a hidden legacy alias; the free tier is retired) |
+| Media & Growth | `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault; Craft apps carry their real maturity labels (see MEDIA.md) |
 | LLM providers | 4 registered (OpenCode GO, OpenCode Zen, OpenRouter free, NVIDIA Build free; the free tier is retired as a strategy) — see [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) |
 | Supported external editors | 4 (Zed, VSCode, VSCodium, Cursor) — see [EDITORS.md](EDITORS.md) |
 | Terminal Bridge port | 3740 (token-gated, 127.0.0.1 only) |

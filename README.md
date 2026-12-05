@@ -38,6 +38,8 @@ npm start
 `npm start` opens OLYMPUS as its own desktop window. The first terminal message
 starts the warm session; every message after it reuses the same context.
 
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start guide" width="100%"></p>
+
 **Prefer the AppImage?** Download the latest `OLYMPUS-*.AppImage` from
 [Releases](https://github.com/texugo7badger/olympus/releases), then:
 
@@ -63,6 +65,8 @@ mockups.
 <sub><b>OLYMPUS</b> · the 3D brain on the left, the Apollo chat on the right.</sub>
 
 </div>
+
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens — brain atlas, Apollo chat and terminal" width="100%"></p>
 
 
 ## What is OLYMPUS?
@@ -95,54 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.23 — Global OLYMPUS & Economy.** Arabic is now a first-class, **RTL** language: the desktop core is translated **332/332** keys, `dir="rtl"` flips the shell, Settings persists the choice, and the same language drives the chat prompt. The other seven languages remain complete (415 core + 130 mobile). The README is now **eight pages** with self-hosted **SVG language buttons**, and the **economy flowchart** shows prompt → plan → hop → model → cache/short-circuit → cost with the **$40 subscription · $190 reported AI value · ~$113–125 ledger list value** story — step / list / **invoice unknown**, never a fake sum. A new `npm run push:dry` verifies branch, version, docs, i18n, READMEs and tag before any push, and never force-pushes. Hygiene is now **9 gates** (i18n added).
-
-**v0.1.22-hotfix.1 was the campaign report isolation.** The AIME 11/11 report exposed it: an unpriced telemetry row made `actualWalkCost` produce `NaN`, JSON serialized it as `null`, and the campaign card called `.toFixed(2)` on that null — the right-pane ChunkErrorBoundary then showed “Something went wrong loading this panel.” The cost engine now keeps every value finite and counts unknown lanes as unpriced; the card uses safe formatters; and the report is wrapped in its own boundary, so a malformed report degrades to a note while the terminal stays alive. Regression tests: unknown lane → finite `$0` + `unpricedRows: 1`; the malformed-meta guard is pinned. 45/45 runtime assertions.
-
-**v0.1.22 was Apollo Interview, Cost & Live Logs.** The four GO tiers with Apollo's plan-aware recommendation (defaulting to the current strategy), 8h/5h/3h/custom time, interactive vs independent mode, free-text notes, a pre-plan forecast, predicted vs actual in the walk report, and a Logs dashboard driven by the hops SSE (~1s coalesced refetch). The v0.1.21 Cost/Settings mismatch is fixed: Cost reads the model actually applied in `opencode.json`.
-
-**v0.1.21 was Chat, Marks & Walk Report.** Every attachment is a visible chip and the whole batch rides the message; marks land in the chat with their screenshot/video thumbnail, photo or 6-second video is chosen with the mark, and the files are written with readable names under `~/.olympus/marks`. The end-of-walk report is GLM-style: an A/M/D/R file ledger with line deltas, each path clickable to open Zed, the same table in the digest Markdown, and a deterministic hygiene strip.
-
-**v0.1.20 was Strategy & Control Plane.** The GO strategies are four plan-aware tiers (Ultra, Quality, Balanced, Budget), each with a GO map and a stronger GO Plus map resolved from the console's `go-plan.json`; ZEN declares 5h/weekly/monthly USD and token ceilings merged into the spend brake, and custom strategies are editable, duplicable and deletable with optional caps. OpenCode 2.4.5 passed the isolated gate. The live GO probe is honest: Argon returns HTTP 404 at the provider and is never assigned; qwen/minimax require a key.
-
-**v0.1.19-hotfix.1 was Truth & Speed.** The GO account anchor expires at its own reset and after five minutes without a sync: a 99% reading can no longer survive a monthly reset, the billing cycle comes from the console's renewal date (Jan 1 renewal → Dec 1 start), and a hidden authenticated console sync keeps the number live every 30s without asking you to keep a window open. The same build stops the poll storm (250ms–5s timers removed or slowed, GO usage read by one slow fallback instead of four panels), retries GPU acceleration after two crashes instead of one, and cleans the dev caches before the production build. Honest limits: a hidden console window costs RAM (disable with `OLYMPUS_GO_BACKGROUND_SYNC=0`), and a stale anchor is shown as "last known", never as a fake 0%.
-
-**v0.1.19 was Security and status bar fit.** A clean `npm ci` builds again: `node-gyp` 13.1.0 uses the patched `tar` 8.0.2, the VS Code extension moves to `ws` 8.23.1 and `minimatch` 11.0.10, the root lock moves `glob` to 14.0.6 and drops the unused DCP optional dependency. The extension now has its own audit job and Dependabot entry, so its two high alerts cannot drift back. The status bar drops the redundant `$` shortcut and keeps the agents count visible, with priorities that never clip a label mid-word.
-
-**v0.1.18 was GO Ultra and planner-sized hops.** A new `go-ultra` strategy runs Kimi K3.1 Pro on backend/frontend/security, Hy4 Preview on QA, MiMo V2.6 Pro on integrations and GPT-5.6 Luna on data/DevOps — every lane probe-verified on this account. Hops are planner-sized: the output ceiling rises from 16k to 64k, the tool budget from 20 to 60 (max 120), the hop ceiling from 10 to 20 minutes and the campaign budget from 60 to 120 minutes; Apollo chooses each hop's budget from its complexity in the prompt. The Settings per-god map follows the selected strategy instantly, the live GO catalogue is validated at apply time, and DOMPurify is patched to 3.5.1.
-
-**v0.1.17 was Share links and OpenCode 2.4.4.** The public share is a real cloudflared tunnel: the share request starts the preview if it is closed, health-checks cloudflared, uses HTTP/2, and refuses to return the broken HTML proxy fallback. The phone preview opens the HTTPS door on its first remote poll. OpenCode is pinned to 2.4.4 after the isolated gate approved it.
-
-**v0.1.16 was Cost truth, Smart Burn and i18n.** The account percentage is overlaid live from the console anchor, so the chart and the account line cannot disagree; the Y scale rounds in 25s and never turns a 101% projection into a 0–200 chart; the current point is anchored at `now`. A single slow cost poll no longer flashes the reconnect banner. Smart Burn normalizes aborts, opens the isolated GO console from its header, and receives the sync event in the main renderer. Cost/Burn/Chart/UsageBar, the Vault/Frames tabs and PLANNING are translated across the seven languages.
-
-**v0.1.15 was OpenCode 2.4.3.** The isolated conformance gate approved v2.4.3 (v2 API, sessions, token usage, abort, schema); CLI and plugin are pinned to 2.4.3, the patch-notes surface records the gate, and the cross-spawn advisory is closed by a 7.1.2 override. The 2.4.2 session/DB path remains the rollback.
-
-**v0.1.14 was Stability & walk truth.** The watchdog now uses the I/O-free `/ping`, never replaces a live Next process, and treats an active Apollo turn or a live walk as a hard no-restart. A restart restores the persisted project even without a walk lock. Memory pressure pauses background work and reduces hop concurrency; the first GPU crash relaunches into software mode without killing Next; dev-server RSS is surfaced. The walker's preflight respects `after`, finalize is invalidated by unfinished hops, QA repairs key by the root hop (no recursive names), and the hop ceiling/silence are 10 min/90 s. The AIME run is re-finalized with the deterministic gate.
-
-**v0.1.13 was Marks 2.0.** A mark is now an artifact: the DOM element behind the click (stable selector, tag, role, `aria-label`, `data-testid`, text, rect, styles and a short HTML snippet) plus a PNG screenshot and an optional 6s recording assembled to WebM by ffmpeg. Both preview windows capture them, the mark store only accepts paths inside `~/.olympus/marks`, and the Apollo prompt names the selector and files instead of forbidding the browser. A failed capture never drops the mark; it falls back to the element plus coordinates.
-
-**v0.1.12 was Cost/GO stability.** The local attribution comes from a chunked, incremental ledger served from a compact cache: `/go-usage` and `/burn` answer in milliseconds while the 812 MB DB is scanned by `time_created` rowid in the background. The forecast rejects invalid dates and NaN points and keeps the last valid graph labelled stale. The authenticated GO console opens in its own BrowserWindow, so a console renderer crash cannot reload OLYMPUS.
-
-**v0.1.11 was the P0 stability hotfix.** Cost/GO no longer scans the 812 MB ledger on the request thread, external Next servers are attached without a 60s wait, a restart mid-walk restores its campaign, and OLYMPUS is no longer pinned in the dock: close/hibernate lives in the Linux tray/statusbar.
-
-**v0.1.10 was the modal and i18n patch.** The Atlas evidence modal now portals to the body with the same high z-index and strong blur as the task sheet, so the resize grip, brain controls and status bar can never sit above it. Settings headings follow all seven languages. Everything from v0.1.9 remains: the clean 1920×1080 screenshot, the 79-seed/51-knowledge/187-project-memory base, MCP profiles + Craft focus, clean boot/Smooth and the cost-free status bar.
-
-**v0.1.9 was final polish and truth.** OLYMPUS opens clean: no project, an empty
-Parthenon and the brain in **Smooth**. The base brain is intentional — 79 seed
-instincts, 51 knowledge notes and 187 AIME project-memory instincts, with zero
-archived files and zero unearned quick circuits. MCP Configuration explains the
-terminal-vs-campaign contract and offers Minimal/Research/Design profiles;
-Craft opens on a five-tool development shelf (FigCraft, VectorCraft, PhotoCraft,
-CADCraft, PdfCraft) with the rest under Extras, and the Godot/Blender Engine
-bridge keeps the agent in the engine and the human in the app. The status bar
-keeps full labels without cost numbers, the Parthenon and menus follow all seven
-languages, modals portal above the resize grip with blur, and the GNOME dock
-gets the OLYMPUS launcher. The repository carries one clean 1920×1080
-screenshot, captured from a fresh user window.
-
-Measurement is a command, not a claim: `npm run brain:bench` records the
-before/after brain state and `npm run bench:report` saves a durable AIME run.
-The full history lives in [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24 — Media & Growth.** The honest media matrix is live: `GET /api/olympus/media` probes the real GPU/VRAM/RAM/ComfyUI, recommends the local model tier (8/12/24 GB), lists the free/BYOK image ladder and labels every Craft app by maturity — PhotoCraft/PdfCraft are early alpha; CAD, a full video editor and a full game pipeline are **not** claimed. `POST /api/olympus/media/pack` generates 1–4 real assets through the same ladder into the Media Vault (the games/marketing pilot). No autonomous ad spend, no fake pipeline. Read [MEDIA.md](MEDIA.md); the full history lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
 
@@ -194,16 +151,16 @@ live in [RESPONSIVE.md](RESPONSIVE.md).
 
 ## Languages — OLYMPUS is global
 
-![Seven languages](public/diagrams/languages.svg)
+![Eight languages](public/diagrams/languages.svg)
 
 The Settings selector applies instantly to the app chrome, the terminal, the
 build queue, the projects, the reference catalog, the Pattern Studio and the
 gods' replies. The chat carries the language to the model; the voices are
-chosen from the same language.
+chosen from the same language. Arabic is first-class **RTL**.
 
-| | | | | | | |
-|---|---|---|---|---|---|---|
-| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** |
+| | | | | | | | |
+|---|---|---|---|---|---|---|---|
+| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
 
 God names and domains localize too — *Apolo, Atena, Hefesto, Perséfone* in
 Português; *Apollon, Athéna, Héphaïstos* in Français; *アポロン, アテナ* in
@@ -239,7 +196,7 @@ phone. The phone speaks the desktop's language (it reads the shared choice and
 never overwrites it), and `/m/studio` is the creativity surface: the same
 particles, orb and per-god voice, stacked for one hand. Every god keeps its
 Greek epithet and tone (Phoebus the Luminous, Kore of the Two Worlds, the
-Forethinker) in all seven languages.
+Forethinker) in all eight languages.
 
 Read [MOBILE.md](MOBILE.md) for the security model and the honest limits.
 
@@ -361,21 +318,24 @@ The table above is the **go-balanced** roster (the default). DeepSeek V4.1 Flash
 
 ![Strategies](public/diagrams/strategies.svg)
 
-| Strategy | Apollo | Atlas | Specialists | Callimachus |
-|----------|--------|-------|-------------|-----------|
-| `go-max-quality` | DeepSeek V4.1 Flash | Hy3 | Kimi K2.7 Code (backend/security) · DeepSeek V4.1 Flash (frontend/QA/DB/vault) · MiMo-V2.6-Flash (integrations/DevOps) | DeepSeek V4.1 Flash |
-| `go-balanced` (default) | DeepSeek V4.1 Flash | Hy3 | DeepSeek V4.1 Flash (frontend/backend/security/QA/DB/vault) · MiMo-V2.6-Flash (integrations/DevOps) | DeepSeek V4.1 Flash |
-| `go-budget` | DeepSeek V4.1 Flash | Hy3 | DeepSeek V4.1 Flash (frontend/backend/security/DB) · MiMo-V2.6-Flash (QA/integrations/DevOps/vault) | MiMo-V2.6-Flash |
-| `zen-max-quality` (**Zen**) | GPT 6.1 Sol | GPT 6.1 Sol | Claude Sonnet 5.5 (backend/integrations) · GPT 6 Sol (frontend) · Claude Opus 5.5 (security) · Gemini 3.1 Pro (DB) · Grok 4.7 (DevOps) | Claude Haiku 5.5 |
-| `zen-balanced` (**Zen**) | GPT 6.1 Sol | GPT 6 Luna | Claude Sonnet 5.5 (backend/security) · GPT 6 Luna (frontend/integrations) · Claude Haiku 5.5 (QA) · DeepSeek V4.1 Flash (DB) · Grok Build 0.1 (DevOps) | Claude Haiku 5.5 |
-| `zen-budget` (**Zen**) | GPT 6 Luna | GPT 6 Luna | DeepSeek V4.1 Flash (backend/security/QA/DB) · GLM-5.3-Flash (frontend/DevOps) | Claude Haiku 5.5 |
-| `local` (**Local**) | your harness model | same | same | same |
+**Four plan-aware GO tiers.** Each tier declares a GO map and a stronger **GO Plus** map; `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one. `go-max-quality` remains a hidden legacy alias.
 
-The **Zen** strategies (`zen-max-quality`, `zen-balanced`, `zen-budget`) run the full 71-agent OLYMPUS on OpenCode Zen — pay-as-you-go, **no request caps**, built around **proprietary APIs** (GPT 6.1 Sol, Claude Sonnet 5.5/Opus 5.5, Gemini 3.1 Pro, Grok 4.7) while the GO plan runs the open-weight line (DeepSeek V4.1 Flash, MiMo-V2.6-Flash, Hy3, Kimi K2.7 Code, GLM-5.3-Flash). Model ids use `opencode/<id>`. Authorize via `olympus opencode` → `/connect` → OpenCode Zen (key stored in OpenCode's own auth.json under the `opencode` provider; env override `OPENCODE_API_KEY`). NOTE: OpenAI/Anthropic requests are retained 30 days per their data policies — the open-weight and trial models are zero-retention.
+| Tier | GO map | GO Plus map |
+|------|--------|-------------|
+| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
+| `go-quality` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
+| `go-balanced` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
+| `go-budget` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |
 
-DeepSeek V4.1 Flash (the 1017 line) is the preferred lane across GO Balanced/Budget and the max-quality specialists; DeepSeek V4 Pro is retired. **Lane truth (v0.1.0):** each GO lane is probed with a real 1-token turn; on the reference account qwen3.7/3.8 and minimax-m3 are denied by the provider, so no role is assigned to them and a dead lane fails over to the verified roster with its cause. **ZEN** is the private-model lane (GPT 6.1 Sol, Claude Sonnet 5.5/Opus 5.5, Gemini 3.1 Pro, Grok 4.7) for users who want proprietary models.
+**ZEN is PAYG with explicit ceilings.** `zen-max-quality`, `zen-balanced` and `zen-budget` declare 5h/weekly/monthly **USD + token caps** ($400 / $150 / $50 per month, with matching token ceilings). The spend brake merges the strategy ceiling with `cost-caps.json` and the env caps; the stricter value wins. These are ceilings, not invoices.
 
-The **Local** strategy (`local`) requires no plan and no key: OLYMPUS probes your machine for a local LLM server (Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080`, or any OpenAI-compatible endpoint) and wires the full 10-god + 61-demigod arsenal to it. The apply refuses with the exact probe result if nothing answers — no dead config, no hidden fallback. Requirements: tool calling + ≥32k context; see [LOCAL-LLM.md](LOCAL-LLM.md) for the honest hardware table.
+**Custom strategies are editable.** Create, edit, duplicate and delete from Settings; no fixed count limit; optional monthly USD/token caps; every model is validated against the providers actually registered in OpenCode. The Builder defaults to the **current** strategy, so a simple Start never switches the live config by accident.
+
+**Local runs on your hardware.** OLYMPUS probes Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080` or any OpenAI-compatible endpoint; the apply refuses with the probe table when nothing answers. Requirements: tool calling + ≥32k context; see [LOCAL-LLM.md](LOCAL-LLM.md).
+
+**Lane truth (v0.1.24).** OpenCode **2.4.5** is pinned after the isolated gate. A real 1-token probe verified DeepSeek V4.1 Flash, MiMo V2.6 Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview. **Gemini 4 Argon returns HTTP 404 at the provider**; qwen3.8-flash/max, qwen3.7-plus and minimax-m3 answer “requires an API key” — none is assigned a role. The Settings card shows the active plan and the map that will run; the Cost table reads the model actually applied in `opencode.json`.
+
+See [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) for the full per-god matrix, the caps and the Strategy Builder.
 
 ## Uninstall
 
@@ -396,7 +356,14 @@ bash scripts/install/uninstall.sh
 | [BENCHMARKS.md](BENCHMARKS.md) | Eval harness (CI golden tasks) + always-on opt-in benchmark recording (real-world metrics), vault pruning policy |
 | [BRAIN-HEALTH.md](BRAIN-HEALTH.md) | The four brain pools, what Compact Brain vs the recycler does, the health score and the before/after benchmark |
 | [VOICE.md](VOICE.md) | The voice ladder (Chatterbox / Kokoro / edge-tts), licenses, per-god profiles and setup |
+| [LANGUAGES.md](LANGUAGES.md) | The eight locales, Arabic RTL coverage, speech locales and the honest mobile fallback |
+| [MOBILE.md](MOBILE.md) | The phone companion (`/m`), pairing, the tunnel and the security model |
+| [RESPONSIVE.md](RESPONSIVE.md) | Breakpoints, the phone/tablet/desktop/TV rules and performance mode |
+| [MEDIA.md](MEDIA.md) | The honest media & growth matrix — image lanes, hardware tiers, Craft app maturity, games/marketing pilot, guardrails |
 | [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — how OLYMPUS achieves quality at low cost |
+| [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
+| [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
+| [STABILITY.md](STABILITY.md) | Stability history and the release truth |
 | [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
 | [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
 | [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |

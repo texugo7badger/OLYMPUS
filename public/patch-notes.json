@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.23",
+  "current": "0.1.24",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,21 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.24",
+      "date": "2026-12-05",
+      "title": "Media & Growth",
+      "highlights": [
+        "GET /api/olympus/media probes the real GPU/VRAM/RAM/ComfyUI, recommends the local model tier (8/12/24 GB) and labels every modality real/alpha/partial/not-yet/pilot.",
+        "PhotoCraft and PdfCraft are early alpha; CAD, a full video editor and a full game pipeline are not claimed.",
+        "POST /api/olympus/media/pack generates 1–4 real assets through the free/BYOK ladder into the Media Vault — the games/marketing pilot, with no autonomous ad spend.",
+        "The Atelier's Media & Growth panel shows the hardware probe, lane, modality badges, guardrails and the pack prompt box; the free Pollinations lane remains the default.",
+        "Seven localized READMEs are now complete with the same 23 sections as English; Latest keeps only the newest release and the full history lives in CHANGELOG.md.",
+        "Localized SVG screens and quick-start guide exist for all eight languages and are stamped with the current version on every regeneration; docs:check D-12/D-13 and push:dry enforce parity.",
+        "Every linked strategy/architecture page is aligned: four plan-aware GO tiers with GO Plus maps, ZEN USD/token caps, editable custom strategies, OpenCode 2.4.5.",
+        "Runtime: 46/46 assertions (PN20 covers the media matrix, hardware tiers, guardrails, routes and Atelier wiring)."
+      ]
+    },
     {
       "version": "0.1.23",
       "date": "2026-12-05",

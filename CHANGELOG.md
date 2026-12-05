@@ -2,6 +2,41 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.24] — 2026-12-05
+
+### Media & Growth
+
+- **Honest media matrix:** `GET /api/olympus/media` probes the real GPU
+  (`nvidia-smi`/`lspci`), VRAM, RAM and ComfyUI (`:8188/system_stats`), then
+  recommends the local model tier — 24 GB+ → FLUX dev / SD3.5 Large at
+  1024–1536, 12–16 GB → FLUX dev at 1024, 8 GB → SDXL / quantized FLUX, no
+  GPU → the free/BYOK lane. Every modality is labelled **real / alpha /
+  partial / not-yet / pilot**; the probe never installs anything.
+- **Craft maturity, stated:** PhotoCraft and PdfCraft are **early alpha**;
+  VectorCraft/FilmCraft/WordCraft/SoundCraft/CADCraft are **in development**.
+  CAD, a full video editor and a full game pipeline are not claimed.
+- **Asset pack pilot:** `POST /api/olympus/media/pack` generates 1–4 images
+  through the same free/BYOK ladder the Atelier uses and saves each one in the
+  Media Vault with model + prompt; a partial pack is reported as partial.
+  No autonomous ad spend and no platform automation.
+- **Atelier → Media & Growth:** the panel shows the hardware probe, the
+  recommended lane, the modality badges, the guardrails and the pack prompt
+  box; the free Pollinations lane stays the default, BYOK stays opt-in.
+- **Docs:** `MEDIA.md` capability matrix, `media-lanes` and
+  `growth-guardrails` knowledge notes, README docs table, and every linked
+  strategy/architecture page aligned to the current release (four GO tiers +
+  GO Plus maps, ZEN USD/token caps, OpenCode 2.4.5).
+- **Seven complete READMEs:** `README.pt-BR/es/fr/de/ja/zh/ar` now carry the
+  same 23 sections and tables as the canonical English page, with the prose
+  translated; model ids, commands and doc filenames stay canonical. **Latest**
+  keeps only the newest release, with the full history in this file.
+- **Localized SVG screens + guide:** `public/diagrams/screens-<lang>.svg` and
+  `guide-<lang>.svg` exist for all eight languages and are stamped with the
+  current version on every regeneration. `docs:check` D-12/D-13 enforce
+  section parity and the version stamp; `push:dry` checks all 16 SVGs.
+- **Runtime:** 46/46 assertions (PN20 covers the media matrix, hardware tiers,
+  guardrails, routes and UI wiring).
+
 ## [v0.1.23] — 2026-12-05
 
 ### Global OLYMPUS & Economy

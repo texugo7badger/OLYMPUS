@@ -27,6 +27,14 @@ interface Asset {
   source?: string;
 }
 
+function mediaTone(status: string): string {
+  if (status === 'real') return 'text-olympus-green ring-olympus-green/25 bg-olympus-green/5';
+  if (status === 'alpha') return 'text-olympus-amber-soft ring-olympus-amber-soft/25 bg-olympus-amber-soft/5';
+  if (status === 'partial') return 'text-olympus-gold ring-olympus-gold/25 bg-olympus-gold/5';
+  if (status === 'pilot') return 'text-olympus-cyan ring-olympus-cyan/25 bg-olympus-cyan/5';
+  return 'text-olympus-red ring-olympus-red/25 bg-olympus-red/5';
+}
+
 export default function AtelierPanel() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
@@ -103,6 +111,36 @@ export default function AtelierPanel() {
       .then((d) => { if (Array.isArray(d?.models)) setModels(d.models); })
       .catch(() => {});
   }, []);
+  // v0.1.24 — the honest Media & Growth matrix + hardware probe + pack pilot.
+  const [media, setMedia] = useState<any>(null);
+  const [packPrompts, setPackPrompts] = useState('');
+  const [packBusy, setPackBusy] = useState(false);
+  const [packResult, setPackResult] = useState<string | null>(null);
+  const loadMedia = useCallback(() => {
+    fetch('/api/olympus/media', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => { if (d?.ok) setMedia(d); })
+      .catch(() => {});
+  }, []);
+  useEffect(() => { loadMedia(); }, [loadMedia]);
+  const makePack = async () => {
+    const prompts = packPrompts.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 4);
+    if (!prompts.length) return;
+    setPackBusy(true);
+    setPackResult(null);
+    try {
+      const r = await fetch('/api/olympus/media/pack', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompts, model: genModel, width: 768, height: 768 }),
+      }).then((x) => x.json());
+      if (!r?.ok && !r?.assets?.length) throw new Error(r?.error || 'pack failed');
+      setPackResult(`${r.count} asset(s) · ${r.label}${r.errors?.length ? ` · ${r.errors.length} failed` : ''}`);
+      flash(`${r.count} asset(s) from the ${r.label} lane — vault refreshed`);
+      await load(query);
+    } catch (e: any) {
+      setPackResult(`FAILED: ${e?.message || e}`);
+    } finally { setPackBusy(false); }
+  };
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 4200); };
 
@@ -211,6 +249,78 @@ export default function AtelierPanel() {
           <RefreshCw size={10} className={proving ? 'animate-spin' : ''} />
         </button>
       </div>
+
+      {/* v0.1.24 — Media & Growth: the honest matrix, the hardware probe and
+          the games/marketing pack pilot. Nothing here promises CAD/video/game
+          pipelines that are still in development. */}
+      <details className="rounded-lg border border-olympus-gold/20 bg-olympus-card/60 mb-4">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2">
+          <Sparkles size={11} className="text-olympus-gold" />
+          <span className="text-[10px] font-mono font-semibold text-olympus-gold uppercase">media & growth · real vs not-yet</span>
+          <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">
+            {media ? `lane ${media.hardware.recommendedLane} · ${media.modalities.filter((m: any) => m.status === 'real').length} real · ${media.modalities.filter((m: any) => m.status === 'not-yet').length} not-yet` : 'probing…'}
+          </span>
+          <button onClick={(e) => { e.preventDefault(); loadMedia(); }} data-tip="Re-probe GPU/VRAM/ComfyUI and the lanes" className="p-0.5 text-olympus-text-dim hover:text-olympus-gold" aria-label="Refresh media probe">
+            <RefreshCw size={9} />
+          </button>
+        </summary>
+        <div className="space-y-2.5 px-3 pb-3">
+          {media?.hardware && (
+            <div className="grid grid-cols-2 gap-1.5 rounded border border-olympus-gold/10 bg-olympus-bg/50 p-2 text-[8px] font-mono md:grid-cols-4">
+              <span className="text-olympus-text-dim">GPU <b className="text-olympus-text">{media.hardware.gpu ?? 'none detected'}</b></span>
+              <span className="text-olympus-text-dim">VRAM <b className="text-olympus-text">{media.hardware.vramGb != null ? `${media.hardware.vramGb} GB` : '—'}</b></span>
+              <span className="text-olympus-text-dim">RAM <b className="text-olympus-text">{media.hardware.ramGb} GB</b></span>
+              <span className="text-olympus-text-dim">ComfyUI <b className={media.hardware.comfyui ? 'text-olympus-green' : 'text-olympus-text-dim'}>{media.hardware.comfyui ? 'live :8188' : 'not detected'}</b></span>
+              <span className="col-span-2 text-olympus-cyan md:col-span-4">recommended: {media.hardware.recommendedLane} · {media.hardware.localModel}</span>
+              <span className="col-span-2 text-olympus-text-dim md:col-span-4">{media.hardware.reason}</span>
+            </div>
+          )}
+
+          <div className="grid gap-1 md:grid-cols-2">
+            {(media?.modalities ?? []).map((m: any) => (
+              <div key={m.id} className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-1.5" data-tip={`${m.how}\nLIMIT: ${m.limit}`}>
+                <div className="flex items-center gap-1.5">
+                  <span className={cn('rounded px-1 py-0.5 text-[7px] font-mono ring-1', mediaTone(m.status))}>{m.status}</span>
+                  <span className="text-[9px] font-mono text-olympus-text">{m.label}</span>
+                </div>
+                <p className="mt-0.5 line-clamp-2 text-[7.5px] font-mono leading-snug text-olympus-text-dim">{m.how}</p>
+                <p className="mt-0.5 line-clamp-1 text-[7px] font-mono text-olympus-amber-soft/80">limit: {m.limit}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-1">
+            {(media?.guardrails ?? []).map((g: any) => (
+              <span key={g.id} className="rounded px-1 py-0.5 text-[7px] font-mono text-olympus-amber-soft ring-1 ring-olympus-amber-soft/20" data-tip={g.text}>{g.id}</span>
+            ))}
+          </div>
+
+          <div className="rounded border border-olympus-cyan/15 bg-olympus-bg/40 p-2">
+            <div className="mb-1 flex items-center gap-1.5">
+              <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-cyan">asset pack · games & marketing pilot</span>
+              <span className="ml-auto text-[7.5px] font-mono text-olympus-text-dim">{models.find((m) => m.id === genModel)?.priceHint ?? '$0'} · max 4</span>
+            </div>
+            <textarea
+              value={packPrompts}
+              onChange={(e) => setPackPrompts(e.target.value)}
+              rows={2}
+              placeholder="one prompt per line — a 64px pixel-art potion icon, a hero banner for the launch…"
+              className="w-full resize-y rounded border border-olympus-gold/15 bg-olympus-bg px-2 py-1 text-[9px] font-mono text-olympus-text placeholder:text-olympus-text-dim/60 outline-none focus:border-olympus-cyan/40"
+            />
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => void makePack()}
+                disabled={packBusy || !packPrompts.trim()}
+                className="rounded bg-olympus-cyan/15 px-2 py-1 text-[9px] font-mono text-olympus-cyan ring-1 ring-olympus-cyan/30 hover:bg-olympus-cyan/25 disabled:opacity-40"
+              >
+                {packBusy ? <Loader2 size={10} className="animate-spin" /> : 'generate pack'}
+              </button>
+              {packResult && <span className="text-[8px] font-mono text-olympus-text-dim">{packResult}</span>}
+              <span className="ml-auto text-[7px] font-mono text-olympus-text-dim/70">pilot only · no ad spend · no full game/CAD pipeline claimed</span>
+            </div>
+          </div>
+        </div>
+      </details>
 
       {/* The drop zone */}
       <div

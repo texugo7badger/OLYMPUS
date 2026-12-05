@@ -54,6 +54,7 @@ const costCaps = await import(ROOT + '/src/lib/cost-caps.ts');
 const costForecast = await import(ROOT + '/src/lib/hop-runtime/cost-forecast.ts');
 const walkReport = await import(ROOT + '/src/lib/hop-runtime/walk-report.ts');
 const olympusData = await import(ROOT + '/src/lib/olympus.ts');
+const mediaCaps = await import(ROOT + '/src/lib/media-capabilities.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -738,5 +739,36 @@ try {
   console.error('FAIL  PN19b: actualWalkCost must never emit NaN/null —', e.message);
   process.exitCode = 1;
 }
+
+ok('PN20: v0.1.24 media matrix, hardware tiers and growth guardrails', () => {
+  const local24 = mediaCaps.recommendMediaLane(24, true, false);
+  assert.equal(local24.lane, 'local');
+  assert.match(local24.model, /FLUX/i);
+  const local8 = mediaCaps.recommendMediaLane(8, true, false);
+  assert.equal(local8.lane, 'local');
+  assert.match(local8.model, /SDXL/i);
+  assert.equal(mediaCaps.recommendMediaLane(null, false, true).lane, 'byok');
+  assert.equal(mediaCaps.recommendMediaLane(null, false, false).lane, 'free');
+  const byId = Object.fromEntries(mediaCaps.MEDIA_MODALITIES.map((m) => [m.id, m]));
+  assert.equal(byId.image.status, 'real');
+  assert.equal(byId.cad.status, 'not-yet');
+  assert.equal(byId.games.status, 'pilot');
+  assert.equal(byId.marketing.status, 'pilot');
+  assert.ok(mediaCaps.MEDIA_GUARDRAILS.some((g) => g.id === 'no-spend'));
+  // AMD GPUs report VRAM in sysfs; a fake card proves the parser and the
+  // honest unknown path without depending on this machine's hardware.
+  const vramDir = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-vram-'));
+  fs.mkdirSync(path.join(vramDir, 'card0', 'device'), { recursive: true });
+  fs.writeFileSync(path.join(vramDir, 'card0', 'device', 'mem_info_vram_total'), String(8 * 1024 ** 3));
+  assert.equal(mediaCaps.readAmdVramGb(vramDir), 8);
+  assert.equal(mediaCaps.readAmdVramGb(path.join(vramDir, 'missing')), null);
+  fs.rmSync(vramDir, { recursive: true, force: true });
+  assert.ok(fs.existsSync(path.join(ROOT, 'MEDIA.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/app/api/olympus/media/route.ts')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/app/api/olympus/media/pack/route.ts')));
+  assert.match(src('src/app/api/olympus/media/pack/route.ts'), /MAX_PROMPTS = 4/);
+  assert.match(src('src/components/olympus/atelier-panel.tsx'), /media & growth/);
+  assert.match(src('src/components/olympus/atelier-panel.tsx'), /generate pack/);
+});
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

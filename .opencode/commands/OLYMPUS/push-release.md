@@ -9,11 +9,17 @@ The release workflow is a gate, not a shortcut.
 
 ## Behavior
 
+0. **Stamp the docs first:** after bumping `VERSION`/`package.json`, run
+   `npm run docs:readmes`. It regenerates the seven localized READMEs (same
+   23 sections and tables as English) and all 16 localized `screens-<lang>.svg`
+   / `guide-<lang>.svg` files, each stamped with the new version. Commit them
+   with the release.
 1. **Dry run first:** `npm run push:dry -- --notes <notes-file>`.
    It checks the branch (`main`), a clean tree, VERSION == package.json,
    the tag is absent, the eight READMEs + SVG buttons + economy flowchart,
-   `docs:check` and `i18n:audit`. It prints the exact commands and performs
-   **nothing**.
+   complete localized READMEs and version-stamped screens/guide,
+   `docs:check` (D-1…D-13) and `i18n:audit`. It prints the exact commands and
+   performs **nothing**.
 2. **Green only:** if any check fails, stop and fix the cause. Never bypass
    a dirty tree, a missing README language, a docs drift or an i18n gap.
 3. **On explicit user approval:** commit, tag, push `main`, push the tag, and

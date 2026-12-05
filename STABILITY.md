@@ -2,7 +2,7 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.23 · 2026-12-05 · Global OLYMPUS & Economy: Arabic (RTL) is first-class with a 332/332 desktop core; the other seven languages are complete (415 core + 130 mobile each); eight READMEs carry self-hosted SVG buttons; the economy flowchart tells the $40/$190/~$113–125 step/list/invoice-unknown story; `npm run push:dry` gates the release workflow; hygiene is 9 gates (i18n added). v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
+> v0.1.24 · 2026-12-05 · Media & Growth: `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault. PhotoCraft/PdfCraft are early alpha; CAD, full video and a full game pipeline are not claimed. Four plan-aware GO tiers + GO Plus maps, ZEN caps, editable custom strategies, OpenCode 2.4.5. Hygiene 9/9, runtime 46/46; the last full 72-suite stable gate remains v0.1.17. v0.1.23 was Global OLYMPUS & Economy (Arabic RTL, eight READMEs, economy flowchart).
 >
 > v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

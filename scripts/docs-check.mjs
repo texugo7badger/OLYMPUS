@@ -109,6 +109,45 @@ check(
   `readmes=${missingReadmes.join(',') || 'ok'} svgs=${missingSvgs.join(',') || 'ok'} switcher=${hasSwitcher} economy=${hasEconomy}`,
 );
 
+// D-12 — v0.1.24: every language is a COMPLETE page, not a stub. The seven
+// localized READMEs must carry the same section count as the canonical English
+// page, reference their own localized screens/guide SVGs, and those SVGs must
+// be stamped with the current version (the "update on every push" rule).
+const ALL_CODES = ['en', ...LANG_CODES];
+const headingCount = (s) => (s.match(/^## /gm) || []).length;
+const enHeadings = headingCount(readme);
+const readmeFor = (code) => (code === 'en' ? readme : read(`README.${code}.md`) || '');
+const docProblems = [];
+for (const code of ALL_CODES) {
+  const body = readmeFor(code);
+  if (!body) { docProblems.push(`${code}: missing README`); continue; }
+  if (headingCount(body) !== enHeadings) docProblems.push(`${code}: ${headingCount(body)} sections vs ${enHeadings}`);
+  if (!body.includes(`public/diagrams/screens-${code}.svg`)) docProblems.push(`${code}: no screens-${code}.svg reference`);
+  if (!body.includes(`public/diagrams/guide-${code}.svg`)) docProblems.push(`${code}: no guide-${code}.svg reference`);
+  if (code !== 'en' && !body.includes(`OLYMPUS v${version}`)) docProblems.push(`${code}: no version stamp`);
+  const screens = read(`public/diagrams/screens-${code}.svg`) || '';
+  const guide = read(`public/diagrams/guide-${code}.svg`) || '';
+  if (!screens.includes(`v${version}`)) docProblems.push(`screens-${code}.svg is not v${version}`);
+  if (!guide.includes(`v${version}`)) docProblems.push(`guide-${code}.svg is not v${version}`);
+}
+// The brand header and the languages diagram also carry the release stamp;
+// a version bump that forgets them is documentation drift.
+for (const svg of ['header.svg', 'languages.svg']) {
+  const body = read(`public/${svg === 'header.svg' ? '' : 'diagrams/'}${svg}`) || '';
+  if (!body.includes(`v${version}`) && !body.includes(`>v${version}<`)) docProblems.push(`${svg} is not v${version}`);
+}
+check('D-12', 'all eight READMEs are complete and the localized screens/guide SVGs carry the current version', docProblems.length === 0, docProblems.join(' · '));
+
+// D-13 — "Latest" keeps only the newest release (the full history lives in
+// CHANGELOG.md). One bold release headline inside the English Latest block.
+const latestOnly = (() => {
+  const m = readme.match(/## Latest\s*\n([\s\S]*?)(?=\n## )/);
+  if (!m) return false;
+  return (m[1].match(/\*\*v\d+\.\d+\.\d+/g) || []).length === 1;
+})();
+check('D-13', 'README Latest carries only the newest release', latestOnly, 'Latest still lists more than one release headline');
+
+
 if (ARGS.includes('--json')) {
   console.log(JSON.stringify({ version, checks, failures }, null, 2));
 } else {

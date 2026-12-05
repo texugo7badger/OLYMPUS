@@ -54,6 +54,13 @@ for (const code of ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
   check(`README.${code}.md exists`, fs.existsSync(path.join(ROOT, `README.${code}.md`)));
   check(`lang-${code}.svg exists`, fs.existsSync(path.join(ROOT, 'public', 'diagrams', `lang-${code}.svg`)));
 }
+for (const code of ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
+  for (const kind of ['screens', 'guide']) {
+    const file = path.join(ROOT, 'public', 'diagrams', `${kind}-${code}.svg`);
+    const body = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '';
+    check(`${kind}-${code}.svg is stamped v${version}`, body.includes(`v${version}`), 'missing or stale version stamp');
+  }
+}
 check('economy-flow.svg exists', fs.existsSync(path.join(ROOT, 'public', 'diagrams', 'economy-flow.svg')));
 if (notes) check('release notes file exists', fs.existsSync(notes), notes);
 
