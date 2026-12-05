@@ -889,4 +889,12 @@ ok('PN26: the image ladder exposes quality, cost AND time; the interview has all
   assert.match(interview, /start: 'ابدأ'/);
 });
 
+
+ok('PN27: the Arabic language card is anchored inside its card (no clip over the icon)', () => {
+  const svg = src('public/diagrams/languages.svg');
+  assert.match(svg, /Noto Sans Arabic/);
+  assert.match(svg, /text-anchor="start"[^>]*>العربية/);
+  assert.doesNotMatch(svg, /direction="rtl">العربية/);
+});
+
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

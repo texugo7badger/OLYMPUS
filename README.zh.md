@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · README.zh.md</sub>
 
-> ****v0.1.24-hotfix.1 — 时间与 i18n。** 关键回路发现并修复了唯一缺失的媒体要求：每个图像档位现在在 Atelier 和 [MEDIA.md](MEDIA.md) 中显示 **质量 · 成本 · 时间**（诚实估算，不是保证）。它还验证了单一策略（各处 `GO Balanced`，`GO Ultra = extreme`）、statusbar 的 `step / list / 发票未知` 芯片、浅色主题的 Parthenon 与 brain，以及葡萄牙语的 God Intelligence/Activity 仪表盘。i18n 长尾保留在 v0.1.25 清单中。v0.1.24 的完整说明仍在 [CHANGELOG.md](CHANGELOG.md)。**
+> ****v0.1.24-hotfix.2 — 阿拉伯语卡片。** `languages.svg` 的阿拉伯语卡片现在使用卡片内的 RTL 末端锚点和阿拉伯语字体渲染 **العربية**，不再在 AR 图标上被裁剪。hotfix.1 的时间/i18n 工作保持不变；i18n 长尾留给 v0.1.25。完整说明见 [CHANGELOG.md](CHANGELOG.md)。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-**v0.1.24-hotfix.1 — 时间与 i18n。** 关键回路发现并修复了唯一缺失的媒体要求：每个图像档位现在在 Atelier 和 [MEDIA.md](MEDIA.md) 中显示 **质量 · 成本 · 时间**（诚实估算，不是保证）。它还验证了单一策略（各处 `GO Balanced`，`GO Ultra = extreme`）、statusbar 的 `step / list / 发票未知` 芯片、浅色主题的 Parthenon 与 brain，以及葡萄牙语的 God Intelligence/Activity 仪表盘。i18n 长尾保留在 v0.1.25 清单中。v0.1.24 的完整说明仍在 [CHANGELOG.md](CHANGELOG.md)。
+**v0.1.24-hotfix.2 — 阿拉伯语卡片。** `languages.svg` 的阿拉伯语卡片现在使用卡片内的 RTL 末端锚点和阿拉伯语字体渲染 **العربية**，不再在 AR 图标上被裁剪。hotfix.1 的时间/i18n 工作保持不变；i18n 长尾留给 v0.1.25。完整说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 架构一览
 
@@ -301,4 +301,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

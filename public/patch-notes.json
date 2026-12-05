@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.24-hotfix.1",
+  "current": "0.1.24-hotfix.2",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,15 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.24-hotfix.2",
+      "date": "2026-12-05",
+      "title": "Arabic language card",
+      "highlights": [
+        "languages.svg now renders العربية with an RTL end anchor and an Arabic font stack inside the card — no clipping over the AR icon.",
+        "PN27 pins the anchor/font; runtime 53/53. The hotfix.1 time/i18n work is unchanged."
+      ]
+    },
     {
       "version": "0.1.24-hotfix.1",
       "date": "2026-12-05",

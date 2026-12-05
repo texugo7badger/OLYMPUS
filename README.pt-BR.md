@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · README.pt-BR.md</sub>
 
-> ****v0.1.24-hotfix.1 — Tempo & i18n.** O loop crítico encontrou e corrigiu o único requisito de mídia em falta: cada rung de imagem mostra agora **qualidade · custo · tempo** no Atelier e no [MEDIA.md](MEDIA.md) (estimativas honestas, nunca garantias). Também verificou a estratégia única (`GO Balanced` em todo o lado, `GO Ultra = extremo`), o chip da statusbar `step / list / fatura desconhecida`, o Parthenon e o brain no tema claro, e os dashboards God Intelligence/Atividade em português. A cauda longa de i18n fica na lista da v0.1.25. As notas completas da v0.1.24 ficam no [CHANGELOG.md](CHANGELOG.md).**
+> ****v0.1.24-hotfix.2 — Cartão árabe.** O cartão árabe do `languages.svg` renderiza agora **العربية** com âncora RTL dentro do cartão e uma fonte árabe própria — sem corte sobre o ícone AR. O trabalho de tempo/i18n da hotfix.1 mantém-se; a cauda longa de i18n fica para a v0.1.25. Notas completas no [CHANGELOG.md](CHANGELOG.md).**
 
 ## Início rápido
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-**v0.1.24-hotfix.1 — Tempo & i18n.** O loop crítico encontrou e corrigiu o único requisito de mídia em falta: cada rung de imagem mostra agora **qualidade · custo · tempo** no Atelier e no [MEDIA.md](MEDIA.md) (estimativas honestas, nunca garantias). Também verificou a estratégia única (`GO Balanced` em todo o lado, `GO Ultra = extremo`), o chip da statusbar `step / list / fatura desconhecida`, o Parthenon e o brain no tema claro, e os dashboards God Intelligence/Atividade em português. A cauda longa de i18n fica na lista da v0.1.25. As notas completas da v0.1.24 ficam no [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.2 — Cartão árabe.** O cartão árabe do `languages.svg` renderiza agora **العربية** com âncora RTL dentro do cartão e uma fonte árabe própria — sem corte sobre o ícone AR. O trabalho de tempo/i18n da hotfix.1 mantém-se; a cauda longa de i18n fica para a v0.1.25. Notas completas no [CHANGELOG.md](CHANGELOG.md).
 
 ## Arquitetura num relance
 
@@ -301,4 +301,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

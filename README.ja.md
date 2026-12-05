@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · README.ja.md</sub>
 
-> ****v0.1.24-hotfix.1 — 時間と i18n。** クリティカルループで、欠けていたメディア要件を1つ発見して修正しました。各画像 rung は Atelier と [MEDIA.md](MEDIA.md) で **品質 · コスト · 時間** を表示します（正直な見積もりで、保証ではありません）。単一戦略（どこでも `GO Balanced`、`GO Ultra = extreme`）、statusbar の `step / list / 請求書不明` チップ、ライトテーマの Parthenon と brain、ポルトガル語の God Intelligence/Activity ダッシュボードも検証済みです。i18n の長い尾は v0.1.25 のリストに残ります。v0.1.24 の完全なノートは [CHANGELOG.md](CHANGELOG.md) にあります。**
+> ****v0.1.24-hotfix.2 — アラビア語カード。** `languages.svg` のアラビア語カードは、カード内の RTL エンドアンカーとアラビア語フォントで **العربية** を表示するようになりました。AR アイコンの上で切れることはありません。hotfix.1 の時間/i18n 作業は変更なし。i18n の長い尾は v0.1.25 に残ります。完全なノートは [CHANGELOG.md](CHANGELOG.md)。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-**v0.1.24-hotfix.1 — 時間と i18n。** クリティカルループで、欠けていたメディア要件を1つ発見して修正しました。各画像 rung は Atelier と [MEDIA.md](MEDIA.md) で **品質 · コスト · 時間** を表示します（正直な見積もりで、保証ではありません）。単一戦略（どこでも `GO Balanced`、`GO Ultra = extreme`）、statusbar の `step / list / 請求書不明` チップ、ライトテーマの Parthenon と brain、ポルトガル語の God Intelligence/Activity ダッシュボードも検証済みです。i18n の長い尾は v0.1.25 のリストに残ります。v0.1.24 の完全なノートは [CHANGELOG.md](CHANGELOG.md) にあります。
+**v0.1.24-hotfix.2 — アラビア語カード。** `languages.svg` のアラビア語カードは、カード内の RTL エンドアンカーとアラビア語フォントで **العربية** を表示するようになりました。AR アイコンの上で切れることはありません。hotfix.1 の時間/i18n 作業は変更なし。i18n の長い尾は v0.1.25 に残ります。完全なノートは [CHANGELOG.md](CHANGELOG.md)。
 
 ## アーキテクチャ概観
 
@@ -301,4 +301,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · README.es.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · README.es.md</sub>
 
-> ****v0.1.24-hotfix.1 — Tiempo e i18n.** El loop crítico encontró y corrigió el único requisito de medios que faltaba: cada rung de imagen muestra ahora **calidad · coste · tiempo** en el Atelier y en [MEDIA.md](MEDIA.md) (estimaciones honestas, nunca garantías). También verificó la estrategia única (`GO Balanced` en todas partes, `GO Ultra = extremo`), el chip de la statusbar `step / list / factura desconocida`, el Partenón y el brain en tema claro, y los dashboards God Intelligence/Actividad en portugués. La cola larga de i18n queda en la lista de v0.1.25. Las notas completas de v0.1.24 siguen en [CHANGELOG.md](CHANGELOG.md).**
+> ****v0.1.24-hotfix.2 — Tarjeta árabe.** La tarjeta árabe de `languages.svg` renderiza ahora **العربية** con ancla RTL dentro de la tarjeta y una fuente árabe propia, sin recorte sobre el icono AR. El trabajo de tiempo/i18n de la hotfix.1 se mantiene; la cola larga de i18n queda para v0.1.25. Notas completas en [CHANGELOG.md](CHANGELOG.md).**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-**v0.1.24-hotfix.1 — Tiempo e i18n.** El loop crítico encontró y corrigió el único requisito de medios que faltaba: cada rung de imagen muestra ahora **calidad · coste · tiempo** en el Atelier y en [MEDIA.md](MEDIA.md) (estimaciones honestas, nunca garantías). También verificó la estrategia única (`GO Balanced` en todas partes, `GO Ultra = extremo`), el chip de la statusbar `step / list / factura desconocida`, el Partenón y el brain en tema claro, y los dashboards God Intelligence/Actividad en portugués. La cola larga de i18n queda en la lista de v0.1.25. Las notas completas de v0.1.24 siguen en [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.2 — Tarjeta árabe.** La tarjeta árabe de `languages.svg` renderiza ahora **العربية** con ancla RTL dentro de la tarjeta y una fuente árabe propia, sin recorte sobre el icono AR. El trabajo de tiempo/i18n de la hotfix.1 se mantiene; la cola larga de i18n queda para v0.1.25. Notas completas en [CHANGELOG.md](CHANGELOG.md).
 
 ## Arquitectura de un vistazo
 
@@ -301,4 +301,4 @@ Todos los contribuidores deben aceptar el [Contributor License Agreement (CLA)](
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>

@@ -63,7 +63,7 @@
   <rect x="870" y="310" width="250" height="130" rx="12" fill="#10141A" stroke="#B79BE0" stroke-width="1" opacity="1"/>
   <rect x="888" y="328" width="34" height="34" rx="17" fill="#0E1118" stroke="#B79BE0" stroke-width="1" opacity="1"/>
   <text x="905" y="350" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#B79BE0" opacity="1">AR</text>
-  <text x="936" y="350" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1" direction="rtl">العربية</text>
+  <text x="936" y="350" font-family="'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif" font-size="18" font-weight="600" text-anchor="start" fill="#D6DEE5" opacity="1">العربية</text>
   <text x="888" y="386" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="1.2" text-anchor="start" fill="#8A94A6" opacity="1">Arabic · RTL</text>
   <text x="888" y="408" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="0" text-anchor="start" fill="#B79BE0" opacity="1">ar-SA · core 332/332</text>
   <rect x="888" y="420" width="214" height="4" rx="2" fill="#1C2044" stroke="none" stroke-width="1" opacity="1"/>
@@ -73,5 +73,5 @@
   <text x="80" y="520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1">app chrome · terminal · build queue · projects · references · studio · god names and domains</text>
   <text x="80" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="0" text-anchor="start" fill="#8A94A6" opacity="1">missing keys fall back to English — a partial dictionary never renders blank</text>
   <text x="80" y="564" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="0" text-anchor="start" fill="#8A94A6" opacity="1">the chat carries the language to the model; voice uses the matching speech locale</text>
-  <text x="60" y="640" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="1.2" text-anchor="start" fill="#8A94A6" opacity="1">OLYMPUS · v0.1.24-hotfix.1 · the same machine speaks the user’s language, not a translation layer</text>
+  <text x="60" y="640" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="1.2" text-anchor="start" fill="#8A94A6" opacity="1">OLYMPUS · v0.1.24-hotfix.2 · the same machine speaks the user’s language, not a translation layer</text>
 </svg>

@@ -2,6 +2,17 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.24-hotfix.2] — 2026-12-05
+
+### Arabic language card
+
+- `public/diagrams/languages.svg` now renders **العربية** with
+  `text-anchor="end"` + `direction="rtl"` and an Arabic font stack
+  (`Noto Sans Arabic`, `Segoe UI`, Tahoma). The word sits inside the card,
+  right of the AR icon, instead of being clipped over it.
+- PN27 pins the anchor/font; runtime **53/53**. The hotfix.1 time/i18n work is
+  unchanged and the v0.1.25 i18n list remains.
+
 ## [v0.1.24-hotfix.1] — 2026-12-05
 
 ### Time & i18n polish (critical loop)

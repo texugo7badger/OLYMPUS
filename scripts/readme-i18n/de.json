@@ -1,6 +1,6 @@
 {
   "tagline": "Geringe Kosten. Exzellente Qualität. Lokal, wenn nötig.",
-  "latest": "**v0.1.24-hotfix.1 — Zeit & i18n.** Die kritische Schleife fand und schloss die eine fehlende Medienanforderung: Jede Bild-Stufe zeigt jetzt **Qualität · Kosten · Zeit** im Atelier und in [MEDIA.md](MEDIA.md) (ehrliche Schätzungen, keine Garantien). Sie verifizierte außerdem die eine Strategie (`GO Balanced` überall, `GO Ultra = extrem`), den Statusbar-Chip `step / list / Rechnung unbekannt`, Parthenon und Brain im hellen Theme sowie die God-Intelligence/Activity-Dashboards auf Portugiesisch. Der i18n-Langschwanz bleibt auf der v0.1.25-Liste. Die vollständigen v0.1.24-Notizen stehen im [CHANGELOG.md](CHANGELOG.md).",
+  "latest": "**v0.1.24-hotfix.2 — Arabische Karte.** Die arabische Karte in `languages.svg` zeigt **العربية** jetzt mit RTL-Endanker innerhalb der Karte und einer arabischen Schrift — kein Abschneiden über dem AR-Symbol. Die Zeit-/i18n-Arbeit aus Hotfix.1 bleibt unverändert; der i18n-Langschwanz bleibt für v0.1.25. Vollständige Notizen in [CHANGELOG.md](CHANGELOG.md).",
   "quickTitle": "Schnellstart",
   "quickLead": "**Fünf Befehle vom sauberen Clone bis zur Desktop-App.**",
   "quickAfter": "`npm start` öffnet OLYMPUS in einem eigenen Desktop-Fenster. Die erste Terminal-Nachricht startet die Warm-Session; jede weitere nutzt denselben Kontext.",

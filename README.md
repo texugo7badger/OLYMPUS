@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.24-hotfix.1 — Time & i18n polish.** The critical loop found and fixed the one missing media requirement: every image rung now shows **quality · cost · time** in the Atelier and in [MEDIA.md](MEDIA.md) (honest wall-clock estimates, never guarantees). It also verified the single strategy (`GO Balanced` everywhere, `GO Ultra = extreme`), the statusbar `step / list / invoice unknown` chip, the Parthenon and brain in light mode, and the God Intelligence/Recent Activity dashboards in Portuguese. The remaining i18n long tail is the v0.1.25 list. Full v0.1.24 notes remain in [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.2 — Arabic language card.** The `languages.svg` Arabic card now renders **العربية** with an RTL end anchor and an Arabic font stack inside the card — no clipping over the AR icon. The time/i18n work from hotfix.1 is unchanged; the v0.1.25 i18n long tail remains. Full notes in [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
 

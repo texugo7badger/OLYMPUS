@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · README.ar.md</sub>
 
-> ****v0.1.24-hotfix.1 — الوقت وi18n.** وجدت الحلقة الحرجة متطلب الوسائط الوحيد المفقود وأصلحته: كل درجة صور تعرض الآن **الجودة · التكلفة · الوقت** في Atelier و[MEDIA.md](MEDIA.md) (تقديرات صادقة، وليست ضمانات). تحققت أيضًا من الاستراتيجية الواحدة (`GO Balanced` في كل مكان، `GO Ultra = أقصى`)، وشريحة statusbar `step / list / الفاتورة غير معروفة`، وParthenon والدماغ في السمة الفاتحة، ولوحات God Intelligence/Activity بالبرتغالية. تبقى ذيل i18n الطويل في قائمة v0.1.25. تبقى ملاحظات v0.1.24 الكاملة في [CHANGELOG.md](CHANGELOG.md).**
+> ****v0.1.24-hotfix.2 — بطاقة اللغة العربية.** تعرض بطاقة العربية في `languages.svg` الآن **العربية** بمرساة RTL داخل البطاقة وخط عربي مخصص — دون قص فوق أيقونة AR. يبقى عمل الوقت/i18n من hotfix.1 كما هو؛ ويبقى ذيل i18n الطويل في v0.1.25. الملاحظات الكاملة في [CHANGELOG.md](CHANGELOG.md).**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-**v0.1.24-hotfix.1 — الوقت وi18n.** وجدت الحلقة الحرجة متطلب الوسائط الوحيد المفقود وأصلحته: كل درجة صور تعرض الآن **الجودة · التكلفة · الوقت** في Atelier و[MEDIA.md](MEDIA.md) (تقديرات صادقة، وليست ضمانات). تحققت أيضًا من الاستراتيجية الواحدة (`GO Balanced` في كل مكان، `GO Ultra = أقصى`)، وشريحة statusbar `step / list / الفاتورة غير معروفة`، وParthenon والدماغ في السمة الفاتحة، ولوحات God Intelligence/Activity بالبرتغالية. تبقى ذيل i18n الطويل في قائمة v0.1.25. تبقى ملاحظات v0.1.24 الكاملة في [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.2 — بطاقة اللغة العربية.** تعرض بطاقة العربية في `languages.svg` الآن **العربية** بمرساة RTL داخل البطاقة وخط عربي مخصص — دون قص فوق أيقونة AR. يبقى عمل الوقت/i18n من hotfix.1 كما هو؛ ويبقى ذيل i18n الطويل في v0.1.25. الملاحظات الكاملة في [CHANGELOG.md](CHANGELOG.md).
 
 ## البنية في لمحة
 
@@ -303,6 +303,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

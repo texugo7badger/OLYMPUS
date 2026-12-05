@@ -1,6 +1,6 @@
 {
   "tagline": "Custo baixo. Qualidade excelente. Local quando precisas.",
-  "latest": "**v0.1.24-hotfix.1 — Tempo & i18n.** O loop crítico encontrou e corrigiu o único requisito de mídia em falta: cada rung de imagem mostra agora **qualidade · custo · tempo** no Atelier e no [MEDIA.md](MEDIA.md) (estimativas honestas, nunca garantias). Também verificou a estratégia única (`GO Balanced` em todo o lado, `GO Ultra = extremo`), o chip da statusbar `step / list / fatura desconhecida`, o Parthenon e o brain no tema claro, e os dashboards God Intelligence/Atividade em português. A cauda longa de i18n fica na lista da v0.1.25. As notas completas da v0.1.24 ficam no [CHANGELOG.md](CHANGELOG.md).",
+  "latest": "**v0.1.24-hotfix.2 — Cartão árabe.** O cartão árabe do `languages.svg` renderiza agora **العربية** com âncora RTL dentro do cartão e uma fonte árabe própria — sem corte sobre o ícone AR. O trabalho de tempo/i18n da hotfix.1 mantém-se; a cauda longa de i18n fica para a v0.1.25. Notas completas no [CHANGELOG.md](CHANGELOG.md).",
   "quickTitle": "Início rápido",
   "quickLead": "**Cinco comandos de um clone limpo até à app desktop.**",
   "quickAfter": "`npm start` abre o OLYMPUS na sua própria janela desktop. A primeira mensagem no terminal arranca a sessão warm; todas as seguintes reutilizam o mesmo contexto.",

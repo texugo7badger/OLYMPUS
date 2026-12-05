@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · README.de.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · README.de.md</sub>
 
-> ****v0.1.24-hotfix.1 — Zeit & i18n.** Die kritische Schleife fand und schloss die eine fehlende Medienanforderung: Jede Bild-Stufe zeigt jetzt **Qualität · Kosten · Zeit** im Atelier und in [MEDIA.md](MEDIA.md) (ehrliche Schätzungen, keine Garantien). Sie verifizierte außerdem die eine Strategie (`GO Balanced` überall, `GO Ultra = extrem`), den Statusbar-Chip `step / list / Rechnung unbekannt`, Parthenon und Brain im hellen Theme sowie die God-Intelligence/Activity-Dashboards auf Portugiesisch. Der i18n-Langschwanz bleibt auf der v0.1.25-Liste. Die vollständigen v0.1.24-Notizen stehen im [CHANGELOG.md](CHANGELOG.md).**
+> ****v0.1.24-hotfix.2 — Arabische Karte.** Die arabische Karte in `languages.svg` zeigt **العربية** jetzt mit RTL-Endanker innerhalb der Karte und einer arabischen Schrift — kein Abschneiden über dem AR-Symbol. Die Zeit-/i18n-Arbeit aus Hotfix.1 bleibt unverändert; der i18n-Langschwanz bleibt für v0.1.25. Vollständige Notizen in [CHANGELOG.md](CHANGELOG.md).**
 
 ## Schnellstart
 
@@ -76,7 +76,7 @@ Die Differenz ist kein Rabattgutschein: Es sind Cache-Hits, Routing zur richtige
 
 ## Letzte Version
 
-**v0.1.24-hotfix.1 — Zeit & i18n.** Die kritische Schleife fand und schloss die eine fehlende Medienanforderung: Jede Bild-Stufe zeigt jetzt **Qualität · Kosten · Zeit** im Atelier und in [MEDIA.md](MEDIA.md) (ehrliche Schätzungen, keine Garantien). Sie verifizierte außerdem die eine Strategie (`GO Balanced` überall, `GO Ultra = extrem`), den Statusbar-Chip `step / list / Rechnung unbekannt`, Parthenon und Brain im hellen Theme sowie die God-Intelligence/Activity-Dashboards auf Portugiesisch. Der i18n-Langschwanz bleibt auf der v0.1.25-Liste. Die vollständigen v0.1.24-Notizen stehen im [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.2 — Arabische Karte.** Die arabische Karte in `languages.svg` zeigt **العربية** jetzt mit RTL-Endanker innerhalb der Karte und einer arabischen Schrift — kein Abschneiden über dem AR-Symbol. Die Zeit-/i18n-Arbeit aus Hotfix.1 bleibt unverändert; der i18n-Langschwanz bleibt für v0.1.25. Vollständige Notizen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Architektur auf einen Blick
 
@@ -301,4 +301,4 @@ Alle Beitragenden müssen dem [Contributor License Agreement (CLA)](CLA.md) zust
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.1 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.2 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>
