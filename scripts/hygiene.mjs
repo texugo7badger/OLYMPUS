@@ -32,6 +32,7 @@ const checks = [
   { name: 'privacy', cmd: 'npm', args: ['run', 'repo:privacy'] },
   { name: 'suite-manifest', cmd: 'node', args: ['scripts/suites-manifest.mjs'] },
   { name: 'audit-high', cmd: 'npm', args: ['audit', '--audit-level=high'] },
+  { name: 'extension-audit', cmd: 'npm', args: ['audit', '--audit-level=high'], cwd: path.join(ROOT, 'extensions/vscode-olympus') },
   ...(withBattery ? [{ name: 'battery', cmd: 'npm', args: ['run', 'battery'] }] : []),
 ];
 
@@ -39,7 +40,7 @@ let failed = 0;
 const results = [];
 for (const c of checks) {
   const started = Date.now();
-  const r = spawnSync(c.cmd, c.args, { cwd: ROOT, encoding: 'utf-8', timeout: c.name === 'battery' ? 3_600_000 : 600_000 });
+  const r = spawnSync(c.cmd, c.args, { cwd: c.cwd || ROOT, encoding: 'utf-8', timeout: c.name === 'battery' ? 3_600_000 : 600_000 });
   const ok = r.status === 0;
   const secs = ((Date.now() - started) / 1000).toFixed(1);
   results.push({ name: c.name, ok, ms: Date.now() - started });

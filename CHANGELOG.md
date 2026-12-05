@@ -2,6 +2,26 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.19] — 2026-12-05
+
+### Security and status bar fit
+
+- **Clean install restored:** `node-gyp` 13.1.0 + `tar` 8.0.2; the native
+  `better-sqlite3` build no longer fails with `extract needs input or file`.
+- **Extension security:** `ws` 8.22.0 → **8.23.1** and `minimatch` 11.0.5 →
+  **11.0.10**; the extension audit is now **0 vulnerabilities**.
+- **Root audit:** `glob` 14.0.6 (scoped to `@opencode/util`), the unused
+  `@tarquinen/opencode-dcp` optional dependency removed, and the safe
+  Dependabot patches folded in (`isomorphic-git` 1.44.19, `concurrently`
+  10.0.7, `eslint-config-next` 16.4.6, `@opencode-ai/plugin` 1.19.6).
+- **CI/Dependabot:** a dedicated `extension-audit` job, extension path filters
+  and a Dependabot entry; `hygiene` is now 8 gates (root + extension audit).
+- **Status bar fit:** the redundant `$` shortcut is gone (Cost stays in the
+  ActivityBar); `agents` is ordered before `conf`, its word label drops at
+  narrow widths before the number, and no label is clipped mid-word.
+- **Gates:** hygiene 8/8, tsc/lint/docs/strategy-sync/privacy/audit-high,
+  `build:app` and the standalone verifier.
+
 ## [v0.1.18] — 2026-12-04
 
 ### GO Ultra and planner-sized hops

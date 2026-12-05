@@ -2,7 +2,9 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.18 · 2026-12-04 · **QUALITY RELEASE — GO Ultra and planner-sized hops.** 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign. The last full 72-suite stable gate remains v0.1.17.
+> v0.1.19 · 2026-12-05 · **SECURITY RELEASE — clean install and extension audit.** node-gyp 13.1.0 + tar 8.0.2, extension ws 8.23.1 + minimatch 11.0.10, root glob 14.0.6, extension audit in CI, status bar agents priority. The last full 72-suite stable gate remains v0.1.17.
+>
+> v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >
 > v0.1.17 was the stable release — Share links and OpenCode 2.4.4. One repository screen; the status bar never clips labels; one branded loader language; clean boot without a project; hibernate keeps a taskbar/alt-tab window; Logs is six runtime tabs; the Vault panel separates 242 active from 1,041 archived and reports 0 quick circuits. 66 hermetic suites, 8/8 hygiene and the v0.1.6 UI gate are green. v0.1.4 delivered the Resonance Index (609 signatures, 0 fake quick circuits), the Build Compiler (validated derived loadouts, evidence-gated promotion), the RLM envelope (depth 2, 4 children, budget-capped), the embedding cache and the background index job. **v0.1.5 is the previous stable; v0.1.4 remains a prerelease.** The 100-hop
 > certification passed (100/100 script hops, evidence linked below); the

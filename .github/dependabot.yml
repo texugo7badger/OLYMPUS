@@ -21,6 +21,19 @@ updates:
         patterns:
           - '@xterm/*'
 
+  - package-ecosystem: 'npm'
+    directory: '/extensions/vscode-olympus'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 3
+    labels:
+      - 'dependencies'
+    groups:
+      vscode-extension:
+        patterns:
+          - '*'
+
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:

@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useOlympus, GOD_ICONS } from '@/lib/olympus-store';
 import {
- Wifi, WifiOff, DollarSign, Key, Terminal,
+ Wifi, WifiOff, Key, Terminal,
  Minus, Square, X, Copy, PanelLeftClose, PanelLeftOpen,
  Lightbulb, Gauge, Layers, Users, Sparkles as StudioIcon, Mic, Smartphone, Gem, Newspaper,
 } from 'lucide-react';
@@ -79,7 +79,6 @@ export default function StatusBar({
  const workingGods = useWorkingGods();
  const sseConnected = useOlympus(s => s.sseConnected);
  const eventsCount = useOlympus(s => s.events.length);
- const setLeftPane = useOlympus(s => s.setLeftPane);
  const focusMode = useOlympus(s => s.focusMode);
  const toggleFocusMode = useOlympus(s => s.toggleFocusMode);
  const [apiConfigOpen, setApiConfigOpen] = useState(false);
@@ -138,7 +137,11 @@ export default function StatusBar({
  const hideDiag = winWidth < 2000;
  const hideSseText = winWidth < 1240;
  const hideApiText = winWidth < 1180;
- const hideBrainContext = winWidth < 980;
+ // v0.1.19 — agents is the metric the user asked to keep visible: it is
+ // ordered before `conf`, and its word label drops before the number.
+ const hideInstincts = winWidth < 1200;
+ const hideConf = winWidth < 1600;
+ const hideAgentsLabel = winWidth < 1500;
 
  const showCustomWindowControls = shouldShowCustomWindowControls();
 
@@ -156,7 +159,7 @@ export default function StatusBar({
  <span>OLYMPUS</span>
               {!hideVersion && (
    <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.18'}
+     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.19'}
    </span>
 )}
    <button
@@ -286,8 +289,8 @@ export default function StatusBar({
 	 {/* Brain metrics with icons + text labels. Labels never collapse;
 	 on a narrow window the context pair drops as a whole, while skills and
 	 agents stay readable. */}
- <div className="flex items-center gap-1.5 shrink-0" aria-label={t('status.brainMetrics', language)}>
- {!hideBrainContext && (
+ <div className="flex items-center gap-1 shrink-0" aria-label={t('status.brainMetrics', language)}>
+ {!hideInstincts && (
         <>
  <span className="flex items-center gap-1 text-olympus-green" data-tip="Active instinct files (seed + empirical); the archive is shown in the Vault panel" data-status-label="instincts">
  <Lightbulb size={11} />
@@ -295,14 +298,8 @@ export default function StatusBar({
  <span className="text-olympus-text-dim text-[10px] whitespace-nowrap">{t('status.instincts', language)}</span>
  </span>
  <span className="text-olympus-text-dim">·</span>
- <span className="flex items-center gap-1 text-olympus-green" data-tip="Average active instinct confidence (0.00 – 1.00)" data-status-label="conf">
- <Gauge size={11} />
- <span>{(health?.avg_confidence ?? 0).toFixed(2)}</span>
- <span className="text-olympus-text-dim text-[10px] whitespace-nowrap">{t('status.conf', language)}</span>
- </span>
         </>
       )}
- <span className="text-olympus-text-dim">·</span>
  <span className="flex items-center gap-1 text-olympus-cyan" data-tip="Total installed skills" data-status-label="skills">
  <Layers size={11} />
  <span>{health?.total_skills ?? 0}</span>
@@ -312,22 +309,23 @@ export default function StatusBar({
  <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-olympus-purple" data-tip={`${health?.total_agents ?? 0} gods + demigods`} data-status-label="agents">
  <Users size={11} />
  <span className="tabular-nums">{health?.total_agents ?? 0}</span>
- <span className="text-olympus-text-dim text-[10px] whitespace-nowrap">{t('status.agents', language)}</span>
+ {!hideAgentsLabel && <span className="text-olympus-text-dim text-[10px] whitespace-nowrap">{t('status.agents', language)}</span>}
  </span>
+ {!hideConf && (
+        <>
+ <span className="text-olympus-text-dim">·</span>
+ <span className="flex items-center gap-1 text-olympus-green" data-tip="Average active instinct confidence (0.00 – 1.00)" data-status-label="conf">
+ <Gauge size={11} />
+ <span>{(health?.avg_confidence ?? 0).toFixed(2)}</span>
+ <span className="text-olympus-text-dim text-[10px] whitespace-nowrap">{t('status.conf', language)}</span>
+ </span>
+        </>
+      )}
  </div>
  </div>
 
  {/* RIGHT SIDE: cost + SSE + APIs (NO window controls — they're on the left now) */}
  <div className="flex min-w-0 shrink-0 items-center gap-3" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
- <button
- onClick={() => setLeftPane('cost')}
- aria-label={t('nav.cost', language)}
- data-tip={t('nav.cost', language)}
- className="flex items-center justify-center w-6 h-5 rounded text-olympus-gold/80 hover:text-olympus-gold hover:bg-olympus-gold/10 transition-colors"
- >
- <DollarSign size={11} />
- </button>
- <div className="w-px h-3 bg-olympus-gold/15" />
  <div className="flex items-center gap-1.5">
  {sseConnected
  ? <Wifi size={12} className="text-olympus-green" />

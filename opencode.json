@@ -109,7 +109,7 @@
     "artemis": {
       "description": "Security Warden — Penetration testing, threat modeling, compliance, secrets hygiene.",
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/artemis.txt}",
       "tools": {
         "read": true,
@@ -143,7 +143,7 @@
     "athena": {
       "description": "Frontend Strategist — React/Next.js patterns, design systems, a11y, performance, visual verification.",
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/athena.txt}",
       "tools": {
         "read": true,
@@ -177,7 +177,7 @@
     "dionysus": {
       "description": "Quality Engineer — TDD, E2E, performance testing, evidence collection, mutation testing.",
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/dionysus.txt}",
       "tools": {
         "read": true,
@@ -211,7 +211,7 @@
     "hephaestus": {
       "description": "Backend Forgemaster — Multi-language code review, build resolution, API design, refactoring.",
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/hephaestus.txt}",
       "tools": {
         "read": true,
@@ -245,7 +245,7 @@
     "hermes": {
       "description": "Integration Messenger — MCP development, API integration, research, LLM architecture, webhooks, auth.",
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/hermes.txt}",
       "tools": {
         "read": true,
@@ -279,7 +279,7 @@
     "persephone": {
       "description": "Persistence Queen — Schema review, migrations, ETL, DBRE, query optimization, caching, ORM.",
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/persephone.txt}",
       "tools": {
         "read": true,
@@ -313,7 +313,7 @@
     "prometheus": {
       "description": "Firebringer — Docker, Terraform, SRE, incident response, release engineering, K8s, networking, FinOps.",
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/prometheus.txt}",
       "tools": {
         "read": true,
@@ -380,22 +380,22 @@
     },
     "a11y-auditor": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/a11y_auditor.txt}"
     },
     "api-designer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/api_designer.txt}"
     },
     "api-integrator": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/api_integrator.txt}"
     },
     "appsec-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/artemis/appsec_engineer.txt}"
     },
     "architect": {
@@ -415,27 +415,27 @@
     },
     "brand-guardian": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/brand_guardian.txt}"
     },
     "build-resolver": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/build_resolver.txt}"
     },
     "cache-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/cache_architect.txt}"
     },
     "code-verifier": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/code_verifier.txt}"
     },
     "dbre": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/dbre.txt}"
     },
     "docs-verifier": {
@@ -445,17 +445,17 @@
     },
     "e2e-runner": {
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/dionysus/e2e_runner.txt}"
     },
     "etl-pipeline-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/etl_pipeline_architect.txt}"
     },
     "event-stream-architect": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/event_stream_architect.txt}"
     },
     "evidence-collector": {
@@ -470,17 +470,17 @@
     },
     "frontend-reviewer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/frontend_reviewer.txt}"
     },
     "homelab-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/homelab_architect.txt}"
     },
     "incident-responder": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/incident_responder.txt}"
     },
     "instinct-curator": {
@@ -490,27 +490,27 @@
     },
     "iot-fleet-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/iot_fleet_engineer.txt}"
     },
     "k8s-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/k8s_engineer.txt}"
     },
     "mcp-builder": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/mcp_builder.txt}"
     },
     "migration-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/migration_engineer.txt}"
     },
     "mobile-app-builder": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/mobile_app_builder.txt}"
     },
     "multi-agent-architect": {
@@ -520,27 +520,27 @@
     },
     "network-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/network_architect.txt}"
     },
     "orm-specialist": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/orm_specialist.txt}"
     },
     "payments-billing-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/payments_billing_engineer.txt}"
     },
     "pentester": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/artemis/pentester.txt}"
     },
     "performance-optimizer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/performance_optimizer.txt}"
     },
     "planner": {
@@ -550,22 +550,22 @@
     },
     "query-optimizer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/query_optimizer.txt}"
     },
     "rag-pipeline-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/rag_pipeline_engineer.txt}"
     },
     "release-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/release_engineer.txt}"
     },
     "responsive-tester": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/responsive_tester.txt}"
     },
     "scope-gatekeeper": {
@@ -575,7 +575,7 @@
     },
     "script-reviewer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/script_reviewer.txt}"
     },
     "secrets-scanner": {
@@ -585,7 +585,7 @@
     },
     "security-reviewer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/artemis/security_reviewer.txt}"
     },
     "skill-indexer": {
@@ -600,17 +600,17 @@
     },
     "sre": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/sre.txt}"
     },
     "state-architect": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/state_architect.txt}"
     },
     "supply-chain-auditor": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/artemis/supply_chain_auditor.txt}"
     },
     "technical-writer": {
@@ -620,67 +620,67 @@
     },
     "terraform-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-5.6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/terraform_engineer.txt}"
     },
     "test-automation-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/dionysus/test_automation_engineer.txt}"
     },
     "threat-analyst": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/artemis/threat_analyst.txt}"
     },
     "ui-designer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/ui_designer.txt}"
     },
     "unit-test-author": {
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/dionysus/unit_test_author.txt}"
     },
     "ux-researcher": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/ux_researcher.txt}"
     },
     "visual-verifier": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/visual_verifier.txt}"
     },
     "voice-ai-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/voice_ai_engineer.txt}"
     },
     "webhook-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/webhook_engineer.txt}"
     },
     "image-generator": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/image_generator.txt}"
     },
     "vision-describer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/vision_describer.txt}"
     },
     "3d-asset-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hephaestus/3d_asset_engineer.txt}"
     },
     "2d-asset-designer": {
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/athena/2d_asset_designer.txt}"
     },
     "apollo-hop": {

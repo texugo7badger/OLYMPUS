@@ -6,11 +6,15 @@ on:
     paths:
       - 'package.json'
       - 'package-lock.json'
+      - 'extensions/vscode-olympus/package.json'
+      - 'extensions/vscode-olympus/package-lock.json'
       - '.github/workflows/security.yml'
   pull_request:
     paths:
       - 'package.json'
       - 'package-lock.json'
+      - 'extensions/vscode-olympus/package.json'
+      - 'extensions/vscode-olympus/package-lock.json'
       - '.github/workflows/security.yml'
   schedule:
     - cron: '0 6 * * 1'
@@ -37,4 +41,26 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Audit (fail on high/critical)
+        run: npm audit --audit-level=high
+
+  extension-audit:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: extensions/vscode-olympus/package-lock.json
+
+      - name: Install extension lockfile truth (no lifecycle scripts)
+        working-directory: extensions/vscode-olympus
+        run: npm ci --ignore-scripts
+
+      - name: Audit extension (fail on high/critical)
+        working-directory: extensions/vscode-olympus
         run: npm audit --audit-level=high

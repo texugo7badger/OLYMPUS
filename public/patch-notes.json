@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-04",
-  "current": "0.1.18",
+  "updatedAt": "2026-12-05",
+  "current": "0.1.19",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.4",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.4 passed the full gate on 2026-12-03 (v2 API, sessions, token usage, abort and schema all green)."
   },
   "releases": [
+    {
+      "version": "0.1.19",
+      "date": "2026-12-05",
+      "title": "Security and status bar fit",
+      "highlights": [
+        "Clean npm ci restored: node-gyp 13.1.0 + tar 8.0.2 — better-sqlite3 builds again and the CI core is green.",
+        "VS Code extension: ws 8.22.0 → 8.23.1 and minimatch 11.0.5 → 11.0.10; its audit is now 0 vulnerabilities.",
+        "Root: glob 14.0.6 scoped to @opencode/util, the unused @tarquinen/opencode-dcp optional dependency removed, and the safe Dependabot patches folded in.",
+        "Extension audit job + path filters + Dependabot entry; hygiene is now 8 gates (root + extension).",
+        "Status bar: redundant $ shortcut removed (Cost stays in the ActivityBar); agents is ordered before conf and never clips mid-word."
+      ]
+    },
     {
       "version": "0.1.18",
       "date": "2026-12-04",
