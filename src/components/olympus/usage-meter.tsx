@@ -81,7 +81,7 @@ export default function UsageMeter() {
 
   useEffect(() => {
     void load();
-    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 10_000);
+    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 60_000);
     const onSync = () => { void load(); };
     window.addEventListener('olympus:go-console-synced', onSync);
     return () => {

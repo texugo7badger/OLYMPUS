@@ -2,6 +2,28 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.19-hotfix.1] — 2026-12-05
+
+### Truth & Speed
+
+- **GO usage reset truth:** the console anchor now expires at its own
+  `resetAt` and after five minutes without a sync. A 99% reading captured
+  before the monthly reset is no longer presented as current, and it can no
+  longer pause upgrades or mislead the walk.
+- **Billing cycle from the console:** the period start is derived from the
+  console renewal (Jan 1 renewal → Dec 1 start) and persisted to
+  `go-plan.json` on every sync; the local month resets on the same day.
+- **Live sync:** a hidden authenticated GO console window reads the page
+  every 30s at boot (when an anchor already exists), so the percentage stays
+  live without keeping a window open. `OLYMPUS_GO_BACKGROUND_SYNC=0` opts out.
+- **Poll storm cut:** the 250ms brain tick, the 3s terminal queue pull and
+  several 2–15s timers are removed or slowed; GO usage panels use one slow
+  fallback plus the sync event instead of four independent polls.
+- **GPU fallback threshold:** two GPU crashes, not one, before software
+  rendering is persisted. `--reset-gpu` retries hardware acceleration.
+- **Build hygiene:** `.next/dev` and `.next/cache` are cleaned before the
+  production build; the standalone tracing audit is reported.
+
 ## [v0.1.19] — 2026-12-05
 
 ### Security and status bar fit

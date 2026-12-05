@@ -38,6 +38,8 @@ interface Usage {
   account?: {
     monthlyPct: number | null; h5Pct: number | null; weeklyPct: number | null;
     source: 'console' | 'mixed' | 'local'; weeklyResetAt: string; resetAt: string | null;
+    status?: 'missing' | 'fresh' | 'stale' | 'expired';
+    lastKnownPct?: number | null; lastKnownAt?: string | null; anchorAgeMs?: number | null;
   };
   windows: Record<WindowKey, { pct: number | null; model: string | null; resetAt: string | null }>;
   binding: { model: string; window: WindowKey; pct: number } | null;
@@ -125,7 +127,9 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
 
   useEffect(() => {
     void load();
-    const t = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 30_000);
+    // v0.1.19.1 — the sync event is the live path; the timer is only a
+    // fallback. Four panels polled this endpoint every 10–60s before.
+    const t = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 60_000);
     const onSync = () => { if (document.visibilityState !== 'hidden') void load(); };
     window.addEventListener('olympus:go-console-synced', onSync);
     return () => { clearInterval(t); window.removeEventListener('olympus:go-console-synced', onSync); };
@@ -177,7 +181,13 @@ export default function GoUsageBar({ token }: { token?: string | null }) {
         <Gauge size={10} className="text-olympus-cyan shrink-0" />
         <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">{data ? PLAN_LABEL[data.plan] : 'GO'}</span>
         <span className="min-w-0 flex-1 truncate text-[8px] font-mono text-olympus-text-dim" data-tip={hasAccount ? 'account-wide console anchor + local delta' : binding ? `${binding.model} · ${t(WINDOW_KEY[binding.window], language)}` : 'no ledger'}>
-          {unavailable ? t('go.usage.unavailable', language) : hasAccount ? `${t('go.usage.account', language)} ${fmtPct(accountPct.month)}` : binding ? `${binding.model} · ${t(WINDOW_KEY[binding.window], language)} ${fmtPct(binding.pct)}` : t('go.usage.noUsage', language)}
+          {unavailable ? t('go.usage.unavailable', language) : hasAccount
+            ? `${t('go.usage.account', language)} ${fmtPct(accountPct.month)}${account?.status === 'expired'
+              ? ' · cycle reset'
+              : account?.status === 'stale'
+                ? ` · last ${fmtPct(account.lastKnownPct ?? null)}${account.anchorAgeMs != null ? ` ${Math.round(account.anchorAgeMs / 60_000)}m` : ''}`
+                : ''}`
+            : binding ? `${binding.model} · ${t(WINDOW_KEY[binding.window], language)} ${fmtPct(binding.pct)}` : t('go.usage.noUsage', language)}
         </span>
         <button
           onClick={() => setOpen((v) => !v)}

@@ -77,7 +77,7 @@ export default function HitlGateToast() {
   useEffect(() => {
     if (!docVisible) return;
     fetchGates();
-    const iv = setInterval(fetchGates, 5000);
+    const iv = setInterval(fetchGates, 10_000);
     return () => clearInterval(iv);
   }, [fetchGates, docVisible]);
 

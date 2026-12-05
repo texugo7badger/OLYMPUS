@@ -98,7 +98,7 @@ export default function NotificationCenter() {
   useEffect(() => {
     void load();
     void loadPrefs();
-    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 15_000);
+    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 30_000);
     return () => clearInterval(iv);
   }, [load, loadPrefs]);
 
@@ -125,7 +125,7 @@ export default function NotificationCenter() {
       } catch { /* offline */ }
     };
     void loadLearnings(true);
-    const lv = setInterval(() => { if (document.visibilityState !== 'hidden') void loadLearnings(false); }, 10_000);
+    const lv = setInterval(() => { if (document.visibilityState !== 'hidden') void loadLearnings(false); }, 30_000);
     const onDown = (e: MouseEvent) => {
       const target = e.target as Node;
       if (wrapRef.current?.contains(target)) return;

@@ -29,6 +29,7 @@ interface Account {
   monthlyPct: number | null; h5Pct: number | null; weeklyPct: number | null;
   spendMonthUsd: number; spend5hUsd: number; spend7dUsd: number; capUsd: number | null;
   source: 'console' | 'mixed' | 'local'; anchorAt: string | null; anchorAgeMs: number | null;
+  status?: 'missing' | 'fresh' | 'stale' | 'expired'; lastKnownPct?: number | null; lastKnownAt?: string | null;
   weeklyResetAt: string; resetAt: string | null; requests: number | null; tokens: number | null;
   rollingResetAt?: string | null;
   modelMix: Array<{ model: string; pct: number }>;
@@ -110,7 +111,9 @@ export default function BurnPanel() {
     // ledger scan. A cold scan is ~10s on a large AIME ledger; a warm one is
     // instant.
     void load(false);
-    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(false); }, 60_000);
+    // v0.1.19.1 — live updates arrive on olympus:go-console-synced; the poll
+    // is a slow fallback, not the primary path.
+    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(false); }, 120_000);
     // v0.0.97 — the GO console frame posts a fresh anchor every 30s; follow it
     // immediately so the graph and the decision never trail the console.
     const onSync = () => { if (document.visibilityState !== 'hidden') void load(false); };
@@ -199,7 +202,13 @@ export default function BurnPanel() {
         <Flame size={12} className="text-olympus-gold" />
         <span className="text-[9px] font-mono uppercase tracking-[0.16em] text-olympus-gold">{t('burn.title', language)}</span>
         <span className="text-[8px] font-mono text-olympus-text-dim">
-          {loading && !data ? t('burn.reading', language) : (account?.source === 'console' || account?.source === 'mixed') ? `${t('cost.consoleAnchor', language)} · ${pct(account.monthlyPct)}${anchorAgeMin != null ? ` · ${anchorAgeMin}m` : ''}` : t('cost.syncRequired', language)}
+          {loading && !data ? t('burn.reading', language) : (account?.source === 'console' || account?.source === 'mixed')
+            ? `${t('cost.consoleAnchor', language)} · ${account?.status === 'expired'
+              ? 'cycle reset'
+              : account?.status === 'stale'
+                ? `last ${pct(account.lastKnownPct ?? null)}`
+                : pct(account.monthlyPct)}${anchorAgeMin != null ? ` · ${anchorAgeMin}m` : ''}`
+            : t('cost.syncRequired', language)}
           {data?.degraded ? ' · cached decision' : ''}
         </span>
         <button

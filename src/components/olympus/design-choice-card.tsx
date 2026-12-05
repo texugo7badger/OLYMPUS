@@ -89,7 +89,7 @@ export default function DesignChoiceCard({ onAnswer, conversationId }: Props) {
   useEffect(() => {
     if (!docVisible) return;
     load();
-    const iv = setInterval(load, 2000);
+    const iv = setInterval(load, 5_000);
     return () => clearInterval(iv);
   }, [docVisible, load]);
 

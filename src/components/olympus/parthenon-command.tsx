@@ -89,7 +89,7 @@ export default function ParthenonCommand({ health, patrol, projectSlug, onChat, 
 
   useEffect(() => {
     void load();
-    const iv = setInterval(() => { void load(); }, 10_000);
+    const iv = setInterval(() => { void load(); }, 30_000);
     return () => clearInterval(iv);
   }, [load]);
 

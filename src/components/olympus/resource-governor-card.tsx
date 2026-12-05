@@ -45,7 +45,7 @@ export default function ResourceGovernorCard() {
   useEffect(() => {
     if (!docVisible) return;
     void load();
-    const iv = setInterval(() => { void load(); }, 10_000);
+    const iv = setInterval(() => { void load(); }, 30_000);
     return () => clearInterval(iv);
   }, [docVisible, load]);
 

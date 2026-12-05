@@ -141,7 +141,7 @@ export default function TaskSheetModal({ hopId, lane, onClose }: { hopId: string
       }
     };
     void load(true);
-    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') void load(false); }, 5000);
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') void load(false); }, 15_000);
     return () => { cancelled = true; clearInterval(timer); };
   }, [hopId, lane]);
 

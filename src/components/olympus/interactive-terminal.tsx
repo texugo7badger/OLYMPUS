@@ -1483,7 +1483,9 @@ export default function InteractiveTerminal() {
         .catch(() => { /* offline */ });
     };
     pull();
-    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') pull(); }, 3_000);
+    // v0.1.19.1 — olympus:prompt-queued already pulls immediately; the poll
+    // is a slow safety net. 3s × an always-mounted terminal was pure noise.
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') pull(); }, 15_000);
     return () => { live = false; clearInterval(timer); };
   }, [activeProject?.slug]);
 

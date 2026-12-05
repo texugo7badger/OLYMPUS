@@ -303,7 +303,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         .catch(() => { /* offline */ });
     };
     load();
-    const iv = setInterval(load, 5000);
+    const iv = setInterval(load, 15_000);
     return () => clearInterval(iv);
   }, []);
 

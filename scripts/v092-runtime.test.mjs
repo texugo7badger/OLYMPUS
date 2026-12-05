@@ -364,7 +364,7 @@ ok('PN2: the GO account anchor and the Monday weekly reset are exact', () => {
     plan: 'go-plus', monthlyPct: 25, h5Pct: 3, weeklyPct: 8,
     resetAt: '2026-12-05T18:15:00Z', capUsd: 220,
     localSpendMonthUsd: 55, localSpend5hUsd: 1.5, localSpend7dUsd: 8,
-    capturedAt: '2026-11-20T17:00:00Z', source: 'manual',
+    capturedAt: '2026-11-20T17:56:00Z', source: 'manual',
   });
   assert.ok(anchor);
   const w = goConsole.accountWindows({
@@ -373,10 +373,33 @@ ok('PN2: the GO account anchor and the Monday weekly reset are exact', () => {
     now: Date.parse('2026-11-20T18:00:00Z'),
   });
   // v0.0.97 — the console's own numbers, never a local-delta adjustment.
+  // v0.1.19.1 — only a FRESH anchor (<5 min, inside its cycle) is current.
+  assert.equal(w.status, 'fresh');
   assert.equal(w.monthlyPct, 25);
   assert.equal(w.h5Pct, 3);
   assert.equal(w.weeklyPct, 8);
   assert.ok(w.source === 'console' && w.capUsd === 220);
+});
+
+ok('PN2b: a stale or expired anchor is never presented as current', () => {
+  const anchor = goConsole.normalizeAnchor({
+    plan: 'go-plus', monthlyPct: 99, h5Pct: 9, weeklyPct: 45,
+    resetAt: '2027-01-01T18:15:00Z', capUsd: 132,
+    localSpendMonthUsd: 130, localSpend5hUsd: 3, localSpend7dUsd: 35,
+    capturedAt: '2026-12-05T01:53:00Z', source: 'browser',
+  });
+  assert.ok(anchor);
+  // 18h later, still inside the cycle: stale, not current.
+  const stale = goConsole.accountWindows({ anchor, spendMonthUsd: 0, spend5hUsd: 0, spend7dUsd: 0, now: Date.parse('2026-12-05T19:53:00Z') });
+  assert.equal(stale.status, 'stale');
+  assert.equal(stale.monthlyPct, null);
+  assert.equal(stale.lastKnownPct, 99);
+  // Past the renewal: expired, and the new cycle starts at the reset.
+  const expired = goConsole.accountWindows({ anchor, spendMonthUsd: 0, spend5hUsd: 0, spend7dUsd: 0, now: Date.parse('2027-01-02T00:00:00Z') });
+  assert.equal(expired.status, 'expired');
+  assert.equal(expired.monthlyPct, null);
+  assert.equal(expired.lastKnownPct, 99);
+  assert.equal(new Date(expired.cycleStartAt).toISOString(), '2027-01-01T18:15:00.000Z');
 });
 
 ok('PN3: the burn policy upgrades a behind-pace month and respects model ceilings', () => {
@@ -388,7 +411,8 @@ ok('PN3: the burn policy upgrades a behind-pace month and respects model ceiling
   });
   assert.equal(decision.blocked, null);
   assert.equal(decision.step, 1);
-  assert.equal(decision.roster.apollo, 'opencode-go/kimi-k2.7-code');
+  // v0.1.18 roster — Apollo's quality lane is DeepSeek V4.1 Flash.
+  assert.equal(decision.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
   const capped = burn.chooseBurnRoster({
     policy: { mode: 'burn', targetPct: 95, modelCeilingPct: 85 },
     accountPct: 25, dailyPct: 1.7, daysLeft: 15, h5Pct: 3, weeklyPct: 8,
@@ -470,7 +494,7 @@ ok('PN8: the unverified qwen lane is guarded to the verified GO fallback', () =>
   const panel = src('src/components/olympus/burn-panel.tsx');
   assert.match(panel, /hardPressure/);
   assert.match(panel, /mode\.id === 'burn' \|\| mode\.id === 'pace'/);
-  assert.match(src('src/lib/go-console.ts'), /const monthPct = anchor\.monthlyPct;/);
+  assert.match(src('src/lib/go-console.ts'), /monthlyPct: fresh \? anchor\.monthlyPct : null/);
   const consoleRoute = src('src/app/api/olympus/go-usage/console/route.ts');
   assert.match(consoleRoute, /peekUsageSnapshot/);
   assert.doesNotMatch(consoleRoute, /getUsageSnapshot/);

@@ -2,7 +2,7 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.19 · 2026-12-05 · **SECURITY RELEASE — clean install and extension audit.** node-gyp 13.1.0 + tar 8.0.2, extension ws 8.23.1 + minimatch 11.0.10, root glob 14.0.6, extension audit in CI, status bar agents priority. The last full 72-suite stable gate remains v0.1.17.
+> v0.1.19-hotfix.1 · 2026-12-05 · **TRUTH & SPEED — GO usage reset and performance hotfix.** The console anchor expires at its own reset and after five minutes, the billing cycle comes from the console renewal, a hidden console sync keeps usage live, the poll storm is cut, and GPU acceleration is retried after two crashes. v0.1.19 was the security release: clean install and extension audit (node-gyp 13.1.0 + tar 8.0.2, extension ws 8.23.1 + minimatch 11.0.10, root glob 14.0.6, extension audit in CI). The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

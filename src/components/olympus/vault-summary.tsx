@@ -265,7 +265,7 @@ export default function VaultSummary({ active = true }: { active?: boolean }) {
  // updates dynamically when gods master new skills. The brainHealth()
  // function reads the mastered-skills profiles from disk on every call,
  // so this gives near-real-time updates.
- const iv = setInterval(load, 10000);
+ const iv = setInterval(load, 30_000);
  return () => clearInterval(iv);
  }, [active]);
 

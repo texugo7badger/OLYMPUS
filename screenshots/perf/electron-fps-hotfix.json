@@ -1,0 +1,115 @@
+{
+  "label": "hotfix",
+  "measuredAt": "2026-12-05T20:27:41.458Z",
+  "environment": {
+    "kind": "electron-window",
+    "renderer": "ANGLE (AMD, AMD Radeon RX 6600 (radeonsi navi23 ACO), OpenGL 4.6)",
+    "softwareFallback": true,
+    "url": "http://127.0.0.1:3737/",
+    "platform": "linux",
+    "arch": "x64",
+    "display": ":0",
+    "wayland": "wayland-0",
+    "note": "The GPU process segfaults on this host (exit 139), so the stable lane is Electron software rendering (Canvas2D brain). No claim of GPU acceleration is made."
+  },
+  "results": [
+    {
+      "surface": "pantheon (brain + terminal)",
+      "samples": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "p50": 1,
+      "p95": 1,
+      "avg": 1,
+      "longTasks": [],
+      "longestTaskMs": 0,
+      "memory": {
+        "usedMB": 17,
+        "totalMB": 26
+      },
+      "gpu": "ANGLE (AMD, AMD Radeon RX 6600 (radeonsi navi23 ACO), OpenGL 4.6)",
+      "hardware": 8
+    },
+    {
+      "surface": "pantheon (atlas drag)",
+      "samples": [
+        3,
+        1
+      ],
+      "p50": 1,
+      "p95": 3,
+      "avg": 2,
+      "longTasks": [
+        2789
+      ],
+      "longestTaskMs": 2789,
+      "gpu": null,
+      "hardware": null
+    },
+    {
+      "surface": "god intelligence",
+      "skipped": true,
+      "reason": "surface button not found"
+    },
+    {
+      "surface": "cost",
+      "skipped": true,
+      "reason": "surface button not found"
+    },
+    {
+      "surface": "craft",
+      "samples": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "p50": 1,
+      "p95": 1,
+      "avg": 1,
+      "longTasks": [],
+      "longestTaskMs": 0,
+      "memory": {
+        "usedMB": 13,
+        "totalMB": 15
+      },
+      "gpu": "ANGLE (AMD, AMD Radeon RX 6600 (radeonsi navi23 ACO), OpenGL 4.6)",
+      "hardware": 8,
+      "smooth": false
+    },
+    {
+      "surface": "references",
+      "skipped": true,
+      "reason": "surface button not found"
+    },
+    {
+      "surface": "logs",
+      "samples": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "p50": 1,
+      "p95": 1,
+      "avg": 1,
+      "longTasks": [],
+      "longestTaskMs": 0,
+      "memory": {
+        "usedMB": 19,
+        "totalMB": 26
+      },
+      "gpu": "ANGLE (AMD, AMD Radeon RX 6600 (radeonsi navi23 ACO), OpenGL 4.6)",
+      "hardware": 8,
+      "smooth": false
+    },
+    {
+      "surface": "preview",
+      "skipped": true,
+      "reason": "surface button not found"
+    }
+  ]
+}

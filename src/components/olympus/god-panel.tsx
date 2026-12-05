@@ -190,7 +190,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
     };
     if (!docVisible) return;
     load();
-    const iv = setInterval(load, 15_000);
+    const iv = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(iv); };
   }, [docVisible]);
 

@@ -16,7 +16,7 @@ import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { getFastUsageSnapshot, peekUsageSnapshot, readGoPlan, writeGoPlan, type GoPlan } from '@/lib/go-usage';
 import { ensureLedgerRefresh } from '@/lib/go-ledger';
-import { normalizeAnchor, readGoConsoleAnchor, writeGoConsoleAnchor } from '@/lib/go-console';
+import { goCycleStart, normalizeAnchor, readGoConsoleAnchor, writeGoConsoleAnchor } from '@/lib/go-console';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -100,7 +100,10 @@ export async function POST(req: NextRequest) {
   if (!writeGoConsoleAnchor(anchor)) {
     return NextResponse.json({ ok: false, error: 'could not persist the console anchor' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
-  if (plan !== readGoPlan()) writeGoPlan(plan);
+  // v0.1.19.1 — the console's renewal is the billing truth. Persist the
+  // current cycle start so the local month resets on the same day (Jan 1
+  // renewal → Dec 1 start), not on the day the plan was first configured.
+  writeGoPlan(plan, goCycleStart(resetAt, Date.now()));
   return NextResponse.json({
     ok: true,
     anchor,

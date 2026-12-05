@@ -69,7 +69,7 @@ export default function CompactBrainButton() {
  useEffect(() => {
   if (!countdownActive) return;
   setNow(Date.now());
-  const t = setInterval(() => setNow(Date.now()), 250);
+  const t = setInterval(() => setNow(Date.now()), 1000);
   return () => clearInterval(t);
  }, [countdownActive]);
 

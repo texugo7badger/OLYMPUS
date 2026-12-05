@@ -174,11 +174,18 @@ export interface AccountWindowResult {
   weeklyPct: number | null;
   capUsd: number | null;
   source: 'console' | 'mixed' | 'local';
+  /** Whether the anchor is current, stale (>5 min) or past its reset. */
+  status: 'missing' | 'fresh' | 'stale' | 'expired';
+  /** The anchor's last reading — shown as "last known", never as current. */
+  lastKnownPct: number | null;
+  lastKnownAt: string | null;
   anchorAt: string | null;
   anchorAgeMs: number | null;
   weeklyResetAt: string;
   rollingResetAt: string | null;
   monthlyResetAt: string | null;
+  /** Start of the billing cycle the anchor belongs to (or the new one). */
+  cycleStartAt: string | null;
 }
 
 /**
@@ -187,6 +194,27 @@ export interface AccountWindowResult {
  * anchor, the local ledger totals are returned as a LOWER BOUND with
  * `source:'local'`; the UI must label it that way.
  */
+/** Add calendar months in UTC, keeping the day (Dec 1 → Jan 1). */
+export function addMonthsUtc(ts: number, n: number): number {
+  const d = new Date(ts);
+  const day = d.getUTCDate();
+  const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  return target.getTime();
+}
+
+/**
+ * The billing-cycle start that contains `now`, derived from the console's
+ * renewal instant. A renewal already in the past rolls the start forward to
+ * the new cycle — that is the reset the user expects.
+ */
+export function goCycleStart(resetAtMs: number, now = Date.now()): number {
+  let start = addMonthsUtc(resetAtMs, -1);
+  for (let i = 0; i < 240 && addMonthsUtc(start, 1) <= now; i++) start = addMonthsUtc(start, 1);
+  return start;
+}
+
 export function accountWindows(input: AccountWindowInput, now = input.now ?? Date.now()): AccountWindowResult {
   const anchor = input.anchor;
   const weeklyResetAt = nextWeeklyReset(now);
@@ -198,36 +226,48 @@ export function accountWindows(input: AccountWindowInput, now = input.now ?? Dat
       weeklyPct: null,
       capUsd: null,
       source: 'local',
+      status: 'missing',
+      lastKnownPct: null,
+      lastKnownAt: null,
       anchorAt: null,
       anchorAgeMs: null,
       weeklyResetAt,
       rollingResetAt,
       monthlyResetAt: null,
+      cycleStartAt: null,
     };
   }
   const cap = anchor.capUsd
     ?? (anchor.monthlyPct > 0 ? (anchor.localSpendMonthUsd / (anchor.monthlyPct / 100)) : null);
   const safeCap = cap && Number.isFinite(cap) && cap > 0 ? cap : null;
-  // The console is authoritative. The graph shows the anchor's own numbers;
-  // the local ledger is attribution and projection input, never a silent
-  // adjustment of the three windows (the 41-vs-46 mismatch this hotfix ends).
-  const monthPct = anchor.monthlyPct;
-  const h5Pct = anchor.h5Pct;
+  const anchorMs = Date.parse(anchor.capturedAt);
+  const resetMs = Date.parse(anchor.resetAt);
+  const ageMs = Number.isFinite(anchorMs) ? Math.max(0, now - anchorMs) : null;
+  // v0.1.19.1 — an anchor is only CURRENT when it is inside its own cycle
+  // and younger than 5 minutes. A stale/expired anchor keeps its last reading
+  // for display, but it is never presented as the live percentage: that is
+  // how a 99% reading survived a monthly reset and parked the walk.
+  const expired = Number.isFinite(resetMs) && now >= resetMs;
+  const stale = !expired && (ageMs == null || ageMs > 5 * 60_000);
+  const status: AccountWindowResult['status'] = expired ? 'expired' : stale ? 'stale' : 'fresh';
+  const fresh = status === 'fresh';
   // The weekly anchor is only valid inside its own week; a week has passed
   // when the captured reset is before the next boundary.
-  const anchorMs = Date.parse(anchor.capturedAt);
   const sameWeek = Number.isFinite(anchorMs) && Date.parse(nextWeeklyReset(anchorMs)) > now;
-  const weeklyPct = sameWeek ? anchor.weeklyPct : null;
   return {
-    monthlyPct: monthPct,
-    h5Pct,
-    weeklyPct,
+    monthlyPct: fresh ? anchor.monthlyPct : null,
+    h5Pct: fresh ? anchor.h5Pct : null,
+    weeklyPct: fresh && sameWeek ? anchor.weeklyPct : null,
     capUsd: safeCap,
     source: 'console',
+    status,
+    lastKnownPct: anchor.monthlyPct,
+    lastKnownAt: anchor.capturedAt,
     anchorAt: anchor.capturedAt,
-    anchorAgeMs: Number.isFinite(anchorMs) ? Math.max(0, now - anchorMs) : null,
+    anchorAgeMs: ageMs,
     weeklyResetAt: anchor.weeklyResetAt ?? weeklyResetAt,
     rollingResetAt: anchor.rollingResetAt ?? null,
     monthlyResetAt: anchor.resetAt,
+    cycleStartAt: Number.isFinite(resetMs) ? new Date(goCycleStart(resetMs, now)).toISOString() : null,
   };
 }

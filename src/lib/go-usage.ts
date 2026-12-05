@@ -18,7 +18,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { accountWindows, nextWeeklyReset, readGoConsoleAnchor } from './go-console';
+import { accountWindows, goCycleStart, nextWeeklyReset, readGoConsoleAnchor } from './go-console';
 import { readLedgerUsage } from './go-ledger-cache';
 
 export type GoPlan = 'go' | 'go-plus' | 'go-teams';
@@ -165,11 +165,17 @@ export interface GoAccountUsage {
   spendWeekUsd: number;
   capUsd: number | null;
   source: 'console' | 'mixed' | 'local';
+  /** v0.1.19.1 — current, stale (>5 min), expired (past reset) or missing. */
+  status: 'missing' | 'fresh' | 'stale' | 'expired';
+  lastKnownPct: number | null;
+  lastKnownAt: string | null;
   anchorAt: string | null;
   anchorAgeMs: number | null;
   weeklyResetAt: string;
   rollingResetAt: string | null;
   resetAt: string | null;
+  /** Start of the billing cycle the console anchor belongs to. */
+  cycleStartAt: string | null;
   requests: number | null;
   tokens: number | null;
   modelMix: Array<{ model: string; pct: number }>;
@@ -387,10 +393,16 @@ export function buildAccountForecast(
 
 export function aggregate(rows: GoSpendRow[], plan: GoPlan, now = Date.now(), startedAt?: number): GoUsage {
   const limits = GO_LIMITS[plan] ?? GO_LIMITS['go-plus'];
-  // The plan period starts when the subscription started, not when the
-  // calendar month did. The default is today (the user subscribed today);
-  // the console remains authoritative.
-  const periodStart = Math.max(0, startedAt ?? todayStart(now));
+  // The console's renewal instant is the billing truth: a cycle that renews
+  // on Jan 1 starts on Dec 1, not on the day the user first configured the
+  // plan (the stale Nov 5 `startedAt` that kept the old month alive). The
+  // local `startedAt` is only the fallback when no anchor exists.
+  const anchor = readGoConsoleAnchor();
+  const anchorResetMs = anchor ? Date.parse(anchor.resetAt) : NaN;
+  const anchoredStart = Number.isFinite(anchorResetMs) && anchorResetMs > 0
+    ? goCycleStart(anchorResetMs, now)
+    : null;
+  const periodStart = Math.max(0, anchoredStart ?? startedAt ?? todayStart(now));
   const period = currentPeriod(now, periodStart);
   const windows = {
     h5: Math.max(now - 5 * 3600_000, periodStart),
@@ -453,13 +465,13 @@ export function aggregate(rows: GoSpendRow[], plan: GoPlan, now = Date.now(), st
   const spend7dUsd = models.reduce((sum, m) => sum + (m.spend7d || 0), 0);
   const weekStart = Date.parse(nextWeeklyReset(now)) - 7 * 86400_000;
   const spendWeekUsd = rows.filter((r) => r.ts >= weekStart).reduce((sum, r) => sum + r.cost, 0);
-  const anchor = readGoConsoleAnchor();
   const aw = accountWindows({ anchor, spendMonthUsd, spend5hUsd, spend7dUsd, spendWeekUsd }, now);
+  const cycleRows = rows.filter((r) => r.ts >= period.start);
   const accountForecast = aw.monthlyPct != null && aw.capUsd
     ? buildAccountForecast(rows, aw.monthlyPct, aw.capUsd, period.start, period.reset, now)
     : null;
   const tokenShare = (() => {
-    if (anchor?.modelMix?.length) return anchor.modelMix;
+    if (anchor?.modelMix?.length && aw.status !== 'expired') return anchor.modelMix;
     const byModel = new Map<string, number>();
     for (const r of rows) {
       if (r.ts < period.start) continue;
@@ -482,13 +494,17 @@ export function aggregate(rows: GoSpendRow[], plan: GoPlan, now = Date.now(), st
     spendWeekUsd,
     capUsd: aw.capUsd,
     source: aw.source,
+    status: aw.status,
+    lastKnownPct: aw.lastKnownPct,
+    lastKnownAt: aw.lastKnownAt,
     anchorAt: aw.anchorAt,
     anchorAgeMs: aw.anchorAgeMs,
     weeklyResetAt: aw.weeklyResetAt || nextWeeklyReset(now),
     rollingResetAt: aw.rollingResetAt ?? null,
-    resetAt: anchor?.resetAt ?? new Date(period.reset).toISOString(),
-    requests: anchor?.requests ?? rows.length,
-    tokens: anchor?.tokens ?? rows.reduce((sum, r) => sum + r.input + r.output + r.cacheRead + r.cacheWrite, 0),
+    resetAt: aw.status === 'expired' ? new Date(period.reset).toISOString() : (anchor?.resetAt ?? new Date(period.reset).toISOString()),
+    cycleStartAt: aw.cycleStartAt ?? new Date(period.start).toISOString(),
+    requests: aw.status === 'expired' ? cycleRows.length : (anchor?.requests ?? rows.length),
+    tokens: aw.status === 'expired' ? cycleRows.reduce((sum, r) => sum + r.input + r.output + r.cacheRead + r.cacheWrite, 0) : (anchor?.tokens ?? rows.reduce((sum, r) => sum + r.input + r.output + r.cacheRead + r.cacheWrite, 0)),
     modelMix: tokenShare,
     forecast: accountForecast,
   };
@@ -767,6 +783,10 @@ export function overlayLiveAnchor(usage: GoUsage, now = Date.now()): GoUsage {
     weeklyPct: aw.weeklyPct,
     capUsd: aw.capUsd ?? usage.account.capUsd,
     source: aw.source,
+    status: aw.status,
+    lastKnownPct: aw.lastKnownPct,
+    lastKnownAt: aw.lastKnownAt,
+    cycleStartAt: aw.cycleStartAt ?? usage.account.cycleStartAt,
     anchorAt: aw.anchorAt,
     anchorAgeMs: aw.anchorAgeMs,
     weeklyResetAt: aw.weeklyResetAt || usage.account.weeklyResetAt,
@@ -796,6 +816,11 @@ export function overlayLiveAnchor(usage: GoUsage, now = Date.now()): GoUsage {
       resetAt: account.resetAt ?? raw.resetAt,
       points,
     };
+  } else {
+    // v0.1.19.1 — a stale/expired anchor has no current percentage, so the
+    // old forecast is not a prediction any more. Clear it instead of letting
+    // a 99%-era projection survive the reset.
+    account.forecast = null;
   }
   return { ...usage, account };
 }

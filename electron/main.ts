@@ -1688,7 +1688,11 @@ ipcMain.handle('olympus:open-external', (_e, url: string) => {
 async function openGoConsoleWindow(url: string, hidden = false): Promise<boolean> {
   if (typeof url !== 'string' || !/^https:\/\/opencode\.ai\/console/i.test(url)) return false;
   if (goConsoleWindow && !goConsoleWindow.isDestroyed()) {
-    try { goConsoleWindow.show(); goConsoleWindow.focus(); } catch { /* gone */ }
+    // v0.1.19.1 — a hidden background sync must stay hidden; only an explicit
+    // user open (hidden=false) raises and focuses the window.
+    if (!hidden) {
+      try { goConsoleWindow.show(); goConsoleWindow.focus(); } catch { /* gone */ }
+    }
     return true;
   }
   const win = new BrowserWindow({
@@ -2562,6 +2566,18 @@ if (!gotLock) {
 
     createWindow();
 
+    // v0.1.19.1 — LIVE GO usage without asking the user to keep a window
+    // open. If they synced the console before (the anchor file exists), a
+    // hidden authenticated window reads it every 30s via the existing
+    // preload. Stable/safe mode skips it (RAM), and OLYMPUS_GO_BACKGROUND_SYNC=0
+    // disables it explicitly.
+    try {
+      const anchorFile = join(nodeOs.homedir(), '.olympus', 'go-console.json');
+      if (!SAFE_MODE && process.env.OLYMPUS_GO_BACKGROUND_SYNC !== '0' && existsSync(anchorFile)) {
+        setTimeout(() => { void openGoConsoleWindow('https://opencode.ai/console', true); }, 8_000);
+      }
+    } catch { /* the sync is optional, boot is not */ }
+
     // Initialize electron-updater + check for
     // updates 30s after launch (don't slow down startup). Only runs in
     // packaged builds — dev builds skip the check.
@@ -2642,8 +2658,10 @@ if (!gotLock) {
         // #177: two GPU crashes in a session → persist the fallback marker
         // and relaunch once with acceleration disabled. The marker makes the
         // recovery stick across launches (disableHardwareAcceleration is a
-        // pre-ready switch).
-        if (gpuCrashCount >= 1 && !process.argv.includes(GPU_FALLBACK_ARG)) {
+        // pre-ready switch). v0.1.19.1 — the threshold is TWO, not one: a
+        // single transient GPU hiccup used to condemn the UI to software
+        // rendering forever (~20 FPS). The user can retry with --reset-gpu.
+        if (gpuCrashCount >= 2 && !process.argv.includes(GPU_FALLBACK_ARG)) {
           try {
             mkdirSync(dirname(GPU_FALLBACK_MARKER), { recursive: true });
             writeFileSync(GPU_FALLBACK_MARKER, new Date().toISOString(), 'utf-8');

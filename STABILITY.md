@@ -2,7 +2,7 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.19 · 2026-12-05 · Security and status bar fit: clean `npm ci` (node-gyp 13.1.0 + tar 8.0.2), extension ws 8.23.1 + minimatch 11.0.10, root glob 14.0.6, extension audit in CI, and an agents priority in the status bar. The last full 72-suite stable gate remains v0.1.17.
+> v0.1.19-hotfix.1 · 2026-12-05 · Truth & Speed: the GO anchor expires at its own reset and after five minutes, the billing cycle is derived from the console renewal, a hidden console sync keeps usage live, the poll storm is cut, and GPU acceleration is retried after two crashes instead of one. v0.1.19 was security/CI and status bar fit: clean `npm ci` (node-gyp 13.1.0 + tar 8.0.2), extension ws 8.23.1 + minimatch 11.0.10, root glob 14.0.6, extension audit in CI, and an agents priority in the status bar. The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

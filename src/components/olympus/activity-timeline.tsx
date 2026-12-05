@@ -115,7 +115,7 @@ export default function ActivityTimeline() {
     };
     load();
     if (!docVisible) { cancelled = true; return; }
-    const iv = setInterval(load, 15_000);
+    const iv = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(iv); };
   }, [docVisible]);
   const setActiveGod = useOlympus(s => s.setActiveGod);
@@ -192,7 +192,7 @@ export default function ActivityTimeline() {
 
   useEffect(() => {
     if (!docVisible) return;
-    const iv = setInterval(() => { void loadDelta(); }, 15_000);
+    const iv = setInterval(() => { void loadDelta(); }, 30_000);
     return () => clearInterval(iv);
   }, [docVisible]);
 
