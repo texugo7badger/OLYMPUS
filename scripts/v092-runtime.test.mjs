@@ -51,6 +51,7 @@ const overnight = await import(ROOT + '/src/lib/hop-runtime/overnight.ts');
 const postRun = await import(ROOT + '/src/lib/hop-runtime/post-run.ts');
 const strategies = await import(ROOT + '/src/lib/model-strategies.ts');
 const costCaps = await import(ROOT + '/src/lib/cost-caps.ts');
+const costForecast = await import(ROOT + '/src/lib/hop-runtime/cost-forecast.ts');
 const walkReport = await import(ROOT + '/src/lib/hop-runtime/walk-report.ts');
 const olympusData = await import(ROOT + '/src/lib/olympus.ts');
 
@@ -647,7 +648,7 @@ ok('PN16: v0.1.21 multi-attachments, marks-to-chat and the file ledger', () => {
   assert.match(terminal, /pendingAttachments/);
   assert.match(terminal, /olympus:mark-attached/);
   assert.match(terminal, /marksPrompt/);
-  assert.match(terminal, /<CampaignReportCard/);
+  assert.match(terminal, /SafeCampaignReportCard/);
   assert.match(terminal, /multiple\s*\n\s*accept="image\//);
   assert.doesNotMatch(terminal, /setPendingImage\(/);
   const preview = src('src/components/olympus/live-preview.tsx');
@@ -712,5 +713,30 @@ ok('PN18: v0.1.22 interview, forecast and live logs are wired', () => {
   assert.match(forecast, /actualWalkCost/);
   assert.match(src('src/lib/olympus.ts'), /cfg\?\.agent\?\.\[c\.god\]\?\.model/);
 });
+
+ok('PN19: a malformed campaign report cannot take the terminal down', () => {
+  const forecast = src('src/lib/hop-runtime/cost-forecast.ts');
+  assert.match(forecast, /finiteCost/);
+  assert.match(forecast, /unpricedRows/);
+  const card = src('src/components/olympus/campaign-report-card.tsx');
+  assert.match(card, /function money/);
+  assert.match(card, /function count/);
+  assert.match(card, /class ReportBoundary/);
+  assert.match(card, /SafeCampaignReportCard/);
+  const terminal = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(terminal, /SafeCampaignReportCard/);
+});
+
+// Async regression: an unknown lane is counted, never priced as NaN/null.
+try {
+  const unknown = await costForecast.actualWalkCost([{ lane: 'not-a-real-model', tokensIn: 10, tokensOut: 5 }]);
+  assert.ok(Number.isFinite(unknown.usd), 'unknown lane must produce a finite usd');
+  assert.equal(unknown.usd, 0);
+  assert.equal(unknown.unpricedRows, 1);
+  console.log('PASS  PN19b: actualWalkCost keeps unknown lanes finite and unpriced');
+} catch (e) {
+  console.error('FAIL  PN19b: actualWalkCost must never emit NaN/null —', e.message);
+  process.exitCode = 1;
+}
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

@@ -2,6 +2,22 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.22-hotfix.1] — 2026-12-05
+
+### The campaign report cannot take the terminal down
+
+- **Root cause:** an unpriced telemetry row produced `NaN` in
+  `actualWalkCost`; JSON serialized it as `null`, and the campaign card called
+  `.toFixed(2)` on that null. The right-pane error boundary then replaced the
+  whole terminal with “Something went wrong loading this panel.”
+- **Cost engine:** every value is finite (`finiteCost`); a lane the catalogue
+  cannot price is counted as `unpricedRows`, never priced as `NaN`/`null`.
+- **Card:** safe `money`/`count` formatters; no method is called on a null.
+- **Isolation:** `SafeCampaignReportCard` wraps the report in its own boundary;
+  a malformed report degrades to a note and the terminal stays alive.
+- **Tests:** unknown lane → finite `$0` + `unpricedRows: 1`; the malformed-meta
+  guard is pinned (45/45 runtime assertions).
+
 ## [v0.1.22] — 2026-12-05
 
 ### Apollo Interview, Cost & Live Logs

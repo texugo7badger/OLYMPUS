@@ -35,7 +35,7 @@ import PermissionsPanel from './permissions-panel';
 // logo SVGs, layout references) generated for the task, with a refinement
 // prompt. Replaces the removed Design Studio modal.
 import DesignChoiceCard from './design-choice-card';
-import CampaignReportCard from './campaign-report-card';
+import { SafeCampaignReportCard } from './campaign-report-card';
 import ApolloInterviewCard, { type InterviewChoice } from './apollo-interview-card';
 // #212 — the honest OpenCode v2 update indicator (renders only when a
 // newer npm `latest` exists; OLYMPUS controls the update lane).
@@ -3058,7 +3058,7 @@ const MessageRenderer = memo(function MessageRenderer({
         <div className="flex items-start gap-2 mt-1">
           <span className="text-[9px] text-olympus-text-dim shrink-0 tabular-nums w-16 pt-0.5 leading-none">{time}</span>
           <div className="min-w-0 flex-1">
-            <CampaignReportCard meta={message.meta} text={message.text} />
+            <SafeCampaignReportCard meta={message.meta} text={message.text} />
           </div>
         </div>
       );

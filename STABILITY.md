@@ -2,7 +2,7 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.22 · 2026-12-05 · Apollo Interview, Cost & Live Logs: pre-plan interview (strategy recommendation, 8h/5h/3h/custom time budget, interactive vs independent, free-text notes), live-catalogue forecast, predicted vs actual in the walk report, independent mode with an end-only report, and a Logs dashboard driven by the hops SSE with a ~1s coalesced refetch. The v0.1.21 Cost/Settings mismatch is fixed (Cost reads the applied `opencode.json` model; regression-tested). v0.1.21 was Chat, Marks & Walk Report (multi-attachments, marks in chat, A/M/D/R report with Zed links). The last full 72-suite stable gate remains v0.1.17.
+> v0.1.22-hotfix.1 · 2026-12-05 · The campaign report cannot take the terminal down: unpriced telemetry rows no longer produce `NaN`/`null`, the card uses safe formatters, and the report is wrapped in its own boundary. v0.1.22 was Apollo Interview, Cost & Live Logs: the pre-plan interview (strategy recommendation, 8h/5h/3h/custom, interactive vs independent, notes), a live-catalogue forecast, predicted vs actual in the walk report, independent mode with an end-only report, and a Logs dashboard driven by the hops SSE (~1s coalesced refetch). The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

@@ -11,9 +11,37 @@
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
-import { useState } from 'react';
+import { Component, useState, type ReactNode } from 'react';
 import { CheckCircle2, AlertTriangle, Copy, ExternalLink, FilePenLine, FilePlus2, FileX2, FolderOpen, GitBranch } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/** A malformed report must never take the terminal down. The v0.1.22 AIME
+ *  report carried `cost.actual.usd: null`; `.toFixed(2)` on it crashed the
+ *  whole right pane. These formatters and the boundary make the card inert
+ *  on bad data, never fatal. */
+function money(value: unknown): string {
+  const n = Number(value);
+  return Number.isFinite(n) ? `$${n.toFixed(2)}` : '—';
+}
+function count(value: unknown): string {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
+}
+
+class ReportBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="rounded-lg border border-olympus-amber-soft/25 bg-olympus-amber-soft/5 p-2 text-[9px] font-mono text-olympus-amber-soft">
+          Campaign report unavailable — the digest and the file ledger stay on disk. The terminal is unaffected.
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 interface CampaignFile {
   path: string;
@@ -120,12 +148,12 @@ export default function CampaignReportCard({ meta, text }: { meta: Meta; text: s
         <div className="mt-1 flex flex-wrap items-center gap-2 text-[8px] font-mono">
           {meta.cost.predicted && (
             <span className="text-olympus-cyan" data-tip={meta.cost.predicted.assumptions}>
-              forecast ~{meta.cost.predicted.tokens.toLocaleString('en-US')} tok · ${meta.cost.predicted.usd.toFixed(2)}
+              forecast ~{count(meta.cost.predicted.tokens)} tok · {money(meta.cost.predicted.usd)}
             </span>
           )}
           {meta.cost.actual && (
             <span className="text-olympus-gold">
-              actual {(meta.cost.actual.tokensIn + meta.cost.actual.tokensOut).toLocaleString('en-US')} tok · ${meta.cost.actual.usd.toFixed(2)}
+              actual {count((Number(meta.cost.actual.tokensIn) || 0) + (Number(meta.cost.actual.tokensOut) || 0))} tok · {money(meta.cost.actual.usd)}
               {meta.cost.actual.unpricedRows ? ` · ${meta.cost.actual.unpricedRows} unpriced` : ''}
             </span>
           )}
@@ -203,4 +231,10 @@ export default function CampaignReportCard({ meta, text }: { meta: Meta; text: s
       {error && <div className="mt-1 text-[8px] font-mono text-olympus-red">{error}</div>}
     </div>
   );
+}
+
+/** The terminal renders this wrapper: a bad report degrades to a note, never
+ *  to the ChunkErrorBoundary's full-panel failure card. */
+export function SafeCampaignReportCard(props: { meta: Meta; text: string }) {
+  return <ReportBoundary><CampaignReportCard {...props} /></ReportBoundary>;
 }

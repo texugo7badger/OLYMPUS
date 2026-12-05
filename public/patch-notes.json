@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.22",
+  "current": "0.1.22-hotfix.1",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.22-hotfix.1",
+      "date": "2026-12-05",
+      "title": "Campaign report isolation",
+      "highlights": [
+        "Fixes the right-pane crash after a walk: an unpriced telemetry row produced NaN, JSON serialized it as null, and the campaign card called .toFixed(2) on that null.",
+        "actualWalkCost now keeps every value finite; unknown lanes are counted as unpricedRows, never priced as NaN/null.",
+        "The campaign card uses safe money/count formatters and is wrapped in its own boundary — a malformed report degrades to a note, the terminal stays alive.",
+        "Regression tests: unknown lane → finite $0 + unpricedRows 1; the malformed-meta guard is pinned (45/45 runtime assertions)."
+      ]
+    },
     {
       "version": "0.1.22",
       "date": "2026-12-05",

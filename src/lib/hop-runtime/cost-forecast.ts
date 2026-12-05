@@ -38,6 +38,14 @@ export interface ActualCost {
 const INPUT_RATIO = 0.35;
 const MIN_INPUT_TOKENS = 2_000;
 
+/** NaN/Infinity must never reach JSON: it serializes to null and a later
+ *  `.toFixed()` on that null takes the whole terminal down (v0.1.22 AIME
+ *  campaign report). Unknown prices become 0 and are counted separately. */
+function finiteCost(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+
 function modelEntry(models: Map<string, CatalogModel>, model: string): CatalogModel | undefined {
   return models.get(model)
     ?? models.get(model.replace(/^opencode-go\//, ''))
@@ -64,11 +72,11 @@ export async function forecastWalk(
     const model = modelByGod?.[god] ?? modelByGod?.apollo ?? 'opencode-go/deepseek-v4.1-flash';
     const outputTokens = Math.max(0, Number(hop.budgetTokens) || 16_384);
     const inputTokens = Math.max(minInput, Math.round(outputTokens * ratio));
-    const usd = priceTurn(modelEntry(models, model), { input: inputTokens, output: outputTokens }, now);
+    const usd = finiteCost(priceTurn(modelEntry(models, model), { input: inputTokens, output: outputTokens }, now));
     out.push({ id: String(hop.id ?? `hop-${out.length + 1}`), god, model, outputTokens, inputTokens, usd });
   }
   const tokens = out.reduce((n, h) => n + h.inputTokens + h.outputTokens, 0);
-  const usd = out.reduce((n, h) => n + h.usd, 0);
+  const usd = finiteCost(out.reduce((n, h) => n + h.usd, 0));
   return {
     hops: out,
     tokens,
@@ -97,10 +105,12 @@ export async function actualWalkCost(
     const entry = modelEntry(models, model);
     if (!entry) { unpriced += 1; continue; }
     const ts = Date.parse(String(row.ts ?? '')) || Date.now();
-    usd += priceTurn(entry, { input, output }, ts);
+    const pricedUsd = priceTurn(entry, { input, output }, ts);
+    if (!Number.isFinite(pricedUsd) || pricedUsd < 0) { unpriced += 1; continue; }
+    usd += pricedUsd;
     priced += 1;
   }
-  return { rows: priced + unpriced, tokensIn, tokensOut, usd, unpricedRows: unpriced };
+  return { rows: priced + unpriced, tokensIn, tokensOut, usd: finiteCost(usd), unpricedRows: unpriced };
 }
 
 /** A six-hop pre-plan shape; the real DAG replaces it once Apollo writes one. */
