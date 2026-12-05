@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.22-hotfix.1",
+  "version": "0.1.23",
   "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -110,6 +110,7 @@
     "builds:pack": "npx tsx scripts/build-packs.test.mjs",
     "suites:manifest": "node scripts/suites-manifest.mjs",
     "hygiene": "node scripts/hygiene.mjs",
+    "push:dry": "node scripts/push-release-dry.mjs",
     "fps:electron": "node scripts/fps-probe-electron.mjs",
     "verify:ui": "node scripts/verify-v012-ui.mjs",
     "retrieval:index": "tsx scripts/retrieval-index.mjs",

@@ -20,9 +20,12 @@ import { MOBILE_DICTS } from '../src/lib/i18n-mobile.ts';
 import { STUDIO_DICTS } from '../src/lib/i18n-studio.ts';
 import { PROJECT_DICTS } from '../src/lib/i18n-projects.ts';
 import { BASE_DICTS } from '../src/lib/i18n.ts';
+import { SHELL_DICTS } from '../src/lib/i18n-shell.ts';
+import { SHELL_GAPS } from '../src/lib/i18n-shell-gaps.ts';
+import { AR_DICT, AR_MOBILE } from '../src/lib/i18n-ar.ts';
 import { COST_DICTS } from '../src/lib/i18n-cost.ts';
 
-const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh'];
+const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
 const DICTS = [
   ['ui', UI_DICTS],
   ['extra-west', EXTRA_DICTS],
@@ -44,9 +47,16 @@ const core = {};
 for (const lang of LANGS) core[lang] = { ...(BASE_DICTS[lang] ?? {}) };
 for (const [lang, dict] of Object.entries(EXTRA_DICTS)) core[lang] = { ...dict };
 for (const [lang, dict] of Object.entries(UI_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(SHELL_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(SHELL_GAPS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(STUDIO_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(PROJECT_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(COST_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+// v0.1.23 — Arabic is one overlay; the desktop-core prefixes are required,
+// the mobile surface falls back to English and is reported honestly.
+core.ar = { ...(core.en ?? {}), ...AR_DICT };
+const arMobile = { ...(MOBILE_DICTS.en ?? {}), ...AR_MOBILE };
+const AR_PREFIXES = ['common.', 'terminal.', 'settings.', 'status.', 'nav.', 'runstate.', 'window.', 'brain.', 'logs.', 'cost.', 'burn.', 'go.', 'parthenon.', 'god.', 'strategy.'];
 
 const allKeys = new Set();
 for (const lang of LANGS) for (const k of Object.keys(core[lang] ?? {})) allKeys.add(k);
@@ -54,9 +64,12 @@ for (const k of Object.keys(MOBILE_DICTS.en ?? {})) allKeys.add(k);
 
 const report = [];
 let gaps = 0;
+const arRequired = [...allKeys].filter((k) => AR_PREFIXES.some((p) => k.startsWith(p)));
 for (const lang of LANGS) {
-  const missing = [...allKeys].filter((k) => !(k in (core[lang] ?? {})) && !(k in (MOBILE_DICTS[lang] ?? {})));
-  report.push({ lang, keys: Object.keys(core[lang] ?? {}).length, mobile: Object.keys(MOBILE_DICTS[lang] ?? {}).length, missing });
+  const mobile = lang === 'ar' ? arMobile : (MOBILE_DICTS[lang] ?? {});
+  const required = lang === 'ar' ? arRequired : [...allKeys];
+  const missing = required.filter((k) => !(k in (core[lang] ?? {})) && !(k in mobile));
+  report.push({ lang, keys: Object.keys(core[lang] ?? {}).length, mobile: Object.keys(mobile).length, required: required.length, missing });
   gaps += missing.length;
 }
 
@@ -65,9 +78,12 @@ if (json) {
 } else {
   console.log(`\ni18n audit — ${LANGS.length} languages · ${allKeys.size} keys (core + mobile)`);
   for (const row of report) {
-    console.log(`  ${row.lang.padEnd(6)} core ${String(row.keys).padStart(3)} · mobile ${String(row.mobile).padStart(3)}${row.missing.length ? ` · ${row.missing.length} missing` : ' · complete'}`);
+    const arNote = row.lang === 'ar'
+      ? ` · ${row.required - row.missing.length}/${row.required} core · mobile English fallback`
+      : '';
+    console.log(`  ${row.lang.padEnd(6)} core ${String(row.keys).padStart(3)} · mobile ${String(row.mobile).padStart(3)}${row.missing.length ? ` · ${row.missing.length} missing` : ' · complete'}${arNote}`);
     if (row.missing.length && row.missing.length <= 12) console.log(`         ${row.missing.join(', ')}`);
   }
-  console.log(`\n${gaps === 0 ? 'i18n: COMPLETE' : `i18n: ${gaps} gap(s)`}`);
+  console.log(`\n${gaps === 0 ? 'i18n: COMPLETE (ar desktop core; mobile English fallback)' : `i18n: ${gaps} gap(s)`}`);
 }
 process.exit(gaps === 0 ? 0 : 1);

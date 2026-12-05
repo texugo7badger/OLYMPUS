@@ -9,7 +9,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-import { godDisplayName, godDomainText } from './god-names';
+import { godDisplayName, godDomainText, type GodLanguage } from './god-names';
 import { t, type Language } from './i18n';
 import type { BriefEvent, BriefHop, ProjectBriefing } from './project-briefing';
 
@@ -129,6 +129,20 @@ const TEXT: Record<Language, Templates> = {
     speakIntro: 'Apollo，{name} 简报：',
     listen: '收听',
   },
+  ar: {
+    summary: '{name} عند {pct}% من الخطة الحالية — {done}/{total} خطوة. {running} قيد التنفيذ، {parked} متوقفة.',
+    summaryNoPlan: '{name} لا يملك خطة حملة على القرص بعد.',
+    summaryDone: '{name} أنهى الخطة الحالية — {total} خطوة، {artifacts} مخرجات على القرص.',
+    current: '{god} ({domain}) يعمل على {hop}.',
+    currentLost: '{hop} تُرك قيد التنفيذ دون عملية حية — استأنف لإعادة إرساله.',
+    parked: '{hop} توقفت: {reason}. يمكن لأبولو التحقيق.',
+    recentDone: '{god} أنهى {hop}.',
+    recentParked: '{god} أوقف {hop}.',
+    next: 'التالي: {items}.',
+    nextEmpty: 'لا خطوات معلقة — الخطة مكتملة.',
+    speakIntro: 'أبولو، إحاطة عن {name}:',
+    listen: 'استمع',
+  },
 };
 
 function fill(template: string, vars: Vars): string {
@@ -136,11 +150,13 @@ function fill(template: string, vars: Vars): string {
 }
 
 function god(godId: string, lang: Language): string {
-  return godDisplayName(godId, lang) || godId;
+  // Arabic god names live in the client overlay; the server-safe companion
+  // falls back to the English name rather than emitting an empty string.
+  return godDisplayName(godId, lang === 'ar' ? 'en' : lang as GodLanguage) || godId;
 }
 
 function domain(godId: string, lang: Language): string {
-  return godDomainText(godId, lang) || '';
+  return godDomainText(godId, lang === 'ar' ? 'en' : lang as GodLanguage) || '';
 }
 
 export function hopText(hop: BriefHop, lang: Language): string {

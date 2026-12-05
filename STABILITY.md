@@ -2,7 +2,7 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.22-hotfix.1 · 2026-12-05 · The campaign report cannot take the terminal down: unpriced telemetry rows no longer produce `NaN`/`null`, the card uses safe formatters, and the report is wrapped in its own boundary. v0.1.22 was Apollo Interview, Cost & Live Logs: the pre-plan interview (strategy recommendation, 8h/5h/3h/custom, interactive vs independent, notes), a live-catalogue forecast, predicted vs actual in the walk report, independent mode with an end-only report, and a Logs dashboard driven by the hops SSE (~1s coalesced refetch). The last full 72-suite stable gate remains v0.1.17.
+> v0.1.23 · 2026-12-05 · Global OLYMPUS & Economy: Arabic (RTL) is first-class with a 332/332 desktop core; the other seven languages are complete (415 core + 130 mobile each); eight READMEs carry self-hosted SVG buttons; the economy flowchart tells the $40/$190/~$113–125 step/list/invoice-unknown story; `npm run push:dry` gates the release workflow; hygiene is 9 gates (i18n added). v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

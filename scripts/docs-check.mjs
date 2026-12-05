@@ -96,6 +96,19 @@ if (st.suites) {
   check('D-10', 'README Testing carries the stable battery numbers', false, 'public/stable.json has no tests block');
 }
 
+// D-11 — the eight READMEs and their self-hosted language buttons.
+const LANG_CODES = ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const missingReadmes = LANG_CODES.filter((c) => !fs.existsSync(path.join(ROOT, `README.${c}.md`)));
+const missingSvgs = LANG_CODES.filter((c) => !fs.existsSync(path.join(ROOT, 'public', 'diagrams', `lang-${c}.svg`)));
+const hasSwitcher = readme.includes('README.ar.md') && readme.includes('public/diagrams/lang-ar.svg');
+const hasEconomy = fs.existsSync(path.join(ROOT, 'public', 'diagrams', 'economy-flow.svg')) && readme.includes('economy-flow.svg');
+check(
+  'D-11',
+  'the eight READMEs, language buttons and economy flowchart exist',
+  missingReadmes.length === 0 && missingSvgs.length === 0 && hasSwitcher && hasEconomy,
+  `readmes=${missingReadmes.join(',') || 'ok'} svgs=${missingSvgs.join(',') || 'ok'} switcher=${hasSwitcher} economy=${hasEconomy}`,
+);
+
 if (ARGS.includes('--json')) {
   console.log(JSON.stringify({ version, checks, failures }, null, 2));
 } else {

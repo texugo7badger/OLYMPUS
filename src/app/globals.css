@@ -500,3 +500,11 @@
 
 /* v0.0.64 — the per-god progress row scrolls without a visible bar. */
 .olympus-progress-gods::-webkit-scrollbar { display: none; }
+
+/* v0.1.23 — Arabic RTL shell. Flex rows flip automatically with `dir`;
+   code/paths stay LTR so commands and selectors remain readable. */
+[dir="rtl"] body { text-align: right; }
+[dir="rtl"] code,
+[dir="rtl"] pre,
+[dir="rtl"] .olympus-ltr { direction: ltr; unicode-bidi: embed; text-align: left; }
+[dir="rtl"] .custom-scroll { direction: rtl; }

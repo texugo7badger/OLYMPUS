@@ -249,7 +249,7 @@ export default function MobileStudio() {
 
   const palette = useMemo(() => resolvePalette(normalizeThemeState(theme)), [theme]);
   const tint = godTint(palette, god);
-  const persona = godPersona(god, language);
+  const persona = godPersona(god, language === 'ar' ? 'en' : language);
   const voiceProfile = GOD_VOICE[god] ?? GOD_VOICE.apollo;
 
   const onLevel = useCallback((v: number) => {

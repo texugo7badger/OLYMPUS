@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.22-hotfix.1",
+  "current": "0.1.23",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.23",
+      "date": "2026-12-05",
+      "title": "Global OLYMPUS & Economy",
+      "highlights": [
+        "Arabic (RTL) is first-class: 332/332 desktop-core keys, dir=\"rtl\" applied on switch, code/paths stay LTR, Settings persists the choice.",
+        "The other seven languages stay complete (415 core + 130 mobile each); the audit now reads the shell dictionary and fills the missing logs/brain/status keys.",
+        "Eight READMEs (en, pt-BR, es, fr, de, ja, zh, ar) with self-hosted SVG language buttons; English remains the canonical full reference.",
+        "The economy flowchart shows prompt → plan → hop → model → cache/short-circuit → cost, with $40 subscription / $190 reported AI value / ~$113–125 ledger list value; step, list and invoice stay distinct.",
+        "npm run push:dry (and /push-release) verifies branch, clean tree, VERSION, docs, i18n, READMEs/SVGs, tag and notes; it never pushes or force-pushes.",
+        "hygiene is now 9 gates: i18n:audit added. Arabic core must be complete; its mobile surface reports the English fallback honestly."
+      ]
+    },
     {
       "version": "0.1.22-hotfix.1",
       "date": "2026-12-05",

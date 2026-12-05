@@ -7,7 +7,18 @@
 </p>
 
 <p align="center">
-  <img src="public/badge-bar.svg" alt="OLYMPUS — v0.1.6, AGPL-3.0, downloads, forks, stars, last commit, size, contributors" width="840" />
+  <img src="public/badge-bar.svg" alt="OLYMPUS — AGPL-3.0, downloads, forks, stars, last commit, size, contributors" width="840" />
+</p>
+
+<p align="center">
+  <a href="README.md"><img src="public/diagrams/lang-en.svg" alt="English" height="26"></a>
+  <a href="README.pt-BR.md"><img src="public/diagrams/lang-pt-BR.svg" alt="Português" height="26"></a>
+  <a href="README.es.md"><img src="public/diagrams/lang-es.svg" alt="Español" height="26"></a>
+  <a href="README.fr.md"><img src="public/diagrams/lang-fr.svg" alt="Français" height="26"></a>
+  <a href="README.de.md"><img src="public/diagrams/lang-de.svg" alt="Deutsch" height="26"></a>
+  <a href="README.ja.md"><img src="public/diagrams/lang-ja.svg" alt="日本語" height="26"></a>
+  <a href="README.zh.md"><img src="public/diagrams/lang-zh.svg" alt="中文" height="26"></a>
+  <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
 ---
@@ -66,9 +77,27 @@ erase the work.
 The brain learns from completed hops: empirical instincts grow samples and
 confidence, and the gate short-circuits only when both specific tags match.
 
+## Economy — where the money goes
+
+<img src="public/diagrams/economy-flow.svg" alt="Economy flow: prompt → plan → hop → model → cache/short-circuit → cost" width="100%">
+
+The 30-day story on this machine is three numbers and one refusal:
+
+- **$40** — the subscription;
+- **$190** — the AI/model value reported by the user (market/list reference);
+- **~$113–125** — the OLYMPUS ledger's list value for the measured month.
+
+The difference is not a discount coupon: it is cache hits, routing to the right
+lane, cheap workhorses for volume, free/local work and small hops that never
+re-send the whole context. The labels are strict: **step cost** is the
+provider's own per-step field, **list value** is the public catalogue price,
+and **the invoice is unknown** — the UI never adds them into a fake total.
+
 ## Latest
 
-**v0.1.22-hotfix.1 — the campaign report can no longer take the terminal down.** The AIME 11/11 report exposed it: an unpriced telemetry row made `actualWalkCost` produce `NaN`, JSON serialized it as `null`, and the campaign card called `.toFixed(2)` on that null — the right-pane ChunkErrorBoundary then showed “Something went wrong loading this panel.” The cost engine now keeps every value finite and counts unknown lanes as unpriced; the card uses safe formatters; and the report is wrapped in its own boundary, so a malformed report degrades to a note while the terminal stays alive. Regression tests: unknown lane → finite `$0` + `unpricedRows: 1`; the malformed-meta guard is pinned. 45/45 runtime assertions.
+**v0.1.23 — Global OLYMPUS & Economy.** Arabic is now a first-class, **RTL** language: the desktop core is translated **332/332** keys, `dir="rtl"` flips the shell, Settings persists the choice, and the same language drives the chat prompt. The other seven languages remain complete (415 core + 130 mobile). The README is now **eight pages** with self-hosted **SVG language buttons**, and the **economy flowchart** shows prompt → plan → hop → model → cache/short-circuit → cost with the **$40 subscription · $190 reported AI value · ~$113–125 ledger list value** story — step / list / **invoice unknown**, never a fake sum. A new `npm run push:dry` verifies branch, version, docs, i18n, READMEs and tag before any push, and never force-pushes. Hygiene is now **9 gates** (i18n added).
+
+**v0.1.22-hotfix.1 was the campaign report isolation.** The AIME 11/11 report exposed it: an unpriced telemetry row made `actualWalkCost` produce `NaN`, JSON serialized it as `null`, and the campaign card called `.toFixed(2)` on that null — the right-pane ChunkErrorBoundary then showed “Something went wrong loading this panel.” The cost engine now keeps every value finite and counts unknown lanes as unpriced; the card uses safe formatters; and the report is wrapped in its own boundary, so a malformed report degrades to a note while the terminal stays alive. Regression tests: unknown lane → finite `$0` + `unpricedRows: 1`; the malformed-meta guard is pinned. 45/45 runtime assertions.
 
 **v0.1.22 was Apollo Interview, Cost & Live Logs.** The four GO tiers with Apollo's plan-aware recommendation (defaulting to the current strategy), 8h/5h/3h/custom time, interactive vs independent mode, free-text notes, a pre-plan forecast, predicted vs actual in the walk report, and a Logs dashboard driven by the hops SSE (~1s coalesced refetch). The v0.1.21 Cost/Settings mismatch is fixed: Cost reads the model actually applied in `opencode.json`.
 
@@ -147,7 +176,9 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 **72 PASS / 0 FAIL / 0 declared skip** across 72 suites is the v0.1.17 stable
 gate (37 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.2 gate was 57/57.
-`npm run hygiene -- --battery` runs all eight gates. The 100-hop deterministic
+`npm run hygiene -- --battery` runs all nine gates (typescript, lint, docs,
+i18n, strategy-sync, privacy, suite-manifest, audit-high, extension-audit).
+The 100-hop deterministic
 certification passed (100/100, p50/p95 189/225 ms); the 8-hour model soak is
 **not claimed**. The campaign's economics are measured by `npm run cost:audit`
 (tokens/hop, cache hit, list value, invoice unknown) and the docs are gated by

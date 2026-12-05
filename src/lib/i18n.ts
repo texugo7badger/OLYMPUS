@@ -26,6 +26,8 @@ export const LANGUAGES = [
   { id: 'de', label: 'Deutsch', native: 'Deutsch', speech: 'de-DE' },
   { id: 'ja', label: '日本語', native: '日本語', speech: 'ja-JP' },
   { id: 'zh', label: '中文', native: '中文', speech: 'zh-CN' },
+  // v0.1.23 — Arabic first-class, RTL. Palestine is the priority locale.
+  { id: 'ar', label: 'العربية', native: 'العربية', speech: 'ar-SA', dir: 'rtl' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['id'];
@@ -102,6 +104,8 @@ async function reconcileLanguageOnBoot(hadLocal: boolean, localStamp: string): P
 function applyDocumentLang(): void {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = current;
+  // v0.1.23 — the whole shell flips for Arabic; every other language is LTR.
+  document.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
 }
 
 export function getLanguage(): Language {
@@ -153,7 +157,21 @@ export function languageInstruction(lang: Language = getLanguage()): string {
 /* ------------------------------------------------------------------ */
 /* God display names (server-safe data in god-names.ts).              */
 /* ------------------------------------------------------------------ */
+const AR_GOD_NAMES: Record<string, string> = {
+  apollo: 'أبولو', atlas: 'أطلس', artemis: 'أرتميس', athena: 'أثينا', dionysus: 'ديونيسوس',
+  hephaestus: 'هيفايستوس', hermes: 'هرمس', persephone: 'بيرسيفوني', prometheus: 'بروميثيوس', callimachus: 'كاليماخوس',
+};
+const AR_GOD_DOMAINS: Record<string, string> = {
+  apollo: 'التخطيط والمعمارية', atlas: 'التنسيق والتنفيذ', artemis: 'الأمن والتدقيق', athena: 'الواجهة والتصميم',
+  dionysus: 'الجودة والاختبار', hephaestus: 'كود الخلفية', hermes: 'التكاملات وMCP', persephone: 'قواعد البيانات والاستمرارية',
+  prometheus: 'DevOps وCI/CD', callimachus: 'رعاية الخزنة',
+};
+
 export function godName(god: string | null | undefined, lang: Language = getLanguage()): string {
+  if (lang === 'ar') {
+    const key = String(god ?? '').toLowerCase().replace(/^god:/, '');
+    return AR_GOD_NAMES[key] ?? godDisplayName(god, 'en');
+  }
   return godDisplayName(god, lang as GodLanguage);
 }
 
@@ -227,6 +245,11 @@ const SEARCH_ALIASES: Record<Language, Record<string, string[]>> = {
     按钮: ['button'], 画廊: ['gallery'], 轮播: ['gallery', 'carousel'], 文本: ['text'], 字体: ['text'], 背景: ['background', 'animation'],
     动画: ['animation'], 粒子: ['particle'], 光标: ['cursor'], 加载: ['loader'], 边框: ['border'], 图片: ['image'],
     照片: ['image'], 游戏: ['game'], 团队: ['team'], 提示: ['tooltip'], 交换: ['swap'], 代币: ['token'], 通知: ['notification'],
+  },
+  ar: {
+    زر: ['button'], معرض: ['gallery'], نص: ['text'], خط: ['text'], خلفية: ['background', 'animation'],
+    حركة: ['animation'], جسيمات: ['particle'], مؤشر: ['cursor'], تحميل: ['loader'], إطار: ['border'],
+    صورة: ['image'], لعبة: ['game'], فريق: ['team'], تلميح: ['tooltip'], رمز: ['token'], إشعار: ['notification'],
   },
 };
 
@@ -360,7 +383,11 @@ for (const [lang, dict] of Object.entries(EXTRA_DICTS)) DICTS[lang as Language] 
 // v0.1.5 — the app chrome dictionary (activity bar, status bar, Compact
 // Brain, notifications, Logs header, right-pane tabs, brain toolbar).
 import { SHELL_DICTS } from './i18n-shell';
+import { SHELL_GAPS } from './i18n-shell-gaps';
 for (const [lang, dict] of Object.entries(SHELL_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+for (const [lang, dict] of Object.entries(SHELL_GAPS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
 
@@ -386,10 +413,19 @@ for (const [lang, dict] of Object.entries(MOBILE_DICTS)) {
 for (const [lang, dict] of Object.entries(COST_DICTS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
+// v0.1.23 — Arabic is one overlay carrying the desktop-core keys; any key
+// it does not carry falls back to English through t(), never to a blank.
+import { AR_DICT, AR_MOBILE } from './i18n-ar';
+DICTS.ar = { ...en, ...AR_DICT };
+MOBILE_DICTS.ar = { ...(MOBILE_DICTS.en ?? {}), ...AR_MOBILE };
 
 /* ------------------------------------------------------------------ */
 /* God domains (server-safe data in god-names.ts).                     */
 /* ------------------------------------------------------------------ */
 export function godDomain(god: string | null | undefined, lang: Language = getLanguage()): string {
+  if (lang === 'ar') {
+    const key = String(god ?? '').toLowerCase().replace(/^god:/, '');
+    return AR_GOD_DOMAINS[key] ?? godDomainText(god, 'en');
+  }
   return godDomainText(god, lang as GodLanguage);
 }

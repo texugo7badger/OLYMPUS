@@ -283,6 +283,11 @@ const FRAME: Record<Language, { intro: (name: string, domain: string, extra: str
     fallback: (name, domain, extra, status) => `我在听。我是${name}；${domain.toLowerCase()}是我的手艺。${extra} walk 目前${status}。告诉我你想塑造什么 — 方向、代码还是行动 — 我会坦诚回答。`,
     thanks: '不客气。织机仍然温暖。',
   },
+  ar: {
+    intro: (name, domain, extra) => `أنا ${name}، ${domain}. ${extra} اسألني عن المسار أو الاتجاه أو الكود — أجيب بلغتك دون تكرار.`,
+    fallback: (name, domain, extra, status) => `أسمعك. أنا ${name}؛ ${domain.toLowerCase()} هو حرفتي. ${extra} المسار الآن ${status}. قل لي ما تريد تشكيله — الاتجاه أو الكود أو الحملة — وأجيب بوضوح.`,
+    thanks: 'على الرحب والسعة. النول ما زال دافئًا.',
+  },
 };
 
 function extraFor(persona: GodPersona, lang: Language): string {

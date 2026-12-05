@@ -29,6 +29,9 @@ const checks = [
   { name: 'lint', cmd: 'npm', args: ['run', 'lint'] },
   { name: 'docs', cmd: 'npm', args: ['run', 'docs:check'] },
   { name: 'strategy-sync', cmd: 'node', args: ['scripts/check-strategy-sync.js'] },
+  // v0.1.23 — the hardcoded-string / language audit is a release gate. It
+  // requires the desktop core in Arabic and the full set in the other seven.
+  { name: 'i18n', cmd: 'npm', args: ['run', 'i18n:audit'] },
   { name: 'privacy', cmd: 'npm', args: ['run', 'repo:privacy'] },
   { name: 'suite-manifest', cmd: 'node', args: ['scripts/suites-manifest.mjs'] },
   { name: 'audit-high', cmd: 'npm', args: ['audit', '--audit-level=high'] },

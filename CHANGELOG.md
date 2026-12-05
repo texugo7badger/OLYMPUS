@@ -2,6 +2,31 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.23] — 2026-12-05
+
+### Global OLYMPUS & Economy
+
+- **Arabic (RTL), first-class:** `ar` joins the language selector with a
+  332/332-key desktop core (chrome, terminal, settings, status, brain, logs,
+  cost, burn, GO, Parthenon, gods, strategy). `dir="rtl"` is applied on switch;
+  code/paths stay LTR. Settings persists the choice and the same language
+  drives the chat prompt.
+- **Seven languages stay complete:** the audit now reads the shell dictionary
+  too, and the missing shell keys (logs cards/table, Compact Brain, talent/
+  mobile) were filled for es/fr/de/ja/zh. Audit: 415 core + 130 mobile each.
+- **`i18n:audit` is a release gate:** hygiene is now **9 gates**. Arabic core
+  must be complete; its mobile surface reports the English fallback honestly.
+- **Eight READMEs:** English stays canonical; `README.pt-BR/es/fr/de/ja/zh/ar`
+  are complete landing pages with the same install/use/economy/docs/license
+  sections and a self-hosted **SVG language switcher**.
+- **Economy flowchart:** `public/diagrams/economy-flow.svg` shows where the
+  money goes: prompt → Apollo plan → hop → model lane → cache/short-circuit →
+  cost, with **$40 subscription · $190 reported AI value · ~$113–125 ledger
+  list value**. Labels remain step cost / list value / invoice unknown.
+- **Push workflow:** `npm run push:dry` (and `/push-release`) verifies branch,
+  clean tree, VERSION, docs, i18n, the eight READMEs/SVGs, the tag and the
+  notes file; it prints the exact commands and never pushes or force-pushes.
+
 ## [v0.1.22-hotfix.1] — 2026-12-05
 
 ### The campaign report cannot take the terminal down

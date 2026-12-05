@@ -2,7 +2,7 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.22-hotfix.1 · 2026-12-05 · **THE CAMPAIGN REPORT CANNOT TAKE THE TERMINAL DOWN.** The AIME 11/11 report exposed an unpriced row that became `NaN`, serialized to `null`, and crashed `.toFixed(2)` in the report card. The cost engine now keeps every value finite and counts unknown lanes as unpriced; the card uses safe formatters; the report has its own boundary, so a malformed report degrades to a note. v0.1.22 was Apollo Interview, Cost & Live Logs (pre-plan interview, forecast, predicted vs actual, independent mode, live Logs SSE). The last full 72-suite stable gate remains v0.1.17.
+> v0.1.23 · 2026-12-05 · **GLOBAL OLYMPUS & ECONOMY — Arabic RTL, eight READMEs, the money story.** Arabic is first-class with a 332/332 desktop core and `dir="rtl"`; the other seven languages are complete (415 core + 130 mobile each); the audit is a release gate (hygiene is 9 gates). Eight READMEs carry self-hosted SVG language buttons, and the economy flowchart shows prompt → plan → hop → model → cache/short-circuit → cost with $40/$190/~$113–125, always step/list/invoice unknown. `npm run push:dry` verifies the release without pushing or force-pushing. v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >
