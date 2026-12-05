@@ -2,7 +2,7 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.24 · 2026-12-05 · Media & Growth: `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault. PhotoCraft/PdfCraft are early alpha; CAD, full video and a full game pipeline are not claimed. Four plan-aware GO tiers + GO Plus maps, ZEN caps, editable custom strategies, OpenCode 2.4.5. Hygiene 9/9, runtime 46/46; the last full 72-suite stable gate remains v0.1.17. v0.1.23 was Global OLYMPUS & Economy (Arabic RTL, eight READMEs, economy flowchart).
+> v0.1.24 · 2026-12-05 · Media & Growth: `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault. PhotoCraft/PdfCraft are early alpha; CAD, full video and a full game pipeline are not claimed. Four plan-aware GO tiers + GO Plus maps, ZEN caps, editable custom strategies, OpenCode 2.4.5. ONE strategy record across Settings/Cost/statusbar/interview; GO Ultra = **extreme**, cost tiers localized; the statusbar shows step/list (invoice unknown) responsively, the interview follows the selected language, and the media ladder adds ComfyUI local + Muapi BYOK (locked without a key). Hygiene 9/9, runtime 51/51; the last full 72-suite stable gate remains v0.1.17. v0.1.23 was Global OLYMPUS & Economy (Arabic RTL, eight READMEs, economy flowchart).
 >
 > v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

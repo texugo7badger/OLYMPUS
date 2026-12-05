@@ -7,7 +7,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { readImageProviderKeys, availableImageModels } from '@/lib/image-providers';
+import { readImageProviderKeys, availableImageModels, probeComfyUi } from '@/lib/image-providers';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
 export const runtime = 'nodejs';
@@ -15,9 +15,11 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const keys = readImageProviderKeys();
-  const models = availableImageModels(keys).map((m) => ({
+  const comfyui = await probeComfyUi();
+  const models = availableImageModels(keys, { comfyui }).map((m) => ({
     id: m.id, label: m.label, tier: m.tier, priceHint: m.priceHint,
-    provider: m.provider, available: m.available, needsKey: m.needsKey, supportsEdit: m.supportsEdit,
+    provider: m.provider, available: m.available, needsKey: m.needsKey, needs: m.needs,
+    supportsEdit: m.supportsEdit,
   }));
-  return NextResponse.json({ ok: true, models }, { headers: NO_CACHE_HEADERS });
+  return NextResponse.json({ ok: true, models, comfyui }, { headers: NO_CACHE_HEADERS });
 }

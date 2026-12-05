@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
 const FILE = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'language.json');
 // Keep this list in sync with src/lib/i18n.ts (the client module is not
 // importable from a server route: it touches window at module scope).
-const IDS = new Set(['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh']);
+const IDS = new Set(['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']);
 
 export async function GET() {
   try {

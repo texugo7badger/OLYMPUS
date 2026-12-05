@@ -55,6 +55,12 @@ const costForecast = await import(ROOT + '/src/lib/hop-runtime/cost-forecast.ts'
 const walkReport = await import(ROOT + '/src/lib/hop-runtime/walk-report.ts');
 const olympusData = await import(ROOT + '/src/lib/olympus.ts');
 const mediaCaps = await import(ROOT + '/src/lib/media-capabilities.ts');
+const godNames = await import(ROOT + '/src/lib/god-names.ts');
+const activeStrategy = await import(ROOT + '/src/lib/active-strategy.ts');
+const costI18n = await import(ROOT + '/src/lib/i18n-cost.ts');
+const imageProviders = await import(ROOT + '/src/lib/image-providers.ts');
+const intelI18n = await import(ROOT + '/src/lib/i18n-intel.ts');
+const activityI18n = await import(ROOT + '/src/lib/i18n-activity.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -769,6 +775,102 @@ ok('PN20: v0.1.24 media matrix, hardware tiers and growth guardrails', () => {
   assert.match(src('src/app/api/olympus/media/pack/route.ts'), /MAX_PROMPTS = 4/);
   assert.match(src('src/components/olympus/atelier-panel.tsx'), /media & growth/);
   assert.match(src('src/components/olympus/atelier-panel.tsx'), /generate pack/);
+});
+
+ok('PN21: Arabic is first-class in the language, studio-chat, converse and god-name paths', () => {
+  assert.match(src('src/app/api/olympus/language/route.ts'), /'ar'/);
+  assert.match(src('src/app/api/olympus/studio/chat/route.ts'), /ar: \{/);
+  assert.match(src('src/app/api/olympus/studio/chat/route.ts'), /'ar'\] as Lang/);
+  assert.match(src('src/app/api/olympus/studio/converse/route.ts'), /ar: \{ name: 'Arabic'/);
+  assert.equal(godNames.godDisplayName('apollo', 'ar'), 'أبولو');
+  assert.match(godNames.godDomainText('athena', 'ar'), /الواجهة/);
+});
+
+ok('PN22: one active strategy everywhere, the statusbar cost comparison, and localized cost tiers', () => {
+  // The server law: strategy.json is read by the auth card and the Settings
+  // route, so Settings, Cost, the interview and the statusbar agree.
+  assert.match(src('src/app/api/olympus/auth/status/route.ts'), /readStrategyState/);
+  assert.match(src('src/app/api/olympus/providers/gods/route.ts'), /readStrategyState\(\)\.strategy/);
+  // The client law: one hook/label; Settings syncs the store, Cost labels it,
+  // and the statusbar chip uses the same source.
+  assert.equal(activeStrategy.strategyLabel('go-balanced'), 'GO Balanced');
+  assert.equal(activeStrategy.strategyLabel('go-ultra'), 'GO Ultra');
+  assert.match(src('src/lib/active-strategy.ts'), /useActiveStrategy/);
+  assert.match(src('src/components/olympus/status-bar.tsx'), /StatusCostChip/);
+  assert.match(src('src/components/olympus/status-cost-chip.tsx'), /useActiveStrategy/);
+  assert.match(src('src/components/olympus/status-cost-chip.tsx'), /cost\.stepCost/);
+  assert.match(src('src/components/olympus/status-cost-chip.tsx'), /cost\.listValue/);
+  assert.match(src('src/components/olympus/cost-dashboard.tsx'), /strategyLabel\(strategy\)/);
+  assert.match(src('src/components/olympus/provider-settings.tsx'), /setLlmStrategy\(d\.strategy/);
+  // GO Ultra is the "extreme" cost tier; every language says it locally.
+  assert.match(src('src/lib/model-strategies.ts'), /label: 'GO Ultra'/);
+  assert.match(src('src/lib/model-strategies.ts'), /estCostPerDay: 'extreme'/);
+  assert.equal(costI18n.costTierLabel('extreme', 'pt-BR'), 'extremo');
+  assert.equal(costI18n.costTierLabel('extreme', 'ar'), 'أقصى');
+  // The Apollo interview reads the user's language and localizes its own copy.
+  assert.match(src('src/components/olympus/apollo-interview-card.tsx'), /useLanguage/);
+  assert.match(src('src/components/olympus/apollo-interview-card.tsx'), /const TEXT: Record<string, InterviewText>/);
+  assert.match(src('src/components/olympus/apollo-interview-card.tsx'), /txt\.recommends\(strategyLabel\(recommended\)\)/);
+});
+
+ok('PN23: stack tiles and the Parthenon/brain follow the theme instead of hardcoded white', () => {
+  // The stack tile is theme-aware; the shelf no longer hides most stacks.
+  assert.doesNotMatch(src('src/components/olympus/stack-icon.tsx'), /bg-white\/95/);
+  assert.match(src('src/components/olympus/stack-icon.tsx'), /color-mix\(in srgb, #ffffff 72%, var\(--olympus-panel\)\)/);
+  assert.match(src('src/components/olympus/stack-icon.tsx'), /max = 32/);
+  assert.match(src('src/components/olympus/project-switcher.tsx'), /max=\{32\}/);
+  // The Parthenon uses theme vars + localized status + real hover/focus.
+  assert.match(src('src/components/olympus/god-panel.tsx'), /var\(--olympus-green\)/);
+  assert.match(src('src/components/olympus/god-panel.tsx'), /statusLabel\(s\.status, language\)/);
+  assert.match(src('src/components/olympus/god-panel.tsx'), /focus-visible:ring-olympus-gold/);
+  // The light-theme brain nodes are deepened toward the ink (0.52).
+  assert.match(src('src/lib/brain-atlas-palette.ts'), /mixHex\(hex, fg, 0\.52\)/);
+});
+
+ok('PN24: ComfyUI local and Muapi BYOK are real ladder rungs, honest before a key/server', () => {
+  const ids = imageProviders.IMAGE_MODELS.map((m) => m.id);
+  assert.ok(ids.includes('local/comfyui'));
+  assert.ok(ids.includes('byok/muapi-flux-schnell'));
+  assert.ok(ids.includes('byok/muapi-nano-banana'));
+  // Availability is keyed by the live server, never assumed.
+  const noComfy = imageProviders.availableImageModels({}, { comfyui: false });
+  const withComfy = imageProviders.availableImageModels({}, { comfyui: true });
+  assert.equal(noComfy.find((m) => m.id === 'local/comfyui').available, false);
+  assert.equal(withComfy.find((m) => m.id === 'local/comfyui').available, true);
+  assert.equal(noComfy.find((m) => m.id === 'byok/muapi-flux-dev').available, false);
+  assert.equal(imageProviders.availableImageModels({ muapi: 'x' }, {}).find((m) => m.id === 'byok/muapi-flux-dev').available, true);
+  // The ComfyUI workflow is a real KSampler graph, and the Muapi endpoints map.
+  const wf = imageProviders.buildComfyWorkflow({ prompt: 'a laurel', width: 768, height: 512, checkpoint: 'sd_xl_base_1.0.safetensors' });
+  assert.equal(wf['3'].class_type, 'KSampler');
+  assert.equal(wf['4'].class_type, 'CheckpointLoaderSimple');
+  assert.equal(wf['9'].class_type, 'SaveImage');
+  assert.equal(wf['5'].inputs.width, 768);
+  assert.equal(wf['5'].inputs.height, 512);
+  assert.equal(imageProviders.buildMuapiRequest('byok/muapi-flux-schnell', { prompt: 'x' }).endpoint, 'flux-schnell-image');
+  assert.equal(imageProviders.buildMuapiRequest('byok/muapi-nano-banana', { prompt: 'x' }).endpoint, 'nano-banana');
+  // The single-request builder refuses the submit+poll lanes honestly.
+  assert.throws(() => imageProviders.buildGenerationRequest('local/comfyui', { prompt: 'x', keys: {} }), /submit \+ poll/);
+  assert.match(src('src/app/api/olympus/atelier/generate/route.ts'), /generateImage/);
+  assert.match(src('src/app/api/olympus/media/pack/route.ts'), /generateImage/);
+  assert.match(src('src/components/olympus/api-config-dialog.tsx'), /MUAPI_KEY/);
+});
+
+ok('PN25: God Intelligence and Recent Activity are localized in all eight languages', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+  for (const lang of langs) {
+    const i = intelI18n.intelText(lang);
+    const a = activityI18n.activityText(lang);
+    assert.ok(i && typeof i.title === 'string' && i.title.length > 2, `intel ${lang}`);
+    assert.ok(a && typeof a.title === 'string' && a.title.length > 2, `activity ${lang}`);
+  }
+  assert.notEqual(intelI18n.intelText('pt-BR').title, intelI18n.intelText('en').title);
+  assert.match(intelI18n.intelText('ar').title, /[\u0600-\u06ff]/);
+  assert.match(activityI18n.activityText('pt-BR').empty, /atividade/i);
+  assert.match(src('src/components/olympus/god-intelligence-dashboard.tsx'), /useLanguage/);
+  assert.match(src('src/components/olympus/god-intelligence-dashboard.tsx'), /intelText\(language\)/);
+  assert.match(src('src/components/olympus/activity-timeline.tsx'), /useLanguage/);
+  assert.match(src('src/components/olympus/activity-timeline.tsx'), /activityText\(language\)/);
+  assert.match(src('src/components/olympus/activity-timeline.tsx'), /timeAgo\(ep\.ts, language\)/);
 });
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

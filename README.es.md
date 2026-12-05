@@ -15,7 +15,7 @@
 
 <sub>OLYMPUS v0.1.24 · README.es.md</sub>
 
-> **v0.1.24 — Media & Growth. La matriz honesta de media está viva: `GET /api/olympus/media` sondea la GPU/VRAM/RAM/ComfyUI reales, recomienda el tier de modelo local (8/12/24 GB), lista la escalera de imagen free/BYOK y etiqueta cada app Craft por madurez — PhotoCraft/PdfCraft son early alpha; CAD, un editor de vídeo completo y un pipeline de juego completo NO se reclaman. `POST /api/olympus/media/pack` genera 1–4 activos reales por la misma escalera hacia el Media Vault (el piloto de juegos/marketing). Sin gasto autónomo en anuncios, sin pipeline falso. Lee [MEDIA.md](MEDIA.md); el historial completo vive en [CHANGELOG.md](CHANGELOG.md).**
+> **v0.1.24 — Media & Growth. La matriz honesta de media está viva: `GET /api/olympus/media` sondea la GPU/VRAM/RAM/ComfyUI reales, recomienda el tier de modelo local (8/12/24 GB), lista la escalera de imagen free/BYOK y etiqueta cada app Craft por madurez — PhotoCraft/PdfCraft son early alpha; CAD, un editor de vídeo completo y un pipeline de juego completo NO se reclaman. `POST /api/olympus/media/pack` genera 1–4 activos reales por la misma escalera hacia el Media Vault (el piloto de juegos/marketing). Sin gasto autónomo en anuncios, sin pipeline falso. Lee [MEDIA.md](MEDIA.md); el historial completo vive en [CHANGELOG.md](CHANGELOG.md). La statusbar vuelve a mostrar la comparación de coste (step/list, factura desconocida) y la misma estrategia que Settings; la entrevista y los costes de Apolo siguen el idioma elegido, y GO Ultra es el tier extremo. La escalera de imagen añade ComfyUI local (workflow KSampler) y Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram), bloqueada y nombrada sin MUAPI_KEY.**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-v0.1.24 — Media & Growth. La matriz honesta de media está viva: `GET /api/olympus/media` sondea la GPU/VRAM/RAM/ComfyUI reales, recomienda el tier de modelo local (8/12/24 GB), lista la escalera de imagen free/BYOK y etiqueta cada app Craft por madurez — PhotoCraft/PdfCraft son early alpha; CAD, un editor de vídeo completo y un pipeline de juego completo NO se reclaman. `POST /api/olympus/media/pack` genera 1–4 activos reales por la misma escalera hacia el Media Vault (el piloto de juegos/marketing). Sin gasto autónomo en anuncios, sin pipeline falso. Lee [MEDIA.md](MEDIA.md); el historial completo vive en [CHANGELOG.md](CHANGELOG.md).
+v0.1.24 — Media & Growth. La matriz honesta de media está viva: `GET /api/olympus/media` sondea la GPU/VRAM/RAM/ComfyUI reales, recomienda el tier de modelo local (8/12/24 GB), lista la escalera de imagen free/BYOK y etiqueta cada app Craft por madurez — PhotoCraft/PdfCraft son early alpha; CAD, un editor de vídeo completo y un pipeline de juego completo NO se reclaman. `POST /api/olympus/media/pack` genera 1–4 activos reales por la misma escalera hacia el Media Vault (el piloto de juegos/marketing). Sin gasto autónomo en anuncios, sin pipeline falso. Lee [MEDIA.md](MEDIA.md); el historial completo vive en [CHANGELOG.md](CHANGELOG.md). La statusbar vuelve a mostrar la comparación de coste (step/list, factura desconocida) y la misma estrategia que Settings; la entrevista y los costes de Apolo siguen el idioma elegido, y GO Ultra es el tier extremo. La escalera de imagen añade ComfyUI local (workflow KSampler) y Muapi BYOK (FLUX/SDXL/Nano Banana/Ideogram), bloqueada y nombrada sin MUAPI_KEY.
 
 ## Arquitectura de un vistazo
 

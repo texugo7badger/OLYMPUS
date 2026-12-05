@@ -13,6 +13,8 @@ import {
   History, Activity, Clock, AlertCircle, CheckCircle2, GitBranch, Wrench, ArrowRight, Timer, ChevronRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/lib/i18n';
+import { activityText } from '@/lib/i18n-activity';
 import AnimatedNumber from './animated-number';
 import TaskSheetModal, { type TaskRecord } from './task-sheet-modal';
 
@@ -58,18 +60,19 @@ const IMPACT_COLORS: Record<string, string> = {
   low: 'text-olympus-text-dim bg-olympus-text-dim/10 ring-olympus-text-dim/20',
 };
 
-function timeAgo(ts: string): string {
+function timeAgo(ts: string, lang: string): string {
+  const L = activityText(lang);
   const diff = Date.now() - new Date(ts).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return L.justNow;
+  if (mins < 60) return L.mAgo.replace('{n}', String(mins));
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+  if (hrs < 24) return L.hAgo.replace('{n}', String(hrs));
+  return L.dAgo.replace('{n}', String(Math.floor(hrs / 24)));
 }
 
-function formatTime(ts: string): string {
-  return new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+function formatTime(ts: string, lang: string): string {
+  return new Date(ts).toLocaleTimeString(lang || 'en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 /* ------------------------------------------------------------------ */
@@ -81,6 +84,8 @@ function formatTime(ts: string): string {
 /*  - Pastel palette throughout.                                       */
 /* ------------------------------------------------------------------ */
 export default function ActivityTimeline() {
+  const language = useLanguage();
+  const L = activityText(language);
   const docVisible = useDocVisible();
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -221,8 +226,8 @@ export default function ActivityTimeline() {
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <History size={16} className="text-olympus-cyan" />
-        <h2 className="text-sm font-semibold text-olympus-cyan">Recent Activity</h2>
-        <span className="text-[9px] text-olympus-text-dim font-mono ml-auto">last 24h · refresh 15s</span>
+        <h2 className="text-sm font-semibold text-olympus-cyan">{L.title}</h2>
+        <span className="text-[9px] text-olympus-text-dim font-mono ml-auto">{L.last24}</span>
       </div>
 
       {/* Summary stats — replaced "avg conf" (overused everywhere) with "delegations" */}
@@ -230,7 +235,7 @@ export default function ActivityTimeline() {
         <div className="rounded-lg p-2.5 bg-olympus-card border border-olympus-gold/10 ring-1 ring-olympus-cyan/15">
           <div className="flex items-center gap-1 mb-0.5">
             <Clock size={10} className="text-olympus-cyan" />
-            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">episodes</span>
+            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">{L.episodes}</span>
           </div>
           <div className="text-base font-bold font-mono text-olympus-cyan">
             <AnimatedNumber value={filtered.length} />
@@ -239,7 +244,7 @@ export default function ActivityTimeline() {
         <div className="rounded-lg p-2.5 bg-olympus-card border border-olympus-gold/10 ring-1 ring-olympus-red/15">
           <div className="flex items-center gap-1 mb-0.5">
             <AlertCircle size={10} className="text-olympus-red" />
-            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">high impact</span>
+            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">{L.highImpact}</span>
           </div>
           <div className="text-base font-bold font-mono text-olympus-red">
             <AnimatedNumber value={highImpact} />
@@ -248,7 +253,7 @@ export default function ActivityTimeline() {
         <div className="rounded-lg p-2.5 bg-olympus-card border border-olympus-gold/10 ring-1 ring-olympus-gold/15">
           <div className="flex items-center gap-1 mb-0.5">
             <ArrowRight size={10} className="text-olympus-gold" />
-            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">tasks</span>
+            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">{L.tasks}</span>
           </div>
           <div className="text-base font-bold font-mono text-olympus-gold">
             <AnimatedNumber value={tasks} />
@@ -260,18 +265,18 @@ export default function ActivityTimeline() {
         <div className="rounded-lg p-2.5 bg-olympus-card border border-olympus-gold/10 ring-1 ring-olympus-cyan/15">
           <div className="flex items-center gap-1 mb-0.5">
             <Timer size={10} className="text-olympus-cyan" />
-            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">eta</span>
+            <span className="text-[8px] font-mono text-olympus-text-dim uppercase">{L.eta}</span>
           </div>
           <div className="text-base font-bold font-mono text-olympus-cyan">
             {!campaignStats || campaignStats.total === 0 ? '—'
-              : campaignStats.completed >= campaignStats.total ? 'done'
+              : campaignStats.completed >= campaignStats.total ? L.done
               : `~${campaignStats.projectedRemainingMs >= 60_000
                 ? `${Math.round(campaignStats.projectedRemainingMs / 60_000)}m`
                 : `${Math.round(campaignStats.projectedRemainingMs / 1000)}s`}`}
           </div>
           {campaignStats && campaignStats.total > 0 && (
             <div className="text-[8px] font-mono text-olympus-text-dim mt-0.5">
-              {campaignStats.completed}/{campaignStats.total} hops{campaignStats.parked > 0 ? ` · ${campaignStats.parked} parked` : ''}
+              {L.hops.replace('{n}', `${campaignStats.completed}/${campaignStats.total}`)}{campaignStats.parked > 0 ? ` · ${L.parked.replace('{n}', String(campaignStats.parked))}` : ''}
             </div>
           )}
         </div>
@@ -279,7 +284,7 @@ export default function ActivityTimeline() {
 
       {/* God filter chips (uses GOD_ICONS, not emoji) */}
       <div className="flex flex-wrap gap-1 mb-3">
-        <FilterChip label="all" active={!filterGod} onClick={() => setFilterGod(null)} />
+        <FilterChip label={L.all} active={!filterGod} onClick={() => setFilterGod(null)} />
         {(Array.from(new Set(episodes.map(e => e.god))) as string[]).map((g) => {
           const Icon = GOD_ICONS[g];
           return (
@@ -298,7 +303,7 @@ export default function ActivityTimeline() {
       <div className="relative">
         <div className="absolute left-3 top-0 bottom-0 w-px bg-linear-to-b from-olympus-gold/30 via-olympus-gold/10 to-transparent" />
         {loading && (
-          <OlympusLoader size={56} label="loading episodes" />
+          <OlympusLoader size={56} label={L.loading} />
         )}
         {/* Issue 4 — clean empty state on first load */}
         {!loading && filtered.length === 0 && (
@@ -306,9 +311,9 @@ export default function ActivityTimeline() {
             <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-olympus-gold/10 border border-olympus-gold/20 mb-3">
               <Activity size={18} className="text-olympus-gold" />
             </div>
-            <p className="text-olympus-text text-xs font-mono mb-1">No activity yet.</p>
+            <p className="text-olympus-text text-xs font-mono mb-1">{L.empty}</p>
             <p className="text-olympus-text-dim text-[11px] font-mono max-w-xs mx-auto leading-relaxed">
-              Dispatch a task to Apollo to see real-time events.
+              {L.emptyHint}
             </p>
           </div>
         )}
@@ -335,12 +340,12 @@ export default function ActivityTimeline() {
                   </span>
                   {g.project && <span className="text-[9px] font-mono text-olympus-text-dim">· {g.project}</span>}
                   <span className="text-[8.5px] font-mono text-olympus-text-dim">
-                    {g.hopCount} hop{g.hopCount === 1 ? '' : 's'}{g.parkedHops > 0 ? ` · ${g.parkedHops} parked` : ''} · {campaignDuration(g)}
+                    {g.hopCount === 1 ? `1 ${L.hop}` : L.hops.replace('{n}', String(g.hopCount))}{g.parkedHops > 0 ? ` · ${L.parked.replace('{n}', String(g.parkedHops))}` : ''} · {campaignDuration(g)}
                   </span>
                   <span className={cn('text-[8px] font-mono px-1 py-0.5 rounded ring-1 uppercase', statusTone)}>
-                    {g.status}
+                    {g.status === 'running' ? L.statusRunning : g.status === 'parked' ? L.statusParked : g.status === 'legacy' ? L.statusLegacy : L.statusDone}
                   </span>
-                  {!isOpen && <span className="text-[8px] font-mono text-olympus-text-dim ml-auto">expand</span>}
+                  {!isOpen && <span className="text-[8px] font-mono text-olympus-text-dim ml-auto">{L.expand}</span>}
                 </div>
               </button>
               {isOpen && g.rows.map((ep, i) => {
@@ -358,6 +363,7 @@ export default function ActivityTimeline() {
                     }}
                     hopId={hopId}
                     hopTask={hopTask}
+                    language={language}
                   />
                 );
               })}
@@ -367,14 +373,14 @@ export default function ActivityTimeline() {
         {!loading && episodes.length > 0 && (
           <div className="pl-8 pr-2 py-2 flex items-center gap-2">
             <span className="text-[9px] font-mono text-olympus-text-dim">
-              showing {filtered.length} of {page.total || episodes.length}
+              {L.showing.replace('{shown}', String(filtered.length)).replace('{total}', String(page.total || episodes.length))}
             </span>
             <button
               onClick={() => void loadOlder()}
               disabled={!page.hasMore || loadingMore}
               className="ml-auto text-[9px] font-mono px-2 py-1 rounded border border-olympus-gold/20 text-olympus-gold hover:bg-olympus-gold/10 disabled:opacity-40"
             >
-              {loadingMore ? 'loading…' : page.hasMore ? 'Load older' : 'end of feed'}
+              {loadingMore ? L.loadingMore : page.hasMore ? L.loadOlder : L.endFeed}
             </button>
           </div>
         )}
@@ -384,7 +390,8 @@ export default function ActivityTimeline() {
   );
 }
 
-function TimelineItem({ ep, isLast, onClick, hopId, hopTask }: { ep: Episode; isLast: boolean; onClick: () => void; hopId?: string | null; hopTask?: TaskRecord }) {
+function TimelineItem({ ep, isLast, onClick, hopId, hopTask, language }: { ep: Episode; isLast: boolean; onClick: () => void; hopId?: string | null; hopTask?: TaskRecord; language: string }) {
+  const L = activityText(language);
   const Icon = GOD_ICONS[ep.god] || GOD_ICONS[ep.icon || ''];
   // The running-hop progress (the same telemetry-derived pct the Parthenon
   // shows — the panels tell ONE story).
@@ -393,7 +400,7 @@ function TimelineItem({ ep, isLast, onClick, hopId, hopTask }: { ep: Episode; is
   return (
     <button
       onClick={onClick}
-      data-tip={hopId ? `Open the ${hopId} task sheet — thinking, files, tokens` : undefined}
+      data-tip={hopId ? L.openTask.replace('{hop}', hopId) : undefined}
       className={cn(
         'relative w-full text-left pl-8 pr-2 py-2.5 hover:bg-olympus-gold/5 rounded-lg transition-colors group',
         hopId && 'cursor-pointer',
@@ -430,11 +437,11 @@ function TimelineItem({ ep, isLast, onClick, hopId, hopTask }: { ep: Episode; is
               </span>
             ) : null}
             <span className={cn('text-[8px] font-mono px-1 py-0.5 rounded ring-1', IMPACT_COLORS[ep.impact])}>
-              {ep.impact}
+              {ep.impact === 'high' ? L.impactHigh : ep.impact === 'medium' ? L.impactMedium : L.impactLow}
             </span>
             {ep.source === 'vault' && (
               <span className="text-[8px] font-mono text-olympus-green flex items-center gap-0.5">
-                <CheckCircle2 size={8} /> vault
+                <CheckCircle2 size={8} /> {L.vault}
               </span>
             )}
           </div>
@@ -457,7 +464,7 @@ function TimelineItem({ ep, isLast, onClick, hopId, hopTask }: { ep: Episode; is
                 <span>{ep.outcome}</span>
               </>
             ) : (
-              <span className="font-mono">{formatTime(ep.ts)}</span>
+              <span className="font-mono">{formatTime(ep.ts, language)}</span>
             )}
           </div>
           {ep.tools.length > 0 && (
@@ -506,8 +513,8 @@ function TimelineItem({ ep, isLast, onClick, hopId, hopTask }: { ep: Episode; is
           )}
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[9px] font-mono text-olympus-text-dim">{formatTime(ep.ts)}</div>
-          <div className="text-[9px] font-mono text-olympus-text-dim">{timeAgo(ep.ts)}</div>
+          <div className="text-[9px] font-mono text-olympus-text-dim">{formatTime(ep.ts, language)}</div>
+          <div className="text-[9px] font-mono text-olympus-text-dim">{timeAgo(ep.ts, language)}</div>
           <div className={cn('text-[9px] font-mono font-bold mt-0.5',
             ep.confidence >= 0.85 ? 'text-olympus-green' : ep.confidence >= 0.7 ? 'text-olympus-amber-soft' : 'text-olympus-text-dim')}>
             {ep.confidence.toFixed(2)}

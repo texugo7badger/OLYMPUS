@@ -14,8 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { saveAsset } from '@/lib/media-vault';
 import {
-  readImageProviderKeys, availableImageModels, buildGenerationRequest,
-  parseProviderResponse, resolveImageBytes,
+  readImageProviderKeys, availableImageModels, generateImage, probeComfyUi,
 } from '@/lib/image-providers';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
@@ -29,31 +28,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'prompt required' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
     const keys = readImageProviderKeys();
-    const catalog = availableImageModels(keys);
+    const comfyui = await probeComfyUi();
+    const catalog = availableImageModels(keys, { comfyui });
     const chosen = catalog.find((m) => m.id === model) ?? catalog.find((m) => m.available)!;
     if (!chosen.available) {
       return NextResponse.json({
         ok: false,
-        error: `model '${chosen.id}' needs ${chosen.needsKey} (set it in the API Keys dialog — the free lane is always available)`,
+        error: `model '${chosen.id}' needs ${chosen.needsKey || chosen.needs || 'a provider'} (set it in the API Keys dialog — the free lane is always available)`,
         needsKey: chosen.needsKey,
+        needs: chosen.needs,
       }, { status: 400, headers: NO_CACHE_HEADERS });
     }
-    const built = buildGenerationRequest(chosen.id, { prompt, width, height, seed, keys });
-    const r = await fetch(built.method === 'GET' ? built.url : built.url, {
-      method: built.method,
-      headers: built.headers,
-      ...(built.body ? { body: built.body } : {}),
-      signal: AbortSignal.timeout(180_000),
-    });
-    if (!r.ok) {
-      return NextResponse.json({
-        ok: false,
-        error: `${chosen.label} lane: HTTP ${r.status}${r.status === 429 ? ' (rate-limited — the free lane is ~1 img/15s; retry)' : ''}`,
-      }, { status: 502, headers: NO_CACHE_HEADERS });
-    }
-    const raw = Buffer.from(await r.arrayBuffer());
-    const parsed = parseProviderResponse(r.headers.get('content-type') || '', raw);
-    const { buf, mime } = await resolveImageBytes(parsed);
+    const { buf, mime } = await generateImage(chosen.id, { prompt, width, height, seed, keys });
     const asset = saveAsset(buf, mime, chosen.id);
     return NextResponse.json({
       ok: true, asset,

@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { CRAFT_APPS, ARTCRAFT_STUDIO } from './craft-apps';
-import { readImageProviderKeys, availableImageModels, type ImageModelOption } from './image-providers';
+import { readImageProviderKeys, availableImageModels, probeComfyUi, comfyuiBase, type ImageModelOption } from './image-providers';
 
 export type MediaStatus = 'real' | 'alpha' | 'partial' | 'not-yet' | 'pilot';
 
@@ -31,8 +31,8 @@ export interface MediaModality {
 export const MEDIA_MODALITIES: MediaModality[] = [
   {
     id: 'image', label: 'Image generation & editing', status: 'real',
-    how: 'Atelier: free Pollinations FLUX by default; BYOK fal (SDXL Turbo, FLUX schnell, Nano Banana edit) and Google Nano Banana when keys exist; local ComfyUI when detected.',
-    limit: 'The free lane is rate-limited (~1 img/15s); BYOK is opt-in and priced per image; the edit lane needs a BYOK key.',
+    how: 'Atelier: free Pollinations FLUX by default; local ComfyUI when the server is live; BYOK fal (SDXL Turbo, FLUX schnell, Nano Banana edit), Google Nano Banana and Muapi (FLUX, SDXL, Nano Banana, Ideogram) when keys exist.',
+    limit: 'The free lane is rate-limited (~1 img/15s); ComfyUI needs a local checkpoint; BYOK is opt-in and priced per image; the edit lane needs a BYOK key.',
   },
   {
     id: 'photo', label: 'Photo editing', status: 'alpha',
@@ -143,13 +143,6 @@ export function readAmdVramGb(drmRoot = '/sys/class/drm'): number | null {
   return null;
 }
 
-async function comfyProbe(url: string): Promise<boolean> {
-  try {
-    const r = await fetch(`${url}/system_stats`, { signal: AbortSignal.timeout(1_500) });
-    return r.ok;
-  } catch { return false; }
-}
-
 export function recommendMediaLane(vramGb: number | null, comfy: boolean, hasByok: boolean): { lane: 'local' | 'free' | 'byok'; model: string; reason: string } {
   if (comfy && vramGb != null && vramGb >= 24) {
     return { lane: 'local', model: 'FLUX dev / SD3.5 Large at 1024–1536 · LoRA · video experiments', reason: `${vramGb} GB VRAM and a live ComfyUI — the local lane is the strongest and costs $0 per image.` };
@@ -179,11 +172,11 @@ export async function probeMedia(): Promise<{
   generatedAt: string;
 }> {
   const keys = readImageProviderKeys();
-  const lanes = availableImageModels(keys);
   const nv = nvidia();
   const gpu = nv?.name ?? lspciGpu();
   const vramGb = nv?.vramGb ?? readAmdVramGb() ?? null;
-  const comfy = await comfyProbe('http://127.0.0.1:8188');
+  const comfy = await probeComfyUi();
+  const lanes = availableImageModels(keys, { comfyui: comfy });
   const rec = recommendMediaLane(vramGb, comfy, Boolean(keys.fal || keys.google));
   const hardware: HardwareProbe = {
     platform: os.platform(),
@@ -194,7 +187,7 @@ export async function probeMedia(): Promise<{
     gpu,
     vramGb,
     comfyui: comfy,
-    comfyuiUrl: 'http://127.0.0.1:8188',
+    comfyuiUrl: comfyuiBase(),
     localModel: rec.model,
     recommendedLane: rec.lane,
     reason: rec.reason,

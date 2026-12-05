@@ -13,6 +13,7 @@ import { Activity, BarChart3, DollarSign, Zap, Server, CheckCircle2, ChevronRigh
 import { cn } from '@/lib/utils';
 import { demigodShortDescription } from '@/lib/demigod-short-desc';
 import { useLanguage, t } from '@/lib/i18n';
+import { strategyLabel } from '@/lib/active-strategy';
 import DemigodPromptModal from './demigod-prompt-modal';
 import OlympusLoader from './olympus-loader';
 
@@ -356,7 +357,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  reconnect state). */}
  {strategy && (
  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/30 uppercase tracking-wide">
- {t('cost.strategy', language)}: {strategy}
+ {t('cost.strategy', language)}: {strategyLabel(strategy)}
  </span>
  )}
  <span className={cn(

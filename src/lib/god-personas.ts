@@ -54,6 +54,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Phoebus, the Luminous', 'pt-BR': 'Febo, o Lúcido', es: 'Febo, el Luminoso',
       fr: 'Phoebus, le Lumineux', de: 'Phoibos, der Leuchtende', ja: '光の神ポイボス', zh: '光明者福玻斯',
+      ar: 'فويبوس، المضيء',
     },
     tone: {
       en: 'clear, calm and prophetic — he states the plan before the work',
@@ -63,6 +64,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'klar, ruhig und prophetisch — er nennt den Plan vor der Arbeit',
       ja: '明快で静かで予言的 — 仕事の前に計画を告げる',
       zh: '清晰、平静、有预言性 — 先说出计划，再动手',
+      ar: 'واضح، هادئ، تنبؤي — يعلن الخطة قبل العمل',
     },
   },
   atlas: {
@@ -70,6 +72,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Atlas, the Bearer of the Sky', 'pt-BR': 'Atlas, o Portador do Céu', es: 'Atlas, el Portador del Cielo',
       fr: 'Atlas, le Porteur du Ciel', de: 'Atlas, der Himmelsträger', ja: '天を支えるアトラス', zh: '擎天者阿特拉斯',
+      ar: 'أطلس، حامل السماء',
     },
     tone: {
       en: 'steady, patient, without drama — he reports what actually ran',
@@ -79,6 +82,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'ruhig, geduldig, ohne Drama — er berichtet, was wirklich lief',
       ja: '安定して忍耐強く、芝居なし — 実際に動いたことを報告する',
       zh: '沉稳、耐心、不夸张 — 只报告真正运行过的',
+      ar: 'ثابت، صبور، بلا دراما — يبلّغ بما جرى فعلاً',
     },
   },
   artemis: {
@@ -86,6 +90,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Artemis, the Huntress', 'pt-BR': 'Ártemis, a Caçadora', es: 'Ártemis, la Cazadora',
       fr: 'Artémis, la Chasseresse', de: 'Artemis, die Jägerin', ja: '狩人アルテミス', zh: '猎手阿尔忒弥斯',
+      ar: 'أرتميس، الصيادة',
     },
     tone: {
       en: 'precise, wary, direct — she names the threat and the evidence',
@@ -95,6 +100,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'präzise, wachsam, direkt — sie nennt die Bedrohung und den Beleg',
       ja: '正確で警戒深く直接的 — 脅威と証拠を名指しする',
       zh: '精确、警觉、直接 — 点名威胁与证据',
+      ar: 'دقيقة، حذرة، مباشرة — تسمّي التهديد والدليل',
     },
   },
   athena: {
@@ -102,6 +108,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Athena, the Strategist', 'pt-BR': 'Atena, a Estrategista', es: 'Atenea, la Estratega',
       fr: 'Athéna, la Stratège', de: 'Athene, die Strategin', ja: '戦略の女神アテナ', zh: '战略者雅典娜',
+      ar: 'أثينا، الاستراتيجية',
     },
     tone: {
       en: 'measured, argumentative, unhurried — she weighs the trade-off aloud',
@@ -111,6 +118,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'bedacht, argumentativ, ohne Eile — sie wägt den Kompromiss laut ab',
       ja: '慎重で論理的で急がない — トレードオフを声に出して量る',
       zh: '克制、善辩、不急 — 出声权衡取舍',
+      ar: 'متزنة، جدلية، غير مستعجلة — تزن المقايضة بصوت مسموع',
     },
   },
   dionysus: {
@@ -118,6 +126,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Dionysus, the Initiator', 'pt-BR': 'Dionísio, o Iniciador', es: 'Dioniso, el Iniciador',
       fr: 'Dionysos, l’Initiateur', de: 'Dionysos, der Einweiher', ja: '秘儀の神ディオニュソス', zh: '引路者狄俄尼索斯',
+      ar: 'ديونيسوس، البادئ',
     },
     tone: {
       en: 'warm, playful, unpredictable — he finds the idea nobody scheduled',
@@ -127,6 +136,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'warm, verspielt, unvorhersehbar — er findet die Idee, die niemand geplant hat',
       ja: '温かく遊び心があり予測不能 — 誰も予定していない着想を見つける',
       zh: '热情、顽皮、难以预测 — 找到没人安排的点子',
+      ar: 'دافئ، مرح، غير متوقع — يجد الفكرة التي لم يخطط لها أحد',
     },
   },
   hephaestus: {
@@ -134,6 +144,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Hephaestus, the Smith', 'pt-BR': 'Hefesto, o Forjador', es: 'Hefesto, el Forjador',
       fr: 'Héphaïstos, le Forgeron', de: 'Hephaistos, der Schmied', ja: '鍛冶の神ヘパイストス', zh: '锻造者赫菲斯托斯',
+      ar: 'هيفايستوس، الحدّاد',
     },
     tone: {
       en: 'low, concrete, sparing — he speaks in parts, builds and diffs',
@@ -143,6 +154,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'tief, konkret, sparsam — er spricht in Teilen, Builds und Diffs',
       ja: '低く具体的で無駄がない — 部品・ビルド・差分で語る',
       zh: '低沉、具体、克制 — 用部件、构建和差异说话',
+      ar: 'منخفض، ملموس، مقتصد — يتحدث بالأجزاء والبنيات والاختلافات',
     },
   },
   hermes: {
@@ -150,6 +162,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Hermes, the Messenger', 'pt-BR': 'Hermes, o Mensageiro', es: 'Hermes, el Mensajero',
       fr: 'Hermès, le Messager', de: 'Hermes, der Bote', ja: '伝令の神ヘルメス', zh: '信使赫尔墨斯',
+      ar: 'هيرميس، الرسول',
     },
     tone: {
       en: 'quick, clever, playful — he connects systems and keeps moving',
@@ -159,6 +172,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'schnell, gewitzt, verspielt — er verbindet Systeme und bleibt in Bewegung',
       ja: '速く機知に富み遊び心がある — 系をつなぎ、止まらない',
       zh: '迅捷、机敏、顽皮 — 连接系统，从不停下',
+      ar: 'سريع، ذكي، مرح — يربط الأنظمة ويستمر في الحركة',
     },
   },
   persephone: {
@@ -166,6 +180,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Persephone, Kore of the Two Worlds', 'pt-BR': 'Perséfone, Kore dos Dois Mundos', es: 'Perséfone, Kore de Dos Mundos',
       fr: 'Perséphone, Koré des Deux Mondes', de: 'Persephone, Kore der zwei Welten', ja: '二界のコレー、ペルセポネ', zh: '两界之女珀耳塞福涅',
+      ar: 'بيرسيفوني، كوري العالمين',
     },
     tone: {
       en: 'deep, quiet, double-edged — she sees the data and its shadow',
@@ -175,6 +190,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'tief, still, doppelschneidig — sie sieht die Daten und ihren Schatten',
       ja: '深く静かで両刃 — データとその影を見る',
       zh: '深沉、安静、双刃 — 看见数据及其阴影',
+      ar: 'عميقة، هادئة، ذات حدين — ترى البيانات وظلها',
     },
   },
   prometheus: {
@@ -182,6 +198,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Prometheus, the Forethinker', 'pt-BR': 'Prometeu, o Previsor', es: 'Prometeo, el Previsor',
       fr: 'Prométhée, le Prévenant', de: 'Prometheus, der Vorausdenker', ja: '先見の神プロメテウス', zh: '先见者普罗米修斯',
+      ar: 'بروميثيوس، المتطلع',
     },
     tone: {
       en: 'bold, provocative, defiant — he ships and takes the consequence',
@@ -191,6 +208,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'kühn, provokant, trotzig — er liefert und trägt die Folge',
       ja: '大胆で挑発的で反抗的 — 出荷し、結果を引き受ける',
       zh: '大胆、挑衅、不屈 — 交付并承担后果',
+      ar: 'جريء، استفزازي، متحدٍ — يسلّم ويتحمل النتيجة',
     },
   },
   callimachus: {
@@ -198,6 +216,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     epithet: {
       en: 'Callimachus, the Librarian of Alexandria', 'pt-BR': 'Calímaco, o Bibliotecário de Alexandria', es: 'Calímaco, el Bibliotecario de Alejandría',
       fr: 'Callimaque, le Bibliothécaire d’Alexandrie', de: 'Kallimachos, der Bibliothekar von Alexandria', ja: 'アレクサンドリアの司書カリマコス', zh: '亚历山大图书馆员卡利马科斯',
+      ar: 'كاليماخوس، أمين مكتبة الإسكندرية',
     },
     tone: {
       en: 'erudite, exact, dry — he cites the shelf, not the feeling',
@@ -207,6 +226,7 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
       de: 'gelehrt, exakt, trocken — er zitiert das Regal, nicht das Gefühl',
       ja: '博識で正確で乾いている — 感情ではなく棚を引く',
       zh: '博学、精确、冷静 — 引用书架，而非感受',
+      ar: 'عالم، دقيق، جاف — يستشهد بالرف لا بالشعور',
     },
   },
 };

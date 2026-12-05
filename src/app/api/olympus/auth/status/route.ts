@@ -24,9 +24,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { homedir } from 'node:os';
+import { readStrategyState } from '@/lib/strategy-state';
 import {
   checkGoPlanAuth, checkZenPlanAuth, checkFreeTierKeys,
   type GoPlanAuth, type ZenPlanAuth, type FreeTierAuth,
@@ -34,9 +32,6 @@ import {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const OLYMPUS_HOME = join(homedir(), '.olympus');
-const ACTIVE_STRATEGY_FILE = join(OLYMPUS_HOME, 'active-strategy.json');
 
 interface AuthStatus {
   // Top-level summary
@@ -75,7 +70,11 @@ interface AuthStatus {
  * Read the active-strategy state file written by apply-strategy.js.
  */
 function readActiveStrategy(): AuthStatus['active_strategy'] {
-  if (!existsSync(ACTIVE_STRATEGY_FILE)) {
+  // v0.1.24 — strategy.json is THE record (strategy-state.ts). The legacy
+  // active-strategy.json is only a mirror; reading it here was the drift
+  // class that let Settings and the auth/onboarding card disagree.
+  const state = readStrategyState();
+  if (state.appliedAt == null && state.agentCount == null) {
     return {
       strategy: null,
       applied_at: null,
@@ -85,28 +84,15 @@ function readActiveStrategy(): AuthStatus['active_strategy'] {
       detail: 'No strategy applied yet. Run `node scripts/apply-strategy.js --strategy <id>`.',
     };
   }
-  try {
-    const state = JSON.parse(readFileSync(ACTIVE_STRATEGY_FILE, 'utf-8'));
-    return {
-      strategy: state.strategy || null,
-      applied_at: state.applied_at || null,
-      agent_count: state.agent_count ?? null,
-      god_prompts: state.god_prompts || 'unknown',
-      demigods_loaded: state.demigods_loaded ?? null,
-      detail: `Strategy "${state.strategy}" applied at ${state.applied_at} (${state.agent_count} agents, ${state.demigods_loaded ? 'with' : 'without'} demigods).`,
-    };
-  } catch (e: any) {
-    return {
-      strategy: null,
-      applied_at: null,
-      agent_count: null,
-      god_prompts: 'unknown',
-      demigods_loaded: null,
-      detail: `Could not read state file: ${e.message}`,
-    };
-  }
+  return {
+    strategy: state.strategy,
+    applied_at: state.appliedAt,
+    agent_count: state.agentCount,
+    god_prompts: (state.godPrompts as 'file_refs' | 'inlined' | 'unknown' | null) ?? 'unknown',
+    demigods_loaded: state.demigodsLoaded,
+    detail: `Strategy "${state.strategy}" applied at ${state.appliedAt ?? 'an unknown time'} (${state.agentCount ?? '?'} agents, ${state.demigodsLoaded ? 'with' : 'without'} demigods).`,
+  };
 }
-
 export async function GET() {
   const goPlan = checkGoPlanAuth();
   const zenPlan = checkZenPlanAuth();

@@ -15,7 +15,7 @@
 
 <sub>OLYMPUS v0.1.24 · README.zh.md</sub>
 
-> **v0.1.24 — Media & Growth。诚实媒体矩阵已上线：`GET /api/olympus/media` 探测真实 GPU/VRAM/RAM/ComfyUI，推荐本地模型档位（8/12/24 GB），列出免费/BYOK 图像阶梯，并按成熟度标注每个 Craft 应用 — PhotoCraft/PdfCraft 为 Early Alpha；CAD、完整视频编辑器和完整游戏管线**不予声称**。`POST /api/olympus/media/pack` 通过同一阶梯生成 1–4 个真实资产到 Media Vault（游戏/营销试点）。没有自动广告支出，没有虚假管线。阅读 [MEDIA.md](MEDIA.md)；完整历史在 [CHANGELOG.md](CHANGELOG.md)。**
+> **v0.1.24 — Media & Growth。诚实媒体矩阵已上线：`GET /api/olympus/media` 探测真实 GPU/VRAM/RAM/ComfyUI，推荐本地模型档位（8/12/24 GB），列出免费/BYOK 图像阶梯，并按成熟度标注每个 Craft 应用 — PhotoCraft/PdfCraft 为 Early Alpha；CAD、完整视频编辑器和完整游戏管线**不予声称**。`POST /api/olympus/media/pack` 通过同一阶梯生成 1–4 个真实资产到 Media Vault（游戏/营销试点）。没有自动广告支出，没有虚假管线。阅读 [MEDIA.md](MEDIA.md)；完整历史在 [CHANGELOG.md](CHANGELOG.md)。 状态栏重新显示成本对比（step/list，发票未知）和与 Settings 相同的策略；Apollo 访谈与成本跟随所选语言，GO Ultra 为 extreme 档。 图像阶梯新增本地 ComfyUI（KSampler 工作流）和 Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）；没有 MUAPI_KEY 时锁定并标明。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.24 — Media & Growth。诚实媒体矩阵已上线：`GET /api/olympus/media` 探测真实 GPU/VRAM/RAM/ComfyUI，推荐本地模型档位（8/12/24 GB），列出免费/BYOK 图像阶梯，并按成熟度标注每个 Craft 应用 — PhotoCraft/PdfCraft 为 Early Alpha；CAD、完整视频编辑器和完整游戏管线**不予声称**。`POST /api/olympus/media/pack` 通过同一阶梯生成 1–4 个真实资产到 Media Vault（游戏/营销试点）。没有自动广告支出，没有虚假管线。阅读 [MEDIA.md](MEDIA.md)；完整历史在 [CHANGELOG.md](CHANGELOG.md)。
+v0.1.24 — Media & Growth。诚实媒体矩阵已上线：`GET /api/olympus/media` 探测真实 GPU/VRAM/RAM/ComfyUI，推荐本地模型档位（8/12/24 GB），列出免费/BYOK 图像阶梯，并按成熟度标注每个 Craft 应用 — PhotoCraft/PdfCraft 为 Early Alpha；CAD、完整视频编辑器和完整游戏管线**不予声称**。`POST /api/olympus/media/pack` 通过同一阶梯生成 1–4 个真实资产到 Media Vault（游戏/营销试点）。没有自动广告支出，没有虚假管线。阅读 [MEDIA.md](MEDIA.md)；完整历史在 [CHANGELOG.md](CHANGELOG.md)。 状态栏重新显示成本对比（step/list，发票未知）和与 Settings 相同的策略；Apollo 访谈与成本跟随所选语言，GO Ultra 为 extreme 档。 图像阶梯新增本地 ComfyUI（KSampler 工作流）和 Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）；没有 MUAPI_KEY 时锁定并标明。
 
 ## 架构一览
 

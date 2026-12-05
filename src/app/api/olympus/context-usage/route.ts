@@ -47,6 +47,7 @@ import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { resolveModelWindow } from '@/lib/model-context';
 import { turnSpeedFrom } from '@/lib/token-speed';
 import { LLM_STRATEGIES, DEFAULT_LLM_STRATEGY } from '@/lib/model-strategies';
+import { readStrategyState } from '@/lib/strategy-state';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -347,8 +348,8 @@ function readUsageFromDb(sessionId?: string): {
         try {
           let strategyId = DEFAULT_LLM_STRATEGY as string;
           try {
-            const providers = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.olympus', 'llm-providers.json'), 'utf-8'));
-            if (typeof providers?.strategy === 'string') strategyId = providers.strategy;
+            const active = readStrategyState().strategy;
+            if (typeof active === 'string' && active) strategyId = active;
           } catch { /* default */ }
           const cfg = LLM_STRATEGIES[strategyId as keyof typeof LLM_STRATEGIES] ?? LLM_STRATEGIES[DEFAULT_LLM_STRATEGY as keyof typeof LLM_STRATEGIES];
           const fallbackModel = cfg?.terminalModel?.split('/').pop() ?? cfg?.reasoningModel ?? 'deepseek-v4.1-flash';

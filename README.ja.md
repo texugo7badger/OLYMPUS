@@ -15,7 +15,7 @@
 
 <sub>OLYMPUS v0.1.24 · README.ja.md</sub>
 
-> **v0.1.24 — Media & Growth。正直なメディアマトリクスが公開されました。`GET /api/olympus/media` は実際の GPU/VRAM/RAM/ComfyUI を検査し、ローカルモデルの段階（8/12/24 GB）を推奨し、Free/BYOK の画像ラダーを一覧し、各 Craft アプリを成熟度でラベルします — PhotoCraft/PdfCraft は Early Alpha、CAD・完全な動画編集・完全なゲームパイプラインは**主張しません**。`POST /api/olympus/media/pack` は同じラダーで 1〜4 個の実アセットを Media Vault に生成します（ゲーム/マーケティングのパイロット）。広告費の自動支出も、偽のパイプラインもありません。詳しくは [MEDIA.md](MEDIA.md)、全履歴は [CHANGELOG.md](CHANGELOG.md)。**
+> **v0.1.24 — Media & Growth。正直なメディアマトリクスが公開されました。`GET /api/olympus/media` は実際の GPU/VRAM/RAM/ComfyUI を検査し、ローカルモデルの段階（8/12/24 GB）を推奨し、Free/BYOK の画像ラダーを一覧し、各 Craft アプリを成熟度でラベルします — PhotoCraft/PdfCraft は Early Alpha、CAD・完全な動画編集・完全なゲームパイプラインは**主張しません**。`POST /api/olympus/media/pack` は同じラダーで 1〜4 個の実アセットを Media Vault に生成します（ゲーム/マーケティングのパイロット）。広告費の自動支出も、偽のパイプラインもありません。詳しくは [MEDIA.md](MEDIA.md)、全履歴は [CHANGELOG.md](CHANGELOG.md)。 ステータスバーにコスト比較（step/list、請求書不明）と Settings と同じ戦略が戻りました。Apollo のインタビューとコストは選択言語に従い、GO Ultra は extreme ティアです。 画像ラダーにローカル ComfyUI（KSampler ワークフロー）と Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）を追加。MUAPI_KEY なしではロックされ、名前が表示されます。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.24 — Media & Growth。正直なメディアマトリクスが公開されました。`GET /api/olympus/media` は実際の GPU/VRAM/RAM/ComfyUI を検査し、ローカルモデルの段階（8/12/24 GB）を推奨し、Free/BYOK の画像ラダーを一覧し、各 Craft アプリを成熟度でラベルします — PhotoCraft/PdfCraft は Early Alpha、CAD・完全な動画編集・完全なゲームパイプラインは**主張しません**。`POST /api/olympus/media/pack` は同じラダーで 1〜4 個の実アセットを Media Vault に生成します（ゲーム/マーケティングのパイロット）。広告費の自動支出も、偽のパイプラインもありません。詳しくは [MEDIA.md](MEDIA.md)、全履歴は [CHANGELOG.md](CHANGELOG.md)。
+v0.1.24 — Media & Growth。正直なメディアマトリクスが公開されました。`GET /api/olympus/media` は実際の GPU/VRAM/RAM/ComfyUI を検査し、ローカルモデルの段階（8/12/24 GB）を推奨し、Free/BYOK の画像ラダーを一覧し、各 Craft アプリを成熟度でラベルします — PhotoCraft/PdfCraft は Early Alpha、CAD・完全な動画編集・完全なゲームパイプラインは**主張しません**。`POST /api/olympus/media/pack` は同じラダーで 1〜4 個の実アセットを Media Vault に生成します（ゲーム/マーケティングのパイロット）。広告費の自動支出も、偽のパイプラインもありません。詳しくは [MEDIA.md](MEDIA.md)、全履歴は [CHANGELOG.md](CHANGELOG.md)。 ステータスバーにコスト比較（step/list、請求書不明）と Settings と同じ戦略が戻りました。Apollo のインタビューとコストは選択言語に従い、GO Ultra は extreme ティアです。 画像ラダーにローカル ComfyUI（KSampler ワークフロー）と Muapi BYOK（FLUX/SDXL/Nano Banana/Ideogram）を追加。MUAPI_KEY なしではロックされ、名前が表示されます。
 
 ## アーキテクチャ概観
 

@@ -9,7 +9,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-export type GodLanguage = 'en' | 'pt-BR' | 'es' | 'fr' | 'de' | 'ja' | 'zh';
+export type GodLanguage = 'en' | 'pt-BR' | 'es' | 'fr' | 'de' | 'ja' | 'zh' | 'ar';
 
 export const GOD_NAMES: Record<GodLanguage, Record<string, string>> = {
   en: { apollo: 'Apollo', atlas: 'Atlas', artemis: 'Artemis', athena: 'Athena', dionysus: 'Dionysus', hephaestus: 'Hephaestus', hermes: 'Hermes', persephone: 'Persephone', prometheus: 'Prometheus', callimachus: 'Callimachus' },
@@ -19,6 +19,7 @@ export const GOD_NAMES: Record<GodLanguage, Record<string, string>> = {
   de: { apollo: 'Apollon', atlas: 'Atlas', artemis: 'Artemis', athena: 'Athene', dionysus: 'Dionysos', hephaestus: 'Hephaistos', hermes: 'Hermes', persephone: 'Persephone', prometheus: 'Prometheus', callimachus: 'Kallimachos' },
   ja: { apollo: 'アポロン', atlas: 'アトラス', artemis: 'アルテミス', athena: 'アテナ', dionysus: 'ディオニュソス', hephaestus: 'ヘパイストス', hermes: 'ヘルメス', persephone: 'ペルセポネ', prometheus: 'プロメテウス', callimachus: 'カリマコス' },
   zh: { apollo: '阿波罗', atlas: '阿特拉斯', artemis: '阿尔忒弥斯', athena: '雅典娜', dionysus: '狄俄尼索斯', hephaestus: '赫菲斯托斯', hermes: '赫尔墨斯', persephone: '珀耳塞福涅', prometheus: '普罗米修斯', callimachus: '卡利马科斯' },
+  ar: { apollo: 'أبولو', atlas: 'أطلس', artemis: 'أرتميس', athena: 'أثينا', dionysus: 'ديونيسوس', hephaestus: 'هيفايستوس', hermes: 'هيرميس', persephone: 'بيرسيفوني', prometheus: 'بروميثيوس', callimachus: 'كاليماخوس' },
 };
 
 export const GOD_DOMAINS: Record<GodLanguage, Record<string, string>> = {
@@ -29,6 +30,7 @@ export const GOD_DOMAINS: Record<GodLanguage, Record<string, string>> = {
   de: { apollo: 'Planung & Architektur', atlas: 'Orchestrierung & Ausführung', artemis: 'Sicherheit & Audit', athena: 'Frontend & Design', dionysus: 'QA & Tests', hephaestus: 'Backend-Code', hermes: 'Integrationen & MCPs', persephone: 'Datenbank & Persistenz', prometheus: 'DevOps & CI/CD', callimachus: 'Vault-Kuration' },
   ja: { apollo: '計画とアーキテクチャ', atlas: 'オーケストレーションと実行', artemis: 'セキュリティと監査', athena: 'フロントエンドとデザイン', dionysus: 'QA とテスト', hephaestus: 'バックエンドコード', hermes: '統合と MCP', persephone: 'データベースと永続化', prometheus: 'DevOps と CI/CD', callimachus: 'Vault キュレーション' },
   zh: { apollo: '规划与架构', atlas: '编排与执行', artemis: '安全与审计', athena: '前端与设计', dionysus: 'QA 与测试', hephaestus: '后端代码', hermes: '集成与 MCP', persephone: '数据库与持久化', prometheus: 'DevOps 与 CI/CD', callimachus: '知识库策展' },
+  ar: { apollo: 'التخطيط والهندسة', atlas: 'التنسيق والتنفيذ', artemis: 'الأمن والتدقيق', athena: 'الواجهة والتصميم', dionysus: 'ضمان الجودة والاختبار', hephaestus: 'كود الواجهة الخلفية', hermes: 'التكاملات وMCP', persephone: 'قاعدة البيانات والاستمرارية', prometheus: 'DevOps وCI/CD', callimachus: 'تنسيق الخزنة' },
 };
 
 export function godDisplayName(god: string | null | undefined, lang: GodLanguage): string {

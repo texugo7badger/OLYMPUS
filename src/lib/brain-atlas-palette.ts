@@ -177,7 +177,7 @@ export function themedOlympusPalette(): BrainPalette {
   // toward the theme's ink before the renderer draws it. Dark themes keep the
   // exact same colors as before.
   const light = isLightHex(bg);
-  const deep = (hex: string) => light ? mixHex(hex, fg, 0.44) : hex;
+  const deep = (hex: string) => light ? mixHex(hex, fg, 0.52) : hex;
   return {
     ...OLYMPUS_PALETTE,
     bg,
@@ -203,7 +203,7 @@ export function themedLobeTints(): Record<string, string> {
   const bg = get('--olympus-bg', OLYMPUS_PALETTE.bg);
   const fg = get('--olympus-text', OLYMPUS_PALETTE.fg);
   const light = isLightHex(bg);
-  const deep = (hex: string) => light ? mixHex(hex, fg, 0.44) : hex;
+  const deep = (hex: string) => light ? mixHex(hex, fg, 0.52) : hex;
   return {
     frontal: deep(get('--olympus-gold', LOBE_TINTS.frontal)),
     parietal: deep(get('--olympus-blue', LOBE_TINTS.parietal)),
@@ -222,7 +222,7 @@ export function themedGodSignalColors(): Record<string, string> {
   const bg = get('--olympus-bg', OLYMPUS_PALETTE.bg);
   const fg = get('--olympus-text', OLYMPUS_PALETTE.fg);
   const light = isLightHex(bg);
-  const deep = (hex: string) => light ? mixHex(hex, fg, 0.44) : hex;
+  const deep = (hex: string) => light ? mixHex(hex, fg, 0.52) : hex;
   return {
     apollo: deep(get('--olympus-gold', '#D4A574')),
     atlas: deep(get('--olympus-blue', '#7FB3C8')),

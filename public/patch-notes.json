@@ -20,10 +20,16 @@
         "PhotoCraft and PdfCraft are early alpha; CAD, a full video editor and a full game pipeline are not claimed.",
         "POST /api/olympus/media/pack generates 1–4 real assets through the free/BYOK ladder into the Media Vault — the games/marketing pilot, with no autonomous ad spend.",
         "The Atelier's Media & Growth panel shows the hardware probe, lane, modality badges, guardrails and the pack prompt box; the free Pollinations lane remains the default.",
+        "New local ComfyUI rung (checkpoint → KSampler → SaveImage, submit/poll/view) and an opt-in Muapi BYOK lane (FLUX/SDXL/Nano Banana/Ideogram) that stays locked and named without MUAPI_KEY.",
+        "ONE active strategy across Settings, Cost, the statusbar cost chip and the Apollo interview; GO Ultra is the extreme cost tier and every tier label is localized.",
+        "The statusbar cost comparison returns: step cost / list value (invoice unknown), responsive from full labels to icon, with the same strategy label as Settings.",
+        "The Apollo interview follows the selected language in all eight locales; the Parthenon status labels, stack tiles and light-theme brain palette follow the theme (no hard white, no hidden stacks).",
+        "Arabic is accepted on every server path: language route, Studio chat, converse route and god names/domains/personas.",
         "Seven localized READMEs are now complete with the same 23 sections as English; Latest keeps only the newest release and the full history lives in CHANGELOG.md.",
         "Localized SVG screens and quick-start guide exist for all eight languages and are stamped with the current version on every regeneration; docs:check D-12/D-13 and push:dry enforce parity.",
         "Every linked strategy/architecture page is aligned: four plan-aware GO tiers with GO Plus maps, ZEN USD/token caps, editable custom strategies, OpenCode 2.4.5.",
-        "Runtime: 46/46 assertions (PN20 covers the media matrix, hardware tiers, guardrails, routes and Atelier wiring)."
+        "Runtime: 46/46 assertions (PN20 covers the media matrix, hardware tiers, guardrails, routes and Atelier wiring).",
+        "God Intelligence Dashboard and Recent Activity are localized in all eight languages (headers, KPIs, statuses, empty states, time-ago, ETA, actions); the remaining hardcoded panels are listed for v0.1.25."
       ]
     },
     {

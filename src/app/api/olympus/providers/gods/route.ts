@@ -34,7 +34,7 @@ import { findOlympusRoot } from '@/lib/opencode-spawn';
 // strategy through THIS route, so this route must record the apply in the
 // canonical state file; otherwise it rewrites the engine and leaves every
 // reader serving the previous id (the "settings resets to balanced" class).
-import { writeStrategyState } from '@/lib/strategy-state';
+import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
 // Invalidate the warm-server cache after a strategy switch — apply-strategy.js
 // kills `opencode serve` (it keeps its startup config in memory), so the
 // Next.js-side serverPromise must be dropped or the next message posts to a
@@ -89,11 +89,13 @@ function loadProviders() {
         default: 'opencode-go',
         per_god_overrides: {},
         providers: {},
-        strategy: DEFAULT_LLM_STRATEGY,
+        strategy: (readStrategyState().strategy as LLMStrategy) || DEFAULT_LLM_STRATEGY,
       };
     }
     const cfg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    const strategy = (cfg.strategy as LLMStrategy) || DEFAULT_LLM_STRATEGY;
+    // v0.1.24 — strategy.json is authoritative; the legacy strategy field
+    // in this file is only a mirror. Settings reads THIS route.
+    const strategy = (readStrategyState().strategy as LLMStrategy) || DEFAULT_LLM_STRATEGY;
     return {
       default: cfg.default || 'opencode-go',
       per_god_overrides: cfg.per_god_overrides || {},
@@ -105,7 +107,7 @@ function loadProviders() {
       default: 'opencode-go',
       per_god_overrides: {},
       providers: {},
-      strategy: DEFAULT_LLM_STRATEGY,
+      strategy: (readStrategyState().strategy as LLMStrategy) || DEFAULT_LLM_STRATEGY,
     };
   }
 }

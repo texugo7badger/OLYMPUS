@@ -13,6 +13,8 @@ import { GOD_ICONS } from '@/lib/olympus-store';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import { useHopLive } from '@/hooks/use-hop-live';
 import { toast } from 'sonner';
+import { useLanguage } from '@/lib/i18n';
+import { intelText } from '@/lib/i18n-intel';
 
 // Short-circuit telemetry — live stats from the instinct gate.
 interface ShortCircuitStats {
@@ -112,6 +114,8 @@ const GOD_ORDER = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaest
  * out that "AVG conf" was overused.
  */
 export default function GodIntelligenceDashboard({ health }: { health?: any }) {
+ const language = useLanguage();
+ const L = intelText(language);
  // #227 — the live hook must run before any early return (rules-of-hooks).
  const live = useHopLive();
  const docVisible = useDocVisible();
@@ -233,9 +237,9 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="h-full overflow-y-auto custom-scroll p-4 bg-olympus-bg">
  <div className="flex items-center gap-2 mb-4">
  <BrainCog size={16} className="text-olympus-gold animate-pulse" />
- <h2 className="text-sm font-semibold text-olympus-gold">God Intelligence Dashboard</h2>
+ <h2 className="text-sm font-semibold text-olympus-gold">{L.title}</h2>
  </div>
- <OlympusLoader size={92} label="loading brain stats" />
+ <OlympusLoader size={92} label={L.loading} />
  </div>
  );
  }
@@ -245,13 +249,13 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="h-full overflow-y-auto custom-scroll p-4 bg-olympus-bg">
  <div className="flex items-center gap-2 mb-4">
  <BrainCog size={16} className="text-olympus-red" />
- <h2 className="text-sm font-semibold text-olympus-red">God Intelligence Dashboard</h2>
+ <h2 className="text-sm font-semibold text-olympus-red">{L.title}</h2>
  </div>
  <div className="text-[11px] text-olympus-red font-mono">
- Failed to load brain stats: {error || 'unknown error'}
+ {L.failed.replace('{error}', error || 'unknown error')}
  <br />
  <span className="text-olympus-text-dim">
- (Is the vault initialized? Run `python3 scripts/seed-vault.py` then dispatch a task.)
+ {L.vaultHint}
  </span>
  </div>
  </div>
@@ -267,7 +271,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="h-full overflow-y-auto custom-scroll p-4 bg-olympus-bg">
  <div className="flex items-center gap-2 mb-4">
  <BrainCog size={16} className="text-olympus-gold" />
- <h2 className="text-sm font-semibold text-olympus-gold">God Intelligence Dashboard</h2>
+ <h2 className="text-sm font-semibold text-olympus-gold">{L.title}</h2>
  <span className="ml-auto text-[9px] text-olympus-text-dim font-mono uppercase tracking-wider">
  VaultBrain v{stats.vaultbrain_version}
  </span>
@@ -279,7 +283,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
   <div className="rounded-lg border border-olympus-gold/30 bg-olympus-gold/5 p-3 mb-4">
    <div className="flex items-center gap-2 mb-2">
     <span className={cn('w-1.5 h-1.5 rounded-full', live.connected ? 'bg-olympus-green animate-pulse' : 'bg-olympus-amber-soft')} />
-    <span className="text-[10px] font-mono font-semibold text-olympus-gold uppercase tracking-wide">Live campaign</span>
+    <span className="text-[10px] font-mono font-semibold text-olympus-gold uppercase tracking-wide">{L.liveCampaign}</span>
     {(campaign?.campaignId ?? live.campaign?.campaignId) && (
      <span className="text-[9px] font-mono text-olympus-text-dim">{campaign?.campaignId ?? live.campaign?.campaignId}</span>
     )}
@@ -320,7 +324,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
      );
     })}
     {live.inFlight.length === 0 && (
-     <div className="text-[9px] font-mono text-olympus-text-dim">Campaign starting — no hop in flight yet.</div>
+     <div className="text-[9px] font-mono text-olympus-text-dim">{L.starting}</div>
     )}
    </div>
   </div>
@@ -328,7 +332,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  {/* Aggregate KPIs — dropped duplicate "Avg confidence" (already in per-god table). */}
  <div className="grid grid-cols-2 gap-2.5 mb-4">
  <KpiCard
- label="Short-circuit hit rate"
+ label={L.hitRate}
  value={aggregate.shortCircuitHitRate}
  format="pct"
  icon={Zap}
@@ -337,7 +341,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  ring="ring-olympus-gold/20"
  />
  <KpiCard
- label="Total dispatches"
+ label={L.totalDispatches}
  value={aggregate.totalDispatches}
  format="int"
  icon={Activity}
@@ -350,10 +354,10 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  {/* Brain health KPIs — from the `health` prop (absorbed from BrainHealthDashboard). */}
  {health && (
  <div className="grid grid-cols-4 gap-2 mb-4">
- <BrainHealthStat label="Orphans" value={health.orphans ?? 0} warning={(health.orphans ?? 0) > 5} />
- <BrainHealthStat label="Contradictions" value={health.contradictions ?? 0} warning={(health.contradictions ?? 0) > 0} />
- <BrainHealthStat label="Pending evolutions" value={health.pending_evolutions ?? 0} warning={(health.pending_evolutions ?? 0) > 10} />
- <BrainHealthStat label="Total instincts" value={health.total_instincts ?? 0} />
+ <BrainHealthStat label={L.orphans} value={health.orphans ?? 0} warning={(health.orphans ?? 0) > 5} />
+ <BrainHealthStat label={L.contradictions} value={health.contradictions ?? 0} warning={(health.contradictions ?? 0) > 0} />
+ <BrainHealthStat label={L.pendingEvolutions} value={health.pending_evolutions ?? 0} warning={(health.pending_evolutions ?? 0) > 10} />
+ <BrainHealthStat label={L.totalInstincts} value={health.total_instincts ?? 0} />
  </div>
  )}
 
@@ -361,9 +365,9 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-4" data-testid="callimachus-live">
   <div className="flex items-center gap-2">
    <Sparkles size={13} className={curator?.active ? 'text-olympus-gold animate-pulse' : 'text-olympus-gold/70'} />
-   <span className="text-[11px] font-semibold text-olympus-text">Callimachus · VaultBrain maintenance</span>
+   <span className="text-[11px] font-semibold text-olympus-text">{L.callimachus}</span>
    <span className={cn('ml-auto rounded px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide', curator?.active ? 'bg-olympus-green/15 text-olympus-green' : 'bg-olympus-gold/10 text-olympus-gold')}>
-    {curator?.active ? 'curating now' : 'watching'}
+    {curator?.active ? L.curatingNow : L.watching}
    </span>
   </div>
   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[8.5px] font-mono text-olympus-text-dim">
@@ -394,7 +398,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
     }}
     className="ml-auto rounded border border-olympus-gold/30 px-1.5 py-0.5 text-olympus-gold hover:bg-olympus-gold/10 disabled:opacity-40"
    >
-    {curating ? 'curating…' : curator?.active ? 'running' : 'curate now'}
+    {curating ? L.curating : curator?.active ? L.running : L.curateNow}
    </button>
   </div>
   {curator?.curation && (
@@ -415,7 +419,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
    </div>
   ) : (
    <div className="mt-1 text-[8px] font-mono text-olympus-gold/70">
-    No global shortcut has passed cross-project proof yet. Project memory stays scoped — that is the guard against a generalized hallucination.
+    {L.noGlobal}
    </div>
   )}
  </div>
@@ -427,12 +431,12 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
   const paused = retrieval?.runtime?.paused || job?.status === 'paused';
   const p = job?.progress;
   const pct = p && p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
-  const statusLabel = running ? `indexing · ${job?.phase ?? 'core'}` : paused ? 'paused' : retrieval?.ollama ? 'ready' : 'fts only';
+  const statusLabel = running ? `indexing · ${job?.phase ?? 'core'}` : paused ? L.paused : retrieval?.ollama ? L.ready : L.ftsOnly;
   return (
    <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-4" data-testid="retrieval-status">
     <div className="flex items-center gap-2">
      <Search size={13} className="text-olympus-cyan" />
-     <span className="text-[11px] font-semibold text-olympus-text">Retrieval · local hybrid</span>
+     <span className="text-[11px] font-semibold text-olympus-text">{L.retrieval}</span>
      <span className={cn('ml-auto rounded px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide', running ? 'bg-olympus-cyan/15 text-olympus-cyan' : paused ? 'bg-olympus-gold/10 text-olympus-gold' : 'bg-olympus-green/15 text-olympus-green')}>
       {statusLabel}
      </span>
@@ -444,7 +448,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
       data-tip="Builds the local hybrid index in the background: skills + knowledge first, then instincts and patterns. Content-hash incremental; hibernate pauses safely."
       className="rounded border border-olympus-gold/25 px-1.5 py-0.5 text-[8px] font-mono text-olympus-gold hover:bg-olympus-gold/10 disabled:opacity-40"
      >
-      {retrievalBusy ? 'starting…' : running ? 'indexing…' : retrieval?.docs ? 'refresh' : 'build index'}
+      {retrievalBusy ? 'starting…' : running ? 'indexing…' : retrieval?.docs ? L.refresh : L.buildIndex}
      </button>
     </div>
     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[8.5px] font-mono text-olympus-text-dim">
@@ -481,15 +485,15 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="flex items-center gap-2">
  <BrainCircuit size={13} className="text-olympus-gold" />
  <span className="text-[11px] font-semibold text-olympus-text">
- Short-Circuit Hit Rate (14 days)
+ {L.hitRate14}
  </span>
  </div>
  <span className="text-[10px] text-olympus-text-dim font-mono">
  {aggregate.shortCircuitHitRate > 0.5
- ? 'The gods are getting smarter'
+ ? L.smarter
  : aggregate.shortCircuitHitRate > 0.2
- ? 'The brain is learning'
- : 'The brain is still cold-starting'}
+ ? L.learning
+ : L.cold}
  </span>
  </div>
  <div className="flex items-end gap-0.5 h-15">
@@ -521,7 +525,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  </div>
  <div className="flex justify-between mt-1 text-[8px] text-olympus-text-dim font-mono">
  <span>{sparkline[0]?.date.slice(5) ?? ''}</span>
- <span>today</span>
+ <span>{L.today}</span>
  </div>
  </div>
 
@@ -532,7 +536,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="flex items-center gap-2">
  <Coins size={13} className="text-olympus-gold" />
  <span className="text-[11px] font-semibold text-olympus-text">
- Short-Circuit Health (live telemetry)
+ {L.healthTitle}
  </span>
  </div>
  <span className="text-[9px] text-olympus-text-dim font-mono">
@@ -543,30 +547,30 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  {/* Aggregate KPIs */}
  <div className="grid grid-cols-4 gap-2 mb-3">
  <div className="rounded border border-olympus-gold/10 bg-olympus-bg/50 p-2">
- <div className="text-[9px] text-olympus-text-dim font-mono uppercase">Short-Circuits</div>
+ <div className="text-[9px] text-olympus-text-dim font-mono uppercase">{L.shortCircuits}</div>
  <div className="text-sm font-mono text-olympus-gold font-semibold mt-0.5">
  <AnimatedNumber value={scStats.total_short_circuits} />
  </div>
  </div>
  <div className="rounded border border-olympus-gold/10 bg-olympus-bg/50 p-2">
- <div className="text-[9px] text-olympus-text-dim font-mono uppercase">Hit Rate</div>
+ <div className="text-[9px] text-olympus-text-dim font-mono uppercase">{L.hitRateLabel}</div>
  <div className="text-sm font-mono text-olympus-green font-semibold mt-0.5">
  <AnimatedNumber value={scStats.short_circuit_rate * 100} decimals={1} />%
  </div>
  </div>
  <div className="rounded border border-olympus-gold/10 bg-olympus-bg/50 p-2">
- <div className="text-[9px] text-olympus-text-dim font-mono uppercase">Tokens Saved</div>
+ <div className="text-[9px] text-olympus-text-dim font-mono uppercase">{L.tokensSaved}</div>
  <div className="text-sm font-mono text-olympus-cyan font-semibold mt-0.5">
  <AnimatedNumber value={scStats.total_tokens_saved} />
  </div>
  </div>
  <div className="rounded border border-olympus-gold/10 bg-olympus-bg/50 p-2">
- <div className="text-[9px] text-olympus-text-dim font-mono uppercase">Avg Confidence</div>
+ <div className="text-[9px] text-olympus-text-dim font-mono uppercase">{L.avgConfidence}</div>
  <div className="text-sm font-mono text-olympus-text font-semibold mt-0.5">
  <AnimatedNumber value={scStats.avg_confidence} decimals={3} />
  </div>
  <div className="rounded border border-olympus-gold/10 bg-olympus-bg/50 p-2">
- <div className="text-[9px] text-olympus-text-dim font-mono uppercase">Classifier Agreement</div>
+ <div className="text-[9px] text-olympus-text-dim font-mono uppercase">{L.classifierAgreement}</div>
  <div className="text-sm font-mono text-olympus-gold font-semibold mt-0.5">
  {agreement.rate === null ? '—' : `${Math.round(agreement.rate * 100)}%`}
  <span className="text-[8px] font-mono text-olympus-text-dim ml-1">{agreement.windows}w</span>
@@ -579,7 +583,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  {scStats.top_instincts.length > 0 && (
  <div className="mb-2">
  <div className="text-[9px] text-olympus-text-dim font-mono uppercase mb-1">
- Top instincts (by fire count)
+ {L.topInstincts}
  </div>
  <div className="space-y-0.5">
  {scStats.top_instincts.map((inst, i) => (
@@ -599,7 +603,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  {Object.keys(scStats.per_god).length > 0 && (
  <details className="mt-2">
  <summary className="text-[9px] text-olympus-text-dim font-mono uppercase cursor-pointer hover:text-olympus-gold">
- Per-god breakdown ({Object.keys(scStats.per_god).length} gods)
+ {L.perGodBreakdown.replace('{n}', String(Object.keys(scStats.per_god).length))}
  </summary>
  <div className="mt-2 space-y-1">
  {Object.entries(scStats.per_god)
@@ -623,7 +627,7 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-3">
  <div className="flex items-center gap-2 mb-2.5">
  <BrainCog size={13} className="text-olympus-gold" />
- <span className="text-[11px] font-semibold text-olympus-text">Per-God Intelligence</span>
+ <span className="text-[11px] font-semibold text-olympus-text">{L.perGod}</span>
  </div>
  <div className="space-y-2">
  {GOD_ORDER.map(godId => {

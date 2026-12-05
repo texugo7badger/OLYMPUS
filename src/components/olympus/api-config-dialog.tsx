@@ -62,6 +62,12 @@ const ATELIER_REQUIREMENT: McpApiRequirement = {
       note: 'Unlocks the Google Nano Banana rung (generation + editing, ~$0.02/img on your Google account).',
     },
     {
+      key: 'MUAPI_KEY',
+      label: 'Muapi.ai API key',
+      url: 'https://muapi.ai',
+      note: 'Unlocks the Muapi BYOK lane (FLUX, SDXL, Nano Banana, Ideogram) — pay-per-use on your Muapi account. Locked without the key; no automatic spend.',
+    },
+    {
       key: 'ORIGINKIT_API_KEY',
       label: 'OriginKit API key',
       url: 'https://www.originkit.dev',

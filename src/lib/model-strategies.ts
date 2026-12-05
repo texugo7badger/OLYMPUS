@@ -119,7 +119,7 @@ export type GodId = typeof GOD_IDS[number];
  * `opencode-go/<model-id>` for this strategy. apply-strategy.js reads this
  * and rewrites opencode.json's `agent` block.
  *
- * `estCostPerDay` is a QUALITATIVE hint ('low' | 'moderate' | 'higher' | 'free')
+ * `estCostPerDay` is a QUALITATIVE hint ('low' | 'moderate' | 'higher' | 'extreme' | 'free')
  * instead of a dollar range — actual cost depends on usage and the GO plan's
  * current tier structure (see GO_PLAN_LAST_VERIFIED). Free strategies use
  * 'free' and display a FREE badge in the LLM Strategy menu.
@@ -156,7 +156,7 @@ export interface LLMStrategyConfig {
   /** Model used for vault documentation writes (instincts, session logs, plans). */
   vaultLlm: string;
   /** Qualitative cost hint — see GO_PLAN_DOCS_URL / ZEN_PLAN_DOCS_URL for current pricing. */
-  estCostPerDay: 'low' | 'moderate' | 'higher' | 'free';
+  estCostPerDay: 'low' | 'moderate' | 'higher' | 'extreme' | 'free';
 }
 
 export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LLMStrategyConfig> = {
@@ -196,7 +196,7 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       callimachus: 'opencode-go/deepseek-v4.1-flash',
     },
     vaultLlm: 'opencode-go/deepseek-v4.1-flash',
-    estCostPerDay: 'higher',
+    estCostPerDay: 'extreme',
   },
   'go-quality': {
     label: 'GO Quality',

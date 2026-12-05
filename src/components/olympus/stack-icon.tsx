@@ -101,8 +101,14 @@ export default function StackIcon({
 
   return (
     <span
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-md bg-white/95 ring-1 ring-black/5', className)}
-      style={{ width: size + 10, height: size + 10 }}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-md ring-1 ring-olympus-gold/15', className)}
+      style={{
+        width: size + 10,
+        height: size + 10,
+        // A soft theme-aware tile: light enough for the brand SVGs, never the
+        // harsh #fff block that glared on every dark theme.
+        background: 'color-mix(in srgb, #ffffff 72%, var(--olympus-panel))',
+      }}
       data-tip={stackLabel(stack)}
       data-tip-side="bottom"
     >
@@ -111,8 +117,8 @@ export default function StackIcon({
   );
 }
 
-/** The icon row under a description: at most `max` marks + a +N chip. */
-export function StackShelf({ stacks, size = 14, max = 8, tile = true }: { stacks: string[]; size?: number; max?: number; tile?: boolean }) {
+/** The icon row under a description: every mark when it fits, +N only past 32. */
+export function StackShelf({ stacks, size = 14, max = 32, tile = true }: { stacks: string[]; size?: number; max?: number; tile?: boolean }) {
   if (!stacks || stacks.length === 0) return null;
   const shown = stacks.slice(0, max);
   const rest = stacks.length - shown.length;

@@ -176,3 +176,24 @@ export const COST_DICTS: Record<string, Record<string, string>> = {
     'go.usage.account': '账户 · 月', 'go.usage.noUsage': '暂无用量', 'go.usage.plan': '套餐', 'go.usage.turns': '回合',
   },
 };
+
+/**
+ * v0.1.24 — the qualitative cost tier shown in Settings/interview/statusbar.
+ * GO Ultra is "extreme"; the other tiers keep the canonical hints. Never
+ * render the raw English enum in a localized surface.
+ */
+const COST_TIER_LABELS: Record<string, Record<string, string>> = {
+  en: { extreme: 'extreme', higher: 'higher', moderate: 'moderate', low: 'low', free: 'free' },
+  'pt-BR': { extreme: 'extremo', higher: 'alto', moderate: 'moderado', low: 'baixo', free: 'grátis' },
+  es: { extreme: 'extremo', higher: 'alto', moderate: 'moderado', low: 'bajo', free: 'gratis' },
+  fr: { extreme: 'extrême', higher: 'élevé', moderate: 'modéré', low: 'faible', free: 'gratuit' },
+  de: { extreme: 'extrem', higher: 'hoch', moderate: 'moderat', low: 'niedrig', free: 'kostenlos' },
+  ja: { extreme: '極端', higher: '高', moderate: '中程度', low: '低', free: '無料' },
+  zh: { extreme: '极高', higher: '高', moderate: '中等', low: '低', free: '免费' },
+  ar: { extreme: 'أقصى', higher: 'مرتفع', moderate: 'متوسط', low: 'منخفض', free: 'مجاني' },
+};
+
+export function costTierLabel(tier: string | null | undefined, lang: string): string {
+  const key = String(tier || '').toLowerCase();
+  return COST_TIER_LABELS[lang]?.[key] ?? COST_TIER_LABELS.en[key] ?? (tier ? String(tier) : '—');
+}

@@ -27,6 +27,7 @@ import ThemedLogo from './themed-logo';
 import NotificationCenter from './notification-center';
 import FollowAgent from './follow-agent';
 import ImmersivePanel from './immersive-panel';
+import StatusCostChip from './status-cost-chip';
 import { useTheme } from '@/lib/theme-store';
 import { useLanguage, t } from '@/lib/i18n';
 
@@ -142,6 +143,11 @@ export default function StatusBar({
  const hideInstincts = winWidth < 1200;
  const hideConf = winWidth < 1600;
  const hideAgentsLabel = winWidth < 1500;
+ // v0.1.24 — the cost comparison returns; it drops WHOLE segments, never
+ // clips: full label+figures → figures → icon → hidden.
+ const showCost = winWidth >= 760;
+ const costCompact = winWidth < 1700;
+ const costIconOnly = winWidth < 1050;
 
  const showCustomWindowControls = shouldShowCustomWindowControls();
 
@@ -326,6 +332,12 @@ export default function StatusBar({
 
  {/* RIGHT SIDE: cost + SSE + APIs (NO window controls — they're on the left now) */}
  <div className="flex min-w-0 shrink-0 items-center gap-3" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+ {showCost && (
+   <>
+     <StatusCostChip compact={costCompact} iconOnly={costIconOnly} />
+     <div className="w-px h-3 bg-olympus-gold/15" />
+   </>
+ )}
  <div className="flex items-center gap-1.5">
  {sseConnected
  ? <Wifi size={12} className="text-olympus-green" />

@@ -57,18 +57,23 @@ const DISPLAY_NAMES: Record<string, string> = {
 };
 
 const STATUS_COLOR: Record<ParthenonStatus, string> = {
-  idle: '#5A5A5A',
-  working: '#7BAE8E',
-  blocked: '#C4756A',
-  done: '#D4A574',
+  idle: 'var(--olympus-text-dim)',
+  working: 'var(--olympus-green)',
+  blocked: 'var(--olympus-red)',
+  done: 'var(--olympus-gold)',
 };
 
-const STATUS_LABEL: Record<ParthenonStatus, string> = {
-  idle: 'idle',
-  working: 'working',
-  blocked: 'blocked',
-  done: 'done',
+// The Parthenon follows the UI language; no raw English status on a
+// localized surface.
+const STATUS_TEXT: Record<ParthenonStatus, Record<string, string>> = {
+  idle: { en: 'idle', 'pt-BR': 'ocioso', es: 'inactivo', fr: 'inactif', de: 'inaktiv', ja: 'アイドル', zh: '空闲', ar: 'خامل' },
+  working: { en: 'working', 'pt-BR': 'trabalhando', es: 'trabajando', fr: 'en cours', de: 'arbeitet', ja: '作業中', zh: '工作中', ar: 'يعمل' },
+  blocked: { en: 'blocked', 'pt-BR': 'bloqueado', es: 'bloqueado', fr: 'bloqué', de: 'blockiert', ja: 'ブロック', zh: '受阻', ar: 'متوقف' },
+  done: { en: 'done', 'pt-BR': 'concluído', es: 'completado', fr: 'terminé', de: 'fertig', ja: '完了', zh: '完成', ar: 'مكتمل' },
 };
+function statusLabel(status: ParthenonStatus, lang: string): string {
+  return STATUS_TEXT[status]?.[lang] ?? STATUS_TEXT[status]?.en ?? status;
+}
 
 /** Apollo leads; the rest are most-recent-first. */
 export function orderGodStates(states: GodState[]): GodState[] {
@@ -270,7 +275,8 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
               data-tip={selected ? 'Show every god' : `Focus the stream on ${godName(s.god, language)}`}
               className={cn(
                 'w-full text-left px-2 py-1.5 border-b border-olympus-gold/5 transition-colors',
-                selected ? 'bg-olympus-gold/10' : 'hover:bg-olympus-gold/5',
+                'cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-olympus-gold/50 active:bg-olympus-gold/15',
+                selected ? 'bg-olympus-gold/10' : 'hover:bg-olympus-gold/10',
               )}
             >
               <div className="flex items-center gap-1.5">
@@ -311,7 +317,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
                   <MessageSquare size={9} />
                 </span>
                 <span className="text-[8px] font-mono text-olympus-text-dim ml-1 shrink-0">
-                  {STATUS_LABEL[s.status]}
+                  {statusLabel(s.status, language)}
                 </span>
               </div>
 
@@ -325,7 +331,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
                   deliverable files (from the dispatch plan), the first three
                   + a count. The "each file created" ask, at a glance. */}
               {s.artifacts && s.artifacts.length > 0 && s.status === 'working' && (
-                <div className="text-[8px] font-mono text-[#6B8F71] ml-4 space-y-0.5">
+                <div className="text-[8px] font-mono text-olympus-green ml-4 space-y-0.5">
                   {s.artifacts.slice(0, 3).map(f => (
                     <div key={f} className="truncate">↳ {f}</div>
                   ))}
@@ -335,7 +341,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
                 </div>
               )}
               {s.lastEvent && s.lastEvent !== s.task && (
-                <div className="text-[8px] font-mono text-[#4A4A4A] ml-4 truncate">
+                <div className="text-[8px] font-mono text-olympus-text-dim ml-4 truncate">
                   {s.lastEvent}
                 </div>
               )}
@@ -343,9 +349,9 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
               {(tasks[s.god] || []).length > 0 && (
                 <div className="ml-4 mt-1 space-y-0.5" onClick={(e) => e.stopPropagation()}>
                   {tasks[s.god].slice(0, 5).map(t => {
-                    const dot = t.status === 'completed' ? '#7BAE8E'
-                      : t.status === 'running' ? '#D4A574'
-                      : t.status === 'parked' ? '#C4756A' : '#5A5A5A';
+                    const dot = t.status === 'completed' ? 'var(--olympus-green)'
+                      : t.status === 'running' ? 'var(--olympus-gold)'
+                      : t.status === 'parked' ? 'var(--olympus-red)' : 'var(--olympus-text-dim)';
                     // W-D2: the running chip ticks from startedAt — the
                     // inFlight ground truth (telemetry lands only at settle).
                     const runStart = t.startedAt || t.ts;
@@ -374,14 +380,14 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
                       >
                         <span className="w-1 h-1 rounded-full shrink-0" style={{ background: dot }} />
                         <span className="text-[9px] font-mono truncate flex-1" style={{ color: dot }}>{t.id}</span>
-                        {dur && <span className="text-[8px] font-mono text-[#6B8F71] shrink-0">{dur}</span>}
+                        {dur && <span className="text-[8px] font-mono text-olympus-green shrink-0">{dur}</span>}
                         {tok && <span className="text-[8px] font-mono text-olympus-text-dim shrink-0">{tok}</span>}
                         {tps && <span className="text-[8px] font-mono text-olympus-cyan shrink-0" data-tip="Measured output tokens per second (settled hop, includes tool time)">{tps}</span>}
                         {(t.status === 'running' || t.status === 'completed') && (
                           <span className="block w-full h-0.5 rounded-full bg-olympus-text-dim/20 overflow-hidden">
                             <span
                               className="block h-full rounded-full transition-all duration-1000"
-                              style={{ width: `${pct}%`, background: t.status === 'completed' ? '#7BAE8E' : '#D4A574', opacity: t.status === 'running' ? 0.9 : 0.55 }}
+                              style={{ width: `${pct}%`, background: t.status === 'completed' ? 'var(--olympus-green)' : 'var(--olympus-gold)', opacity: t.status === 'running' ? 0.9 : 0.55 }}
                             />
                           </span>
                         )}
@@ -474,7 +480,7 @@ export function ParthenonRailCollapsed({ states, focusedGod, onFocus, onExpand }
           const color = STATUS_COLOR[s.status];
           const selected = focusedGod === s.god;
           const spinning = s.status === 'working';
-          const title = `${godName(s.god, getLanguage())} — ${s.task || s.lastEvent || STATUS_LABEL[s.status]}${s.artifacts && s.artifacts.length ? `\n${s.artifacts.slice(0, 4).join('\n')}` : ''}`;
+          const title = `${godName(s.god, getLanguage())} — ${s.task || s.lastEvent || statusLabel(s.status, getLanguage())}${s.artifacts && s.artifacts.length ? `\n${s.artifacts.slice(0, 4).join('\n')}` : ''}`;
           return (
             <button
               key={s.god}

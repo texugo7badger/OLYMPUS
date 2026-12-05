@@ -9,6 +9,8 @@ import { useOlympus, type LLMStrategy } from '@/lib/olympus-store';
 import { SlidersHorizontal, AlertCircle, Terminal, Zap, Loader2, Check, ArrowRight, ExternalLink, Lock, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { strategyApiRequirement, strategyEntries, GO_PLAN_LAST_VERIFIED, ZEN_PLAN_LAST_VERIFIED } from '@/lib/model-strategies';
+import { useLanguage, t } from '@/lib/i18n';
+import { costTierLabel } from '@/lib/i18n-cost';
 
 interface AuthStatus {
   configured: boolean;
@@ -53,7 +55,7 @@ interface StrategyEntry {
   plan?: 'GO' | 'ZEN' | 'CUSTOM' | 'LOCAL';
   tier?: 'quality' | 'balanced' | 'budget' | 'local' | 'custom';
   terminalModel?: string;
-  estCostPerDay: 'low' | 'moderate' | 'higher' | 'free' | string;
+  estCostPerDay: 'low' | 'moderate' | 'higher' | 'extreme' | 'free' | string;
   isCustom?: boolean;
 }
 
@@ -93,6 +95,7 @@ function fallbackData(): ProviderSettingsData {
 }
 
 export default function ProviderSettings() {
+  const language = useLanguage();
   const setLlmStrategy = useOlympus(s => s.setLlmStrategy);
   const storeStrategy = useOlympus(s => s.llmStrategy);
   const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
@@ -172,6 +175,7 @@ export default function ProviderSettings() {
         const d = await res.json();
         if (cancelled) return;
         setData(d as ProviderSettingsData);
+        if (typeof d?.strategy === 'string' && d.strategy) setLlmStrategy(d.strategy as LLMStrategy);
       } catch {
         if (cancelled) return;
         setData(fallbackData());
@@ -207,7 +211,7 @@ export default function ProviderSettings() {
     ...(data.availableStrategies ?? []),
     ...(data.customStrategies ?? []),
   ];
-  const activeStrategy = allStrategies.find(s => s.id === (data.strategy ?? storeStrategy));
+  const activeStrategy = allStrategies.find(s => s.id === (data.strategy ?? (storeStrategy || 'go-balanced')));
   const goStrategies = (data.availableStrategies ?? []).filter(s => s.plan === 'GO');
   const zenStrategies = (data.availableStrategies ?? []).filter(s => s.plan === 'ZEN');
   const localStrategies = (data.availableStrategies ?? []).filter(s => s.plan === 'LOCAL');
@@ -287,7 +291,7 @@ export default function ProviderSettings() {
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">Active</span>
           <span className="text-[9px] font-mono text-olympus-green uppercase tracking-wide">
-            {activeStrategy?.tier === 'local' ? 'LOCAL · $0' : `cost: ${activeStrategy?.estCostPerDay ?? '—'}`}
+            {activeStrategy?.tier === 'local' ? 'LOCAL · $0' : `${t('cost.title', language)}: ${costTierLabel(activeStrategy?.estCostPerDay, language)}`}
           </span>
         </div>
         <div className="text-sm font-mono font-semibold text-olympus-gold mb-1">
@@ -424,7 +428,7 @@ export default function ProviderSettings() {
 	        <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">GO plan strategies</div>
 	        <div className="grid grid-cols-3 gap-1.5">
 	            {goStrategies.map(s => {
-	              const isActive = s.id === storeStrategy || (s.id === (data?.strategy ?? 'go-balanced') && !storeStrategy);
+	              const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
 	              const req = strategyApiRequirement(s.id);
 	              const blocked = authKnown && !hasGoPlan;
 	              return (
@@ -451,7 +455,7 @@ export default function ProviderSettings() {
 	                    {blocked ? (
 	                      <span className="text-olympus-amber-soft inline-flex items-center gap-1">needs {req?.label} <Lock size={9} /></span>
 	                    ) : (
-	                      <span className="text-olympus-text-dim">cost: {s.estCostPerDay}</span>
+	                      <span className="text-olympus-text-dim">{t('cost.title', language)}: {costTierLabel(s.estCostPerDay, language)}</span>
 	                    )}
 	                  </div>
 	                </button>
@@ -466,7 +470,7 @@ export default function ProviderSettings() {
 	          <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">ZEN plan strategies — pay-as-you-go</div>
 	          <div className="grid grid-cols-3 gap-1.5">
 	            {zenStrategies.map(s => {
-	              const isActive = s.id === storeStrategy || (s.id === (data?.strategy ?? 'go-balanced') && !storeStrategy);
+	              const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
 	              const req = strategyApiRequirement(s.id);
 	              const blocked = authKnown && !hasZen;
 	              return (
@@ -493,7 +497,7 @@ export default function ProviderSettings() {
 	                    {blocked ? (
 	                      <span className="text-olympus-amber-soft inline-flex items-center gap-1">needs {req?.label} <Lock size={9} /></span>
 	                    ) : (
-	                      <span className="text-olympus-text-dim">cost: {s.estCostPerDay}</span>
+	                      <span className="text-olympus-text-dim">{t('cost.title', language)}: {costTierLabel(s.estCostPerDay, language)}</span>
 	                    )}
 	                  </div>
 	                </button>
@@ -556,7 +560,7 @@ export default function ProviderSettings() {
           <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">Custom</div>
           <div className="flex flex-wrap gap-1.5">
             {customStrategies.map(s => {
-              const isActive = s.id === storeStrategy || (s.id === (data?.strategy ?? 'go-balanced') && !storeStrategy);
+              const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
               return (
                 <div key={s.id} className="flex items-center gap-1">
                   <button

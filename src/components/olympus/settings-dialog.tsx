@@ -25,6 +25,7 @@ import { useLanguage, setLanguage, t, LANGUAGES } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { strategyApiRequirement, modelClassesForStrategy, strategyEntries, resolveStrategyGods, GO_PLAN_LAST_VERIFIED, type GoPlanId } from '@/lib/model-strategies';
+import { costTierLabel } from '@/lib/i18n-cost';
 import StrategyBuilder from './strategy-builder';
 import ResourceGovernorCard from './resource-governor-card';
 import SystemHealthCard from './system-health-card';
@@ -59,7 +60,7 @@ interface StrategyEntry {
   plan?: 'GO' | 'ZEN' | 'CUSTOM' | 'LOCAL';
   tier?: 'quality' | 'balanced' | 'budget' | 'local' | 'custom';
   terminalModel?: string;
-  estCostPerDay: 'low' | 'moderate' | 'higher' | 'free' | string;
+  estCostPerDay: 'low' | 'moderate' | 'higher' | 'extreme' | 'free' | string;
   /** Per-god model map (custom strategies only — loaded from disk). */
   gods?: Record<string, string>;
   caps?: { fiveHourUsd?: number; weeklyUsd?: number; monthlyUsd?: number; fiveHourTokens?: number; weeklyTokens?: number; monthlyTokens?: number };
@@ -533,6 +534,7 @@ export default function SettingsDialog() {
       setCustomGodModels(customGods);
       setProvider(d.default_provider || 'opencode-go');
       setStrategy((d.strategy as LLMStrategy) || 'go-balanced');
+      setStoreStrategy((d.strategy as LLMStrategy) || 'go-balanced');
       setOverrideCount(Object.keys(d.per_god_overrides || {}).length);
     } catch {
       if (cancelledCheck?.()) return;
@@ -1109,7 +1111,7 @@ export default function SettingsDialog() {
                           <span className="text-olympus-amber-soft inline-flex items-center gap-1">needs {req?.label} <Lock size={9} /></span>
                         ) : (
                           <span className="text-olympus-text-dim">
-                            {s.tier === 'local' ? 'LOCAL · $0' : `cost: ${s.estCostPerDay}`}
+                            {s.tier === 'local' ? 'LOCAL · $0' : `${t('cost.title', language)}: ${costTierLabel(s.estCostPerDay, language)}`}
                             {s.caps?.monthlyUsd ? ` · cap $${s.caps.monthlyUsd}/mo` : ''}
                             {s.planAware ? ` · ${data?.goPlan === 'go' ? 'GO' : 'GO Plus'} map` : ''}
                           </span>

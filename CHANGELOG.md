@@ -34,8 +34,38 @@ All notable changes to OLYMPUS are documented in this file.
   `guide-<lang>.svg` exist for all eight languages and are stamped with the
   current version on every regeneration. `docs:check` D-12/D-13 enforce
   section parity and the version stamp; `push:dry` checks all 16 SVGs.
-- **Runtime:** 46/46 assertions (PN20 covers the media matrix, hardware tiers,
-  guardrails, routes and UI wiring).
+- **One active strategy, everywhere:** Settings, the Cost panel, the
+  statusbar and the Apollo interview now read the same `strategy.json`
+  record through `/api/olympus/strategy` (and the Settings route no longer
+  reads the legacy mirror). The GO Ultra cost tier is **extreme** and every
+  tier label is localized; no menu can show a different strategy again.
+- **Statusbar cost comparison returns:** a responsive chip shows the active
+  strategy label plus **step cost / list value** (invoice unknown) on wide
+  windows, the two figures on medium, the icon alone on narrow, and the full
+  ledger in the tooltip. Clicking it opens the strategy pane.
+- **Apollo interview localized:** the pre-plan interview (strategy, time
+  budget, mode, forecast, list/invoice labels) follows the Settings language
+  in all eight locales; the forecast uses the user's number formatting.
+- **Arabic is one language on every path:** the language route, the Studio
+  chat, the converse route and the god names/domains/personas now accept
+  `ar` (the desktop core and the god character are fully Arabic).
+- **ComfyUI local lane:** when a ComfyUI server answers on `:8188`
+  (`COMFYUI_URL` override), the ladder exposes a real local rung: standard
+  `CheckpointLoaderSimple` → `KSampler` → `SaveImage` workflow, checkpoint
+  discovery (`COMFYUI_CHECKPOINT` or the first installed), submit/poll/view.
+  No cloud key; no install by OLYMPUS; a missing checkpoint is a named error.
+- **Muapi BYOK lane:** with `MUAPI_KEY`, the ladder unlocks FLUX schnell/dev,
+  SDXL, Nano Banana and Ideogram V2 through the Muapi submit/poll API. The key
+  stays server-side, the price hint is **Muapi credit** (never an invented
+  dollar), and the rung is locked and named without the key.
+- **Theme polish:** the stack tiles use a soft theme-aware surface (no harsh
+  white) and the shelf no longer hides most stacks; the Parthenon uses theme
+  variables, localized status labels and visible hover/focus; the light-theme
+  brain palette is deepened toward the ink for legible nodes.
+- **i18n surfaces:** the **God Intelligence Dashboard** and **Recent Activity** now follow the selected language in all eight locales (headers, KPIs, statuses, empty states, time-ago, ETA and actions). The audit list for v0.1.25: craft-apps, MCP config, Parthenon tooltips, terminal composer placeholders, immersive/status/settings/notification/provider-settings long tail.
+- **Runtime:** 51/51 assertions (PN20–PN25 cover the media matrix, the
+  single-strategy law, the statusbar cost chip, localized cost tiers, the
+  Arabic server paths, the theme fixes and the ComfyUI/Muapi lanes).
 
 ## [v0.1.23] — 2026-12-05
 

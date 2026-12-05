@@ -10,7 +10,7 @@ development-stage app is a finished Adobe or a full game pipeline.
 
 | Modality | Status | How it works today | Honest limit |
 |---|---|---|---|
-| Image generation & editing | **real** | Atelier: free Pollinations FLUX by default; BYOK fal (SDXL Turbo, FLUX schnell, Nano Banana edit) and Google Nano Banana when keys exist; local ComfyUI when detected | Free lane rate-limited (~1 img/15s); BYOK opt-in and priced per image; the edit lane needs a BYOK key |
+| Image generation & editing | **real** | Atelier: free Pollinations FLUX by default; local ComfyUI when the server is live; BYOK fal (SDXL Turbo, FLUX schnell, Nano Banana edit), Google Nano Banana and Muapi (FLUX, SDXL, Nano Banana, Ideogram) when keys exist | Free lane rate-limited (~1 img/15s); ComfyUI needs a local checkpoint; BYOK opt-in and priced per image; the edit lane needs a BYOK key |
 | Photo editing | **alpha** | PhotoCraft (early alpha) embedded in Craft Apps; LightCraft in development | Not a full Lightroom/Adobe; raw workflow incomplete |
 | PDF | **alpha** | PdfCraft (early alpha) for merge/split/convert; local CLI for simple cases | No OCR/signing pipeline claimed; verify output |
 | Word / documents | **partial** | WordCraft in development; the docx skill can produce/edit documents through agents | Not a finished word processor |
@@ -41,16 +41,47 @@ recommendation to the BYOK ladder. The probe never installs anything.
 | Lane | Model | Price | Key |
 |---|---|---|---|
 | free | Pollinations FLUX | $0 | none |
+| local | ComfyUI · standard KSampler workflow | $0 · local GPU | none (server on `:8188`) |
 | draft | SDXL Turbo (fal) | ~$0.0002/img | `FAL_KEY` |
 | draft | FLUX schnell (fal) | ~$0.003/img | `FAL_KEY` |
 | final | Nano Banana edit (fal) | ~$0.02/img | `FAL_KEY` |
 | final | Nano Banana (Google) | ~$0.02/img | `GOOGLE_AI_KEY` |
+| draft | Muapi · FLUX schnell / FLUX dev / SDXL | Muapi credit | `MUAPI_KEY` |
+| final | Muapi · Nano Banana / Ideogram V2 | Muapi credit | `MUAPI_KEY` |
 
 The catalog and availability come from `src/lib/image-providers.ts`; the
 generation route is `POST /api/olympus/atelier/generate`; the pack pilot is
 `POST /api/olympus/media/pack` (1–4 prompts, same ladder, saves to the Media
-Vault). A locked rung names its missing key — it never pretends the premium
-lane ran.
+Vault). A locked rung names its missing key or local service — it never
+pretends the premium lane ran.
+
+## ComfyUI — the local lane
+
+When a ComfyUI server answers on `:8188` (override with `COMFYUI_URL`), the
+ladder exposes **ComfyUI (local)**. OLYMPUS uses a standard text-to-image
+graph — `CheckpointLoaderSimple` → `CLIPTextEncode` (positive/negative) →
+`EmptyLatentImage` → `KSampler` → `VAEDecode` → `SaveImage` — and asks the
+server for an installed checkpoint when `COMFYUI_CHECKPOINT` is not set.
+It submits `POST /prompt`, polls `/history/<id>`, then fetches `/view`.
+No cloud key, no install by OLYMPUS; if no checkpoint is present the rung
+fails with a named error. 8 GB VRAM → SDXL / quantized FLUX at 1024; heavy
+video models are not claimed.
+
+## Muapi — the opt-in cloud lane
+
+With `MUAPI_KEY` in **API Keys → Atelier**, the ladder unlocks the Muapi
+rungs (FLUX schnell/dev, SDXL, Nano Banana, Ideogram V2). The server submits
+to `https://api.muapi.ai/api/v1/<endpoint>` with `x-api-key`, polls
+`/predictions/<id>/result`, and fetches the resulting image. The key stays on
+the server (never `localStorage`), the price hint is **Muapi credit** rather
+than an invented dollar figure, and no generation happens without an explicit
+model choice. Without the key the rung is locked and named.
+
+**Not embedded:** Higgsfield AI and Open Higgsfield AI are separate apps. The
+hosted `openhiggsfield.ai` is not iframed or called by OLYMPUS; the Muapi lane
+is the supported integration point for that model family. The
+`higgsfield-ai/higgsfield` repository is a GPU/ML **training** framework, not
+a media generator — it is not part of OLYMPUS.
 
 ## The games/marketing pilot
 

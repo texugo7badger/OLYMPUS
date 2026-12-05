@@ -34,6 +34,7 @@ const LANG: Record<string, { name: string; tag: string }> = {
   de: { name: 'German', tag: 'de' },
   ja: { name: 'Japanese', tag: 'ja' },
   zh: { name: 'Chinese', tag: 'zh' },
+  ar: { name: 'Arabic', tag: 'ar' },
 };
 
 function liveContext(): string {

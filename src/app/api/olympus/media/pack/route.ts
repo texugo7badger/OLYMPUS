@@ -13,8 +13,7 @@ import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { saveAsset } from '@/lib/media-vault';
 import {
-  readImageProviderKeys, availableImageModels, buildGenerationRequest,
-  parseProviderResponse, resolveImageBytes,
+  readImageProviderKeys, availableImageModels, generateImage, probeComfyUi,
 } from '@/lib/image-providers';
 
 export const runtime = 'nodejs';
@@ -35,13 +34,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'prompts[] is required (1–4)' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
     const keys = readImageProviderKeys();
-    const catalog = availableImageModels(keys);
+    const comfyui = await probeComfyUi();
+    const catalog = availableImageModels(keys, { comfyui });
     const chosen = catalog.find((m) => m.id === body?.model) ?? catalog.find((m) => m.available)!;
     if (!chosen.available) {
       return NextResponse.json({
         ok: false,
-        error: `model '${chosen.id}' needs ${chosen.needsKey} — set it in the API Keys dialog; the free lane is always available`,
+        error: `model '${chosen.id}' needs ${chosen.needsKey || chosen.needs || 'a provider'} — set it in the API Keys dialog; the free lane is always available`,
         needsKey: chosen.needsKey,
+        needs: chosen.needs,
       }, { status: 400, headers: NO_CACHE_HEADERS });
     }
     const width = Number(body?.width) || 768;
@@ -51,20 +52,7 @@ export async function POST(req: NextRequest) {
     for (let i = 0; i < prompts.length; i++) {
       const prompt = prompts[i];
       try {
-        const built = buildGenerationRequest(chosen.id, { prompt, width, height, keys });
-        const r = await fetch(built.url, {
-          method: built.method,
-          headers: built.headers,
-          ...(built.body ? { body: built.body } : {}),
-          signal: AbortSignal.timeout(180_000),
-        });
-        if (!r.ok) {
-          errors.push({ prompt, error: `HTTP ${r.status}${r.status === 429 ? ' (free lane rate-limited — retry in ~15s)' : ''}` });
-          continue;
-        }
-        const rawBytes = Buffer.from(await r.arrayBuffer());
-        const parsed = parseProviderResponse(r.headers.get('content-type') || '', rawBytes);
-        const { buf, mime } = await resolveImageBytes(parsed);
+        const { buf, mime } = await generateImage(chosen.id, { prompt, width, height, keys });
         const asset = saveAsset(buf, mime, `pack:${chosen.id}`);
         assets.push({ id: asset.id, filename: asset.filename, path: asset.imagePath, model: chosen.id, prompt });
       } catch (e: any) {

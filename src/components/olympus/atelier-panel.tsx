@@ -46,7 +46,7 @@ export default function AtelierPanel() {
   const [proving, setProving] = useState(false);
   const [genPrompt, setGenPrompt] = useState('');
   // W-B IMAGE-GEN: the model selector + seed (the LIVE ladder) + the edit lane.
-  const [models, setModels] = useState<Array<{ id: string; label: string; tier: string; priceHint: string; available: boolean; needsKey: string | null; supportsEdit: boolean }>>([]);
+  const [models, setModels] = useState<Array<{ id: string; label: string; tier: string; priceHint: string; available: boolean; needsKey: string | null; needs?: string; supportsEdit: boolean }>>([]);
   const [genModel, setGenModel] = useState('pollinations/flux');
   const [genSeed, setGenSeed] = useState('');
   const [editPrompt, setEditPrompt] = useState<{ assetId: string; value: string } | null>(null);
@@ -358,7 +358,7 @@ export default function AtelierPanel() {
           >
             {models.map(m => (
               <option key={m.id} value={m.id} disabled={!m.available}>
-                {m.label} · {m.priceHint}{m.available ? '' : ` (needs ${m.needsKey})`}
+                {m.label} · {m.priceHint}{m.available ? '' : ` (needs ${m.needsKey || m.needs || 'a provider'})`}
               </option>
             ))}
           </select>
@@ -504,7 +504,7 @@ export default function AtelierPanel() {
                       <button onClick={() => setEditPrompt(null)} className="text-olympus-text-dim hover:text-olympus-red text-[10px] font-mono px-1">✕</button>
                     </div>
                     <div className="text-[8px] font-mono text-olympus-text-dim mt-1">
-                      {models.filter(m => m.supportsEdit).map(m => `${m.label}${m.available ? '' : ` (${m.needsKey})`}`).join(' · ') || 'no editing rung available'}
+                      {models.filter(m => m.supportsEdit).map(m => `${m.label}${m.available ? '' : ` (${m.needsKey || m.needs || 'provider'})`}`).join(' · ') || 'no editing rung available'}
                     </div>
                   </div>
                 )}
