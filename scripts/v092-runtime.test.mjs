@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,6 +51,7 @@ const overnight = await import(ROOT + '/src/lib/hop-runtime/overnight.ts');
 const postRun = await import(ROOT + '/src/lib/hop-runtime/post-run.ts');
 const strategies = await import(ROOT + '/src/lib/model-strategies.ts');
 const costCaps = await import(ROOT + '/src/lib/cost-caps.ts');
+const walkReport = await import(ROOT + '/src/lib/hop-runtime/walk-report.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -636,6 +638,44 @@ ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
     assert.equal(merged.global.monthlyTokens, 60_000_000);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+ok('PN16: v0.1.21 multi-attachments, marks-to-chat and the file ledger', () => {
+  const terminal = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(terminal, /pendingAttachments/);
+  assert.match(terminal, /olympus:mark-attached/);
+  assert.match(terminal, /marksPrompt/);
+  assert.match(terminal, /<CampaignReportCard/);
+  assert.match(terminal, /multiple\s*\n\s*accept="image\//);
+  assert.doesNotMatch(terminal, /setPendingImage\(/);
+  const preview = src('src/components/olympus/live-preview.tsx');
+  assert.match(preview, /olympus:mark-attached/);
+  assert.match(preview, /markCaptureMode/);
+  assert.match(preview, /vídeo 6s/);
+  assert.match(src('src/app/api/olympus/marks/assets/route.ts'), /screenshot-\$\{fileStamp/);
+  assert.match(src('src/lib/hop-runtime/post-run.ts'), /collectCampaignFiles/);
+  assert.match(src('src/lib/hop-runtime/post-run.ts'), /laneRoot: opts\.laneRoot/);
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/components/olympus/campaign-report-card.tsx')));
+
+  // The file ledger on a real temporary git lane: A/M/D, with a line delta.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-walk-'));
+  try {
+    execSync('git init -q && git config user.email t@example.com && git config user.name t && printf "one\\n" > keep.txt && printf "gone\\n" > delete.txt && git add . && git commit -qm init', { cwd: dir, shell: '/bin/bash' });
+    fs.writeFileSync(path.join(dir, 'keep.txt'), 'one\ntwo\n');
+    fs.rmSync(path.join(dir, 'delete.txt'));
+    fs.writeFileSync(path.join(dir, 'new.txt'), 'new\n');
+    const files = walkReport.collectCampaignFiles(dir);
+    const summary = walkReport.summarizeCampaignFiles(files);
+    assert.equal(summary.added, 1);
+    assert.equal(summary.modified, 1);
+    assert.equal(summary.deleted, 1);
+    const keep = files.find((f) => f.path === 'keep.txt');
+    assert.equal(keep.status, 'M');
+    assert.equal(keep.added, 1);
+    assert.match(walkReport.renderFilesMarkdown(files), /## Files changed/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 

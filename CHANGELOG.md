@@ -2,6 +2,33 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.21] — 2026-12-05
+
+### Chat, Marks & Walk Report
+
+- **Multi-attachments:** the composer stages a LIST of images and marks, and
+  the whole batch rides the message. The old single `pendingImage` overwrote
+  every image but the last (and `handleImageUpload` broke after the first);
+  both are gone. Files keep their rich upload metadata and are removable
+  chips too.
+- **Marks land in the chat:** adding a mark in Live Preview dispatches
+  `olympus:mark-attached`; the composer shows its screenshot/video thumbnail,
+  page and instruction. Multiple marks accumulate, and the instruction can be
+  typed in the chat instead of the mark panel. Files are named
+  `screenshot-<stamp>-<tag>.png` / `recording-<stamp>.webm` under
+  `~/.olympus/marks/<slug>/<markId>/`.
+- **Photo or video with the mark:** a persisted foto/vídeo switch auto-records
+  the 6-second sample once the mark is placed (the manual re-record stays).
+- **GLM-style walk report:** `walk-report.ts` reads the lane's git state and
+  classifies A/M/D/R with line deltas; the campaign card lists every file,
+  opens the exact path in the configured editor (Zed on this machine) and
+  copies the path for deleted files. The digest Markdown carries the same
+  table, and a deterministic hygiene strip checks README, .gitignore,
+  tracked .env and files >5 MB. No git = the plan artifacts are labelled
+  present/missing instead of pretending a diff.
+- **No silent deletion:** the report is read-only. It never edits, commits or
+  removes lane files.
+
 ## [v0.1.20] — 2026-12-05
 
 ### Strategy & Control Plane

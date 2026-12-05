@@ -2,7 +2,7 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.20 · 2026-12-05 · **STRATEGY & CONTROL PLANE — plan-aware GO tiers, ZEN ceilings and editable custom strategies.** Four GO tiers (Ultra/Quality/Balanced/Budget) resolve a distinct GO Plus map from the console plan; ZEN declares USD/token ceilings merged into the spend brake; custom strategies can be edited, duplicated and deleted with optional caps; OpenCode 2.4.5 passed the isolated gate. The live GO probe is honest: Argon returns HTTP 404 at the provider and qwen/minimax require a key, so no dead lane is assigned. v0.1.19-hotfix.1 was Truth & Speed (GO reset truth and performance). The last full 72-suite stable gate remains v0.1.17.
+> v0.1.21 · 2026-12-05 · **CHAT, MARKS & WALK REPORT — the user's whole batch is visible, and the walk ends with a file ledger.** The composer stages every image, mark and file (nothing is overwritten); a mark lands in the chat with its screenshot/video thumbnail and auto-captures a 6s sample when video is chosen; the end-of-walk report lists A/M/D/R files with line deltas, opens the exact path in Zed, appends the same table to the digest and shows a deterministic hygiene strip. v0.1.20 was Strategy & Control Plane (plan-aware GO tiers, ZEN ceilings, editable custom strategies, OpenCode 2.4.5). The last full 72-suite stable gate remains v0.1.17.
 >
 > v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
 >

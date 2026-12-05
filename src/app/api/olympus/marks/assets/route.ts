@@ -32,6 +32,13 @@ function safePart(value: unknown, max = 80): string {
   return String(value ?? '').trim().replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, max) || '';
 }
 
+/** v0.1.21 — a human-readable, sortable file stamp (2026-12-05T21-15-30). */
+function fileStamp(iso: string): string {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return String(Date.now());
+  return d.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+}
+
 function decodeDataUrl(dataUrl: unknown, kind: 'image' | 'video'): { buf: Buffer; ext: string; mime: string } | null {
   if (typeof dataUrl !== 'string') return null;
   const re = kind === 'image'
@@ -121,7 +128,8 @@ export async function POST(req: NextRequest) {
     if (!decoded) {
       return NextResponse.json({ ok: false, error: 'dataUrl must be a PNG/JPEG image under 20 MB' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
-    const file = writeFile(dir, `screenshot.${decoded.ext}`, decoded.buf);
+    const label = safePart(body?.label, 24) || 'mark';
+    const file = writeFile(dir, `screenshot-${fileStamp(capturedAt)}-${label}.${decoded.ext}`, decoded.buf);
     const size = decoded.ext === 'png' ? pngSize(decoded.buf) : {};
     return NextResponse.json({
       ok: true,
@@ -140,7 +148,7 @@ export async function POST(req: NextRequest) {
   const durationMs = Math.max(0, Math.min(15_000, Number(body?.durationMs) || 0));
   const webm = decodeDataUrl(body?.dataUrl, 'video');
   if (webm) {
-    const file = writeFile(dir, 'recording.webm', webm.buf);
+    const file = writeFile(dir, `recording-${fileStamp(capturedAt)}.webm`, webm.buf);
     return NextResponse.json({ ok: true, asset: { path: file, format: 'webm', durationMs, capturedAt } }, { headers: NO_CACHE_HEADERS });
   }
 

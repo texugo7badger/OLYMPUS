@@ -12,6 +12,7 @@ import {
   Landmark, Terminal as TerminalIcon, ImageIcon, Globe, X, Pencil, GitFork, Copy, Check, Eraser,
 } from 'lucide-react';
 import { marked } from 'marked';
+import { marksPrompt, type PreviewMark } from '@/lib/marks-format';
 import { useOlympus } from '@/lib/olympus-store';
 import { useLanguage, t, getLanguage } from '@/lib/i18n';
 import { speakAs, voiceEnabled } from '@/lib/voice';
@@ -34,6 +35,7 @@ import PermissionsPanel from './permissions-panel';
 // logo SVGs, layout references) generated for the task, with a refinement
 // prompt. Replaces the removed Design Studio modal.
 import DesignChoiceCard from './design-choice-card';
+import CampaignReportCard from './campaign-report-card';
 // #212 — the honest OpenCode v2 update indicator (renders only when a
 // newer npm `latest` exists; OLYMPUS controls the update lane).
 import OpencodeUpdateBadge from './opencode-update-badge';
@@ -197,12 +199,33 @@ interface PendingImage {
   filename: string;
 }
 
+/**
+ * v0.1.21 — the composer stages a LIST of attachments, not one image.
+ * Images come from the picker/paste; marks come from the live preview.
+ * Files keep their rich `uploadedFileDetails` metadata and are rendered from
+ * there, so this type only owns the two kinds that were previously singular.
+ */
+interface PendingImageAttachment extends PendingImage {
+  id: string;
+  kind: 'image';
+}
+interface PendingMarkAttachment {
+  id: string;
+  kind: 'mark';
+  mark: PreviewMark;
+  /** Data URL captured at mark time (the on-disk path is in mark.screenshot). */
+  thumbnailUrl?: string;
+}
+type PendingAttachment = PendingImageAttachment | PendingMarkAttachment;
+
 interface QueuedMessage {
   id: string;
   text: string;
   context?: string;
-  /** #203: an attached reference image rides the queued prompt too. */
+  /** #203: attached images/marks ride the queued prompt too. */
   image?: PendingImage;
+  /** v0.1.21 — the multi-attachment form; `image` stays for old persisted queues. */
+  attachments?: PendingAttachment[];
 }
 
 /** #203: durable URL for a saved reference image — the object URL dies on
@@ -260,9 +283,15 @@ interface ChatMessage {
   imagePath?: string;
   imageFilename?: string;
   imageSavedPath?: string;
+  /** v0.1.21 — every image rides the message, not just the last one. */
+  images?: Array<{ thumbnailUrl: string; filename: string; savedPath: string }>;
+  /** v0.1.21 — marks staged from the live preview, with their instructions. */
+  marks?: Array<{ id: string; instruction: string; page: string; screenshot?: string; recording?: string; thumbnailUrl?: string }>;
   /** v0.0.68 — every uploaded file rides the message, so the transcript shows
    *  what was attached (not only the image). */
   uploadedFiles?: Array<{ name: string; size: string | number; path: string }>;
+  /** v0.1.21 — campaign-report metadata (files, lane root, hops) for the card. */
+  meta?: any;
 }
 // Issue #42: the wire-level phases a god reports. `thinking`, `working` and
 // `delegating` all read as "busy" to a user, so they collapse into the
@@ -338,15 +367,30 @@ export default function InteractiveTerminal() {
   }, []);
   // #210: the chat queue (long-run companion).
   const [queued, setQueued] = useState<QueuedMessage[]>([]);
-  // #203: a reference image is staged, not auto-sent — it rides the next
-  // prompt the user actually writes (or the next queued message). Declared
-  // above `submit` (which reads it) to avoid the block-scoped TDZ.
-  const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
-  const removePendingImage = useCallback(() => {
-    setPendingImage(prev => {
-      if (prev) URL.revokeObjectURL(prev.thumbnailUrl);
-      return null;
-    });
+  // v0.1.21 — a LIST of staged attachments (images + marks). It rides the
+  // next prompt the user writes, and every item stays visible until removed.
+  // Declared above `submit` (which reads it) to avoid the block-scoped TDZ.
+  const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
+  const removeAttachment = useCallback((id: string) => {
+    setPendingAttachments(prev => prev.filter((a) => {
+      if (a.id === id && a.kind === 'image') URL.revokeObjectURL(a.thumbnailUrl);
+      return a.id !== id;
+    }));
+  }, []);
+  // The live preview stages a mark here the moment it is queued. The mark is
+  // already persisted on disk; this event only makes it visible in the chat
+  // composer, where the user adds the instruction and sends the batch.
+  useEffect(() => {
+    const onMark = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      const mark = detail?.mark as PreviewMark | undefined;
+      if (!mark?.id) return;
+      setPendingAttachments(prev => prev.some((a) => a.kind === 'mark' && a.mark.id === mark.id)
+        ? prev
+        : [...prev, { id: `mark-${mark.id}`, kind: 'mark', mark, thumbnailUrl: detail?.thumbnailUrl }]);
+    };
+    window.addEventListener('olympus:mark-attached', onMark);
+    return () => window.removeEventListener('olympus:mark-attached', onMark);
   }, []);
   // A stop() must NOT auto-post the queue (the user asked for quiet).
   const queuePausedRef = useRef(false);
@@ -1267,11 +1311,10 @@ export default function InteractiveTerminal() {
   const submit = useCallback(async (
     text: string,
     contextText?: string,
-    /** Optional inline image attached to this user message (Task 2).
-     *  `thumbnailUrl` is a browser object URL used as <img src> for the
-     *  inline preview. `savedPath` is the absolute on-disk path returned
-     *  by /api/olympus/image-upload — Apollo reads the file from there. */
-    image?: { thumbnailUrl: string; savedPath: string; filename: string },
+    /** v0.1.21 — the staged attachments (images + marks) for this message.
+     *  Undefined means "use the composer rail"; an explicit empty array is
+     *  also valid (a queued message with no attachments). */
+    attachments?: PendingAttachment[],
   ) => {
     // Issue #47: '/permissions' is a local command, not a prompt. Until the
     // panel existed there was no way to see or undo an "always" grant — a rule
@@ -1283,9 +1326,13 @@ export default function InteractiveTerminal() {
       return;
     }
     if (!text.trim()) return;
-    // #203: an explicitly passed image wins; otherwise a staged image rides
-    // this prompt. Either way the composer chip clears once the message lands.
-    const attachedImage = image ?? pendingImage ?? undefined;
+    // v0.1.21 — every staged attachment rides this prompt; nothing is
+    // overwritten. Images are the reference-image lane, marks are the
+    // live-preview batch, and files keep their rich upload metadata.
+    const staged = attachments ?? pendingAttachments;
+    const images = staged.filter((a): a is PendingImageAttachment => a.kind === 'image');
+    const markAttachments = staged.filter((a): a is PendingMarkAttachment => a.kind === 'mark');
+    const attachedImage = images[0] ?? undefined;
     // #210: a message typed while the run streams lands in the visible queue
     // instead of being dropped; it auto-posts FIFO when the run idles.
     if (submitting) {
@@ -1294,8 +1341,9 @@ export default function InteractiveTerminal() {
         text: text.trim(),
         context: contextText?.trim() || undefined,
         image: attachedImage,
+        attachments: staged,
       }]);
-      if (attachedImage) setPendingImage(null);
+      if (staged.length) setPendingAttachments([]);
       setInput('');
       queuePausedRef.current = false;
       return;
@@ -1313,7 +1361,7 @@ export default function InteractiveTerminal() {
     // upload time. The prefix tells Apollo to use the compress_7z MCP to
     // extract them. This is more robust than JS archive libraries.
     const buildUploadPrefix = (): string => {
-      if (uploadedFileDetails.length === 0 && !attachedImage) return '';
+      if (uploadedFileDetails.length === 0 && images.length === 0) return '';
       const lines: string[] = ['[Uploaded files:'];
       for (const f of uploadedFileDetails) {
         const lower = f.name.toLowerCase();
@@ -1343,18 +1391,17 @@ export default function InteractiveTerminal() {
           lines.push(`  - ${f.name} → saved at ${f.path} (${f.size} B)`);
         }
       }
-      // Task 2 — reference image. Tell Apollo the on-disk path so Athena
-      // can pick it up via the built-in VLM skill.
-      if (attachedImage) {
-        lines.push(`  - ${attachedImage.filename} → reference image saved at ${attachedImage.savedPath}`);
+      // v0.1.21 — every reference image, not only the last one.
+      for (const img of images) {
+        lines.push(`  - ${img.filename} → reference image saved at ${img.savedPath}`);
         lines.push(`    **ACTION**: Use the VLM skill (Athena) to analyze this image at the path above.`);
       }
       lines.push(']');
-      if (!attachedImage) {
+      if (images.length === 0) {
         lines.push('Use the vault.read tool to inspect any of these paths under ~/OLYMPUS-VAULT/.');
         lines.push('For archives, extract with bash (7z x) first, then read the extracted files.');
       } else {
-        lines.push('Read the reference image directly from the absolute path with the VLM skill.');
+        lines.push('Read every reference image directly from its absolute path with the VLM skill.');
       }
       return lines.join('\n');
     };
@@ -1375,12 +1422,23 @@ export default function InteractiveTerminal() {
     addMessage({
       type: 'user',
       text: text.trim(),
+      // Legacy single-image fields stay populated for older renderers.
       imagePath: attachedImage?.thumbnailUrl,
       imageFilename: attachedImage?.filename,
       imageSavedPath: attachedImage?.savedPath,
+      // v0.1.21 — the whole batch, in the order the user staged it.
+      images: images.map((img) => ({ thumbnailUrl: img.thumbnailUrl, filename: img.filename, savedPath: img.savedPath })),
+      marks: markAttachments.map((a) => ({
+        id: a.mark.id,
+        instruction: a.mark.instruction,
+        page: a.mark.page,
+        screenshot: a.mark.screenshot?.path,
+        recording: a.mark.recording?.path,
+        thumbnailUrl: a.thumbnailUrl,
+      })),
       uploadedFiles: uploadedFileDetails.map((f) => ({ name: f.name, size: f.size, path: f.path })),
     });
-    if (attachedImage) setPendingImage(null);
+    if (staged.length) setPendingAttachments([]);
     addMessage({ type: 'system', text: 'Routing to Apollo...' });
     updateGodActivity('apollo', 'thinking', 'Analyzing prompt...');
     // Open the counter NOW, before the POST. The provider's time-to-first-
@@ -1394,7 +1452,10 @@ export default function InteractiveTerminal() {
 
     try {
       const uploadPrefix = buildUploadPrefix();
-      const fullText = uploadPrefix ? `${text.trim()}\n\n${uploadPrefix}` : text.trim();
+      const marksPrefix = markAttachments.length
+        ? marksPrompt(activeProject?.slug ?? '', markAttachments.map((a) => a.mark), markAttachments[0]?.mark.url, 'apollo')
+        : '';
+      const fullText = [text.trim(), uploadPrefix, marksPrefix].filter(Boolean).join('\n\n');
       // Abortable fetch — stop()/resetTerminal() abort this controller so
       // the server-side warm opencode POST is cancelled too (req.signal).
       actionAbortRef.current?.abort();
@@ -1428,7 +1489,7 @@ export default function InteractiveTerminal() {
       if (actionAbortRef.current?.signal.aborted === false) actionAbortRef.current = null;
       setSubmitting(false); updateGodActivity('apollo', 'idle'); inputRef.current?.focus(); setUploadedFiles([]); setUploadedFileDetails([]);
     }
-  }, [submitting, addMessage, updateGodActivity, pushEvent, pushPulse, setActiveGod, handleServerEvent, uploadedFileDetails, pendingImage]);
+  }, [submitting, addMessage, updateGodActivity, pushEvent, pushPulse, setActiveGod, handleServerEvent, uploadedFileDetails, pendingAttachments, activeProject?.slug]);
 
   // v0.0.98 — the durable campaign reporter. A detached walk writes to
   // Apollo's inbox; the terminal polls the campaign entries so a hop that
@@ -1451,7 +1512,7 @@ export default function InteractiveTerminal() {
         if (cancelled) return;
         if (!campaignInboxPrimed.current) {
           campaignInboxPrimed.current = true;
-          for (const e of campaign.slice(-4)) addMessage({ type: 'system', text: String(e.text) });
+          for (const e of campaign.slice(-4)) addMessage({ type: 'system', text: String(e.text), meta: e.meta });
           for (const e of campaign) seenCampaignInbox.current.add(String(e.id));
           return;
         }
@@ -1459,7 +1520,7 @@ export default function InteractiveTerminal() {
           const id = String(e.id);
           if (seenCampaignInbox.current.has(id)) continue;
           seenCampaignInbox.current.add(id);
-          addMessage({ type: 'system', text: String(e.text) });
+          addMessage({ type: 'system', text: String(e.text), meta: e.meta });
         }
       } catch { /* the reporter is best-effort; the walk is not blocked */ }
     };
@@ -1649,7 +1710,11 @@ export default function InteractiveTerminal() {
     if (queued.length === 0) return;
     const next = queued[0];
     setQueued(prev => prev.slice(1));
-    void submit(next.text, next.context, next.image);
+    // v0.1.21 — the multi-attachment form wins; `image` is the legacy shape
+    // persisted by an older queue.
+    const legacy = next.attachments
+      ?? (next.image ? [{ ...next.image, id: `legacy-${next.id}`, kind: 'image' as const }] : undefined);
+    void submit(next.text, next.context, legacy);
   }, [submitting, awaitingAnswer, awaitingContext, queued, submit]);
 
   // v0.0.24 — DesignChoiceCard onAnswer. The card has already POSTed the
@@ -1777,7 +1842,10 @@ export default function InteractiveTerminal() {
     // #203: a reset is a fresh conversation — drop the old transcript too.
     try { localStorage.removeItem(messagesKeyFor(conversationIdRef.current)); } catch {}
     setQueued([]);
-    setPendingImage(null);
+    setPendingAttachments(prev => {
+      for (const a of prev) if (a.kind === 'image') URL.revokeObjectURL(a.thumbnailUrl);
+      return [];
+    });
     queuePausedRef.current = false;
     conversationIdRef.current = makeConversationId();
     persistConversationId(conversationIdRef.current);
@@ -1937,18 +2005,17 @@ export default function InteractiveTerminal() {
           continue;
         }
 
-        // #203: stage the image as a chip instead of auto-sending a prompt.
-        // It rides the next message the user actually writes (or the next
-        // queued message), so the text and the image travel together.
-        //
-        // `savedPath` is non-null here because both failure paths above
-        // `continue`d out of the loop. TS can't see through the
-        // try/catch/continue control flow, so we assert non-null.
-        setPendingImage(prev => {
-          if (prev) URL.revokeObjectURL(prev.thumbnailUrl);
-          return { thumbnailUrl, savedPath: savedPath!, filename: savedFilename };
-        });
-        break;
+        // v0.1.21 — stage EVERY selected image; the old code overwrote the
+        // previous chip and `break`ed after the first file (the "only the
+        // last attachment survives" bug). The object URL stays owned by the
+        // attachment until it is removed or the terminal resets.
+        setPendingAttachments(prev => [...prev, {
+          id: `img-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+          kind: 'image',
+          thumbnailUrl,
+          savedPath: savedPath!,
+          filename: savedFilename,
+        }]);
       }
     } finally {
       setUploadingImage(false);
@@ -1987,10 +2054,13 @@ export default function InteractiveTerminal() {
           const d = await res.json();
           if (d.ok && d.path) {
             const url = URL.createObjectURL(file);
-            setPendingImage(prev => {
-              if (prev) URL.revokeObjectURL(prev.thumbnailUrl);
-              return { thumbnailUrl: url, savedPath: d.path, filename: d.filename || file.name };
-            });
+            setPendingAttachments(prev => [...prev, {
+              id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              kind: 'image',
+              thumbnailUrl: url,
+              savedPath: d.path,
+              filename: d.filename || file.name,
+            }]);
             insertToken(d.filename || file.name);
             continue;
           }
@@ -2528,22 +2598,46 @@ export default function InteractiveTerminal() {
           )}
 
           <div className="shrink-0 border-t border-olympus-gold/10 bg-olympus-panel px-3 py-2">
-            {/* #203: staged reference image — rides the next prompt. */}
-            {pendingImage && (
-              <div className="flex items-center gap-1.5 mb-2 pl-5">
-                <img
-                  src={pendingImage.thumbnailUrl}
-                  alt={pendingImage.filename}
-                  className="h-4 w-4 rounded-sm object-cover ring-1 ring-olympus-cyan/30"
-                />
-                <span className="text-[9px] font-mono text-olympus-cyan">[{pendingImage.filename}]</span>
-                <button
-                  data-tip="Remove attached image"
-                  onClick={removePendingImage}
-                  className="text-olympus-text-dim hover:text-olympus-red shrink-0"
-                >
-                  <X size={10} />
-                </button>
+            {/* v0.1.21 — every staged attachment is a visible, removable chip.
+                Images, marks and files all share the rail; nothing overwrites. */}
+            {(pendingAttachments.length > 0 || uploadedFileDetails.length > 0) && (
+              <div className="mb-2 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto pl-5 custom-scroll">
+                {pendingAttachments.map((a) => a.kind === 'image' ? (
+                  <span key={a.id} className="inline-flex items-center gap-1.5 rounded-md border border-olympus-cyan/25 bg-olympus-card/50 px-1.5 py-1" data-tip={a.savedPath}>
+                    <img src={a.thumbnailUrl} alt={a.filename} className="h-5 w-5 rounded-sm object-cover ring-1 ring-olympus-cyan/30" />
+                    <span className="max-w-[140px] truncate text-[9px] font-mono text-olympus-cyan">[{a.filename}]</span>
+                    <button data-tip="Remove attached image" onClick={() => removeAttachment(a.id)} className="text-olympus-text-dim hover:text-olympus-red shrink-0">
+                      <X size={10} />
+                    </button>
+                  </span>
+                ) : (
+                  <span key={a.id} className="inline-flex items-center gap-1.5 rounded-md border border-olympus-gold/25 bg-olympus-card/50 px-1.5 py-1" data-tip={a.mark.screenshot?.path || a.mark.page}>
+                    {a.thumbnailUrl
+                      ? <img src={a.thumbnailUrl} alt={`mark ${a.mark.page}`} className="h-5 w-5 rounded-sm object-cover ring-1 ring-olympus-gold/30" />
+                      : <ImageIcon size={12} className="text-olympus-gold shrink-0" />}
+                    <span className="max-w-[150px] truncate text-[9px] font-mono text-olympus-gold">mark · {a.mark.page}</span>
+                    <span className="max-w-[140px] truncate text-[8px] font-mono text-olympus-text-dim">{a.mark.instruction || 'add prompt in chat'}</span>
+                    <button data-tip="Remove mark" onClick={() => removeAttachment(a.id)} className="text-olympus-text-dim hover:text-olympus-red shrink-0">
+                      <X size={10} />
+                    </button>
+                  </span>
+                ))}
+                {uploadedFileDetails.map((f, i) => (
+                  <span key={`file-${f.path}-${i}`} className="inline-flex items-center gap-1 rounded-md border border-olympus-gold/15 bg-olympus-card/50 px-1.5 py-1" data-tip={f.path}>
+                    <Paperclip size={9} className="text-olympus-gold shrink-0" />
+                    <span className="max-w-[150px] truncate text-[9px] font-mono text-olympus-text">{f.name}</span>
+                    <button
+                      data-tip="Remove file"
+                      onClick={() => {
+                        setUploadedFileDetails(prev => prev.filter((x) => x.path !== f.path));
+                        setUploadedFiles(prev => prev.filter((n) => n !== f.name));
+                      }}
+                      className="text-olympus-text-dim hover:text-olympus-red shrink-0"
+                    >
+                      <X size={9} />
+                    </button>
+                  </span>
+                ))}
               </div>
             )}
             <div className="flex min-w-0 items-end gap-2">
@@ -2559,7 +2653,7 @@ export default function InteractiveTerminal() {
                 // Enter sends; Shift+Enter inserts a paragraph break.
                 if (e.key === 'Enter' && !e.shiftKey && !awaitingAnswer && !awaitingContext) {
                   e.preventDefault();
-                  submit(input, context, pendingImage ?? undefined);
+                  submit(input, context, pendingAttachments);
                 }
               }}
               disabled={awaitingAnswer || awaitingContext}
@@ -2604,6 +2698,7 @@ export default function InteractiveTerminal() {
             <input
               ref={imageInputRef}
               type="file"
+              multiple
               accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,image/svg+xml"
               onChange={handleImageUpload}
               className="hidden"
@@ -2643,7 +2738,7 @@ export default function InteractiveTerminal() {
               <div className="flex items-center gap-1.5 shrink-0">
                 <OlympusTooltip content="Queue this message (posts when the run idles)" side="top">
                   <button
-                    onClick={() => submit(input, context, pendingImage ?? undefined)}
+                    onClick={() => submit(input, context, pendingAttachments)}
                     disabled={!input.trim()}
                     className={cn(
                       'flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono transition-all shrink-0',
@@ -2667,7 +2762,7 @@ export default function InteractiveTerminal() {
               <OlympusTooltip content={input.trim() ? 'Send to Apollo (Enter)' : 'Type something to send'} side="top">
                 {/* empty-input: keep Send icon */}
                 <button
-                  onClick={() => submit(input, context, pendingImage ?? undefined)}
+                  onClick={() => submit(input, context, pendingAttachments)}
                   disabled={!input.trim()}
                   className={cn(
                     'flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono transition-all shrink-0',
@@ -2790,7 +2885,28 @@ const MessageRenderer = memo(function MessageRenderer({
       <div className="flex items-start gap-2 mt-2">
         <span className="text-[9px] text-olympus-text-dim shrink-0 tabular-nums w-16 pt-0.5 leading-none">{time}</span>
         <div className="flex-1 min-w-0">
-          {message.imagePath && (
+          {/* v0.1.21 — the whole image batch; the legacy single fields remain
+              for a transcript persisted by an older build. */}
+          {message.images && message.images.length > 0 ? (
+            <div className="mb-1.5 flex flex-wrap gap-1.5">
+              {message.images.map((img, i) => (
+                <div
+                  key={`${img.savedPath}:${i}`}
+                  className="inline-flex max-w-full items-center gap-2 rounded-lg border border-olympus-gold/20 bg-olympus-card/60 p-1.5 pr-3"
+                  data-tip={`saved → ${img.savedPath}`}
+                >
+                  <img src={img.thumbnailUrl} alt={img.filename} className="h-12 w-12 rounded object-cover ring-1 ring-olympus-gold/25" />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide text-olympus-gold">
+                      <ImageIcon size={9} /> {t('terminal.image', getLanguage())}
+                    </span>
+                    <span className="block max-w-[180px] truncate text-[10px] font-mono text-olympus-text">{img.filename}</span>
+                    <span className="block text-[8px] font-mono text-olympus-text-dim">{t('terminal.attachedPrompt', getLanguage())}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : message.imagePath && (
             <div
               className="mb-1.5 inline-flex max-w-full items-center gap-2 rounded-lg border border-olympus-gold/20 bg-olympus-card/60 p-1.5 pr-3"
               data-tip={message.imageSavedPath ? `saved → ${message.imageSavedPath}` : undefined}
@@ -2811,6 +2927,30 @@ const MessageRenderer = memo(function MessageRenderer({
                   {t('terminal.attachedPrompt', getLanguage())}
                 </span>
               </span>
+            </div>
+          )}
+          {message.marks && message.marks.length > 0 && (
+            <div className="mb-1.5 flex flex-wrap gap-1.5">
+              {message.marks.map((m) => (
+                <div
+                  key={m.id}
+                  className="inline-flex max-w-full items-center gap-2 rounded-lg border border-olympus-gold/25 bg-olympus-gold/5 p-1.5 pr-3"
+                  data-tip={[m.screenshot ? `screenshot → ${m.screenshot}` : '', m.recording ? `recording → ${m.recording}` : ''].filter(Boolean).join('\n') || m.page}
+                >
+                  {m.thumbnailUrl
+                    ? <img src={m.thumbnailUrl} alt={`mark ${m.page}`} className="h-12 w-12 rounded object-cover ring-1 ring-olympus-gold/25" />
+                    : <span className="flex h-12 w-12 items-center justify-center rounded bg-olympus-bg ring-1 ring-olympus-gold/20"><ImageIcon size={14} className="text-olympus-gold" /></span>}
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide text-olympus-gold">
+                      <ImageIcon size={9} /> mark · {m.page}
+                    </span>
+                    <span className="block max-w-[200px] truncate text-[10px] font-mono text-olympus-text">{m.instruction || 'see the prompt'}</span>
+                    <span className="block text-[8px] font-mono text-olympus-text-dim">
+                      {m.screenshot ? 'screenshot' : 'element'}{m.recording ? ' · video' : ''}
+                    </span>
+                  </span>
+                </div>
+              ))}
             </div>
           )}
           {message.uploadedFiles && message.uploadedFiles.length > 0 && (
@@ -2839,6 +2979,16 @@ const MessageRenderer = memo(function MessageRenderer({
   // Falls back to plain text if marked produced nothing.
   // ----------------------------------------------------------------
   if (message.type === 'system') {
+    if (message.meta?.kind === 'campaign-report') {
+      return (
+        <div className="flex items-start gap-2 mt-1">
+          <span className="text-[9px] text-olympus-text-dim shrink-0 tabular-nums w-16 pt-0.5 leading-none">{time}</span>
+          <div className="min-w-0 flex-1">
+            <CampaignReportCard meta={message.meta} text={message.text} />
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="flex items-start gap-2">
         <span className="text-[9px] text-olympus-text-dim shrink-0 tabular-nums w-16 pt-0.5 leading-none">{time}</span>

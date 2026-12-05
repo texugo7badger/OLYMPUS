@@ -82,6 +82,16 @@ export default function LivePreview() {
   };
   const [pendingMark, setPendingMark] = useState<PendingMark | null>(null);
   const [recording, setRecording] = useState(false);
+  // v0.1.21 — the mark mode is a property of the mark, not a separate action:
+  // photo captures the screenshot at click time; video captures the 6s sample
+  // automatically once the mark is placed.
+  const [markCaptureMode, setMarkCaptureMode] = useState<'photo' | 'video'>(() => {
+    try { return localStorage.getItem('olympus:mark-capture') === 'video' ? 'video' : 'photo'; } catch { return 'photo'; }
+  });
+  const autoRecordedRef = useRef<string | null>(null);
+  useEffect(() => {
+    try { localStorage.setItem('olympus:mark-capture', markCaptureMode); } catch { /* private */ }
+  }, [markCaptureMode]);
   const [instruction, setInstruction] = useState('');
   // v0.1.0 — THE MARK QUEUE. Marks accumulate (durable on disk) and one
   // button sends the whole batch to Apollo in a single planning turn.
@@ -272,6 +282,16 @@ export default function LivePreview() {
     }
   }, [pendingMark, recording, markViewport, customUrl, preferredUrl]);
 
+  // v0.1.21 — in video mode the 6s sample starts on its own (once per mark).
+  useEffect(() => {
+    if (markCaptureMode !== 'video' || !pendingMark || pendingMark.recording || recording) return;
+    const key = `${pendingMark.x}:${pendingMark.y}`;
+    if (autoRecordedRef.current === key) return;
+    autoRecordedRef.current = key;
+    const t = setTimeout(() => { void recordPendingMark(); }, 350);
+    return () => clearTimeout(t);
+  }, [markCaptureMode, pendingMark, recording, recordPendingMark]);
+
   /** v0.1.13 — persist the pending screenshot/recording before the mark JSON. */
   const uploadMarkAssets = useCallback(async (slug: string, mark: QueuedMark): Promise<QueuedMark> => {
     if (!pendingMark || !mark.id) return mark;
@@ -281,7 +301,7 @@ export default function LivePreview() {
         const r = await fetch('/api/olympus/marks/assets', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug, markId: mark.id, kind: 'screenshot', dataUrl: pendingMark.screenshotData }),
+          body: JSON.stringify({ slug, markId: mark.id, kind: 'screenshot', dataUrl: pendingMark.screenshotData, label: pendingMark.element?.tag }),
         });
         const d = await r.json().catch(() => ({}));
         if (r.ok && d?.ok && d.asset) next.screenshot = d.asset;
@@ -296,6 +316,7 @@ export default function LivePreview() {
             slug, markId: mark.id, kind: 'recording',
             frames: pendingMark.recording.frames,
             durationMs: pendingMark.recording.durationMs,
+            label: pendingMark.element?.tag,
           }),
         });
         const d = await r.json().catch(() => ({}));
@@ -318,8 +339,10 @@ export default function LivePreview() {
   }, [activeProject?.slug, queueTick]);
 
   const queuePendingMark = useCallback(async () => {
-    if (!pendingMark || !instruction.trim() || !activeProject?.slug || queueBusy) {
-      toast.error('Open a project and describe the mark first.');
+    // v0.1.21 — the instruction can be written in the chat composer after the
+    // mark is staged; requiring it here was the old panel-only flow.
+    if (!pendingMark || !activeProject?.slug || queueBusy) {
+      toast.error('Open a project first.');
       return;
     }
     setQueueBusy(true);
@@ -344,11 +367,22 @@ export default function LivePreview() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
       setQueuedMarks(Array.isArray(d.marks) ? d.marks : [...queuedMarks, mark]);
+      // v0.1.21 — the mark lands in the CHAT composer, with its screenshot
+      // thumbnail, ready for the user's prompt. The durable queue stays for
+      // the phone and for a later batch send.
+      try {
+        window.dispatchEvent(new CustomEvent('olympus:mark-attached', {
+          detail: { mark, thumbnailUrl: pendingMark.screenshotData },
+        }));
+        useOlympus.getState().setRightTab('terminal');
+      } catch { /* non-DOM / test */ }
       setPendingMark(null);
       setInstruction('');
       setQueueTick((n) => n + 1);
-      toast.success('Mark added to the queue', {
-        description: `${(Array.isArray(d.marks) ? d.marks.length : queuedMarks.length + 1)} mark(s) — send all to Apollo when ready.`,
+      toast.success('Mark added to the chat', {
+        description: instruction.trim()
+          ? 'The instruction rides the next message; add more marks or send.'
+          : 'Type the prompt in the composer, then send — the mark is attached.',
       });
     } catch (e: any) {
       toast.error('Could not queue the mark', { description: e?.message || String(e) });
@@ -909,7 +943,7 @@ export default function LivePreview() {
             />
             <button
               onClick={() => void queuePendingMark()}
-              disabled={sending || queueBusy || !instruction.trim()}
+              disabled={sending || queueBusy}
               className="flex items-center gap-1 px-2 py-1 rounded bg-olympus-cyan/15 text-olympus-cyan hover:bg-olympus-cyan/25 ring-1 ring-olympus-cyan/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {queueBusy ? <Loader2 size={10} className="animate-spin" /> : <MousePointerClick size={10} />}
@@ -944,6 +978,26 @@ export default function LivePreview() {
             ) : (
               <span className="shrink-0 rounded border border-olympus-gold/15 px-1.5 py-1 text-[8px]">no screenshot</span>
             )}
+            {/* v0.1.21 — photo vs video is chosen with the mark. Video
+                auto-records the 6s sample once the mark is placed. */}
+            <span className="flex shrink-0 overflow-hidden rounded ring-1 ring-olympus-gold/20">
+              <button
+                type="button"
+                onClick={() => setMarkCaptureMode('photo')}
+                aria-pressed={markCaptureMode === 'photo'}
+                className={cn('px-1.5 py-0.5 text-[8px] font-mono uppercase', markCaptureMode === 'photo' ? 'bg-olympus-cyan/15 text-olympus-cyan' : 'text-olympus-text-dim hover:text-olympus-cyan')}
+              >
+                foto
+              </button>
+              <button
+                type="button"
+                onClick={() => setMarkCaptureMode('video')}
+                aria-pressed={markCaptureMode === 'video'}
+                className={cn('px-1.5 py-0.5 text-[8px] font-mono uppercase', markCaptureMode === 'video' ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-gold')}
+              >
+                vídeo 6s
+              </button>
+            </span>
             <button
               type="button"
               onClick={() => void recordPendingMark()}

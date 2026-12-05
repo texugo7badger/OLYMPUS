@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-05",
-  "current": "0.1.20",
+  "current": "0.1.21",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.21",
+      "date": "2026-12-05",
+      "title": "Chat, Marks & Walk Report",
+      "highlights": [
+        "Multi-attachment composer: images, marks and files are all visible chips and the whole batch rides the message — the \"only the last image survives\" bug is gone.",
+        "Marks land in the chat with their screenshot/video thumbnail; multiple marks accumulate and the instruction can be typed in the composer.",
+        "Photo or 6s video is chosen with the mark; video auto-records, and assets are named screenshot-<stamp>-<tag>.png / recording-<stamp>.webm.",
+        "GLM-style walk report: A/M/D/R file ledger with line deltas, each path clickable to open Zed at the file, and deleted files get a copy-path action.",
+        "The digest Markdown carries the same Files changed table; a deterministic hygiene strip checks README, .gitignore, tracked .env and files >5 MB.",
+        "No silent deletion: the report is read-only — it never edits, commits or removes lane files."
+      ]
+    },
     {
       "version": "0.1.20",
       "date": "2026-12-05",

@@ -22,6 +22,7 @@
  */
 import { isHibernating, readHibernationPlan } from '@/lib/hibernation';
 import { existsSync, readFileSync, writeFileSync, unlinkSync, mkdirSync, statSync } from 'node:fs';
+import { collectCampaignFiles, collectRepoHygiene, renderFilesMarkdown, summarizeCampaignFiles } from './walk-report';
 
 /**
  * W-S PLAN-SANITIZE (the 23:32 specimen — 'Bad control character in
@@ -1076,15 +1077,33 @@ export async function maybeWalkThePlan(opts: {
         })(),
         finishedAt: new Date().toISOString(),
       });
-      const digestPath = writeOvernightDigest(opts.laneRoot, digest);
+      // v0.1.21 — the GLM-style file ledger: which files changed, with the
+      // status and line delta, clickable in the terminal's campaign card.
+      const files = collectCampaignFiles(opts.laneRoot);
+      const fileSummary = summarizeCampaignFiles(files);
+      const hygiene = collectRepoHygiene(opts.laneRoot);
+      const digestWithFiles = `${digest}\n\n${renderFilesMarkdown(files)}\n`;
+      const digestPath = writeOvernightDigest(opts.laneRoot, digestWithFiles);
       // v0.0.98 — the report lands in the chat even when the walk is detached.
       try {
         appendGodInbox('apollo', {
           role: 'system',
           source: 'system',
           status: 'done',
-          text: `Campaign ${opts.slug}: ${completed}/${totalHops} completed${parked ? ` · parked at ${parked.hopId} (${parked.reason})` : ' · all waves green'}. Report: ${digestPath}. Open Live Preview to verify the served page.`,
-          meta: { kind: 'campaign-report', slug: opts.slug, completed, total: totalHops, parked: parked?.hopId ?? null, report: digestPath, preview: `/preview-window?slug=${encodeURIComponent(opts.slug)}` },
+          text: `Campaign ${opts.slug}: ${completed}/${totalHops} completed${parked ? ` · parked at ${parked.hopId} (${parked.reason})` : ' · all waves green'}. ${fileSummary.total} file(s) changed — report: ${digestPath}. Open Live Preview to verify the served page.`,
+          meta: {
+            kind: 'campaign-report',
+            slug: opts.slug,
+            completed,
+            total: totalHops,
+            parked: parked?.hopId ?? null,
+            report: digestPath,
+            laneRoot: opts.laneRoot,
+            files: files.slice(0, 200),
+            fileSummary,
+            hygiene,
+            preview: `/preview-window?slug=${encodeURIComponent(opts.slug)}`,
+          },
         });
       } catch { /* the report file is the source of truth */ }
       for (const wave of buildWaveReports(planOnDisk, rows, stateOnDisk)) {
