@@ -196,7 +196,7 @@
     "typescript": "^5.9.3",
     "wait-on": "^9.1.0",
     "yaml": "^2.9.1",
-    "zustand": "^5.0.14"
+    "zustand": "^5.1.0"
   },
   "overrides": {
     "ini": "^6.0.0",
