@@ -61,6 +61,7 @@ const costI18n = await import(ROOT + '/src/lib/i18n-cost.ts');
 const imageProviders = await import(ROOT + '/src/lib/image-providers.ts');
 const intelI18n = await import(ROOT + '/src/lib/i18n-intel.ts');
 const activityI18n = await import(ROOT + '/src/lib/i18n-activity.ts');
+const surfacesI18n = await import(ROOT + '/src/lib/i18n-surfaces.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -911,6 +912,23 @@ ok('PN28: the core-flow infographic exists in eight languages and is linked from
   const labels = JSON.parse(src('scripts/core-flow-labels.json'));
   for (const lang of langs) assert.ok(labels[lang]?.title, `labels ${lang}`);
   assert.match(src('README.md'), /core-flow-en\.svg/);
+});
+
+
+ok('PN29: the v0.1.25 high-traffic surfaces are localized in eight languages', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+  const enKeys = Object.keys(surfacesI18n.SURFACE_DICTS.en).sort();
+  for (const lang of langs) {
+    const dict = surfacesI18n.SURFACE_DICTS[lang];
+    assert.ok(dict, `surface ${lang}`);
+    assert.deepEqual(Object.keys(dict).sort(), enKeys, `surface keys ${lang}`);
+    for (const key of enKeys) assert.ok(String(dict[key]).length > 1, `${lang} ${key}`);
+  }
+  assert.match(src('src/components/olympus/provider-settings.tsx'), /surface\.noStrategy/);
+  assert.match(src('src/components/olympus/status-bar.tsx'), /surface\.patchNotes/);
+  assert.match(src('src/components/olympus/god-panel.tsx'), /surface\.chatApollo/);
+  assert.match(src('src/components/olympus/settings-dialog.tsx'), /surface\.decorativeOff/);
+  assert.match(src('src/components/olympus/notification-center.tsx'), /surface\.learnDetail/);
 });
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

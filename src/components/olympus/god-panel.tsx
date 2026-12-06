@@ -230,8 +230,8 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
             <button
               type="button"
               onClick={focusApollo}
-              data-tip="Chat with Apollo — the only conversational god. Open a god card for its live activity."
-              aria-label="Chat with Apollo"
+              data-tip={t('surface.chatApollo', language)}
+              aria-label={t('surface.chatApollo', language)}
               className="text-olympus-text-dim hover:text-olympus-gold transition-colors"
             >
               <MessageSquare size={11} />
@@ -240,8 +240,8 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
               <button
                 type="button"
                 onClick={onCollapse}
-                data-tip="Minimize the Parthenon to god icons (more room for the chat)"
-                aria-label="Minimize the Parthenon"
+                data-tip={t('surface.minimizeParthenon', language)}
+                aria-label={t('surface.minimizeParthenon', language)}
                 className="text-olympus-text-dim hover:text-olympus-gold transition-colors"
               >
                 <ChevronsRight size={10} />
@@ -426,7 +426,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
                               {d.skill && <span className="text-[7px] font-mono text-olympus-blue truncate">skill:{d.skill}</span>}
                               {d.mcp && <span className="text-[7px] font-mono text-olympus-cyan truncate">mcp:{d.mcp}</span>}
                               {d.tokensOut > 0 && <span className="text-[7px] font-mono text-olympus-text-dim shrink-0">{d.tokensOut} out</span>}
-                              {d.tokensPerSec ? <span className="text-[7px] font-mono text-olympus-cyan ml-auto shrink-0" data-tip="Measured output tok/s for this demigod dispatch">{d.tokensPerSec.toFixed(1)} tok/s</span> : null}
+                              {d.tokensPerSec ? <span className="text-[7px] font-mono text-olympus-cyan ml-auto shrink-0" data-tip={t('surface.measuredTok', language)}>{d.tokensPerSec.toFixed(1)} tok/s</span> : null}
                             </div>
                           </div>
                         );
@@ -461,6 +461,7 @@ export function ParthenonRailCollapsed({ states, focusedGod, onFocus, onExpand }
   onFocus: (god: string | null) => void;
   onExpand: () => void;
 }) {
+  const language = useLanguage();
   const ordered = orderGodStates(states);
   const active = ordered.filter(s => s.status === 'working').length;
   return (
@@ -468,8 +469,8 @@ export function ParthenonRailCollapsed({ states, focusedGod, onFocus, onExpand }
       <button
         type="button"
         onClick={onExpand}
-        data-tip="Expand the Parthenon (god cards + the plan)"
-        aria-label="Expand the Parthenon"
+        data-tip={t('surface.expandParthenon', language)}
+        aria-label={t('surface.expandParthenon', language)}
         className="shrink-0 px-2 py-1.5 border-b border-olympus-gold/10 flex items-center justify-center text-olympus-text-dim hover:text-olympus-gold transition-colors"
       >
         <ChevronsLeft size={10} />

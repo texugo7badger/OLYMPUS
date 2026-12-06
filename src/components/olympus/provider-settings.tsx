@@ -649,7 +649,7 @@ export default function ProviderSettings() {
               {activeStrategy?.plan ? ` · ${activeStrategy.plan}` : ''}
             </div>
           ) : (
-            <div className="text-olympus-amber-soft">No strategy applied yet — pick one from the cards above.</div>
+            <div className="text-olympus-amber-soft">{t('surface.noStrategy', language)}</div>
           )}
           {(activeAppliedStrategy?.startsWith('free-') ?? false) && (
             <div className="text-olympus-red/80">
@@ -661,7 +661,7 @@ export default function ProviderSettings() {
         {/* How to configure */}
         <div className="bg-olympus-bg border border-olympus-gold/10 rounded p-2.5">
           <div className="text-[9px] font-mono text-olympus-text-dim mb-1.5">
-            To add or change providers, configure them inside OpenCode:
+            {t('surface.providersOpenCode', language)}
           </div>
           <pre className="text-[9px] font-mono text-olympus-gold bg-olympus-bg/50 px-2 py-1 rounded border border-olympus-gold/10 overflow-x-auto">
 {`olympus opencode  →  Settings  →  Providers  →  add a provider`}
@@ -684,7 +684,7 @@ export default function ProviderSettings() {
         onClick={() => setSettingsOpen(true)}
         className="flex items-center gap-1.5 text-[10px] font-mono text-olympus-gold hover:text-olympus-gold/80 transition-colors"
       >
-        Open Settings to edit per-god model classes
+        {t('surface.openSettings', language)}
         <ArrowRight size={10} />
       </button>
     </div>

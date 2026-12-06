@@ -171,8 +171,8 @@ export default function StatusBar({
    <button
      type="button"
      onClick={() => window.dispatchEvent(new CustomEvent('olympus:open-patch-notes'))}
-     aria-label="Patch notes and updates"
-     data-tip="Patch notes, OLYMPUS updates and OpenCode v2 alignment"
+     aria-label={t('surface.patchNotes', language)}
+     data-tip={t('surface.patchTip', language)}
      className="flex items-center justify-center w-5 h-5 rounded text-olympus-text-dim transition-colors hover:text-olympus-gold hover:bg-olympus-gold/10"
    >
      <Newspaper size={11} />
@@ -215,7 +215,7 @@ export default function StatusBar({
 		 <button
 		   onClick={() => setMobilePair(true)}
 		   aria-label={t('status.mobilePair', language)}
-		   data-tip="Pair the mobile companion (QR)"
+		   data-tip={t('surface.pairMobile', language)}
 		   className="flex items-center justify-center h-5 w-6 rounded text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10 transition-colors shrink-0"
 		 >
 		   <Smartphone size={12} />
@@ -224,7 +224,7 @@ export default function StatusBar({
 		 {/* v0.0.59 — the Talent Studio is one click away, not three. */}
 		 <button
 		   onClick={() => { router.push('/talent'); }}
-		   aria-label="Open the Talent Studio"
+		   aria-label={t('surface.talent', language)}
 		   data-tip="Talent Studio — name a combination, fork a preset"
 		   className="flex items-center gap-1 h-5 px-1.5 rounded-full shrink-0 text-olympus-gold/80 ring-1 ring-olympus-gold/20 hover:bg-olympus-gold/10 hover:text-olympus-gold transition-colors"
 		 >

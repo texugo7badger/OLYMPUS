@@ -930,7 +930,7 @@ export default function SettingsDialog() {
               </div>
 
               <div className="flex items-center justify-end gap-2 mt-2">
-                <span className="text-[9px] font-mono text-olympus-text-dim uppercase" data-tip="Decorative motion off; spinners and status stay">{t('settings.stableMode', language)}</span>
+                <span className="text-[9px] font-mono text-olympus-text-dim uppercase" data-tip={t('surface.decorativeOff', language)}>{t('settings.stableMode', language)}</span>
                 <Switch
                   checked={theme.motion === 'stable'}
                   onCheckedChange={(v) => setTheme({ motion: v ? 'stable' : 'full' })}
@@ -1036,11 +1036,11 @@ export default function SettingsDialog() {
               <div className="flex items-center gap-2 mb-2">
                 <Zap size={12} className="text-olympus-gold" />
                 <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('settings.llmStrategy', language)}</h3>
-                <span className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/20" data-tip="The strategy currently applied to opencode.json">active: {strategy}</span>
+                <span className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/20" data-tip={t('surface.appliedConfig', language)}>{t('surface.active', language)}: {strategy}</span>
                 {data?.goPlan && (
                   <span
                     className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/20"
-                    data-tip="The GO plan decides which per-god map apply-strategy.js writes"
+                    data-tip={t('surface.goMap', language)}
                   >
                     {data.goPlan === 'go' ? 'GO map' : data.goPlan === 'go-teams' ? 'GO Teams map' : 'GO Plus map'}
                   </span>
@@ -1268,7 +1268,7 @@ export default function SettingsDialog() {
                   <button
                     onClick={() => setShowNewSession((v) => !v)}
                     className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded border border-olympus-gold/30 text-olympus-gold hover:bg-olympus-gold/10"
-                    data-tip="Start a new benchmark session and restart the cost totals from zero"
+                    data-tip={t('surface.newBench', language)}
                   >
                     <Plus size={9} /> new
                   </button>

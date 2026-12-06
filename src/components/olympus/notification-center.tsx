@@ -255,7 +255,7 @@ export default function NotificationCenter() {
                       key={l.id}
                       onClick={() => setSelectedLearning(l)}
                       className={cn('w-full text-left px-2.5 py-1 border-t border-olympus-green/5 hover:bg-olympus-green/10 flex items-start gap-1.5 transition-colors', freshLearningIds.has(l.id) && 'bg-olympus-green/10')}
-                      data-tip="Open the learning detail"
+                      data-tip={t('surface.learnDetail', language)}
                     >
                       <span className="text-[7px] font-mono uppercase px-1 rounded bg-olympus-green/15 text-olympus-green shrink-0">{l.type}</span>
                       <span className="min-w-0 flex-1">
@@ -303,14 +303,14 @@ export default function NotificationCenter() {
 
           <div className="px-2.5 py-1 border-t border-olympus-gold/10 flex items-center gap-2">
             <X size={9} className="text-olympus-text-dim" />
-            <span className="text-[8px] font-mono text-olympus-text-dim" data-tip="Keep X as a real quit; turn this on if you prefer X to hibernate">
+            <span className="text-[8px] font-mono text-olympus-text-dim" data-tip={t('surface.keepQuit', language)}>
               close X = hibernate
             </span>
             <button
               onClick={() => void toggleCloseHibernate(!closeToHibernate)}
               aria-pressed={closeToHibernate}
               className={cn('ml-auto w-7 h-3.5 rounded-full transition-colors relative', closeToHibernate ? 'bg-olympus-purple/70' : 'bg-olympus-gold/20')}
-              aria-label="Close X hibernates"
+              aria-label={t('surface.closeHibernate', language)}
             >
               <span className={cn('absolute top-0.5 w-2.5 h-2.5 rounded-full bg-white transition-all', closeToHibernate ? 'left-3.5' : 'left-0.5')} />
             </button>
@@ -347,7 +347,7 @@ export default function NotificationCenter() {
             <div className="flex items-center gap-1.5 mb-1">
               <Moon size={13} className="text-olympus-purple" />
               <span className="text-[11px] font-mono font-semibold text-olympus-text">Hibernate & keep working</span>
-              <button onClick={() => setHibOpen(false)} aria-label="Close hibernation plan" className="ml-auto text-olympus-text-dim hover:text-olympus-red"><X size={13} /></button>
+              <button onClick={() => setHibOpen(false)} aria-label={t('surface.closeHibernatePlan', language)} className="ml-auto text-olympus-text-dim hover:text-olympus-red"><X size={13} /></button>
             </div>
             <p className="text-[9px] font-mono text-olympus-text-dim leading-relaxed mb-3">
               The window closes; the campaign stays alive. How long may OLYMPUS work alone?

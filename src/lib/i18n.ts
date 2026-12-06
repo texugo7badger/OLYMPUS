@@ -419,6 +419,12 @@ import { AR_DICT, AR_MOBILE } from './i18n-ar';
 DICTS.ar = { ...en, ...AR_DICT };
 MOBILE_DICTS.ar = { ...(MOBILE_DICTS.en ?? {}), ...AR_MOBILE };
 
+// v0.1.25 — the remaining high-traffic surfaces (Strategy, statusbar, Parthenon, Settings, notifications).
+import { SURFACE_DICTS } from './i18n-surfaces';
+for (const [lang, dict] of Object.entries(SURFACE_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
 /* ------------------------------------------------------------------ */
 /* God domains (server-safe data in god-names.ts).                     */
 /* ------------------------------------------------------------------ */
