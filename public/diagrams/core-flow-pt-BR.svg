@@ -1,0 +1,128 @@
+<svg width="1800" height="1000" viewBox="0 0 1800 1000" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS — uma chamada, de ponta a ponta">
+<rect width="1800" height="1000" fill="#0B0E14"/>
+<text x="60" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30" font-weight="700" fill="#E8E4DC">OLYMPUS — uma chamada, de ponta a ponta</text>
+<text x="60" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#8A93A6">Apolo planeia, Atlas caminha, o cérebro recupera, Symphony despacha, a verificação decide.</text>
+<text x="1740" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#D4A574" text-anchor="end">v0.1.24-hotfix.3</text>
+<text x="1740" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#6BAEB5" text-anchor="end">OpenCode v2 underneath</text>
+<line x1="60" y1="110" x2="1740" y2="110" stroke="#D4A574" stroke-opacity="0.12" />
+<rect x="60" y="132" width="430" height="240" rx="12" fill="#111722" stroke="#B79BE0" stroke-opacity="0.28" />
+<text x="82" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#B79BE0">VaultBrain &amp; RAG</text>
+<text x="82" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">79 seed + empirical instincts · 51 knowledge notes</text>
+<text x="82" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">skill index: 378 docs · TF-IDF cosine search</text>
+<text x="82" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">RAG: FTS5 + 768d nomic-embed-text:v1.5 + RRF</text>
+<text x="82" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">644 docs → 1,032 chunks / 14.3 MB · P@5 100% vs 73% FTS</text>
+<text x="82" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">query p95 235–286 ms (measured v0.1.3)</text>
+<text x="82" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#6BAEB5">RLM opt-in: depth ≤2 · ≤4 children · budget-capped</text>
+<text x="82" y="322" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">OLYMPUS_RLM=1 · child budget ≤ parent · cycles rejected</text>
+<text x="82" y="350" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D4A574" opacity="0.9">The brain is on disk, not in a session.</text>
+<rect x="60" y="392" width="430" height="310" rx="12" fill="#111722" stroke="#7BAE8E" stroke-opacity="0.28" />
+<text x="82" y="422" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#7BAE8E">Plano de controlo</text>
+<text x="82" y="450" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">10 gods + 61 demigods = 71 agents</text>
+<text x="82" y="470" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Apollo: the only god who talks to you</text>
+<text x="82" y="490" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Atlas: dispatches the DAG; verification decides</text>
+<text x="82" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Symphony: VibrationalSignature per dispatch</text>
+<text x="82" y="536" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">8,235 outcomes → 609 signatures · 0 fake shortcuts</text>
+<text x="82" y="562" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Hop runtime: 20 min base → 40 min hard cap</text>
+<text x="82" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">tools 60/120 · output 16k/64k · campaign 120 min</text>
+<text x="82" y="608" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D4A574">A long hop extends only while output is flowing.</text>
+<text x="82" y="628" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">A stuck hop parks; it is never silently retried forever.</text>
+<text x="82" y="656" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Park → named cause → resume from disk.</text>
+<text x="82" y="682" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D4A574" opacity="0.9">The campaign is a DAG on disk, not one chat.</text>
+<rect x="60" y="722" width="430" height="180" rx="12" fill="#0D1A20" stroke="#6BAEB5" stroke-opacity="0.28" stroke-width="1.6"/>
+<text x="82" y="752" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#6BAEB5">OpenCode v2 — o motor (base)</text>
+<text x="82" y="780" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">sessions · model lanes · tools · MCP · SSE · config</text>
+<text x="82" y="800" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">OpenCode 2.4.5 pinned · 39 curated MCP tools</text>
+<text x="82" y="826" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#D4A574">OLYMPUS rides on top — it does not replace OpenCode.</text>
+<text x="82" y="850" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">The engine owns the model call; OLYMPUS owns the plan,</text>
+<text x="82" y="868" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">the vault, the dispatch and the verification.</text>
+<text x="540" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#D4A574">Uma chamada real de exemplo</text>
+<rect x="540" y="192" width="640" height="86" rx="12" fill="#0F141B" stroke="#D4A574" stroke-opacity="0.28" />
+<circle cx="568" cy="216" r="13" fill="#D4A574" fill-opacity="0.14" stroke="#D4A574" stroke-opacity="0.55"/>
+<text x="568" y="221" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#D4A574" text-anchor="middle">1</text>
+<text x="594" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#D4A574">1 · Prompt</text>
+<text x="594" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">“Add a premium card to the AIME library.”</text>
+<text x="594" y="259" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">project aime · strategy GO Balanced · 8h</text>
+<path d="M568 278 V290" stroke="#D4A574" stroke-opacity="0.35" fill="none" stroke-width="1.3"/><path d="M565 285 l3 5 3 -5z" fill="#D4A574" opacity="0.7"/>
+<rect x="540" y="290" width="640" height="86" rx="12" fill="#0F141B" stroke="#6BAEB5" stroke-opacity="0.28" />
+<circle cx="568" cy="314" r="13" fill="#6BAEB5" fill-opacity="0.14" stroke="#6BAEB5" stroke-opacity="0.55"/>
+<text x="568" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#6BAEB5" text-anchor="middle">2</text>
+<text x="594" y="317" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#6BAEB5">2 · Entrevista &amp; plano</text>
+<text x="594" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Apollo interviews: strategy, time, mode</text>
+<text x="594" y="357" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">forecast: list value, invoice unknown</text>
+<path d="M568 376 V388" stroke="#6BAEB5" stroke-opacity="0.35" fill="none" stroke-width="1.3"/><path d="M565 383 l3 5 3 -5z" fill="#6BAEB5" opacity="0.7"/>
+<rect x="540" y="388" width="640" height="86" rx="12" fill="#0F141B" stroke="#7BAE8E" stroke-opacity="0.28" />
+<circle cx="568" cy="412" r="13" fill="#7BAE8E" fill-opacity="0.14" stroke="#7BAE8E" stroke-opacity="0.55"/>
+<text x="568" y="417" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#7BAE8E" text-anchor="middle">3</text>
+<text x="594" y="415" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#7BAE8E">3 · DAG</text>
+<text x="594" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">card-law → card-core → design-review → report</text>
+<text x="594" y="455" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">each hop: god, model, budget, artifacts on disk</text>
+<path d="M568 474 V486" stroke="#7BAE8E" stroke-opacity="0.35" fill="none" stroke-width="1.3"/><path d="M565 481 l3 5 3 -5z" fill="#7BAE8E" opacity="0.7"/>
+<rect x="540" y="486" width="640" height="110" rx="12" fill="#0F141B" stroke="#B79BE0" stroke-opacity="0.28" />
+<circle cx="568" cy="510" r="13" fill="#B79BE0" fill-opacity="0.14" stroke="#B79BE0" stroke-opacity="0.55"/>
+<text x="568" y="515" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#B79BE0" text-anchor="middle">4</text>
+<text x="594" y="513" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#B79BE0">4 · Hop + RAG + Symphony</text>
+<text x="594" y="536" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Athena/Dionysus → RAG top-k → Symphony signature</text>
+<text x="594" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">demigod + tools/MCP → artifact on disk</text>
+<text x="594" y="570" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">measured example: 20–35 min/hop, output flowing</text>
+<path d="M568 596 V608" stroke="#B79BE0" stroke-opacity="0.35" fill="none" stroke-width="1.3"/><path d="M565 603 l3 5 3 -5z" fill="#B79BE0" opacity="0.7"/>
+<rect x="540" y="608" width="640" height="86" rx="12" fill="#0F141B" stroke="#C4A265" stroke-opacity="0.28" />
+<circle cx="568" cy="632" r="13" fill="#C4A265" fill-opacity="0.14" stroke="#C4A265" stroke-opacity="0.55"/>
+<text x="568" y="637" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#C4A265" text-anchor="middle">5</text>
+<text x="594" y="635" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#C4A265">5 · RLM (opcional)</text>
+<text x="594" y="658" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">OLYMPUS_RLM=1 · depth ≤2 · ≤4 children</text>
+<text x="594" y="675" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">child budgets ≤ parent · plan-time cycle rejection</text>
+<path d="M568 694 V706" stroke="#C4A265" stroke-opacity="0.35" fill="none" stroke-width="1.3"/><path d="M565 701 l3 5 3 -5z" fill="#C4A265" opacity="0.7"/>
+<rect x="540" y="706" width="640" height="86" rx="12" fill="#0F141B" stroke="#7BAE8E" stroke-opacity="0.28" />
+<circle cx="568" cy="730" r="13" fill="#7BAE8E" fill-opacity="0.14" stroke="#7BAE8E" stroke-opacity="0.55"/>
+<text x="568" y="735" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#7BAE8E" text-anchor="middle">6</text>
+<text x="594" y="733" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#7BAE8E">6 · Verificação</text>
+<text x="594" y="756" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">tsc · lint · build · artifacts</text>
+<text x="594" y="773" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">deterministic first · park names cause · resume from disk</text>
+<path d="M568 792 V804" stroke="#7BAE8E" stroke-opacity="0.35" fill="none" stroke-width="1.3"/><path d="M565 799 l3 5 3 -5z" fill="#7BAE8E" opacity="0.7"/>
+<rect x="540" y="804" width="640" height="86" rx="12" fill="#0F141B" stroke="#D4A574" stroke-opacity="0.28" />
+<circle cx="568" cy="828" r="13" fill="#D4A574" fill-opacity="0.14" stroke="#D4A574" stroke-opacity="0.55"/>
+<text x="568" y="833" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#D4A574" text-anchor="middle">7</text>
+<text x="594" y="831" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#D4A574">7 · Relatório &amp; memória</text>
+<text x="594" y="854" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">A/M/D/R files · predicted vs actual</text>
+<text x="594" y="871" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">empirical instinct: samples + confidence</text>
+<text x="594" y="888" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#8A93A6">next call is cheaper / faster</text>
+<rect x="1220" y="132" width="520" height="420" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28" />
+<text x="1242" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#D4A574">O dinheiro, medido (30 dias)</text>
+<text x="1242" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">30 days on this machine · list values, not a bill</text>
+<text x="1242" y="215" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Subscrição</text>
+<rect x="1242" y="223" width="88" height="16" rx="4" fill="#D4A574" fill-opacity="0.18" stroke="#D4A574" stroke-opacity="0.35"/>
+<text x="1252" y="235" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#D4A574">40</text>
+<text x="1708" y="235" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#8A93A6" text-anchor="end">21.1% of $190</text>
+<text x="1242" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Valor de IA/modelos reportado</text>
+<rect x="1242" y="278" width="420" height="16" rx="4" fill="#6BAEB5" fill-opacity="0.18" stroke="#6BAEB5" stroke-opacity="0.35"/>
+<text x="1252" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#6BAEB5">190</text>
+<text x="1708" y="290" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#8A93A6" text-anchor="end">100%</text>
+<text x="1242" y="325" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">List value do ledger OLYMPUS</text>
+<rect x="1242" y="333" width="264" height="16" rx="4" fill="#7BAE8E" fill-opacity="0.18" stroke="#7BAE8E" stroke-opacity="0.35"/>
+<text x="1252" y="345" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#7BAE8E">~$113–125</text>
+<text x="1708" y="345" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#8A93A6" text-anchor="end">59.5–65.8%</text>
+<text x="1242" y="380" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">Diferença explicada</text>
+<rect x="1242" y="388" width="160" height="16" rx="4" fill="#B79BE0" fill-opacity="0.18" stroke="#B79BE0" stroke-opacity="0.35"/>
+<text x="1252" y="400" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#B79BE0">$65–77</text>
+<text x="1708" y="400" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#8A93A6" text-anchor="end">34.2–40.5%</text>
+<text x="1242" y="430" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D6DEE5">The difference is cache, routing, cheap lanes,</text>
+<text x="1242" y="448" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D6DEE5">free/local work and small hops — not a discount coupon.</text>
+<text x="1242" y="474" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#D4A574">step cost / list value / invoice unknown</text>
+<text x="1242" y="492" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">Never summed into a fake invoice.</text>
+<text x="1242" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">The $40 is the subscription; the ledger is the</text>
+<text x="1242" y="532" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">public list value of the same work.</text>
+<rect x="1220" y="572" width="520" height="330" rx="12" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.28" />
+<text x="1242" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#6BAEB5">Dados reais, medidos</text>
+<text x="1242" y="630" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">71 agents · 39 curated MCP tools · 8 languages</text>
+<text x="1242" y="650" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">OpenCode 2.4.5 · 72/72 stable · 53/53 runtime · 9/9 hygiene</text>
+<text x="1242" y="676" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D6DEE5">AIME example: 9 hops · p90 4h54 · 1/9 at capture</text>
+<text x="1242" y="696" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">Long hops are real: 20 min base, 40 min hard cap.</text>
+<text x="1242" y="716" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">Only a hop still producing output is extended.</text>
+<text x="1242" y="742" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="400" fill="#D4A574">No autonomous ad spend · no fake pipeline.</text>
+<text x="1242" y="762" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#8A93A6">PhotoCraft/PdfCraft early alpha; CAD/full video not claimed.</text>
+<text x="1242" y="788" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">The diagram is the claim; the numbers are measured.</text>
+<line x1="60" y1="940" x2="1740" y2="940" stroke="#D4A574" stroke-opacity="0.12" />
+<text x="60" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">OLYMPUS v0.1.24-hotfix.3 · Estimativas são rotuladas; a fatura é desconhecida.</text>
+<text x="1740" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D4A574" text-anchor="end">OpenCode v2 is the base; OLYMPUS is the layer on top.</text>
+<text x="60" y="988" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#5F6773">Sources: CHANGELOG.md · MEDIA.md · MODEL-STRATEGIES.md · TOKEN-ECONOMY.md · live AIME telemetry</text>
+</svg>

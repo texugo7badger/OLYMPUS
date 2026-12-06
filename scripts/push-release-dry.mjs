@@ -55,7 +55,7 @@ for (const code of ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
   check(`lang-${code}.svg exists`, fs.existsSync(path.join(ROOT, 'public', 'diagrams', `lang-${code}.svg`)));
 }
 for (const code of ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
-  for (const kind of ['screens', 'guide']) {
+  for (const kind of ['screens', 'guide', 'core-flow']) {
     const file = path.join(ROOT, 'public', 'diagrams', `${kind}-${code}.svg`);
     const body = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '';
     check(`${kind}-${code}.svg is stamped v${version}`, body.includes(`v${version}`), 'missing or stale version stamp');

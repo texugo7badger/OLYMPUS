@@ -1,6 +1,6 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.24-hotfix.2** · OpenCode **2.4.5** · 4 plan-aware GO tiers · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.24-hotfix.3** · OpenCode **2.4.5** · 4 plan-aware GO tiers · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
 different model lanes, and the strategy decides the lane per god. The applied

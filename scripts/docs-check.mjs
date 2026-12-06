@@ -129,6 +129,8 @@ for (const code of ALL_CODES) {
   const guide = read(`public/diagrams/guide-${code}.svg`) || '';
   if (!screens.includes(`v${version}`)) docProblems.push(`screens-${code}.svg is not v${version}`);
   if (!guide.includes(`v${version}`)) docProblems.push(`guide-${code}.svg is not v${version}`);
+  const core = read(`public/diagrams/core-flow-${code}.svg`) || '';
+  if (!core.includes(`v${version}`)) docProblems.push(`core-flow-${code}.svg is not v${version}`);
 }
 // The brand header and the languages diagram also carry the release stamp;
 // a version bump that forgets them is documentation drift.

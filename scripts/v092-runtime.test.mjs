@@ -897,4 +897,20 @@ ok('PN27: the Arabic language card is anchored inside its card (no clip over the
   assert.doesNotMatch(svg, /direction="rtl">العربية/);
 });
 
+
+ok('PN28: the core-flow infographic exists in eight languages and is linked from every README', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+  const version = (JSON.parse(src('package.json'))).version;
+  for (const lang of langs) {
+    const svgPath = `public/diagrams/core-flow-${lang}.svg`;
+    assert.ok(fs.existsSync(path.join(ROOT, svgPath)), svgPath);
+    assert.match(src(svgPath), new RegExp(`v${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), `${svgPath} stamp`);
+    const readme = lang === 'en' ? 'README.md' : `README.${lang}.md`;
+    assert.match(src(readme), new RegExp(`core-flow-${lang.replace('-', '\\-')}\.svg`), `${readme} link`);
+  }
+  const labels = JSON.parse(src('scripts/core-flow-labels.json'));
+  for (const lang of langs) assert.ok(labels[lang]?.title, `labels ${lang}`);
+  assert.match(src('README.md'), /core-flow-en\.svg/);
+});
+
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

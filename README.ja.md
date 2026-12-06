@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · README.ja.md</sub>
 
-> ****v0.1.24-hotfix.2 — アラビア語カード。** `languages.svg` のアラビア語カードは、カード内の RTL エンドアンカーとアラビア語フォントで **العربية** を表示するようになりました。AR アイコンの上で切れることはありません。hotfix.1 の時間/i18n 作業は変更なし。i18n の長い尾は v0.1.25 に残ります。完全なノートは [CHANGELOG.md](CHANGELOG.md)。**
+> ****v0.1.24-hotfix.3 — Core Flow。** **8言語**の新しい大型インフォグラフィックが、実際の1回の呼び出しを端から端まで説明します。OLYMPUS は **OpenCode v2 の上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、任意の RLM、Symphony、検証、記憶、そして **$40 の購読 / $190 の報告 AI 価値 / ~$113–125 の台帳 list value**（step cost / list value / 請求書不明）。8つの README は **24 セクション**になり、図は `npm run docs:core-flow` で生成され、現在のバージョンでスタンプされます。完全なノートは [CHANGELOG.md](CHANGELOG.md)。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-**v0.1.24-hotfix.2 — アラビア語カード。** `languages.svg` のアラビア語カードは、カード内の RTL エンドアンカーとアラビア語フォントで **العربية** を表示するようになりました。AR アイコンの上で切れることはありません。hotfix.1 の時間/i18n 作業は変更なし。i18n の長い尾は v0.1.25 に残ります。完全なノートは [CHANGELOG.md](CHANGELOG.md)。
+**v0.1.24-hotfix.3 — Core Flow。** **8言語**の新しい大型インフォグラフィックが、実際の1回の呼び出しを端から端まで説明します。OLYMPUS は **OpenCode v2 の上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、任意の RLM、Symphony、検証、記憶、そして **$40 の購読 / $190 の報告 AI 価値 / ~$113–125 の台帳 list value**（step cost / list value / 請求書不明）。8つの README は **24 セクション**になり、図は `npm run docs:core-flow` で生成され、現在のバージョンでスタンプされます。完全なノートは [CHANGELOG.md](CHANGELOG.md)。
 
 ## アーキテクチャ概観
 
@@ -89,6 +89,10 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 ![The hop runtime](public/diagrams/hop-runtime.svg)
 
 計画は DAG になり、DAG はバランスされます（1 神あたり最大 40%）。walker は最大 3 hop を実行し、トランスポートは warm を優先して spawn にフォールバックし、**検証が決定します** — モデルの主張ではありません。予算: キャンペーン 60 分、hop 30 分、14 tool calls、16k 出力トークン。park は原因を名付け、ディスクから再開します。
+
+## OLYMPUS — 1回の呼び出しを端から端まで
+
+<img src="public/diagrams/core-flow-ja.svg" alt="OLYMPUS — 1回の呼び出しを端から端まで" width="100%">
 
 ## トークン経済
 
@@ -301,4 +305,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

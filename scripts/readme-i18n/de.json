@@ -1,6 +1,6 @@
 {
   "tagline": "Geringe Kosten. Exzellente Qualität. Lokal, wenn nötig.",
-  "latest": "**v0.1.24-hotfix.2 — Arabische Karte.** Die arabische Karte in `languages.svg` zeigt **العربية** jetzt mit RTL-Endanker innerhalb der Karte und einer arabischen Schrift — kein Abschneiden über dem AR-Symbol. Die Zeit-/i18n-Arbeit aus Hotfix.1 bleibt unverändert; der i18n-Langschwanz bleibt für v0.1.25. Vollständige Notizen in [CHANGELOG.md](CHANGELOG.md).",
+  "latest": "**v0.1.24-hotfix.3 — Core Flow.** Eine neue große Infografik in **acht Sprachen** erklärt einen echten Aufruf von Anfang bis Ende: OLYMPUS **auf OpenCode v2**, Apollo/Atlas, der Hop-DAG, VaultBrain/RAG, optionales RLM, Symphony, Verifikation, Gedächtnis und die **$40 Abo / $190 gemeldeter KI-Wert / ~$113–125 Ledger-List-Value** (Step Cost / List Value / Rechnung unbekannt). Die acht READMEs haben jetzt **24 Abschnitte**; das Diagramm wird mit `npm run docs:core-flow` erzeugt und mit der aktuellen Version gestempelt. Vollständige Notizen in [CHANGELOG.md](CHANGELOG.md).",
   "quickTitle": "Schnellstart",
   "quickLead": "**Fünf Befehle vom sauberen Clone bis zur Desktop-App.**",
   "quickAfter": "`npm start` öffnet OLYMPUS in einem eigenen Desktop-Fenster. Die erste Terminal-Nachricht startet die Warm-Session; jede weitere nutzt denselben Kontext.",

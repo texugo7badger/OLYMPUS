@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · README.zh.md</sub>
 
-> ****v0.1.24-hotfix.2 — 阿拉伯语卡片。** `languages.svg` 的阿拉伯语卡片现在使用卡片内的 RTL 末端锚点和阿拉伯语字体渲染 **العربية**，不再在 AR 图标上被裁剪。hotfix.1 的时间/i18n 工作保持不变；i18n 长尾留给 v0.1.25。完整说明见 [CHANGELOG.md](CHANGELOG.md)。**
+> ****v0.1.24-hotfix.3 — Core Flow。** 一张新的 **8 语言**大型信息图，端到端解释一次真实调用：OLYMPUS **位于 OpenCode v2 之上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、可选 RLM、Symphony、验证、记忆，以及 **$40 订阅 / $190 报告的 AI 价值 / ~$113–125 账本 list value**（step cost / list value / 发票未知）。八个 README 现在有 **24 个章节**；图表由 `npm run docs:core-flow` 生成，并盖上当前版本。完整说明见 [CHANGELOG.md](CHANGELOG.md)。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-**v0.1.24-hotfix.2 — 阿拉伯语卡片。** `languages.svg` 的阿拉伯语卡片现在使用卡片内的 RTL 末端锚点和阿拉伯语字体渲染 **العربية**，不再在 AR 图标上被裁剪。hotfix.1 的时间/i18n 工作保持不变；i18n 长尾留给 v0.1.25。完整说明见 [CHANGELOG.md](CHANGELOG.md)。
+**v0.1.24-hotfix.3 — Core Flow。** 一张新的 **8 语言**大型信息图，端到端解释一次真实调用：OLYMPUS **位于 OpenCode v2 之上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、可选 RLM、Symphony、验证、记忆，以及 **$40 订阅 / $190 报告的 AI 价值 / ~$113–125 账本 list value**（step cost / list value / 发票未知）。八个 README 现在有 **24 个章节**；图表由 `npm run docs:core-flow` 生成，并盖上当前版本。完整说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 架构一览
 
@@ -89,6 +89,10 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 ![The hop runtime](public/diagrams/hop-runtime.svg)
 
 计划变成 DAG，DAG 被平衡（每位神最多 40%），walker 最多运行三个 hop，传输优先 warm 并回退到 spawn，**验证决定** — 绝不是模型的自述。预算：60 分钟活动、30 分钟 hop、14 次工具调用、16k 输出 token。park 会命名原因并从磁盘恢复。
+
+## OLYMPUS — 一次调用，端到端
+
+<img src="public/diagrams/core-flow-zh.svg" alt="OLYMPUS — 一次调用，端到端" width="100%">
 
 ## Token 经济
 
@@ -301,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

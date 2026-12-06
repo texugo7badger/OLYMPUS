@@ -43,7 +43,7 @@ of rendering a half-translated screen.
   (`src/lib/god-personas.ts`), injected into the studio prompt.
 - **Creative mode** — progress, queue, ring, feed and the explain answers in
   the seven complete locales; the loader label too.
-- **README** — eight complete pages with the same 23 sections, plus localized
+- **README** — eight complete pages with the same 24 sections, plus localized
   `screens-<lang>.svg` and `guide-<lang>.svg` stamped with the current
   version. `docs:check` D-12/D-13 gate the parity and the stamp.
 

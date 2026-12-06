@@ -1,6 +1,6 @@
 {
   "tagline": "低コスト。高品質。必要なときはローカルで。",
-  "latest": "**v0.1.24-hotfix.2 — アラビア語カード。** `languages.svg` のアラビア語カードは、カード内の RTL エンドアンカーとアラビア語フォントで **العربية** を表示するようになりました。AR アイコンの上で切れることはありません。hotfix.1 の時間/i18n 作業は変更なし。i18n の長い尾は v0.1.25 に残ります。完全なノートは [CHANGELOG.md](CHANGELOG.md)。",
+  "latest": "**v0.1.24-hotfix.3 — Core Flow。** **8言語**の新しい大型インフォグラフィックが、実際の1回の呼び出しを端から端まで説明します。OLYMPUS は **OpenCode v2 の上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、任意の RLM、Symphony、検証、記憶、そして **$40 の購読 / $190 の報告 AI 価値 / ~$113–125 の台帳 list value**（step cost / list value / 請求書不明）。8つの README は **24 セクション**になり、図は `npm run docs:core-flow` で生成され、現在のバージョンでスタンプされます。完全なノートは [CHANGELOG.md](CHANGELOG.md)。",
   "quickTitle": "クイックスタート",
   "quickLead": "**クリーンな clone からデスクトップアプリまで 5 コマンド。**",
   "quickAfter": "`npm start` は OLYMPUS を専用のデスクトップウィンドウで開きます。最初のターミナルメッセージが warm セッションを起動し、以降のメッセージは同じコンテキストを再利用します。",

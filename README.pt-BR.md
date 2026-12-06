@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · README.pt-BR.md</sub>
 
-> ****v0.1.24-hotfix.2 — Cartão árabe.** O cartão árabe do `languages.svg` renderiza agora **العربية** com âncora RTL dentro do cartão e uma fonte árabe própria — sem corte sobre o ícone AR. O trabalho de tempo/i18n da hotfix.1 mantém-se; a cauda longa de i18n fica para a v0.1.25. Notas completas no [CHANGELOG.md](CHANGELOG.md).**
+> ****v0.1.24-hotfix.3 — Core Flow.** Um novo infográfico grande, em **oito línguas**, explica uma chamada real de ponta a ponta: OLYMPUS **por cima do OpenCode v2**, Apolo/Atlas, o DAG de hops, VaultBrain/RAG, RLM opcional, Symphony, verificação, memória e o **$40 de subscrição / $190 de valor de IA reportado / ~$113–125 de list value no ledger** (step cost / list value / fatura desconhecida). Os oito READMEs passam a ter **24 secções**; o diagrama é gerado por `npm run docs:core-flow` e carimbado com a versão atual. Notas completas no [CHANGELOG.md](CHANGELOG.md).**
 
 ## Início rápido
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-**v0.1.24-hotfix.2 — Cartão árabe.** O cartão árabe do `languages.svg` renderiza agora **العربية** com âncora RTL dentro do cartão e uma fonte árabe própria — sem corte sobre o ícone AR. O trabalho de tempo/i18n da hotfix.1 mantém-se; a cauda longa de i18n fica para a v0.1.25. Notas completas no [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.3 — Core Flow.** Um novo infográfico grande, em **oito línguas**, explica uma chamada real de ponta a ponta: OLYMPUS **por cima do OpenCode v2**, Apolo/Atlas, o DAG de hops, VaultBrain/RAG, RLM opcional, Symphony, verificação, memória e o **$40 de subscrição / $190 de valor de IA reportado / ~$113–125 de list value no ledger** (step cost / list value / fatura desconhecida). Os oito READMEs passam a ter **24 secções**; o diagrama é gerado por `npm run docs:core-flow` e carimbado com a versão atual. Notas completas no [CHANGELOG.md](CHANGELOG.md).
 
 ## Arquitetura num relance
 
@@ -89,6 +89,10 @@ Dez deuses planeiam, despacham e executam através do **Symphony**; uma espinha 
 ![The hop runtime](public/diagrams/hop-runtime.svg)
 
 Um plano torna-se um DAG, o DAG é equilibrado (máx. 40% por deus), o walker corre no máximo três hops, o transporte prefere warm e recorre a spawn, e **a verificação decide** — nunca a afirmação do modelo. Orçamentos: campanha de 60 minutos, hop de 30 minutos, 14 tool calls, 16k tokens de output. Um park nomeia a causa e retoma do disco.
+
+## OLYMPUS — uma chamada, de ponta a ponta
+
+<img src="public/diagrams/core-flow-pt-BR.svg" alt="OLYMPUS — uma chamada, de ponta a ponta" width="100%">
 
 ## Economia de tokens
 
@@ -301,4 +305,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

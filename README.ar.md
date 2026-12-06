@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · README.ar.md</sub>
 
-> ****v0.1.24-hotfix.2 — بطاقة اللغة العربية.** تعرض بطاقة العربية في `languages.svg` الآن **العربية** بمرساة RTL داخل البطاقة وخط عربي مخصص — دون قص فوق أيقونة AR. يبقى عمل الوقت/i18n من hotfix.1 كما هو؛ ويبقى ذيل i18n الطويل في v0.1.25. الملاحظات الكاملة في [CHANGELOG.md](CHANGELOG.md).**
+> ****v0.1.24-hotfix.3 — Core Flow.** رسم معلوماتي كبير جديد بـ **ثماني لغات** يشرح نداءً حقيقيًا من البداية إلى النهاية: OLYMPUS **فوق OpenCode v2**، أبولو/أطلس، DAG الخطوات، VaultBrain/RAG، RLM الاختياري، Symphony، التحقق، الذاكرة، و**$40 اشتراك / $190 قيمة AI مبلّغ عنها / ~$113–125 list value في الدفتر** (step cost / list value / الفاتورة غير معروفة). أصبحت READMEs الثمانية **24 قسمًا**؛ ويُولّد الرسم عبر `npm run docs:core-flow` ويُختم بالإصدار الحالي. الملاحظات الكاملة في [CHANGELOG.md](CHANGELOG.md).**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-**v0.1.24-hotfix.2 — بطاقة اللغة العربية.** تعرض بطاقة العربية في `languages.svg` الآن **العربية** بمرساة RTL داخل البطاقة وخط عربي مخصص — دون قص فوق أيقونة AR. يبقى عمل الوقت/i18n من hotfix.1 كما هو؛ ويبقى ذيل i18n الطويل في v0.1.25. الملاحظات الكاملة في [CHANGELOG.md](CHANGELOG.md).
+**v0.1.24-hotfix.3 — Core Flow.** رسم معلوماتي كبير جديد بـ **ثماني لغات** يشرح نداءً حقيقيًا من البداية إلى النهاية: OLYMPUS **فوق OpenCode v2**، أبولو/أطلس، DAG الخطوات، VaultBrain/RAG، RLM الاختياري، Symphony، التحقق، الذاكرة، و**$40 اشتراك / $190 قيمة AI مبلّغ عنها / ~$113–125 list value في الدفتر** (step cost / list value / الفاتورة غير معروفة). أصبحت READMEs الثمانية **24 قسمًا**؛ ويُولّد الرسم عبر `npm run docs:core-flow` ويُختم بالإصدار الحالي. الملاحظات الكاملة في [CHANGELOG.md](CHANGELOG.md).
 
 ## البنية في لمحة
 
@@ -91,6 +91,10 @@ chmod +x OLYMPUS-*.AppImage
 ![The hop runtime](public/diagrams/hop-runtime.svg)
 
 تتحول الخطة إلى DAG، ويُوازَن DAG (بحد أقصى 40% لكل إله)، ويشغّل walker ثلاثة hops كحد أقصى، ويفضّل النقل warm ويرتد إلى spawn، و**التحقق هو الذي يقرر** — لا ادعاء النموذج. الميزانيات: حملة 60 دقيقة، hop 30 دقيقة، 14 tool call، 16k رمز إخراج. الـ park يسمّي سببه ويستأنف من القرص.
+
+## OLYMPUS — نداء واحد من البداية إلى النهاية
+
+<img src="public/diagrams/core-flow-ar.svg" alt="OLYMPUS — نداء واحد من البداية إلى النهاية" width="100%">
 
 ## اقتصاد الرموز
 
@@ -303,6 +307,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.2 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.24-hotfix.3 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

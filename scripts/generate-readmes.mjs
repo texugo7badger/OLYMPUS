@@ -15,9 +15,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf-8').trim();
+const CORE = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'core-flow-labels.json'), 'utf-8'));
 
 const LANGS = [
   { code: 'en', native: 'English', file: 'README.md' },
@@ -300,6 +302,10 @@ ${t.archP}
 
 ${t.walkP}
 
+## ${CORE[code].title}
+
+<img src="public/diagrams/core-flow-${code}.svg" alt="${CORE[code].title}" width="100%">
+
 ## ${t.tokenTitle}
 
 ${t.tokenP}
@@ -487,4 +493,7 @@ for (const l of LANGS) {
     console.log('wrote', l.file);
   }
 }
-console.log(`wrote 8 language buttons + 8 guide SVGs + 8 screens SVGs · v${VERSION}`);
+// v0.1.25 — the detailed core-flow infographic, one per language, stamped
+// with the same VERSION as the READMEs.
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'core-flow-svg.mjs')], { stdio: 'inherit' });
+console.log(`wrote 8 language buttons + 8 guide SVGs + 8 screens SVGs + 8 core-flow SVGs · v${VERSION}`);
