@@ -226,7 +226,13 @@ export function devServerPortArgs(devScript: string, port: number): string[] {
   // (tonight's CACError); every other dev script keeps the SERVE-1 shape
   // (`-p`) — unproven flag dialects are not invented here (the PORT env is
   // also threaded at spawn as the vendor-neutral channel).
-  return /\bvite\b/.test(devScript) ? ['--port', String(port), '--strictPort'] : ['-p', String(port)];
+  if (/\bvite\b/.test(devScript)) return ['--port', String(port), '--strictPort'];
+  // v0.1.27 — the Bun class rejects `-p` (subalchemy: "Opção desconhecida:
+  // -p" → the spawned server died before binding :3031). Bun apps read the
+  // PORT env, which the manager already threads at spawn, so the honest argv
+  // is NO invented flag. This is a LIVE specimen, not a guess.
+  if (/\bbun\b/.test(devScript)) return [];
+  return ['-p', String(port)];
 }
 
 function isPidAlive(pid: number | null | undefined): boolean {

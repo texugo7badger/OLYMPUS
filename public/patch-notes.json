@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-06",
-  "current": "0.1.26",
+  "updatedAt": "2026-12-06T23:03:49.180365Z",
+  "current": "0.1.27",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,20 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.27",
+      "date": "2026-12-06",
+      "title": "Project isolation & Budget Guard",
+      "highlights": [
+        "Every tab now owns its turn: the terminal, phone and studio send the project explicitly, and the action route never falls back to the globally active project. Cost, Benchmarks, Logs and Activity accept ?project=/?lane= and the panels follow the active tab.",
+        "Per-tab pane state: left pane, right tab and the tab UI memory are saved on switch and restored when the tab returns. A background tab's Cost/Logs/Activity view never leaks into the foreground tab.",
+        "Budget-only is the default: Quality, Ultra and Zen require an explicit unlock in Settings or ~/.olympus/budget-guard.json; GO Budget, GO Balanced and local remain allowed. apply-strategy and project strategies enforce the same guard.",
+        "Smart project ceiling = MIN(hardware, GO quota). It weighs cores, total/free RAM and load against the 5h/weekly/monthly GO windows; only NEW campaigns are refused, and running campaigns always resume.",
+        "Idle lanes sleep and wake on demand: a per-lane opencode serve sleeps after 2 min background (10 min active, max 2 warm) and respawns on the next hop. A running turn or live walk is never cut, and an app restart adopts a lane owned by a live supervisor instead of killing it.",
+        "Creative mode has project tabs; the phone lists every open project with status and hops and its studio has a project selector. The generic dev-server argv now leaves Bun scripts to PORT (subalchemy's live -p failure) instead of inventing a flag.",
+        "Honest boundary: v0.1.27 isolates data and UI; a separate OS process/cwd per interactive project is the v0.1.28 slice. OpenCode remains 2.4.5; runtime 75/75."
+      ]
+    },
     {
       "version": "0.1.26",
       "date": "2026-12-06",

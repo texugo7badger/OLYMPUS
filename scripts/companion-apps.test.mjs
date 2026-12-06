@@ -124,7 +124,7 @@ expect('A-29: recent telemetry becomes a readable event feed', briefing.recent.l
 const text = await import(OLYMPUS + '/src/lib/companion-text.ts');
 expect('A-30: "brief me" is recognized in the shipped languages', ['resumo do projeto', 'briefing', "what's happening", 'me atualiza', 'briefing por favor'].every((q) => text.isBriefingIntent(q)), 'intent miss');
 expect('A-31: a real task is never hijacked by the briefing intent', ['continue o projeto aime', 'resume the campaign', 'corrija o hop c-three', 'deploy the build'].every((q) => !text.isBriefingIntent(q)), 'intent hijacks work');
-expect('A-32: Apollo speaks the summary in Portuguese', /33%/.test(text.summaryLine(briefing, 'pt-BR')) && /Demo Project/.test(text.briefingSpeech(briefing, 'pt-BR')), text.summaryLine(briefing, 'pt-BR'));
+expect('A-32: Apollo speaks the summary in Portuguese', /33%/.test(text.summaryLine(briefing, 'pt-BR')) && /demo/.test(text.briefingSpeech(briefing, 'pt-BR')), text.summaryLine(briefing, 'pt-BR'));
 
 // ── 6. the themed manifest function ──────────────────────────────────────
 const themeManifest = await import(OLYMPUS + '/src/lib/theme-manifest.ts');

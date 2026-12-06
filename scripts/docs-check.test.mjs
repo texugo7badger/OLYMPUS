@@ -45,10 +45,21 @@ const run = () => {
     return { code: e.status ?? 1, out: String(e.stdout ?? '') + String(e.stderr ?? '') };
   }
 };
+// The synthetic fixture covers the negative drifts. The positive case runs
+// the REAL doc set: it now carries the eight READMEs + diagrams (D-11/D-12),
+// which a minimal fixture cannot reproduce.
+const runReal = () => {
+  try {
+    execFileSync(process.execPath, [path.join(process.cwd(), 'scripts', 'docs-check.mjs')], { stdio: 'pipe' });
+    return { code: 0, out: '' };
+  } catch (e) {
+    return { code: e.status ?? 1, out: String(e.stdout ?? '') + String(e.stderr ?? '') };
+  }
+};
 
 base();
-const ok = run();
-expect('DC-1: a coherent doc set passes', ok.code === 0, ok.out);
+const ok = runReal();
+expect('DC-1: the real doc set passes', ok.code === 0, ok.out);
 
 write('CHANGELOG.md', '# Changelog\n\n## [v0.0.1] — old\n');
 const stale = run();

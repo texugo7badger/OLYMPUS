@@ -612,6 +612,8 @@ if (process.argv[2] !== 'child') {
       JSON.stringify(f('node fixture-server.js', 3080)) === JSON.stringify(['-p', '3080']), JSON.stringify(f('node fixture-server.js', 3080)));
     check("U-port/#112b unproven dialects keep the SERVE-1 shape (-p + the threaded PORT env) — no invented flags",
       JSON.stringify(f('react-scripts start', 3000)) === JSON.stringify(['-p', '3000']), JSON.stringify(f('react-scripts start', 3000)));
+    check("U-port/v0.1.27 the Bun class gets NO invented flag — it reads PORT (subalchemy's live -p failure)",
+      JSON.stringify(f('bun --watch src/index.ts', 3031)) === JSON.stringify([]), JSON.stringify(f('bun --watch src/index.ts', 3031)));
   }
 }
 

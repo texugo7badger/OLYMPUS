@@ -233,6 +233,12 @@ interface OlympusStore {
     | 'craft-apps' | 'references' | 'logs';
   setLeftPane: (p: OlympusStore['leftPane']) => void;
   /**
+   * v0.1.27 — per-tab pane memory. Switching projects restores the pane and
+   * right tab that tab was last using; a background tab's Cost/Logs/Activity
+   * view never leaks into the foreground tab.
+   */
+  tabUi: Record<string, { leftPane: OlympusStore['leftPane']; rightTab: OlympusStore['rightTab'] }>;
+  /**
    * rightTab now includes 'ide' (Monaco editor + file explorer + terminal)
    * alongside 'terminal' (chat), 'editor' (vault summary), and 'frames'.
    */
@@ -419,6 +425,7 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   setLeftPane: (p) => set({ leftPane: p }),
   rightTab: 'terminal',
   setRightTab: (t) => set({ rightTab: t }),
+  tabUi: {},
   bottomOpen: false,
   toggleBottom: () => set((s) => ({ bottomOpen: !s.bottomOpen })),
   filterSidebarCollapsed: true,
@@ -518,12 +525,23 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
     const wasActive = get().activeProjectTabId === id;
     const nextId = wasActive ? nextActiveTabId(tabs, id) : get().activeProjectTabId;
     const next = tabs.filter((t) => t.id !== id);
-    set({ projectTabs: next, activeProjectTabId: nextId });
+    const tabUi = { ...get().tabUi };
+    delete tabUi[id];
+    set({ projectTabs: next, activeProjectTabId: nextId, tabUi });
     persistTabs(next, nextId);
     if (wasActive) {
       const tab = next.find((t) => t.id === nextId) ?? null;
       get().setActiveProject(tab?.project ?? null);
     }
+    // v0.1.27 — closing a tab releases its idle runtime (warm lane server +
+    // preview) after the tab is really gone. The route refuses with 409 when
+    // a walk supervisor is still alive, so closing a tab never cuts a
+    // campaign that is still working; the lane simply stays warm.
+    fetch('/api/olympus/lanes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'hibernate', slug: id }),
+    }).catch(() => {});
   },
   setActiveProjectTab: (id) => {
     if (get().activeProjectTabId === id) return;
@@ -540,6 +558,12 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   setActiveProject: (p) => {
     let tabs = get().projectTabs;
     let activeId = get().activeProjectTabId;
+    const prevSlug = get().activeProject?.slug ?? null;
+    const tabUi = { ...get().tabUi };
+    if (prevSlug) {
+      tabUi[prevSlug] = { leftPane: get().leftPane, rightTab: get().rightTab };
+    }
+    const restored = p?.slug ? tabUi[p.slug] : undefined;
     if (p) {
       tabs = upsertProjectTab(tabs, { id: p.slug, project: p });
       activeId = p.slug;
@@ -550,6 +574,8 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
       activeProject: p,
       projectTabs: tabs,
       activeProjectTabId: activeId,
+      tabUi,
+      ...(restored ? { leftPane: restored.leftPane, rightTab: restored.rightTab } : {}),
       ...(p ? { lastProject: p } : {}),
     });
     if (get().projectTabsHydrated) persistTabs(tabs, activeId);

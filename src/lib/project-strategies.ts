@@ -17,6 +17,7 @@ import path from 'node:path';
 import { resolveStrategyGods, type GoPlanId } from './model-strategies';
 import { readStrategyState } from './strategy-state';
 import { readGoPlan } from './go-usage';
+import { budgetGuardBlock } from './budget-guard';
 
 export interface ProjectStrategyRecord {
   strategy: string;
@@ -108,6 +109,10 @@ export function writeProjectStrategy(
 ): ProjectStrategyRecord | null {
   if (!slug || !strategy) return null;
   const plan = opts.plan ?? ((readGoPlan() as GoPlanId) || 'go-plus');
+  // v0.1.27 — Budget-only guard: a project cannot opt itself into Quality,
+  // Ultra or Zen behind the user's back. The guard is a single server-side
+  // file, so Settings and the interview cannot disagree.
+  if (budgetGuardBlock(strategy)) return null;
   // The strategy must resolve to a real map; an unknown id is refused rather
   // than stored as a silent global fallback.
   if (!resolveStrategyGods(strategy, plan)) return null;

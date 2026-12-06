@@ -27,6 +27,13 @@ import { spawnOpencode } from '@/lib/opencode-spawn';
 import { symlinkSync, mkdirSync as mkdirSyncFs, existsSync as existsSyncFs, statSync } from 'node:fs';
 import { classifyDestructiveCommand } from '@/lib/destructive-guard';
 import { suspendCovers } from '@/lib/power-suspend';
+import {
+  readLaneLifecycle,
+  activeProjectSlug,
+  shouldSleepLane,
+  reapIdlePreviews,
+  type LaneLifecycleConfig,
+} from '@/lib/lane-lifecycle';
 import { decideCeiling, hardCeilingMs } from './progress';
 
 export interface WarmServerInfo {
@@ -173,6 +180,31 @@ function killHopServerGroup(pid: number): void {
   try { process.kill(pid, 'SIGTERM'); } catch { /* gone */ }
 }
 
+/**
+ * A live walk supervisor owns its lane across an APP restart. The hop server
+ * is detached, so when the Next process is replaced its registry row names a
+ * dead `appPid` — the old reaper killed the lane and cut a running hop. The
+ * boot reaper now ADOPTS that server instead: same project, same campaign,
+ * same in-flight turn, new owner pid.
+ *
+ * Boot-id checked so a machine reboot never adopts a reused pid.
+ */
+function walkSupervisorAlive(slug: string): boolean {
+  try {
+    const stateFile = path.join(olympusHome(), 'supervisor', `${slug}.json`);
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf-8'));
+    if (state?.status !== 'running' || !Number.isFinite(Number(state?.pid))) return false;
+    try {
+      const boot = fs.readFileSync('/proc/sys/kernel/random/boot_id', 'utf-8').trim();
+      if (state.bootId && boot && state.bootId !== boot) return false;
+    } catch { /* non-Linux: the pid check below is the fallback */ }
+    process.kill(Number(state.pid), 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Refresh lastUsed/activeTurns in the registry for one server. */
 function touchHopServer(pid: number | undefined, patch: { activeTurns?: number } = {}): void {
   if (!pid) return;
@@ -187,22 +219,71 @@ function touchHopServer(pid: number | undefined, patch: { activeTurns?: number }
 /**
  * Kill every hop server whose owner is gone, whose pid is gone, that is idle
  * beyond the grace, or that is older than the hard cap.
+ *
+ * v0.1.27 — when a lane-lifecycle config is supplied the grace is dynamic:
+ * the ACTIVE project gets a long grace, background lanes a short one, and a
+ * warm-lane cap retires the oldest idle background lane first. The legacy
+ * behavior (5 min + hard age) remains the default for callers that do not
+ * pass a config.
  */
-export function reapOrphanHopServers(now = Date.now()): number[] {
+export function reapOrphanHopServers(
+  now = Date.now(),
+  opts: { config?: LaneLifecycleConfig; activeSlug?: string | null; warmCount?: number } = {},
+): number[] {
   const entries = readHopRegistry();
   const keep: HopServerRegistryEntry[] = [];
   const reaped: number[] = [];
+  const cfg = opts.config;
+  const activeSlug = opts.activeSlug ?? null;
+  let warmCount = opts.warmCount ?? entries.length;
   for (const e of entries) {
     const age = Number.isFinite(Date.parse(e.startedAt)) ? now - Date.parse(e.startedAt) : Infinity;
     const pidAlive = isPidAlive(e.pid);
-    const reap = age > MAX_SERVER_AGE_MS || shouldReapHopServer(e, now, {
-      alive: isPidAlive,
-      looksLikeServe: looksLikeOpencodeServe,
-    });
+    const ownerAlive = isPidAlive(e.appPid);
+    let reap: boolean;
+    let reason = 'legacy-idle';
+    if (!pidAlive) {
+      reap = true;
+      reason = 'dead-pid';
+    } else if (!ownerAlive) {
+      // v0.1.27 — APP RESTART ≠ CAMPAIGN DEATH. A detached walk supervisor
+      // outlives the Next process; adopt its detached lane server instead of
+      // cutting the in-flight hop. The old behavior killed the lane on every
+      // app restart.
+      const slug = path.basename(String(e.lane || ''));
+      if (looksLikeOpencodeServe(e.pid) && walkSupervisorAlive(slug)) {
+        e.appPid = process.pid;
+        e.lastUsed = new Date().toISOString();
+        keep.push(e);
+        console.log(`[lane-lifecycle] adopted ${slug} lane ${e.pid} — its walk is alive across the app restart`);
+        continue;
+      }
+      reap = true;
+      reason = 'dead-owner';
+    } else if (age > MAX_SERVER_AGE_MS) {
+      reap = true;
+      reason = 'max-age';
+    } else if (cfg) {
+      const decision = shouldSleepLane(e, now, {
+        alive: pidAlive,
+        activeSlug,
+        warmCount,
+        config: cfg,
+      });
+      reap = decision.sleep;
+      reason = decision.reason;
+    } else {
+      reap = shouldReapHopServer(e, now, {
+        alive: isPidAlive,
+        looksLikeServe: looksLikeOpencodeServe,
+      });
+    }
     if (!reap) { keep.push(e); continue; }
     if (pidAlive && looksLikeOpencodeServe(e.pid)) {
       killHopServerGroup(e.pid);
       reaped.push(e.pid);
+      warmCount = Math.max(1, warmCount - 1);
+      console.log(`[lane-lifecycle] sleeping ${path.basename(String(e.lane || 'lane'))} (${reason})`);
       const killTimer = setTimeout(() => {
         try { if (isPidAlive(e.pid)) process.kill(-e.pid, 'SIGKILL'); } catch { try { if (isPidAlive(e.pid)) process.kill(e.pid, 'SIGKILL'); } catch { /* gone */ } }
       }, 1_500);
@@ -276,20 +357,79 @@ function installExitHook(): void {
   });
 }
 
+/**
+ * Retire the oldest idle background lanes until the warm cap is satisfied.
+ * Used before a new lane spawns so a burst of projects cannot stack servers.
+ */
+function enforceWarmCap(cfg: LaneLifecycleConfig, activeSlug: string | null, needed = 1): number {
+  if (!cfg.enabled) return 0;
+  let toSleep = Math.max(0, SERVERS.size + needed - cfg.maxWarmLanes);
+  if (toSleep === 0) return 0;
+  let slept = 0;
+  const ordered = [...SERVERS.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed);
+  for (const [key, info] of ordered) {
+    if (slept >= toSleep) break;
+    if (info.activeTurns > 0) continue;
+    const slug = path.basename(key);
+    if (activeSlug && slug === activeSlug) continue;
+    // A just-started sibling gets 30s to accept its first turn.
+    if (Date.now() - info.lastUsed < 30_000) continue;
+    try { info.child.kill('SIGTERM'); } catch { /* gone */ }
+    unregisterHopServer(info.child.pid);
+    SERVERS.delete(key);
+    slept++;
+    console.log(`[lane-lifecycle] sleeping ${slug} (warm-cap ${cfg.maxWarmLanes})`);
+  }
+  return slept;
+}
+
 function startSweeper(): void {
   if (sweeper) return;
   sweeper = setInterval(() => {
     const now = Date.now();
-    for (const [key, info] of SERVERS) {
-      if (info.activeTurns > 0) continue;
-      if (now - info.lastUsed < IDLE_MS) continue;
+    const cfg = readLaneLifecycle();
+    const activeSlug = activeProjectSlug();
+    if (!cfg.enabled) {
+      // Legacy: short in-memory idle, longer orphan grace.
+      for (const [key, info] of SERVERS) {
+        if (info.activeTurns > 0) continue;
+        if (now - info.lastUsed < IDLE_MS) continue;
+        try { info.child.kill('SIGTERM'); } catch { /* gone */ }
+        unregisterHopServer(info.child.pid);
+        SERVERS.delete(key);
+      }
+      try { reapOrphanHopServers(now); } catch { /* never kill the sweeper */ }
+      return;
+    }
+    // In-memory servers: dynamic grace + the warm cap.
+    let warmCount = SERVERS.size;
+    const ordered = [...SERVERS.entries()].sort((a, b) => a[1].lastUsed - b[1].lastUsed);
+    for (const [key, info] of ordered) {
+      const decision = shouldSleepLane(
+        {
+          lane: key,
+          activeTurns: info.activeTurns,
+          lastUsed: new Date(info.lastUsed).toISOString(),
+          startedAt: new Date(info.lastUsed).toISOString(),
+        },
+        now,
+        { alive: true, activeSlug, warmCount, config: cfg },
+      );
+      if (!decision.sleep) continue;
+      console.log(`[lane-lifecycle] sleeping ${path.basename(key)} (${decision.reason}, idle ${Math.round(decision.idleMs / 1000)}s)`);
       try { info.child.kill('SIGTERM'); } catch { /* gone */ }
       unregisterHopServer(info.child.pid);
       SERVERS.delete(key);
+      warmCount = Math.max(1, warmCount - 1);
     }
     // R31-03 — the registry also catches servers this process no longer
     // tracks (a dead owner, a crashed map, an app restart).
-    try { reapOrphanHopServers(now); } catch { /* never kill the sweeper */ }
+    try {
+      reapOrphanHopServers(now, { config: cfg, activeSlug, warmCount: SERVERS.size });
+    } catch { /* never kill the sweeper */ }
+    // v0.1.27 — idle background previews are part of the same lifecycle.
+    // Never awaited: a slow probe must not delay the lane sweep.
+    void reapIdlePreviews(now).catch(() => { /* best effort */ });
   }, 60_000);
   sweeper.unref?.();
 }
@@ -349,6 +489,9 @@ export async function ensureHopServer(laneRoot: string): Promise<WarmServerInfo>
 
   installExitHook();
   startSweeper();
+  // v0.1.27 — never stack a new lane above the warm cap. A background lane
+  // that is already idle sleeps first; the active project keeps its warmth.
+  try { enforceWarmCap(readLaneLifecycle(), activeProjectSlug()); } catch { /* the spawn is the source of truth */ }
   // R31-03 — clear hop servers whose owner died before spawning a new one.
   try {
     const reaped = reapOrphanHopServers();
@@ -383,6 +526,12 @@ export async function ensureHopServer(laneRoot: string): Promise<WarmServerInfo>
         OPENCODE_SERVER_PASSWORD: password,
         OPENCODE_DISABLE_AUTOUPDATE: '1',
         XDG_DATA_HOME: hopData,
+        // v0.1.27 — the hop lane is a PROJECT lane. The cost ledger and the
+        // benchmark flush can now attribute rows without guessing from the
+        // globally active tab; the chat warm server leaves this unset and the
+        // persisted conversation map supplies the project instead.
+        OLYMPUS_ACTIVE_PROJECT: path.basename(key),
+        OLYMPUS_HOP_LANE: '1',
       },
       stdio: ['ignore', logFd, logFd] as const,
       detached: true,
@@ -693,7 +842,7 @@ export async function runWarmHop(opts: {
     if (toolBudgetHit) return;
     toolBudgetHit = true;
     errors.push(`tool-budget-exceeded (OLYMPUS_HOP_TOOL_BUDGET ${toolBudget}): the turn kept calling tools without finishing — exploration is not progress; verify the artifacts or park`);
-    try { void httpRequest(server.port, server.password, 'POST', v2Path(server, `/session/${sessionId}/abort`), undefined, 5_000); } catch { /* gone */ }
+    try { void httpRequest(server.port, server.password, 'POST', v2Path(server, `/session/${sessionId}/abort`), undefined, 5_000).catch(() => { /* gone */ }); } catch { /* gone */ }
     opts.onNotice?.(`tool budget ${toolBudget} exceeded — aborting the exploration loop`);
   };
   const sse = openSse(server, (ev) => {
@@ -749,7 +898,7 @@ export async function runWarmHop(opts: {
     if (suspendCovers(startedAt, Date.now())) { startedAt = Date.now(); return; }
     if (Date.now() - startedAt > opts.firstByteMs) {
       errors.push(`hop-first-byte-timeout (OLYMPUS_HOP_FIRST_BYTE_MS ${opts.firstByteMs}ms): the turn produced ZERO output — the provider pool stalled before the first token`);
-      try { void httpRequest(server.port, server.password, 'POST', v2Path(server, `/session/${sessionId}/abort`), undefined, 5_000); } catch { /* gone */ }
+      try { void httpRequest(server.port, server.password, 'POST', v2Path(server, `/session/${sessionId}/abort`), undefined, 5_000).catch(() => { /* gone */ }); } catch { /* gone */ }
     }
   }, 1_000);
   const silenceTimer = setInterval(() => {
@@ -757,7 +906,7 @@ export async function runWarmHop(opts: {
     if (suspendCovers(lastEventAt, Date.now())) { lastEventAt = Date.now(); return; }
     if (Date.now() - lastEventAt > opts.silenceMs) {
       errors.push(`hop-first-byte-timeout (OLYMPUS_HOP_SILENCE_MS ${opts.silenceMs}ms rolling): the turn went SILENT mid-run after producing output — a step's provider request stalled`);
-      try { void httpRequest(server.port, server.password, 'POST', v2Path(server, `/session/${sessionId}/abort`), undefined, 5_000); } catch { /* gone */ }
+      try { void httpRequest(server.port, server.password, 'POST', v2Path(server, `/session/${sessionId}/abort`), undefined, 5_000).catch(() => { /* gone */ }); } catch { /* gone */ }
     }
   }, 2_000);
 
@@ -919,6 +1068,16 @@ export async function runWarmHop(opts: {
   }
 }
 
+/**
+ * Start the lane-lifecycle sweeper at app boot, without waiting for a hop.
+ * This is what reaps orphan lanes from a previous app run and stops idle
+ * background previews even when the user never starts a new walk.
+ */
+export function startLaneLifecycleSweeper(): void {
+  installExitHook();
+  startSweeper();
+}
+
 /** Kill every warm hop server (tests / app exit). */
 export function shutdownHopServers(): void {
   for (const info of SERVERS.values()) {
@@ -933,6 +1092,93 @@ export function shutdownHopServers(): void {
 /** Test/diagnostic snapshot. */
 export function hopServerCount(): number {
   return SERVERS.size;
+}
+
+export interface WarmLaneView {
+  pid: number;
+  port: number;
+  lane: string;
+  slug: string;
+  startedAt: string;
+  lastUsed: string;
+  activeTurns: number;
+  source: 'memory' | 'registry';
+}
+
+/** The warm lanes this process knows about, plus detached registry rows. */
+export function listWarmLanes(): WarmLaneView[] {
+  const byPid = new Map<number, WarmLaneView>();
+  for (const [lane, info] of SERVERS) {
+    if (!info.child.pid) continue;
+    byPid.set(info.child.pid, {
+      pid: info.child.pid,
+      port: info.port,
+      lane,
+      slug: path.basename(lane),
+      startedAt: new Date(info.lastUsed).toISOString(),
+      lastUsed: new Date(info.lastUsed).toISOString(),
+      activeTurns: info.activeTurns,
+      source: 'memory',
+    });
+  }
+  for (const e of readHopRegistry()) {
+    if (byPid.has(e.pid)) continue;
+    byPid.set(e.pid, {
+      pid: e.pid,
+      port: e.port,
+      lane: e.lane,
+      slug: path.basename(String(e.lane || 'lane')),
+      startedAt: e.startedAt,
+      lastUsed: e.lastUsed ?? e.startedAt,
+      activeTurns: e.activeTurns ?? 0,
+      source: 'registry',
+    });
+  }
+  return [...byPid.values()].sort((a, b) => a.lastUsed.localeCompare(b.lastUsed));
+}
+
+/**
+ * Sleep one lane on demand (tab close, Settings, API). A running turn is
+ * never cut: the caller gets `turn-running` and the next sweep retries.
+ */
+export function sleepLaneServer(slugOrRoot: string): { ok: boolean; reason: string; pid?: number } {
+  const wanted = String(slugOrRoot || '').trim();
+  if (!wanted) return { ok: false, reason: 'missing-slug' };
+  const wantedRoot = wanted.includes('/') ? path.resolve(wanted) : null;
+  const matches = (lane: string): boolean =>
+    (wantedRoot !== null && path.resolve(lane) === wantedRoot) || path.basename(lane) === wanted;
+
+  for (const [key, info] of [...SERVERS.entries()]) {
+    if (!matches(key)) continue;
+    if (info.activeTurns > 0) return { ok: false, reason: 'turn-running', ...(info.child.pid ? { pid: info.child.pid } : {}) };
+    try { info.child.kill('SIGTERM'); } catch { /* gone */ }
+    unregisterHopServer(info.child.pid);
+    SERVERS.delete(key);
+    return { ok: true, reason: 'sleeping', ...(info.child.pid ? { pid: info.child.pid } : {}) };
+  }
+
+  const entries = readHopRegistry();
+  const entry = entries.find((e) => matches(String(e.lane || '')));
+  if (!entry) return { ok: true, reason: 'not-warm' };
+  if ((entry.activeTurns ?? 0) > 0) return { ok: false, reason: 'turn-running', pid: entry.pid };
+  if (isPidAlive(entry.pid)) {
+    if (!looksLikeOpencodeServe(entry.pid)) return { ok: false, reason: 'pid-not-serve', pid: entry.pid };
+    killHopServerGroup(entry.pid);
+  }
+  writeHopRegistry(entries.filter((e) => e.pid !== entry.pid));
+  return { ok: true, reason: 'sleeping', pid: entry.pid };
+}
+
+/** Sleep every warm lane that is not running a turn. */
+export function sleepAllLaneServers(): { ok: true; slept: number[]; skipped: number[] } {
+  const slept: number[] = [];
+  const skipped: number[] = [];
+  for (const lane of listWarmLanes()) {
+    const res = sleepLaneServer(lane.slug);
+    if (res.ok && res.pid) slept.push(res.pid);
+    else if (!res.ok) skipped.push(lane.pid);
+  }
+  return { ok: true, slept, skipped };
 }
 
 /** Test seam: register a fake server without spawning opencode. */

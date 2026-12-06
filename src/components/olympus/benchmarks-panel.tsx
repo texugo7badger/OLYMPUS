@@ -81,7 +81,7 @@ interface BenchmarkStats {
   generated_at: string;
 }
 
-export default function BenchmarksPanel() {
+export default function BenchmarksPanel({ project = null }: { project?: string | null }) {
   const language = useLanguage();
   const [stats, setStats] = useState<BenchmarkStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,7 +93,8 @@ export default function BenchmarksPanel() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const r = await fetch('/api/olympus/benchmarks', { cache: 'no-store' });
+      const qs = project ? `?project=${encodeURIComponent(project)}` : '';
+      const r = await fetch(`/api/olympus/benchmarks${qs}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d: BenchmarkStats = await r.json();
       setStats(d);
@@ -105,7 +106,7 @@ export default function BenchmarksPanel() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [project]);
 
   useEffect(() => {
     fetchStats();

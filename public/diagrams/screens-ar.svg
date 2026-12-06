@@ -1,10 +1,18 @@
 <svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الشاشات">
   <rect width="1200" height="420" fill="#0B0E14"/>
   <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3" direction="rtl">الشاشات</text>
-  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6" direction="rtl">جهاز واحد · الدماغ · المحادثة · الطرفية</text>
+  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6" direction="rtl">تبويبات متعددة المشاريع · تكلفة لكل مشروع · طرفية Apollo واحدة</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="8.5">
+    <rect x="50" y="88" width="1100" height="18" rx="4" fill="#111722" stroke="#D4A574" stroke-opacity="0.2"/>
+    <rect x="56" y="92" width="72" height="10" rx="2" fill="#D4A574" fill-opacity="0.18"/>
+    <text x="64" y="100" fill="#D4A574">aime</text>
+    <text x="142" y="100" fill="#8A93A6">7badger</text>
+    <text x="228" y="100" fill="#8A93A6">subalchemy</text>
+    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">3 projects · independent</text>
+  </g>
   <rect x="50" y="110" width="340" height="250" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28"/>
-  <text x="68" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1" direction="rtl">أطلس الدماغ</text>
-  <text x="68" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">الآلهة · الغرائز · المعرفة</text>
+  <text x="68" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1" direction="rtl">التبويبات + الدماغ</text>
+  <text x="68" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">aime · 7badger · subalchemy</text>
   <g opacity="0.9">
     <circle cx="220" cy="250" r="62" stroke="#6BAEB5" stroke-opacity="0.35"/>
     <circle cx="220" cy="250" r="40" stroke="#6BAEB5" stroke-opacity="0.25"/>
@@ -13,26 +21,30 @@
     <path d="M196 228 L244 236 L252 268 L214 272 Z" stroke="#D4A574" stroke-opacity="0.25"/>
   </g>
   <rect x="430" y="110" width="340" height="250" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28"/>
-  <text x="448" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1" direction="rtl">محادثة أبولو</text>
-  <text x="448" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">الخطة · الإرسال · تقرير المسار</text>
+  <text x="448" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1" direction="rtl">محادثة أبولو · حسب التبويب</text>
+  <text x="448" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">التوجيه مثبت على المشروع</text>
   <g>
     <rect x="600" y="188" width="250" height="40" rx="8" fill="#0B0E14" stroke="#D4A574" stroke-opacity="0.25"/>
     <text x="614" y="212" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#E8E4DC" direction="rtl">Apollo: plan the campaign</text>
     <rect x="640" y="242" width="280" height="52" rx="8" fill="#0B0E14" stroke="#6BAEB5" stroke-opacity="0.3"/>
     <text x="654" y="263" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#8A93A6" direction="rtl">5 hops · 3 demigods · forecast</text>
     <text x="654" y="280" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#7BAE8E">$0 free lane · 60 min</text>
+    <text x="614" y="322" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#D4A574" direction="rtl">project pinned · aime</text>
+    <text x="614" y="338" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">no cross-tab context</text>
   </g>
   <rect x="810" y="110" width="340" height="250" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28"/>
-  <text x="828" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1" direction="rtl">الطرفية</text>
-  <text x="828" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">مشترك مباشر · المنفذ 3740</text>
+  <text x="828" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1" direction="rtl">التكلفة + المسارات</text>
+  <text x="828" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6" direction="rtl">الإنفاق لكل مشروع · نوم المسار</text>
   <g font-family="ui-monospace, Menlo, monospace" font-size="9">
     <text x="1014" y="196" fill="#7BAE8E">$ olympus start</text>
     <text x="1014" y="216" fill="#8A93A6">warm session ready</text>
     <text x="1014" y="236" fill="#8A93A6">hop 1/5 · atlas</text>
     <text x="1014" y="256" fill="#8A93A6">hop 2/5 · hephaestus</text>
     <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
-    <rect x="1010" y="290" width="8" height="12" fill="#D4A574"/>
+    <text x="1014" y="310" fill="#67C9E8">cost · aime $0.61</text>
+    <text x="1014" y="326" fill="#8A93A6">lane · warm 10m → sleep</text>
+    <rect x="1010" y="338" width="8" height="10" fill="#D4A574"/>
   </g>
-  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.26 · real screens, not mockups</text>
-  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.26</text>
+  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.27 · real screens, not mockups</text>
+  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.27</text>
 </svg>

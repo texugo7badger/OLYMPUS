@@ -2874,6 +2874,25 @@ async function main() {
   if (dryRun) log('** DRY RUN — no files will be written **');
 
   const strategy = resolveStrategy(cliStrategy);
+  // v0.1.27 — BUDGET-ONLY BY DEFAULT. The GO account can be burned by a
+  // single Quality/Ultra/Zen apply; those tiers now require an explicit
+  // unlock (--force or ~/.olympus/budget-guard.json {"mode":"open"}).
+  if (!forceApply) {
+    let guard = { mode: 'budget', allowBalanced: true };
+    try { guard = JSON.parse(fs.readFileSync(path.join(OLYMPUS_HOME, 'budget-guard.json'), 'utf-8')); } catch { /* defaults */ }
+    if (guard?.mode !== 'open') {
+      const allowed = strategy === 'local'
+        || strategy === 'go-budget'
+        || (guard?.allowBalanced !== false && strategy === 'go-balanced');
+      if (!allowed) {
+        log(`ERROR: Budget-only mode blocks strategy '${strategy}'.`);
+        log('  Allowed: local, go-budget, go-balanced.');
+        log('  To unlock Quality/Ultra/Zen explicitly: re-run with --force, or set');
+        log('  ~/.olympus/budget-guard.json to {"mode":"open"}.');
+        process.exit(1);
+      }
+    }
+  }
   log(`Applying strategy: ${strategy}${forceImpeccable ? ' (impeccable forced)' : ''}`);
 
   let modelMap;

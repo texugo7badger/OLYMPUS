@@ -30,7 +30,7 @@ const { t } = await import(ROOT + '/src/lib/i18n.ts');
 const now = Date.now();
 consoleLib.writeGoConsoleAnchor({
   plan: 'go-plus', monthlyPct: 76, h5Pct: 0, weeklyPct: 41,
-  resetAt: '2026-12-05T18:15:00.000Z', capUsd: 149.6,
+  resetAt: '2027-01-05T18:15:00.000Z', capUsd: 149.6,
   localSpendMonthUsd: 99, localSpend5hUsd: 0, localSpend7dUsd: 25, localSpendWeekUsd: 1,
   requests: 22059, tokens: 3633000000, modelMix: [],
   capturedAt: new Date(now).toISOString(), source: 'browser',
@@ -42,13 +42,13 @@ const fake = {
     monthlyPct: 75, weeklyPct: null, h5Pct: 0,
     spendMonthUsd: 99, spend5hUsd: 0, spend7dUsd: 25, spendWeekUsd: 1,
     capUsd: 149.6, source: 'console', anchorAt: new Date(now - 60_000).toISOString(), anchorAgeMs: 60_000,
-    weeklyResetAt: '2026-12-07T00:00:00.000Z', rollingResetAt: null, resetAt: '2026-12-05T18:15:00.000Z',
+    weeklyResetAt: '2026-12-14T00:00:00.000Z', rollingResetAt: null, resetAt: '2027-01-05T18:15:00.000Z',
     requests: 1, tokens: 1, modelMix: [],
-    forecast: { model: 'account', currentPct: 75, dailyPct: 3, projectedPct: 88, hitAt: null, resetAt: '2026-12-05T18:15:00.000Z', periodStart: '2026-11-05T18:15:00.000Z', points: [{ ts: '2026-11-05T18:15:00.000Z', pct: 0 }, { ts: new Date(now - 60_000).toISOString(), pct: 75 }] },
+    forecast: { model: 'account', currentPct: 75, dailyPct: 3, projectedPct: 88, hitAt: null, resetAt: '2026-12-05T18:15:00.000Z', periodStart: '2026-12-05T18:15:00.000Z', points: [{ ts: '2026-11-05T18:15:00.000Z', pct: 0 }, { ts: new Date(now - 60_000).toISOString(), pct: 75 }] },
   },
   windows: { h5: { pct: null, model: null, resetAt: null }, d7: { pct: null, model: null, resetAt: null }, month: { pct: null, model: null, resetAt: null } },
   binding: null, forecast: null, source: 'local-ledger',
-  periodStart: '2026-11-05T18:15:00.000Z', updatedAt: new Date(now).toISOString(), note: '',
+  periodStart: '2026-12-05T18:15:00.000Z', updatedAt: new Date(now).toISOString(), note: '',
 };
 
 ok('C1: the live anchor overrides a stale cached 75% with 76%', () => {

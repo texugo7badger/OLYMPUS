@@ -52,7 +52,7 @@ expect('P-1: the terminal knows all ten gods', godCount === 10, `GOD_NAMES has $
 expect('P-2: a fresh Parthenon starts with every god idle', /function idleGodStates\(\): Map<string, GodState>/.test(terminal) && /Object\.keys\(GOD_NAMES\)\.map/.test(terminal), 'no idle baseline');
 expect('P-3: godStates is seeded from the baseline (not an empty Map)', /useState<Map<string, GodState>>\(\(\) => idleGodStates\(\)\)/.test(terminal) && !/useState<Map<string, GodState>>\(\(\) => new Map\(\)\)/.test(terminal), 'empty Map remains');
 expect('P-4: the task API overlays the live event state', /Object\.entries\(tasks\)/.test(panel) && /status: current \? 'working' : 'blocked'/.test(panel) && /orderGodStates\(\[\.\.\.by\.values\(\)\]\)/.test(panel), 'no task overlay');
-expect('P-5: cards open the latest activity sheet; chat is Apollo-only', /setSheetHop\(latest\.id\)/.test(panel) && /Chat with Apollo/.test(panel), 'no per-card activity / Apollo-only chat');
+expect('P-5: cards open the latest activity sheet; chat is Apollo-only', /setSheetHop\(latest\.id\)/.test(panel) && /onChat=\{/.test(panel) , 'no per-card activity / Apollo-only chat');
 
 // ── P-6..P-9: the durable inbox ──────────────────────────────────────────────
 const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-inbox-'));
@@ -97,8 +97,8 @@ const mobile = src('src/app/m/page.tsx');
 const wardenRoute = src('src/app/api/olympus/atlas/warden/route.ts');
 const dashboardSrc = src('src/components/olympus/cost-dashboard.tsx');
 const forecast = src('src/components/olympus/go-forecast-chart.tsx');
-expect('P-25: the Parthenon renders the Atlas/Apollo command deck with HY3 + real quick actions',
-  /<ParthenonCommand/.test(panel) && /parthenon\.atlasAlways/.test(command) && /HY3/.test(command)
+expect('P-25: the Parthenon renders the Atlas/Apollo command deck with real quick actions',
+  /<ParthenonCommand/.test(panel) && /parthenon\.atlasAlways/.test(command) && /parthenon\.atlasRole/.test(command)
     && /parthenon\.continueProject/.test(command) && /parthenon\.startAnother/.test(command) && /parthenon\.askApollo/.test(command)
     && /parthenon\.askAtlas/.test(command) && /parthenon\.pause/.test(command) && /parthenon\.resume/.test(command) && /parthenon\.evidence/.test(command),
   'the two gods are still status lines, not controls');

@@ -77,6 +77,7 @@ export default function MobileStudio() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeSlug, setActiveSlug] = useState('');
+  const [projects, setProjects] = useState<Array<{ slug: string; name?: string }>>([]);
   const [queue, setQueue] = useState<Array<{ id: string; text: string; status: string; createdAt: string; priority?: 'high' | 'normal' | 'low'; source?: string; reference?: { name: string } }>>([]);
   const [queueText, setQueueText] = useState('');
   const [voiceNote, setVoiceNote] = useState('');
@@ -101,7 +102,12 @@ export default function MobileStudio() {
       .catch(() => { /* offline */ });
     (() => { const t = (() => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } })(); return mobileFetch('/api/olympus/projects', { cache: 'no-store', headers: t ? { 'x-olympus-token': t } : undefined }); })()
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.active?.slug) setActiveSlug(String(d.active.slug)); })
+      .then((d) => {
+        if (Array.isArray(d?.projects)) {
+          setProjects(d.projects.map((p: any) => ({ slug: String(p.slug), name: String(p.name ?? p.slug) })));
+        }
+        if (d?.active?.slug) setActiveSlug(String(d.active.slug));
+      })
       .catch(() => { /* the progress strip hides */ });
   }, []);
 
@@ -326,7 +332,7 @@ export default function MobileStudio() {
       const res = await mobileFetch('/api/olympus/action', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ action: 'prompt', text: prompt, conversationId: activeSlug ? `mobile-${activeSlug}` : 'mobile' }),
+        body: JSON.stringify({ action: 'prompt', text: prompt, conversationId: activeSlug ? `mobile-${activeSlug}` : 'mobile', project: activeSlug || undefined }),
       }, 30 * 60_000);
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
       // v0.0.99 — merge only `text` parts; a progress log must never replace
@@ -385,6 +391,20 @@ export default function MobileStudio() {
 
       <section className="relative z-10 mx-auto w-full max-w-lg px-3 pt-3 space-y-3">
         <GoUsageBar token={token} />
+        {/* v0.1.27 — the phone studio follows the tab the user picks, not the
+            desktop's global pointer. */}
+        {projects.length > 0 && (
+          <select
+            value={activeSlug}
+            onChange={(e) => setActiveSlug(e.target.value)}
+            aria-label={t('tabs.open', language)}
+            className="w-full rounded-xl border border-olympus-gold/20 bg-olympus-bg px-3 py-2.5 text-sm outline-none"
+          >
+            {projects.map((p) => (
+              <option key={p.slug} value={p.slug}>{p.slug}</option>
+            ))}
+          </select>
+        )}
         {(speed?.last || speed?.hops?.stat) && (
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-olympus-gold/15 bg-olympus-panel/60 px-2 py-1 text-[9px] font-mono text-olympus-text-dim">
             <Zap size={10} className="text-olympus-cyan" />

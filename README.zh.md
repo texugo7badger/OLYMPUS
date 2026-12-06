@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.26 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.27 · README.zh.md</sub>
 
-> ****v0.1.26 — 按项目策略、真正的暂停与 request-aware GO 层级。** 每个项目拥有自己的策略（`project-strategies.json`）：AIME 与 7badger 独立运行，Settings、状态栏、万神殿与 Apollo 访谈跟随当前标签。暂停会终止 walker 的进程组与 lane 锁，Atlas warden 在 Resume 前不会重启已暂停的 lane。Budget/Balanced 使用高 request lane（Hy4 Flash 60,700；DeepSeek V4.1 Flash 43,300；MiMo-Flash 30,100；GLM-5.3-Flash 6,320；GPT-6 Luna 4,230）；Kimi K3.1 Pro 因消耗月额度 13.6% 已移出 Quality。Qwen3.8 Flash 在前端基准中胜出，但 OpenCode 2.4.5 的 Go Anthropic 路由返回 401；GLM-5.3-Flash 是可用的前端 lane。DeepSeek V4 Pro 为 1,040 req/5h，V4.1 Flash 仍是 planner/backend 默认。访谈按 hop/walk 重算并推荐 Budget/Balanced；全局默认 Budget。Runtime 72/72；hygiene 9/9。**
+> **v0.1.27 — 项目隔离与 Budget Guard。** 每个标签页显式发送自己的项目（桌面、手机与 studio），服务器绝不回退到全局项目；成本、基准、日志与活动按项目过滤。面板状态按标签页恢复。默认 Budget-only：Quality、Ultra 与 Zen 需显式解锁；项目上限为 MIN(硬件, GO 配额)，只阻止新战役。空闲 lane 2 分钟后休眠（活动项目 10 分钟，最多 2 个），下次自动唤醒；运行中的 turn/walk 绝不被切断。创意模式新增项目标签页，手机显示所有项目。OpenCode 2.4.5；runtime 75/75。**
 
 ## 快速开始
 
@@ -44,13 +44,13 @@ chmod +x OLYMPUS-*.AppImage
 
 ## 界面
 
-运行中的 OLYMPUS 应用的真实截图：大脑与聊天，没有 mockup。
+OLYMPUS 应用的真实截图，打开三个项目：独立标签页、按项目成本、当前标签页的 Apollo 对话。
 
 <div align="center">
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — 大脑图谱与 Apollo 聊天" /></a>
 
-<sub>**OLYMPUS** · 左侧 3D 大脑，右侧 Apollo 聊天。</sub>
+<sub>**OLYMPUS** · AIME/7badger/subalchemy 标签页、按项目成本、当前标签页的 Apollo 对话。</sub>
 
 </div>
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-**v0.1.26 — 按项目策略、真正的暂停与 request-aware GO 层级。** 每个项目拥有自己的策略（`project-strategies.json`）：AIME 与 7badger 独立运行，Settings、状态栏、万神殿与 Apollo 访谈跟随当前标签。暂停会终止 walker 的进程组与 lane 锁，Atlas warden 在 Resume 前不会重启已暂停的 lane。Budget/Balanced 使用高 request lane（Hy4 Flash 60,700；DeepSeek V4.1 Flash 43,300；MiMo-Flash 30,100；GLM-5.3-Flash 6,320；GPT-6 Luna 4,230）；Kimi K3.1 Pro 因消耗月额度 13.6% 已移出 Quality。Qwen3.8 Flash 在前端基准中胜出，但 OpenCode 2.4.5 的 Go Anthropic 路由返回 401；GLM-5.3-Flash 是可用的前端 lane。DeepSeek V4 Pro 为 1,040 req/5h，V4.1 Flash 仍是 planner/backend 默认。访谈按 hop/walk 重算并推荐 Budget/Balanced；全局默认 Budget。Runtime 72/72；hygiene 9/9。
+v0.1.27 — 项目隔离与 Budget Guard。** 每个标签页显式发送自己的项目（桌面、手机与 studio），服务器绝不回退到全局项目；成本、基准、日志与活动按项目过滤。面板状态按标签页恢复。默认 Budget-only：Quality、Ultra 与 Zen 需显式解锁；项目上限为 MIN(硬件, GO 配额)，只阻止新战役。空闲 lane 2 分钟后休眠（活动项目 10 分钟，最多 2 个），下次自动唤醒；运行中的 turn/walk 绝不被切断。创意模式新增项目标签页，手机显示所有项目。OpenCode 2.4.5；runtime 75/75。
 
 ## 架构一览
 
@@ -305,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.26 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.27 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

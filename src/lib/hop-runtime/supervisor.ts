@@ -35,6 +35,7 @@ import { bootIdOf, readWalkLock } from './walk-lock';
 import { findOlympusRoot } from '../opencode-spawn';
 import { loadHopState } from './hop-state';
 import { readHibernationPlan } from '../hibernation';
+import { computeProjectLimit } from '../project-limit';
 
 export interface SupervisorState {
   slug: string;
@@ -177,6 +178,21 @@ export function startDetachedWalk(opts: {
   const laneLock = readWalkLock(opts.laneRoot);
   if (laneLock.holder && laneLock.alive) {
     return { ok: false, reason: 'already-running', pid: laneLock.holder.pid, logFile: existing.state?.logFile };
+  }
+
+  // v0.1.27 — the smart project limit: the MINIMUM of the user's hardware
+  // and the GO quota. Existing campaigns (a plan or supervisor state) may
+  // always resume; only a brand-new campaign must fit the ceiling. This is
+  // what keeps three overnight projects alive while a fourth cannot start
+  // on a machine/account that is already at its honest limit.
+  const hasExistingCampaign = fs.existsSync(path.join(opts.laneRoot, 'dispatch-plan.json'))
+    || fs.existsSync(supervisorStatePath(opts.slug));
+  if (!hasExistingCampaign) {
+    const activeWalks = listSupervisors().filter((v) => v.alive && v.state?.slug !== opts.slug).length;
+    const limit = computeProjectLimit(activeWalks);
+    if (limit.blocked || activeWalks >= limit.maxConcurrentWalks) {
+      return { ok: false, reason: `project-limit: ${limit.reason}` };
+    }
   }
 
   const root = findOlympusRoot();

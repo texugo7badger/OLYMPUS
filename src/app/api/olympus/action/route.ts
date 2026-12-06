@@ -20,7 +20,7 @@ import { watchdogDecision, classifyRetry, isTurnAliveServerSide } from '@/lib/op
 import { probeLane } from '@/lib/lane-probe';
 import { markLaneDead, laneChain } from '@/lib/lane-health';
 import { laneRosterFor } from '@/lib/lane-roster';
-import { reconcileProjectPath, PROJECTS_DIR, setActiveProject, getActiveProjectSlug } from '@/lib/project-context';
+import { reconcileProjectPath, PROJECTS_DIR, setActiveProject, getActiveProjectSlug, getProject } from '@/lib/project-context';
 import { composePlannerRag } from '@/lib/rag-inject';
 import { composeKnowledgeBlock } from '@/lib/knowledge-hints';
 import { composeRetrievalBlock } from '@/lib/retrieval/bus';
@@ -138,6 +138,18 @@ function getConversationProject(conversationId: string): string | null {
 }
 
 /**
+ * v0.1.27 — explicit project routing. A multi-project tab sends the project
+ * it owns; that choice is authoritative. The global `active-project.json`
+ * pointer is a single-user convenience, never a cross-tab fallback: a
+ * background tab must not inherit the foreground tab's project (or model).
+ */
+function explicitProjectFromBody(raw: unknown): string | null {
+  const slug = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) return null;
+  return getProject(slug) ? slug : null;
+}
+
+/**
  * POST /api/olympus/action
  *
  * Dispatches Olympus commands via the `opencode` CLI and streams JSON lines
@@ -237,6 +249,10 @@ export async function POST(req: NextRequest) {
     typeof body.conversationId === 'string' && body.conversationId.trim()
       ? body.conversationId.trim()
       : `anon-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+  // v0.1.27 — the tab's project, validated against the vault. Null for legacy
+  // callers (the intake/conversation memory keeps its old behavior).
+  const explicitProject = explicitProjectFromBody(body.project);
 
   // ─── #63 (BATCH 13): warm-session classification inheritance ────────────
   // conversationId → the last APPLIED TaskClassification. Server-lifetime
@@ -434,7 +450,12 @@ export async function POST(req: NextRequest) {
     // ask. Deterministic + non-blocking: a failed intake never breaks the
     // run (the stage result rides the stream as a log event).
     let intentStage: { slug?: string; kind?: string; message: string } | undefined;
-    if (classification.complexity !== 'trivial') {
+    if (explicitProject) {
+      // v0.1.27 — the tab owns the turn. No intake, no global pointer, no
+      // fuzzy project derivation: the client's project is authoritative.
+      intentStage = { slug: explicitProject, kind: 'existing', message: `Pinned by the project tab '${explicitProject}'` };
+      rememberConversationProject(conversationId, explicitProject);
+    } else if (classification.complexity !== 'trivial') {
       // #U2 (UAT-2-FIX): the CONVERSATION CONTINUITY — a follow-up turn in
       // a conversation that already created/routed a project inherits it;
       // never derive a NEW project from a control/meta message (the user's
@@ -496,7 +517,9 @@ export async function POST(req: NextRequest) {
     const plannerRagBlock = action === 'prompt' && classification.needsPlanning
       ? await composePlannerRag(promptTextClean).catch(() => '')
       : '';
-    const activeCtx = getActiveContext();
+    // v0.1.27 — retrieval and stacks follow the TAB's project, not whatever
+    // project another tab made active last.
+    const activeCtx = getActiveContext(explicitProject);
     const retrievalBlock = action === 'prompt'
       ? await composeRetrievalBlock({
           query: promptTextClean,
@@ -560,7 +583,7 @@ ${uiReferencesBlock}`
     // The brief is disk truth (project/generation/hop/park/files/design), so
     // the reply can start with WHERE/WHAT/NEXT/NEED/FILES instead of a log.
     const statusMarker = action === 'prompt'
-      ? statusBriefMarker(intentStage?.slug ?? getActiveProjectSlug())
+      ? statusBriefMarker(explicitProject ?? intentStage?.slug ?? getActiveProjectSlug())
       : '';
     const runText = unattended
       ? UNATTENDED_DIRECTIVE + sessionMarker + classificationMarker + addressMarker + promptTextClean + (plannerRagBlock ? `\n\n${plannerRagBlock}` : '') + (retrievalBlock ? `\n\n${retrievalBlock}` : '') + (knowledgeBlock ? `\n\n${knowledgeBlock}` : '') + statusMarker + plannerMarker + designMarker + languageMarker
@@ -576,6 +599,7 @@ ${uiReferencesBlock}`
       meta: { action, node: undefined, cli: `opencode run --format json --agent ${agent} <text>` },
       classification,
       intent: intentStage,
+      project: explicitProject ?? undefined,
       unattended,
     });
   }
@@ -638,12 +662,15 @@ ${uiReferencesBlock}`
     });
 
     // v0.0.85 — a new-session summary continues the active lane; it does not
-    // ask intake to derive a project from the summary text.
-    const activeSlug = getActiveProjectSlug();
+    // ask intake to derive a project from the summary text. v0.1.27 — the
+    // explicit tab project wins over the global pointer.
+    const activeSlug = explicitProject ?? getActiveProjectSlug();
+    if (activeSlug) rememberConversationProject(conversationId, activeSlug);
     return streamWarm(req, {
       conversationId,
       text: handoffPrompt,
       agent: 'apollo',
+      project: explicitProject ?? undefined,
       extraEnv: {
         OLYMPUS_TASK_CLASSIFICATION: classificationEnv,
         // Hint to the OLYMPUS overlay that this is a handoff — the
@@ -939,6 +966,9 @@ interface WarmStreamOptions {
   /** #110: the autonomous intake stage result — emitted as a log event and
    *  used to fire the dev-server trigger after a successful frontend run. */
   intent?: { slug?: string; kind?: string; message: string };
+  /** v0.1.27 — the tab's project (validated). Authoritative for model,
+   *  retrieval, status and benchmark attribution. */
+  project?: string;
   /** #211: the run is unattended (#51) — the plan-walk gate auto-approves,
    *  parks auto-resume, and the morning digest lands when it settles. */
   unattended?: boolean;
@@ -1356,7 +1386,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // 2. Conversation → opencode session.
         let sessionId: string;
         try {
-          sessionId = await getOrCreateSession(opts.conversationId);
+          sessionId = await getOrCreateSession(opts.conversationId, opts.project);
         } catch (err: any) {
           if (closed) return;
           send({ type: 'log', msg: `Session setup failed (${err?.message || 'unknown error'}) — using one-shot run.`, ts: new Date().toISOString() });
@@ -1378,7 +1408,10 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // fallback; the burn override still wins when active.
         // v0.1.26 — the conversation's project owns its strategy. Burn (a
         // global quota guard) still wins; otherwise the project map decides.
-        const turnProject = opts.intent?.slug ?? getActiveProjectSlug();
+        // v0.1.27 — the explicit tab project is first; intent (intake or
+        // conversation memory) is second; the global pointer is last, only
+        // for legacy callers with no project at all.
+        const turnProject = opts.project ?? opts.intent?.slug ?? getActiveProjectSlug();
         const projectModel = turnProject ? projectModelForGod(turnProject, turnAgent) : null;
         const turnModel = guardedModelForGod(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent));
         const result = await runWarmMessage({
@@ -1389,6 +1422,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           // current stream is never cut. resolveBurnModelForGod is a cheap
           // sync read of the last decision file.
           model: turnModel,
+          project: turnProject,
           onEvent,
           signal: req.signal,
           maxRuntimeMs: MAX_RUNTIME_MS,
@@ -1511,7 +1545,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
                 turnStillAlive: opts.conversationId ? async () => {
                   try {
                     const server = await ensureServer();
-                    const ocSession = await getOrCreateSession(opts.conversationId);
+                    const ocSession = await getOrCreateSession(opts.conversationId, opts.project);
                     return (await isTurnAliveServerSide(server, ocSession)).alive;
                   } catch { return false; }
                 } : undefined,

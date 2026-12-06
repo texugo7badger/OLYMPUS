@@ -24,9 +24,9 @@ const check = (name, cond, detail) => {
 check('P-1: the composer handles paste', /onPaste=\{handlePaste\}/.test(src), 'no onPaste on the textarea');
 check('P-2: paste reads clipboard files', /clipboardData\?\.items/.test(src) && /kind === 'file'/.test(src) && /getAsFile\(\)/.test(src), 'clipboard files not read');
 check('P-3: a pasted file becomes a [name] token', /const token = `\[\$\{name\}\]`/.test(src) && /insertToken\(/.test(src), 'no [name] token');
-check('P-4: images go to the reference-image lane', /\/api\/olympus\/image-upload/.test(src) && /setPendingImage/.test(src), 'image lane missing');
+check('P-4: images go to the reference-image lane', /\/api\/olympus\/image-upload/.test(src) && /setPendingAttachments/.test(src), 'image lane missing');
 check('P-5: documents and archives go to the upload lane', /\/api\/olympus\/upload/.test(src) && /setUploadedFileDetails/.test(src), 'file lane missing');
-check('P-6: the staged image renders as [name], not a big chip', /\[\{pendingImage\.filename\}\]/.test(src), 'pending image still renders as a bare thumbnail');
+check('P-6: the staged image renders as [name], not a big chip', /\[\{a\.filename\}\]/.test(src), 'pending image still renders as a bare thumbnail');
 check('P-7: plain text paste is left to the browser', /if \(files\.length === 0\) return;/.test(src), 'text paste is swallowed');
 check('P-8: the send path carries the attachments', /uploadedFiles: uploadedFileDetails\.map/.test(src) && /imageSavedPath: attachedImage\?\.savedPath/.test(src), 'attachments do not ride the message');
 

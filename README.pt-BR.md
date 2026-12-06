@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.26 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.27 · README.pt-BR.md</sub>
 
-> ****v0.1.26 — Estratégias por projeto, pause real e tiers GO request-aware.** Cada projeto tem a sua estratégia (`project-strategies.json`): AIME e 7badger correm de forma independente, e Settings, statusbar, Partenon e a entrevista do Apolo seguem a aba ativa. O pause mata o grupo de processos do walker e o lock da lane; o warden do Atlas recusa reiniciar uma lane pausada até Resume. Budget/Balanced ficam em lanes de alto request (Hy4 Flash 60.700; DeepSeek V4.1 Flash 43.300; MiMo-Flash 30.100; GLM-5.3-Flash 6.320; GPT-6 Luna 4.230); Kimi K3.1 Pro saiu do Quality após 13,6% do cap mensal. Qwen3.8 Flash ganha os benchmarks de frontend, mas o OpenCode 2.4.5 devolve 401 na rota Go Anthropic; GLM-5.3-Flash é a lane de frontend funcional. DeepSeek V4 Pro tem 1.040 req/5h; V4.1 Flash continua o default de planner/backend. A entrevista recalcula por hop/walk e recomenda Budget/Balanced; o default global é Budget. Runtime 72/72; hygiene 9/9.**
+> **v0.1.27 — Isolamento por projeto e Budget Guard.** Cada aba envia o seu projeto explicitamente (desktop, telemóvel e studio); o servidor nunca cai para o projeto global, e custo, benchmarks, logs e atividade são filtrados por projeto. O estado do painel é restaurado por aba. Budget-only é o padrão: Quality, Ultra e Zen exigem desbloqueio explícito; o limite de projetos é MIN(hardware, cota GO) e só bloqueia campanhas novas. Lanes ociosas dormem após 2 min (10 min no projeto ativo, máx. 2) e acordam sozinhas; um turno ou walk em curso nunca é cortado. O modo criativo ganhou abas de projeto e o telemóvel mostra todos os projetos. OpenCode 2.4.5; runtime 75/75.**
 
 ## Início rápido
 
@@ -44,13 +44,13 @@ Autoriza os providers dentro do OpenCode uma vez (o OLYMPUS não tem campo de AP
 
 ## Ecrãs
 
-Um ecrã limpo da app OLYMPUS em execução: o cérebro e o chat, sem mockups.
+Um ecrã real da app OLYMPUS com três projetos abertos: abas independentes, custo por projeto e o chat Apollo da aba ativa.
 
 <div align="center">
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — o atlas do cérebro e o chat do Apolo" /></a>
 
-<sub>**OLYMPUS** · o cérebro 3D à esquerda, o chat do Apolo à direita.</sub>
+<sub>**OLYMPUS** · abas AIME/7badger/subalchemy, custo por projeto e o chat Apollo da aba ativa.</sub>
 
 </div>
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-**v0.1.26 — Estratégias por projeto, pause real e tiers GO request-aware.** Cada projeto tem a sua estratégia (`project-strategies.json`): AIME e 7badger correm de forma independente, e Settings, statusbar, Partenon e a entrevista do Apolo seguem a aba ativa. O pause mata o grupo de processos do walker e o lock da lane; o warden do Atlas recusa reiniciar uma lane pausada até Resume. Budget/Balanced ficam em lanes de alto request (Hy4 Flash 60.700; DeepSeek V4.1 Flash 43.300; MiMo-Flash 30.100; GLM-5.3-Flash 6.320; GPT-6 Luna 4.230); Kimi K3.1 Pro saiu do Quality após 13,6% do cap mensal. Qwen3.8 Flash ganha os benchmarks de frontend, mas o OpenCode 2.4.5 devolve 401 na rota Go Anthropic; GLM-5.3-Flash é a lane de frontend funcional. DeepSeek V4 Pro tem 1.040 req/5h; V4.1 Flash continua o default de planner/backend. A entrevista recalcula por hop/walk e recomenda Budget/Balanced; o default global é Budget. Runtime 72/72; hygiene 9/9.
+v0.1.27 — Isolamento por projeto e Budget Guard.** Cada aba envia o seu projeto explicitamente (desktop, telemóvel e studio); o servidor nunca cai para o projeto global, e custo, benchmarks, logs e atividade são filtrados por projeto. O estado do painel é restaurado por aba. Budget-only é o padrão: Quality, Ultra e Zen exigem desbloqueio explícito; o limite de projetos é MIN(hardware, cota GO) e só bloqueia campanhas novas. Lanes ociosas dormem após 2 min (10 min no projeto ativo, máx. 2) e acordam sozinhas; um turno ou walk em curso nunca é cortado. O modo criativo ganhou abas de projeto e o telemóvel mostra todos os projetos. OpenCode 2.4.5; runtime 75/75.
 
 ## Arquitetura num relance
 
@@ -305,4 +305,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.26 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.27 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

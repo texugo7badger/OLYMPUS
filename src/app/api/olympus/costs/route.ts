@@ -38,12 +38,18 @@ export async function GET(req: NextRequest) {
   const sinceMs = windowId === 'session'
     ? (cfg.sessionStartedAt ? Date.parse(cfg.sessionStartedAt) : 0)
     : windowId === 'all' ? 0 : now - (WINDOW_MS[windowId] ?? WINDOW_MS['5h']);
-  // v0.0.25 — the status bar polls this every 10s; a 5s cache absorbs the
-  // pane-open burst without serving the UI a stale minute.
-  const body = await withTtl(`costs:${windowId}:${Number.isFinite(sinceMs) ? sinceMs : 0}`, () => costSummary({ sinceMs }), { ttlMs: 5_000 });
+  // v0.1.27 — a project tab's Cost panel passes ?project=<slug>; the global
+  // status bar keeps the aggregate. The TTL key includes the project so one
+  // tab never receives another tab's cached report.
+  const project = String(req.nextUrl.searchParams.get('project') || '').trim().toLowerCase() || null;
+  const body = await withTtl(
+    `costs:${windowId}:${Number.isFinite(sinceMs) ? sinceMs : 0}:${project ?? ''}`,
+    () => costSummary({ sinceMs, project }),
+    { ttlMs: 5_000 },
+  );
   return NextResponse.json({
     ...body,
-    window: { id: windowId, sinceMs, now, label: windowId },
+    window: { id: windowId, sinceMs, now, label: windowId, project },
     ...(cfg.sessionStartedAt ? { session: { label: cfg.sessionLabel ?? null, startedAt: cfg.sessionStartedAt } } : {}),
   }, {
     headers: {

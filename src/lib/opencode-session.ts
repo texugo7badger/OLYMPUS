@@ -339,6 +339,12 @@ interface ConversationRecord {
   sessionId: string;
   createdAt: string;
   lastUsedAt: string;
+  /**
+   * v0.1.27 — the project this conversation belongs to. The cost ledger and
+   * the benchmark rows join on `session_id`, so this is what makes the
+   * per-tab reports truthful even when the warm process has one fixed cwd.
+   */
+  project?: string | null;
 }
 
 let serverPromise: Promise<ServerInfo> | null = null;
@@ -1054,7 +1060,10 @@ export async function ensureServer(): Promise<ServerInfo> {
     // server is detached so it can outlive a request; without this it can
     // outlive the APP (the 2026-11-01 :41741 specimen: 57 min, 8 MCPs).
     try {
-      const { reapOrphanHopServers } = await import('./hop-runtime/warm-server');
+      const { reapOrphanHopServers, startLaneLifecycleSweeper } = await import('./hop-runtime/warm-server');
+      // v0.1.27 — the lifecycle sweeper runs from app boot, so a lane left
+      // warm by a previous run sleeps even before the next walk starts.
+      startLaneLifecycleSweeper();
       const reaped = reapOrphanHopServers();
       if (reaped.length) console.log(`[opencode-session] reaped ${reaped.length} orphan hop server(s): ${reaped.join(', ')}`);
     } catch { /* the registry is diagnostics; never block the chat server */ }
@@ -1367,13 +1376,14 @@ export function forgetConversation(conversationId: string): boolean {
  * ~/.olympus/opencode-sessions.json), so context is retained even across
  * cold app starts as long as the client keeps the same conversationId.
  */
-export async function getOrCreateSession(conversationId: string): Promise<string> {
+export async function getOrCreateSession(conversationId: string, project?: string | null): Promise<string> {
   const server = await ensureServer();
 
   const map = loadConversationMap();
   const existing = map[conversationId];
   if (existing?.sessionId) {
     existing.lastUsedAt = new Date().toISOString();
+    if (project) existing.project = project;
     saveConversationMap(pruneConversations(map));
     return existing.sessionId;
   }
@@ -1406,6 +1416,7 @@ export async function getOrCreateSession(conversationId: string): Promise<string
     sessionId,
     createdAt: new Date().toISOString(),
     lastUsedAt: new Date().toISOString(),
+    project: project ?? null,
   };
   saveConversationMap(pruneConversations(map));
   return sessionId;
@@ -1456,6 +1467,9 @@ export interface WarmRunOptions {
    *  selected ON THE SESSION before the prompt; the god's agent/prompt is
    *  unchanged. Selection failure is logged and the configured model stays. */
   model?: string | null;
+  /** v0.1.27 — the project the turn belongs to. Used by the benchmark flush
+   *  so a warm process (one fixed cwd) still attributes the row correctly. */
+  project?: string | null;
 }
 
 /**
@@ -1534,6 +1548,14 @@ interface AgentBucket {
 
 /** sessionID -> agentName -> bucket */
 const accumulators = new Map<string, Map<string, AgentBucket>>();
+
+/**
+ * v0.1.27 — sessionID -> project slug. The warm server has ONE fixed cwd,
+ * so `process.env.OLYMPUS_ACTIVE_PROJECT` cannot attribute a background
+ * tab's turn. This in-memory map (set by the explicit tab project) feeds the
+ * benchmark flush; the persisted conversation map feeds the cost reports.
+ */
+const sessionProjects = new Map<string, string>();
 
 /**
  * v0.0.26 — session → (agent, topic god). The warm run sets its own entry;
@@ -1670,7 +1692,9 @@ function flushBenchmarkAccumulator(sessionID: string): void {
     const stack = Array.isArray(process.env.OLYMPUS_ACTIVE_STACK)
       ? process.env.OLYMPUS_ACTIVE_STACK
       : (process.env.OLYMPUS_ACTIVE_STACK || null);
-    const project = process.env.OLYMPUS_ACTIVE_PROJECT || null;
+    // v0.1.27 — the explicit tab project wins over the warm process's fixed
+    // env. A spawned hop still carries its own OLYMPUS_ACTIVE_PROJECT.
+    const project = sessionProjects.get(sessionID) ?? (process.env.OLYMPUS_ACTIVE_PROJECT || null);
 
     for (const b of byAgent.values()) {
       // Runtime model wins; fall back to the most recent message's model.
@@ -2271,6 +2295,7 @@ function summarizeLedger(ledger: RetryLedger): string {
 }
 
 export async function runWarmMessage(opts: WarmRunOptions): Promise<WarmRunResult> {
+  if (opts.project) sessionProjects.set(opts.sessionId, opts.project);
   const server = await ensureServer();
 
   // #99: the first-run ask seam — when THIS cold start created the workspace

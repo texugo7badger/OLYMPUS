@@ -83,7 +83,7 @@ function formatTime(ts: string, lang: string): string {
 /*  - Uses GOD_ICONS instead of emoji glyphs.                          */
 /*  - Pastel palette throughout.                                       */
 /* ------------------------------------------------------------------ */
-export default function ActivityTimeline() {
+export default function ActivityTimeline({ project = null }: { project?: string | null }) {
   const language = useLanguage();
   const L = activityText(language);
   const docVisible = useDocVisible();
@@ -108,7 +108,8 @@ export default function ActivityTimeline() {
     let cancelled = false;
     const load = async () => {
       try {
-        const r = await fetch('/api/olympus/tasks', { cache: 'no-store' });
+        const taskQs = project ? `?lane=${encodeURIComponent(project)}` : '';
+        const r = await fetch(`/api/olympus/tasks${taskQs}`, { cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
         if (cancelled) return;
@@ -122,7 +123,7 @@ export default function ActivityTimeline() {
     if (!docVisible) { cancelled = true; return; }
     const iv = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(iv); };
-  }, [docVisible]);
+  }, [docVisible, project]);
   const setActiveGod = useOlympus(s => s.setActiveGod);
   const pushEvent = useOlympus(s => s.pushEvent);
 
@@ -140,7 +141,9 @@ export default function ActivityTimeline() {
     try {
       const ctrl = new AbortController();
       const timeout = setTimeout(() => ctrl.abort(), 5000);
-      const r = await fetch('/api/olympus/episodes?limit=60', { signal: ctrl.signal, cache: 'no-store' });
+      const qs = new URLSearchParams({ limit: '60' });
+      if (project) qs.set('project', project);
+      const r = await fetch(`/api/olympus/episodes?${qs.toString()}`, { signal: ctrl.signal, cache: 'no-store' });
       clearTimeout(timeout);
       if (!r.ok) throw new Error(`API ${r.status}`);
       const d = await r.json();
@@ -164,7 +167,9 @@ export default function ActivityTimeline() {
     const since = newestTsRef.current;
     if (!since) return;
     try {
-      const r = await fetch(`/api/olympus/episodes?since=${encodeURIComponent(since)}&limit=100`, { cache: 'no-store' });
+      const qs = new URLSearchParams({ since, limit: '100' });
+      if (project) qs.set('project', project);
+      const r = await fetch(`/api/olympus/episodes?${qs.toString()}`, { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
       const rows: Episode[] = Array.isArray(d?.episodes) ? d.episodes : [];
@@ -177,7 +182,9 @@ export default function ActivityTimeline() {
     if (!page.nextCursor || loadingMore) return;
     setLoadingMore(true);
     try {
-      const r = await fetch(`/api/olympus/episodes?before=${encodeURIComponent(page.nextCursor)}&limit=60`, { cache: 'no-store' });
+      const qs = new URLSearchParams({ before: page.nextCursor, limit: '60' });
+      if (project) qs.set('project', project);
+      const r = await fetch(`/api/olympus/episodes?${qs.toString()}`, { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
       const rows: Episode[] = Array.isArray(d?.episodes) ? d.episodes : [];
@@ -193,13 +200,13 @@ export default function ActivityTimeline() {
 
   useEffect(() => {
     void loadInitial();
-  }, []);
+  }, [project]);
 
   useEffect(() => {
     if (!docVisible) return;
     const iv = setInterval(() => { void loadDelta(); }, 30_000);
     return () => clearInterval(iv);
-  }, [docVisible]);
+  }, [docVisible, project]);
 
   const filtered = filterGod ? episodes.filter(e => e.god === filterGod) : episodes;
   // #226 — the minitask chain: one collapsible group per campaign, current

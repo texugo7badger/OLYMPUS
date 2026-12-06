@@ -3,6 +3,19 @@
 ![Benchmarks](public/diagrams/benchmarks.svg)
 
 
+## Per-project reports — v0.1.27
+
+The benchmark ledger has carried a `project` field since v0.0.24; v0.1.27
+exposes it. `GET /api/olympus/benchmarks?project=<slug>` slices every
+aggregate (dispatches, short-circuits, tokens, duration, per-god and
+per-demigod rows) to one project. The Benchmarks panel passes the active
+tab's slug by default, so opening AIME cannot show 7badger's success rate.
+The warm-session flush attributes a turn through the explicit tab project
+(`runWarmMessage.project`), not the warm process's fixed env; spawned hops
+keep their lane env. Cost uses the same join (`session_id` →
+`opencode-sessions.json` → project), and hop telemetry is read for every
+project rather than only the globally active one.
+
 ## Local retrieval — v0.1.3, 2026-11-27 [MEASURED]
 
 Corpus: 644 documents from the OLYMPUS repo + `~/OLYMPUS-VAULT` (AIME notes included); 1,032 chunks. Embedding: `nomic-embed-text:v1.5`, 768d, local Ollama. DB: `~/.olympus/retrieval.db`.

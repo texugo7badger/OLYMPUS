@@ -1315,43 +1315,50 @@ function readCostRows(windowMs: number = COST_WINDOW_MS): any[] {
   // (no double count when the child hook does fire).
   try {
     const seenSessions = new Set(rows.map((r) => r?.session_id).filter(Boolean));
-    const activeFile = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'active-project.json');
-    let activeSlug = '';
-    try { activeSlug = String(JSON.parse(fs.readFileSync(activeFile, 'utf-8'))?.slug ?? ''); } catch { /* no pointer */ }
-    if (activeSlug) {
-      const telemetry = path.join(getVaultRoot(), '02_Projects', activeSlug, '.olympus-hop-telemetry.jsonl');
-      if (fs.existsSync(telemetry)) {
-        const cutoff = Date.now() - windowMs;
-        for (const line of fs.readFileSync(telemetry, 'utf-8').split('\n')) {
-          if (!line.trim()) continue;
-          try {
-            const h = JSON.parse(line);
-            const ts = new Date(h.ts).getTime();
-            if (!Number.isFinite(ts) || ts < cutoff) continue;
-            if (h.sessionId && seenSessions.has(h.sessionId)) continue;
-            const model = String(h.lane || 'unknown');
-            const input = Number(h.tokensIn) || 0;
-            const output = Number(h.tokensOut) || 0;
-            rows.push({
-              ts: h.ts,
-              god: String(h.god || 'global'),
-              model,
-              tool: '_step-finish_',
-              input_tokens: input,
-              output_tokens: output,
-              reasoning_tokens: 0,
-              cached_tokens: 0,
-              cache_write_tokens: 0,
-              spend_usd: 0,
-              spend_estimated_usd: priceTokens(model, { input, output }).spendUsd,
-              latency_ms: typeof h.durationMs === 'number' ? h.durationMs : null,
-              success: h.status === 'completed',
-              source: 'hop-telemetry',
-              session_id: h.sessionId || null,
-              message_id: null,
-            });
-          } catch { /* one malformed line never hides the rest */ }
-        }
+    // v0.1.27 — read EVERY project's telemetry, not just the globally active
+    // one. In multi-project mode the overnight AIME + 7badger spend was
+    // invisible whenever 7badger happened to be the active tab.
+    const projectsRoot = path.join(getVaultRoot(), '02_Projects');
+    let slugs: string[] = [];
+    try {
+      slugs = fs.readdirSync(projectsRoot, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && !d.name.startsWith('_') && !d.name.startsWith('.'))
+        .map((d) => d.name);
+    } catch { /* no vault = no hop telemetry */ }
+    const cutoff = Date.now() - windowMs;
+    for (const slug of slugs) {
+      const telemetry = path.join(projectsRoot, slug, '.olympus-hop-telemetry.jsonl');
+      if (!fs.existsSync(telemetry)) continue;
+      for (const line of fs.readFileSync(telemetry, 'utf-8').split('\n')) {
+        if (!line.trim()) continue;
+        try {
+          const h = JSON.parse(line);
+          const ts = new Date(h.ts).getTime();
+          if (!Number.isFinite(ts) || ts < cutoff) continue;
+          if (h.sessionId && seenSessions.has(h.sessionId)) continue;
+          const model = String(h.lane || 'unknown');
+          const input = Number(h.tokensIn) || 0;
+          const output = Number(h.tokensOut) || 0;
+          rows.push({
+            ts: h.ts,
+            god: String(h.god || 'global'),
+            model,
+            tool: '_step-finish_',
+            input_tokens: input,
+            output_tokens: output,
+            reasoning_tokens: 0,
+            cached_tokens: 0,
+            cache_write_tokens: 0,
+            spend_usd: 0,
+            spend_estimated_usd: priceTokens(model, { input, output }).spendUsd,
+            latency_ms: typeof h.durationMs === 'number' ? h.durationMs : null,
+            success: h.status === 'completed',
+            source: 'hop-telemetry',
+            session_id: h.sessionId || null,
+            message_id: null,
+            project: slug,
+          });
+        } catch { /* one malformed line never hides the rest */ }
       }
     }
   } catch { /* telemetry is additive — never breaks the aggregate */ }
@@ -1600,9 +1607,42 @@ export function getProviderInfo(): ProviderInfo {
   };
 }
 
-export function godCosts(): GodCost[] { return readGodCosts(); }
+export function godCosts(project?: string | null): GodCost[] {
+  const rows = readCostRows();
+  if (!project) return readGodCosts(rows);
+  const bySession = conversationProjectMap();
+  return readGodCosts(rows.filter((r) => {
+    if (typeof r?.project === 'string' && r.project) return r.project === project;
+    const sid = typeof r?.session_id === 'string' ? r.session_id : null;
+    return sid ? bySession.get(sid) === project : false;
+  }));
+}
 
-export function costSummary(opts: { sinceMs?: number } = {}) {
+/**
+ * v0.1.27 — session_id -> project from the persisted conversation map. The
+ * warm OpenCode process has one fixed cwd, so the cost ledger's `project`
+ * column is empty for chat rows; the conversation map is the truthful join.
+ */
+let sessionProjectCache: { mtimeMs: number; map: Map<string, string> } | null = null;
+function conversationProjectMap(): Map<string, string> {
+  const file = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'opencode-sessions.json');
+  let mtimeMs = 0;
+  try { mtimeMs = fs.statSync(file).mtimeMs; } catch { return new Map(); }
+  if (sessionProjectCache && sessionProjectCache.mtimeMs === mtimeMs) return sessionProjectCache.map;
+  const map = new Map<string, string>();
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    for (const rec of Object.values<any>(raw)) {
+      if (rec?.sessionId && typeof rec.project === 'string' && rec.project) {
+        map.set(rec.sessionId, rec.project);
+      }
+    }
+  } catch { /* no map = no project attribution, never a crash */ }
+  sessionProjectCache = { mtimeMs, map };
+  return map;
+}
+
+export function costSummary(opts: { sinceMs?: number; project?: string | null } = {}) {
   // One disk read feeds both views (#179): the split aggregate and the
   // per-god rows. A benchmark session boundary filters here, so a "new
   // session" really starts from zero without deleting history.
@@ -1610,12 +1650,26 @@ export function costSummary(opts: { sinceMs?: number } = {}) {
   // v0.0.87 — the 7d/30d tabs were filtering a 5h read. Read the full month
   // once (the TTL cache absorbs it) and let the window filter below decide.
   const allRows = readCostRows(31 * 24 * 3600_000);
-  const rows = sinceMs
+  let rows = sinceMs
     ? allRows.filter((r) => {
         const t = new Date(r?.ts).getTime();
         return Number.isFinite(t) && t >= sinceMs;
       })
     : allRows;
+  // v0.1.27 — a project tab's Cost panel reads only its project. A row with
+  // an explicit `project` (hop telemetry/spawn) wins; a chat row joins on
+  // its session_id through the persisted conversation map.
+  const projectFilter = typeof opts.project === 'string' && opts.project.trim()
+    ? opts.project.trim().toLowerCase()
+    : null;
+  if (projectFilter) {
+    const bySession = conversationProjectMap();
+    rows = rows.filter((r) => {
+      if (typeof r?.project === 'string' && r.project) return r.project === projectFilter;
+      const sid = typeof r?.session_id === 'string' ? r.session_id : null;
+      return sid ? bySession.get(sid) === projectFilter : false;
+    });
+  }
   const real = readRealCosts(rows);
   const costs = readGodCosts(rows);
   const prov = getProviderInfo();
@@ -1693,6 +1747,7 @@ export function costSummary(opts: { sinceMs?: number } = {}) {
     totalReqs, totalInput, totalOutput, avgLatency, avgSuccess,
     cap5h: cap5hTotal, pctOfCap, activeGods: activeCosts.length, costs, provider: prov,
     hourly, recent,
+    project: projectFilter,
   };
 }
 

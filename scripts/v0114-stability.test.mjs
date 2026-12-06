@@ -95,9 +95,9 @@ ok('W9: QA repair keys by root hop and does not recurse names', () => {
   assert.match(schema, /rootHopId\?: string/);
 });
 
-ok('W10: GPU relaunch keeps Next alive and triggers on the first crash', () => {
+ok('W10: GPU relaunch keeps Next alive and triggers on the second crash', () => {
   const main = src('electron/main.ts');
-  assert.match(main, /gpuCrashCount >= 1/);
+  assert.match(main, /gpuCrashCount >= 2/);
   assert.match(main, /GPU relaunch keeps the Next\.js server alive/);
   assert.doesNotMatch(main, /killed the Next\.js child before the GPU relaunch/);
 });

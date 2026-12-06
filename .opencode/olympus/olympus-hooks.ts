@@ -559,6 +559,10 @@ function appendCostFeed(input: {
       // provider-reported spend. readRealCosts() splits on this: real rows
       // carry source 'sdk-event' (the step-finish writer below).
       source: "estimate",
+      // v0.1.27 — a hop lane knows its project (warm-server injects both
+      // vars). The chat warm server leaves it null; the app joins the row to
+      // the persisted conversation map instead of guessing.
+      project: process.env.OLYMPUS_HOP_LANE === "1" ? (process.env.OLYMPUS_ACTIVE_PROJECT || null) : null,
     };
     fs.appendFileSync(COST_FEED, JSON.stringify(event) + "\n", "utf-8");
   } catch {
@@ -1793,6 +1797,7 @@ export const OlympusHooksPlugin: OlympusHooksPluginFn = async ({
           source: "sdk-event",                    // ← tag so cost-dashboard can show "live"
           session_id: part.sessionID || null,
           message_id: part.messageID || null,
+          project: process.env.OLYMPUS_HOP_LANE === "1" ? (process.env.OLYMPUS_ACTIVE_PROJECT || null) : null,
         };
         fs.appendFileSync(COST_FEED, JSON.stringify(event) + "\n", "utf-8");
       } catch {

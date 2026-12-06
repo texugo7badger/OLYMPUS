@@ -23,6 +23,6 @@
     <text x="1029" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6">plan · walk · report</text>
     
   <line x1="50" y1="240" x2="1150" y2="240" stroke="#D4A574" stroke-opacity="0.12"/>
-  <text x="50" y="270" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.26 · README · quick start</text>
-  <text x="1150" y="270" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.26</text>
+  <text x="50" y="270" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.27 · README · quick start</text>
+  <text x="1150" y="270" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.27</text>
 </svg>

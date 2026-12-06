@@ -163,7 +163,7 @@ async function fetchAllDispatchCatalogs(): Promise<Record<string, GodDispatchInf
 /* (spend per hour over the 5h window). */
 /* - Tightened copy throughout. Provider banner is one line. */
 /* ------------------------------------------------------------------ */
-export default function CostDashboard({ active = true }: { active?: boolean }) {
+export default function CostDashboard({ active = true, project = null }: { active?: boolean; project?: string | null }) {
  const language = useLanguage();
  const [data, setData] = useState<CostSummary | null>(null);
  const [costError, setCostError] = useState<string | null>(null);
@@ -207,7 +207,9 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
  const timeout = setTimeout(() => ctrl.abort(), 20_000);
  // Cache: 'no-store' so the dashboard always reflects
  // the latest cost.jsonl events instead of a stale Next.js fetch cache.
- const r = await fetch(`/api/olympus/costs?window=${costWindow}`, { signal: ctrl.signal, cache: 'no-store' });
+ const costQs = new URLSearchParams({ window: costWindow });
+ if (project) costQs.set('project', project);
+ const r = await fetch(`/api/olympus/costs?${costQs.toString()}`, { signal: ctrl.signal, cache: 'no-store' });
  clearTimeout(timeout);
  if (!r.ok) throw new Error(`API ${r.status}`);
  const d = await r.json();
@@ -296,7 +298,7 @@ export default function CostDashboard({ active = true }: { active?: boolean }) {
     window.removeEventListener('olympus:strategy-changed', onStrategyChange);
     window.removeEventListener('olympus:demigods-changed', onDemigodsChanged);
   };
- }, [active, costWindow, retryTick, language]);
+ }, [active, costWindow, retryTick, language, project]);
 
  if (!data) {
  // v0.1.6 — one loader language: the branded OLYMPUS mark, not a second

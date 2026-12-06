@@ -98,6 +98,10 @@ await send('Page.reload');
 await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`);
 await waitFor(`document.querySelector('canvas.brain-atlas-canvas')`);
 await sleep(4000);
+// v0.1.27 — the restore banner is honest but not part of the product shot;
+// dismiss it (the tab bar + the brain + the chat are the subject).
+await ev(`(()=>{const b=document.querySelector('[aria-label="Dispensar aviso de restauração"]'); if(b){b.click(); return true;} return false;})()`);
+await sleep(400);
 
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

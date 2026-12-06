@@ -883,13 +883,13 @@ export default function OlympusWorkspace() {
                     selected — but focus mode hides the left dashboard via
                     CSS, so `active` also accounts for that + window
                     visibility. Inactive = no cost/dispatch/hop polling. */}
-                {leftPane === 'cost' && <ChunkErrorBoundary><CostDashboard active={!focusMode && docVisible} /></ChunkErrorBoundary>}
+                {leftPane === 'cost' && <ChunkErrorBoundary><CostDashboard active={!focusMode && docVisible} project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
                 {leftPane === 'atelier' && <ChunkErrorBoundary><AtelierPanel /></ChunkErrorBoundary>}
                 {leftPane === 'craft-apps' && <ChunkErrorBoundary><CraftAppsPanel key="craft-surface" initialApp={craftAppFocus} initialTab="apps" /></ChunkErrorBoundary>}
                 {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
-                {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel /></ChunkErrorBoundary>}
-                {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline /></ChunkErrorBoundary>}
-                {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard /></ChunkErrorBoundary>}
+                {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
+                {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
+                {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
                 {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}
                 {leftPane === 'provider-settings' && <ChunkErrorBoundary><ProviderSettings /></ChunkErrorBoundary>}
                 {leftPane === 'mcp-config' && <ChunkErrorBoundary><MCPConfigPanel /></ChunkErrorBoundary>}

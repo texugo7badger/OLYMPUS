@@ -376,6 +376,8 @@ async function computeEpisodes(req?: Request) {
   const before = url?.searchParams.get('before') ?? null;
   const since = url?.searchParams.get('since') ?? null;
   const include = (url?.searchParams.get('include') ?? 'all') as 'live' | 'vault' | 'all';
+  // v0.1.27 — a project tab's timeline asks for its own events only.
+  const project = String(url?.searchParams.get('project') || '').trim().toLowerCase() || null;
 
   const live = include === 'vault' ? [] : readLiveEpisodes();
   const bus = include === 'vault' ? [] : readBusEpisodes();
@@ -385,6 +387,12 @@ async function computeEpisodes(req?: Request) {
   );
 
   let rows = all;
+  if (project) {
+    rows = rows.filter((e: any) => {
+      const rowProject = e?.project ?? e?.meta?.project ?? null;
+      return typeof rowProject === 'string' && rowProject.toLowerCase() === project;
+    });
+  }
   if (since) {
     const sinceMs = new Date(since).getTime();
     if (Number.isFinite(sinceMs)) rows = rows.filter((e) => new Date(e.ts).getTime() > sinceMs);

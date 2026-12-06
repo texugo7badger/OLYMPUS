@@ -494,6 +494,23 @@ export default function SettingsDialog() {
   const [builderGods, setBuilderGods] = useState<Record<string, string> | undefined>(undefined);
   const [overrideCount, setOverrideCount] = useState(0);
   const [clearingOverrides, setClearingOverrides] = useState(false);
+  // v0.1.27 — Budget-only + the honest project ceiling (hardware ∩ quota).
+  const [guardMode, setGuardMode] = useState<'budget' | 'open' | null>(null);
+  const [guardAllowBalanced, setGuardAllowBalanced] = useState(true);
+  const [projectLimit, setProjectLimit] = useState<null | {
+    maxOpenProjects: number;
+    maxConcurrentWalks: number;
+    maxConcurrentHops: number;
+    activeWalks: number;
+    remainingWalks: number;
+    blocked: boolean;
+    overLimit: boolean;
+    hardwareTier: string;
+    accountTier: string;
+    reason: string;
+    hardware: { cores: number; totalMemGB: number; freeMemGB: number };
+    usage: { monthlyPct: number | null; weeklyPct: number | null; h5Pct: number | null };
+  }>(null);
 
   // Fix C2: providers loader shared by the mount effect and the
   // "Clear overrides and re-apply" action (so the dropdowns refresh to the
@@ -558,6 +575,21 @@ export default function SettingsDialog() {
       setUsingFallback(true);
     }
   }, [projectSlug]);
+
+  // v0.1.27 — one read on open: the guard mode and the current ceiling.
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    Promise.all([
+      fetch('/api/olympus/budget-guard', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/olympus/project-limit', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([g, l]) => {
+      if (!live) return;
+      if (g?.guard) { setGuardMode(g.guard.mode); setGuardAllowBalanced(g.guard.allowBalanced !== false); }
+      if (l?.limit) setProjectLimit(l.limit);
+    }).catch(() => { /* the card shows the known defaults */ });
+    return () => { live = false; };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -756,6 +788,27 @@ export default function SettingsDialog() {
       setError(e.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  // v0.1.27 — toggle the server-side guard. Budget-only is the calm state;
+  // "open" is the explicit unlock for Quality/Ultra/Zen.
+  const setGuard = async (mode: 'budget' | 'open', allowBalanced = guardAllowBalanced) => {
+    try {
+      const r = await fetch('/api/olympus/budget-guard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, allowBalanced }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      setGuardMode(d.guard.mode);
+      setGuardAllowBalanced(d.guard.allowBalanced !== false);
+      toast.success(mode === 'budget' ? 'Budget-only enabled' : 'Quality/Ultra unlocked', {
+        description: mode === 'budget' ? 'Quality, Ultra and Zen are blocked until you unlock them.' : 'Expensive tiers are allowed again — watch the weekly window.',
+      });
+    } catch (e: any) {
+      toast.error('Failed to update the budget guard', { description: e?.message || String(e) });
     }
   };
 
@@ -1287,6 +1340,83 @@ export default function SettingsDialog() {
 	                })}
 	              </div>
 	            </section>
+
+            {/* v0.1.27 — BUDGET-ONLY + THE SMART PROJECT LIMIT. One
+                server-side guard, one honest ceiling derived from the
+                machine and the GO window. */}
+            <section>
+              <div className="flex items-center gap-2 mb-2">
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Budget & project limit</h3>
+                <span className={cn(
+                  'ml-auto rounded px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide',
+                  guardMode === 'open'
+                    ? 'bg-olympus-amber-soft/15 text-olympus-amber-soft'
+                    : 'bg-olympus-green/15 text-olympus-green',
+                )}>
+                  {guardMode === 'open' ? 'unlocked' : 'budget-only'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void setGuard('budget')}
+                  aria-pressed={guardMode !== 'open'}
+                  className={cn(
+                    'rounded-md border px-2 py-1.5 text-left text-[9px] font-mono transition-colors',
+                    guardMode !== 'open'
+                      ? 'border-olympus-green/40 bg-olympus-green/10 text-olympus-green'
+                      : 'border-olympus-gold/15 text-olympus-text-dim hover:border-olympus-gold/30',
+                  )}
+                >
+                  <span className="block font-semibold">Budget-only</span>
+                  <span className="block opacity-70">GO Budget/Balanced; Quality, Ultra and Zen blocked.</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void setGuard('open')}
+                  aria-pressed={guardMode === 'open'}
+                  className={cn(
+                    'rounded-md border px-2 py-1.5 text-left text-[9px] font-mono transition-colors',
+                    guardMode === 'open'
+                      ? 'border-olympus-amber-soft/50 bg-olympus-amber-soft/10 text-olympus-amber-soft'
+                      : 'border-olympus-gold/15 text-olympus-text-dim hover:border-olympus-gold/30',
+                  )}
+                >
+                  <span className="block font-semibold">Unlock Quality/Ultra</span>
+                  <span className="block opacity-70">Explicit opt-in for the expensive tiers.</span>
+                </button>
+              </div>
+              <label className="mt-1.5 flex items-center gap-2 text-[9px] font-mono text-olympus-text-dim">
+                <input
+                  type="checkbox"
+                  checked={guardAllowBalanced}
+                  onChange={(e) => void setGuard(guardMode === 'open' ? 'open' : 'budget', e.target.checked)}
+                  className="accent-olympus-gold"
+                />
+                Allow Balanced in budget-only mode
+              </label>
+              {projectLimit && (
+                <div className="mt-2 rounded-md border border-olympus-gold/10 bg-olympus-card/50 p-2 text-[9px] font-mono leading-relaxed text-olympus-text-dim">
+                  <div className="flex items-center gap-2">
+                    <span className="text-olympus-gold">project ceiling</span>
+                    <span className="ml-auto tabular-nums text-olympus-text">
+                      {projectLimit.activeWalks} running · {projectLimit.maxConcurrentWalks} max · {projectLimit.remainingWalks} free
+                    </span>
+                  </div>
+                  <div className="mt-0.5">
+                    {projectLimit.hardwareTier} · {projectLimit.hardware.cores} cores / {projectLimit.hardware.totalMemGB} GB
+                    {' · '}account {projectLimit.accountTier}
+                    {projectLimit.usage.weeklyPct != null ? ` · weekly ${Math.round(projectLimit.usage.weeklyPct)}%` : ''}
+                  </div>
+                  <div className="mt-0.5 opacity-80">{projectLimit.reason}</div>
+                  {projectLimit.blocked ? (
+                    <div className="mt-1 text-olympus-red">New walks are blocked until the GO window resets.</div>
+                  ) : projectLimit.overLimit ? (
+                    <div className="mt-1 text-olympus-amber-soft">The running campaigns are allowed to finish; a NEW campaign waits for the window.</div>
+                  ) : null}
+                </div>
+              )}
+            </section>
 
             {/* opt-in toggle for real-world
                 benchmark recording. When enabled, each finished run is logged

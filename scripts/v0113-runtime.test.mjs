@@ -102,7 +102,7 @@ ok('M4: the Electron capture surface returns PNG and bounded JPEG frames', () =>
 
 ok('M5: the asset route writes PNG/WebM and keeps frames as fallback', () => {
   const route = src('src/app/api/olympus/marks/assets/route.ts');
-  assert.match(route, /screenshot\./);
+  assert.match(route, /screenshot-/);
   assert.match(route, /recording\.webm/);
   assert.match(route, /libvpx-vp9/);
   assert.match(route, /frames/);

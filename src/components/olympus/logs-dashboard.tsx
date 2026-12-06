@@ -113,13 +113,13 @@ function Card({ label, value, sub, tone }: { label: string; value: string; sub?:
   );
 }
 
-export default function LogsDashboard() {
+export default function LogsDashboard({ project = null }: { project?: string | null }) {
   const language = useLanguage();
   const [data, setData] = useState<LogsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
-  const [lane, setLane] = useState<string>('');
+  const [lane, setLane] = useState<string>(project ?? '');
   const [query, setQuery] = useState('');
   const [selectedHop, setSelectedHop] = useState<LogHop | null>(null);
   const [selectedWalk, setSelectedWalk] = useState<LogWalk | null>(null);
@@ -129,9 +129,14 @@ export default function LogsDashboard() {
   // the dashboard coalesces one refetch per ~1s. The 30s poll is the fallback.
   const [live, setLive] = useState(false);
 
+  // v0.1.27 — a project tab opens on ITS lane; "all lanes" is an explicit
+  // choice, not the default. Switching tabs resets the filter to that tab.
+  useEffect(() => { setLane(project ?? ''); }, [project]);
+
   const load = useCallback(async () => {
     try {
-      const r = await fetch('/api/olympus/logs', { cache: 'no-store' });
+      const qs = lane ? `?lane=${encodeURIComponent(lane)}` : '';
+      const r = await fetch(`/api/olympus/logs${qs}`, { cache: 'no-store' });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
       setData(d as LogsPayload);
@@ -141,7 +146,7 @@ export default function LogsDashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [lane]);
 
   useEffect(() => {
     void load();

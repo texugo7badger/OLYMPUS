@@ -26,8 +26,12 @@ function parseStacks(raw: string): string[] {
     .filter(Boolean);
 }
 
-export function getActiveContext(): ActiveContext {
-  const envSlug = String(process.env.OLYMPUS_ACTIVE_PROJECT || '').trim();
+/**
+ * v0.1.27 — an explicit tab project wins over the global pointer. Retrieval
+ * for a background tab must never read another project's stacks.
+ */
+export function getActiveContext(explicitProject?: string | null): ActiveContext {
+  const envSlug = String(explicitProject ?? process.env.OLYMPUS_ACTIVE_PROJECT ?? '').trim();
   const envStacks = String(process.env.OLYMPUS_ACTIVE_STACK || '')
     .split(',')
     .map((s) => s.trim())

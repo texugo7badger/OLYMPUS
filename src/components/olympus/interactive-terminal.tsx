@@ -1569,7 +1569,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
       actionAbortRef.current = controller;
       const res = await fetch('/api/olympus/action', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-olympus-language': getLanguage() },
-        body: JSON.stringify({ action: 'prompt', text: fullText, context: contextText?.trim() || undefined, conversationId: conversationIdRef.current, unattended: unattendedEnabled() }),
+        body: JSON.stringify({ action: 'prompt', text: fullText, context: contextText?.trim() || undefined, conversationId: conversationIdRef.current, project: projectSlug ?? undefined, unattended: unattendedEnabled() }),
         signal: controller.signal,
       });
       if (!res.body) { addMessage({ type: 'error', text: 'No response stream returned.' }); return; }
@@ -1897,7 +1897,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     setAwaitingAnswer(false);
     fetch('/api/olympus/action', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'answer', text: choice, context: ctxTrim || undefined, conversationId: conversationIdRef.current }),
+      body: JSON.stringify({ action: 'answer', text: choice, context: ctxTrim || undefined, conversationId: conversationIdRef.current, project: projectSlug ?? undefined }),
     }).catch(() => {});
   }, [addMessage]);
 
@@ -1910,7 +1910,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     if (ctx) {
       fetch('/api/olympus/action', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'context', text: ctx, conversationId: conversationIdRef.current }),
+        body: JSON.stringify({ action: 'context', text: ctx, conversationId: conversationIdRef.current, project: projectSlug ?? undefined }),
       }).catch(() => {});
     }
   }, [context, addMessage]);
@@ -2370,7 +2370,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
       const res = await fetch('/api/olympus/action', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reset-session', conversationId: staleConversationId, handoff: handoff || undefined }),
+        body: JSON.stringify({ action: 'reset-session', conversationId: staleConversationId, project: projectSlug ?? undefined, handoff: handoff || undefined }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) {

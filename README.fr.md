@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.26 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.27 · README.fr.md</sub>
 
-> ****v0.1.26 — Stratégies par projet, pause réelle et tiers GO request-aware.** Chaque projet a sa stratégie (`project-strategies.json`) : AIME et 7badger tournent indépendamment, et Settings, la statusbar, le Parthénon et l’entretien d’Apollon suivent l’onglet actif. La pause tue le groupe de processus du walker et le lock de la lane ; le warden d’Atlas refuse de relancer une lane en pause avant Resume. Budget/Balanced restent sur des lanes à haut request (Hy4 Flash 60 700 ; DeepSeek V4.1 Flash 43 300 ; MiMo-Flash 30 100 ; GLM-5.3-Flash 6 320 ; GPT-6 Luna 4 230) ; Kimi K3.1 Pro sort de Quality après 13,6 % du cap mensuel. Qwen3.8 Flash gagne les benchmarks frontend, mais OpenCode 2.4.5 renvoie 401 sur sa route Go Anthropic ; GLM-5.3-Flash est la lane frontend fonctionnelle. DeepSeek V4 Pro fait 1 040 req/5h ; V4.1 Flash reste le default planner/backend. L’entretien recalcule par hop/walk et recommande Budget/Balanced ; le default global est Budget. Runtime 72/72 ; hygiene 9/9.**
+> **v0.1.27 — Isolation par projet et Budget Guard.** Chaque onglet envoie son projet explicitement (bureau, mobile et studio) ; le serveur ne retombe jamais sur le projet global, et coût, benchmarks, logs et activité sont filtrés par projet. L'état du panneau est restauré par onglet. Budget-only est le défaut : Quality, Ultra et Zen exigent un déverrouillage explicite ; la limite de projets est MIN(matériel, quota GO) et ne bloque que les nouvelles campagnes. Les lanes inactives dorment après 2 min (10 min pour le projet actif, max 2) et se réveillent seules ; un tour ou un walk en cours n'est jamais coupé. Le mode créatif a des onglets projet et le mobile montre tous les projets. OpenCode 2.4.5 ; runtime 75/75.**
 
 ## Démarrage rapide
 
@@ -44,13 +44,13 @@ Autorisez les fournisseurs dans OpenCode une fois (OLYMPUS n'a pas de champ API 
 
 ## Écrans
 
-Un écran propre de l'app OLYMPUS en marche : le cerveau et le chat, sans maquette.
+Un écran réel de l'app OLYMPUS avec trois projets ouverts : onglets indépendants, coût par projet et le chat Apollo de l'onglet actif.
 
 <div align="center">
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — l'atlas du cerveau et le chat d'Apollon" /></a>
 
-<sub>**OLYMPUS** · le cerveau 3D à gauche, le chat d'Apollon à droite.</sub>
+<sub>**OLYMPUS** · onglets AIME/7badger/subalchemy, coût par projet et le chat Apollo de l'onglet actif.</sub>
 
 </div>
 
@@ -76,7 +76,7 @@ La différence n'est pas un coupon de réduction : ce sont des cache hits, le ro
 
 ## Dernière version
 
-**v0.1.26 — Stratégies par projet, pause réelle et tiers GO request-aware.** Chaque projet a sa stratégie (`project-strategies.json`) : AIME et 7badger tournent indépendamment, et Settings, la statusbar, le Parthénon et l’entretien d’Apollon suivent l’onglet actif. La pause tue le groupe de processus du walker et le lock de la lane ; le warden d’Atlas refuse de relancer une lane en pause avant Resume. Budget/Balanced restent sur des lanes à haut request (Hy4 Flash 60 700 ; DeepSeek V4.1 Flash 43 300 ; MiMo-Flash 30 100 ; GLM-5.3-Flash 6 320 ; GPT-6 Luna 4 230) ; Kimi K3.1 Pro sort de Quality après 13,6 % du cap mensuel. Qwen3.8 Flash gagne les benchmarks frontend, mais OpenCode 2.4.5 renvoie 401 sur sa route Go Anthropic ; GLM-5.3-Flash est la lane frontend fonctionnelle. DeepSeek V4 Pro fait 1 040 req/5h ; V4.1 Flash reste le default planner/backend. L’entretien recalcule par hop/walk et recommande Budget/Balanced ; le default global est Budget. Runtime 72/72 ; hygiene 9/9.
+v0.1.27 — Isolation par projet et Budget Guard.** Chaque onglet envoie son projet explicitement (bureau, mobile et studio) ; le serveur ne retombe jamais sur le projet global, et coût, benchmarks, logs et activité sont filtrés par projet. L'état du panneau est restauré par onglet. Budget-only est le défaut : Quality, Ultra et Zen exigent un déverrouillage explicite ; la limite de projets est MIN(matériel, quota GO) et ne bloque que les nouvelles campagnes. Les lanes inactives dorment après 2 min (10 min pour le projet actif, max 2) et se réveillent seules ; un tour ou un walk en cours n'est jamais coupé. Le mode créatif a des onglets projet et le mobile montre tous les projets. OpenCode 2.4.5 ; runtime 75/75.
 
 ## Architecture en un coup d'œil
 
@@ -305,4 +305,4 @@ Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)]
 
 </div>
 
-<sub>OLYMPUS v0.1.26 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+<sub>OLYMPUS v0.1.27 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>

@@ -103,58 +103,58 @@ const SVG_LABELS = {
   en: {
     guideTitle: 'QUICK START', guideSub: 'from a clean clone to the first walk',
     steps: ['1 CLONE', '2 BUILD', '3 CONNECT', '4 STRATEGY', '5 ASK APOLLO'],
-    screensTitle: 'SCREENS', screensSub: 'one machine · brain · chat · terminal',
-    panes: ['BRAIN ATLAS', 'APOLLO CHAT', 'TERMINAL'],
-    paneSub: ['gods · instincts · knowledge', 'plan · dispatch · walk report', 'shared live · port 3740'],
+    screensTitle: 'SCREENS', screensSub: 'multi-project tabs · per-project cost · one Apollo terminal',
+    panes: ['PROJECT TABS + BRAIN', 'APOLLO CHAT · TAB-SCOPED', 'COST + LANES'],
+    paneSub: ['aime · 7badger · subalchemy', 'routing pinned to the project', 'per-project spend · idle lane sleep'],
   },
   'pt-BR': {
     guideTitle: 'INÍCIO RÁPIDO', guideSub: 'de um clone limpo ao primeiro walk',
     steps: ['1 CLONE', '2 BUILD', '3 CONECTA', '4 ESTRATÉGIA', '5 PERGUNTA AO APOLO'],
-    screensTitle: 'ECRÃS', screensSub: 'uma máquina · cérebro · chat · terminal',
-    panes: ['ATLAS DO CÉREBRO', 'CHAT DO APOLO', 'TERMINAL'],
-    paneSub: ['deuses · instintos · conhecimento', 'plano · dispatch · relatório do walk', 'partilhado ao vivo · porta 3740'],
+    screensTitle: 'ECRÃS', screensSub: 'abas multiprojeto · custo por projeto · um terminal Apollo',
+    panes: ['ABAS + CÉREBRO', 'CHAT DO APOLO · POR ABA', 'CUSTO + LANES'],
+    paneSub: ['aime · 7badger · subalchemy', 'encaminhamento fixo ao projeto', 'gasto por projeto · lane dorme'],
   },
   es: {
     guideTitle: 'INICIO RÁPIDO', guideSub: 'de un clon limpio al primer walk',
     steps: ['1 CLONA', '2 COMPILA', '3 CONECTA', '4 ESTRATEGIA', '5 PREGUNTA A APOLO'],
-    screensTitle: 'PANTALLAS', screensSub: 'una máquina · cerebro · chat · terminal',
-    panes: ['ATLAS DEL CEREBRO', 'CHAT DE APOLO', 'TERMINAL'],
-    paneSub: ['dioses · instintos · conocimiento', 'plan · dispatch · informe del walk', 'compartido en vivo · puerto 3740'],
+    screensTitle: 'PANTALLAS', screensSub: 'pestañas multiproyecto · coste por proyecto · un terminal Apollo',
+    panes: ['PESTAÑAS + CEREBRO', 'CHAT DE APOLO · POR PESTAÑA', 'COSTE + LANES'],
+    paneSub: ['aime · 7badger · subalchemy', 'enrutado fijado al proyecto', 'gasto por proyecto · lane duerme'],
   },
   fr: {
     guideTitle: 'DÉMARRAGE RAPIDE', guideSub: "d'un clone propre au premier walk",
     steps: ['1 CLONE', '2 COMPILE', '3 CONNECTE', '4 STRATÉGIE', '5 DEMANDE À APOLLON'],
-    screensTitle: 'ÉCRANS', screensSub: 'une machine · cerveau · chat · terminal',
-    panes: ['ATLAS DU CERVEAU', 'CHAT D’APOLLON', 'TERMINAL'],
-    paneSub: ['dieux · instincts · savoir', 'plan · dispatch · rapport de walk', 'partagé en direct · port 3740'],
+    screensTitle: 'ÉCRANS', screensSub: 'onglets multiprojet · coût par projet · un terminal Apollon',
+    panes: ['ONGLETS + CERVEAU', 'CHAT D’APOLLON · PAR ONGLET', 'COÛT + LANES'],
+    paneSub: ['aime · 7badger · subalchemy', 'routage fixé au projet', 'dépense par projet · lane en veille'],
   },
   de: {
     guideTitle: 'SCHNELLSTART', guideSub: 'vom sauberen Clone zum ersten Walk',
     steps: ['1 KLONEN', '2 BAUEN', '3 VERBINDEN', '4 STRATEGIE', '5 APOLLO FRAGEN'],
-    screensTitle: 'BILDSCHIRME', screensSub: 'eine Maschine · Gehirn · Chat · Terminal',
-    panes: ['GEHIRN-ATLAS', 'APOLLO-CHAT', 'TERMINAL'],
-    paneSub: ['Götter · Instinkte · Wissen', 'Plan · Dispatch · Walk-Bericht', 'live geteilt · Port 3740'],
+    screensTitle: 'BILDSCHIRME', screensSub: 'Multi-Projekt-Tabs · Kosten pro Projekt · ein Apollo-Terminal',
+    panes: ['TABS + GEHIRN', 'APOLLO-CHAT · TAB-GEBUNDEN', 'KOSTEN + LANES'],
+    paneSub: ['aime · 7badger · subalchemy', 'Routing an das Projekt gebunden', 'Ausgaben pro Projekt · Lane schläft'],
   },
   ja: {
     guideTitle: 'クイックスタート', guideSub: 'クリーンな clone から最初の walk まで',
     steps: ['1 クローン', '2 ビルド', '3 接続', '4 戦略', '5 アポロンに聞く'],
-    screensTitle: 'スクリーン', screensSub: '1台のマシン · 脳 · チャット · ターミナル',
-    panes: ['脳のアトラス', 'アポロンとのチャット', 'ターミナル'],
-    paneSub: ['神 · インスティンクト · 知識', '計画 · dispatch · walk レポート', 'ライブ共有 · ポート 3740'],
+    screensTitle: 'スクリーン', screensSub: 'マルチプロジェクトタブ · プロジェクト別コスト · 1つのApollo端末',
+    panes: ['タブ + ブレイン', 'Apolloチャット · タブ単位', 'コスト + レーン'],
+    paneSub: ['aime · 7badger · subalchemy', 'プロジェクトに固定されたルーティング', 'プロジェクト別支出 · レーン休止'],
   },
   zh: {
     guideTitle: '快速开始', guideSub: '从干净克隆到第一次 walk',
     steps: ['1 克隆', '2 构建', '3 连接', '4 策略', '5 询问 APOLLO'],
-    screensTitle: '界面', screensSub: '一台机器 · 大脑 · 聊天 · 终端',
-    panes: ['大脑图谱', 'APOLLO 聊天', '终端'],
-    paneSub: ['神 · 本能 · 知识', '计划 · dispatch · walk 报告', '实时共享 · 端口 3740'],
+    screensTitle: '界面', screensSub: '多项目标签页 · 按项目成本 · 一个 Apollo 终端',
+    panes: ['标签页 + 大脑', 'Apollo 对话 · 按标签页', '成本 + 通道'],
+    paneSub: ['aime · 7badger · subalchemy', '路由固定到项目', '按项目支出 · 通道休眠'],
   },
   ar: {
     guideTitle: 'بدء سريع', guideSub: 'من استنساخ نظيف إلى أول مسار',
     steps: ['1 استنساخ', '2 بناء', '3 اتصال', '4 استراتيجية', '5 اسأل أبولو'],
-    screensTitle: 'الشاشات', screensSub: 'جهاز واحد · الدماغ · المحادثة · الطرفية',
-    panes: ['أطلس الدماغ', 'محادثة أبولو', 'الطرفية'],
-    paneSub: ['الآلهة · الغرائز · المعرفة', 'الخطة · الإرسال · تقرير المسار', 'مشترك مباشر · المنفذ 3740'],
+    screensTitle: 'الشاشات', screensSub: 'تبويبات متعددة المشاريع · تكلفة لكل مشروع · طرفية Apollo واحدة',
+    panes: ['التبويبات + الدماغ', 'محادثة أبولو · حسب التبويب', 'التكلفة + المسارات'],
+    paneSub: ['aime · 7badger · subalchemy', 'التوجيه مثبت على المشروع', 'الإنفاق لكل مشروع · نوم المسار'],
   },
 };
 
@@ -202,6 +202,8 @@ ${art}`;
     <rect x="640" y="242" width="280" height="52" rx="8" fill="#0B0E14" stroke="#6BAEB5" stroke-opacity="0.3"/>
     <text x="654" y="263" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#8A93A6"${rtl}>5 hops · 3 demigods · forecast</text>
     <text x="654" y="280" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#7BAE8E">$0 free lane · 60 min</text>
+    <text x="614" y="322" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#D4A574"${rtl}>project pinned · aime</text>
+    <text x="614" y="338" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6"${rtl}>no cross-tab context</text>
   </g>`;
   const term = `  <g font-family="ui-monospace, Menlo, monospace" font-size="9">
     <text x="1014" y="196" fill="#7BAE8E">$ olympus start</text>
@@ -209,12 +211,25 @@ ${art}`;
     <text x="1014" y="236" fill="#8A93A6">hop 1/5 · atlas</text>
     <text x="1014" y="256" fill="#8A93A6">hop 2/5 · hephaestus</text>
     <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
-    <rect x="1010" y="290" width="8" height="12" fill="#D4A574"/>
+    <text x="1014" y="310" fill="#67C9E8">cost · aime $0.61</text>
+    <text x="1014" y="326" fill="#8A93A6">lane · warm 10m → sleep</text>
+    <rect x="1010" y="338" width="8" height="10" fill="#D4A574"/>
+  </g>`;
+  // v0.1.27 — the tab strip is the first thing the eye meets: three projects,
+  // independent lanes, one active conversation.
+  const tabs = `  <g font-family="ui-monospace, Menlo, monospace" font-size="8.5">
+    <rect x="50" y="88" width="1100" height="18" rx="4" fill="#111722" stroke="#D4A574" stroke-opacity="0.2"/>
+    <rect x="56" y="92" width="72" height="10" rx="2" fill="#D4A574" fill-opacity="0.18"/>
+    <text x="64" y="100" fill="#D4A574">aime</text>
+    <text x="142" y="100" fill="#8A93A6">7badger</text>
+    <text x="228" y="100" fill="#8A93A6">subalchemy</text>
+    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">3 projects · independent</text>
   </g>`;
   return `<svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.screensTitle)}">
   <rect width="1200" height="420" fill="#0B0E14"/>
   <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3"${rtl}>${esc(l.screensTitle)}</text>
   <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6"${rtl}>${esc(l.screensSub)}</text>
+${tabs}
 ${pane(50, l.panes[0], l.paneSub[0], brain)}
 ${pane(430, l.panes[1], l.paneSub[1], chat)}
 ${pane(810, l.panes[2], l.paneSub[2], term)}

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.26 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.27 · README.ja.md</sub>
 
-> ****v0.1.26 — プロジェクト別戦略、本物の一時停止、request-aware GO ティア。** 各プロジェクトが独自の戦略 (`project-strategies.json`) を持ち、AIME と 7badger は独立して実行されます。Settings、ステータスバー、パルテノン、Apollo インタビューはアクティブタブに従います。一時停止は walker のプロセスグループと lane ロックを停止し、Atlas warden は Resume まで再開しません。Budget/Balanced は高 request lane（Hy4 Flash 60,700、DeepSeek V4.1 Flash 43,300、MiMo-Flash 30,100、GLM-5.3-Flash 6,320、GPT-6 Luna 4,230）を使用。Kimi K3.1 Pro は月間キャップの13.6%を消費したため Quality から外れました。Qwen3.8 Flash はフロントエンド benchmarks で勝ちますが、OpenCode 2.4.5 の Go Anthropic ルートは401を返すため、GLM-5.3-Flash が実用的な frontend lane です。DeepSeek V4 Pro は 1,040 req/5h、V4.1 Flash が planner/backend の default のままです。インタビューは hop/walk ごとに再計算し Budget/Balanced を推奨。グローバル default は Budget。Runtime 72/72、hygiene 9/9。**
+> **v0.1.27 — プロジェクト分離と Budget Guard。** 各タブは自分のプロジェクトを明示的に送信し（デスクトップ、モバイル、studio）、サーバーはグローバルプロジェクトにフォールバックしません。コスト、ベンチマーク、ログ、アクティビティはプロジェクト別にフィルタされます。パネル状態はタブごとに復元されます。Budget-only が既定で、Quality/Ultra/Zen は明示的な解除が必要です。プロジェクト上限は MIN(ハードウェア, GO 枠) で、新規キャンペーンのみブロックします。アイドル lane は 2 分でスリープ（アクティブは 10 分、最大 2 本）し、次回に自動で起きます。実行中の turn/walk は決して切断しません。クリエイティブモードにプロジェクトタブ、モバイルに全プロジェクト表示を追加。OpenCode 2.4.5、runtime 75/75。**
 
 ## クイックスタート
 
@@ -44,13 +44,13 @@ chmod +x OLYMPUS-*.AppImage
 
 ## スクリーン
 
-動作中の OLYMPUS アプリのクリーンな画面。脳とチャット、モックアップはありません。
+3 つのプロジェクトを開いた OLYMPUS の実画面：独立したタブ、プロジェクト別コスト、アクティブタブの Apollo チャット。
 
 <div align="center">
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — 脳のアトラスとアポロンとのチャット" /></a>
 
-<sub>**OLYMPUS** · 左に 3D の脳、右にアポロンとのチャット。</sub>
+<sub>**OLYMPUS** · AIME/7badger/subalchemy タブ、プロジェクト別コスト、アクティブタブの Apollo チャット。</sub>
 
 </div>
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-**v0.1.26 — プロジェクト別戦略、本物の一時停止、request-aware GO ティア。** 各プロジェクトが独自の戦略 (`project-strategies.json`) を持ち、AIME と 7badger は独立して実行されます。Settings、ステータスバー、パルテノン、Apollo インタビューはアクティブタブに従います。一時停止は walker のプロセスグループと lane ロックを停止し、Atlas warden は Resume まで再開しません。Budget/Balanced は高 request lane（Hy4 Flash 60,700、DeepSeek V4.1 Flash 43,300、MiMo-Flash 30,100、GLM-5.3-Flash 6,320、GPT-6 Luna 4,230）を使用。Kimi K3.1 Pro は月間キャップの13.6%を消費したため Quality から外れました。Qwen3.8 Flash はフロントエンド benchmarks で勝ちますが、OpenCode 2.4.5 の Go Anthropic ルートは401を返すため、GLM-5.3-Flash が実用的な frontend lane です。DeepSeek V4 Pro は 1,040 req/5h、V4.1 Flash が planner/backend の default のままです。インタビューは hop/walk ごとに再計算し Budget/Balanced を推奨。グローバル default は Budget。Runtime 72/72、hygiene 9/9。
+v0.1.27 — プロジェクト分離と Budget Guard。** 各タブは自分のプロジェクトを明示的に送信し（デスクトップ、モバイル、studio）、サーバーはグローバルプロジェクトにフォールバックしません。コスト、ベンチマーク、ログ、アクティビティはプロジェクト別にフィルタされます。パネル状態はタブごとに復元されます。Budget-only が既定で、Quality/Ultra/Zen は明示的な解除が必要です。プロジェクト上限は MIN(ハードウェア, GO 枠) で、新規キャンペーンのみブロックします。アイドル lane は 2 分でスリープ（アクティブは 10 分、最大 2 本）し、次回に自動で起きます。実行中の turn/walk は決して切断しません。クリエイティブモードにプロジェクトタブ、モバイルに全プロジェクト表示を追加。OpenCode 2.4.5、runtime 75/75。
 
 ## アーキテクチャ概観
 
@@ -305,4 +305,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.26 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.27 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

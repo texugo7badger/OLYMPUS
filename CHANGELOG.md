@@ -2,6 +2,48 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.27] — 2026-12-06
+
+### Project Isolation & Budget Guard
+
+- **Explicit project routing:** the desktop terminal, the phone and the
+  studio send the project they own with every prompt. The action route
+  validates it against the vault and never falls back to the globally active
+  project; intake, retrieval, status and the model lane all follow the tab.
+  The conversation map persists the project, so a warm process with one fixed
+  cwd still attributes each turn correctly.
+- **Per-project reports:** the cost ledger joins `session_id` to the
+  conversation project, hop telemetry is read for every project (not only the
+  active one), and Cost, Benchmarks, Logs and Activity accept `?project=` /
+  `?lane=` filters. The panels pass the active tab's slug by default; "all
+  lanes" is an explicit choice.
+- **Per-tab pane state:** `leftPane`, `rightTab` and the per-tab UI memory are
+  saved on switch and restored when the tab returns. A background tab's
+  Cost/Logs/Benchmarks/Activity view never leaks into the foreground tab.
+- **Budget-only by default:** Quality, Ultra and Zen are blocked unless the
+  user unlocks them (`~/.olympus/budget-guard.json` or Settings). GO Budget,
+  GO Balanced and local remain allowed. `apply-strategy` enforces the same
+  guard; a project strategy cannot opt itself into an expensive tier.
+- **Smart project ceiling:** the limit is MIN(hardware, GO quota). Hardware
+  weighs cores, total/free RAM and load; the account weighs the 5h, weekly and
+  monthly windows. New campaigns above the ceiling are refused with the
+  reason; existing campaigns always resume. `GET /api/olympus/project-limit`
+  exposes the decision, and Settings shows it.
+- **Idle lanes sleep, active lanes stay warm:** a per-project `opencode serve`
+  sleeps after 2 minutes of background idleness (10 minutes for the active
+  project, at most 2 warm lanes) and wakes on the next hop. A running turn or
+  a live walk supervisor is never cut. Closing a tab hibernates its lane and
+  preview only when no walk owns it. `GET/POST /api/olympus/lanes` exposes the
+  state and an explicit sleep/hibernate action.
+- **Creative mode + mobile follow the tabs:** the immersive studio has a
+  project tab strip and clears/rebuilds the constellation on switch. The phone
+  shows every open project with status and hop count, and `/m/studio` has a
+  project selector. Mobile prompts carry the project.
+- **Honest limits:** process/cwd isolation (one `opencode serve` per project
+  with its own OS process boundary) remains the v0.1.28 slice; v0.1.27 closes
+  the data/UI isolation. A context reset still restarts the shared chat serve;
+  the hop-lane servers are per project. Runtime: 75/75.
+
 ## [v0.1.26] — 2026-12-06
 
 ### Project strategies, real pause & request-aware GO tiers

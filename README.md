@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.26 — Project strategies, real pause & request-aware GO tiers.** Every project owns its strategy (`project-strategies.json`): AIME and 7badger run independently, and Settings, the statusbar, the Parthenon and the Apollo interview follow the active tab. Pause now kills the walker's process group and lane lock, and the Atlas warden refuses to restart a paused lane until Resume. Budget/Balanced stay on high-request lanes (Hy4 Flash 60,700; DeepSeek V4.1 Flash 43,300; MiMo-Flash 30,100; GLM-5.3-Flash 6,320; GPT-6 Luna 4,230); Kimi K3.1 Pro is out of Quality after a 13.6%-monthly burn. Qwen3.8 Flash wins the frontend benchmarks but OpenCode 2.4.5 returns 401 on its Go Anthropic route; GLM-5.3-Flash is the working frontend lane. DeepSeek V4 Pro is 1,040 req/5h; V4.1 Flash remains the planner/backend default. The interview reprices per hop/walk and recommends Budget/Balanced; global default is Budget. Runtime 72/72; hygiene 9/9.
+**v0.1.27 — Project Isolation & Budget Guard.** Every open tab owns its routing: the terminal, the phone and the studio send the project explicitly, the action route never falls back to a globally active project, and cost, benchmarks, logs and activity are filtered per project. Pane state (left pane + right tab + filters) is restored per tab. Budget-only is the default: Quality, Ultra and Zen require an explicit unlock; the project ceiling is MIN(hardware, GO quota) and blocks only NEW campaigns, never the ones already running. Idle lane servers sleep after 2 minutes (the active project gets 10, cap 2 warm lanes) and wake on demand; closing a tab releases its idle runtime unless a walk is still alive. Creative mode gained project tabs; the phone gained a multi-project status strip and a studio project selector. OpenCode remains 2.4.5.
 
 ## Architecture at a glance
 
@@ -134,9 +134,9 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**72 PASS / 0 FAIL / 0 declared skip** across 72 suites is the v0.1.17 stable
-gate (37 public in a clean clone; the tracked-local suites need the live
-app/vault). The previous v0.1.2 gate was 57/57.
+**75 PASS / 0 FAIL / 0 declared skip** across 75 suites is the v0.1.27 stable
+gate (41 public in a clean clone; the tracked-local suites need the live
+app/vault). The previous v0.1.17 gate was 72/72.
 `npm run hygiene -- --battery` runs all nine gates (typescript, lint, docs,
 i18n, strategy-sync, privacy, suite-manifest, audit-high, extension-audit).
 The 100-hop deterministic

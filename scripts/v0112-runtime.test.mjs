@@ -141,7 +141,7 @@ ok('G6: the GO console is isolated in its own window with a crash boundary', () 
   assert.match(preload, /setInterval\(readAndSend, 30_000\)/);
   const frames = src('src/components/olympus/custom-frames.tsx');
   assert.match(frames, /openGoConsole/);
-  assert.match(frames, /GO console runs in its own window/);
+  assert.match(frames, /isolated from the OLYMPUS renderer/);
   const raw = src('src/app/api/olympus/go-usage/console/raw/route.ts');
   assert.match(raw, /parseGoConsoleText/);
 });

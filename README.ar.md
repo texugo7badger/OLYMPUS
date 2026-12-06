@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.26 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.27 · README.ar.md</sub>
 
-> ****v0.1.26 — استراتيجيات لكل مشروع، إيقاف حقيقي، وفئات GO واعية بالطلبات.** كل مشروع يملك استراتيجيته (`project-strategies.json`): AIME و7badger يعملان باستقلال، وSettings وشريط الحالة والبانثيون ومقابلة Apollo تتبع التبويب النشط. الإيقاف يقتل مجموعة عمليات الـ walker وقفل الـ lane، وwarden أطلس يرفض إعادة تشغيل lane موقوفة حتى Resume. Budget/Balanced يبقيان على lanes عالية الطلبات (Hy4 Flash 60,700؛ DeepSeek V4.1 Flash 43,300؛ MiMo-Flash 30,100؛ GLM-5.3-Flash 6,320؛ GPT-6 Luna 4,230)؛ أُخرج Kimi K3.1 Pro من Quality بعد استهلاك 13.6% من سقف الشهر. Qwen3.8 Flash يتفوق في اختبارات الواجهة لكن OpenCode 2.4.5 يعيد 401 على مسار Go Anthropic؛ GLM-5.3-Flash هو lane الواجهة العملي. DeepSeek V4 Pro لديه 1,040 req/5h؛ ويبقى V4.1 Flash افتراضي planner/backend. المقابلة تعيد الحساب لكل hop/walk وتوصي بـ Budget/Balanced؛ والافتراضي العام Budget. Runtime 72/72؛ hygiene 9/9.**
+> **v0.1.27 — عزل المشاريع وBudget Guard.** كل تبويب يرسل مشروعه صراحةً (سطح المكتب والهاتف والاستوديو)؛ لا يعود الخادم أبداً إلى المشروع العام، وتُصفّى التكلفة والقياسات والسجلات والنشاط حسب المشروع. تُستعاد حالة اللوحة لكل تبويب. Budget-only هو الافتراضي: Quality وUltra وZen تتطلب فتحاً صريحاً؛ حد المشاريع هو MIN(العتاد، حصة GO) ويمنع الحملات الجديدة فقط. مسارات lane الخاملة تنام بعد دقيقتين (10 دقائق للمشروع النشط، بحد أقصى 2) وتستيقظ تلقائياً؛ لا يُقطع turn أو walk قيد التشغيل أبداً. وضع الإبداع حصل على تبويبات مشاريع والهاتف يعرض كل المشاريع. OpenCode 2.4.5؛ runtime 75/75.**
 
 ## بدء سريع
 
@@ -46,13 +46,13 @@ chmod +x OLYMPUS-*.AppImage
 
 ## الشاشات
 
-شاشة نظيفة من تطبيق OLYMPUS العامل: الدماغ والمحادثة، بلا نماذج وهمية.
+صورة حقيقية لتطبيق OLYMPUS مع ثلاثة مشاريع مفتوحة: تبويبات مستقلة، تكلفة لكل مشروع، ومحادثة Apollo للتبويب النشط.
 
 <div align="center">
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — أطلس الدماغ ومحادثة أبولو" /></a>
 
-<sub>**OLYMPUS** · الدماغ ثلاثي الأبعاد على اليسار، ومحادثة أبولو على اليمين.</sub>
+<sub>**OLYMPUS** · تبويبات AIME/7badger/subalchemy، تكلفة لكل مشروع، ومحادثة Apollo للتبويب النشط.</sub>
 
 </div>
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-**v0.1.26 — استراتيجيات لكل مشروع، إيقاف حقيقي، وفئات GO واعية بالطلبات.** كل مشروع يملك استراتيجيته (`project-strategies.json`): AIME و7badger يعملان باستقلال، وSettings وشريط الحالة والبانثيون ومقابلة Apollo تتبع التبويب النشط. الإيقاف يقتل مجموعة عمليات الـ walker وقفل الـ lane، وwarden أطلس يرفض إعادة تشغيل lane موقوفة حتى Resume. Budget/Balanced يبقيان على lanes عالية الطلبات (Hy4 Flash 60,700؛ DeepSeek V4.1 Flash 43,300؛ MiMo-Flash 30,100؛ GLM-5.3-Flash 6,320؛ GPT-6 Luna 4,230)؛ أُخرج Kimi K3.1 Pro من Quality بعد استهلاك 13.6% من سقف الشهر. Qwen3.8 Flash يتفوق في اختبارات الواجهة لكن OpenCode 2.4.5 يعيد 401 على مسار Go Anthropic؛ GLM-5.3-Flash هو lane الواجهة العملي. DeepSeek V4 Pro لديه 1,040 req/5h؛ ويبقى V4.1 Flash افتراضي planner/backend. المقابلة تعيد الحساب لكل hop/walk وتوصي بـ Budget/Balanced؛ والافتراضي العام Budget. Runtime 72/72؛ hygiene 9/9.
+v0.1.27 — عزل المشاريع وBudget Guard.** كل تبويب يرسل مشروعه صراحةً (سطح المكتب والهاتف والاستوديو)؛ لا يعود الخادم أبداً إلى المشروع العام، وتُصفّى التكلفة والقياسات والسجلات والنشاط حسب المشروع. تُستعاد حالة اللوحة لكل تبويب. Budget-only هو الافتراضي: Quality وUltra وZen تتطلب فتحاً صريحاً؛ حد المشاريع هو MIN(العتاد، حصة GO) ويمنع الحملات الجديدة فقط. مسارات lane الخاملة تنام بعد دقيقتين (10 دقائق للمشروع النشط، بحد أقصى 2) وتستيقظ تلقائياً؛ لا يُقطع turn أو walk قيد التشغيل أبداً. وضع الإبداع حصل على تبويبات مشاريع والهاتف يعرض كل المشاريع. OpenCode 2.4.5؛ runtime 75/75.
 
 ## البنية في لمحة
 
@@ -307,6 +307,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.26 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.27 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

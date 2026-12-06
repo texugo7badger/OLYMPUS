@@ -54,6 +54,8 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   const [theme] = useTheme();
   const palette = resolvePalette(theme);
   const activeProject = useOlympus((s) => s.activeProject);
+  const projectTabs = useOlympus((s) => s.projectTabs);
+  const setActiveProjectTab = useOlympus((s) => s.setActiveProjectTab);
   const setLeftPane = useOlympus((s) => s.setLeftPane);
   // v0.0.77 — a hop click opens its info sheet (the same live sheet Recent
   // Activity uses), scoped to the active lane.
@@ -257,12 +259,18 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
       .catch(() => { /* no seed */ });
   }, [activeProject?.path]);
 
+  // v0.1.27 — creative mode follows the ACTIVE TAB, and the tab strip below
+  // lets the user switch projects without leaving the studio. The old
+  // one-shot /projects read pinned the boot project forever.
   useEffect(() => {
-    fetch('/api/olympus/projects', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.active?.slug) setProjectSlug(String(d.active.slug)); })
-      .catch(() => { /* the strip hides */ });
-  }, []);
+    if (activeProject?.slug) setProjectSlug(activeProject.slug);
+  }, [activeProject?.slug]);
+  useEffect(() => {
+    // A project switch is a new constellation: clear the old project's
+    // thoughts and let the seed effect re-read the new lane.
+    seededThoughts.current = false;
+    setThoughts([]);
+  }, [projectSlug]);
 
   // v0.0.64 — the studio mirrors the phone: god + voice are shared.
   useEffect(() => {
@@ -674,6 +682,30 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         <Sparkles size={13} style={{ color: palette.gold }} />
         <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.22em]" style={{ color: palette.gold }}>{t('studio.title', language)}</span>
         <span className="text-[9px] font-mono" style={{ color: palette.textDim }}>{t('studio.subtitle', language)}</span>
+        {projectTabs.length > 0 && (
+          <div className="ml-3 flex min-w-0 items-center gap-1 overflow-x-auto custom-scroll" role="tablist" aria-label={t('tabs.open', language)}>
+            {projectTabs.map((tab) => {
+              const selected = projectSlug === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => { setActiveProjectTab(tab.id); setProjectSlug(tab.id); }}
+                  className="shrink-0 rounded px-2 py-0.5 text-[9px] font-mono transition-colors"
+                  style={{
+                    border: `1px solid ${selected ? palette.gold : `${palette.gold}33`}`,
+                    color: selected ? palette.gold : palette.textDim,
+                    background: selected ? `${palette.gold}14` : 'transparent',
+                  }}
+                >
+                  {tab.project.slug}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <button onClick={onClose} className="ml-auto rounded p-1 hover:opacity-80" aria-label="Close pattern studio" style={{ color: palette.textDim }}>
           <X size={15} />
         </button>

@@ -18,6 +18,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // walk would otherwise hold every new hop and the fixture would "stop early".
 const TEST_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-fixture-home-'));
 process.env.OLYMPUS_HOME = TEST_HOME;
+// v0.1.27 — the fixture asserts the CONCURRENCY cap, not the host's RAM.
+// A real 3-walk machine (or the battery's own Electron + previews) can drop
+// the walker to 1 via isMemoryPressure; pin a healthy signal for the fixture.
+fs.writeFileSync(path.join(TEST_HOME, 'memory-pressure.json'), JSON.stringify({ pressure: false, availableMB: 8192, swapFreeMB: 4096, swapUsedPct: 0, at: new Date().toISOString() }));
 process.on('exit', () => { try { fs.rmSync(TEST_HOME, { recursive: true, force: true }); } catch { /* gone */ } });
 let failures = 0;
 const expect = (name, cond, detail) => {

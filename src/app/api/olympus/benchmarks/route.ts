@@ -29,7 +29,9 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const maxLinesParam = url.searchParams.get('maxLines');
     const maxLines = maxLinesParam ? parseInt(maxLinesParam, 10) : 100_000;
-    const stats = getBenchmarkStats(Number.isFinite(maxLines) ? maxLines : 100_000);
+    // v0.1.27 — ?project=<slug> slices the report to one project tab.
+    const project = String(url.searchParams.get('project') || '').trim().toLowerCase() || null;
+    const stats = getBenchmarkStats(Number.isFinite(maxLines) ? maxLines : 100_000, project);
     return NextResponse.json(stats, {
       headers: {
         'Cache-Control': 'no-store, max-age=0, must-revalidate',

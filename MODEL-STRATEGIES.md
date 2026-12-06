@@ -1,11 +1,19 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.26** · OpenCode **2.4.5** · 4 plan-aware GO tiers · per-project strategies · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.27** · OpenCode **2.4.5** · 4 plan-aware GO tiers · per-project strategies · Budget-only guard · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
 different model lanes, and the strategy decides the lane per god. The global config is written to `opencode.json`; a project may override its
 god map in `~/.olympus/project-strategies.json`. The walker, the chat turn
 and the Settings view read the project map first, then the global config.
+
+**Budget-only (v0.1.27).** The default guard allows `local`, `go-budget` and
+`go-balanced`; `go-quality`, `go-ultra`, the hidden alias and every `zen-*`
+tier require an explicit unlock (`~/.olympus/budget-guard.json`, Settings or
+`apply-strategy --force`). The guard is one server-side file, so a project
+strategy cannot opt itself into an expensive tier behind the user's back. The
+concurrent-project ceiling is separate and honest: MIN(hardware, GO quota);
+it refuses a new campaign only, never a running one.
 
 ## TL;DR
 

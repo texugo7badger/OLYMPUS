@@ -490,7 +490,7 @@ export default function MobileCompanion() {
           res = await mobileFetch('/api/olympus/action', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ action: 'prompt', text: prompt, conversationId: active ? `mobile-${active}` : 'mobile' }),
+            body: JSON.stringify({ action: 'prompt', text: prompt, conversationId: active ? `mobile-${active}` : 'mobile', project: active || undefined }),
             signal: controller.signal,
           }, 30 * 60_000);
           if (res.ok && res.body) break;
@@ -929,6 +929,33 @@ export default function MobileCompanion() {
                 >queue</button>
               </div>
             </div>
+
+            {/* v0.1.27 — the phone sees every open project at once: status,
+                hop count and the active tab. Tapping one switches the deck. */}
+            {projects.length > 1 && (
+              <div className="mt-2 flex gap-1 overflow-x-auto custom-scroll" role="tablist" aria-label={t('tabs.open', language)}>
+                {projects.map((p) => {
+                  const selected = p.slug === active;
+                  const running = p.brief?.status === 'running' || (selected && campaign === 'running');
+                  return (
+                    <button
+                      key={p.slug}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => void switchProject(p.slug)}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-mono ${selected ? 'border-olympus-gold/50 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/15 text-olympus-text-dim'}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${running ? 'bg-olympus-green animate-pulse' : 'bg-olympus-text-dim/40'}`} />
+                      <span className="max-w-[110px] truncate">{p.slug}</span>
+                      {typeof p.brief?.total === 'number' && p.brief.total > 0 && (
+                        <span className="tabular-nums opacity-70">{p.brief.completed ?? 0}/{p.brief.total}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="mt-2 flex items-center gap-2">
               <select value={active} onChange={(e) => void switchProject(e.target.value)} aria-label={t('m.activeProject', language)} className="min-w-0 flex-1 rounded-xl border border-olympus-gold/15 bg-olympus-bg px-3 py-2.5 text-sm outline-none">

@@ -252,7 +252,7 @@ export function appendBenchmarkEntry(row: BenchmarkSessionRow, ts?: string): boo
   }
 }
 
-export function getBenchmarkStats(maxLines: number = 100_000): BenchmarkStats {
+export function getBenchmarkStats(maxLines: number = 100_000, project?: string | null): BenchmarkStats {
   const config = loadBenchmarkConfig();
   let exists = false;
   let sizeBytes = 0;
@@ -277,6 +277,10 @@ export function getBenchmarkStats(maxLines: number = 100_000): BenchmarkStats {
       }
     }
   } catch {}
+
+  // v0.1.27 — a project tab reads only its own rows. Benchmarks have carried
+  // `project` since v0.0.24; the aggregate just never exposed the filter.
+  if (project) entries = entries.filter((e) => e.project === project);
 
   const totalDispatches = entries.length;
   const totalShortCircuits = entries.filter(e => e.short_circuited).length;

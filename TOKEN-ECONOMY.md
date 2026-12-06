@@ -10,6 +10,26 @@
 >
 > The rule of this file: a number without a source is not a number.
 
+## 0. v0.1.27 project isolation & budget guard
+
+A multi-project OLYMPUS must not spend the whole account on one tab, and a
+report must never mix two projects:
+
+| Surface | Rule |
+|---|---|
+| Prompt routing | The tab's project is explicit (`body.project`); the server never falls back to the global pointer for a project turn. |
+| Cost report | `cost.jsonl` rows carry `project` for hop lanes; chat rows join `session_id` → `opencode-sessions.json` → project. `?project=` filters the panel. |
+| Hop telemetry | Every project's `.olympus-hop-telemetry.jsonl` is read; the old active-project-only read hid the background campaign's spend. |
+| Budget guard | Budget-only by default: `local`, `go-budget` and `go-balanced` pass; Quality, Ultra and Zen require an explicit unlock (`~/.olympus/budget-guard.json`). `apply-strategy` and project strategies enforce it. |
+| Project ceiling | `MIN(hardware, GO quota)`: cores, total/free RAM and load on one side; 5h / weekly / monthly windows on the other. Only NEW campaigns are refused; running campaigns resume. |
+| Lane lifecycle | A per-lane `opencode serve` sleeps after 2 min of background idleness (10 min active project, max 2 warm lanes) and wakes on demand. A running turn or live walk is never cut. |
+| Idle preview | A background project's preview stops after 15 min without user activity; the active project is kept. |
+
+The honest gap: v0.1.27 isolates **data and UI**, not the OS process. Each
+project already has its own hop-lane `opencode serve`; the interactive chat
+still shares one warm serve with per-conversation sessions. A process/cwd
+boundary per project is the v0.1.28 slice.
+
 ## 0. v0.1.3 retrieval budget
 
 The local hybrid index is **input-bounded and local**:

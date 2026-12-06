@@ -1166,6 +1166,9 @@ ok('PN40: an explicit lane with no plan is empty, never the newest campaign', ()
 
 
 ok('PN41: each project owns its strategy (AIME budget, 7badger quality)', () => {
+  // v0.1.27 — Quality is behind the Budget-only guard; this test exercises
+  // the per-project quality map, so it explicitly unlocks the guard first.
+  fs.writeFileSync(path.join(process.env.OLYMPUS_HOME, 'budget-guard.json'), JSON.stringify({ mode: 'open', allowBalanced: true }));
   projectStrategies.clearProjectStrategy('aime');
   projectStrategies.clearProjectStrategy('7badger');
   assert.ok(projectStrategies.writeProjectStrategy('aime', 'go-budget'));

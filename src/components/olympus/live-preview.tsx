@@ -62,6 +62,10 @@ export default function LivePreview() {
   const pushEvent = useOlympus(s => s.pushEvent);
   const [status, setStatus] = useState<ProbeStatus | null>(null);
   const [probing, setProbing] = useState(true);
+  // v0.1.27 — a preview that is down gets a real Start button, not only a
+  // terminal tip. This is the same durable #86 manager the header controls.
+  const [startingPreview, setStartingPreview] = useState(false);
+  const [startPreviewError, setStartPreviewError] = useState<string | null>(null);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [markMode, setMarkMode] = useState(false);
   // v0.0.79 — a scoped, expiring share link for the running preview.
@@ -223,6 +227,26 @@ export default function LivePreview() {
       setProbing(false);
     } catch { setStatus((prev) => prev ?? { running: false, port, url: previewUrl, host: null, responseTimeMs: 0 }); setProbing(false); }
   }, [projectSlug, port, previewUrl]);
+
+  const startPreview = useCallback(async () => {
+    if (!projectSlug || startingPreview) return;
+    setStartingPreview(true);
+    setStartPreviewError(null);
+    try {
+      const r = await fetch('/api/olympus/dev-server/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: projectSlug, port }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || d?.result?.error || `start failed (${r.status})`);
+      await probe();
+    } catch (e: any) {
+      setStartPreviewError(e?.message || String(e));
+    } finally {
+      setStartingPreview(false);
+    }
+  }, [projectSlug, port, startingPreview, probe]);
 
   useEffect(() => {
     if (!docVisible) return;
@@ -1114,8 +1138,21 @@ export default function LivePreview() {
                       : activeProject ? `Waiting for ${activeProject.slug}'s dev server at :${port}. Start it with \`npm run dev\` in the project folder.` : `No active project. Select one from the Project Switcher, or the preview defaults to :${port}.`}
                   </p>
                   {!customUrl && !probing && !isRunning && (
-                    <div className="text-[10px] font-mono text-olympus-text-dim bg-olympus-card px-3 py-1.5 rounded-md border border-olympus-gold/10">
-                      <span className="text-olympus-gold">tip:</span> run <code className="text-olympus-green">cd "{resolvedPath ?? '<project>'}" && npm run dev</code>
+                    <div className="flex flex-col items-center gap-2">
+                      <button
+                        onClick={() => void startPreview()}
+                        disabled={startingPreview || !projectSlug}
+                        className="rounded-lg border border-olympus-green/40 bg-olympus-green/10 px-4 py-2 text-[11px] font-mono text-olympus-green transition-colors hover:bg-olympus-green/20 disabled:opacity-50"
+                        data-tip="Start the durable dev server via the #86 manager (deps-first, probe-verified)"
+                      >
+                        {startingPreview ? 'starting preview…' : 'Start preview'}
+                      </button>
+                      <div className="text-[10px] font-mono text-olympus-text-dim bg-olympus-card px-3 py-1.5 rounded-md border border-olympus-gold/10">
+                        <span className="text-olympus-gold">or</span> run <code className="text-olympus-green">cd "{resolvedPath ?? '<project>'}" && npm run dev</code>
+                      </div>
+                      {startPreviewError && (
+                        <p className="max-w-xs break-words text-center text-[10px] font-mono text-olympus-red">{startPreviewError}</p>
+                      )}
                     </div>
                   )}
                   {!customUrl && !probing && !isRunning && status?.pathSource === 'note-stale' && (

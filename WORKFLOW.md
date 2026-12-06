@@ -18,6 +18,33 @@ The retrieval build runs as a background job (`core` skills+knowledge, then
 no curated build matches, and it never enters the catalog without evidence.
 `OLYMPUS_RLM=1` enables the depth-2 recursive envelope (off by default).
 
+## Multi-project isolation (v0.1.27)
+
+One OLYMPUS window can keep several projects open. The contract is:
+
+1. **The tab owns the turn.** The terminal, phone and studio send
+   `project: <slug>`; the action route validates it and skips intake. The
+   global `active-project.json` is only a legacy fallback when no project was
+   sent. Retrieval, status, model lane and the conversation map follow the tab.
+2. **Reports are per project.** Cost joins the conversation's `session_id`;
+   hop telemetry is read for every project; Benchmarks, Logs and Activity
+   accept `?project=` / `?lane=`. Each tab remembers its left pane and right
+   tab, so switching back restores the view.
+3. **Budget is a gate, not a suggestion.** Budget-only is the default; the
+   smart ceiling is MIN(hardware, GO quota). A new campaign above the ceiling
+   is refused with the reason; a running campaign is never killed by the
+   limit. See `GET /api/olympus/project-limit`.
+4. **Idle runtime sleeps.** A per-lane `opencode serve` sleeps after 2 minutes
+   of background idleness (10 minutes for the active project, at most 2 warm
+   lanes) and respawns on the next hop. A running turn or live walk is never
+   cut. Closing a tab hibernates its lane and preview only when no walk owns
+   it (`POST /api/olympus/lanes {action:'hibernate', slug}`).
+5. **Creative and phone follow the same tabs.** The immersive studio has a
+   project strip; the phone lists every open project with status and hops.
+6. **Honest boundary.** Data/UI isolation is v0.1.27. A separate OS process
+   and cwd per interactive project is v0.1.28; the hop lanes are already
+   per-project.
+
 ## Task lifecycle
 
 Every user request follows this path:
