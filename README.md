@@ -55,18 +55,18 @@ llama.cpp or any OpenAI-compatible endpoint ([LOCAL-LLM.md](LOCAL-LLM.md)).
 
 ## Screens
 
-One clean screen from the running OLYMPUS app: the brain and the chat, no
-mockups.
+One clean screen from the running OLYMPUS app: three project tabs, the brain
+and the chat, no mockups.
 
 <div align="center">
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — the brain atlas and the Apollo chat" /></a>
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — three project tabs, the brain atlas and the Apollo chat" /></a>
 
-<sub><b>OLYMPUS</b> · the 3D brain on the left, the Apollo chat on the right.</sub>
+<sub><b>OLYMPUS</b> · three project tabs, the 3D brain on the left, the Apollo chat on the right.</sub>
 
 </div>
 
-<p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens — brain atlas, Apollo chat and terminal" width="100%"></p>
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens — project tabs, per-project cost and the Apollo terminal" width="100%"></p>
 
 
 ## What is OLYMPUS?
