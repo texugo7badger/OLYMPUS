@@ -1620,14 +1620,16 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     // Apply only a real change; the interview defaults to the current
     // strategy so a simple Start never kills the warm server for nothing.
     if (choice.strategy && choice.strategy !== choice.activeStrategy) {
-      const r = await fetch('/api/olympus/strategy', {
+      // v0.1.26 — the interview's strategy belongs to THIS project. The
+      // project-scoped route never rewrites the global opencode.json.
+      const r = await fetch('/api/olympus/providers/gods', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ strategy: choice.strategy }),
+        body: JSON.stringify({ strategy: choice.strategy, project: projectSlug || undefined }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || `strategy apply failed (HTTP ${r.status})`);
-      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: choice.strategy } })); } catch { /* non-DOM */ }
+      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: choice.strategy, project: projectSlug } })); } catch { /* non-DOM */ }
     }
     independentRef.current = choice.mode === 'independent';
     const notes = choice.notes ? ` notes=${JSON.stringify(choice.notes)}` : '';
@@ -2758,7 +2760,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
           )}
 
           <div className="shrink-0 border-t border-olympus-gold/10 bg-olympus-panel px-3 py-2">
-            <ApolloInterviewCard
+            <ApolloInterviewCard projectSlug={projectSlug}
               open={interviewOpen}
               prompt={interviewPrompt}
               onStart={startInterview}

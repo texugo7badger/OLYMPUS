@@ -29,6 +29,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { killProcessGroup } from '../process-group';
+import { isPaused, pauseReason } from '../atlas-pause';
 import { bootIdOf, readWalkLock } from './walk-lock';
 import { findOlympusRoot } from '../opencode-spawn';
 import { loadHopState } from './hop-state';
@@ -157,7 +159,14 @@ export function startDetachedWalk(opts: {
   /** v0.0.98 — retry these quarantined dependencies (the real parks behind
    *  a blocked gate), never the blocked gate itself. */
   retryHopIds?: string[];
+  /** v0.1.26 — explicit user Start clears a pause; an automatic resume does not. */
+  resume?: boolean;
 }): StartResult {
+  // v0.1.26 — a paused project never auto-starts. Only an explicit Resume
+  // (clearPaused + resume:true) may start a new walk.
+  if (isPaused(opts.slug) && opts.resume !== true) {
+    return { ok: false, reason: `paused-by-user: ${pauseReason(opts.slug) ?? 'paused'}` };
+  }
   const existing = readSupervisor(opts.slug);
   if (existing.alive) return { ok: false, reason: 'already-running', pid: existing.state?.pid, logFile: existing.state?.logFile };
   // v0.0.84 edit — THE LANE LOCK IS THE TRUTH, not the supervisor file. A
@@ -222,7 +231,25 @@ export function stopSupervisor(slug: string, reason = 'stopped by the user'): { 
     markSupervisor(slug, { status: 'failed', finishedAt: new Date().toISOString(), outcome: reason });
     return { ok: true };
   }
-  try { process.kill(view.state.pid, 'SIGTERM'); } catch (e: any) { return { ok: false, reason: e?.message || String(e) }; }
+  // v0.1.26 — kill the WHOLE process group, not just the supervisor pid. A
+  // detached walker owns its children; signaling only the leader left the
+  // hop (and its model spend) alive. The lane lock is the second truth: a
+  // stale supervisor file may point at a dead pid while the real walker runs.
+  const pids = new Set<number>([view.state.pid]);
+  try {
+    const lock = readWalkLock(view.state.laneRoot);
+    if (lock.holder?.pid && lock.holder.pid !== view.state.pid) pids.add(lock.holder.pid);
+  } catch { /* the state pid is still the primary target */ }
+  for (const pid of pids) {
+    if (!killProcessGroup(pid, 'SIGTERM')) {
+      try { process.kill(pid, 'SIGTERM'); } catch { /* already gone */ }
+    }
+  }
+  // Escalate after the grace period; unref so a CLI stop never waits.
+  const escalate = setTimeout(() => {
+    for (const pid of pids) killProcessGroup(pid, 'SIGKILL');
+  }, 4_000);
+  escalate.unref?.();
   markSupervisor(slug, { status: 'failed', finishedAt: new Date().toISOString(), outcome: reason });
   return { ok: true };
 }
@@ -238,6 +265,10 @@ export function resumeOrphanedSupervisors(): Array<{ slug: string; resumed: bool
   for (const view of listSupervisors()) {
     const state = view.state;
     if (!state) continue;
+    if (isPaused(state.slug)) {
+      out.push({ slug: state.slug, resumed: false, reason: 'paused-by-user' });
+      continue;
+    }
     // v0.0.84 edit — a parked walk that finished before hibernate/boot is not
     // an orphan `running` process; the old adoption skipped it, so waking the
     // app left the campaign parked forever. If the user's hibernate plan says

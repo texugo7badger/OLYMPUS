@@ -103,6 +103,8 @@ export default function ProviderSettings() {
   const setLlmStrategy = useOlympus(s => s.setLlmStrategy);
   const storeStrategy = useOlympus(s => s.llmStrategy);
   const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
+  // v0.1.26 — the strategy shown/applied here belongs to the active project.
+  const projectSlug = useOlympus((s) => s.activeProject?.slug ?? null);
   const [data, setData] = useState<ProviderSettingsData | null>(null);
   const [usingFallback, setUsingFallback] = useState(false);
 
@@ -142,7 +144,7 @@ export default function ProviderSettings() {
     void load();
     const iv = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(iv); };
-  }, [refreshKey]);
+  }, [refreshKey, projectSlug]);
 
   const retryLane = async (lane: string) => {
     setRetryingLane(lane);
@@ -173,7 +175,8 @@ export default function ProviderSettings() {
       try {
         const ctrl = new AbortController();
         const timeout = setTimeout(() => ctrl.abort(), 5000);
-        const res = await fetch('/api/olympus/providers/gods', { signal: ctrl.signal, cache: 'no-store' });
+        const qs = projectSlug ? `?project=${encodeURIComponent(projectSlug)}` : '';
+        const res = await fetch(`/api/olympus/providers/gods${qs}`, { signal: ctrl.signal, cache: 'no-store' });
         clearTimeout(timeout);
         if (!res.ok) throw new Error(`API ${res.status}`);
         const d = await res.json();
@@ -241,7 +244,7 @@ export default function ProviderSettings() {
       const r = await fetch('/api/olympus/providers/gods', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ strategy: id }),
+        body: JSON.stringify({ strategy: id, project: projectSlug || undefined }),
       });
       const d = await r.json();
       if (d.ok) {

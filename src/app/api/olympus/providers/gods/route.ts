@@ -36,6 +36,7 @@ import { findOlympusRoot } from '@/lib/opencode-spawn';
 // reader serving the previous id (the "settings resets to balanced" class).
 import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
 import { getEffectiveModels } from '@/lib/effective-models';
+import { effectiveProjectStrategy, projectGodMap, readProjectStrategy, writeProjectStrategy } from '@/lib/project-strategies';
 // Invalidate the warm-server cache after a strategy switch — apply-strategy.js
 // kills `opencode serve` (it keeps its startup config in memory), so the
 // Next.js-side serverPromise must be dropped or the next message posts to a
@@ -58,15 +59,15 @@ const rootProvidersPath = () => path.join(findOlympusRoot(), '.opencode', 'llm-p
 // the Settings dialog's per-god override table.
 const GOD_META: Record<string, { icon: string; default_class: string }> = {
   apollo: { icon: 'apollo', default_class: 'opencode-go/deepseek-v4.1-flash' },
-  atlas: { icon: 'git-fork', default_class: 'opencode-go/hy3' },
+  atlas: { icon: 'git-fork', default_class: 'opencode-go/hy4-flash' },
   hephaestus: { icon: 'hephaestus', default_class: 'opencode-go/deepseek-v4.1-flash' },
-  athena: { icon: 'athena', default_class: 'opencode-go/deepseek-v4.1-flash' },
+  athena: { icon: 'athena', default_class: 'opencode-go/glm-5.3-flash' },
   hermes: { icon: 'hermes', default_class: 'opencode-go/mimo-v2.6-flash' },
   artemis: { icon: 'artemis', default_class: 'opencode-go/deepseek-v4.1-flash' },
-  dionysus: { icon: 'dionysus', default_class: 'opencode-go/mimo-v2.6-flash' },
+  dionysus: { icon: 'dionysus', default_class: 'opencode-go/hy4-flash' },
   persephone: { icon: 'persephone', default_class: 'opencode-go/deepseek-v4.1-flash' },
   prometheus: { icon: 'prometheus', default_class: 'opencode-go/mimo-v2.6-flash' },
-  callimachus: { icon: 'callimachus', default_class: 'opencode-go/deepseek-v4.1-flash' },
+  callimachus: { icon: 'callimachus', default_class: 'opencode-go/glm-5.3-flash' },
 };
 
 /**
@@ -191,27 +192,38 @@ function listCustomStrategies() {
  * + provider override. The `icon` field is a lucide icon key string.
  * Also returns `strategy`, `availableStrategies`, and `availableProviders` (full list).
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const cfg = loadProviders();
   const eff = getEffectiveModels();
   const overrides = cfg.per_god_overrides || {};
   const defaultProvider = cfg.default || 'opencode-go';
   const opencodeModels = loadOpencodeModels();
+  // v0.1.26 — a project's strategy is its own. Without `?project=` the
+  // global record is returned (the default for new projects).
+  const project = req.nextUrl.searchParams.get('project');
+  const projectEff = project ? effectiveProjectStrategy(project) : null;
+  const projectMap = project ? projectGodMap(project) : null;
+  const strategy = projectEff?.strategy ?? cfg.strategy;
+  const plan = readGoPlan() as GoPlanId;
+  const strategyMap = projectMap ?? resolveStrategyGods(strategy, plan);
 
   const gods = Object.entries(GOD_META).map(([id, meta]) => {
     const override = overrides[id] || null;
-    // Use the actual model from opencode.json (written by apply-strategy.js)
-    // Falls back to GOD_META default if not found.
-    const currentClass = opencodeModels[id] || override?.class || meta.default_class;
+    // A project map (strategy + project pins) wins over the shared config.
+    const currentClass = strategyMap?.[id] || opencodeModels[id] || override?.class || meta.default_class;
     return {
       id,
       icon: meta.icon,
       default_class: meta.default_class,
       current_class: currentClass,
       current_provider: override?.provider_model || defaultProvider,
-      override,
+      override: project ? null : override,
     };
   });
+
+  const projectModels = projectMap
+    ? { ...projectMap, ...(eff.source === 'burn' ? eff.burn.roster : {}) }
+    : eff.models;
 
   return NextResponse.json({
     gods,
@@ -220,24 +232,26 @@ export async function GET() {
     // in use: GO -> opencode-go/*, Zen -> opencode/*, free strategies are
     // provider-scoped (free-openrouter -> openrouter/*
     // :free, free-nvidia-build -> nvidia/*, free-big-pickle -> its flagship)).
-    available_classes: modelClassesForStrategy(cfg.strategy),
+    available_classes: modelClassesForStrategy(strategy),
     // Full family breakdown so the Settings dialog can live-switch the
     // dropdown when the user picks another strategy before saving.
     class_families: MODEL_CLASSES,
-    strategy_family: strategyFamily(cfg.strategy),
+    strategy_family: strategyFamily(strategy),
     default_provider: defaultProvider,
     providers_file: PROVIDERS_FILE,
     // Strategy info.
-    strategy: cfg.strategy,
+    strategy,
+    project: project || null,
+    projectScoped: Boolean(projectEff?.scoped),
     // v0.1.20 — the active GO plan and the map it resolves to. The Settings
     // preview uses this instead of a hand-written GO Plus mirror.
-    goPlan: readGoPlan() as GoPlanId,
-    effectiveGods: resolveStrategyGods(cfg.strategy, readGoPlan() as GoPlanId),
+    goPlan: plan,
+    effectiveGods: strategyMap,
     // v0.1.25 — the runtime-effective map: burn roster when the policy is on,
     // otherwise the strategy map. The Parthenon/Settings read THIS, not HY3.
-    effectiveModels: eff.models,
+    effectiveModels: projectModels,
     modelSource: eff.source,
-    atlasModel: eff.models.atlas ?? null,
+    atlasModel: projectModels.atlas ?? null,
     burn: eff.burn,
     // strategyEntries() hides the legacy go-max-quality alias and carries the
     // v0.1.20 caps/planAware fields.
@@ -284,6 +298,32 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { god, override, strategy, defaultProvider, customStrategy, clearOverrides, resetToDefaults } = body;
+
+    // v0.1.26 — project-scoped strategy: never rewrite the global
+    // opencode.json, never touch another project's lanes.
+    const project = typeof body?.project === 'string' && body.project.trim() ? body.project.trim() : null;
+    if (project) {
+      const globalStrategy = readStrategyState().strategy;
+      const current = readProjectStrategy(project);
+      if (strategy && !god && !customStrategy && !defaultProvider && !clearOverrides && !resetToDefaults) {
+        const written = writeProjectStrategy(project, String(strategy));
+        if (!written) return NextResponse.json({ ok: false, error: `unknown strategy: ${strategy}` }, { status: 400 });
+        return NextResponse.json({ ok: true, project, strategy: written.strategy, scoped: true }, { headers: NO_CACHE_HEADERS });
+      }
+      if (god && Object.prototype.hasOwnProperty.call(body, 'override')) {
+        const overrides = { ...(current?.overrides ?? {}) };
+        if (override?.class) overrides[god] = String(override.class);
+        else delete overrides[god];
+        const written = writeProjectStrategy(project, String(strategy || current?.strategy || globalStrategy), { overrides });
+        if (!written) return NextResponse.json({ ok: false, error: 'could not save the project override' }, { status: 400 });
+        return NextResponse.json({ ok: true, project, god, override: overrides[god] ?? null, scoped: true }, { headers: NO_CACHE_HEADERS });
+      }
+      if (clearOverrides || resetToDefaults) {
+        const written = writeProjectStrategy(project, String(strategy || current?.strategy || globalStrategy), { overrides: null });
+        if (!written) return NextResponse.json({ ok: false, error: 'could not clear the project overrides' }, { status: 400 });
+        return NextResponse.json({ ok: true, project, strategy: written.strategy, scoped: true }, { headers: NO_CACHE_HEADERS });
+      }
+    }
 
     // v0.0.72 — THE STRATEGY GUARD. apply-strategy rewrites opencode.json for
     // every god; doing that while a hop is in flight leaves the warm server on

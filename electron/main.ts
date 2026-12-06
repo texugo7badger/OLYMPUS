@@ -1593,6 +1593,16 @@ function createWindow() {
 
   mainWindow.on('closed', () => {
     mainWindow = null;
+    // v0.1.26 — the app must never be left as a preview-only shell. A
+    // separate preview window (window.open) kept the process alive after the
+    // main window closed; reopening OLYMPUS then showed only the project
+    // site. Close the preview windows with the shell; a real quit follows.
+    for (const win of BrowserWindow.getAllWindows()) {
+      try {
+        const url = win.webContents.getURL();
+        if (url.includes('/preview-window') || url.includes('/share/')) win.close();
+      } catch { /* already gone */ }
+    }
   });
 
   // ─── SYSTEM TRAY — minimize to background ────────────────────────────────
@@ -2723,7 +2733,15 @@ if (!gotLock) {
   });
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    // v0.1.26 — activate must restore the SHELL, even when another window
+    // (preview / GO console) is still open. The old check counted any window
+    // and left a preview-only app with no main shell.
+    if (!mainWindow) createWindow();
+    else {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
+    }
   });
 
   app.on('window-all-closed', () => {

@@ -36,6 +36,8 @@ interface Forecast {
 interface Props {
   open: boolean;
   prompt: string;
+  /** v0.1.26 — the interview and its strategy are scoped to this project. */
+  projectSlug?: string | null;
   onStart: (choice: InterviewChoice) => void | Promise<void>;
   onSkip: () => void;
   onDontAskAgain: () => void;
@@ -307,7 +309,7 @@ const TEXT: Record<string, InterviewText> = {
   },
 };
 
-export default function ApolloInterviewCard({ open, prompt, onStart, onSkip, onDontAskAgain }: Props) {
+export default function ApolloInterviewCard({ open, prompt, projectSlug = null, onStart, onSkip, onDontAskAgain }: Props) {
   const language = useLanguage();
   const txt = TEXT[language] ?? TEXT.en;
   const [strategy, setStrategy] = useState('go-balanced');
@@ -321,6 +323,7 @@ export default function ApolloInterviewCard({ open, prompt, onStart, onSkip, onD
   const [notes, setNotes] = useState('');
   const [forecast, setForecast] = useState<Forecast | null>(null);
   const [loading, setLoading] = useState(false);
+  const [forecastLoading, setForecastLoading] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -332,7 +335,7 @@ export default function ApolloInterviewCard({ open, prompt, onStart, onSkip, onD
     fetch('/api/olympus/interview', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt, project: projectSlug || undefined }),
     })
       .then((r) => r.json())
       .then((d) => {
@@ -353,7 +356,7 @@ export default function ApolloInterviewCard({ open, prompt, onStart, onSkip, onD
       .catch((e: any) => { if (live) setError(e?.message || 'forecast unavailable'); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [open, prompt]);
+  }, [open, prompt, projectSlug]);
 
   useEffect(() => {
     if (!open) return;
@@ -366,7 +369,31 @@ export default function ApolloInterviewCard({ open, prompt, onStart, onSkip, onD
     } catch { /* private */ }
   }, [open]);
 
+  // v0.1.26 — changing the strategy changes the forecast immediately: the
+  // same six-hop shape is priced against the selected map, per hop and walk.
+  useEffect(() => {
+    if (!open || !recommended) return;
+    let live = true;
+    setForecastLoading(true);
+    fetch('/api/olympus/interview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, project: projectSlug || undefined, strategy }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!live || !d?.ok) return;
+        setForecast(d.forecast ?? null);
+        setPlan(d.plan ?? 'go-plus');
+        setMonthlyPct(d.monthlyPct ?? null);
+      })
+      .catch(() => { /* the last forecast stays visible */ })
+      .finally(() => { if (live) setForecastLoading(false); });
+    return () => { live = false; };
+  }, [open, prompt, projectSlug, strategy, recommended]);
+
   if (!open) return null;
+  const perHop = forecast?.hops?.length ? forecast.usd / forecast.hops.length : null;
 
   const start = async () => {
     setStarting(true);
@@ -499,9 +526,12 @@ export default function ApolloInterviewCard({ open, prompt, onStart, onSkip, onD
       {loading && <div className="mt-1 flex items-center gap-1 text-[8px] font-mono text-olympus-text-dim"><Loader2 size={9} className="animate-spin" /> {txt.reading}</div>}
       {forecast && !loading && (
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[8px] font-mono text-olympus-text-dim" data-tip={txt.assumptions}>
+          <span className="text-olympus-text-dim">{forecast.hops?.length ?? 0} hops</span>
+          {perHop != null && <span className="text-olympus-cyan">~${perHop.toFixed(2)}/hop</span>}
+          <span className="text-olympus-gold">{txt.list(forecast.usd.toFixed(2))} · walk</span>
           <span className="text-olympus-cyan">{txt.tokens(new Intl.NumberFormat(language).format(forecast.tokens))}</span>
-          <span className="text-olympus-gold">{txt.list(forecast.usd.toFixed(2))}</span>
           {forecast.monthlyPct != null && <span>{txt.monthlyCap(forecast.monthlyPct)}</span>}
+          {forecastLoading && <span className="text-olympus-gold">…</span>}
           <span className="text-olympus-text-dim/70">{txt.prePlan}</span>
         </div>
       )}

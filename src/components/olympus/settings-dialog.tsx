@@ -134,15 +134,15 @@ const GOD_DOMAINS: Record<string, string> = {
 // Enforced by scripts/check-strategy-sync.js in CI.
 const DEFAULT_CLASSES: Record<string, string> = {
   apollo: 'opencode-go/deepseek-v4.1-flash',
-  atlas: 'opencode-go/hy3',
+  atlas: 'opencode-go/hy4-flash',
   artemis: 'opencode-go/deepseek-v4.1-flash',
-  athena: 'opencode-go/deepseek-v4.1-flash',
-  dionysus: 'opencode-go/mimo-v2.6-flash',
+  athena: 'opencode-go/glm-5.3-flash',
+  dionysus: 'opencode-go/hy4-flash',
   hephaestus: 'opencode-go/deepseek-v4.1-flash',
   hermes: 'opencode-go/mimo-v2.6-flash',
   persephone: 'opencode-go/deepseek-v4.1-flash',
   prometheus: 'opencode-go/mimo-v2.6-flash',
-  callimachus: 'opencode-go/deepseek-v4.1-flash',
+  callimachus: 'opencode-go/glm-5.3-flash',
 };
 
 const ALL_CLASSES = [
@@ -302,15 +302,15 @@ const STRATEGY_MODELS: Record<string, Record<string, string>> = {
   },
   'go-quality': {
     apollo: 'opencode-go/deepseek-v4.1-flash',
-    atlas: 'opencode-go/hy3',
-    artemis: 'opencode-go/kimi-k3.1-pro',
-    athena: 'opencode-go/deepseek-v4.1-flash',
-    dionysus: 'opencode-go/deepseek-v4.1-flash',
-    hephaestus: 'opencode-go/kimi-k3.1-pro',
-    hermes: 'opencode-go/mimo-v2.6-flash',
-    persephone: 'opencode-go/deepseek-v4.1-flash',
-    prometheus: 'opencode-go/mimo-v2.6-flash',
-    callimachus: 'opencode-go/deepseek-v4.1-flash',
+    atlas: 'opencode-go/hy4',
+    artemis: 'opencode-go/deepseek-v4.1-flash',
+    athena: 'opencode-go/glm-5.3-flash',
+    dionysus: 'opencode-go/hy4-preview',
+    hephaestus: 'opencode-go/deepseek-v4.1-flash',
+    hermes: 'opencode-go/mimo-v2.6-pro',
+    persephone: 'opencode-go/gpt-6-luna',
+    prometheus: 'opencode-go/gpt-6-luna',
+    callimachus: 'opencode-go/glm-5.3-flash',
   },
   'go-max-quality': {
     apollo: 'opencode-go/deepseek-v4.1-flash',
@@ -326,27 +326,27 @@ const STRATEGY_MODELS: Record<string, Record<string, string>> = {
   },
   'go-balanced': {
     apollo: 'opencode-go/deepseek-v4.1-flash',
-    atlas: 'opencode-go/hy3',
+    atlas: 'opencode-go/hy4-flash',
     artemis: 'opencode-go/deepseek-v4.1-flash',
-    athena: 'opencode-go/deepseek-v4.1-flash',
-    dionysus: 'opencode-go/mimo-v2.6-flash',
+    athena: 'opencode-go/glm-5.3-flash',
+    dionysus: 'opencode-go/hy4-flash',
     hephaestus: 'opencode-go/deepseek-v4.1-flash',
     hermes: 'opencode-go/mimo-v2.6-flash',
     persephone: 'opencode-go/deepseek-v4.1-flash',
     prometheus: 'opencode-go/mimo-v2.6-flash',
-    callimachus: 'opencode-go/deepseek-v4.1-flash',
+    callimachus: 'opencode-go/glm-5.3-flash',
   },
   'go-budget': {
     apollo: 'opencode-go/deepseek-v4.1-flash',
-    atlas: 'opencode-go/hy3',
+    atlas: 'opencode-go/hy4-flash',
     artemis: 'opencode-go/deepseek-v4.1-flash',
-    athena: 'opencode-go/deepseek-v4.1-flash',
+    athena: 'opencode-go/glm-5.3-flash',
     dionysus: 'opencode-go/mimo-v2.6-flash',
     hephaestus: 'opencode-go/deepseek-v4.1-flash',
     hermes: 'opencode-go/mimo-v2.6-flash',
     persephone: 'opencode-go/deepseek-v4.1-flash',
     prometheus: 'opencode-go/mimo-v2.6-flash',
-    callimachus: 'opencode-go/mimo-v2.6-flash',
+    callimachus: 'opencode-go/glm-5.3-flash',
   },
   // Zen — full 128-agent shape on OpenCode Zen (pay-as-you-go). Models
   // use the opencode/<id> prefix (distinct from GO's opencode-go/<id>).
@@ -454,6 +454,8 @@ export default function SettingsDialog() {
   const open = useOlympus(s => s.settingsOpen);
   const setOpen = useOlympus(s => s.setSettingsOpen);
   const setStoreStrategy = useOlympus(s => s.setLlmStrategy);
+  // v0.1.26 — strategy selection is scoped to the active project.
+  const projectSlug = useOlympus((s) => s.activeProject?.slug ?? null);
 
   const [data, setData] = useState<SettingsData | null>(null);
   const [perfMode, setPerfMode] = useState(() => getPerformanceMode());
@@ -500,7 +502,8 @@ export default function SettingsDialog() {
     try {
       const ctrl = new AbortController();
       const timeout = setTimeout(() => ctrl.abort(), 5000);
-      const r = await fetch('/api/olympus/providers/gods', { signal: ctrl.signal, cache: 'no-store' });
+      const qs = projectSlug ? `?project=${encodeURIComponent(projectSlug)}` : '';
+      const r = await fetch(`/api/olympus/providers/gods${qs}`, { signal: ctrl.signal, cache: 'no-store' });
       clearTimeout(timeout);
       if (!r.ok) throw new Error(`API ${r.status}`);
       const d = await r.json();
@@ -554,7 +557,7 @@ export default function SettingsDialog() {
       setOverrideCount(0);
       setUsingFallback(true);
     }
-  }, []);
+  }, [projectSlug]);
 
   useEffect(() => {
     if (!open) return;
@@ -591,7 +594,7 @@ export default function SettingsDialog() {
       const res = await fetch('/api/olympus/providers/gods', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clearOverrides: true, strategy }),
+        body: JSON.stringify({ clearOverrides: true, strategy, project: projectSlug || undefined }),
       });
       const d = await res.json().catch(() => null);
       if (res.ok && d?.ok) {
@@ -617,7 +620,7 @@ export default function SettingsDialog() {
       const res = await fetch('/api/olympus/providers/gods', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resetToDefaults: true, strategy }),
+        body: JSON.stringify({ resetToDefaults: true, strategy, project: projectSlug || undefined }),
       });
       const d = await res.json().catch(() => null);
       if (res.ok && d?.ok) {
@@ -713,7 +716,7 @@ export default function SettingsDialog() {
           // Send the target strategy so the API validates this override
           // against the target's catalog (a stale persisted strategy would
           // otherwise reject a valid pin from a retired strategy).
-          body: JSON.stringify({ god, override, strategy }),
+          body: JSON.stringify({ god, override, strategy, project: projectSlug || undefined }),
         });
         if (!res.ok) {
           const j = await res.json().catch(() => ({}));
@@ -734,7 +737,7 @@ export default function SettingsDialog() {
         const r = await fetch('/api/olympus/providers/gods', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ strategy }),
+          body: JSON.stringify({ strategy, project: projectSlug || undefined }),
         });
         if (!r.ok) {
           const j = await r.json().catch(() => ({}));

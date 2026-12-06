@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from 'react';
 import { strategyEntries } from './model-strategies';
+import { useOlympus } from './olympus-store';
 
 /** Human label for a strategy id ('go-balanced' → 'GO Balanced'). */
 export function strategyLabel(id: string | null | undefined): string {
@@ -31,11 +32,15 @@ export interface ActiveStrategy {
  */
 export function useActiveStrategy(): ActiveStrategy {
   const [state, setState] = useState<ActiveStrategy>({ id: null, label: '—', appliedAt: null });
+  // v0.1.26 — the chip follows the ACTIVE PROJECT's strategy, not the global
+  // record another tab may have changed.
+  const projectSlug = useOlympus((s) => s.activeProject?.slug ?? null);
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      fetch('/api/olympus/strategy', { cache: 'no-store' })
+      const qs = projectSlug ? `?project=${encodeURIComponent(projectSlug)}` : '';
+      fetch(`/api/olympus/strategy${qs}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (cancelled || !d?.ok || !d?.strategy) return;
@@ -52,7 +57,7 @@ export function useActiveStrategy(): ActiveStrategy {
       cancelled = true;
       window.removeEventListener('olympus:strategy-changed', onChange);
     };
-  }, []);
+  }, [projectSlug]);
 
   return state;
 }

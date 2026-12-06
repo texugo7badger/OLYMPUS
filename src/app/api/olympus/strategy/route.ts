@@ -19,6 +19,7 @@ import { execSync } from 'child_process';
 // dead server.
 import { killWarmServerForStrategy } from '@/lib/opencode-session';
 import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
+import { effectiveProjectStrategy } from '@/lib/project-strategies';
 import { findOlympusRoot } from '@/lib/opencode-spawn';
 
 export const runtime = 'nodejs';
@@ -33,14 +34,24 @@ const LLM_PROVIDERS_PATH = path.join(os.homedir(), '.olympus', 'llm-providers.js
  * Falls back to 'go-balanced' (the v0.0.1 default) if the file is missing
  * or doesn't contain a strategy field.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    let strategy = 'go-balanced';
-    // v0.0.22 — strategy.json is the ONE source of truth (W2). The legacy
-    // llm-providers.json is mirrored by writeStrategyState/readStrategyState.
+    // v0.1.26 — ?project= returns that project's strategy; no project returns
+    // the global default. This keeps the statusbar/interview per tab.
+    const project = req.nextUrl.searchParams.get('project');
     const state = readStrategyState();
-    strategy = state.strategy;
-    return NextResponse.json({ ok: true, strategy, appliedAt: state.appliedAt, agentCount: state.agentCount });
+    if (project) {
+      const eff = effectiveProjectStrategy(project);
+      return NextResponse.json({
+        ok: true,
+        strategy: eff.strategy,
+        appliedAt: null,
+        project,
+        scoped: eff.scoped,
+        plan: eff.plan,
+      });
+    }
+    return NextResponse.json({ ok: true, strategy: state.strategy, appliedAt: state.appliedAt, agentCount: state.agentCount });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
   }

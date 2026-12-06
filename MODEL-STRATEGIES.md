@@ -1,11 +1,11 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.24-hotfix.3** · OpenCode **2.4.5** · 4 plan-aware GO tiers · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.26 (dev)** · OpenCode **2.4.5** · 4 plan-aware GO tiers · per-project strategies · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
-different model lanes, and the strategy decides the lane per god. The applied
-config is written to `opencode.json`; the UI, the Cost table and the walker
-read that same file.
+different model lanes, and the strategy decides the lane per god. The global config is written to `opencode.json`; a project may override its
+god map in `~/.olympus/project-strategies.json`. The walker, the chat turn
+and the Settings view read the project map first, then the global config.
 
 ## TL;DR
 
@@ -46,30 +46,55 @@ Cost/Settings mismatch is fixed and regression-tested.
 | God | go-ultra | go-quality | go-balanced | go-budget |
 |---|---|---|---|---|
 | Apollo | DeepSeek V4.1 Flash | DeepSeek | DeepSeek | DeepSeek |
-| Atlas | Hy3 | Hy3 | Hy3 | Hy3 |
-| Hephaestus | Kimi K3.1 Pro | Kimi K3.1 Pro | DeepSeek | DeepSeek |
-| Athena | Kimi K3.1 Pro | DeepSeek | DeepSeek | DeepSeek |
-| Artemis | Kimi K3.1 Pro | Kimi K3.1 Pro | DeepSeek | DeepSeek |
-| Dionysus | Hy4 Preview | DeepSeek | MiMo V2.6 Flash | MiMo V2.6 Flash |
-| Hermes | MiMo V2.6 Pro | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Flash |
-| Persephone | GPT-5.6 Luna | DeepSeek | DeepSeek | DeepSeek |
-| Prometheus | GPT-5.6 Luna | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Flash |
-| Callimachus | DeepSeek | DeepSeek | DeepSeek | MiMo V2.6 Flash |
+| Atlas | Hy3 | Hy4 | Hy4 Flash | Hy4 Flash |
+| Hephaestus | Kimi K3.1 Pro | DeepSeek | DeepSeek | DeepSeek |
+| Athena | Kimi K3.1 Pro | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash |
+| Artemis | Kimi K3.1 Pro | DeepSeek | DeepSeek | DeepSeek |
+| Dionysus | Hy4 Preview | Hy4 Preview | Hy4 Flash | MiMo V2.6 Flash |
+| Hermes | MiMo V2.6 Pro | MiMo V2.6 Pro | MiMo V2.6 Flash | MiMo V2.6 Flash |
+| Persephone | GPT-5.6 Luna | GPT-6 Luna | DeepSeek | DeepSeek |
+| Prometheus | GPT-5.6 Luna | GPT-6 Luna | MiMo V2.6 Flash | MiMo V2.6 Flash |
+| Callimachus | DeepSeek | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash |
 
 ### GO Plus upgrades
 
 | God | go-ultra | go-quality | go-balanced | go-budget |
 |---|---|---|---|---|
-| Hephaestus | Kimi K3.1 Pro | Kimi K3.1 Pro | Kimi K3.1 Pro | DeepSeek |
-| Athena | Kimi K3.1 Pro | Kimi K3.1 Pro | DeepSeek | DeepSeek |
-| Artemis | Kimi K3.1 Pro | Kimi K3.1 Pro | Kimi K3.1 Pro | DeepSeek |
-| Dionysus | Hy4 Preview | Hy4 Preview | Hy4 Preview | MiMo V2.6 Pro |
-| Hermes | MiMo V2.6 Pro | MiMo V2.6 Pro | MiMo V2.6 Pro | MiMo V2.6 Pro |
-| Persephone | GPT-5.6 Luna | GPT-5.6 Luna | DeepSeek | DeepSeek |
-| Prometheus | GPT-5.6 Luna | GPT-5.6 Luna | GPT-5.6 Luna | MiMo V2.6 Pro |
+| Atlas | Hy3 | Hy4 | Hy4 Flash | Hy4 Flash |
+| Hephaestus | Kimi K3.1 Pro | DeepSeek | DeepSeek | DeepSeek |
+| Athena | Kimi K3.1 Pro | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash |
+| Artemis | Kimi K3.1 Pro | DeepSeek | DeepSeek | DeepSeek |
+| Dionysus | Hy4 Preview | Hy4 Preview | Hy4 Flash | MiMo V2.6 Flash |
+| Hermes | MiMo V2.6 Pro | MiMo V2.6 Pro | MiMo V2.6 Flash | MiMo V2.6 Flash |
+| Persephone | GPT-5.6 Luna | GPT-6 Luna | GPT-6 Luna | DeepSeek |
+| Prometheus | GPT-5.6 Luna | GPT-6 Luna | GPT-6 Luna | MiMo V2.6 Flash |
 
 `go-ultra` is the same top roster on both plans; `go-budget` stays the cheapest
 tier even on GO Plus.
+
+## Request-aware lane budget (v0.1.26)
+
+The GO console's measured 5-hour request budget is the second constraint after
+quality. The sustainable tiers stay at or above **~4,000 requests/5h**:
+
+| Lane | Requests/5h | Monthly usage |
+|---|---:|---:|
+| Hy4 Flash | 60,700 | $100 / $200 |
+| DeepSeek V4.1 Flash 1017 | 43,300 | $100 / $200 |
+| MiMo-V2.6-Flash | 30,100 | $60 / $120 |
+| GLM-5.3-Flash | 6,320 | $60 / $180 |
+| Qwen3.8 Flash | 5,400 | $30 / $90 |
+| GPT-6 Luna | 4,230 | $15 / $60 |
+
+Below that line are **specific-task** lanes, not defaults: Kimi K3.1 Pro
+(588/5h), MiniMax M4 (790), Step 5 (426), GLM-5.4 (198) and Gemini 4 Argon
+(142). Kimi is no longer assigned in Quality; it caused the 26%-of-month
+5-hour burn. Ultra may still name these lanes for a single specific task.
+
+The Apollo interview recommends **Budget or Balanced by default**, shows the
+request-aware per-hop and per-walk forecast, and only switches to Quality when
+the user explicitly picks it. A project's choice is stored in
+`project-strategies.json`; changing 7badger no longer changes AIME.
 
 ## ZEN — PAYG with explicit ceilings
 

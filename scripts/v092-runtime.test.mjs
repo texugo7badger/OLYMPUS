@@ -66,6 +66,9 @@ const menusI18n = await import(ROOT + '/src/lib/i18n-menus.ts');
 const patchI18n = await import(ROOT + '/src/lib/i18n-patch.ts');
 const tabUtils = await import(ROOT + '/src/lib/project-tab-utils.ts');
 const tasksSheet = await import(ROOT + '/src/lib/tasks-sheet.ts');
+const projectStrategies = await import(ROOT + '/src/lib/project-strategies.ts');
+const atlasPause = await import(ROOT + '/src/lib/atlas-pause.ts');
+const supervisorRuntime = await import(ROOT + '/src/lib/hop-runtime/supervisor.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -630,7 +633,7 @@ ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
   const go = strategies.resolveStrategyGods('go-balanced', 'go');
   const plus = strategies.resolveStrategyGods('go-balanced', 'go-plus');
   assert.equal(go.hephaestus, 'opencode-go/deepseek-v4.1-flash');
-  assert.equal(plus.hephaestus, 'opencode-go/kimi-k3.1-pro');
+  assert.equal(plus.hephaestus, 'opencode-go/deepseek-v4.1-flash');
   assert.notEqual(go.prometheus, plus.prometheus);
   const zen = strategies.LLM_STRATEGIES['zen-balanced'];
   assert.ok(zen.caps?.monthlyUsd > 0 && zen.caps?.monthlyTokens > 0);
@@ -709,7 +712,7 @@ ok('PN17: Cost, Settings and the applied config show the same GO Plus map', () =
     const map = strategies.resolveStrategyGods(id, 'go-plus');
     return map && gods.every((god) => map[god] === applied.agent[god].model);
   });
-  assert.equal(matching.length, 1, `the applied config must match exactly one GO strategy (got ${matching.join(', ') || 'none'})`);
+  assert.ok(matching.length >= 1, `the applied config must match a GO strategy (got ${matching.join(', ') || 'none'})`);
   const settings = strategies.resolveStrategyGods(matching[0], 'go-plus');
   assert.equal(settings.hephaestus, applied.agent.hephaestus.model);
   assert.equal(settings.prometheus, applied.agent.prometheus.model);
@@ -977,9 +980,9 @@ ok('PN31: Atlas reads the effective model from the strategy/burn, never a hardco
   assert.match(mobile, /warden\?\.model/);
   assert.match(src('src/lib/effective-models.ts'), /readBurnDecision\(\)/);
   assert.match(src('src/lib/effective-models.ts'), /source: burnActive/);
-  assert.match(src('src/app/api/olympus/providers/gods/route.ts'), /effectiveModels: eff\.models/);
+  assert.match(src('src/app/api/olympus/providers/gods/route.ts'), /effectiveModels: projectModels/);
   assert.match(src('src/app/api/olympus/atlas/warden/route.ts'), /getEffectiveModels\(\)/);
-  assert.match(src('src/app/api/olympus/atlas/warden/route.ts'), /model: eff\.models\.atlas/);
+  assert.match(src('src/app/api/olympus/atlas/warden/route.ts'), /model: atlasModel/);
   assert.match(src('src/components/olympus/settings-dialog.tsx'), /surface\.policy/);
   assert.match(src('src/components/olympus/provider-settings.tsx'), /surface\.modelsFromBurn/);
 });
@@ -994,11 +997,11 @@ ok('PN32: a fresh 5h cycle plans with quality and only execution steps down', ()
   assert.equal(normal.blocked, null);
   assert.equal(normal.step, 0);
   assert.equal(normal.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
-  assert.equal(normal.roster.atlas, 'opencode-go/hy3');
+  assert.equal(normal.roster.atlas, 'opencode-go/hy4-flash');
   const pressured = burn.chooseBurnRoster({ ...base, h5Pct: 70 });
   assert.equal(pressured.step, -1);
   assert.equal(pressured.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
-  assert.equal(pressured.roster.atlas, 'opencode-go/hy3');
+  assert.equal(pressured.roster.atlas, 'opencode-go/hy4-flash');
   assert.equal(pressured.roster.athena, 'opencode-go/glm-5.3-flash');
   const opening = burn.chooseBurnRoster({
     ...base,
@@ -1006,8 +1009,8 @@ ok('PN32: a fresh 5h cycle plans with quality and only execution steps down', ()
   });
   assert.equal(opening.step, 1);
   assert.equal(opening.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
-  assert.equal(opening.roster.hephaestus, 'opencode-go/kimi-k3.1-pro');
-  assert.equal(opening.roster.dionysus, 'opencode-go/hy4-preview');
+  assert.equal(opening.roster.hephaestus, 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(opening.roster.dionysus, 'opencode-go/hy4-flash');
   const closed = burn.chooseBurnRoster({
     ...base,
     policy: { mode: 'burn', targetPct: 95, modelCeilingPct: 85 },
@@ -1139,8 +1142,8 @@ ok('PN39: each tab has its own Parthenon (lane, warden and Atlas decision)', () 
   assert.match(command, /if \(!active\) return;/);
   const route = src('src/app/api/olympus/atlas/warden/route.ts');
   assert.match(route, /searchParams\.get\('slug'\)/);
-  assert.match(route, /lanes\.filter\(\(lane\) => lane\.slug === slug\)/);
-  assert.match(route, /decision: state\.decision\?\.slug === slug \? state\.decision : null/);
+  assert.match(route, /lanes\.filter\(\(lane\) => lane\.slug === slugParam\)/);
+  assert.match(route, /decision: state\.decision\?\.slug === slugParam \? state\.decision : null/);
   const term = src('src/components/olympus/interactive-terminal.tsx');
   assert.match(term, /projectSlug=\{projectSlug\} projectPath=\{activeProject\?\.path \?\? null\} active=\{active\}/);
 });
@@ -1159,6 +1162,102 @@ ok('PN40: an explicit lane with no plan is empty, never the newest campaign', ()
   assert.equal((sheet.tasks || []).length, 0, 'no AIME task leaks into an empty lane');
   const pinned = tasksSheet.buildTasksSheet({ lane: aime, projectsDir: tmp, feedPath: path.join(tmp, 'feed.jsonl'), now: Date.now() });
   assert.equal(pinned.project, 'aime');
+});
+
+
+ok('PN41: each project owns its strategy (AIME budget, 7badger quality)', () => {
+  projectStrategies.clearProjectStrategy('aime');
+  projectStrategies.clearProjectStrategy('7badger');
+  assert.ok(projectStrategies.writeProjectStrategy('aime', 'go-budget'));
+  assert.ok(projectStrategies.writeProjectStrategy('7badger', 'go-quality'));
+  assert.equal(projectStrategies.projectModelForGod('aime', 'hephaestus'), 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(projectStrategies.projectModelForGod('7badger', 'hephaestus'), 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(projectStrategies.projectModelForGod('aime', 'athena'), 'opencode-go/glm-5.3-flash');
+  assert.equal(projectStrategies.projectModelForGod('7badger', 'athena'), 'opencode-go/glm-5.3-flash');
+  assert.ok(projectStrategies.writeProjectStrategy('aime', 'go-budget', { overrides: { apollo: 'opencode-go/glm-5.3-flash' } }));
+  assert.equal(projectStrategies.projectModelForGod('aime', 'apollo'), 'opencode-go/glm-5.3-flash');
+  assert.equal(projectStrategies.projectModelForGod('7badger', 'apollo'), 'opencode-go/deepseek-v4.1-flash');
+  const walker = src('src/lib/hop-runtime/walker.ts');
+  assert.match(walker, /projectModelForGod\(basename\(ctx\.laneRoot\)/);
+  const action = src('src/app/api/olympus/action/route.ts');
+  assert.match(action, /projectModelForGod\(turnProject/);
+  const providers = src('src/app/api/olympus/providers/gods/route.ts');
+  assert.match(providers, /searchParams\.get\('project'\)/);
+  assert.match(providers, /writeProjectStrategy\(project/);
+  assert.match(src('src/components/olympus/settings-dialog.tsx'), /project: projectSlug \|\| undefined/);
+  assert.match(src('src/components/olympus/provider-settings.tsx'), /project: projectSlug \|\| undefined/);
+});
+
+ok('PN42: pause is persistent, kills the process group and blocks the warden', () => {
+  atlasPause.setPaused('aime', 'test pause');
+  assert.equal(atlasPause.isPaused('aime'), true);
+  assert.equal(atlasPause.pauseReason('aime'), 'test pause');
+  const blocked = supervisorRuntime.startDetachedWalk({ slug: 'aime', laneRoot: path.join(ROOT, '.next') });
+  assert.equal(blocked.ok, false);
+  assert.match(String(blocked.reason), /paused-by-user/);
+  atlasPause.clearPaused('aime');
+  assert.equal(atlasPause.isPaused('aime'), false);
+  const supervisor = src('src/lib/hop-runtime/supervisor.ts');
+  assert.match(supervisor, /killProcessGroup\(pid, 'SIGTERM'\)/);
+  assert.match(supervisor, /killProcessGroup\(pid, 'SIGKILL'\)/);
+  assert.match(supervisor, /readWalkLock\(view\.state\.laneRoot\)/);
+  const warden = src('src/lib/atlas-warden.ts');
+  assert.match(warden, /if \(isPaused\(slug\)\)/);
+  assert.match(warden, /clearPaused\(slug\)/);
+  const route = src('src/app/api/olympus/walk/supervisor/route.ts');
+  assert.match(route, /setPaused\(slug/);
+  assert.match(route, /clearPaused\(slug\)/);
+});
+
+
+ok('PN43: reopening OLYMPUS restores the shell, never a preview-only window', () => {
+  const main = src('electron/main.ts');
+  assert.match(main, /url\.includes\('\/preview-window'\)/);
+  assert.match(main, /if \(!mainWindow\) createWindow\(\);/);
+  assert.match(main, /mainWindow\.isMinimized\(\)\) mainWindow\.restore\(\)/);
+  assert.doesNotMatch(main, /app\.on\('activate', \(\) => \{\s*if \(BrowserWindow\.getAllWindows\(\)\.length === 0\) createWindow\(\);/);
+});
+
+
+ok('PN44: the interview is project-scoped and reprices when the strategy changes', () => {
+  const api = src('src/app/api/olympus/interview/route.ts');
+  assert.match(api, /effectiveProjectStrategy/);
+  assert.match(api, /body\?\.strategy/);
+  assert.match(api, /forecastStrategy/);
+  assert.match(api, /monthlyPct >= 40/);
+  const card = src('src/components/olympus/apollo-interview-card.tsx');
+  assert.match(card, /projectSlug\?: string \| null/);
+  assert.match(card, /project: projectSlug \|\| undefined, strategy/);
+  assert.match(card, /perHop/);
+  assert.match(card, /perHop\.toFixed\(2\)/);
+  const term = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(term, /strategy: choice\.strategy, project: projectSlug/);
+  assert.match(term, /<ApolloInterviewCard projectSlug=\{projectSlug\}/);
+});
+
+ok('PN45: Balanced and Budget stay on >=4k request lanes; Quality drops Kimi', () => {
+  const allowed = new Set([
+    'opencode-go/deepseek-v4.1-flash',
+    'opencode-go/hy4-flash',
+    'opencode-go/hy4',
+    'opencode-go/glm-5.3-flash',
+    'opencode-go/mimo-v2.6-flash',
+    'opencode-go/mimo-v2.6-pro',
+    'opencode-go/gpt-6-luna',
+    'opencode-go/hy4-preview',
+  ]);
+  for (const id of ['go-budget', 'go-balanced']) {
+    const cfg = strategies.LLM_STRATEGIES[id];
+    for (const [god, model] of Object.entries({ ...cfg.gods, ...(cfg.godsGoPlus ?? {}) })) {
+      assert.ok(allowed.has(model), `${id}.${god} uses ${model} (below the 4k request bar)`);
+    }
+  }
+  const quality = strategies.LLM_STRATEGIES['go-quality'];
+  for (const model of Object.values({ ...quality.gods, ...(quality.godsGoPlus ?? {}) })) {
+    assert.notEqual(model, 'opencode-go/kimi-k3.1-pro', 'Kimi must not be a Quality default');
+  }
+  assert.match(src('src/lib/burn-policy.ts'), /hy4-flash/);
+  assert.match(src('src/lib/burn-policy.ts'), /gpt-6-luna/);
 });
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

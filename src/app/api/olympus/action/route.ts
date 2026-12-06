@@ -31,6 +31,7 @@ import { appendDesktopNotify, notifyText, readLanguage } from '@/lib/desktop-not
 import { isHibernating } from '@/lib/hibernation';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { guardedModelForGod } from '@/lib/agent-model';
+import { projectModelForGod } from '@/lib/project-strategies';
 // Warm OpenCode session manager — one persistent `opencode serve` per app
 // run. First message cold-starts the server; every subsequent message reuses
 // the running server + session (no cold start, context retained).
@@ -1375,7 +1376,11 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // Athena/qwen turn, Apollo kept riding the dead qwen lane. A known
         // unverified qwen3.7-plus lane is mapped to the verified DeepSeek GO
         // fallback; the burn override still wins when active.
-        const turnModel = guardedModelForGod(turnAgent, resolveBurnModelForGod(turnAgent));
+        // v0.1.26 — the conversation's project owns its strategy. Burn (a
+        // global quota guard) still wins; otherwise the project map decides.
+        const turnProject = opts.intent?.slug ?? getActiveProjectSlug();
+        const projectModel = turnProject ? projectModelForGod(turnProject, turnAgent) : null;
+        const turnModel = guardedModelForGod(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent));
         const result = await runWarmMessage({
           sessionId,
           text: opts.text,

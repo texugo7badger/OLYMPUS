@@ -32,6 +32,7 @@ import { buildCampaignHealth, type CampaignHealth } from './campaign-health';
 import { patrolLane, patrolFinding } from './atlas-patrol';
 import { decideRecovery, applyRecovery, readRecoveries, campaignKey } from './hop-runtime/recovery';
 import { startDetachedWalk, readSupervisor } from './hop-runtime/supervisor';
+import { clearPaused, isPaused } from './atlas-pause';
 import { appendActivity } from './activity-feed';
 import { readHibernationPlan } from './hibernation';
 import { blockedLoopHops, seedLoopGuardFromTelemetry } from './hop-runtime/loop-guard';
@@ -289,6 +290,21 @@ export function wardenTick(opts: WardenTickOptions = {}): WardenState {
     const parked = state?.parked ?? null;
     const pending = health.total - health.completed;
 
+    // v0.1.26 — PAUSE IS A USER DECISION. The supervisor is stopped, but the
+    // opt-in/hibernation contract must not resurrect the lane on the next
+    // tick. Only Continue/Start clears the marker.
+    if (isPaused(slug)) {
+      if (persist) clearDecision(slug);
+      lanes.push({
+        slug, laneRoot, generation: health.generation, completed: health.completed, total: health.total,
+        running: 0, verdict: 'PAUSED', health: `PAUSED · ${slug} is paused by the user`,
+        parked: parked?.hopId ?? null, optedIn: false,
+        supervisor: supervisor.alive ? 'running' : supervisor.state ? 'idle' : 'none',
+        lastAction: 'paused',
+      });
+      continue;
+    }
+
     if (health.verdict === 'DONE' && pending <= 0) {
       if (persist) clearDecision(slug);
       lanes.push({
@@ -531,6 +547,8 @@ export function resolveDecision(
   const slug = slugOverride || decision?.slug;
   if (!slug) return { ok: false, error: 'no decision and no slug' };
   const laneRoot = decision?.laneRoot ?? path.join(getVaultRoot(), '02_Projects', slug);
+  // A user Continue/Resume is the explicit unpause.
+  if (action === 'continue') clearPaused(slug);
   if (action === 'new-project') {
     clearDecision(slug);
     return { ok: true, slug, openNewProject: true };

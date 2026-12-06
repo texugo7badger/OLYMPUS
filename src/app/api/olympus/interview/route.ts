@@ -14,6 +14,7 @@ import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { readGoPlan } from '@/lib/go-usage';
 import { readGoConsoleAnchor } from '@/lib/go-console';
 import { readStrategyState } from '@/lib/strategy-state';
+import { effectiveProjectStrategy } from '@/lib/project-strategies';
 import { resolveStrategyGods, LLM_STRATEGIES, type GoPlanId } from '@/lib/model-strategies';
 import { readCostCaps } from '@/lib/cost-caps';
 import { forecastWalk, INTERVIEW_HOP_SHAPE } from '@/lib/hop-runtime/cost-forecast';
@@ -32,7 +33,8 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const prompt = String(body?.prompt ?? '').slice(0, 4_000);
   const plan = readGoPlan() as GoPlanId;
-  const active = readStrategyState().strategy;
+  const project = typeof body?.project === 'string' && body.project.trim() ? body.project.trim() : null;
+  const active = project ? effectiveProjectStrategy(project).strategy : readStrategyState().strategy;
 
   // Current account truth, but only a fresh anchor counts. A stale one is
   // context, never a quota claim.
@@ -43,13 +45,20 @@ export async function POST(req: NextRequest) {
 
   // Conservative recommendation: protect the quota first, then spend on
   // quality when the plan and the month have room.
+  // v0.1.26 — economy-first recommendation. Quality is never the default
+  // recommendation: it was the 26%-of-month-in-one-5h-window specimen. The
+  // user may still pick it explicitly, and the forecast updates immediately.
   let recommended = 'go-balanced';
-  if (plan === 'go' || (monthlyPct != null && monthlyPct >= 70)) recommended = 'go-budget';
-  else if (monthlyPct != null && monthlyPct < 10) recommended = 'go-quality';
-  else if (monthlyPct != null && monthlyPct >= 40) recommended = 'go-balanced';
-  else recommended = 'go-quality';
+  if (plan === 'go' || (monthlyPct != null && monthlyPct >= 40)) recommended = 'go-budget';
+  else if (monthlyPct != null && monthlyPct < 10) recommended = 'go-balanced';
+  else recommended = 'go-budget';
 
-  const map = resolveStrategyGods(recommended, plan)
+  const requested = typeof body?.strategy === 'string'
+    && ['go-ultra', 'go-quality', 'go-balanced', 'go-budget'].includes(body.strategy)
+    ? body.strategy
+    : null;
+  const forecastStrategy = requested ?? recommended;
+  const map = resolveStrategyGods(forecastStrategy, plan)
     ?? resolveStrategyGods('go-balanced', plan)
     ?? LLM_STRATEGIES['go-balanced'].gods;
   const forecast = await forecastWalk(INTERVIEW_HOP_SHAPE, map);
@@ -61,6 +70,8 @@ export async function POST(req: NextRequest) {
     plan,
     activeStrategy: active,
     recommended,
+    forecastStrategy,
+    project,
     timeBudget: '8h',
     mode: 'interactive',
     monthlyPct,

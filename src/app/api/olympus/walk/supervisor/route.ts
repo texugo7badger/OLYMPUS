@@ -20,6 +20,7 @@ import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { getVaultRoot } from '@/lib/vault-root';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { listSupervisors, startDetachedWalk, stopSupervisor } from '@/lib/hop-runtime/supervisor';
+import { clearPaused, isPaused, setPaused } from '@/lib/atlas-pause';
 import { readWalkLock } from '@/lib/hop-runtime/walk-lock';
 import { loadHopState } from '@/lib/hop-runtime/hop-state';
 import { readHopTelemetry } from '@/lib/hop-runtime/walker';
@@ -46,6 +47,7 @@ export async function GET(req: NextRequest) {
     const hopState = (() => { try { return loadHopState(laneRoot); } catch { return null; } })();
     return {
       ...view,
+      paused: isPaused(slug),
       lock: lock.holder ? { pid: lock.holder.pid, alive: lock.alive, ageMs: lock.ageMs } : null,
       hops: hopState ? {
         completed: hopState.completed?.length ?? 0,
@@ -69,8 +71,11 @@ export async function POST(req: NextRequest) {
   if (!slug) return NextResponse.json({ ok: false, error: 'slug is required' }, { status: 400 });
 
   if (action === 'stop') {
+    // Pause is persistent: the warden may not auto-resume this lane until an
+    // explicit Start/Continue clears the marker.
+    setPaused(slug, 'paused from the Parthenon');
     const result = stopSupervisor(slug);
-    return NextResponse.json({ ok: result.ok, reason: result.reason ?? null }, { status: result.ok ? 200 : 400 });
+    return NextResponse.json({ ok: result.ok, reason: result.reason ?? null, paused: true }, { status: result.ok ? 200 : 400 });
   }
 
   if (action !== 'start') {
@@ -84,7 +89,8 @@ export async function POST(req: NextRequest) {
   }
 
   // v0.0.81 — explicit opt-in only; the default after a restart is "ask".
-  const started = startDetachedWalk({ slug, laneRoot, autoResume: body?.autoResume === true });
+  clearPaused(slug);
+  const started = startDetachedWalk({ slug, laneRoot, autoResume: body?.autoResume === true, resume: true });
   if (!started.ok) {
     return NextResponse.json({ ok: false, error: started.reason, pid: started.pid ?? null, logFile: started.logFile ?? null }, { status: started.reason === 'already-running' ? 409 : 500 });
   }

@@ -140,15 +140,15 @@ function parseFrontmatter(file: string): Record<string, any> {
 // Enforced by scripts/check-strategy-sync.js in CI.
 const GOD_META: Record<string, { icon: string; domain: string; model: string; caveman: string; army: number }> = {
   apollo: { icon: 'apollo', domain: 'Planner — Architecture, Spec', model: 'opencode-go/deepseek-v4.1-flash', caveman: 'never', army: 8 },
-  atlas: { icon: 'git-fork', domain: 'Orchestrator — Dispatch, Execution', model: 'opencode-go/hy3', caveman: 'never', army: 6 },
+  atlas: { icon: 'git-fork', domain: 'Orchestrator — Dispatch, Execution', model: 'opencode-go/hy4-flash', caveman: 'never', army: 6 },
   hephaestus: { icon: 'hephaestus', domain: 'Backend / Infrastructure', model: 'opencode-go/deepseek-v4.1-flash', caveman: 'full', army: 20 },
-  athena: { icon: 'athena', domain: 'Frontend / UX-UI / Design', model: 'opencode-go/deepseek-v4.1-flash', caveman: 'never', army: 14 },
+  athena: { icon: 'athena', domain: 'Frontend / UX-UI / Design', model: 'opencode-go/glm-5.3-flash', caveman: 'never', army: 14 },
   hermes: { icon: 'hermes', domain: 'Integrations / APIs / MCPs', model: 'opencode-go/mimo-v2.6-flash', caveman: 'full', army: 16 },
   artemis: { icon: 'artemis', domain: 'Security / Auditing', model: 'opencode-go/deepseek-v4.1-flash', caveman: 'lite', army: 12 },
-  dionysus: { icon: 'dionysus', domain: 'QA / Testing / Edge Cases', model: 'opencode-go/mimo-v2.6-flash', caveman: 'full', army: 13 },
+  dionysus: { icon: 'dionysus', domain: 'QA / Testing / Edge Cases', model: 'opencode-go/hy4-flash', caveman: 'full', army: 13 },
   persephone: { icon: 'persephone', domain: 'Database / Persistence', model: 'opencode-go/deepseek-v4.1-flash', caveman: 'full', army: 11 },
   prometheus: { icon: 'prometheus', domain: 'DevOps / CI-CD / Deploy', model: 'opencode-go/mimo-v2.6-flash', caveman: 'full', army: 13 },
-  callimachus: { icon: 'callimachus', domain: 'Vault curator — Instincts, Compaction', model: 'opencode-go/deepseek-v4.1-flash', caveman: 'full', army: 9 },
+  callimachus: { icon: 'callimachus', domain: 'Vault curator — Instincts, Compaction', model: 'opencode-go/glm-5.3-flash', caveman: 'full', army: 9 },
 };
 
 const GOD_SKILLS: Record<string, string[]> = {

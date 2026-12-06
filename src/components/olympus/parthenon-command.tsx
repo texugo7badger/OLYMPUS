@@ -86,7 +86,9 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
       const r = await fetch(`/api/olympus/atlas/warden${qs}`, { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
-      setWarden(d?.state ?? null);
+      // v0.1.26 — the top-level `model`/`effective` are the project-effective
+      // Atlas lane; `state.model` is the legacy pinned Hy3 constant.
+      setWarden(d?.state ? { ...d.state, model: d?.model ?? d.state.model, effective: d?.effective } : null);
       setDecision(d?.decision ?? null);
     } catch { /* the panel works from health below */ }
   }, [projectSlug]);

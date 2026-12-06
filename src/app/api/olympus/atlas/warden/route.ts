@@ -16,6 +16,7 @@ import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { readWardenState, resolveDecision, wardenTick } from '@/lib/atlas-warden';
 import { getEffectiveModels } from '@/lib/effective-models';
+import { projectModelForGod } from '@/lib/project-strategies';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,22 +32,24 @@ export async function GET(req: NextRequest) {
     try { state = wardenTick(); } catch { /* the last state is still honest */ }
   }
   const eff = getEffectiveModels();
+  const slugParam = req.nextUrl.searchParams.get('slug');
+  const projectAtlas = slugParam ? projectModelForGod(slugParam, 'atlas') : null;
+  const atlasModel = projectAtlas ?? eff.models.atlas ?? null;
   // v0.1.25 — one Parthenon per project tab. `?slug=` returns that project's
   // lanes/decision, never the globally active campaign's.
-  const slug = req.nextUrl.searchParams.get('slug');
-  const view = slug
+  const view = slugParam
     ? {
         ...state,
-        active: state.lanes.some((lane) => lane.slug === slug && lane.running > 0),
-        lanes: state.lanes.filter((lane) => lane.slug === slug),
-        decision: state.decision?.slug === slug ? state.decision : null,
-        lastAction: state.lastAction?.slug === slug ? state.lastAction : null,
+        active: state.lanes.some((lane) => lane.slug === slugParam && lane.running > 0),
+        lanes: state.lanes.filter((lane) => lane.slug === slugParam),
+        decision: state.decision?.slug === slugParam ? state.decision : null,
+        lastAction: state.lastAction?.slug === slugParam ? state.lastAction : null,
       }
     : state;
   return NextResponse.json({
     ok: true,
-    model: eff.models.atlas ?? null,
-    effective: { atlasModel: eff.models.atlas ?? null, source: eff.source, strategy: eff.strategy, plan: eff.plan, burn: eff.burn },
+    model: atlasModel,
+    effective: { atlasModel, source: projectAtlas ? 'strategy' : eff.source, strategy: eff.strategy, plan: eff.plan, burn: eff.burn },
     state: view,
     decision: view.decision,
   }, { headers: NO_CACHE_HEADERS });

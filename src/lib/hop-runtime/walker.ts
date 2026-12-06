@@ -29,6 +29,7 @@ import { join, isAbsolute, basename } from 'node:path';
 import { spawn } from 'node:child_process';
 import { syncLaneFile } from '@/lib/lane-config';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
+import { projectModelForGod } from '@/lib/project-strategies';
 import { readGoConsoleAnchor } from '@/lib/go-console';
 import { guardedModelForGod } from '@/lib/agent-model';
 import { validateDispatchPlan, DEFAULT_HOP_BUDGET_TOKENS, type DispatchPlan, type PlanHop } from './plan-schema';
@@ -1002,7 +1003,12 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
     };
   }
   const burnLane = resolveBurnModelForGod(hop.god);
+  // v0.1.26 — the project's own strategy, not the globally selected one. The
+  // lane root's basename is the project slug; a project record pins its god
+  // map without rewriting the shared opencode.json.
+  const projectLane = projectModelForGod(basename(ctx.laneRoot), hop.god);
   const resolvedLane = laneOverride
+    ?? projectLane
     ?? burnLane
     ?? (existsSync(laneConfig) ? resolveGodModelLane(hop.god, laneConfig) : null)
     ?? resolveGodModelLane(hop.god);
