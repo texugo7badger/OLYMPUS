@@ -1,6 +1,6 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.26 (dev)** · OpenCode **2.4.5** · 4 plan-aware GO tiers · per-project strategies · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.26** · OpenCode **2.4.5** · 4 plan-aware GO tiers · per-project strategies · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
 different model lanes, and the strategy decides the lane per god. The global config is written to `opencode.json`; a project may override its
@@ -71,6 +71,25 @@ Cost/Settings mismatch is fixed and regression-tested.
 
 `go-ultra` is the same top roster on both plans; `go-budget` stays the cheapest
 tier even on GO Plus.
+
+## Qwen3.8 Flash and DeepSeek V4 (v0.1.26 verification)
+
+**Qwen3.8 Flash** is the strongest frontend/TypeScript lane on the public
+benchmarks (Arena WebDev / Agentic TypeScript), and it is included in Go at
+5,400 requests/5h and $30/$90. But OpenCode **2.4.5** routes it through the
+OpenAI-compatible provider while the model uses the Anthropic Messages API;
+the CLI returns `401 OpenCode Go requires an API key` even though a direct
+probe with the same key succeeds. `opencode-go@messages`, Zen
+(`opencode/qwen3.8-flash`) and OpenRouter were also tested and failed
+(`no-route` / cookie-auth). Until OpenCode fixes the Anthropic auth route,
+OLYMPUS does **not** assign Qwen: Athena runs on **GLM-5.3-Flash**, which is
+the best working frontend lane at 6,320 req/5h.
+
+**DeepSeek V4 Pro** exists in the Go catalog (1,040 req/5h, $15), but it is
+older and has a much lower request budget. **DeepSeek V4.1 Flash 1017**
+(43,300 req/5h, $100, 1M ctx / 384k out) is the current planner/backend value;
+there is no V4.1 Pro in the catalog. Flash stays the default for Apollo,
+Hephaestus, Artemis and Persephone.
 
 ## Request-aware lane budget (v0.1.26)
 

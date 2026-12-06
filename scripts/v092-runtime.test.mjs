@@ -1260,4 +1260,21 @@ ok('PN45: Balanced and Budget stay on >=4k request lanes; Quality drops Kimi', (
   assert.match(src('src/lib/burn-policy.ts'), /gpt-6-luna/);
 });
 
+
+ok('PN46: Qwen stays out until the Go Anthropic route works; DeepSeek Pro is not a default', () => {
+  for (const id of ['go-budget', 'go-balanced', 'go-quality']) {
+    const cfg = strategies.LLM_STRATEGIES[id];
+    const all = { ...cfg.gods, ...(cfg.godsGoPlus ?? {}) };
+    for (const model of Object.values(all)) {
+      assert.notEqual(model, 'opencode-go/qwen3.8-flash', `${id}: Qwen must not be a default until the 401 is fixed`);
+      assert.notEqual(model, 'opencode-go/deepseek-v4-pro', `${id}: V4 Pro is low-request; Flash is the parallel default`);
+    }
+    assert.equal(all.athena, 'opencode-go/glm-5.3-flash', `${id}: GLM is the working frontend lane`);
+  }
+  const doc = src('MODEL-STRATEGIES.md');
+  assert.match(doc, /Qwen3\.8 Flash/);
+  assert.match(doc, /401 OpenCode Go requires an API key/);
+  assert.match(doc, /DeepSeek V4\.1 Flash 1017/);
+});
+
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

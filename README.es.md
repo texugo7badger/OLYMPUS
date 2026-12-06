@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.25 · README.es.md</sub>
+<sub>OLYMPUS v0.1.26 · README.es.md</sub>
 
-> ****Pestañas de proyecto:** un terminal montado por proyecto, cada uno con su conversación, transcripción y cola OpenCode; las pestañas persisten, Alt+1…9 cambia y una ejecución en segundo plano sigue transmitiendo. El Partenón de cada pestaña lee su propio lane/slug (tareas, patrol, decisión de Atlas). La identidad es el nombre de la carpeta (`aime`, nunca un alias “AIME”), y la cabecera de Atlas en el Partenón sigue el tema claro. **i18n:** Craft, MCP, Referencias, Logs, Live Preview, Cofre, Benchmarks, Marcos, Ficha de tarea, chrome de Patch notes, Partenón/estado/Settings/notificaciones/provider settings en **ocho idiomas**. Límite honesto: las entradas de release de Patch notes siguen siendo los datos fuente en inglés. Runtime **60/60**.**
+> ****v0.1.26 — Estrategias por proyecto, pausa real y tiers GO request-aware.** Cada proyecto tiene su estrategia (`project-strategies.json`): AIME y 7badger corren de forma independiente, y Settings, la statusbar, el Partenón y la entrevista de Apolo siguen la pestaña activa. La pausa mata el grupo de procesos del walker y el lock de la lane; el warden de Atlas se niega a reiniciar una lane pausada hasta Resume. Budget/Balanced se quedan en lanes de alto request (Hy4 Flash 60.700; DeepSeek V4.1 Flash 43.300; MiMo-Flash 30.100; GLM-5.3-Flash 6.320; GPT-6 Luna 4.230); Kimi K3.1 Pro sale de Quality tras un 13,6% del cap mensual. Qwen3.8 Flash gana los benchmarks de frontend, pero OpenCode 2.4.5 devuelve 401 en su ruta Go Anthropic; GLM-5.3-Flash es la lane de frontend funcional. DeepSeek V4 Pro tiene 1.040 req/5h; V4.1 Flash sigue siendo el default de planner/backend. La entrevista recalcula por hop/walk y recomienda Budget/Balanced; el default global es Budget. Runtime 72/72; hygiene 9/9.**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-**Pestañas de proyecto:** un terminal montado por proyecto, cada uno con su conversación, transcripción y cola OpenCode; las pestañas persisten, Alt+1…9 cambia y una ejecución en segundo plano sigue transmitiendo. El Partenón de cada pestaña lee su propio lane/slug (tareas, patrol, decisión de Atlas). La identidad es el nombre de la carpeta (`aime`, nunca un alias “AIME”), y la cabecera de Atlas en el Partenón sigue el tema claro. **i18n:** Craft, MCP, Referencias, Logs, Live Preview, Cofre, Benchmarks, Marcos, Ficha de tarea, chrome de Patch notes, Partenón/estado/Settings/notificaciones/provider settings en **ocho idiomas**. Límite honesto: las entradas de release de Patch notes siguen siendo los datos fuente en inglés. Runtime **60/60**.
+**v0.1.26 — Estrategias por proyecto, pausa real y tiers GO request-aware.** Cada proyecto tiene su estrategia (`project-strategies.json`): AIME y 7badger corren de forma independiente, y Settings, la statusbar, el Partenón y la entrevista de Apolo siguen la pestaña activa. La pausa mata el grupo de procesos del walker y el lock de la lane; el warden de Atlas se niega a reiniciar una lane pausada hasta Resume. Budget/Balanced se quedan en lanes de alto request (Hy4 Flash 60.700; DeepSeek V4.1 Flash 43.300; MiMo-Flash 30.100; GLM-5.3-Flash 6.320; GPT-6 Luna 4.230); Kimi K3.1 Pro sale de Quality tras un 13,6% del cap mensual. Qwen3.8 Flash gana los benchmarks de frontend, pero OpenCode 2.4.5 devuelve 401 en su ruta Go Anthropic; GLM-5.3-Flash es la lane de frontend funcional. DeepSeek V4 Pro tiene 1.040 req/5h; V4.1 Flash sigue siendo el default de planner/backend. La entrevista recalcula por hop/walk y recomienda Budget/Balanced; el default global es Budget. Runtime 72/72; hygiene 9/9.
 
 ## Arquitectura de un vistazo
 
@@ -305,4 +305,4 @@ Todos los contribuidores deben aceptar el [Contributor License Agreement (CLA)](
 
 </div>
 
-<sub>OLYMPUS v0.1.25 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>
+<sub>OLYMPUS v0.1.26 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>

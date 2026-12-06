@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.25 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.26 · README.ja.md</sub>
 
-> ****プロジェクトタブ:** プロジェクトごとに1つのターミナルをマウントし、それぞれ独自の OpenCode 会話・トランスクリプト・キューを持ちます。タブは永続化され、Alt+1…9 で切替、バックグラウンド実行はストリーミングを続けます。識別子はフォルダ名（`aime`、`AIME` エイリアスではない）で、パルテノンの Atlas ヘッダーはライトテーマに従います。 **v0.1.25 — 最適化、Brain v2、i18n ロングテール。** パルテノンとスマホは、有効な戦略 + Smart Burn から Atlas の**実効**モデルを表示します（固定の HY3 ではありません）。Settings/Provider Settings はポリシー、モデル源、Atlas のレーンを公開します。Burn は**品質で計画し、安く実行**します。新しい5時間サイクルは daily/top レーンで開き、5時間/週の窓が埋まったときだけ下がります。Apollo と Atlas は計画レーンを維持します。**最適化:** 永続化された hop バリアント切替（`standard`/`low`。実測 B5 プローブで思考トークン約83%削減）を次の hop 境界から適用し、`OLYMPUS_HOP_VARIANT` が優先されます。**Brain v2:** 決定論的でモデル不要のスコアカード（`npm run brain:v2`、`reports/brain-v2.json`）: **218 アクティブ · 187 プロジェクト · 0 クイック · 51 知識 · 約95k コンテキストトークン · 信頼度平均 0.669 · retrieval P@5 73% / MRR 0.733** を Settings に表示。**i18n:** Craft、MCP、参照、Logs、Live Preview、Vault、Benchmarks、フレーム、タスクシート、Patch notes のクローム、Parthenon/ステータス/Settings/通知/provider settings を**8言語**で。正直な限界: Patch notes のリリース項目は英語のソースデータのままです。Runtime **60/60**。**
+> ****v0.1.26 — プロジェクト別戦略、本物の一時停止、request-aware GO ティア。** 各プロジェクトが独自の戦略 (`project-strategies.json`) を持ち、AIME と 7badger は独立して実行されます。Settings、ステータスバー、パルテノン、Apollo インタビューはアクティブタブに従います。一時停止は walker のプロセスグループと lane ロックを停止し、Atlas warden は Resume まで再開しません。Budget/Balanced は高 request lane（Hy4 Flash 60,700、DeepSeek V4.1 Flash 43,300、MiMo-Flash 30,100、GLM-5.3-Flash 6,320、GPT-6 Luna 4,230）を使用。Kimi K3.1 Pro は月間キャップの13.6%を消費したため Quality から外れました。Qwen3.8 Flash はフロントエンド benchmarks で勝ちますが、OpenCode 2.4.5 の Go Anthropic ルートは401を返すため、GLM-5.3-Flash が実用的な frontend lane です。DeepSeek V4 Pro は 1,040 req/5h、V4.1 Flash が planner/backend の default のままです。インタビューは hop/walk ごとに再計算し Budget/Balanced を推奨。グローバル default は Budget。Runtime 72/72、hygiene 9/9。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-**プロジェクトタブ:** プロジェクトごとに1つのターミナルをマウントし、それぞれ独自の OpenCode 会話・トランスクリプト・キューを持ちます。タブは永続化され、Alt+1…9 で切替、バックグラウンド実行はストリーミングを続けます。識別子はフォルダ名（`aime`、`AIME` エイリアスではない）で、パルテノンの Atlas ヘッダーはライトテーマに従います。 **v0.1.25 — 最適化、Brain v2、i18n ロングテール。** パルテノンとスマホは、有効な戦略 + Smart Burn から Atlas の**実効**モデルを表示します（固定の HY3 ではありません）。Settings/Provider Settings はポリシー、モデル源、Atlas のレーンを公開します。Burn は**品質で計画し、安く実行**します。新しい5時間サイクルは daily/top レーンで開き、5時間/週の窓が埋まったときだけ下がります。Apollo と Atlas は計画レーンを維持します。**最適化:** 永続化された hop バリアント切替（`standard`/`low`。実測 B5 プローブで思考トークン約83%削減）を次の hop 境界から適用し、`OLYMPUS_HOP_VARIANT` が優先されます。**Brain v2:** 決定論的でモデル不要のスコアカード（`npm run brain:v2`、`reports/brain-v2.json`）: **218 アクティブ · 187 プロジェクト · 0 クイック · 51 知識 · 約95k コンテキストトークン · 信頼度平均 0.669 · retrieval P@5 73% / MRR 0.733** を Settings に表示。**i18n:** Craft、MCP、参照、Logs、Live Preview、Vault、Benchmarks、フレーム、タスクシート、Patch notes のクローム、Parthenon/ステータス/Settings/通知/provider settings を**8言語**で。正直な限界: Patch notes のリリース項目は英語のソースデータのままです。Runtime **60/60**。
+**v0.1.26 — プロジェクト別戦略、本物の一時停止、request-aware GO ティア。** 各プロジェクトが独自の戦略 (`project-strategies.json`) を持ち、AIME と 7badger は独立して実行されます。Settings、ステータスバー、パルテノン、Apollo インタビューはアクティブタブに従います。一時停止は walker のプロセスグループと lane ロックを停止し、Atlas warden は Resume まで再開しません。Budget/Balanced は高 request lane（Hy4 Flash 60,700、DeepSeek V4.1 Flash 43,300、MiMo-Flash 30,100、GLM-5.3-Flash 6,320、GPT-6 Luna 4,230）を使用。Kimi K3.1 Pro は月間キャップの13.6%を消費したため Quality から外れました。Qwen3.8 Flash はフロントエンド benchmarks で勝ちますが、OpenCode 2.4.5 の Go Anthropic ルートは401を返すため、GLM-5.3-Flash が実用的な frontend lane です。DeepSeek V4 Pro は 1,040 req/5h、V4.1 Flash が planner/backend の default のままです。インタビューは hop/walk ごとに再計算し Budget/Balanced を推奨。グローバル default は Budget。Runtime 72/72、hygiene 9/9。
 
 ## アーキテクチャ概観
 
@@ -305,4 +305,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.25 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.26 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

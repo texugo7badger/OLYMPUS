@@ -2,6 +2,45 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.26] — 2026-12-06
+
+### Project strategies, real pause & request-aware GO tiers
+
+- **Per-project strategies:** every project can own its god map in
+  `~/.olympus/project-strategies.json`. AIME and 7badger ran independently;
+  changing one does not touch the other. Settings, the statusbar chip, the
+  Parthenon and the Apollo interview read the active project. Precedence is
+  explicit hop override > project strategy > Smart Burn > global config.
+- **Pause is real:** `stopSupervisor` kills the whole process group (SIGTERM,
+  then SIGKILL) plus the lane-lock holder; `atlas-paused.json` is a persistent
+  marker and the Atlas warden refuses to restart a paused lane. Resume/Start is
+  the only unpause. Live-tested on AIME: `paused:true`, lock dead, resumed on
+  the same hop; 7badger stayed untouched.
+- **Request-aware GO maps:** Budget/Balanced use only lanes at or above ~4k
+  requests/5h — Hy4 Flash (60,700), DeepSeek V4.1 Flash 1017 (43,300),
+  MiMo-V2.6-Flash (30,100), GLM-5.3-Flash (6,320) and GPT-6 Luna (4,230).
+  Kimi K3.1 Pro (588) is out of Quality after a single 7badger hop consumed
+  13.6% of its monthly model cap. Quality is opt-in; Ultra remains specific-task
+  only. Global default is **Budget**.
+- **Qwen3.8 Flash finding:** it is the benchmark frontend/TypeScript winner
+  and is included in Go (5,400/5h), but OpenCode 2.4.5 returns
+  `401 OpenCode Go requires an API key` on its Anthropic Messages route; direct
+  probe succeeds, `opencode-go@messages`, Zen and OpenRouter routes failed.
+  OLYMPUS does not assign it until upstream fixes the route; GLM-5.3-Flash is
+  the working frontend lane.
+- **DeepSeek finding:** V4 Pro exists (1,040/5h, $15) but is older/lower-cap;
+  V4.1 Flash 1017 remains the planner/backend default (43,300/5h, $100,
+  1M ctx / 384k out). There is no V4.1 Pro in the catalog.
+- **Apollo interview:** project-scoped, recommends Budget/Balanced, and
+  reprices the six-hop forecast per hop and per walk when the strategy changes.
+  The user still chooses; Quality is never the default recommendation.
+- **Window truth:** reopening OLYMPUS restores the main shell; preview/share
+  windows no longer outlive the main window as a preview-only app. The
+  Parthenon Atlas header reads the project-effective model (Hy4 Flash), not the
+  legacy Hy3 constant.
+- **Gates:** runtime **72/72** (PN29–PN46), hygiene **9/9**, strategy-sync
+  **8/8**, i18n **8/8**, docs D-1…D-13.
+
 ## [v0.1.25] — 2026-12-06
 
 ### Optimization, Brain v2 & the i18n long tail

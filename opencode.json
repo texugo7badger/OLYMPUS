@@ -75,7 +75,7 @@
     "atlas": {
       "description": "Orchestrator & Dispatch Executor — Receives execution DAG from Apollo, dispatches waves to specialist gods, tracks progress, detects failures, compiles results.",
       "mode": "subagent",
-      "model": "opencode-go/hy4",
+      "model": "opencode-go/hy4-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/atlas.txt}",
       "tools": {
         "read": true,
@@ -177,7 +177,7 @@
     "dionysus": {
       "description": "Quality Engineer — TDD, E2E, performance testing, evidence collection, mutation testing.",
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/dionysus.txt}",
       "tools": {
         "read": true,
@@ -245,7 +245,7 @@
     "hermes": {
       "description": "Integration Messenger — MCP development, API integration, research, LLM architecture, webhooks, auth.",
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/hermes.txt}",
       "tools": {
         "read": true,
@@ -279,7 +279,7 @@
     "persephone": {
       "description": "Persistence Queen — Schema review, migrations, ETL, DBRE, query optimization, caching, ORM.",
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/persephone.txt}",
       "tools": {
         "read": true,
@@ -313,7 +313,7 @@
     "prometheus": {
       "description": "Firebringer — Docker, Terraform, SRE, incident response, release engineering, K8s, networking, FinOps.",
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/prometheus.txt}",
       "tools": {
         "read": true,
@@ -390,7 +390,7 @@
     },
     "api-integrator": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/api_integrator.txt}"
     },
     "appsec-engineer": {
@@ -425,7 +425,7 @@
     },
     "cache-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/cache_architect.txt}"
     },
     "code-verifier": {
@@ -435,7 +435,7 @@
     },
     "dbre": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/dbre.txt}"
     },
     "docs-verifier": {
@@ -445,17 +445,17 @@
     },
     "e2e-runner": {
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/dionysus/e2e_runner.txt}"
     },
     "etl-pipeline-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/etl_pipeline_architect.txt}"
     },
     "event-stream-architect": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/event_stream_architect.txt}"
     },
     "evidence-collector": {
@@ -475,12 +475,12 @@
     },
     "homelab-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/homelab_architect.txt}"
     },
     "incident-responder": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/incident_responder.txt}"
     },
     "instinct-curator": {
@@ -490,22 +490,22 @@
     },
     "iot-fleet-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/iot_fleet_engineer.txt}"
     },
     "k8s-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/k8s_engineer.txt}"
     },
     "mcp-builder": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/mcp_builder.txt}"
     },
     "migration-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/migration_engineer.txt}"
     },
     "mobile-app-builder": {
@@ -515,22 +515,22 @@
     },
     "multi-agent-architect": {
       "mode": "subagent",
-      "model": "opencode-go/hy4",
+      "model": "opencode-go/hy4-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/atlas/multi_agent_architect.txt}"
     },
     "network-architect": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/network_architect.txt}"
     },
     "orm-specialist": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/orm_specialist.txt}"
     },
     "payments-billing-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/payments_billing_engineer.txt}"
     },
     "pentester": {
@@ -550,17 +550,17 @@
     },
     "query-optimizer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/deepseek-v4.1-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/persephone/query_optimizer.txt}"
     },
     "rag-pipeline-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/rag_pipeline_engineer.txt}"
     },
     "release-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/release_engineer.txt}"
     },
     "responsive-tester": {
@@ -600,7 +600,7 @@
     },
     "sre": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/sre.txt}"
     },
     "state-architect": {
@@ -620,12 +620,12 @@
     },
     "terraform-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/gpt-6-luna",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/prometheus/terraform_engineer.txt}"
     },
     "test-automation-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/dionysus/test_automation_engineer.txt}"
     },
     "threat-analyst": {
@@ -640,7 +640,7 @@
     },
     "unit-test-author": {
       "mode": "subagent",
-      "model": "opencode-go/hy4-preview",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/dionysus/unit_test_author.txt}"
     },
     "ux-researcher": {
@@ -655,12 +655,12 @@
     },
     "voice-ai-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/voice_ai_engineer.txt}"
     },
     "webhook-engineer": {
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-pro",
+      "model": "opencode-go/mimo-v2.6-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/hermes/webhook_engineer.txt}"
     },
     "image-generator": {

@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-06",
-  "current": "0.1.25",
+  "current": "0.1.26",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,21 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.26",
+      "date": "2026-12-06",
+      "title": "Project strategies, pause & request-aware GO tiers",
+      "highlights": [
+        "Per-project strategies: every project owns its god map in project-strategies.json; AIME and 7badger run independently, and Settings, the statusbar, the Parthenon and the Apollo interview follow the active tab.",
+        "Pause is real: it kills the walker's whole process group and lane lock, and the Atlas warden refuses to restart a paused lane until Resume. Live-tested on AIME (alive false, lock dead, paused true) and resumed on the same hop.",
+        "Request-aware GO tiers: Budget/Balanced stay on lanes with >=4k requests/5h (Hy4 Flash 60,700; DeepSeek V4.1 Flash 43,300; MiMo-Flash 30,100; GLM-5.3-Flash 6,320; GPT-6 Luna 4,230). Global default is Budget.",
+        "Kimi K3.1 Pro is out of Quality: 588 req/5h and 13.6% of the monthly model cap from a single 7badger hop. Quality is opt-in; the interview recommends Budget/Balanced.",
+        "Qwen3.8 Flash is the benchmark frontend winner (5,400 req/5h) but OpenCode 2.4.5 returns 401 on its Go Anthropic route; GLM-5.3-Flash is the working frontend lane until upstream fixes it. DeepSeek V4 Pro exists but is 1,040 req/5h; V4.1 Flash remains the default planner/backend lane.",
+        "The Apollo interview is project-scoped, reprices per hop and per walk when the strategy changes, and shows the forecast before Start.",
+        "Reopening OLYMPUS restores the main shell; preview/share windows no longer survive the main window as a preview-only app.",
+        "Gates: runtime 72/72 (PN29-PN46); hygiene 9/9; strategy-sync 8/8; i18n 8/8; docs D-1-D-13."
+      ]
+    },
     {
       "version": "0.1.25",
       "date": "2026-12-06",
