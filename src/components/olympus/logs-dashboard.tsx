@@ -279,7 +279,7 @@ export default function LogsDashboard() {
               value={lane}
               onChange={(e) => setLane(e.target.value)}
               className="h-8 rounded-md border border-olympus-gold/15 bg-olympus-panel px-2 text-[11px] font-mono text-olympus-text-dim focus:outline-none focus:ring-1 focus:ring-olympus-gold/40"
-              aria-label="Project lane"
+              aria-label={t('menu.projectLane', language)}
             >
               <option value="">{t('logs.allLanes', language)}</option>
               {lanes.map((l) => <option key={l} value={l}>{l}</option>)}
@@ -291,7 +291,7 @@ export default function LogsDashboard() {
               <span className={`inline-block h-1.5 w-1.5 rounded-full ${live ? 'bg-olympus-green animate-pulse' : 'bg-olympus-text-dim/50'}`} />
               {live ? 'live' : 'poll'}
             </span>
-            <button onClick={() => void load()} className="flex h-8 items-center gap-1.5 rounded-md border border-olympus-gold/15 px-2 text-[11px] font-mono text-olympus-text-dim hover:text-olympus-gold" aria-label="Refresh logs">
+            <button onClick={() => void load()} className="flex h-8 items-center gap-1.5 rounded-md border border-olympus-gold/15 px-2 text-[11px] font-mono text-olympus-text-dim hover:text-olympus-gold" aria-label={t('menu.refreshLogs', language)}>
               <RefreshCw size={11} className={loading ? 'animate-spin' : ''} /> {t('logs.refresh', language)}
             </button>
           </div>
@@ -312,7 +312,7 @@ export default function LogsDashboard() {
           <Card label={t('logs.card.window', language)} value={economy?.windows?.h5 != null ? `${Math.round(economy.windows.h5)}%` : '—'} sub={t('logs.rolling5h', language)} tone={economy?.windows?.h5 != null && economy.windows.h5 >= 80 ? 'text-olympus-red' : 'text-olympus-green'} />
         </div>
 
-        <nav className="mt-4 flex flex-wrap items-center gap-1 border-b border-olympus-gold/10 pb-1" aria-label="Logs sections">
+        <nav className="mt-4 flex flex-wrap items-center gap-1 border-b border-olympus-gold/10 pb-1" aria-label={t('menu.logsSections', language)}>
           {TABS.map((tabDef) => {
             const Icon = tabDef.icon;
             const active = tab === tabDef.id;
@@ -486,7 +486,7 @@ export default function LogsDashboard() {
               </div>
             </div>
             {plans.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-olympus-gold/15 bg-olympus-bg/40 px-3 py-3 text-[11px] font-mono text-olympus-text-dim">Nenhum plano no recorte.</div>
+              <div className="mt-4 rounded-lg border border-olympus-gold/15 bg-olympus-bg/40 px-3 py-3 text-[11px] font-mono text-olympus-text-dim">{t('menu.noPlan', language)}</div>
             ) : (
               <div className="mt-3 space-y-3">
                 {plans.map(({ walk: w, health: h }) => (
@@ -560,7 +560,7 @@ export default function LogsDashboard() {
               <span className="text-[10px] font-mono text-olympus-text-dim">{recoveries.length} row(s)</span>
             </div>
             {recoveries.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-olympus-green/20 bg-olympus-green/5 px-3 py-3 text-[11px] font-mono text-olympus-green">Nenhum recovery no recorte.</div>
+              <div className="mt-4 rounded-lg border border-olympus-green/20 bg-olympus-green/5 px-3 py-3 text-[11px] font-mono text-olympus-green">{t('menu.noRecovery', language)}</div>
             ) : (
               <div className="mt-3 space-y-2">
                 {recoveries.map((r) => (

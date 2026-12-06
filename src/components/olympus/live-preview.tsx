@@ -11,6 +11,7 @@
  * overlay when down. "Mark for editing" captures click position → Terminal queue.
  */
 
+import { useLanguage, t } from '@/lib/i18n';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import OlympusLoader from './olympus-loader';
 import { Eye, EyeOff, RefreshCw, MousePointerClick, Send, Loader2, ChevronLeft, ChevronRight, Share2, Copy, X, MonitorUp, Zap, Maximize2, Minimize2, Smartphone, Tablet, Monitor, Video } from 'lucide-react';
@@ -53,6 +54,7 @@ function isLoopbackHost(host: string): boolean {
 }
 
 export default function LivePreview() {
+  const language = useLanguage();
   // #231 — the preview probe pauses when the window is hidden.
   const docVisible = useDocVisible();
 
@@ -723,8 +725,8 @@ export default function LivePreview() {
       <div className="min-h-9 shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1 border-b border-olympus-gold/10 bg-olympus-panel">
         <div className="flex items-center gap-2 text-[11px] font-mono min-w-0">
           <Eye size={13} className="text-olympus-gold shrink-0" />
-          <span className="text-olympus-gold font-semibold shrink-0">Live Preview</span>
-          {activeProject && <span className="hidden md:inline text-olympus-text-dim truncate">· {activeProject.name}</span>}
+          <span className="text-olympus-gold font-semibold shrink-0">{t('menu.previewTitle', language)}</span>
+          {activeProject && <span className="hidden md:inline text-olympus-text-dim truncate">· {activeProject.slug}</span>}
           <span className="text-olympus-text-dim text-[10px]">:{port}</span>
           {isRunning && !probing && <span className="text-olympus-green text-[10px] flex items-center gap-0.5"><span className="w-1.5 h-1.5 rounded-full bg-olympus-green animate-pulse" /> live</span>}
         </div>
@@ -785,7 +787,7 @@ export default function LivePreview() {
               <div className="absolute right-0 top-full z-30 mt-1 w-[320px] rounded-lg border border-olympus-cyan/30 bg-olympus-panel p-2.5 shadow-2xl">
                 <div className="mb-1.5 flex items-center gap-1.5">
                   <Share2 size={11} className="text-olympus-cyan" />
-                  <span className="text-[10px] font-mono font-semibold text-olympus-cyan">Share preview</span>
+                  <span className="text-[10px] font-mono font-semibold text-olympus-cyan">{t('menu.sharePreview', language)}</span>
                   <button onClick={() => setShareOpen(false)} aria-label="Close share" className="ml-auto text-olympus-text-dim hover:text-olympus-text"><X size={11} /></button>
                 </div>
                 {!shareUrl && (
@@ -806,7 +808,7 @@ export default function LivePreview() {
                   <>
                     <div className="mb-1.5 flex items-center gap-1 rounded border border-olympus-gold/20 bg-olympus-bg px-1.5 py-1">
                       <span className="min-w-0 flex-1 truncate text-[9px] font-mono text-olympus-text" data-tip={shareUrl}>{shareUrl}</span>
-                      <button onClick={() => void copyShare()} aria-label="Copy link" className="shrink-0 text-olympus-gold hover:text-olympus-gold/80"><Copy size={10} /></button>
+                      <button onClick={() => void copyShare()} aria-label={t('menu.copyLink', language)} className="shrink-0 text-olympus-gold hover:text-olympus-gold/80"><Copy size={10} /></button>
                     </div>
                     <div className="mb-1.5 flex items-center gap-1.5">
                       <a href={`https://wa.me/?text=${encodeURIComponent(`OLYMPUS preview: ${shareUrl}`)}`} target="_blank" rel="noreferrer" className="flex-1 rounded bg-olympus-green/10 px-1.5 py-1 text-center text-[9px] font-mono text-olympus-green ring-1 ring-olympus-green/25">WhatsApp</a>
@@ -857,25 +859,25 @@ export default function LivePreview() {
             <button
               onClick={() => goHistory(-1)}
               disabled={historyIndex <= 0}
-              aria-label="Back"
-              data-tip="Back"
+              aria-label={t('menu.back', language)}
+              data-tip={t('menu.back', language)}
               className="p-1 rounded text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10 disabled:opacity-30 disabled:hover:bg-transparent"
             ><ChevronLeft size={12} /></button>
             <button
               onClick={() => goHistory(1)}
               disabled={historyIndex >= historyStack.length - 1}
-              aria-label="Forward"
-              data-tip="Forward"
+              aria-label={t('menu.forward', language)}
+              data-tip={t('menu.forward', language)}
               className="p-1 rounded text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10 disabled:opacity-30 disabled:hover:bg-transparent"
             ><ChevronRight size={12} /></button>
             <button
               onClick={() => reloadNow(null)}
-              aria-label="Reload preview"
-              data-tip="Reload"
+              aria-label={t('menu.reloadPreview', language)}
+              data-tip={t('menu.reload', language)}
               className="p-1 rounded text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10"
             ><RefreshCw size={11} /></button>
           </div>
-          <span className="text-[9px] font-mono text-olympus-text-dim shrink-0">url</span>
+          <span className="text-[9px] font-mono text-olympus-text-dim shrink-0">{t('menu.url', language)}</span>
           <input
             type="text"
             value={urlDraft}
@@ -888,14 +890,14 @@ export default function LivePreview() {
             }}
             spellCheck={false}
             placeholder={effectiveUrl}
-            aria-label="Preview URL"
+            aria-label={t('menu.previewUrl', language)}
             className={cn(
               'flex-1 min-w-0 bg-olympus-panel/60 text-olympus-text px-2 py-0.5 rounded border font-mono text-[10px] focus:outline-none focus:ring-1',
               urlError ? 'border-olympus-red/50 focus:ring-olympus-red/40' : 'border-olympus-gold/15 focus:ring-olympus-gold/40',
             )}
           />
           {customUrl && (
-            <button onClick={resetUrl} data-tip="Return to the probed dev server" className="text-[9px] font-mono text-olympus-text-dim hover:text-olympus-gold shrink-0">reset</button>
+            <button onClick={resetUrl} data-tip={t('menu.resetUrlTip', language)} className="text-[9px] font-mono text-olympus-text-dim hover:text-olympus-gold shrink-0">{t('menu.reset', language)}</button>
           )}
         </div>
         {urlError && <div className="mt-0.5 pl-7 text-[9px] font-mono text-olympus-red">{urlError}</div>}
@@ -1098,18 +1100,18 @@ export default function LivePreview() {
                 <div className="absolute inset-4 rounded-full border-2 border-olympus-gold/40 animate-ping" style={{ animationDuration: '3s', animationDelay: '0.6s' }} />
                 <div className="absolute inset-0 flex items-center justify-center">{probing ? <Loader2 size={28} className="text-olympus-gold animate-spin" /> : <EyeOff size={28} className="text-olympus-gold/60" />}</div>
               </div>
-              <h3 className="text-sm font-mono font-semibold text-olympus-gold mb-2">{surfaceError ? 'Preview failed to load' : customUrl ? 'Loading pinned URL…' : probing ? 'Probing dev server…' : 'Code in progress…'}</h3>
+              <h3 className="text-sm font-mono font-semibold text-olympus-gold mb-2">{surfaceError ? t('menu.previewFailed', language) : customUrl ? t('menu.loadingPinned', language) : probing ? t('menu.probing', language) : t('menu.codeInProgress', language)}</h3>
               {surfaceError ? (
                 <>
                   <p className="text-[10px] font-mono text-olympus-red text-center max-w-xs leading-relaxed mb-3 break-words">{surfaceError}</p>
-                  <button onClick={() => reloadNow(null)} className="rounded-lg border border-olympus-gold/30 bg-olympus-gold/10 px-3 py-1.5 text-[10px] font-mono text-olympus-gold">retry</button>
+                  <button onClick={() => reloadNow(null)} className="rounded-lg border border-olympus-gold/30 bg-olympus-gold/10 px-3 py-1.5 text-[10px] font-mono text-olympus-gold">{t('menu.retry', language)}</button>
                 </>
               ) : (
                 <>
                   <p className="text-[11px] font-mono text-olympus-text-dim text-center max-w-xs leading-relaxed mb-4">
                     {customUrl
                       ? `Pinned to ${frameUrl} — the dev-server probe is bypassed.`
-                      : activeProject ? `Waiting for ${activeProject.name}'s dev server at :${port}. Start it with \`npm run dev\` in the project folder.` : `No active project. Select one from the Project Switcher, or the preview defaults to :${port}.`}
+                      : activeProject ? `Waiting for ${activeProject.slug}'s dev server at :${port}. Start it with \`npm run dev\` in the project folder.` : `No active project. Select one from the Project Switcher, or the preview defaults to :${port}.`}
                   </p>
                   {!customUrl && !probing && !isRunning && (
                     <div className="text-[10px] font-mono text-olympus-text-dim bg-olympus-card px-3 py-1.5 rounded-md border border-olympus-gold/10">

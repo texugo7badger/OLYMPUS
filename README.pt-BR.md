@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.3 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.25 · README.pt-BR.md</sub>
 
-> ****v0.1.24-hotfix.3 — Core Flow.** Um novo infográfico grande, em **oito línguas**, explica uma chamada real de ponta a ponta: OLYMPUS **por cima do OpenCode v2**, Apolo/Atlas, o DAG de hops, VaultBrain/RAG, RLM opcional, Symphony, verificação, memória e o **$40 de subscrição / $190 de valor de IA reportado / ~$113–125 de list value no ledger** (step cost / list value / fatura desconhecida). Os oito READMEs passam a ter **24 secções**; o diagrama é gerado por `npm run docs:core-flow` e carimbado com a versão atual. Notas completas no [CHANGELOG.md](CHANGELOG.md).**
+> ****Abas de projeto:** um terminal montado por projeto, cada um com a sua conversa, transcrição e fila OpenCode; as abas persistem, Alt+1…9 alterna e uma execução em segundo plano continua a transmitir. O Partenon de cada aba lê o seu próprio lane/slug (tarefas, patrol, decisão do Atlas). A identidade é o nome da pasta (`aime`, nunca um alias “AIME”), e o cabeçalho do Atlas no Partenon segue o tema claro. **i18n:** Craft, MCP, Referências, Logs, Live Preview, Cofre, Benchmarks, Quadros, Ficha da tarefa, chrome do Patch notes, Partenon/status/Settings/notificações/provider settings em **oito línguas**. Limite honesto: as entradas de release do Patch notes continuam os dados-fonte em inglês. Runtime **60/60**.**
 
 ## Início rápido
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-**v0.1.24-hotfix.3 — Core Flow.** Um novo infográfico grande, em **oito línguas**, explica uma chamada real de ponta a ponta: OLYMPUS **por cima do OpenCode v2**, Apolo/Atlas, o DAG de hops, VaultBrain/RAG, RLM opcional, Symphony, verificação, memória e o **$40 de subscrição / $190 de valor de IA reportado / ~$113–125 de list value no ledger** (step cost / list value / fatura desconhecida). Os oito READMEs passam a ter **24 secções**; o diagrama é gerado por `npm run docs:core-flow` e carimbado com a versão atual. Notas completas no [CHANGELOG.md](CHANGELOG.md).
+**Abas de projeto:** um terminal montado por projeto, cada um com a sua conversa, transcrição e fila OpenCode; as abas persistem, Alt+1…9 alterna e uma execução em segundo plano continua a transmitir. O Partenon de cada aba lê o seu próprio lane/slug (tarefas, patrol, decisão do Atlas). A identidade é o nome da pasta (`aime`, nunca um alias “AIME”), e o cabeçalho do Atlas no Partenon segue o tema claro. **i18n:** Craft, MCP, Referências, Logs, Live Preview, Cofre, Benchmarks, Quadros, Ficha da tarefa, chrome do Patch notes, Partenon/status/Settings/notificações/provider settings em **oito línguas**. Limite honesto: as entradas de release do Patch notes continuam os dados-fonte em inglês. Runtime **60/60**.
 
 ## Arquitetura num relance
 
@@ -305,4 +305,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.3 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.25 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

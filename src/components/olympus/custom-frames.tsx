@@ -23,6 +23,7 @@
  * - Favicons fetched from DuckDuckGo's privacy-friendly service
  */
 
+import { useLanguage, t } from '@/lib/i18n';
 import { useEffect, useRef, useState, useCallback, useMemo, createElement } from 'react';
 import {
  ExternalLink, Plus, RefreshCw, Globe, Trash2, Settings,
@@ -98,6 +99,7 @@ function saveToStorage(f: UserFrameDTO[]) {
 }
 
 export default function CustomFrames() {
+  const language = useLanguage();
  const [customFrames, setCustomFrames] = useState<Frame[]>([]);
  const [active, setActive] = useState<Frame | null>(null);
  const [refreshKey, setRefreshKey] = useState(0);
@@ -208,7 +210,7 @@ export default function CustomFrames() {
  {/* Sidebar -- frame list */}
  <div className="w-48 shrink-0 border-r border-olympus-gold/10 bg-olympus-panel overflow-y-auto custom-scroll">
  <div className="px-3 py-2 text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide sticky top-0 bg-olympus-panel border-b border-olympus-gold/10 flex items-center justify-between z-10">
- <span>Custom Frames</span>
+ <span>{t('menu.customFramesTitle', language)}</span>
  <div className="flex items-center gap-1.5">
  <OlympusTooltip content="Manage frames" side="bottom">
  <button onClick={() => setManageOpen(true)} className="text-olympus-text-dim hover:text-olympus-gold transition-colors">
@@ -261,7 +263,7 @@ export default function CustomFrames() {
  {!active && (
  <div className="absolute inset-0 flex flex-col items-center justify-center text-olympus-text-dim gap-3">
  <Globe size={32} className="text-olympus-gold/40" />
- <p className="text-xs font-mono">No frame selected.</p>
+ <p className="text-xs font-mono">{t('menu.noFrameSelected', language)}</p>
  <button
  onClick={() => { setAddOpen(true); setAddFrameError(null); }}
  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-olympus-gold/20 text-olympus-gold hover:bg-olympus-gold/30 text-[11px] font-mono"
@@ -293,6 +295,7 @@ export default function CustomFrames() {
 function FrameListItem({ frame, active, onClick, onDelete }: {
  frame: Frame; active: boolean; onClick: () => void; onDelete: () => void;
 }) {
+ const language = useLanguage();
  const [faviconFailed, setFaviconFailed] = useState(false);
  const faviconUrl = !faviconFailed ? faviconFor(frame.url) : null;
 
@@ -320,7 +323,7 @@ function FrameListItem({ frame, active, onClick, onDelete }: {
  <button
  onClick={(e) => { e.stopPropagation(); onDelete(); }}
  className="opacity-0 group-hover:opacity-100 text-olympus-text-dim hover:text-olympus-red transition-all"
- aria-label="Delete frame"
+ aria-label={t('menu.deleteFrame', language)}
  >
  <Trash2 size={11} />
  </button>
@@ -329,6 +332,7 @@ function FrameListItem({ frame, active, onClick, onDelete }: {
 }
 
 function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }) {
+ const language = useLanguage();
  const ref = useRef<any>(null);
  const [syncStatus, setSyncStatus] = useState<string | null>(null);
  const [syncTick, setSyncTick] = useState(0);
@@ -410,7 +414,7 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
          <Globe size={24} className="text-olympus-gold" />
        </div>
        <div className="max-w-md">
-         <h3 className="text-sm font-mono text-olympus-text">GO console runs in its own window</h3>
+         <h3 className="text-sm font-mono text-olympus-text">{t('menu.goConsoleWindow', language)}</h3>
          <p className="mt-2 text-[10px] leading-relaxed text-olympus-text-dim font-mono">
            The authenticated console is isolated from the OLYMPUS renderer: a console crash cannot reload the app or interrupt a campaign.
            It syncs the monthly / rolling / weekly anchor every 30 seconds.
@@ -442,8 +446,8 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
  <span className="truncate flex-1">{frame.url}</span>
  {isGoConsole && (
    <>
-     <span className="truncate max-w-[220px] text-[9px] text-olympus-green" data-tip="GO console anchor — auto-synced from this logged-in frame">{syncStatus || 'GO sync…'}</span>
-     <button onClick={() => setSyncTick((n) => n + 1)} aria-label="Sync GO console now" className="text-olympus-text-dim hover:text-olympus-gold transition-colors">
+     <span className="truncate max-w-[220px] text-[9px] text-olympus-green" data-tip={t('menu.goConsoleAnchor', language)}>{syncStatus || 'GO sync…'}</span>
+     <button onClick={() => setSyncTick((n) => n + 1)} aria-label={t('menu.syncConsole', language)} className="text-olympus-text-dim hover:text-olympus-gold transition-colors">
        <RefreshCw size={10} />
      </button>
    </>
@@ -483,6 +487,7 @@ function AddFrameDialog({ open, onOpenChange, onAdd, externalError }: {
  onAdd: (f: { displayName: string; url: string; sandbox: string }) => void;
  externalError: string | null;
 }) {
+ const language = useLanguage();
  const [displayName, setDisplayName] = useState('');
  const [url, setUrl] = useState('');
  const [error, setError] = useState<string | null>(null);
@@ -513,7 +518,7 @@ function AddFrameDialog({ open, onOpenChange, onAdd, externalError }: {
  </DialogHeader>
  <div className="space-y-3 py-2">
  <div>
- <Label className="text-olympus-text-dim text-[10px] font-mono uppercase">Display Name</Label>
+ <Label className="text-olympus-text-dim text-[10px] font-mono uppercase">{t('menu.displayName', language)}</Label>
  <Input
  value={displayName}
  onChange={e => setDisplayName(e.target.value)}
@@ -560,12 +565,13 @@ function ManageFramesDialog({ open, onOpenChange, frames, disabledIds, onToggle,
  onToggle: (id: string) => void;
  onDelete: (id: string) => void;
 }) {
+ const language = useLanguage();
  return (
  <Dialog open={open} onOpenChange={onOpenChange}>
  <DialogContent className="bg-olympus-panel border-olympus-gold/20 text-olympus-text max-w-md">
  <DialogHeader>
  <DialogTitle className="text-olympus-gold flex items-center gap-2">
- <Settings size={16} /> Manage Frames
+ <Settings size={16} /> {t('menu.manageFrames', language)}
  </DialogTitle>
  <DialogDescription className="text-olympus-text-dim">
  Enable or disable your custom URL frames.
@@ -603,7 +609,7 @@ function ManageFramesDialog({ open, onOpenChange, frames, disabledIds, onToggle,
  <button
  onClick={() => onDelete(f.id)}
  className="opacity-0 group-hover:opacity-100 text-olympus-text-dim hover:text-olympus-red transition-all shrink-0"
- aria-label="Delete frame"
+ aria-label={t('menu.deleteFrame', language)}
  >
  <Trash2 size={11} />
  </button>

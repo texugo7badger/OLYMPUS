@@ -29,6 +29,7 @@
  * (or an empty state if no data has ever been recorded).
  */
 
+import { useLanguage, t } from '@/lib/i18n';
 import { useEffect, useState, useCallback } from 'react';
 import OlympusLoader from './olympus-loader';
 import {
@@ -81,6 +82,7 @@ interface BenchmarkStats {
 }
 
 export default function BenchmarksPanel() {
+  const language = useLanguage();
   const [stats, setStats] = useState<BenchmarkStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +139,7 @@ export default function BenchmarksPanel() {
       <div className="h-full overflow-y-auto custom-scroll p-4 bg-olympus-bg">
         <div className="flex items-center gap-2 mb-4">
           <BarChart3 size={16} className="text-olympus-gold animate-pulse" />
-          <h2 className="text-sm font-semibold text-olympus-gold">Benchmarks</h2>
+          <h2 className="text-sm font-semibold text-olympus-gold">{t('menu.benchmarksTitle', language)}</h2>
         </div>
         <OlympusLoader size={92} label="loading benchmarks" />
       </div>
@@ -149,7 +151,7 @@ export default function BenchmarksPanel() {
       <div className="h-full overflow-y-auto custom-scroll p-4 bg-olympus-bg">
         <div className="flex items-center gap-2 mb-4">
           <BarChart3 size={16} className="text-olympus-red" />
-          <h2 className="text-sm font-semibold text-olympus-red">Benchmarks</h2>
+          <h2 className="text-sm font-semibold text-olympus-red">{t('menu.benchmarksTitle', language)}</h2>
         </div>
         <div className="text-[11px] text-olympus-red font-mono">
           Failed to load: {error || 'unknown error'}
@@ -181,7 +183,7 @@ export default function BenchmarksPanel() {
         <button
           onClick={fetchStats}
           className="text-olympus-text-dim hover:text-olympus-gold transition-colors p-1"
-          aria-label="Refresh"
+          aria-label={t('menu.refresh', language)}
         >
           <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
         </button>
@@ -191,7 +193,7 @@ export default function BenchmarksPanel() {
       <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-3 mb-4">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <div className="text-[11px] font-mono text-olympus-text">Recording</div>
+            <div className="text-[11px] font-mono text-olympus-text">{t('menu.recording', language)}</div>
             <div className="text-[9px] font-mono text-olympus-text-dim mt-0.5">
               When enabled, every dispatch is logged to{' '}
               <code className="text-olympus-gold">~/OLYMPUS-VAULT/07_Reviews/benchmarks/dispatches.jsonl</code>.
@@ -223,7 +225,7 @@ export default function BenchmarksPanel() {
         /* Empty state */
         <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-6 text-center">
           <BarChart3 size={32} className="text-olympus-gold/40 mx-auto mb-3" />
-          <div className="text-[12px] font-mono text-olympus-text mb-1">No benchmark data yet</div>
+          <div className="text-[12px] font-mono text-olympus-text mb-1">{t('menu.noBenchmark', language)}</div>
           <div className="text-[10px] font-mono text-olympus-text-dim leading-relaxed max-w-md mx-auto">
             Enable recording above, then dispatch tasks to OLYMPUS as you normally would.
             Every god → demigod dispatch will be logged with its token cost, duration,
@@ -234,10 +236,10 @@ export default function BenchmarksPanel() {
         <>
           {/* Aggregate KPIs */}
           <div className="grid grid-cols-4 gap-2 mb-4">
-            <KpiCard label="Work runs" value={stats.total_dispatches} icon={Activity} color="text-olympus-cyan" bg="bg-olympus-cyan/10" ring="ring-olympus-cyan/20" />
-            <KpiCard label="Tokens" value={stats.total_tokens} icon={Coins} color="text-olympus-gold" bg="bg-olympus-gold/10" ring="ring-olympus-gold/20" />
-            <KpiCard label="Work success" value={stats.success_rate * 100} suffix="%" decimals={1} icon={CheckCircle2} color="text-olympus-green" bg="bg-olympus-green/10" ring="ring-olympus-green/20" />
-            <KpiCard label="Short-Circuit" value={stats.short_circuit_rate * 100} suffix="%" decimals={1} icon={Zap} color="text-olympus-gold" bg="bg-olympus-gold/10" ring="ring-olympus-gold/20" />
+            <KpiCard label={t('menu.workRuns', language)} value={stats.total_dispatches} icon={Activity} color="text-olympus-cyan" bg="bg-olympus-cyan/10" ring="ring-olympus-cyan/20" />
+            <KpiCard label={t('menu.tokens', language)} value={stats.total_tokens} icon={Coins} color="text-olympus-gold" bg="bg-olympus-gold/10" ring="ring-olympus-gold/20" />
+            <KpiCard label={t('menu.workSuccess', language)} value={stats.success_rate * 100} suffix="%" decimals={1} icon={CheckCircle2} color="text-olympus-green" bg="bg-olympus-green/10" ring="ring-olympus-green/20" />
+            <KpiCard label={t('menu.shortCircuit', language)} value={stats.short_circuit_rate * 100} suffix="%" decimals={1} icon={Zap} color="text-olympus-gold" bg="bg-olympus-gold/10" ring="ring-olympus-gold/20" />
           </div>
 
           {/* 14-day sparkline */}
@@ -278,7 +280,7 @@ export default function BenchmarksPanel() {
           {/* Per-god breakdown */}
           {Object.keys(stats.per_god).length > 0 && (
             <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-3 mb-4">
-              <div className="text-[11px] font-semibold text-olympus-text mb-2">Per-god breakdown</div>
+              <div className="text-[11px] font-semibold text-olympus-text mb-2">{t('menu.perGod', language)}</div>
               <div className="space-y-1">
                 {Object.entries(stats.per_god)
                   .sort(([,a], [,b]) => b.dispatches - a.dispatches)
@@ -300,7 +302,7 @@ export default function BenchmarksPanel() {
           {/* Top 10 demigods */}
           {stats.per_demigod_top.length > 0 && (
             <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-3 mb-4">
-              <div className="text-[11px] font-semibold text-olympus-text mb-2">Top demigods (by dispatch count)</div>
+              <div className="text-[11px] font-semibold text-olympus-text mb-2">{t('menu.topDemigods', language)}</div>
               <div className="space-y-1">
                 {stats.per_demigod_top.map((d, i) => (
                   <div key={i} className="flex items-center gap-2 text-[10px] font-mono">
@@ -318,7 +320,7 @@ export default function BenchmarksPanel() {
           {/* Per-session breakdown */}
           {stats.per_session.length > 0 && (
             <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-3">
-              <div className="text-[11px] font-semibold text-olympus-text mb-2">Per-session</div>
+              <div className="text-[11px] font-semibold text-olympus-text mb-2">{t('menu.perSession', language)}</div>
               <div className="space-y-1">
                 {stats.per_session.slice(0, 5).map((s, i) => (
                   <div key={i} className="flex items-center gap-2 text-[10px] font-mono">

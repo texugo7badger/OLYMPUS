@@ -350,8 +350,8 @@ export default function MCPConfigPanel() {
         </span>
         <button
           onClick={() => loadHealth(true)}
-          aria-label="Probe every enabled MCP"
-          data-tip="Probe every enabled MCP (dependency preflight + JSON-RPC initialize + tools/list)"
+          aria-label={t('menu.probeAll', language)}
+          data-tip={t('menu.probeAllTip', language)}
           data-tip-side="bottom"
           className={cn('text-olympus-text-dim hover:text-olympus-gold transition-colors ml-1', probing && 'text-olympus-gold')}
         >
@@ -359,8 +359,8 @@ export default function MCPConfigPanel() {
         </button>
         <button
           onClick={() => load()}
-          aria-label="Refresh MCP list"
-          data-tip="Refresh the merged registry"
+          aria-label={t('menu.refreshMcp', language)}
+          data-tip={t('menu.refreshRegistry', language)}
           data-tip-side="bottom"
           className="text-olympus-text-dim hover:text-olympus-gold transition-colors"
         >
@@ -376,16 +376,13 @@ export default function MCPConfigPanel() {
             data-tip={`${source.opencodeJson} — ${source.runtimeEntries} runtime entries · ${source.catalogEntries} catalog entries`}
             data-tip-side="bottom"
           >
-            registry: opencode.json · {source.runtimeEntries} runtime · {source.catalogEntries} catalog
+            {t('menu.registry', language)}: opencode.json · {source.runtimeEntries} runtime · {source.catalogEntries} catalog
           </div>
         )}
 
         {/* Help text */}
         <div className="rounded-md border border-olympus-cyan/20 bg-olympus-cyan/5 px-2 py-1.5 mb-1 text-[9px] font-mono text-olympus-text-dim leading-relaxed">
-          <b className="text-olympus-cyan">Terminal lane.</b> These toggles configure the interactive Apollo
-          session only. Campaign hops <b className="text-olympus-text">auto-equip</b> the curated baseline plus
-          the hop’s declared MCPs from its run manifest; this list does not change a hop. The catalog below is
-          for install, health and diagnostics.
+          <b className="text-olympus-cyan">{t('menu.terminalLaneTitle', language)}</b> {t('menu.terminalLaneBody', language)}
         </div>
 
         {/* v0.1.8 — terminal profiles: the interactive lane has a small,
@@ -393,8 +390,8 @@ export default function MCPConfigPanel() {
         <div className="rounded-md border border-olympus-gold/15 bg-olympus-card/40 p-2">
           <div className="flex items-center gap-1.5 mb-1">
             <Plug size={10} className="text-olympus-gold" />
-            <span className="text-[9px] font-mono font-semibold uppercase tracking-wide text-olympus-text">Terminal profiles</span>
-            <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">adds, never disables</span>
+            <span className="text-[9px] font-mono font-semibold uppercase tracking-wide text-olympus-text">{t('menu.terminalProfiles', language)}</span>
+            <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">{t('menu.addsNeverDisables', language)}</span>
           </div>
           <div className="grid grid-cols-3 gap-1">
             {TERMINAL_PROFILES.map((p) => (
@@ -429,8 +426,8 @@ export default function MCPConfigPanel() {
           className="rounded-lg border border-olympus-cyan/20 bg-olympus-cyan/5 px-2.5 py-2 mb-2"
         >
           <summary className="cursor-pointer text-[9px] font-mono font-semibold uppercase tracking-wide text-olympus-cyan select-none">
-            MCP market · add a server
-            <span className="ml-1 font-normal normal-case tracking-normal text-olympus-text-dim">free-first seed + 9,800+ directory</span>
+            {t('menu.mcpMarket', language)}
+            <span className="ml-1 font-normal normal-case tracking-normal text-olympus-text-dim">{t('menu.marketSub', language)}</span>
           </summary>
           <div className="mt-2 space-y-1.5">
             <div className="flex items-center gap-1.5">
@@ -512,7 +509,7 @@ export default function MCPConfigPanel() {
             data-tip="Enable the measured six (39 tools) and disable everything else"
             data-tip-side="bottom"
           >
-            <RotateCcw size={9} /> Reset to curated
+            <RotateCcw size={9} /> {t('menu.resetCurated', language)}
           </button>
           <button
             onClick={() => bulk('disable-unavailable')}
@@ -709,19 +706,19 @@ export default function MCPConfigPanel() {
                       <span>{s.requires?.label || `Requires: ${s.apiKeyEnvVars.join(', ')}`}</span>
                     </div>
                     <div className="text-[9px] font-mono text-olympus-text-dim mb-1.5">
-                      This MCP requires an API key to function. Register the key to enable it.
+                      {t('menu.apiKeyRequired', language)}
                     </div>
                     <button
                       onClick={() => setApiConfigOpen(true)}
                       className="flex items-center gap-1 text-[9px] font-mono text-olympus-gold hover:text-olympus-gold/80 transition-colors"
                     >
                       <ExternalLink size={9} />
-                      Open API keys
+                      {t('menu.openKeys', language)}
                     </button>
                   </div>
                 )}
 
-                {/* API key configured badge */}
+                {/* {t('menu.apiKeyConfigured', language)} badge */}
                 {s.requires?.kind === 'key' && s.apiKeysConfigured && (
                   <div className="mt-1.5 flex items-center gap-1 text-[9px] font-mono text-olympus-green">
                     <Unlock size={9} />

@@ -168,13 +168,13 @@ export default function NewProjectDialog() {
  const eD = await eR.json();
  if (!eR.ok) throw new Error(eD.error || 'Editor launch failed');
  toast.success(`Project created + ${eD.editorName || 'editor'} opened`, {
- description: `${project.name} @ ${project.path}`,
+ description: `${project.slug} @ ${project.path}`,
  });
  } catch (e: any) {
  toast.warning(`Project created, but editor launch failed: ${e.message}`);
  }
  } else {
- toast.success(`Project "${project.name}" created`);
+ toast.success(`Project "${project.slug}" created`);
  }
 
  setOpen(false);

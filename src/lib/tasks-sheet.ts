@@ -194,9 +194,15 @@ function safeJson<T>(p: string, fallback: T): T {
 
 /** The most recently updated lane (or the explicit pin). */
 function findActiveLane(projectsDir: string, pin?: string | null): { lane: string; updatedAt: string } | null {
-  if (pin && typeof pin === 'string' && pin.startsWith('/') && fs.existsSync(path.join(pin, 'dispatch-plan.json'))) {
-    const st = fs.statSync(path.join(pin, 'dispatch-plan.json'));
-    return { lane: pin, updatedAt: st.mtime.toISOString() };
+  // v0.1.25 — an EXPLICIT lane must never fall back to the newest campaign.
+  // The tab-smoke specimen: a project with no plan showed AIME's 8/9 health
+  // because the pin had no dispatch-plan and the loop picked the newest lane.
+  // A real existing directory is the lane; a missing plan is an empty sheet.
+  if (pin && typeof pin === 'string' && pin.startsWith('/') && fs.existsSync(pin)) {
+    const plan = path.join(pin, 'dispatch-plan.json');
+    let updatedAt = '';
+    try { updatedAt = fs.statSync(plan).mtime.toISOString(); } catch { /* no plan */ }
+    return { lane: pin, updatedAt };
   }
   let best: { lane: string; updatedAt: string } | null = null;
   let entries: string[] = [];

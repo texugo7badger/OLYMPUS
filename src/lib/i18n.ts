@@ -425,6 +425,18 @@ for (const [lang, dict] of Object.entries(SURFACE_DICTS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
 
+// v0.1.25 — the dashboard menu surfaces (Craft, MCP, References, Logs, Preview, Vault, Task sheet, Benchmarks, Frames).
+import { MENU_DICTS } from './i18n-menus';
+for (const [lang, dict] of Object.entries(MENU_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
+// v0.1.25 — the Patch notes & updates surface (release entries stay data).
+import { PATCH_DICTS } from './i18n-patch';
+for (const [lang, dict] of Object.entries(PATCH_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
 /* ------------------------------------------------------------------ */
 /* God domains (server-safe data in god-names.ts).                     */
 /* ------------------------------------------------------------------ */

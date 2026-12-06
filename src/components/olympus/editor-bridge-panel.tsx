@@ -175,7 +175,7 @@ export default function EditorBridgePanel({ active = true }: { active?: boolean 
               <Folder size={20} className="text-olympus-gold mt-0.5 shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-mono font-semibold text-olympus-text">
-                  {activeProject.name}
+                  {activeProject.slug}
                 </div>
                 <div className="text-[10px] font-mono text-olympus-text-dim truncate">
                   {activeProject.path}
@@ -237,7 +237,7 @@ export default function EditorBridgePanel({ active = true }: { active?: boolean 
             ) : (
               <ExternalLink size={13} className="mr-2" />
             )}
-            Open {resolved?.editorName ?? 'Editor'} on {activeProject?.name ?? 'project'}
+            Open {resolved?.editorName ?? 'Editor'} on {activeProject?.slug ?? 'project'}
           </Button>
         </div>
 
@@ -408,7 +408,7 @@ function ProjectRow({
           'text-[11px] font-mono font-semibold truncate',
           isActive ? 'text-olympus-gold' : 'text-olympus-text',
         )}>
-          {project.name}
+          {project.slug}
         </div>
         <div className="text-[9px] font-mono text-olympus-text-dim truncate">
           {project.path}

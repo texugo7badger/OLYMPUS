@@ -2,7 +2,7 @@
  * ParthenonCommand — v0.0.89: the two gods that run the campaign, one tap away.
  *
  * The old Parthenon header was a status line. This deck makes Atlas and Apollo
- * first-class controls: Atlas shows its HY3 lane and whether it is patrolling,
+ * first-class controls: Atlas shows its effective lane and whether it is patrolling,
  * recovering or needs the user; Apollo shows the plan state and the project.
  * Every action is a real API call (resume, pause, apply the staged generation,
  * open the chat, start another project) — no dead buttons.
@@ -42,7 +42,8 @@ type Decision = {
 };
 
 type Warden = {
-  active: boolean; model: string; at: string;
+  active: boolean; model: string | null; at: string;
+  effective?: { atlasModel: string | null; source: 'burn' | 'strategy'; strategy: string; plan: string; burn: { mode: string; active: boolean; step: number } };
   lanes: Array<{ slug: string; running: number; optedIn: boolean; health: string; lastAction: string | null }>;
   lastAction: { at: string; slug: string; action: string; detail: string } | null;
 };
@@ -57,6 +58,8 @@ interface Props {
   health: Health;
   patrol: Patrol;
   projectSlug: string | null;
+  /** v0.1.25 — pause the 30s polls while this tab is hidden. */
+  active?: boolean;
   onChat: (god: string) => void;
   /** Optional: the terminal can re-fetch its own tasks after an action. */
   onChanged?: () => void;
@@ -67,7 +70,7 @@ function eta(ms: number | null): string {
   return ms >= 60_000 ? `~${Math.round(ms / 60_000)}m` : `~${Math.round(ms / 1000)}s`;
 }
 
-export default function ParthenonCommand({ health, patrol, projectSlug, onChat, onChanged }: Props) {
+export default function ParthenonCommand({ health, patrol, projectSlug, active = true, onChat, onChanged }: Props) {
   const language = useLanguage();
   const setNewProjectDialogOpen = useOlympus((s) => s.setNewProjectDialogOpen);
   const [warden, setWarden] = useState<Warden | null>(null);
@@ -79,19 +82,21 @@ export default function ParthenonCommand({ health, patrol, projectSlug, onChat, 
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch('/api/olympus/atlas/warden', { cache: 'no-store' });
+      const qs = projectSlug ? `?slug=${encodeURIComponent(projectSlug)}` : '';
+      const r = await fetch(`/api/olympus/atlas/warden${qs}`, { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
       setWarden(d?.state ?? null);
       setDecision(d?.decision ?? null);
     } catch { /* the panel works from health below */ }
-  }, []);
+  }, [projectSlug]);
 
   useEffect(() => {
+    if (!active) return;
     void load();
     const iv = setInterval(() => { void load(); }, 30_000);
     return () => clearInterval(iv);
-  }, [load]);
+  }, [load, active]);
 
   const loadNight = useCallback(async () => {
     if (!projectSlug) { setNight(null); return; }
@@ -103,10 +108,11 @@ export default function ParthenonCommand({ health, patrol, projectSlug, onChat, 
   }, [projectSlug]);
 
   useEffect(() => {
+    if (!active) return;
     void loadNight();
     const iv = setInterval(() => { void loadNight(); }, 30_000);
     return () => clearInterval(iv);
-  }, [loadNight]);
+  }, [loadNight, active]);
 
   const nightAction = useCallback(async (action: 'start' | 'stop') => {
     if (!projectSlug) return;
@@ -193,6 +199,10 @@ export default function ParthenonCommand({ health, patrol, projectSlug, onChat, 
   }, [projectSlug, health?.nextPlan, load, onChanged]);
 
   const lane = warden?.lanes.find((l) => l.slug === projectSlug) ?? null;
+  const atlasModel = warden?.model ? warden.model.split('/').pop() : null;
+  const atlasSource = warden?.effective?.source === 'burn'
+    ? t('surface.modelsFromBurn', language)
+    : t('surface.modelsFromStrategy', language);
   const verdict = health?.verdict ?? 'PAUSED';
   const live = (health?.running ?? 0) > 0;
   const atlasStateKey = verdict === 'NEEDS-YOU' ? 'needsYou'
@@ -212,15 +222,15 @@ export default function ParthenonCommand({ health, patrol, projectSlug, onChat, 
   return (
     <section className="px-2 pt-2 pb-1.5 border-b border-olympus-gold/10" aria-label={t('parthenon.aria', language)}>
       {/* The living-machine backdrop: Nakkas animated SVG, static in stable motion. */}
-      <div className="relative overflow-hidden rounded-xl border border-olympus-gold/20 bg-[#080B12]">
+      <div className="relative overflow-hidden rounded-xl border border-olympus-gold/20 bg-olympus-bg">
         <img src="/diagrams/parthenon-nakkas.svg" alt="" aria-hidden className="nakkas-full pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
         <img src="/diagrams/parthenon-nakkas-static.svg" alt="" aria-hidden className="nakkas-stable pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080B12] via-[#080B12]/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-olympus-bg via-olympus-bg/55 to-transparent" />
         <div className="relative px-2.5 py-2">
           <div className="flex items-center gap-1.5">
             <Orbit size={11} className="text-olympus-gold" />
             <span className="text-[8px] font-mono uppercase tracking-[0.22em] text-olympus-gold">{t('parthenon.atlasAlways', language)}</span>
-            <span className="ml-auto rounded border border-olympus-cyan/30 bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip="Atlas's lane is pinned to Hy3; a free/nemotron failover is refused.">HY3</span>
+            <span className="ml-auto rounded border border-olympus-cyan/30 bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip={`${t('surface.atlasLane', language)} · ${atlasSource}`}>{atlasModel ?? t('surface.atlasNow', language)}</span>
           </div>
           <p className="mt-0.5 text-[10px] font-semibold text-olympus-text">{t('parthenon.watching', language)}</p>
           <p className="text-[8px] font-mono text-olympus-text-dim truncate" data-tip={health?.line ?? undefined}>

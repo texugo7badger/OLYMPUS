@@ -209,7 +209,7 @@ export default function ProjectProfileCard({ slug, initial, onClose }: { slug: s
     if (!profile) return;
     setActiveProject(profile.project);
     setProfile({ ...profile, active: true });
-    toast.success(`${profile.project.name || profile.project.slug} is the active project`);
+    toast.success(`${profile.project.slug} is the active project`);
   };
 
   const openEditor = async () => {

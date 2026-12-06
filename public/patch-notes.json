@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05",
-  "current": "0.1.24-hotfix.3",
+  "updatedAt": "2026-12-06",
+  "current": "0.1.25",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,23 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.25",
+      "date": "2026-12-06",
+      "title": "Optimization, Brain v2 & i18n",
+      "highlights": [
+        "Multi-project tabs: one mounted terminal per project, each with its own OpenCode conversation, transcript and queue; each tab's Parthenon reads its own lane/slug (tasks, patrol, Atlas decision). Tabs persist, Alt+1…9 switches, a background run keeps streaming, and closing a working tab asks first.",
+        "Project identity is the folder name (aime, never an AIME alias); the Parthenon Atlas header now follows the light theme instead of a fixed #080B12.",
+        "Atlas tells the truth: the Parthenon and phone show the effective model from the active strategy + Smart Burn (never a hardcoded HY3); Settings/Provider Settings expose the policy, the model source and the Atlas lane.",
+        "Plan with quality, execute cheap: a fresh 5h cycle opens on daily/top lanes and only steps down when the 5h/weekly window fills; Apollo and Atlas keep their planning lanes in reserve.",
+        "Optimization: a persisted hop variant switch (standard/low) — the measured B5 probe cuts thinking tokens ~83% — applied at the next hop boundary; an explicit OLYMPUS_HOP_VARIANT still wins.",
+        "Brain v2: npm run brain:v2 writes a deterministic, model-free scorecard (218 active, 187 project, 0 quick, 51 knowledge, ~95k context tokens, confidence 0.669 avg, retrieval P@5 73% / MRR 0.733); Settings renders it.",
+        "i18n long tail: Craft, MCP config, References, Logs, Live Preview, Vault Summary, Benchmarks, Frames, Task sheet, Patch notes chrome, Parthenon/status/Settings/notifications/provider settings — eight languages.",
+        "Honest limit: patch-note release entries remain the English source data; the chrome and every dashboard menu are localized.",
+        "Gates: runtime 60/60; i18n 8/8 complete; docs D-1…D-13; hygiene 9/9.",
+        "Gates: runtime 66/66 (PN29–PN40); i18n 8/8 complete; docs D-1…D-13; hygiene 9/9."
+      ]
+    },
     {
       "version": "0.1.24-hotfix.3",
       "date": "2026-12-06",

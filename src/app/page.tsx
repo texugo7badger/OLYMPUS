@@ -13,6 +13,7 @@ import OlympusLoader from '@/components/olympus/olympus-loader';
 import { PatchNotesOverlay } from '@/components/olympus/patch-notes';
 import NotificationToast from '@/components/olympus/notification-toast';
 import ProjectRestoreNotice from '@/components/olympus/project-restore-notice';
+import ProjectTabs from '@/components/olympus/project-tabs';
 import { getPanelLoadingCount, panelLoadingBump, subscribePanelLoading } from '@/lib/panel-loading-bus';
 import { useLanguage, t } from '@/lib/i18n';
 import { initTheme } from '@/lib/theme-store';
@@ -271,6 +272,16 @@ function RightPane({ rightTab, setRightTab }: { rightTab: string; setRightTab: (
   // pane gets `active` (its tab is showing AND the window is visible)
   // and skips/clears its fetch intervals while inactive.
   const docVisible = useDocVisible();
+  // v0.1.25 — one mounted terminal per open project tab. Hidden tabs keep
+  // their stream, transcript and queue alive; only the visible tab updates
+  // the global activity/god signals.
+  const projectTabs = useOlympus((s) => s.projectTabs);
+  const activeProjectTabId = useOlympus((s) => s.activeProjectTabId);
+  const activeProject = useOlympus((s) => s.activeProject);
+  const terminalTabs = projectTabs.length
+    ? projectTabs
+    : (activeProject ? [{ id: activeProject.slug, project: activeProject }] : []);
+  const visibleTabId = activeProjectTabId ?? terminalTabs[0]?.id ?? null;
   return (
     <div className="h-full flex flex-col bg-olympus-bg">
       <div className="h-9 shrink-0 flex items-center border-b border-olympus-gold/10 bg-olympus-panel px-1">
@@ -286,9 +297,18 @@ function RightPane({ rightTab, setRightTab }: { rightTab: string; setRightTab: (
 	    from opening (term.open() needs non-zero container dimensions).
 	    ConPTY hangs if xterm.js can't respond to cursor-position queries.
 	    visibility:hidden keeps layout dimensions so term.open() works. */}
-        <div className="absolute inset-0" style={{ visibility: rightTab === 'terminal' ? 'visible' : 'hidden', zIndex: rightTab === 'terminal' ? 1 : 0 }}>
-          <ChunkErrorBoundary><InteractiveTerminal /></ChunkErrorBoundary>
-        </div>
+        {terminalTabs.length === 0 ? (
+          <div className="absolute inset-0" style={{ visibility: rightTab === 'terminal' ? 'visible' : 'hidden', zIndex: rightTab === 'terminal' ? 1 : 0 }}>
+            <ChunkErrorBoundary><InteractiveTerminal active={rightTab === 'terminal'} /></ChunkErrorBoundary>
+          </div>
+        ) : terminalTabs.map((tab) => {
+          const visible = rightTab === 'terminal' && tab.id === visibleTabId;
+          return (
+            <div key={tab.id} className="absolute inset-0" style={{ visibility: visible ? 'visible' : 'hidden', zIndex: visible ? 1 : 0 }}>
+              <ChunkErrorBoundary><InteractiveTerminal project={tab.project} active={visible} /></ChunkErrorBoundary>
+            </div>
+          );
+        })}
         <div className="absolute inset-0" style={{ visibility: rightTab === 'ide' ? 'visible' : 'hidden', zIndex: rightTab === 'ide' ? 1 : 0 }}>
           <ChunkErrorBoundary><EditorBridgePanel active={docVisible && rightTab === 'ide'} /></ChunkErrorBoundary>
         </div>
@@ -812,6 +832,7 @@ export default function OlympusWorkspace() {
         />
       )}
       <StatusBar health={brainHealth ?? health} />
+      <ProjectTabs />
       <ProjectRestoreNotice />
 
       <div suppressHydrationWarning className="flex-1 flex min-h-0">

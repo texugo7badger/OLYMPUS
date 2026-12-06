@@ -205,6 +205,30 @@ The lane is bootstrapped with the UAT-kit's proven shape (`reports/uat-r1/SPAWN-
 
 ---
 
+## Multi-project tabs (v0.1.25)
+
+The workspace bar (`project-tabs.tsx`) keeps **one mounted terminal per open
+project**. Each tab owns its OpenCode conversation id
+(`olympus-active-conversation:<slug>`), transcript and prompt queue, so two
+projects never share a context. A background terminal keeps its event stream
+and local Parthenon alive; only the visible tab writes the global activity
+feed and the god highlight. Tabs persist in localStorage, survive a restart,
+switch with Alt+1…9, and a working tab asks before closing. Each tab's
+**Parthenon** is scoped to that project: the tasks poll sends its `lane`, the
+Atlas warden poll sends its `slug`, and both pause while the tab is hidden and
+refetch immediately on activation (stale data for a frame, never a blank deck).
+
+Project identity is the **folder name**: `name === slug`, always. The vault
+note, the tab, the switcher, the editor bridge and the preview show `aime`,
+never an `AIME` alias. The list/read/create/update paths enforce it
+(`project-context.ts`).
+
+**Honest limit:** OLYMPUS runs one warm `opencode serve` process. The sessions
+are isolated per conversation, but the process and its default cwd are shared;
+the `[OLYMPUS-PROJECT <slug>]` pin and absolute project paths keep artifacts in
+the project lane. A per-project server (process-level cwd isolation) is a
+future step, not claimed here.
+
 ## v0.0.91 — design-first, quick edit, night shift
 
 The release adds three lanes that share one rule: **the user's decision is an
@@ -295,7 +319,11 @@ three windows (monthly, rolling / 5-hour, weekly) plus reset times, and posts
 the anchor. The burn panel follows the `olympus:go-console-synced` event.
 
 The walk resolves the lane per hop (lane override → burn roster → configured
-god model), then the guard. A **fresh** anchor at 100% rolling parks the hop
+god model), then the guard. Since v0.1.25 the burn roster is policy-aware: a
+fresh 5h window opens on daily/top lanes and only execution steps down; Apollo
+and Atlas keep their planning lanes. The hop variant (Settings → Optimization;
+`standard`/`low`) is read at the same hop boundary, and `OLYMPUS_HOP_VARIANT`
+still overrides it. A **fresh** anchor at 100% rolling parks the hop
 before dispatch (`provider quota hit — GO resumes <time>`); a stale anchor
 (>5 min) is not a quota claim and never blocks a hop, but it freezes burn
 upgrades. Burn/Pace are disabled in the panel at a quota hit; Off/Reserve

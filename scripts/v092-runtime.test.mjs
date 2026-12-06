@@ -62,6 +62,10 @@ const imageProviders = await import(ROOT + '/src/lib/image-providers.ts');
 const intelI18n = await import(ROOT + '/src/lib/i18n-intel.ts');
 const activityI18n = await import(ROOT + '/src/lib/i18n-activity.ts');
 const surfacesI18n = await import(ROOT + '/src/lib/i18n-surfaces.ts');
+const menusI18n = await import(ROOT + '/src/lib/i18n-menus.ts');
+const patchI18n = await import(ROOT + '/src/lib/i18n-patch.ts');
+const tabUtils = await import(ROOT + '/src/lib/project-tab-utils.ts');
+const tasksSheet = await import(ROOT + '/src/lib/tasks-sheet.ts');
 
 ok('M1: a mark queue survives on disk and round-trips', () => {
   marks.writeMarks('aime', [{ x: 10, y: 20, page: '/onboarding', instruction: 'tighten the first gesture', viewport: { width: 1440, height: 900 } }]);
@@ -698,7 +702,15 @@ ok('PN17: Cost, Settings and the applied config show the same GO Plus map', () =
     assert.ok(row, `Cost is missing the ${god} row`);
     assert.equal(row.model, applied.agent[god].model, `${god}: Cost must show the applied model`);
   }
-  const settings = strategies.resolveStrategyGods('go-balanced', 'go-plus');
+  // v0.1.25 — the test follows the ACTIVE plan-aware strategy instead of
+  // assuming GO Balanced (the app is allowed to apply go-budget after a
+  // campaign). Exactly one GO map must match the applied config.
+  const matching = ['go-budget', 'go-balanced', 'go-quality', 'go-ultra'].filter((id) => {
+    const map = strategies.resolveStrategyGods(id, 'go-plus');
+    return map && gods.every((god) => map[god] === applied.agent[god].model);
+  });
+  assert.equal(matching.length, 1, `the applied config must match exactly one GO strategy (got ${matching.join(', ') || 'none'})`);
+  const settings = strategies.resolveStrategyGods(matching[0], 'go-plus');
   assert.equal(settings.hephaestus, applied.agent.hephaestus.model);
   assert.equal(settings.prometheus, applied.agent.prometheus.model);
 });
@@ -929,6 +941,224 @@ ok('PN29: the v0.1.25 high-traffic surfaces are localized in eight languages', (
   assert.match(src('src/components/olympus/god-panel.tsx'), /surface\.chatApollo/);
   assert.match(src('src/components/olympus/settings-dialog.tsx'), /surface\.decorativeOff/);
   assert.match(src('src/components/olympus/notification-center.tsx'), /surface\.learnDetail/);
+});
+
+
+ok('PN30: Patch notes and every dashboard menu are localized in eight languages', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+  for (const [name, dicts] of [['patch', patchI18n.PATCH_DICTS], ['menu', menusI18n.MENU_DICTS]]) {
+    const enKeys = Object.keys(dicts.en).sort();
+    assert.ok(enKeys.length > 20, `${name} key count`);
+    for (const lang of langs) {
+      const dict = dicts[lang];
+      assert.ok(dict, `${name} ${lang}`);
+      assert.deepEqual(Object.keys(dict).sort(), enKeys, `${name} keys ${lang}`);
+      for (const key of enKeys) assert.ok(String(dict[key]).length > 1, `${name} ${lang} ${key}`);
+    }
+  }
+  assert.match(src('src/components/olympus/patch-notes.tsx'), /t\('patch\.title'/);
+  assert.match(src('src/components/olympus/patch-notes.tsx'), /t\('patch\.whatChanged'/);
+  assert.match(src('src/components/olympus/craft-apps-panel.tsx'), /menu\.refresh/);
+  assert.match(src('src/components/olympus/mcp-config-panel.tsx'), /menu\.probeAll/);
+  assert.match(src('src/components/olympus/logs-dashboard.tsx'), /menu\.projectLane/);
+  assert.match(src('src/components/olympus/live-preview.tsx'), /menu\.previewTitle/);
+  assert.match(src('src/components/olympus/vault-summary.tsx'), /menu\.vaultTitle/);
+  assert.match(src('src/components/olympus/benchmarks-panel.tsx'), /menu\.benchmarksTitle/);
+  assert.match(src('src/components/olympus/custom-frames.tsx'), /menu\.customFramesTitle/);
+  assert.match(src('src/components/olympus/task-sheet-modal.tsx'), /menu\.close/);
+});
+
+ok('PN31: Atlas reads the effective model from the strategy/burn, never a hardcoded HY3', () => {
+  const parthenon = src('src/components/olympus/parthenon-command.tsx');
+  const mobile = src('src/components/olympus/mobile-parthenon.tsx');
+  assert.doesNotMatch(parthenon, />HY3</);
+  assert.doesNotMatch(mobile, />HY3</);
+  assert.match(parthenon, /warden\?\.model/);
+  assert.match(mobile, /warden\?\.model/);
+  assert.match(src('src/lib/effective-models.ts'), /readBurnDecision\(\)/);
+  assert.match(src('src/lib/effective-models.ts'), /source: burnActive/);
+  assert.match(src('src/app/api/olympus/providers/gods/route.ts'), /effectiveModels: eff\.models/);
+  assert.match(src('src/app/api/olympus/atlas/warden/route.ts'), /getEffectiveModels\(\)/);
+  assert.match(src('src/app/api/olympus/atlas/warden/route.ts'), /model: eff\.models\.atlas/);
+  assert.match(src('src/components/olympus/settings-dialog.tsx'), /surface\.policy/);
+  assert.match(src('src/components/olympus/provider-settings.tsx'), /surface\.modelsFromBurn/);
+});
+
+ok('PN32: a fresh 5h cycle plans with quality and only execution steps down', () => {
+  const base = {
+    policy: { mode: 'reserve', targetPct: 70, modelCeilingPct: 85 },
+    accountPct: 6, dailyPct: 25, daysLeft: 30, h5Pct: 2, weeklyPct: 14,
+    models: [], enabledModels: [],
+  };
+  const normal = burn.chooseBurnRoster(base);
+  assert.equal(normal.blocked, null);
+  assert.equal(normal.step, 0);
+  assert.equal(normal.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(normal.roster.atlas, 'opencode-go/hy3');
+  const pressured = burn.chooseBurnRoster({ ...base, h5Pct: 70 });
+  assert.equal(pressured.step, -1);
+  assert.equal(pressured.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(pressured.roster.atlas, 'opencode-go/hy3');
+  assert.equal(pressured.roster.athena, 'opencode-go/glm-5.3-flash');
+  const opening = burn.chooseBurnRoster({
+    ...base,
+    policy: { mode: 'burn', targetPct: 95, modelCeilingPct: 85 },
+  });
+  assert.equal(opening.step, 1);
+  assert.equal(opening.roster.apollo, 'opencode-go/deepseek-v4.1-flash');
+  assert.equal(opening.roster.hephaestus, 'opencode-go/kimi-k3.1-pro');
+  assert.equal(opening.roster.dionysus, 'opencode-go/hy4-preview');
+  const closed = burn.chooseBurnRoster({
+    ...base,
+    policy: { mode: 'burn', targetPct: 95, modelCeilingPct: 85 },
+    weeklyPct: 80,
+  });
+  assert.equal(closed.step, -1);
+});
+
+
+ok('PN33: the Optimization hop variant persists and the env still wins', () => {
+  assert.equal(walk.resolveHopVariant({ OLYMPUS_HOP_VARIANT: 'low' }), 'low');
+  assert.equal(walk.resolveHopVariant({ OLYMPUS_HOP_VARIANT: 'bogus' }), null);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-hop-variant-'));
+  assert.equal(walk.writeHopVariantPreference('low', tmp), 'low');
+  assert.equal(walk.readHopVariantPreference(tmp), 'low');
+  assert.equal(walk.writeHopVariantPreference('standard', tmp), null);
+  assert.equal(walk.readHopVariantPreference(tmp), null);
+  assert.match(src('src/app/api/olympus/hop-variant/route.ts'), /writeHopVariantPreference/);
+  assert.match(src('src/components/olympus/hop-variant-control.tsx'), /surface\.hopFast/);
+  assert.match(src('src/lib/hop-runtime/walker.ts'), /resolveWalkHopVariant\(\)/);
+});
+
+ok('PN34: Brain v2 is a measured, model-free scorecard with evidence', () => {
+  const report = JSON.parse(src('reports/brain-v2.json'));
+  assert.equal(report.version, '2.0');
+  assert.ok(report.counts?.active >= 0, 'active count');
+  assert.ok(report.counts?.projectMemory >= 0, 'project count');
+  assert.ok(report.counts?.quickCircuits >= 0, 'quick count');
+  assert.ok(report.context?.totalTokens > 0, 'context weight');
+  assert.ok('average' in (report.confidence ?? {}), 'confidence');
+  assert.ok(report.retrieval && 'ok' in report.retrieval, 'retrieval');
+  assert.ok(fs.existsSync(path.join(ROOT, 'reports/brain-v2.md')), 'markdown report');
+  const pkg = JSON.parse(src('package.json'));
+  assert.equal(pkg.scripts['brain:v2'], 'node scripts/brain-v2.mjs');
+  assert.match(src('src/app/api/olympus/brain/v2/route.ts'), /reports.*brain-v2\.json/);
+  assert.match(src('src/components/olympus/brain-v2-card.tsx'), /brain\.v2Title/);
+  assert.match(src('src/components/olympus/settings-dialog.tsx'), /BrainV2Card/);
+});
+
+
+ok('PN35: project tabs isolate a terminal and an OpenCode conversation per project', () => {
+  const tab = (slug, name) => ({ id: slug, project: { slug, name } });
+  let tabs = tabUtils.upsertProjectTab([], tab('aime', 'AIME'));
+  tabs = tabUtils.upsertProjectTab(tabs, tab('vitrine', 'Vitrine'));
+  tabs = tabUtils.upsertProjectTab(tabs, tab('aime', 'AIME 2'));
+  assert.equal(tabs.length, 2, 'upsert dedupes by slug');
+  assert.equal(tabs[0].project.name, 'AIME 2', 'upsert refreshes in place');
+  assert.equal(tabUtils.nextActiveTabId(tabs, 'vitrine'), 'aime', 'left neighbour wins');
+  assert.equal(tabUtils.nextActiveTabId(tabs, 'aime'), 'vitrine', 'the remaining tab wins');
+  assert.deepEqual(tabUtils.parseProjectTabsState('not json'), { tabs: [], active: null });
+  assert.equal(tabUtils.parseProjectTabsState(JSON.stringify({ tabs, active: 'vitrine' })).active, 'vitrine');
+  assert.equal(tabUtils.parseProjectTabsState(JSON.stringify({ tabs: [{ id: 'x' }], active: 'x' })).tabs.length, 0, 'half-tabs are rejected');
+
+  const store = src('src/lib/olympus-store.ts');
+  assert.match(store, /projectTabs: ProjectTab\[\]/);
+  assert.match(store, /hydrateProjectTabs/);
+  assert.match(store, /upsertProjectTab/);
+  assert.match(store, /closeProjectTab/);
+  assert.match(store, /setProjectTabBusy/);
+
+  const bar = src('src/components/olympus/project-tabs.tsx');
+  assert.match(bar, /hydrate\(\)/);
+  assert.match(bar, /setActiveProjectTab/);
+  assert.match(bar, /tabs\.closeRunning/);
+  assert.match(bar, /\{tab\.project\.slug\}/);
+  assert.doesNotMatch(bar, /tab\.project\.name \|\| tab\.project\.slug/);
+  const page = src('src/app/page.tsx');
+  assert.match(page, /<ProjectTabs \/>/);
+  assert.match(page, /terminalTabs\.map/);
+  assert.match(page, /<InteractiveTerminal project=\{tab\.project\} active=\{visible\}/);
+  const term = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(term, /project\?: ProjectNote/);
+  assert.match(term, /restoreConversationId\(projectSlug\)/);
+  assert.match(term, /conversationKey/);
+  assert.match(term, /activeRef\.current/);
+  assert.match(term, /setProjectTabBusy\(projectSlug, submitting\)/);
+  assert.doesNotMatch(term, /const activeProject = useOlympus\(s => s\.activeProject\)/);
+});
+
+
+ok('PN36: a project name is always the folder name (aime, never AIME)', () => {
+  const pc = src('src/lib/project-context.ts');
+  assert.match(pc, /name: entry\.name/, 'listProjects uses the folder');
+  assert.match(pc, /name: slug/, 'getProject/createProject use the slug');
+  assert.match(pc, /'olympus\.projectName': slug/);
+  assert.match(pc, /name: \$\{slug\}/);
+  assert.doesNotMatch(pc, /'olympus\.projectName': input\.name/);
+  const tabs = src('src/components/olympus/project-tabs.tsx');
+  assert.doesNotMatch(tabs, /tab\.project\.name \|\| tab\.project\.slug/);
+  const bridge = src('src/components/olympus/editor-bridge-panel.tsx');
+  assert.doesNotMatch(bridge, /activeProject\.name/);
+  const preview = src('src/components/olympus/live-preview.tsx');
+  assert.doesNotMatch(preview, /activeProject\.name/);
+});
+
+ok('PN37: the Parthenon Atlas header follows the light theme', () => {
+  const parthenon = src('src/components/olympus/parthenon-command.tsx');
+  const mobile = src('src/components/olympus/mobile-parthenon.tsx');
+  assert.doesNotMatch(parthenon, /#080B12/);
+  assert.doesNotMatch(mobile, /#080B12/);
+  assert.match(parthenon, /bg-olympus-bg/);
+  assert.match(parthenon, /from-olympus-bg/);
+  assert.match(mobile, /from-olympus-bg/);
+});
+
+ok('PN38: the legacy conversation is a one-time migration, never shared by a second tab', () => {
+  const term = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(term, /CONVERSATION_MIGRATED_KEY/);
+  assert.match(term, /olympus-conversation-migrated/);
+  assert.match(term, /setItem\(CONVERSATION_MIGRATED_KEY, '1'\)/);
+  assert.match(term, /restoreConversationId\(projectSlug\)/);
+  assert.match(term, /conversationKey\(slug\)/);
+  assert.match(term, /CONVERSATION_OWNER_KEY/);
+  assert.match(term, /owner !== slug/);
+  assert.doesNotMatch(term, /if \(slug\) window\.localStorage\.setItem\(ACTIVE_CONVERSATION_KEY, id\)/);
+});
+
+
+ok('PN39: each tab has its own Parthenon (lane, warden and Atlas decision)', () => {
+  const panel = src('src/components/olympus/god-panel.tsx');
+  assert.match(panel, /projectSlug\?: string \| null/);
+  assert.match(panel, /projectPath\?: string \| null/);
+  assert.match(panel, /lane=\$\{encodeURIComponent\(projectPath\)\}/);
+  assert.match(panel, /projectSlug=\{projectSlug \?\? detectedProjectSlug\}/);
+  assert.match(panel, /active=\{active\}/);
+  const command = src('src/components/olympus/parthenon-command.tsx');
+  assert.match(command, /atlas\/warden\$\{qs\}/);
+  assert.match(command, /slug=\$\{encodeURIComponent\(projectSlug\)\}/);
+  assert.match(command, /if \(!active\) return;/);
+  const route = src('src/app/api/olympus/atlas/warden/route.ts');
+  assert.match(route, /searchParams\.get\('slug'\)/);
+  assert.match(route, /lanes\.filter\(\(lane\) => lane\.slug === slug\)/);
+  assert.match(route, /decision: state\.decision\?\.slug === slug \? state\.decision : null/);
+  const term = src('src/components/olympus/interactive-terminal.tsx');
+  assert.match(term, /projectSlug=\{projectSlug\} projectPath=\{activeProject\?\.path \?\? null\} active=\{active\}/);
+});
+
+
+ok('PN40: an explicit lane with no plan is empty, never the newest campaign', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-lanes-'));
+  const aime = path.join(tmp, 'aime');
+  const smoke = path.join(tmp, 'tab-smoke');
+  fs.mkdirSync(aime, { recursive: true });
+  fs.mkdirSync(smoke, { recursive: true });
+  fs.writeFileSync(path.join(aime, 'dispatch-plan.json'), JSON.stringify({ version: 1, laneRoot: aime, hops: [] }));
+  const sheet = tasksSheet.buildTasksSheet({ lane: smoke, projectsDir: tmp, feedPath: path.join(tmp, 'feed.jsonl'), now: Date.now() });
+  assert.equal(sheet.project, 'tab-smoke', 'the explicit project owns the sheet');
+  assert.equal(sheet.lane, smoke);
+  assert.equal((sheet.tasks || []).length, 0, 'no AIME task leaks into an empty lane');
+  const pinned = tasksSheet.buildTasksSheet({ lane: aime, projectsDir: tmp, feedPath: path.join(tmp, 'feed.jsonl'), now: Date.now() });
+  assert.equal(pinned.project, 'aime');
 });
 
 console.log(`\nv092-runtime: ${passed} passed${process.exitCode ? ', failures' : ', all green'}.`);

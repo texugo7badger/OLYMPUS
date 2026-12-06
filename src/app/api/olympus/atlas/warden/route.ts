@@ -15,6 +15,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { readWardenState, resolveDecision, wardenTick } from '@/lib/atlas-warden';
+import { getEffectiveModels } from '@/lib/effective-models';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,11 +30,25 @@ export async function GET(req: NextRequest) {
   if (!Number.isFinite(age) || age > 10_000) {
     try { state = wardenTick(); } catch { /* the last state is still honest */ }
   }
+  const eff = getEffectiveModels();
+  // v0.1.25 — one Parthenon per project tab. `?slug=` returns that project's
+  // lanes/decision, never the globally active campaign's.
+  const slug = req.nextUrl.searchParams.get('slug');
+  const view = slug
+    ? {
+        ...state,
+        active: state.lanes.some((lane) => lane.slug === slug && lane.running > 0),
+        lanes: state.lanes.filter((lane) => lane.slug === slug),
+        decision: state.decision?.slug === slug ? state.decision : null,
+        lastAction: state.lastAction?.slug === slug ? state.lastAction : null,
+      }
+    : state;
   return NextResponse.json({
     ok: true,
-    model: 'opencode-go/hy3',
-    state,
-    decision: state.decision,
+    model: eff.models.atlas ?? null,
+    effective: { atlasModel: eff.models.atlas ?? null, source: eff.source, strategy: eff.strategy, plan: eff.plan, burn: eff.burn },
+    state: view,
+    decision: view.decision,
   }, { headers: NO_CACHE_HEADERS });
 }
 

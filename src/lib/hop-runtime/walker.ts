@@ -635,9 +635,43 @@ export function resolveHopTimeoutMs(env: NodeJS.ProcessEnv = process.env): numbe
  * walker's dispatcher threads it when OLYMPUS_HOP_VARIANT is set.
  */
 export const KNOWN_HOP_VARIANTS = new Set(['low', 'high', 'max', 'minimal']);
+
+/** v0.1.25 — the persisted Optimization preference (`standard` = no flag). */
+export const HOP_VARIANT_FILENAME = 'hop-variant.json';
+
+export function hopVariantPath(home = process.env.OLYMPUS_HOME || join(homedir(), '.olympus')): string {
+  return join(home, HOP_VARIANT_FILENAME);
+}
+
+export function readHopVariantPreference(home?: string): string | null {
+  try {
+    const raw = JSON.parse(readFileSync(hopVariantPath(home), 'utf-8'));
+    const v = String(raw?.variant ?? '').trim().toLowerCase();
+    return KNOWN_HOP_VARIANTS.has(v) ? v : null;
+  } catch { return null; }
+}
+
+/** Write the preference; `standard`/null removes it (the env still wins). */
+export function writeHopVariantPreference(variant: string | null, home?: string): string | null {
+  const file = hopVariantPath(home);
+  const v = String(variant ?? '').trim().toLowerCase();
+  if (!KNOWN_HOP_VARIANTS.has(v)) {
+    try { unlinkSync(file); } catch { /* already absent */ }
+    return null;
+  }
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ variant: v, updatedAt: new Date().toISOString() }, null, 2) + '\n');
+  return v;
+}
+
 export function resolveHopVariant(env: NodeJS.ProcessEnv = process.env): string | null {
   const v = (env.OLYMPUS_HOP_VARIANT ?? '').trim().toLowerCase();
   return KNOWN_HOP_VARIANTS.has(v) ? v : null;
+}
+
+/** The walk's effective variant: explicit env > the Settings preference. */
+export function resolveWalkHopVariant(env: NodeJS.ProcessEnv = process.env): string | null {
+  return resolveHopVariant(env) ?? readHopVariantPreference();
 }
 
 // ─── #111 (HIGIENIA-1 H1a): the ceiling-kill classification ───────────────────
@@ -825,7 +859,7 @@ async function attemptLane(
       // `opencode run --agent athena` resolves; an unknown name errors
       // "Agent not found"). The warm lane already selects the agent via
       // `/api/session/:id/agent`; this makes both transports agree.
-      args: ['run', '--model', lane, '--agent', hopAgent, '--format', 'json', ...(resolveHopVariant() ? ['--variant', resolveHopVariant()!] : []), ctx.prompt],
+      args: ['run', '--model', lane, '--agent', hopAgent, '--format', 'json', ...(resolveWalkHopVariant() ? ['--variant', resolveWalkHopVariant()!] : []), ctx.prompt],
       prompt: ctx.prompt,
       agent: hopAgent,
       model: lane,

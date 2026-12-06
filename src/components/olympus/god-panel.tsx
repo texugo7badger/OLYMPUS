@@ -94,13 +94,17 @@ interface GodPanelProps {
    *  minimize button (the rail collapses to god icons only, freeing the
    *  chat surface). */
   onCollapse?: () => void;
+  /** v0.1.25 — the tab's project; the Parthenon is per project, not global. */
+  projectSlug?: string | null;
+  projectPath?: string | null;
+  active?: boolean;
 }
 
 /**
  * Renders the Parthenon header and cards only. The surrounding rail (border,
  * scroll) belongs to the terminal so sibling panels can share one column.
  */
-export default function GodPanel({ states, focusedGod, onFocus, children, onCollapse }: GodPanelProps) {
+export default function GodPanel({ states, focusedGod, onFocus, children, onCollapse, projectSlug, projectPath, active = true }: GodPanelProps) {
   // #231 — always mounted; pause both polls in a hidden tab.
   const docVisible = useDocVisible();
   // W1-3 (v0.0.4): the god's OWN task list from the hop runtime's
@@ -138,7 +142,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
     }
     return orderGodStates([...by.values()]);
   }, [states, tasks]);
-  const active = ordered.filter(s => s.status === 'working').length;
+  const activeCount = ordered.filter(s => s.status === 'working').length;
 
   // v0.1.1 — ONE conversation surface: Apollo's terminal. No per-god modal.
   const focusApollo = () => {
@@ -155,7 +159,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
     parked: { hopId: string; reason: string } | null;
     nextPlan: { added: number; removed: number; changed: number } | null;
   }>(null);
-  const [projectSlug, setProjectSlug] = useState<string | null>(null);
+  const [detectedProjectSlug, setDetectedProjectSlug] = useState<string | null>(null);
   const [applyingPlan, setApplyingPlan] = useState(false);
   const [applyPlanError, setApplyPlanError] = useState<string | null>(null);
   // The god's LIVE demigod dispatches (the arsenal in action — the
@@ -167,7 +171,8 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
     let cancelled = false;
     const load = async () => {
       try {
-        const r = await fetch('/api/olympus/tasks', { cache: 'no-store' });
+        const laneQuery = projectPath ? `?lane=${encodeURIComponent(projectPath)}` : '';
+        const r = await fetch(`/api/olympus/tasks${laneQuery}`, { cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
         if (cancelled) return;
@@ -186,18 +191,18 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
         setTasks(byGod);
         setAtlasPatrol(d?.atlasPatrol ?? null);
         setCampaignHealth(d?.campaignHealth ?? null);
-        setProjectSlug(d?.project ?? null);
+        setDetectedProjectSlug(d?.project ?? null);
         setDemigods(d?.gods
           ? Object.fromEntries(Object.entries(d.gods as Record<string, { demigods?: DemigodLive[] }>)
               .map(([g, v]) => [g, v.demigods || []]))
           : {});
       } catch { /* decorative — the panel works without tasks */ }
     };
-    if (!docVisible) return;
+    if (!docVisible || !active) return;
     load();
     const iv = setInterval(load, 30_000);
     return () => { cancelled = true; clearInterval(iv); };
-  }, [docVisible]);
+  }, [docVisible, active, projectPath]);
 
   return (
     <>
@@ -210,7 +215,7 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
             className="h-4 w-4 shrink-0 opacity-90"
           />
           <span className="shrink-0">Parthenon</span>
-          <span className="normal-case tracking-normal whitespace-nowrap shrink-0">{t('parthenon.activeOf', language, { active, total: ordered.length })}</span>
+          <span className="normal-case tracking-normal whitespace-nowrap shrink-0">{t('parthenon.activeOf', language, { active: activeCount, total: ordered.length })}</span>
           {campaignHealth && (
             <span
               className={cn(
@@ -254,7 +259,8 @@ export default function GodPanel({ states, focusedGod, onFocus, children, onColl
       <ParthenonCommand
         health={campaignHealth}
         patrol={atlasPatrol}
-        projectSlug={projectSlug}
+        projectSlug={projectSlug ?? detectedProjectSlug}
+        active={active}
         onChat={focusApollo}
       />
 

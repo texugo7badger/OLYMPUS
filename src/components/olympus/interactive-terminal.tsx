@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { marked } from 'marked';
 import { marksPrompt, type PreviewMark } from '@/lib/marks-format';
-import { useOlympus } from '@/lib/olympus-store';
+import { useOlympus, type ProjectNote } from '@/lib/olympus-store';
 import { useLanguage, t, getLanguage } from '@/lib/i18n';
 import { speakAs, voiceEnabled } from '@/lib/voice';
 import { unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
@@ -140,20 +140,81 @@ function makeConversationId(): string {
   }
 }
 
-// #210: the conversation id is PERSISTED so a restart resumes the same warm
-// session (the queue auto-posts into it — continuity, not a fresh context).
+// #210 + v0.1.25: the conversation id is PERSISTED per PROJECT so each tab
+// resumes its own warm session — two projects never share a context. The
+// legacy single-conversation key is adopted only by the last active tab of a
+// pre-tabs install (migration, not a shared context).
 const ACTIVE_CONVERSATION_KEY = 'olympus-active-conversation';
-function restoreConversationId(): string {
-  try {
-    if (typeof window !== 'undefined') {
-      const v = window.localStorage.getItem(ACTIVE_CONVERSATION_KEY);
-      if (v && /^[A-Za-z0-9-]{8,}$/.test(v)) return v;
-    }
-  } catch {}
-  return makeConversationId();
+const PROJECT_TABS_KEY = 'olympus-project-tabs-v1';
+// One-time pre-tabs migration. Without this marker a SECOND tab could adopt
+// the legacy id and share AIME's context (the 01:16 specimen).
+const CONVERSATION_MIGRATED_KEY = 'olympus-conversation-migrated';
+// Repair (v0.1.25): a legacy id may already be duplicated into several
+// per-project keys by the first multi-tab build. Only the recorded OWNER
+// keeps it; every other tab rotates to a fresh conversation.
+const CONVERSATION_OWNER_KEY = 'olympus-conversation-owner';
+function conversationKey(slug: string | null): string {
+  return slug ? `${ACTIVE_CONVERSATION_KEY}:${slug}` : ACTIVE_CONVERSATION_KEY;
 }
-function persistConversationId(id: string): void {
-  try { window.localStorage.setItem(ACTIVE_CONVERSATION_KEY, id); } catch {}
+function validConversationId(value: string | null): value is string {
+  return Boolean(value && /^[A-Za-z0-9-]{8,}$/.test(value));
+}
+function persistedActiveTab(): string | null {
+  try {
+    const raw = window.localStorage.getItem(PROJECT_TABS_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return typeof data?.active === 'string' ? data.active : null;
+  } catch { return null; }
+}
+function restoreConversationId(slug: string | null): string {
+  try {
+    if (typeof window === 'undefined') return makeConversationId();
+    const key = conversationKey(slug);
+    const v = window.localStorage.getItem(key);
+    if (validConversationId(v)) {
+      if (slug) window.localStorage.setItem(CONVERSATION_MIGRATED_KEY, '1');
+      const legacy = window.localStorage.getItem(ACTIVE_CONVERSATION_KEY);
+      if (slug && validConversationId(legacy) && v === legacy) {
+        const owner = window.localStorage.getItem(CONVERSATION_OWNER_KEY);
+        if (!owner) {
+          window.localStorage.setItem(CONVERSATION_OWNER_KEY, slug);
+        } else if (owner !== slug) {
+          const repaired = makeConversationId();
+          window.localStorage.setItem(key, repaired);
+          return repaired;
+        }
+      }
+      return v;
+    }
+    // One-time migration from the single-conversation build: only the FIRST
+    // tab of a pre-tabs install gets the old context. The marker is set
+    // synchronously so a second tab in the same render commit cannot reuse it.
+    if (slug && window.localStorage.getItem(CONVERSATION_MIGRATED_KEY) !== '1') {
+      const persistedActive = persistedActiveTab();
+      const isMigratingTab = !persistedActive || persistedActive === slug;
+      if (isMigratingTab) {
+        const legacy = window.localStorage.getItem(ACTIVE_CONVERSATION_KEY);
+        window.localStorage.setItem(CONVERSATION_MIGRATED_KEY, '1');
+        if (validConversationId(legacy)) {
+          window.localStorage.setItem(key, legacy);
+          window.localStorage.setItem(CONVERSATION_OWNER_KEY, slug);
+          return legacy;
+        }
+      }
+    }
+    const id = makeConversationId();
+    window.localStorage.setItem(key, id);
+    if (slug) window.localStorage.setItem(CONVERSATION_MIGRATED_KEY, '1');
+    return id;
+  } catch { return makeConversationId(); }
+}
+function persistConversationId(id: string, slug: string | null): void {
+  try {
+    window.localStorage.setItem(conversationKey(slug), id);
+    // The global pointer is the pre-tabs legacy key. Never overwrite it from
+    // a project: doing so created the shared-id specimen (01:16).
+    if (!slug) window.localStorage.setItem(ACTIVE_CONVERSATION_KEY, id);
+  } catch {}
 }
 
 type MessageType = 'system' | 'user' | 'response' | 'god' | 'question' | 'todo' | 'error' | 'delegation' | 'demigod' | 'tool' | 'context_request' | 'permission' | 'permission_pending' | 'thinking';
@@ -314,8 +375,14 @@ const PHASE_TO_STATUS: Record<GodPhase, GodState['status']> = {
 };
 // Issue #43: todos are plan items — `{ content, status }`, not a done flag.
 
-export default function InteractiveTerminal() {
+export default function InteractiveTerminal({ project = null, active = true }: { project?: ProjectNote | null; active?: boolean }) {
   const language = useLanguage();
+  // v0.1.25 — the tab's project is an explicit prop; the store is only the
+  // fallback for the single-terminal build. A background tab never reads the
+  // active project of another tab.
+  const storeProject = useOlympus((s) => s.activeProject);
+  const activeProject = project ?? storeProject;
+  const projectSlug = activeProject?.slug ?? null;
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'sys-1', type: 'system', text: t('terminal.welcome1', getLanguage()), ts: new Date().toISOString() },
     { id: 'sys-2', type: 'system', text: t('terminal.welcome2', getLanguage()), ts: new Date().toISOString() },
@@ -338,7 +405,7 @@ export default function InteractiveTerminal() {
     let cancelled = false;
     const tick = async () => {
       try {
-        if (document.visibilityState === 'hidden') return;
+        if (!active || document.visibilityState === 'hidden') return;
         const r = await fetch('/api/olympus/run-state', { cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
@@ -365,7 +432,7 @@ export default function InteractiveTerminal() {
     tick();
     const iv = setInterval(tick, 10_000);
     return () => { cancelled = true; clearInterval(iv); };
-  }, []);
+  }, [active]);
   // #210: the chat queue (long-run companion).
   const [queued, setQueued] = useState<QueuedMessage[]>([]);
   // v0.1.21 — a LIST of staged attachments (images + marks). It rides the
@@ -389,6 +456,7 @@ export default function InteractiveTerminal() {
   // composer, where the user adds the instruction and sends the batch.
   useEffect(() => {
     const onMark = (event: Event) => {
+      if (!active) return;
       const detail = (event as CustomEvent).detail;
       const mark = detail?.mark as PreviewMark | undefined;
       if (!mark?.id) return;
@@ -398,7 +466,7 @@ export default function InteractiveTerminal() {
     };
     window.addEventListener('olympus:mark-attached', onMark);
     return () => window.removeEventListener('olympus:mark-attached', onMark);
-  }, []);
+  }, [active]);
   // A stop() must NOT auto-post the queue (the user asked for quiet).
   const queuePausedRef = useRef(false);
   const [awaitingAnswer, setAwaitingAnswer] = useState(false);
@@ -534,26 +602,49 @@ export default function InteractiveTerminal() {
   // state while the server kept generating for up to 10 minutes.
   const actionAbortRef = useRef<AbortController | null>(null);
 
-  const pushEvent = useOlympus(s => s.pushEvent);
-  const pushPulse = useOlympus(s => s.pushPulse);
-  const setActiveGod = useOlympus(s => s.setActiveGod);
+  // v0.1.25 — the global activity feed / god highlight belongs to the ACTIVE
+  // tab. A background terminal still updates its own transcript and Parthenon
+  // (local state), but it never overwrites the visible tab's global signals.
+  const pushEventRaw = useOlympus(s => s.pushEvent);
+  const pushPulseRaw = useOlympus(s => s.pushPulse);
+  const setActiveGodRaw = useOlympus(s => s.setActiveGod);
+  const setProjectTabBusy = useOlympus(s => s.setProjectTabBusy);
+  // A ref, not a dependency: an in-flight stream keeps its closure, and the
+  // guard must read the CURRENT tab activity when the event arrives.
+  const activeRef = useRef(active);
+  useEffect(() => { activeRef.current = active; }, [active]);
+  const pushEvent = useCallback((ev: Parameters<typeof pushEventRaw>[0]) => {
+    if (activeRef.current) pushEventRaw(ev);
+  }, [pushEventRaw]);
+  const pushPulse = useCallback((from: Parameters<typeof pushPulseRaw>[0], to: Parameters<typeof pushPulseRaw>[1]) => {
+    if (activeRef.current) pushPulseRaw(from, to);
+  }, [pushPulseRaw]);
+  const setActiveGod = useCallback((god: Parameters<typeof setActiveGodRaw>[0]) => {
+    if (activeRef.current) setActiveGodRaw(god);
+  }, [setActiveGodRaw]);
   // OpenCode is the only CLI. Hardcode the badge text instead of
   // reading activeCli from the store (the activeCli state was removed).
   const activeCli = 'opencode';
   // Task 2 — image upload: the active project gives us the on-disk path
   // where reference-images/ lives. If no project is active, the image
   // icon is disabled with a tooltip explaining why.
-  const activeProject = useOlympus(s => s.activeProject);
 
   // Persistent OpenCode session: one conversationId per chat conversation.
   // The server maps it to a warm opencode session (src/lib/opencode-session.ts)
   // so every message reuses the same session — cold start happens only on
   // the first message of the app run, not per message.
-  const conversationIdRef = useRef<string>(restoreConversationId());
+  const conversationIdRef = useRef<string>(restoreConversationId(projectSlug));
 
   const addMessage = useCallback((msg: Omit<ChatMessage, 'id' | 'ts'>) => {
     setMessages(prev => [...prev, { ...msg, id: `msg-${Date.now()}-${Math.random()}`, ts: new Date().toISOString() }]);
   }, []);
+
+  // v0.1.25 — the tab dot and the close guard read the real terminal state.
+  useEffect(() => {
+    if (!projectSlug) return;
+    setProjectTabBusy(projectSlug, submitting);
+    return () => setProjectTabBusy(projectSlug, false);
+  }, [projectSlug, submitting, setProjectTabBusy]);
 
   // Thinking counter (Phase 4.0) — ONE self-updating "thinking… (Ns)" line
   // sits at the bottom of the transcript while Apollo works. It is opened
@@ -1621,6 +1712,7 @@ export default function InteractiveTerminal() {
   // next poll. The composer stays the only conversation surface.
   useEffect(() => {
     const onQueued = () => {
+      if (!active) return;
       const slug = activeProject?.slug;
       if (!slug) return;
       fetch(`/api/olympus/prompt-queue?project=${encodeURIComponent(slug)}`, { cache: 'no-store' })
@@ -1628,14 +1720,14 @@ export default function InteractiveTerminal() {
         .then((d) => { if (d?.ok) setCreativeQueue((Array.isArray(d.items) ? d.items : []).filter((i: any) => i.status === 'queued')); })
         .catch(() => { /* the poll retries */ });
     };
-    const onFocus = () => { try { inputRef.current?.focus(); } catch { /* not mounted */ } };
+    const onFocus = () => { if (!active) return; try { inputRef.current?.focus(); } catch { /* not mounted */ } };
     window.addEventListener('olympus:prompt-queued', onQueued);
     window.addEventListener('olympus:focus-terminal', onFocus);
     return () => {
       window.removeEventListener('olympus:prompt-queued', onQueued);
       window.removeEventListener('olympus:focus-terminal', onFocus);
     };
-  }, [activeProject?.slug]);
+  }, [active, activeProject?.slug]);
 
   const drainCreative = useCallback(async (item: { id: string; text: string }) => {
     void submit(item.text, undefined);
@@ -1668,6 +1760,7 @@ export default function InteractiveTerminal() {
   // v0.0.82 — the markview USE bridge: stage the reference in this composer.
   useEffect(() => {
     const onUse = (e: Event) => {
+      if (!active) return;
       const d = (e as CustomEvent).detail || {};
       if (!d?.name) return;
       const text = `Reference: "${d.name}"${d.library ? ` (${d.library}${d.category ? ` · ${d.category}` : ''})` : ''}.\n${d.what ? `${d.what}\n` : ''}${d.demoUrl ? `Link: ${d.demoUrl}\n` : ''}\nHow do you want to use it? Tell me the page/section, the effect (keep, adapt or recreate) and any constraint. I will plan it before editing.`;
@@ -1676,7 +1769,7 @@ export default function InteractiveTerminal() {
     };
     window.addEventListener('olympus:reference-use', onUse);
     return () => window.removeEventListener('olympus:reference-use', onUse);
-  }, []);
+  }, [active]);
 
   // v0.0.47 — the unattended switch is read at SEND time; the chip reflects it.
   useEffect(() => {
@@ -1690,7 +1783,7 @@ export default function InteractiveTerminal() {
   // on every change. A restart resumes exactly what was pending.
   const queueKeyFor = useCallback((id: string) => `olympus-chat-queue:${id}`, []);
   useEffect(() => {
-    persistConversationId(conversationIdRef.current);
+    persistConversationId(conversationIdRef.current, projectSlug);
     try {
       const raw = localStorage.getItem(queueKeyFor(conversationIdRef.current));
       if (!raw) return;
@@ -1915,7 +2008,7 @@ export default function InteractiveTerminal() {
     });
     queuePausedRef.current = false;
     conversationIdRef.current = makeConversationId();
-    persistConversationId(conversationIdRef.current);
+    persistConversationId(conversationIdRef.current, projectSlug);
     // Fix B: messages are replaced wholesale below, which drops any open
     // thinking line — keep the mirror honest or the next step_finish would
     // see a stale "still working" and never report done again.
@@ -2865,7 +2958,7 @@ export default function InteractiveTerminal() {
               {/* The cards scroll; the plan does not. A checklist you have to
                   scroll to find is not telling you what is happening now. */}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll">
-                <GodPanel states={godStateList} focusedGod={focusedGod} onFocus={setFocusedGod} onCollapse={() => setParthenonCollapsed(true)} />
+                <GodPanel states={godStateList} focusedGod={focusedGod} onFocus={setFocusedGod} onCollapse={() => setParthenonCollapsed(true)} projectSlug={projectSlug} projectPath={activeProject?.path ?? null} active={active} />
               </div>
               <PlanPanel items={todos} onToggle={toggleTodo} />
             </div>

@@ -30,6 +30,8 @@ import StrategyBuilder from './strategy-builder';
 import ResourceGovernorCard from './resource-governor-card';
 import SystemHealthCard from './system-health-card';
 import BrainHealthCard from './brain-health-card';
+import HopVariantControl from './hop-variant-control';
+import BrainV2Card from './brain-v2-card';
 import AutonomyCard from './autonomy-card';
 
 /* ------------------------------------------------------------------ */
@@ -101,6 +103,11 @@ interface SettingsData {
   /** v0.1.20 — the active GO plan (decides the effective map). */
   goPlan?: GoPlanId;
   effectiveGods?: Record<string, string> | null;
+  /** v0.1.25 — the runtime-effective map (burn roster when the policy is on). */
+  effectiveModels?: Record<string, string> | null;
+  modelSource?: 'burn' | 'strategy';
+  atlasModel?: string | null;
+  burn?: { mode: string; active: boolean; step: number; blocked: string | null; roster: Record<string, string> };
   availableStrategies: StrategyEntry[];
   customStrategies?: StrategyEntry[];
   /** null = unknown (offline fallback) → never block. */
@@ -1061,6 +1068,30 @@ export default function SettingsDialog() {
                   <Plus size={11} className="mr-1" /> {t('settings.build', language)}
                 </Button>
               </div>
+              {data && (
+                <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[8px] font-mono text-olympus-text-dim">
+                  <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-olympus-cyan ring-1 ring-olympus-cyan/20">
+                    {t('surface.policy', language)}: {data.burn?.mode ?? 'off'}
+                  </span>
+                  <span>{data.modelSource === 'burn' ? t('surface.modelsFromBurn', language) : t('surface.modelsFromStrategy', language)}</span>
+                  {data.atlasModel && (
+                    <span className="text-olympus-gold">{t('surface.atlasNow', language)}: {data.atlasModel.split('/').pop()}</span>
+                  )}
+                </div>
+              )}
+              {data?.burn?.mode === 'reserve' && (
+                <p className="mb-2 text-[8px] font-mono leading-relaxed text-olympus-text-dim">
+                  {t('surface.policyReserve', language)}{data.burn.active ? ` · step ${data.burn.step}` : ''}
+                </p>
+              )}
+              {data?.burn?.mode && data.burn.mode !== 'off' && data.burn.mode !== 'reserve' && (
+                <p className="mb-2 text-[8px] font-mono leading-relaxed text-olympus-text-dim">
+                  {t('surface.policyBurn', language)}{data.burn.active ? ` · step ${data.burn.step}` : ''}
+                </p>
+              )}
+              {data && (!data.burn || data.burn.mode === 'off') && (
+                <p className="mb-2 text-[8px] font-mono leading-relaxed text-olympus-text-dim">{t('surface.policyOff', language)}</p>
+              )}
               <div className="grid grid-cols-3 gap-1.5 mb-2">
                 {activeBlocked && (
                   <div className="col-span-3 flex items-start gap-2 rounded-md border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 p-2">
@@ -1336,6 +1367,8 @@ export default function SettingsDialog() {
             <VersionChannelCard />
             <AutonomyCard />
             <SystemHealthCard />
+            <HopVariantControl />
+            <BrainV2Card />
             <BrainHealthCard />
             <ResourceGovernorCard />
 

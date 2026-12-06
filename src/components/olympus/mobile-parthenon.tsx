@@ -27,7 +27,7 @@ type Decision = {
   id: string; slug: string; message: string; hopId: string | null; reason: string;
 };
 
-type Warden = { active: boolean; model: string; lastAction: { slug: string; action: string; detail: string } | null };
+type Warden = { active: boolean; model: string | null; effective?: { atlasModel: string | null; source: 'burn' | 'strategy' }; lastAction: { slug: string; action: string; detail: string } | null };
 
 interface Props {
   open: boolean;
@@ -156,7 +156,7 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
         <div className="relative overflow-hidden border-b border-olympus-gold/15">
           <img src="/diagrams/parthenon-nakkas.svg" alt="" aria-hidden className="nakkas-full pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
           <img src="/diagrams/parthenon-nakkas-static.svg" alt="" aria-hidden className="nakkas-stable pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080B12] via-[#080B12]/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-olympus-bg via-olympus-bg/50 to-transparent" />
           <div className="relative flex items-center gap-2 px-4 py-3">
             <Sparkles size={14} className="text-olympus-gold" />
             <div className="min-w-0 flex-1">
@@ -196,7 +196,7 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
             <div className="flex items-center gap-2">
               <Orbit size={15} className="text-olympus-cyan" />
               <span className="text-[13px] font-semibold text-olympus-cyan">Atlas</span>
-              <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[8px] font-mono text-olympus-cyan">HY3</span>
+              <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[8px] font-mono text-olympus-cyan">{warden?.model ? warden.model.split('/').pop() : 'Atlas'}</span>
               <span className={`ml-auto text-[9px] font-mono ${atlasTone}`}>{atlasLabel}</span>
             </div>
             <p className="mt-1 text-[10px] text-olympus-text-dim">{health?.line ?? 'No active campaign.'}</p>

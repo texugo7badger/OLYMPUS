@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.3 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.25 · README.zh.md</sub>
 
-> ****v0.1.24-hotfix.3 — Core Flow。** 一张新的 **8 语言**大型信息图，端到端解释一次真实调用：OLYMPUS **位于 OpenCode v2 之上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、可选 RLM、Symphony、验证、记忆，以及 **$40 订阅 / $190 报告的 AI 价值 / ~$113–125 账本 list value**（step cost / list value / 发票未知）。八个 README 现在有 **24 个章节**；图表由 `npm run docs:core-flow` 生成，并盖上当前版本。完整说明见 [CHANGELOG.md](CHANGELOG.md)。**
+> ****项目标签：** 每个项目挂载一个终端，各自拥有独立的 OpenCode 会话、记录与队列；标签持久化，Alt+1…9 切换，后台运行继续流式输出。项目标识始终是文件夹名（`aime`，不是 “AIME” 别名），万神殿的 Atlas 头部跟随浅色主题。 **v0.1.25 — 优化、Brain v2 与 i18n 长尾。** 万神殿与手机现在显示 Atlas 的**实际**模型，来源为当前策略 + Smart Burn（不再是硬编码的 HY3）；Settings/Provider Settings 展示策略、模型来源与 Atlas 通道。Burn **高质量规划、低成本执行**：新的 5 小时周期以 daily/top 通道开启，仅在 5 小时/每周窗口填满时降级；Apollo 与 Atlas 保留规划通道。**优化：** 持久化的 hop 变体开关（`standard`/`low`；实测 B5 探针减少约 83% 思考 token）在下一个 hop 边界生效，`OLYMPUS_HOP_VARIANT` 仍然优先。**Brain v2：** 确定性、无需模型的评分卡（`npm run brain:v2`、`reports/brain-v2.json`）：**218 活跃 · 187 项目 · 0 快速 · 51 知识 · 约 95k 上下文 token · 置信度均值 0.669 · retrieval P@5 73% / MRR 0.733**，并在 Settings 展示。**i18n：** Craft、MCP、参考、Logs、Live Preview、Vault、Benchmarks、画框、任务表、Patch notes 界面、万神殿/状态/Settings/通知/provider settings，共**八种语言**。诚实限制：Patch notes 的发布条目仍为英文源数据。Runtime **60/60**。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-**v0.1.24-hotfix.3 — Core Flow。** 一张新的 **8 语言**大型信息图，端到端解释一次真实调用：OLYMPUS **位于 OpenCode v2 之上**、Apollo/Atlas、hop DAG、VaultBrain/RAG、可选 RLM、Symphony、验证、记忆，以及 **$40 订阅 / $190 报告的 AI 价值 / ~$113–125 账本 list value**（step cost / list value / 发票未知）。八个 README 现在有 **24 个章节**；图表由 `npm run docs:core-flow` 生成，并盖上当前版本。完整说明见 [CHANGELOG.md](CHANGELOG.md)。
+**项目标签：** 每个项目挂载一个终端，各自拥有独立的 OpenCode 会话、记录与队列；标签持久化，Alt+1…9 切换，后台运行继续流式输出。项目标识始终是文件夹名（`aime`，不是 “AIME” 别名），万神殿的 Atlas 头部跟随浅色主题。 **v0.1.25 — 优化、Brain v2 与 i18n 长尾。** 万神殿与手机现在显示 Atlas 的**实际**模型，来源为当前策略 + Smart Burn（不再是硬编码的 HY3）；Settings/Provider Settings 展示策略、模型来源与 Atlas 通道。Burn **高质量规划、低成本执行**：新的 5 小时周期以 daily/top 通道开启，仅在 5 小时/每周窗口填满时降级；Apollo 与 Atlas 保留规划通道。**优化：** 持久化的 hop 变体开关（`standard`/`low`；实测 B5 探针减少约 83% 思考 token）在下一个 hop 边界生效，`OLYMPUS_HOP_VARIANT` 仍然优先。**Brain v2：** 确定性、无需模型的评分卡（`npm run brain:v2`、`reports/brain-v2.json`）：**218 活跃 · 187 项目 · 0 快速 · 51 知识 · 约 95k 上下文 token · 置信度均值 0.669 · retrieval P@5 73% / MRR 0.733**，并在 Settings 展示。**i18n：** Craft、MCP、参考、Logs、Live Preview、Vault、Benchmarks、画框、任务表、Patch notes 界面、万神殿/状态/Settings/通知/provider settings，共**八种语言**。诚实限制：Patch notes 的发布条目仍为英文源数据。Runtime **60/60**。
 
 ## 架构一览
 
@@ -305,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.3 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.25 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

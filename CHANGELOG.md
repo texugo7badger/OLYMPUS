@@ -2,6 +2,51 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.25] — 2026-12-06
+
+### Optimization, Brain v2 & the i18n long tail
+
+- **Atlas tells the truth:** the Parthenon and the phone read Atlas's
+  **effective** model from the active strategy + Smart Burn through one
+  server-side source (`src/lib/effective-models.ts`) — never a hardcoded
+  HY3. Settings and Provider Settings now show the policy (reserve/burn/off),
+  the model source and the Atlas lane; `/api/olympus/atlas/warden` returns the
+  effective model and source.
+- **Plan with quality, execute cheap:** the burn policy treats a fresh
+  monthly cycle honestly (a 5h burst must not read as a 900% month). With the
+  monthly projection guarded, a new 5h window opens on daily/top lanes and
+  steps down only when the 5h/weekly window actually fills; Apollo and Atlas
+  keep their planning lanes in reserve in every mode.
+- **Optimization:** a persisted hop-variant switch (`standard`/`low`) in
+  Settings, written to `~/.olympus/hop-variant.json` and read by the walker at
+  the next hop boundary. `OLYMPUS_HOP_VARIANT` still wins. The measured B5
+  probe cuts thinking tokens ~83% on the same prompt; artifacts and
+  verification are unchanged.
+- **Brain v2:** `npm run brain:v2` writes a deterministic, model-free
+  scorecard (`reports/brain-v2.json` + `.md`) with pool counts, context weight,
+  confidence and retrieval. Measured: **218 active (79 seed + 139 empirical) ·
+  187 project · 0 quick · 51 knowledge · ~95,271 context tokens · confidence
+  0.669 avg (79 ≥0.8) · retrieval P@5 73% / MRR 0.733**. Settings renders it;
+  a missing report is an honest “run `npm run brain:v2`”, never a fake number.
+- **Multi-project tabs:** the workspace bar keeps one **mounted terminal per
+  open project** (`project-tabs.tsx`), each with its own OpenCode
+  conversation, transcript and queue. Switching tabs is instant, a background
+  run keeps streaming, tabs persist across restart, Alt+1…9 switches, and
+  closing a working tab asks first. Each tab's **Parthenon is scoped to its own
+  lane/slug** (tasks, patrol, Atlas warden decision), so switching tabs changes
+  the whole command deck — not just the transcript. Project identity is the **folder name**
+  (`aime`, never an “AIME” alias), and the Parthenon Atlas header now uses the
+  theme variables instead of a fixed `#080B12` (light mode is readable).
+- **i18n long tail:** Craft, MCP configuration, References, Logs, Live
+  Preview, Vault Summary, Benchmarks, Frames, Task sheet, the Patch notes
+  chrome, Parthenon/status/Settings/notifications/provider settings are
+  localized in **eight languages** (en, pt-BR, es, fr, de, ja, zh, ar), with
+  Arabic RTL preserved. Patch-note release entries remain the English source
+  data — the chrome is localized, the historical bodies are not.
+- **Gates:** runtime **66/66** (PN29–PN40 added); i18n audit **8/8 complete**;
+  docs D-1…D-13; hygiene 9/9. The last full 72-suite stable battery remains
+  v0.1.17.
+
 ## [v0.1.24-hotfix.3] — 2026-12-06
 
 ### Core Flow

@@ -4,6 +4,7 @@
 
 'use client';
 
+import { useLanguage, t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { useOlympus, GOD_ICONS, GOD_IDS } from '@/lib/olympus-store';
 import {
@@ -136,6 +137,7 @@ function timeAgo(ts: string): string {
 }
 
 export default function VaultSummary({ active = true }: { active?: boolean }) {
+  const language = useLanguage();
  const [summary, setSummary] = useState<VaultSummary | null>(null);
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState<string | null>(null);
@@ -372,9 +374,9 @@ export default function VaultSummary({ active = true }: { active?: boolean }) {
  <div className="flex items-center gap-2 px-4 py-3 border-b border-olympus-gold/10 bg-olympus-panel">
 	 {/* Changed to Library icon to match the Vault tab. */}
  <Library size={14} className="text-olympus-gold shrink-0" />
- <span className="text-[11px] font-mono font-semibold text-olympus-gold">Vault Summary</span>
+ <span className="text-[11px] font-mono font-semibold text-olympus-gold">{t('menu.vaultTitle', language)}</span>
  <span className="text-[9px] font-mono text-olympus-text-dim ml-auto">
- {s.totalNotes} notes · read-only
+ {s.totalNotes} {t('menu.notes', language)} · {t('menu.readOnly', language)}
  </span>
  <button
  onClick={load}
@@ -462,7 +464,7 @@ export default function VaultSummary({ active = true }: { active?: boolean }) {
  <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3">
  <div className="flex items-center gap-2 mb-2">
  <HeartPulse size={12} className="text-olympus-gold" />
- <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">Vault health</span>
+ <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('menu.vaultHealth', language)}</span>
  <span className={cn('text-[9px] font-mono ml-auto flex items-center gap-1 px-1.5 py-0.5 rounded', curationStatus.color)}>
  <span className={cn('w-1.5 h-1.5 rounded-full', curationStatus.dot)} />
  {curationStatus.label}
@@ -541,7 +543,7 @@ export default function VaultSummary({ active = true }: { active?: boolean }) {
  <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3">
  <div className="flex items-center gap-2 mb-2">
  <Clock size={12} className="text-olympus-cyan" />
- <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">Recent additions</span>
+ <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('menu.recentAdditions', language)}</span>
  </div>
  <div className="space-y-1.5">
  {s.recentAdditions.map((r, i) => (

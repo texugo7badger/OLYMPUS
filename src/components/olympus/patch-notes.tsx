@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { compareVersions, isNewerVersion, releaseUrl } from '@/lib/app-update';
+import { useLanguage, t, type Language } from '@/lib/i18n';
 
 const OPEN_EVENT = 'olympus:open-patch-notes';
 const OPEN_KEY = 'olympus:open-patch-notes';
@@ -123,12 +124,13 @@ function usePatchNotesData() {
   return { ...state, load };
 }
 
-function alignment(installed: string | null, tested: string | null): { label: string; detail: string; tone: 'green' | 'gold' | 'amber' | 'dim' } {
-  if (!installed || !tested) return { label: 'unknown', detail: 'installed version not readable', tone: 'dim' };
+function alignment(installed: string | null, tested: string | null, language: Language): { label: string; detail: string; tone: 'green' | 'gold' | 'amber' | 'dim' } {
+  if (!installed || !tested) return { label: t('patch.unknown', language), detail: t('patch.unknownDetail', language), tone: 'dim' };
   const cmp = compareVersions(installed, tested);
-  if (cmp === 0) return { label: 'aligned', detail: `${installed} is the tested v2 release`, tone: 'green' };
-  if (cmp < 0) return { label: 'update available', detail: `${installed} installed · ${tested} tested`, tone: 'gold' };
-  return { label: 'newer than tested', detail: `${installed} installed · ${tested} tested`, tone: 'amber' };
+  const pair = `${t('patch.installed', language)}: ${installed} · ${t('patch.tested', language)}: ${tested}`;
+  if (cmp === 0) return { label: t('patch.aligned', language), detail: `${installed} ${t('patch.isTested', language)}`, tone: 'green' };
+  if (cmp < 0) return { label: t('patch.updateAvailable', language), detail: pair, tone: 'gold' };
+  return { label: t('patch.newerThanTested', language), detail: pair, tone: 'amber' };
 }
 
 const TONE: Record<'green' | 'gold' | 'amber' | 'dim', string> = {
@@ -151,6 +153,7 @@ function StatusCard({ icon, heading, children }: { icon: React.ReactNode; headin
 }
 
 function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asPage?: boolean }) {
+  const language = useLanguage();
   const { notes, version, opencode, loading, error, load } = usePatchNotesData();
   const [updateBusy, setUpdateBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -163,7 +166,7 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
   const installed = opencode?.installed ?? null;
   const latest = opencode?.latest ?? null;
   const gate = opencode?.gate ?? null;
-  const align = alignment(installed, tested);
+  const align = alignment(installed, tested, language);
   // The shipped version is declared tested by patch-notes.json; a local gate
   // report is required only to APPLY a newer candidate. Do not show a false
   // "not approved" on a fresh install that already runs the tested release.
@@ -194,8 +197,8 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
         setMessage({
           tone: 'ok',
           text: data?.restartRequired
-            ? `OpenCode ${data.installed ?? data.latest ?? gateVersion} installed — restart OLYMPUS to load it.`
-            : 'OpenCode is already on the latest tested version.',
+            ? t('patch.installedRestart', language, { version: data.installed ?? data.latest ?? gateVersion })
+            : t('patch.alreadyLatest', language),
         });
         void load(true);
       }
@@ -224,9 +227,9 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
         <Newspaper size={16} />
       </div>
       <div className="min-w-0 flex-1">
-        <h1 className="text-sm font-mono font-semibold tracking-wide text-olympus-text">Patch notes &amp; updates</h1>
+        <h1 className="text-sm font-mono font-semibold tracking-wide text-olympus-text">{t('patch.title', language)}</h1>
         <p className="mt-0.5 text-[10px] font-mono leading-relaxed text-olympus-text-dim">
-          OLYMPUS v{current} · OpenCode v2 alignment · the tested version is declared, the installed and latest versions are read live.
+          {t('patch.subtitle', language, { version: current })}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
@@ -234,18 +237,18 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
           type="button"
           onClick={() => void load(true)}
           disabled={loading}
-          data-tip="Re-read the OLYMPUS manifest and the npm latest tag"
+          data-tip={t('patch.checkTip', language)}
           className="flex items-center gap-1 rounded-md border border-olympus-text-dim/20 px-2 py-1 text-[9px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/30 hover:text-olympus-gold disabled:opacity-40"
         >
-          <RefreshCw size={10} className={loading ? 'animate-spin' : ''} /> check
+          <RefreshCw size={10} className={loading ? 'animate-spin' : ''} /> {t('patch.check', language)}
         </button>
         {!asPage && (
           <button
             type="button"
             onClick={openWindow}
-            data-tip="Open the standalone patch-notes page"
+            data-tip={t('patch.openPageTip', language)}
             className="rounded-md border border-olympus-text-dim/20 p-1.5 text-olympus-text-dim transition-colors hover:border-olympus-gold/30 hover:text-olympus-gold"
-            aria-label="Open patch notes in a new window"
+            aria-label={t('patch.openPage', language)}
           >
             <ExternalLink size={11} />
           </button>
@@ -255,7 +258,7 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
             type="button"
             onClick={onClose}
             className="rounded-md border border-olympus-text-dim/20 p-1.5 text-olympus-text-dim transition-colors hover:border-olympus-red/30 hover:text-olympus-red"
-            aria-label="Close patch notes"
+            aria-label={t('patch.close', language)}
           >
             <X size={12} />
           </button>
@@ -264,7 +267,7 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
             href="/"
             className="rounded-md border border-olympus-gold/25 px-2 py-1 text-[9px] font-mono text-olympus-gold transition-colors hover:bg-olympus-gold/10"
           >
-            Back to OLYMPUS
+            {t('patch.back', language)}
           </a>
         )}
       </div>
@@ -278,7 +281,7 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
       <div className="grid gap-2 sm:grid-cols-3">
         <StatusCard icon={<Cpu size={10} />} heading="OLYMPUS">
           <div className="text-[15px] font-semibold text-olympus-text">v{current}</div>
-          <div className="text-[9px] text-olympus-text-dim">stable {stable ? `v${stable}` : '—'}</div>
+          <div className="text-[9px] text-olympus-text-dim">{t('patch.stable', language)} {stable ? `v${stable}` : '—'}</div>
           {stableNewer && stable && (
             <a
               href={releaseUrl(stable)}
@@ -286,38 +289,38 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
               rel="noreferrer"
               className="mt-1 inline-flex items-center gap-1 text-[9px] text-olympus-gold hover:underline"
             >
-              <ArrowUpCircle size={10} /> v{stable} available
+              <ArrowUpCircle size={10} /> v{stable} {t('patch.available', language)}
             </a>
           )}
-          {!stableNewer && <div className="text-[9px] text-olympus-green">up to date with stable</div>}
+          {!stableNewer && <div className="text-[9px] text-olympus-green">{t('patch.upToDate', language)}</div>}
         </StatusCard>
 
-        <StatusCard icon={<Cpu size={10} />} heading="OpenCode v2">
+        <StatusCard icon={<Cpu size={10} />} heading={t('patch.opencode', language)}>
           <div className="flex items-baseline gap-2">
             <span className="text-[15px] font-semibold text-olympus-text">{installed ?? '—'}</span>
-            <span className="text-[9px] text-olympus-text-dim">installed</span>
+            <span className="text-[9px] text-olympus-text-dim">{t('patch.installed', language)}</span>
           </div>
-          <div className="text-[9px] text-olympus-text-dim">tested {tested ?? '—'} · latest {latest ?? '—'}</div>
+          <div className="text-[9px] text-olympus-text-dim">{t('patch.tested', language)} {tested ?? '—'} · {t('patch.latest', language)} {latest ?? '—'}</div>
           <span className={cn('mt-1 inline-flex w-fit items-center gap-1 rounded border px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide', TONE[align.tone])}>
             {align.tone === 'green' ? <CheckCircle2 size={9} /> : <AlertTriangle size={9} />}
             {align.label}
           </span>
           {opencode && !opencode.ok && (
-            <div className="text-[8px] leading-relaxed text-olympus-amber-soft">registry unreachable — {opencode.error?.slice(0, 120)}</div>
+            <div className="text-[8px] leading-relaxed text-olympus-amber-soft">{t('patch.registryUnreachable', language)} — {opencode.error?.slice(0, 120)}</div>
           )}
         </StatusCard>
 
-        <StatusCard icon={<ShieldCheck size={10} />} heading="Conformance gate">
+        <StatusCard icon={<ShieldCheck size={10} />} heading={t('patch.gate', language)}>
           <div className="text-[12px] font-semibold text-olympus-text">
-            {gateOk ? (gate?.approved ? 'approved' : 'approved (shipped)') : gate ? 'not approved' : 'unknown'}
+            {gateOk ? (gate?.approved ? t('patch.approved', language) : t('patch.approvedShipped', language)) : gate ? t('patch.notApproved', language) : t('patch.unknown', language)}
           </div>
-          <div className="text-[9px] text-olympus-text-dim">candidate {gateVersion}</div>
+          <div className="text-[9px] text-olympus-text-dim">{t('patch.candidate', language)} {gateVersion}</div>
           <button
             type="button"
             onClick={() => void copyGate()}
             className="mt-1 inline-flex items-center gap-1 text-[8px] font-mono text-olympus-gold hover:underline"
           >
-            <Copy size={9} /> {copied ? 'copied' : 'copy gate command'}
+            <Copy size={9} /> {copied ? t('patch.copied', language) : t('patch.copyGate', language)}
           </button>
         </StatusCard>
       </div>
@@ -334,15 +337,15 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
             type="button"
             onClick={() => void applyUpdate()}
             disabled={!canUpdate}
-            data-tip={gate?.approved ? `Install OpenCode ${latest} and restart OLYMPUS` : 'The candidate has not passed the conformance gate — copy the gate command first.'}
+            data-tip={gate?.approved ? t('patch.installTip', language, { version: latest ?? gateVersion }) : t('patch.gateTip', language)}
             className="flex items-center gap-1.5 rounded-lg bg-olympus-gold/15 px-3 py-1.5 text-[10px] font-mono text-olympus-gold ring-1 ring-olympus-gold/30 transition-colors hover:bg-olympus-gold/25 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {updateBusy ? <Loader2 size={11} className="animate-spin" /> : <ArrowUpCircle size={11} />}
-            {updateBusy ? 'installing…' : `update OpenCode to ${latest}`}
+            {updateBusy ? t('patch.installing', language) : t('patch.updateTo', language, { version: latest ?? gateVersion })}
           </button>
         ) : (
           <span className="flex items-center gap-1.5 rounded-lg border border-olympus-green/20 bg-olympus-green/5 px-3 py-1.5 text-[9px] font-mono text-olympus-green">
-            <CheckCircle2 size={10} /> {opencode ? 'OpenCode is aligned with npm latest' : 'OpenCode status unavailable'}
+            <CheckCircle2 size={10} /> {opencode ? t('patch.alignedNpm', language) : t('patch.statusUnavailable', language)}
           </span>
         )}
         {stable && (
@@ -352,20 +355,20 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
             rel="noreferrer"
             className="flex items-center gap-1.5 rounded-lg border border-olympus-text-dim/20 px-3 py-1.5 text-[9px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/30 hover:text-olympus-gold"
           >
-            <ExternalLink size={10} /> OLYMPUS releases
+            <ExternalLink size={10} /> {t('patch.releases', language)}
           </a>
         )}
       </div>
 
       {error && (
         <div className="rounded-lg border border-olympus-red/30 bg-olympus-red/10 px-3 py-2 text-[10px] font-mono text-olympus-red">
-          The patch-notes manifest could not be read: {error}. The OpenCode status above is still live.
+          {t('patch.manifestError', language, { error: error ?? '' })}
         </div>
       )}
 
       <div>
         <div className="mb-2 flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-[0.16em] text-olympus-text-dim">
-          <Sparkles size={10} className="text-olympus-gold" /> What changed
+          <Sparkles size={10} className="text-olympus-gold" /> {t('patch.whatChanged', language)}
         </div>
         <div className="space-y-2">
           {(notes?.releases ?? []).map((release) => (
@@ -374,7 +377,7 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
                 <span className="text-[11px] font-mono font-semibold text-olympus-gold">v{release.version}</span>
                 <span className="text-[9px] font-mono text-olympus-text-dim">{release.date}</span>
                 {release.version === current && (
-                  <span className="rounded border border-olympus-green/25 bg-olympus-green/10 px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide text-olympus-green">running</span>
+                  <span className="rounded border border-olympus-green/25 bg-olympus-green/10 px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide text-olympus-green">{t('patch.running', language)}</span>
                 )}
               </div>
               <h2 className="mt-0.5 text-[11px] font-semibold text-olympus-text">{release.title}</h2>
@@ -390,14 +393,14 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
           ))}
           {!notes && !error && (
             <div className="flex items-center gap-2 rounded-xl border border-olympus-text-dim/15 px-3 py-6 text-[10px] font-mono text-olympus-text-dim">
-              <Loader2 size={12} className="animate-spin" /> reading the release timeline…
+              <Loader2 size={12} className="animate-spin" /> {t('patch.reading', language)}
             </div>
           )}
         </div>
       </div>
 
       <p className="text-[9px] leading-relaxed text-olympus-text-dim/80">
-        {notes?.opencode?.note || 'OpenCode v2 never auto-updates under OLYMPUS. An update is applied only after the isolated conformance gate approves the exact version.'}
+        {t('patch.note', language)}
       </p>
     </div>
   );
@@ -411,7 +414,7 @@ function PatchNotesBody({ onClose, asPage = false }: { onClose?: () => void; asP
       className="fixed inset-0 z-[340] flex items-center justify-center bg-black/60 p-3"
       role="dialog"
       aria-modal="true"
-      aria-label="OLYMPUS patch notes and updates"
+      aria-label={t('patch.dialogAria', language)}
       onMouseDown={onClose}
     >
       <div
@@ -458,6 +461,7 @@ export function PatchNotesPage() {
  * boot cap.
  */
 export function PatchNotesTeaser() {
+  const language = useLanguage();
   const [visible, setVisible] = useState(false);
   const [notes, setNotes] = useState<PatchNotesData | null>(null);
 
@@ -488,10 +492,10 @@ export function PatchNotesTeaser() {
         <div className="flex items-center gap-2">
           <Sparkles size={11} className="text-olympus-gold" />
           <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-olympus-gold">
-            What&apos;s new{release ? ` · v${release.version}` : ''}
+            {t('patch.teaserNew', language)}{release ? ` · v${release.version}` : ''}
           </span>
           <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">
-            {tested ? `OpenCode v2 ${tested} tested` : 'OpenCode v2 alignment'}
+            {tested ? t('patch.teaserTested', language, { version: tested }) : t('patch.teaserAlignment', language)}
           </span>
         </div>
         {release && <p className="mt-1 text-[11px] font-mono text-olympus-text">{release.title}</p>}
@@ -505,7 +509,7 @@ export function PatchNotesTeaser() {
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-[9px] font-mono text-olympus-text-dim">OLYMPUS updates, OpenCode v2 alignment and the tested conformance gate.</p>
+          <p className="mt-1 text-[9px] font-mono text-olympus-text-dim">{t('patch.teaserFallback', language)}</p>
         )}
         <div className="mt-2 flex items-center gap-2">
           <button
@@ -513,9 +517,9 @@ export function PatchNotesTeaser() {
             onClick={open}
             className="flex items-center gap-1.5 rounded-md bg-olympus-gold/15 px-2.5 py-1 text-[9px] font-mono text-olympus-gold ring-1 ring-olympus-gold/30 transition-colors hover:bg-olympus-gold/25"
           >
-            <Newspaper size={10} /> patch notes
+            <Newspaper size={10} /> {t('patch.teaserButton', language)}
           </button>
-          <span className="text-[8px] font-mono text-olympus-text-dim/80">updates, tested OpenCode version and the gate</span>
+          <span className="text-[8px] font-mono text-olympus-text-dim/80">{t('patch.teaserHint', language)}</span>
         </div>
       </div>
     </div>

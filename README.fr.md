@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.24-hotfix.3 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.25 · README.fr.md</sub>
 
-> ****v0.1.24-hotfix.3 — Core Flow.** Une nouvelle grande infographie, en **huit langues**, explique un appel réel de bout en bout : OLYMPUS **au-dessus d'OpenCode v2**, Apollon/Atlas, le DAG de hops, VaultBrain/RAG, RLM optionnel, Symphony, vérification, mémoire et le **$40 d'abonnement / $190 de valeur IA rapportée / ~$113–125 de list value au ledger** (step cost / list value / facture inconnue). Les huit READMEs passent à **24 sections** ; le diagramme est généré par `npm run docs:core-flow` et estampillé avec la version actuelle. Notes complètes dans [CHANGELOG.md](CHANGELOG.md).**
+> ****Onglets de projet :** un terminal monté par projet, chacun avec sa conversation, sa transcription et sa file OpenCode ; les onglets persistent, Alt+1…9 change, et une exécution en arrière-plan continue de diffuser. L’identité est le nom du dossier (`aime`, jamais un alias « AIME »), et l’en-tête d’Atlas dans le Parthénon suit le thème clair. **v0.1.25 — Optimisation, Brain v2 et la queue i18n.** Le Parthénon et le téléphone affichent désormais le modèle **effectif** d’Atlas selon la stratégie active + Smart Burn (jamais un HY3 codé en dur), et Settings/Provider Settings exposent la politique, la source des modèles et la voie d’Atlas. Burn **planifie avec qualité et exécute à moindre coût** : un nouveau cycle 5 h s’ouvre sur les voies daily/top et ne descend que lorsque la fenêtre 5 h/semaine se remplit ; Apollon et Atlas gardent leurs voies de planification en réserve. **Optimisation :** un sélecteur persistant de variante de hop (`standard`/`low` ; la sonde B5 mesurée réduit ~83 % des tokens de réflexion) appliqué à la prochaine frontière de hop, `OLYMPUS_HOP_VARIANT` gagnant toujours. **Brain v2 :** un scorecard déterministe et sans modèle (`npm run brain:v2`, `reports/brain-v2.json`) : **218 actifs · 187 projet · 0 rapides · 51 connaissances · ~95k tokens de contexte · confiance moyenne 0,669 · retrieval P@5 73 % / MRR 0,733**, affiché dans Settings. **i18n :** Craft, MCP, Références, Logs, Live Preview, Coffre, Benchmarks, Cadres, Fiche de tâche, chrome des Patch notes, Parthénon/statut/Settings/notifications/provider settings en **huit langues**. Limite honnête : les entrées de release des Patch notes restent les données source en anglais. Runtime **60/60**.**
 
 ## Démarrage rapide
 
@@ -76,7 +76,7 @@ La différence n'est pas un coupon de réduction : ce sont des cache hits, le ro
 
 ## Dernière version
 
-**v0.1.24-hotfix.3 — Core Flow.** Une nouvelle grande infographie, en **huit langues**, explique un appel réel de bout en bout : OLYMPUS **au-dessus d'OpenCode v2**, Apollon/Atlas, le DAG de hops, VaultBrain/RAG, RLM optionnel, Symphony, vérification, mémoire et le **$40 d'abonnement / $190 de valeur IA rapportée / ~$113–125 de list value au ledger** (step cost / list value / facture inconnue). Les huit READMEs passent à **24 sections** ; le diagramme est généré par `npm run docs:core-flow` et estampillé avec la version actuelle. Notes complètes dans [CHANGELOG.md](CHANGELOG.md).
+**Onglets de projet :** un terminal monté par projet, chacun avec sa conversation, sa transcription et sa file OpenCode ; les onglets persistent, Alt+1…9 change, et une exécution en arrière-plan continue de diffuser. L’identité est le nom du dossier (`aime`, jamais un alias « AIME »), et l’en-tête d’Atlas dans le Parthénon suit le thème clair. **v0.1.25 — Optimisation, Brain v2 et la queue i18n.** Le Parthénon et le téléphone affichent désormais le modèle **effectif** d’Atlas selon la stratégie active + Smart Burn (jamais un HY3 codé en dur), et Settings/Provider Settings exposent la politique, la source des modèles et la voie d’Atlas. Burn **planifie avec qualité et exécute à moindre coût** : un nouveau cycle 5 h s’ouvre sur les voies daily/top et ne descend que lorsque la fenêtre 5 h/semaine se remplit ; Apollon et Atlas gardent leurs voies de planification en réserve. **Optimisation :** un sélecteur persistant de variante de hop (`standard`/`low` ; la sonde B5 mesurée réduit ~83 % des tokens de réflexion) appliqué à la prochaine frontière de hop, `OLYMPUS_HOP_VARIANT` gagnant toujours. **Brain v2 :** un scorecard déterministe et sans modèle (`npm run brain:v2`, `reports/brain-v2.json`) : **218 actifs · 187 projet · 0 rapides · 51 connaissances · ~95k tokens de contexte · confiance moyenne 0,669 · retrieval P@5 73 % / MRR 0,733**, affiché dans Settings. **i18n :** Craft, MCP, Références, Logs, Live Preview, Coffre, Benchmarks, Cadres, Fiche de tâche, chrome des Patch notes, Parthénon/statut/Settings/notifications/provider settings en **huit langues**. Limite honnête : les entrées de release des Patch notes restent les données source en anglais. Runtime **60/60**.
 
 ## Architecture en un coup d'œil
 
@@ -305,4 +305,4 @@ Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)]
 
 </div>
 
-<sub>OLYMPUS v0.1.24-hotfix.3 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+<sub>OLYMPUS v0.1.25 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>

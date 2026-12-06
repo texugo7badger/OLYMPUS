@@ -478,7 +478,7 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
               <ChevronLeft size={11} /> grid
             </button>
           )}
-          <button onClick={() => load(true)} aria-label="Refresh" className="text-olympus-text-dim hover:text-olympus-gold transition-colors p-1">
+          <button onClick={() => load(true)} aria-label={t('menu.refresh', language)} className="text-olympus-text-dim hover:text-olympus-gold transition-colors p-1">
             <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
           </button>
           {tab === 'apps' && (
@@ -530,15 +530,15 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                   <span className="text-[8px] font-mono text-olympus-text-dim truncate hidden md:block">{refView.what}</span>
                   <button
                     onClick={() => void saveReference(refView)}
-                    data-tip={memoryIds.has(refView.id) ? 'Saved in design memory' : 'Save to design memory (named reference)'}
+                    data-tip={t('menu.saveMemory', language)}
                     className="ml-auto text-olympus-text-dim hover:text-olympus-gold p-1 shrink-0"
-                    aria-label="Save to design memory"
+                    aria-label={t('menu.saveMemory', language)}
                   >{memoryIds.has(refView.id) ? <BookmarkCheck size={12} className="text-olympus-green" /> : <Bookmark size={12} />}</button>
                   <button
                     onClick={() => void copyReferencePrompt(refView)}
-                    data-tip="Copy the implementation prompt"
+                    data-tip={t('menu.copyPrompt', language)}
                     className="text-olympus-text-dim hover:text-olympus-gold p-1 shrink-0"
-                    aria-label="Copy implementation prompt"
+                    aria-label={t('menu.copyPrompt', language)}
                   ><Copy size={11} /></button>
                   <button
                     onClick={() => { try { navigator.clipboard.writeText(refView.fetchLane); } catch { /* best-effort */ } }}
@@ -569,8 +569,8 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                   ))}
                   <span className="text-[8px] font-mono text-olympus-text-dim hidden md:inline">· interactive — move the pointer</span>
                   <button onClick={() => void critiqueReference(refView)} className="ml-auto flex items-center gap-1 text-[9px] font-mono px-2 py-1 rounded bg-olympus-purple/10 text-olympus-purple ring-1 ring-olympus-purple/25 hover:bg-olympus-purple/20"><MessageSquare size={9} /> {t('references.critique', language)}</button>
-                  <button onClick={() => applyReference(refView)} data-action="reference-use" data-tip="Stage this reference in the terminal/creative prompt" className="text-[9px] font-mono px-2.5 py-1 rounded bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30 hover:bg-olympus-gold/25">{t('common.use', language)}</button>
-                  <button onClick={() => void queueReference(refView)} data-tip="Queue for the terminal · ⌘/Ctrl+Enter" className="text-[9px] font-mono px-2.5 py-1 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/25 hover:bg-olympus-cyan/20">{t('common.queue', language)}</button>
+                  <button onClick={() => applyReference(refView)} data-action="reference-use" data-tip={t('menu.stageReference', language)} className="text-[9px] font-mono px-2.5 py-1 rounded bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30 hover:bg-olympus-gold/25">{t('common.use', language)}</button>
+                  <button onClick={() => void queueReference(refView)} data-tip={t('menu.queueTerminal', language)} className="text-[9px] font-mono px-2.5 py-1 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/25 hover:bg-olympus-cyan/20">{t('common.queue', language)}</button>
                 </div>
               </div>
             ) : (
@@ -965,8 +965,8 @@ function ReferenceCard({
       </div>
       <div className="flex items-center gap-1 px-3 pb-2 pt-1.5">
         <button onClick={onUse} data-action="reference-use" className="flex items-center gap-1 text-[10px] font-mono px-3 py-1.5 rounded bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30 hover:bg-olympus-gold/25">{t('common.use', language)}</button>
-        <button onClick={onQueue} data-tip="Queue for the terminal" className="flex items-center gap-1 text-[10px] font-mono px-3 py-1.5 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/25 hover:bg-olympus-cyan/20">{t('common.queue', language)}</button>
-        <button onClick={onOpen} data-tip="Open the component details" aria-label={`Open ${reference.name} details`} className="ml-auto text-olympus-text-dim hover:text-olympus-gold p-1.5 rounded hover:bg-olympus-gold/10"><Maximize2 size={12} /></button>
+        <button onClick={onQueue} data-tip={t('menu.queueTerminal', language)} className="flex items-center gap-1 text-[10px] font-mono px-3 py-1.5 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/25 hover:bg-olympus-cyan/20">{t('common.queue', language)}</button>
+        <button onClick={onOpen} data-tip={t('menu.openDetails', language)} aria-label={`${t('menu.openDetails', language)}: ${reference.name}`} className="ml-auto text-olympus-text-dim hover:text-olympus-gold p-1.5 rounded hover:bg-olympus-gold/10"><Maximize2 size={12} /></button>
       </div>
     </div>
   );

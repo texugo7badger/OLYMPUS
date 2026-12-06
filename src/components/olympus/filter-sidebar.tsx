@@ -135,7 +135,7 @@ export default function FilterSidebar() {
  </div>
  {activeProject ? (
  <>
- <div className="text-[11px] text-olympus-text font-mono truncate mt-0.5">{activeProject.name}</div>
+ <div className="text-[11px] text-olympus-text font-mono truncate mt-0.5">{activeProject.slug}</div>
  {activeProject.stacks.length > 0 && (<div className="flex flex-wrap gap-0.5 mt-0.5">{activeProject.stacks.slice(0, 4).map(s => <span key={s} className="text-[8px] px-1 py-0.5 rounded font-mono bg-olympus-purple/20 text-olympus-purple">{s}</span>)}{activeProject.stacks.length > 4 && <span className="text-[8px] text-olympus-text-dim font-mono">+{activeProject.stacks.length - 4}</span>}</div>)}
  </>
  ) : (<div className="text-[10px] text-olympus-text-dim font-mono mt-0.5 leading-relaxed">All skills/instincts visible. Switch to a project to scope by stack.</div>)}

@@ -75,6 +75,10 @@ interface ProviderSettingsData {
   zen_plan_docs_url?: string;
   /** per-god current model classes (from opencode.json via /providers/gods). */
   gods?: Array<{ id: string; current_class: string }>;
+  /** v0.1.25 — runtime-effective models + Smart Burn policy. */
+  modelSource?: 'burn' | 'strategy';
+  atlasModel?: string | null;
+  burn?: { mode: string; active: boolean; step: number; blocked: string | null; roster: Record<string, string> };
 }
 
 function fallbackData(): ProviderSettingsData {
@@ -305,6 +309,15 @@ export default function ProviderSettings() {
             terminal: <code className="text-olympus-gold">{activeStrategy.terminalModel}</code>
           </div>
         )}
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[8px] font-mono text-olympus-text-dim">
+          <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-olympus-cyan ring-1 ring-olympus-cyan/20">
+            {t('surface.policy', language)}: {data.burn?.mode ?? 'off'}
+          </span>
+          <span>{data.modelSource === 'burn' ? t('surface.modelsFromBurn', language) : t('surface.modelsFromStrategy', language)}</span>
+          {(data.atlasModel || activeStrategy) && (
+            <span className="text-olympus-gold">{t('surface.atlasNow', language)}: {(data.atlasModel ?? '—').split('/').pop()}</span>
+          )}
+        </div>
       </div>
 
       {/* Lane health (#224) — dead lanes and the reason, always visible */}

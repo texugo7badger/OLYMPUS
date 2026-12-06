@@ -12,6 +12,7 @@
 
 'use client';
 
+import { useLanguage, t } from '@/lib/i18n';
 import { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Brain, FilePen, Coins, Clock, ChevronDown, ChevronRight, Wrench, RotateCcw, Sparkles, ShieldCheck } from 'lucide-react';
@@ -109,6 +110,7 @@ function openInEditor(file: string) {
 }
 
 export default function TaskSheetModal({ hopId, lane, onClose }: { hopId: string; lane?: string | null; onClose: () => void }) {
+  const language = useLanguage();
   const [task, setTask] = useState<TaskRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [showThinking, setShowThinking] = useState(true);
@@ -184,7 +186,7 @@ export default function TaskSheetModal({ hopId, lane, onClose }: { hopId: string
               {task.status}
             </span>
           )}
-          <button onClick={onClose} className="ml-auto text-olympus-text-dim hover:text-olympus-red transition-colors" aria-label="Close">
+          <button onClick={onClose} className="ml-auto text-olympus-text-dim hover:text-olympus-red transition-colors" aria-label={t('menu.close', language)}>
             <X size={14} />
           </button>
         </div>

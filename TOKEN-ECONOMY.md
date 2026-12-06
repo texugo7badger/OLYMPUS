@@ -293,6 +293,26 @@ rowid batches with a yield between slices, and `cost.jsonl` is read from its
 last byte offset. `/go-usage` and `/burn` answer from the compact cache in
 milliseconds; the first request only schedules the background pass.
 
+## 7b. v0.1.25 — plan with quality, execute cheap
+
+The monthly percentage is not a daily target. A 5h burst can read as a 900%
+month while the account is at 6%; a linear projection from that number would
+wrongly force the reserve from the first minute. The policy now:
+
+- **guards the monthly projection only outside the opening window** — the
+  first ~10 days of a fresh cycle are judged by the 5h and weekly windows;
+- opens a fresh window on **daily/top** lanes and steps down only when the 5h
+  window reaches 35% (step 0) or 65% (reserve) / the weekly window 75%;
+- keeps **Apollo and Atlas on their planning lanes** in every mode (DeepSeek
+  V4.1 Flash and Hy3), so a cheap execution never buys a bad plan;
+- keeps the hard guards: stale anchor, rolling 100%, monthly 80%, weekly 90%.
+
+The **hop variant** is the speed lever, not a quality claim: `standard` is the
+default; `low` is the measured B5 probe (~83% fewer thinking tokens on the same
+prompt) and is persisted in `~/.olympus/hop-variant.json` from Settings. The
+walker applies it at the **next hop boundary**; `OLYMPUS_HOP_VARIANT` always
+wins. Artifacts, deterministic verification and the tool budget are unchanged.
+
 ## 8. v0.0.98 — the wait, the recovery and the flight recorder
 
 A quota window is a **pause**, not a stop. `provider.go-limit` and

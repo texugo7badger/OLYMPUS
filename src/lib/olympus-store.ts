@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Sun, Hammer, Bird, Compass, Target, Wine, Flower2, Flame, BookMarked, Orbit,
 } from 'lucide-react';
+import { upsertProjectTab, nextActiveTabId, parseProjectTabsState, serializeProjectTabsState } from './project-tab-utils';
 
 /* ------------------------------------------------------------------ */
 /* GOD ICONS — single source of truth (NO emoji anywhere in the UI).   */
@@ -133,6 +134,26 @@ export interface ProjectNote {
 }
 
 export type ProjectFilterMode = 'strict' | 'cross-stack' | 'browsing';
+
+/** v0.1.25 — one open project tab. `id` is the project slug (stable). */
+export interface ProjectTab {
+  id: string;
+  project: ProjectNote;
+}
+
+const PROJECT_TABS_KEY = 'olympus-project-tabs-v1';
+function readPersistedTabs(): { tabs: ProjectTab[]; active: string | null } {
+  try {
+    if (typeof window === 'undefined') return { tabs: [], active: null };
+    return parseProjectTabsState<ProjectTab>(window.localStorage.getItem(PROJECT_TABS_KEY));
+  } catch { return { tabs: [], active: null }; }
+}
+function persistTabs(tabs: ProjectTab[], active: string | null): void {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(PROJECT_TABS_KEY, serializeProjectTabsState(tabs, active));
+  } catch { /* private mode */ }
+}
 
 /* ------------------------------------------------------------------ */
 /* LLM strategy type (mirrors src/lib/model-strategies.ts).            */
@@ -277,6 +298,17 @@ interface OlympusStore {
   setActiveProject: (p: ProjectNote | null) => void;
   /** Phase 2 (P4.D): set active project by slug. */
   setActiveProjectBySlug: (slug: string | null) => Promise<void>;
+  /** v0.1.25 — the open project tabs (one isolated terminal each). */
+  projectTabs: ProjectTab[];
+  activeProjectTabId: string | null;
+  projectTabsHydrated: boolean;
+  hydrateProjectTabs: () => void;
+  openProjectTab: (p: ProjectNote) => void;
+  closeProjectTab: (id: string) => void;
+  setActiveProjectTab: (id: string) => void;
+  /** v0.1.25 — per-tab terminal activity (for the tab dot and close guard). */
+  projectTabBusy: Record<string, boolean>;
+  setProjectTabBusy: (slug: string, busy: boolean) => void;
   availableProjects: ProjectNote[];
   setAvailableProjects: (p: ProjectNote[]) => void;
   refreshProjects: () => Promise<void>;
@@ -454,8 +486,73 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   restoreNotice: null,
   dismissRestoreNotice: () => set({ restoreNotice: null }),
   projectsBootstrapped: false,
+  projectTabs: [],
+  activeProjectTabId: null,
+  projectTabsHydrated: false,
+  projectTabBusy: {},
+  hydrateProjectTabs: () => {
+    if (get().projectTabsHydrated) return;
+    const stored = readPersistedTabs();
+    const current = get().projectTabs;
+    let merged = current;
+    for (const tab of stored.tabs) merged = upsertProjectTab(merged, tab);
+    // The boot project wins on a cold start; the stored active tab wins when
+    // there is no boot selection. Never activate a tab that is not open.
+    const bootSlug = get().activeProject?.slug ?? null;
+    const active = bootSlug && merged.some((t) => t.id === bootSlug)
+      ? bootSlug
+      : (stored.active && merged.some((t) => t.id === stored.active) ? stored.active : get().activeProjectTabId);
+    set({ projectTabs: merged, activeProjectTabId: active, projectTabsHydrated: true });
+    persistTabs(merged, active);
+    if (!get().activeProject && active) {
+      const tab = merged.find((t) => t.id === active);
+      if (tab) get().setActiveProject(tab.project);
+    }
+  },
+  openProjectTab: (p) => {
+    get().setActiveProject(p);
+  },
+  closeProjectTab: (id) => {
+    const tabs = get().projectTabs;
+    if (!tabs.some((t) => t.id === id)) return;
+    const wasActive = get().activeProjectTabId === id;
+    const nextId = wasActive ? nextActiveTabId(tabs, id) : get().activeProjectTabId;
+    const next = tabs.filter((t) => t.id !== id);
+    set({ projectTabs: next, activeProjectTabId: nextId });
+    persistTabs(next, nextId);
+    if (wasActive) {
+      const tab = next.find((t) => t.id === nextId) ?? null;
+      get().setActiveProject(tab?.project ?? null);
+    }
+  },
+  setActiveProjectTab: (id) => {
+    if (get().activeProjectTabId === id) return;
+    const tab = get().projectTabs.find((t) => t.id === id);
+    if (tab) get().setActiveProject(tab.project);
+  },
+  setProjectTabBusy: (slug, busy) => set((state) => {
+    if (!slug || Boolean(state.projectTabBusy[slug]) === busy) return state;
+    const next = { ...state.projectTabBusy };
+    if (busy) next[slug] = true;
+    else delete next[slug];
+    return { projectTabBusy: next };
+  }),
   setActiveProject: (p) => {
-    set({ activeProject: p, ...(p ? { lastProject: p } : {}) });
+    let tabs = get().projectTabs;
+    let activeId = get().activeProjectTabId;
+    if (p) {
+      tabs = upsertProjectTab(tabs, { id: p.slug, project: p });
+      activeId = p.slug;
+    } else {
+      activeId = null;
+    }
+    set({
+      activeProject: p,
+      projectTabs: tabs,
+      activeProjectTabId: activeId,
+      ...(p ? { lastProject: p } : {}),
+    });
+    if (get().projectTabsHydrated) persistTabs(tabs, activeId);
     fetch('/api/olympus/projects/active', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -479,16 +576,40 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
       const r = await fetch(`/api/olympus/projects${boot ? '?boot=1' : ''}`);
       const d = await r.json();
       const projects: ProjectNote[] = Array.isArray(d.projects) ? d.projects : [];
-      set({ availableProjects: projects, projectsBootstrapped: true });
+      // Refresh the open tabs' metadata without dropping a tab whose project
+      // is temporarily missing from the list (a transient read must not close
+      // a live terminal). A tab for a deleted project stays until the user
+      // closes it, so its conversation is never lost silently.
+      const bySlug = new Map(projects.map((p) => [p.slug, p]));
+      const refreshed = get().projectTabs.map((t) => {
+        const fresh = bySlug.get(t.project.slug);
+        if (!fresh) return t;
+        // Keep the object identity when nothing changed: a terminal effect
+        // keyed on the project must not re-run on every project poll.
+        return JSON.stringify(fresh) === JSON.stringify(t.project) ? t : { id: t.id, project: fresh };
+      });
+      set({ availableProjects: projects, projectsBootstrapped: true, projectTabs: refreshed });
       if (boot) {
         // A recovered campaign or the persisted active project is the truth.
         const restored = Boolean(d.active && (d.restored || d.recovered));
         const name = d.active?.name ?? d.active?.slug ?? '';
+        // v0.1.25 — a clean boot returns active:null as a suggestion, not an
+        // order to close the restored workspace. If the persisted tabs were
+        // already hydrated, keep their active project/project tab.
+        const bootActive: ProjectNote | null = d.active ?? null;
+        const keepRestored = !bootActive && get().projectTabsHydrated && get().projectTabs.length > 0;
+        const nextActive: ProjectNote | null = bootActive ?? (keepRestored ? get().activeProject : null);
+        let tabs = get().projectTabs;
+        if (nextActive) tabs = upsertProjectTab(tabs, { id: nextActive.slug, project: nextActive });
+        const activeId = nextActive?.slug ?? get().activeProjectTabId;
         set({
-          activeProject: d.active ?? null,
+          activeProject: nextActive,
           lastProject: d.lastProject ?? null,
+          projectTabs: tabs,
+          activeProjectTabId: activeId,
           restoreNotice: restored ? `Projeto ${name} restaurado após reinício.` : null,
         });
+        if (get().projectTabsHydrated) persistTabs(tabs, activeId);
       }
     } catch {}
   },

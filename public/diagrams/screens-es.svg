@@ -33,6 +33,6 @@
     <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
     <rect x="1010" y="290" width="8" height="12" fill="#D4A574"/>
   </g>
-  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.24-hotfix.3 · real screens, not mockups</text>
-  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.24-hotfix.3</text>
+  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.25 · real screens, not mockups</text>
+  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.25</text>
 </svg>

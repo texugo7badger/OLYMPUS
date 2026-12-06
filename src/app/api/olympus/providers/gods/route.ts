@@ -35,6 +35,7 @@ import { findOlympusRoot } from '@/lib/opencode-spawn';
 // canonical state file; otherwise it rewrites the engine and leaves every
 // reader serving the previous id (the "settings resets to balanced" class).
 import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
+import { getEffectiveModels } from '@/lib/effective-models';
 // Invalidate the warm-server cache after a strategy switch — apply-strategy.js
 // kills `opencode serve` (it keeps its startup config in memory), so the
 // Next.js-side serverPromise must be dropped or the next message posts to a
@@ -192,6 +193,7 @@ function listCustomStrategies() {
  */
 export async function GET() {
   const cfg = loadProviders();
+  const eff = getEffectiveModels();
   const overrides = cfg.per_god_overrides || {};
   const defaultProvider = cfg.default || 'opencode-go';
   const opencodeModels = loadOpencodeModels();
@@ -231,6 +233,12 @@ export async function GET() {
     // preview uses this instead of a hand-written GO Plus mirror.
     goPlan: readGoPlan() as GoPlanId,
     effectiveGods: resolveStrategyGods(cfg.strategy, readGoPlan() as GoPlanId),
+    // v0.1.25 — the runtime-effective map: burn roster when the policy is on,
+    // otherwise the strategy map. The Parthenon/Settings read THIS, not HY3.
+    effectiveModels: eff.models,
+    modelSource: eff.source,
+    atlasModel: eff.models.atlas ?? null,
+    burn: eff.burn,
     // strategyEntries() hides the legacy go-max-quality alias and carries the
     // v0.1.20 caps/planAware fields.
     availableStrategies: strategyEntries(),

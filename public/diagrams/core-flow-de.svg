@@ -2,7 +2,7 @@
 <rect width="1800" height="1000" fill="#0B0E14"/>
 <text x="60" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30" font-weight="700" fill="#E8E4DC">OLYMPUS — ein Aufruf, von Anfang bis Ende</text>
 <text x="60" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#8A93A6">Apollo plant, Atlas läuft, das Gehirn ruft ab, Symphony dispatcht, die Verifikation entscheidet.</text>
-<text x="1740" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#D4A574" text-anchor="end">v0.1.24-hotfix.3</text>
+<text x="1740" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#D4A574" text-anchor="end">v0.1.25</text>
 <text x="1740" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#6BAEB5" text-anchor="end">OpenCode v2 underneath</text>
 <line x1="60" y1="110" x2="1740" y2="110" stroke="#D4A574" stroke-opacity="0.12" />
 <rect x="60" y="132" width="430" height="240" rx="12" fill="#111722" stroke="#B79BE0" stroke-opacity="0.28" />
@@ -122,7 +122,7 @@
 <text x="1242" y="762" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="400" fill="#8A93A6">PhotoCraft/PdfCraft early alpha; CAD/full video not claimed.</text>
 <text x="1242" y="788" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">The diagram is the claim; the numbers are measured.</text>
 <line x1="60" y1="940" x2="1740" y2="940" stroke="#D4A574" stroke-opacity="0.12" />
-<text x="60" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">OLYMPUS v0.1.24-hotfix.3 · Schätzungen sind gekennzeichnet; die Rechnung ist unbekannt.</text>
+<text x="60" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">OLYMPUS v0.1.25 · Schätzungen sind gekennzeichnet; die Rechnung ist unbekannt.</text>
 <text x="1740" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D4A574" text-anchor="end">OpenCode v2 is the base; OLYMPUS is the layer on top.</text>
 <text x="60" y="988" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#5F6773">Sources: CHANGELOG.md · MEDIA.md · MODEL-STRATEGIES.md · TOKEN-ECONOMY.md · live AIME telemetry</text>
 </svg>

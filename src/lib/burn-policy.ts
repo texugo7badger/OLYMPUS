@@ -33,7 +33,9 @@ export const BURN_LADDERS: Record<GodId, BurnLadder> = {
   // The ultra tier adds Hy4 Preview (QA), MiMo V2.6 Pro (integrations) and
   // GPT-5.6 Luna (data/DevOps). The reserve is the cheap GLM-5.3-Flash /
   // DeepSeek pair, never a dead id.
-  apollo: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
+  // v0.1.25 — planning quality is non-negotiable: Apollo and Atlas keep
+  // their quality lanes in every burn mode. The saving happens on execution.
+  apollo: { top: 'opencode-go/deepseek-v4.1-flash', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/deepseek-v4.1-flash' },
   atlas: { top: 'opencode-go/hy3', daily: 'opencode-go/hy3', reserve: 'opencode-go/hy3' },
   hephaestus: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/kimi-k3.1-pro', reserve: 'opencode-go/deepseek-v4.1-flash' },
   athena: { top: 'opencode-go/kimi-k3.1-pro', daily: 'opencode-go/deepseek-v4.1-flash', reserve: 'opencode-go/glm-5.3-flash' },
@@ -163,8 +165,16 @@ export function chooseBurnRoster(input: BurnInput): BurnDecision {
   const rolling = input.h5Pct ?? 0;
   const weekly = input.weeklyPct ?? 0;
   const target = Math.max(10, Math.min(100, Number(policy.targetPct) || 95));
-  const behind = projectedPct < target - 8;
-  const ahead = projectedPct > target + 5;
+  // v0.1.25 — "plan with quality, execute with budget". A fresh monthly
+  // cycle makes the linear monthly projection meaningless (a 5h burst can
+  // read 900% while the account is at 6%). In that opening window, use the
+  // 5h daily budget for daily/top lanes and step down only when the 5h or
+  // weekly window actually fills. Reserve mode stays cost-first.
+  const earlyCycle = input.daysLeft > 20 && (input.accountPct ?? 0) < 15;
+  const projectedGuard = !earlyCycle;
+  const opening = policy.mode !== 'reserve' && earlyCycle && rolling < 35 && weekly < 60;
+  const behind = projectedGuard && projectedPct < target - 8;
+  const ahead = projectedGuard && projectedPct > target + 5;
   // The rolling window is the immediate ceiling; 65% is the step-down line,
   // 80% the hard reserve line. The monthly/weekly guards are equally hard.
   if (rolling >= 100) {
@@ -176,8 +186,12 @@ export function chooseBurnRoster(input: BurnInput): BurnDecision {
     };
   }
   const pressure = rolling >= 65 || weekly >= 75;
-  const hardPressure = rolling >= 80 || weekly >= 90 || input.accountPct >= 80 || projectedPct > 100;
-  const step: -1 | 0 | 1 = pressure || hardPressure || ahead ? -1 : behind ? 1 : 0;
+  const hardPressure = rolling >= 80 || weekly >= 90 || input.accountPct >= 80 || (projectedGuard && projectedPct > 100);
+  const step: -1 | 0 | 1 = hardPressure || pressure || ahead
+    ? -1
+    : opening
+      ? (rolling < 15 ? 1 : 0)
+      : behind ? 1 : 0;
 
   const usage = new Map(input.models.map((m) => [bare(m.model), m]));
   const enabled = new Set((input.enabledModels ?? []).map(full));
