@@ -7,14 +7,14 @@
   yml is not a human download). The full version string needs room, so the
   layout keeps six fields (size lives in the README/docs, not the bar).
 -->
-<svg width="840" height="36" viewBox="0 0 840 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS v0.1.30 — AGPL-3.0 — 25 downloads — 1 forks — 3 stars — last commit 2026-12-07 — ~92 MB — 2 contributors">
+<svg width="840" height="36" viewBox="0 0 840 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS v0.1.31 — AGPL-3.0 — 24 downloads — 1 forks — 3 stars — last commit 2026-12-07 — ~92 MB — 2 contributors">
   <rect x="1" y="1" width="838" height="34" rx="7" fill="#0F1419" stroke="#D4A574" stroke-opacity="0.16" />
 
   <g font-family="'SF Mono', Monaco, 'DejaVu Sans Mono', monospace" font-size="9.5" letter-spacing="0.3">
     <!-- version -->
     <a href="https://github.com/texugo7badger/olympus/releases" target="_blank">
       <text x="16" y="23" fill="#7A7F88">version</text>
-      <text x="70" y="23" fill="#D4A574" font-weight="600" data-field="version">0.1.30</text>
+      <text x="70" y="23" fill="#D4A574" font-weight="600" data-field="version">0.1.31</text>
     </a>
     <line x1="176" y1="11" x2="176" y2="25" stroke="#D4A574" stroke-opacity="0.12" />
 
@@ -28,7 +28,7 @@
     <!-- downloads (installers only) -->
     <a href="https://github.com/texugo7badger/olympus/releases" target="_blank">
       <text x="326" y="23" fill="#7A7F88">downloads</text>
-      <text x="394" y="23" fill="#7BAE8E" font-weight="600" data-field="downloads">25</text>
+      <text x="394" y="23" fill="#7BAE8E" font-weight="600" data-field="downloads">24</text>
     </a>
     <line x1="416" y1="11" x2="416" y2="25" stroke="#D4A574" stroke-opacity="0.12" />
 
