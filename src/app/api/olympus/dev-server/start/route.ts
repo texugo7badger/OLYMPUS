@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { start as managerStart } from '@/lib/dev-server-manager';
+import { clearPreviewStopped } from '@/lib/preview-intent';
 import { getActiveProjectSlug } from '@/lib/project-context';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
@@ -34,6 +35,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'No active project to host a dev server for (select a project first).' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
     const port = typeof body?.port === 'number' && Number.isFinite(body.port) ? body.port : undefined;
+    // An explicit start is the user overriding the stop; the automatic
+    // trigger may resume after this point.
+    clearPreviewStopped(slug);
     const result = await managerStart(slug, port);
     return NextResponse.json({ ok: result.ok, slug, result }, { headers: NO_CACHE_HEADERS });
   } catch (e: any) {

@@ -48,20 +48,21 @@ const FEATURES_ROWS = `| **10 Gods** | Apollo (primary) + Atlas (orchestration) 
 | **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via \`isomorphic-git\`. |`;
 
 const PANTHEON_ROWS = `| **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy3 |
+| **Atlas** | Orchestration & execution | Hy4 Flash |
 | **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | GLM-5.3-Flash |
 | **Dionysus** | QA / testing | MiMo-V2.6-Flash |
 | **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
 | **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
 | **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |`;
+| **Callimachus** | Background vault curator | Hy4 Flash |`;
 
-const STRATEGY_ROWS = `| \`go-ultra\` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
-| \`go-quality\` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
-| \`go-balanced\` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
-| \`go-budget\` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |`;
+const STRATEGY_ROWS = `| \`go-eco\` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
+| \`go-budget\` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
+| \`go-balanced\` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
+| \`go-quality\` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
+| \`go-ultra\` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |`;
 
 const DOCS_ROWS = `| [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
@@ -105,56 +106,56 @@ const SVG_LABELS = {
     steps: ['1 CLONE', '2 BUILD', '3 CONNECT', '4 STRATEGY', '5 ASK APOLLO'],
     screensTitle: 'SCREENS', screensSub: 'multi-project tabs · per-project cost · one Apollo terminal',
     panes: ['PROJECT TABS + BRAIN', 'APOLLO CHAT · TAB-SCOPED', 'COST + LANES'],
-    paneSub: ['aime · 7badger · subalchemy', 'routing pinned to the project', 'per-project spend · idle lane sleep'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'routing pinned to the project', 'per-project spend · idle lane sleep'],
   },
   'pt-BR': {
     guideTitle: 'INÍCIO RÁPIDO', guideSub: 'de um clone limpo ao primeiro walk',
     steps: ['1 CLONE', '2 BUILD', '3 CONECTA', '4 ESTRATÉGIA', '5 PERGUNTA AO APOLO'],
     screensTitle: 'ECRÃS', screensSub: 'abas multiprojeto · custo por projeto · um terminal Apollo',
     panes: ['ABAS + CÉREBRO', 'CHAT DO APOLO · POR ABA', 'CUSTO + LANES'],
-    paneSub: ['aime · 7badger · subalchemy', 'encaminhamento fixo ao projeto', 'gasto por projeto · lane dorme'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'encaminhamento fixo ao projeto', 'gasto por projeto · lane dorme'],
   },
   es: {
     guideTitle: 'INICIO RÁPIDO', guideSub: 'de un clon limpio al primer walk',
     steps: ['1 CLONA', '2 COMPILA', '3 CONECTA', '4 ESTRATEGIA', '5 PREGUNTA A APOLO'],
     screensTitle: 'PANTALLAS', screensSub: 'pestañas multiproyecto · coste por proyecto · un terminal Apollo',
     panes: ['PESTAÑAS + CEREBRO', 'CHAT DE APOLO · POR PESTAÑA', 'COSTE + LANES'],
-    paneSub: ['aime · 7badger · subalchemy', 'enrutado fijado al proyecto', 'gasto por proyecto · lane duerme'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'enrutado fijado al proyecto', 'gasto por proyecto · lane duerme'],
   },
   fr: {
     guideTitle: 'DÉMARRAGE RAPIDE', guideSub: "d'un clone propre au premier walk",
     steps: ['1 CLONE', '2 COMPILE', '3 CONNECTE', '4 STRATÉGIE', '5 DEMANDE À APOLLON'],
     screensTitle: 'ÉCRANS', screensSub: 'onglets multiprojet · coût par projet · un terminal Apollon',
     panes: ['ONGLETS + CERVEAU', 'CHAT D’APOLLON · PAR ONGLET', 'COÛT + LANES'],
-    paneSub: ['aime · 7badger · subalchemy', 'routage fixé au projet', 'dépense par projet · lane en veille'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'routage fixé au projet', 'dépense par projet · lane en veille'],
   },
   de: {
     guideTitle: 'SCHNELLSTART', guideSub: 'vom sauberen Clone zum ersten Walk',
     steps: ['1 KLONEN', '2 BAUEN', '3 VERBINDEN', '4 STRATEGIE', '5 APOLLO FRAGEN'],
     screensTitle: 'BILDSCHIRME', screensSub: 'Multi-Projekt-Tabs · Kosten pro Projekt · ein Apollo-Terminal',
     panes: ['TABS + GEHIRN', 'APOLLO-CHAT · TAB-GEBUNDEN', 'KOSTEN + LANES'],
-    paneSub: ['aime · 7badger · subalchemy', 'Routing an das Projekt gebunden', 'Ausgaben pro Projekt · Lane schläft'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'Routing an das Projekt gebunden', 'Ausgaben pro Projekt · Lane schläft'],
   },
   ja: {
     guideTitle: 'クイックスタート', guideSub: 'クリーンな clone から最初の walk まで',
     steps: ['1 クローン', '2 ビルド', '3 接続', '4 戦略', '5 アポロンに聞く'],
     screensTitle: 'スクリーン', screensSub: 'マルチプロジェクトタブ · プロジェクト別コスト · 1つのApollo端末',
     panes: ['タブ + ブレイン', 'Apolloチャット · タブ単位', 'コスト + レーン'],
-    paneSub: ['aime · 7badger · subalchemy', 'プロジェクトに固定されたルーティング', 'プロジェクト別支出 · レーン休止'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'プロジェクトに固定されたルーティング', 'プロジェクト別支出 · レーン休止'],
   },
   zh: {
     guideTitle: '快速开始', guideSub: '从干净克隆到第一次 walk',
     steps: ['1 克隆', '2 构建', '3 连接', '4 策略', '5 询问 APOLLO'],
     screensTitle: '界面', screensSub: '多项目标签页 · 按项目成本 · 一个 Apollo 终端',
     panes: ['标签页 + 大脑', 'Apollo 对话 · 按标签页', '成本 + 通道'],
-    paneSub: ['aime · 7badger · subalchemy', '路由固定到项目', '按项目支出 · 通道休眠'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', '路由固定到项目', '按项目支出 · 通道休眠'],
   },
   ar: {
     guideTitle: 'بدء سريع', guideSub: 'من استنساخ نظيف إلى أول مسار',
     steps: ['1 استنساخ', '2 بناء', '3 اتصال', '4 استراتيجية', '5 اسأل أبولو'],
     screensTitle: 'الشاشات', screensSub: 'تبويبات متعددة المشاريع · تكلفة لكل مشروع · طرفية Apollo واحدة',
     panes: ['التبويبات + الدماغ', 'محادثة أبولو · حسب التبويب', 'التكلفة + المسارات'],
-    paneSub: ['aime · 7badger · subalchemy', 'التوجيه مثبت على المشروع', 'الإنفاق لكل مشروع · نوم المسار'],
+    paneSub: ['aime · 7badger · mirante · subalchemy', 'التوجيه مثبت على المشروع', 'الإنفاق لكل مشروع · نوم المسار'],
   },
 };
 
@@ -211,7 +212,7 @@ ${art}`;
     <text x="1014" y="236" fill="#8A93A6">hop 1/5 · atlas</text>
     <text x="1014" y="256" fill="#8A93A6">hop 2/5 · hephaestus</text>
     <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
-    <text x="1014" y="310" fill="#67C9E8">cost · aime $0.61</text>
+    <text x="1014" y="310" fill="#67C9E8">cost · per project</text>
     <text x="1014" y="326" fill="#8A93A6">lane · warm 10m → sleep</text>
     <rect x="1010" y="338" width="8" height="10" fill="#D4A574"/>
   </g>`;
@@ -222,8 +223,13 @@ ${art}`;
     <rect x="56" y="92" width="72" height="10" rx="2" fill="#D4A574" fill-opacity="0.18"/>
     <text x="64" y="100" fill="#D4A574">aime</text>
     <text x="142" y="100" fill="#8A93A6">7badger</text>
-    <text x="228" y="100" fill="#8A93A6">subalchemy</text>
-    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">3 projects · independent</text>
+    <text x="228" y="100" fill="#8A93A6">mirante</text>
+    <text x="316" y="100" fill="#8A93A6">subalchemy</text>
+    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">4 projects · independent</text>
+    <circle cx="60" cy="120" r="2.5" fill="#67C9E8"/><text x="68" y="123" fill="#8A93A6">planning</text>
+    <circle cx="140" cy="120" r="2.5" fill="#7BAE8E"/><text x="148" y="123" fill="#8A93A6">execution</text>
+    <circle cx="228" cy="120" r="2.5" fill="#D4A574"/><text x="236" y="123" fill="#8A93A6">paused</text>
+    <circle cx="304" cy="120" r="2.5" fill="#D4A574"/><text x="312" y="123" fill="#8A93A6">finished</text>
   </g>`;
   return `<svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.screensTitle)}">
   <rect width="1200" height="420" fill="#0B0E14"/>
@@ -422,6 +428,8 @@ ${t.strategiesP1}
 | ${t.tierCol} | ${t.goMapCol} | ${t.goPlusMapCol} |
 |------|--------|-------------|
 ${STRATEGY_ROWS}
+
+${t.strategiesConcurrency}
 
 ${t.strategiesP2}
 

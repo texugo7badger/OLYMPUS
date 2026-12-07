@@ -230,6 +230,8 @@ export default function BurnPanel() {
         </button>
       </div>
 
+      <p className="mt-2 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">{t('burn.intro', language)}</p>
+      <p className="mt-1 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">{t('burn.how', language)}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-4">
         {MODES.map((mode) => (
           <button

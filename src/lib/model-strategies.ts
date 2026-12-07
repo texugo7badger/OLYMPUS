@@ -95,8 +95,8 @@ export type LLMStrategy =
   | 'go-ultra'               // Maximum verified quality: Kimi K3.1 Pro code/frontend/security, Hy4 Preview QA, MiMo V2.6 Pro integrations, GPT-5.6 Luna data/DevOps — highest burn
   | 'go-quality'             // High quality within GO/GO Plus: Kimi K3.1 Pro on code/security, DeepSeek/MiMo Pro specialists
   | 'go-max-quality'         // LEGACY alias of go-quality (kept so an old saved state still applies)
-  | 'go-balanced'            // DeepSeek V4.1 Flash planner + Hy3 orchestration + DeepSeek/MiMo specialists — sustainable 8h/day
-  | 'go-budget'              // DeepSeek V4.1 Flash everywhere but Atlas (Hy3) — lowest sustainable GO cost
+  | 'go-balanced'            // DeepSeek V4.1 Flash planner + Hy4 Flash orchestration + GLM frontend + GPT-6 Luna data/DevOps — sustainable 8h/day
+  | 'go-budget'              // One step above Eco: Hy4 Flash, GLM vault, MiMo volume
   | 'go-eco'                 // Maximum economy: Hy4 Flash volume + DeepSeek planner/backend + GLM frontend + MiMo QA; hard caps
   | 'zen-max-quality'        // "ZEN Max Quality" — proprietary frontier on OpenCode Zen (Claude Sonnet 5 coding + GPT-5.4 reasoning, opencode/<id>, no caps)
   | 'zen-balanced'           // "ZEN" — full 128-agent OLYMPUS on OpenCode Zen's proprietary models (opencode/<id>), no request caps
@@ -274,7 +274,7 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
   'go-balanced': {
     label: 'GO Balanced',
     description:
-      'Default — sustainable 8h/day on high-request lanes. Apollo plans on DeepSeek V4.1 Flash (43,300 req/5h), Atlas orchestrates on Hy4 Flash (60,700), Hephaestus/Artemis on DeepSeek, Athena on GLM-5.3-Flash (6,320), Dionysus on Hy4 Flash, Hermes on MiMo-V2.6-Flash (30,100), Persephone/Prometheus on GPT-6 Luna (4,230) and Callimachus on GLM-5.3-Flash. No sub-4k request lane is assigned. A representative six-hop plan starts around the $0.80–$1.20 list-value band; the invoice stays unknown.',
+      'Sustainable 8h/day when Eco is too thin — not the default. Apollo plans on DeepSeek V4.1 Flash (43,300 req/5h), Atlas orchestrates on Hy4 Flash (60,700), Hephaestus/Artemis on DeepSeek, Athena on GLM-5.3-Flash (6,320), Dionysus on Hy4 Flash, Hermes on MiMo-V2.6-Flash (30,100), Persephone/Prometheus on DeepSeek (GPT-6 Luna on GO Plus) and Callimachus on GLM-5.3-Flash. No sub-4k request lane is assigned. A representative six-hop plan starts around the $0.80–$1.20 list-value band; the invoice stays unknown.',
     plan: 'GO',
     tier: 'balanced',
     reasoningModel: 'deepseek-v4.1-flash',

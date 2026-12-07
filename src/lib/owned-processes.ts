@@ -164,3 +164,37 @@ export async function reapOwnedProcesses(): Promise<{ before: OwnedCensus; kille
   }
   return { before, killed, survived };
 }
+
+/**
+ * v0.1.32 — stop an UNMANAGED preview for one project. The manager owns the
+ * servers it spawned; a preview started by a walk/hop or an older session may
+ * not be in the registry, and the user still must be able to stop it. Only
+ * processes whose cwd is inside this project and whose command is a preview
+ * server are touched; lane/walker processes are not.
+ */
+export async function reapProjectPreviews(slug: string, root: string): Promise<number[]> {
+  const prefix = root.endsWith(path.sep) ? root : root + path.sep;
+  const targets: number[] = [];
+  let entries: string[] = [];
+  try { entries = fs.readdirSync('/proc'); } catch { return targets; }
+  for (const ent of entries) {
+    if (!/^\d+$/.test(ent)) continue;
+    const pid = Number(ent);
+    if (!alive(pid) || pid === process.pid || pid === process.ppid) continue;
+    const cwd = readCwd(pid);
+    if (!cwd.startsWith(prefix)) continue;
+    const command = readCmd(pid);
+    if (!/next dev|next-server|static-preview-server|vite|astro dev|react-scripts start/.test(command)) continue;
+    try { process.kill(pid, 'SIGTERM'); targets.push(pid); } catch { /* gone */ }
+  }
+  if (targets.length === 0) return targets;
+  const deadline = Date.now() + 1500;
+  while (Date.now() < deadline && targets.some((pid) => alive(pid))) {
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  }
+  for (const pid of targets) {
+    if (!alive(pid)) continue;
+    try { process.kill(pid, 'SIGKILL'); } catch { /* gone */ }
+  }
+  return targets;
+}

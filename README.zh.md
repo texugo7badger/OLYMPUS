@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.31 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.32 · README.zh.md</sub>
 
-> **v0.1.31 — Simple Mode & Eco Onboarding。Settings 以简单模式打开：一个 Simple/Advanced 开关、三个预设（Eco/Balanced/Quality）与 cost guard；Advanced 恢复所有层级、构建器和按神矩阵。引导重新推荐 Eco（GO 用 go-eco，Zen 用 zen-budget），不再推荐 Balanced；Balanced/Quality 仍是保留上限并自动回到 Eco 的限时试用。八语言文案；说明图仅英文。Runtime 77/77；OpenCode 2.4.5。**
+> **v0.1.32 — 容量、项目流与移动终端。Parthenon 显示现在能跑几个项目（RAM + 成本；今天 1 个 walk，RAM 允许 2）。标签显示规划/执行/已停止/已完成，+ 可打开新项目或现有项目。停止的预览保持停止；语言在重启后保留；移动端新增终端，含报告、切换项目和提示。Runtime 77/77；OpenCode 2.4.5。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.31 — Simple Mode & Eco Onboarding。Settings 以简单模式打开：一个 Simple/Advanced 开关、三个预设（Eco/Balanced/Quality）与 cost guard；Advanced 恢复所有层级、构建器和按神矩阵。引导重新推荐 Eco（GO 用 go-eco，Zen 用 zen-budget），不再推荐 Balanced；Balanced/Quality 仍是保留上限并自动回到 Eco 的限时试用。八语言文案；说明图仅英文。Runtime 77/77；OpenCode 2.4.5。
+v0.1.32 — 容量、项目流与移动终端。Parthenon 显示现在能跑几个项目（RAM + 成本；今天 1 个 walk，RAM 允许 2）。标签显示规划/执行/已停止/已完成，+ 可打开新项目或现有项目。停止的预览保持停止；语言在重启后保留；移动端新增终端，含报告、切换项目和提示。Runtime 77/77；OpenCode 2.4.5。
 
 ## 架构一览
 
@@ -193,20 +193,20 @@ Settings 选择器立即应用于应用外壳、终端、构建队列、项目�
 
 ![The pantheon](public/diagrams/pantheon.svg)
 
-| 神 | 领域 | 模型（go-balanced） |
+| 神 | 领域 | 模型（go-eco，默认） |
 |-----|--------|---------------------|
 | **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy3 |
+| **Atlas** | Orchestration & execution | Hy4 Flash |
 | **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | GLM-5.3-Flash |
 | **Dionysus** | QA / testing | MiMo-V2.6-Flash |
 | **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
 | **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
 | **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |
+| **Callimachus** | Background vault curator | Hy4 Flash |
 
-上表是 **go-balanced** 阵容（默认）。DeepSeek V4.1 Flash（1017 线）是 GO 策略中的首选 lane；DeepSeek V4 Pro 已退役；规划者在所有 GO 策略中使用 DeepSeek V4.1 Flash；旧的 GLM-5.3 规划者规则已退役。
+上表是 **go-eco** 阵容（默认）。DeepSeek V4.1 Flash（1017 线）是 GO 策略中的首选 lane；DeepSeek V4 Pro 已退役；规划者在所有 GO 策略中使用 DeepSeek V4.1 Flash；旧的 GLM-5.3 规划者规则已退役。
 
 ## 架构（简要）
 
@@ -216,14 +216,17 @@ Settings 选择器立即应用于应用外壳、终端、构建队列、项目�
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**四个 plan-aware GO 档位。** 每个档位声明一个 GO 映射和一个更强的 **GO Plus** 映射；`apply-strategy.js` 读取 `~/.olympus/go-plan.json` 并写入正确的映射。`go-max-quality` 仍是隐藏的遗留别名。
+**五个 plan-aware GO 档位，默认 Eco。** 每个档位声明一个 GO 映射和一个更强的 **GO Plus** 映射；`apply-strategy.js` 读取 `~/.olympus/go-plan.json` 并写入正确的映射。`go-max-quality` 仍是隐藏的遗留别名。
 
 | 档位 | GO 映射 | GO Plus 映射 |
 |------|--------|-------------|
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
-| `go-quality` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
-| `go-balanced` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
-| `go-budget` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |
+| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
+| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
+| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
+| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
+| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
+
+**同时几个项目（v0.1.32）。** Capacity Advisor 读取 RAM 和成本，限制为 **1 个主动 + 1 个后台、1 个预览**；今天是 **1 个 walk**（RAM 允许 2，成本限制在 85%）。
 
 **ZEN 是按量付费，带有明确上限。** `zen-max-quality`、`zen-balanced` 和 `zen-budget` 声明 5 小时/周/月的 **USD + token 上限**（每月 $400 / $150 / $50，并有对应 token 上限）。支出刹车将策略上限与 `cost-caps.json` 和环境 caps 合并；更严格的值获胜。这些是上限，不是发票。
 
@@ -305,4 +308,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.31 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.32 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

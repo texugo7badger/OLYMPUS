@@ -1,6 +1,6 @@
 {
   "tagline": "Geringe Kosten. Exzellente Qualität. Lokal, wenn nötig.",
-  "latest": "v0.1.31 — Simple Mode & Eco Onboarding. Settings öffnet in Einfach: ein Einfach/Erweitert-Schalter, die drei Presets (Eco/Balanced/Quality) und der Cost Guard; Erweitert bringt alle Tiers, den Builder und die Pro-Gott-Matrix zurück. Das Onboarding empfiehlt wieder Eco (go-eco bei GO, zen-budget bei Zen), nie Balanced; Balanced/Quality bleiben zeitlich begrenzte Trials, die Caps behalten und zu Eco zurückkehren. Text in acht Sprachen; erklärende Diagramme nur auf Englisch. Runtime 77/77; OpenCode 2.4.5.",
+  "latest": "v0.1.32 — Kapazität, Projekt-Flow & Mobile Terminal. Das Parthenon zeigt, wie viele Projekte jetzt passen (RAM + Kosten; heute 1 Walk, RAM erlaubt 2). Tabs zeigen Planung/Ausführung/Angehalten/Beendet und + öffnet ein neues oder bestehendes Projekt. Ein gestoppter Preview bleibt gestoppt; die Sprache überlebt den Neustart; mobil gibt es ein Terminal mit Bericht, Projektwechsel und Prompts. Runtime 77/77; OpenCode 2.4.5.",
   "quickTitle": "Schnellstart",
   "quickLead": "**Fünf Befehle vom sauberen Clone bis zur Desktop-App.**",
   "quickAfter": "`npm start` öffnet OLYMPUS in einem eigenen Desktop-Fenster. Die erste Terminal-Nachricht startet die Warm-Session; jede weitere nutzt denselben Kontext.",
@@ -58,11 +58,11 @@
   "pantheonTitle": "Das Pantheon",
   "godCol": "Gott",
   "domainCol": "Domäne",
-  "modelCol": "Modell (go-balanced)",
-  "pantheonNote": "Die Tabelle oben ist das **go-balanced**-Roster (der Standard). DeepSeek V4.1 Flash (die 1017-Linie) ist die bevorzugte Lane in den GO-Strategien; DeepSeek V4 Pro ist im Ruhestand; der Planner fährt in jeder GO-Strategie auf DeepSeek V4.1 Flash; die alte GLM-5.3-Planner-Regel ist im Ruhestand.",
+  "modelCol": "Modell (go-eco, Standard)",
+  "pantheonNote": "Die Tabelle oben ist das **go-eco**-Roster (der Standard). DeepSeek V4.1 Flash (die 1017-Linie) ist die bevorzugte Lane in den GO-Strategien; DeepSeek V4 Pro ist im Ruhestand; der Planner fährt in jeder GO-Strategie auf DeepSeek V4.1 Flash; die alte GLM-5.3-Planner-Regel ist im Ruhestand.",
   "archBriefTitle": "Architektur (kurz)",
   "strategiesTitle": "Strategien",
-  "strategiesP1": "**Vier plan-aware GO-Tiers.** Jeder Tier deklariert eine GO-Map und eine stärkere **GO-Plus**-Map; `apply-strategy.js` liest `~/.olympus/go-plan.json` und schreibt die richtige. `go-max-quality` bleibt ein versteckter Legacy-Alias.",
+  "strategiesP1": "**Fünf plan-aware GO-Tiers, Eco als Standard.** Jeder Tier deklariert eine GO-Map und eine stärkere **GO-Plus**-Map; `apply-strategy.js` liest `~/.olympus/go-plan.json` und schreibt die richtige. `go-max-quality` bleibt ein versteckter Legacy-Alias.",
   "strategiesP2": "**ZEN ist PAYG mit expliziten Obergrenzen.** `zen-max-quality`, `zen-balanced` und `zen-budget` deklarieren **USD- + Token-Obergrenzen** pro 5h/Woche/Monat (400 $ / 150 $ / 50 $ pro Monat, mit passenden Token-Deckeln). Die Ausgabenbremse verschmilzt das Strategie-Limit mit `cost-caps.json` und den Env-Caps; der strengere Wert gewinnt. Das sind Obergrenzen, keine Rechnungen.",
   "strategiesP3": "**Custom-Strategien sind editierbar.** Anlegen, bearbeiten, duplizieren und löschen in Settings; kein festes Limit; optionale monatliche USD/Token-Caps; jedes Modell wird gegen die tatsächlich in OpenCode registrierten Provider validiert. Der Builder startet auf der **aktuellen** Strategie, daher schaltet ein einfaches Start nie versehentlich die Live-Config um.",
   "strategiesP4": "**Local läuft auf deiner Hardware.** OLYMPUS prüft Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080` oder jeden OpenAI-kompatiblen Endpoint; der Apply verweigert mit der Probe-Tabelle, wenn nichts antwortet. Voraussetzungen: Tool Calling + ≥32k Kontext; siehe [LOCAL-LLM.md](LOCAL-LLM.md).",
@@ -89,5 +89,6 @@
   "supportDiscussions": "- **Diskussionen:** [github.com/texugo7badger/olympus/discussions](https://github.com/texugo7badger/olympus/discussions)",
   "supportDev": "Unterstütze den Dev",
   "supportMade": "Gemacht von <a href=\"https://github.com/texugo7badger\">@texugo7badger</a>",
-  "canonicalNote": "Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz."
+  "canonicalNote": "Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.",
+  "strategiesConcurrency": "**Wie viele Projekte gleichzeitig (v0.1.32).** Der Capacity Advisor liest RAM und Kosten und begrenzt auf **1 aktiv + 1 im Hintergrund und 1 Preview**; heute **1 Walk** (RAM erlaubt 2, die Kosten begrenzen auf 85 %)."
 }

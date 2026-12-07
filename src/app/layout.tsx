@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import fs from "fs";
 import path from "path";
+import os from "os";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -25,6 +26,21 @@ const geistMono = Geist_Mono({
  * the root layout injects the REAL package.json version as an inline
  * script — the badge can never go stale again.
  */
+/**
+ * v0.1.32 — the saved language is a SERVER fact, not a localStorage guess.
+ * The user's choice lives in ~/.olympus/language.json; reading it here makes
+ * the first paint (and a cleared localStorage) use it instead of English.
+ */
+const SAVED_LANGUAGE: string = (() => {
+  try {
+    const home = process.env.OLYMPUS_HOME || path.join(os.homedir(), ".olympus");
+    const raw = JSON.parse(fs.readFileSync(path.join(home, "language.json"), "utf-8"));
+    return ["en", "pt-BR", "es", "fr", "de", "ja", "zh", "ar"].includes(raw?.language) ? raw.language : "en";
+  } catch {
+    return "en";
+  }
+})();
+
 const APP_VERSION: string = (() => {
   try {
     // The same read pattern as /api/olympus/build-info (process.cwd() is
@@ -141,7 +157,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang={SAVED_LANGUAGE}
+      dir={SAVED_LANGUAGE === "ar" ? "rtl" : "ltr"}
+      data-language={SAVED_LANGUAGE}
       data-mode="dark"
       data-darkreader-lock="dark"
       suppressHydrationWarning

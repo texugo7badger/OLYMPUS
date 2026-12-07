@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Bell, Check, Download, ExternalLink, Loader2, Lock, Mic, Orbit, Palette, Play,
-  MousePointerClick, Radio, RefreshCw, Settings2, Smartphone, Sparkles, Square, Volume2, X,
+  MousePointerClick, Radio, RefreshCw, Settings2, Smartphone, Sparkles, Square, SquareTerminal, Volume2, X,
 } from 'lucide-react';
 import PlasmaRing from '@/components/olympus/plasma-ring';
 import TaskSheetModal from '@/components/olympus/task-sheet-modal';
@@ -29,6 +29,7 @@ import GoUsageBar from '@/components/olympus/go-usage-bar';
 import GoForecastChart from '@/components/olympus/go-forecast-chart';
 import BurnPanel from '@/components/olympus/burn-panel';
 import MobileParthenon from '@/components/olympus/mobile-parthenon';
+import MobileTerminalSheet from '@/components/olympus/mobile-terminal-sheet';
 import PreviewSurface from '@/components/olympus/preview-surface';
 import { THEME_PRESETS, applyTheme, normalizeThemeState, resolvePalette, type ThemeState } from '@/lib/theme';
 import { getPerformanceMode, setPerformanceMode } from '@/lib/performance-mode';
@@ -108,6 +109,8 @@ export default function MobileCompanion() {
   const [previewLoaded, setPreviewLoaded] = useState(false);
   const [theme, setTheme] = useState<ThemeState | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // v0.1.33 — the phone's terminal: report + projects + prompts.
+  const [terminalOpen, setTerminalOpen] = useState(false);
   // v0.0.89 — the phone's Parthenon: Atlas/Apollo command deck + one decision.
   const [parthenonOpen, setParthenonOpen] = useState(false);
   const [perfMode, setPerfMode] = useState(false);
@@ -121,6 +124,8 @@ export default function MobileCompanion() {
   const [sheetHop, setSheetHop] = useState<string | null>(null);
   const [god, setGod] = useState('apollo');
   const [log, setLog] = useState<string[]>([]);
+  // The terminal keeps a usable scrollback, not only the last exchange.
+  const pushLog = useCallback((line: string) => setLog((l) => [...l.slice(-49), line]), []);
   const [busy, setBusy] = useState(false);
   // v0.0.99 — the live answer while a turn streams; the old screen showed
   // nothing until the (possibly minutes-long) turn finished.
@@ -478,7 +483,7 @@ export default function MobileCompanion() {
     setBusy(true);
     setError(null);
     setStreamText('');
-    setLog((l) => [...l.slice(-3), `${t('m.you', language)}: ${prompt}`]);
+    pushLog(`${t('m.you', language)}: ${prompt}`);
     try {
       // v0.0.84 edit — after a hibernate/wake the Next server can be
       // restarting exactly when the phone sends. One bounded retry turns a
@@ -521,13 +526,13 @@ export default function MobileCompanion() {
         acc.feed(decoder.decode(value, { stream: true }));
       }
       const reply = acc.text.trim() || acc.summary?.trim() || t('m.received', language);
-      setLog((l) => [...l.slice(-3), reply]);
+      pushLog(reply);
       if (acc.error && !acc.text) setError(acc.error);
       speak(reply);
       void load();
     } catch (e: any) {
       if (controller.signal.aborted) {
-        setLog((l) => [...l.slice(-3), t('m.stopped', language)]);
+        pushLog(t('m.stopped', language));
       } else {
         setError(e?.message || t('m.connectionFailed', language));
       }
@@ -536,7 +541,7 @@ export default function MobileCompanion() {
       setBusy(false);
       setStreamText('');
     }
-  }, [active, busy, token, headers, language, speak, load]);
+  }, [active, busy, token, headers, language, speak, load, pushLog]);
 
   const stopAsk = useCallback(() => {
     try { abortRef.current?.abort(); } catch { /* already gone */ }
@@ -681,6 +686,9 @@ export default function MobileCompanion() {
           className="flex h-11 w-11 items-center justify-center rounded-full border border-olympus-cyan/30 text-olympus-cyan"
         >
           <Orbit size={16} />
+        </button>
+        <button onClick={() => setTerminalOpen(true)} aria-label={t('m.terminal', language)} className="flex h-11 w-11 items-center justify-center rounded-full border border-olympus-gold/20 text-olympus-gold">
+          <SquareTerminal size={16} />
         </button>
         <button onClick={() => setDetailsOpen(true)} aria-label={t('m.details', language)} className="flex h-11 w-11 items-center justify-center rounded-full border border-olympus-gold/20 text-olympus-gold">
           <Settings2 size={16} />
@@ -1128,6 +1136,19 @@ export default function MobileCompanion() {
       <CompanionToast state={notifications} language={language} palette={palette} onOpen={() => { setNotifyOpen(true); notifications.markRead(); }} />
 
       {sheetHop && <TaskSheetModal hopId={sheetHop} onClose={() => setSheetHop(null)} />}
+      <MobileTerminalSheet
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        projects={projects}
+        active={active}
+        onSwitch={(slug) => { void switchProject(slug); }}
+        log={log}
+        streamText={streamText}
+        busy={busy}
+        report={run?.line || (run?.hops ? `${run.hops.completed ?? 0}/${run.hops.total ?? 0} hops` : null)}
+        onSend={(text) => { void askApollo(text); }}
+        onStop={stopAsk}
+      />
 
       {/* v0.0.84 — the personal animated preview + mark. The public share link
           has no mark; only the OLYMPUS session can send an Athena edit. */}

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.31 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.32 · README.ja.md</sub>
 
-> **v0.1.31 — Simple Mode & Eco Onboarding。Settings はシンプルで開きます：Simple/Advanced の 1 スイッチ、Eco/Balanced/Quality の 3 プリセット、cost guard。Advanced で全ティア、ビルダー、神ごとのマトリクスが戻ります。オンボーディングは再び Eco を推奨（GO は go-eco、Zen は zen-budget）し、Balanced は推奨しません。Balanced/Quality はキャップを維持して Eco に戻る期間限定トライアルです。8 言語対応、説明図は英語のみ。Runtime 77/77、OpenCode 2.4.5。**
+> **v0.1.32 — 容量・プロジェクトフロー・モバイル端末。Parthenon が今いくつのプロジェクトを実行できるか表示（RAM + コスト、本日 1 walk、RAM は 2）。タブは計画/実行/停止/完了の 4 状態、+ で新規または既存プロジェクトを開きます。停止した preview は停止のまま、言語は再起動後も保持、モバイルにレポート・プロジェクト切替・プロンプト付き端末を追加。Runtime 77/77、OpenCode 2.4.5。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.31 — Simple Mode & Eco Onboarding。Settings はシンプルで開きます：Simple/Advanced の 1 スイッチ、Eco/Balanced/Quality の 3 プリセット、cost guard。Advanced で全ティア、ビルダー、神ごとのマトリクスが戻ります。オンボーディングは再び Eco を推奨（GO は go-eco、Zen は zen-budget）し、Balanced は推奨しません。Balanced/Quality はキャップを維持して Eco に戻る期間限定トライアルです。8 言語対応、説明図は英語のみ。Runtime 77/77、OpenCode 2.4.5。
+v0.1.32 — 容量・プロジェクトフロー・モバイル端末。Parthenon が今いくつのプロジェクトを実行できるか表示（RAM + コスト、本日 1 walk、RAM は 2）。タブは計画/実行/停止/完了の 4 状態、+ で新規または既存プロジェクトを開きます。停止した preview は停止のまま、言語は再起動後も保持、モバイルにレポート・プロジェクト切替・プロンプト付き端末を追加。Runtime 77/77、OpenCode 2.4.5。
 
 ## アーキテクチャ概観
 
@@ -193,20 +193,20 @@ Settings のセレクターはアプリのクローム、ターミナル、ビ�
 
 ![The pantheon](public/diagrams/pantheon.svg)
 
-| 神 | 領域 | モデル（go-balanced） |
+| 神 | 領域 | モデル（go-eco、既定） |
 |-----|--------|---------------------|
 | **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy3 |
+| **Atlas** | Orchestration & execution | Hy4 Flash |
 | **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | GLM-5.3-Flash |
 | **Dionysus** | QA / testing | MiMo-V2.6-Flash |
 | **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
 | **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
 | **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |
+| **Callimachus** | Background vault curator | Hy4 Flash |
 
-上の表は **go-balanced** ロスター（既定）です。DeepSeek V4.1 Flash（1017 ライン）は GO 戦略の優先レーン、DeepSeek V4 Pro は引退、プランナーはすべての GO 戦略で DeepSeek V4.1 Flash、旧 GLM-5.3 プランナールールは引退しました。
+上の表は **go-eco** ロスター（既定）です。DeepSeek V4.1 Flash（1017 ライン）は GO 戦略の優先レーン、DeepSeek V4 Pro は引退、プランナーはすべての GO 戦略で DeepSeek V4.1 Flash、旧 GLM-5.3 プランナールールは引退しました。
 
 ## アーキテクチャ（概要）
 
@@ -216,14 +216,17 @@ Settings のセレクターはアプリのクローム、ターミナル、ビ�
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**4 つの plan-aware GO ティア。** 各ティアは GO マップとより強い **GO Plus** マップを宣言し、`apply-strategy.js` が `~/.olympus/go-plan.json` を読んで正しい方を書き込みます。`go-max-quality` は隠れたレガシーエイリアスのままです。
+**5 つの plan-aware GO ティア、既定は Eco。** 各ティアは GO マップとより強い **GO Plus** マップを宣言し、`apply-strategy.js` が `~/.olympus/go-plan.json` を読んで正しい方を書き込みます。`go-max-quality` は隠れたレガシーエイリアスのままです。
 
 | ティア | GO マップ | GO Plus マップ |
 |------|--------|-------------|
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
-| `go-quality` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
-| `go-balanced` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
-| `go-budget` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |
+| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
+| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
+| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
+| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
+| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
+
+**同時に何プロジェクトか（v0.1.32）。** Capacity Advisor が RAM とコストを読み、**アクティブ 1 + バックグラウンド 1、preview 1** に制限します。本日は **1 walk**（RAM は 2 可、コストが 85% で制限）。
 
 **ZEN は明示的な上限付き PAYG。** `zen-max-quality`、`zen-balanced`、`zen-budget` は 5h/週/月の **USD + トークン上限**（月 $400 / $150 / $50、対応するトークン上限付き）を宣言します。支出ブレーキは戦略上限を `cost-caps.json` と env caps に統合し、より厳しい値が勝ちます。これは上限であり、請求書ではありません。
 
@@ -305,4 +308,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.31 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.32 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

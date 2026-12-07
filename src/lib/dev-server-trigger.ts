@@ -20,6 +20,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as devServerManager from './dev-server-manager';
 import { probeDevServer } from './dev-server-probe';
+import { isPreviewStopped, previewStopReason } from './preview-intent';
 
 /** The frontend marker set — a dev script alone is not enough (a plain
  *  node server is not the preview the user asked to see). */
@@ -135,6 +136,11 @@ function readLogTail(logFile: string, maxChars = 240): string {
  */
 export async function maybeStartDevServer(projectSlug: string, laneRoot: string): Promise<DevServerTriggerResult> {
   try {
+    // v0.1.32 — a stop is the user's intent, not a race. The automatic
+    // trigger must never resurrect a preview the user stopped by hand.
+    if (isPreviewStopped(projectSlug)) {
+      return { triggered: false, reason: `preview stopped by the user (${previewStopReason(projectSlug) || 'manual'}) — start it explicitly from Live Preview` };
+    }
     const gate = detectFrontendDevScript(laneRoot);
     if (!gate.ok) return { triggered: false, reason: `not triggered — ${gate.reason}` };
 

@@ -201,7 +201,7 @@ The `.github/workflows/eval.yml` GitHub Action runs the harness on every PR + pu
 
 1. Installs dependencies + builds TypeScript (ECC plugin + OLYMPUS overlay + Electron).
 2. Authorizes OpenCode with the keys registered in OpenCode (CI uses `OLYMPUS_OPENROUTER_KEY` only for the fallback lane). The free tier is retired.
-3. Applies `go-balanced` (the default strategy).
+3. Applies `go-eco` (the default strategy).
 4. Runs the harness with a 180s per-task timeout.
 5. Uploads the JSON + HTML reports as build artifacts (30-day retention).
 6. **Fails the build** if any task fails.

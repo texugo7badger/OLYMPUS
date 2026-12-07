@@ -2,6 +2,22 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.32] — 2026-12-07
+
+### Capacity Advisor
+
+- **The app answers how many projects fit now.** A new card in the Parthenon reads two independent limits and shows the number plus the binding reason: **RAM** (available memory vs ~1.1 GB per walk and ~1.5 GB per preview above the 1.2 GB floor, 15% headroom) and **cost** (monthly provider % vs the 85% hard stop, days left, ~$0.50 Eco project-day).
+- **A deliberate policy on top:** 1 active + 1 background walk, 1 preview at a time, capped at 2 walks. The advisor never recommends more than the host and the budget can carry, even when RAM is free.
+- **Measured on this machine:** RAM allows 2 walks (6.1 GB free), cost allows 1 (monthly 79%, $0.41/day to the hard stop) — so the verdict is **1 walk**, cost binding. `GET /api/olympus/resources` returns `capacity`; the card polls only while visible.
+- **Eight languages:** the capacity title, number, free/walk/daily line, RAM and cost reasons and the policy are localized (en, pt-BR, es, fr, de, ja, zh, ar).
+- **Project flow in the tabs.** Each tab carries one of four states — planning, execution, paused, finished — with a colour, icon, tooltip and hop count; the active tab writes the state in words. The **+** button opens a menu: new project, or an existing project not yet open. The list refreshes every 20s from the brief, so a paused walk stops looking green.
+- **A stopped preview stays stopped.** The hop trigger used to resurrect the preview after every frontend artifact; a user stop is now a persistent intent (`~/.olympus/preview-stopped.json`). The stop route also reaps an unmanaged preview process for that project, so the port cannot stay green behind a "stopped" label.
+- **The language survives a reboot.** The saved choice is read server-side from `~/.olympus/language.json` and injected into `<html data-language>`; a cleared localStorage now falls back to it instead of English.
+- **No terminal MCP profiles.** The Minimal/Research/Design presets are gone: the interactive Apollo terminal keeps every enabled healthy MCP so Apollo can plan freely. Hops auto-equip the curated baseline plus their manifest, and Atlas follows the same rule.
+- **Smart Burn explains itself.** The panel states what it does at the next hop/message and how Reserve/Pace/Burn differ, in seven cost locales.
+- **Mobile terminal.** `/m` gained a terminal sheet with the campaign report, every project (tap to switch) and a prompt box, reusing the same authenticated stream.
+- Runtime: 77/77 suites (42 public); hygiene 9/9; OpenCode 2.4.5.
+
 ## [v0.1.31] — 2026-12-07
 
 ### Simple Mode & Eco Onboarding

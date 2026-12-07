@@ -1,6 +1,6 @@
 {
   "tagline": "低コスト。高品質。必要なときはローカルで。",
-  "latest": "v0.1.31 — Simple Mode & Eco Onboarding。Settings はシンプルで開きます：Simple/Advanced の 1 スイッチ、Eco/Balanced/Quality の 3 プリセット、cost guard。Advanced で全ティア、ビルダー、神ごとのマトリクスが戻ります。オンボーディングは再び Eco を推奨（GO は go-eco、Zen は zen-budget）し、Balanced は推奨しません。Balanced/Quality はキャップを維持して Eco に戻る期間限定トライアルです。8 言語対応、説明図は英語のみ。Runtime 77/77、OpenCode 2.4.5。",
+  "latest": "v0.1.32 — 容量・プロジェクトフロー・モバイル端末。Parthenon が今いくつのプロジェクトを実行できるか表示（RAM + コスト、本日 1 walk、RAM は 2）。タブは計画/実行/停止/完了の 4 状態、+ で新規または既存プロジェクトを開きます。停止した preview は停止のまま、言語は再起動後も保持、モバイルにレポート・プロジェクト切替・プロンプト付き端末を追加。Runtime 77/77、OpenCode 2.4.5。",
   "quickTitle": "クイックスタート",
   "quickLead": "**クリーンな clone からデスクトップアプリまで 5 コマンド。**",
   "quickAfter": "`npm start` は OLYMPUS を専用のデスクトップウィンドウで開きます。最初のターミナルメッセージが warm セッションを起動し、以降のメッセージは同じコンテキストを再利用します。",
@@ -58,11 +58,11 @@
   "pantheonTitle": "パンテオン",
   "godCol": "神",
   "domainCol": "領域",
-  "modelCol": "モデル（go-balanced）",
-  "pantheonNote": "上の表は **go-balanced** ロスター（既定）です。DeepSeek V4.1 Flash（1017 ライン）は GO 戦略の優先レーン、DeepSeek V4 Pro は引退、プランナーはすべての GO 戦略で DeepSeek V4.1 Flash、旧 GLM-5.3 プランナールールは引退しました。",
+  "modelCol": "モデル（go-eco、既定）",
+  "pantheonNote": "上の表は **go-eco** ロスター（既定）です。DeepSeek V4.1 Flash（1017 ライン）は GO 戦略の優先レーン、DeepSeek V4 Pro は引退、プランナーはすべての GO 戦略で DeepSeek V4.1 Flash、旧 GLM-5.3 プランナールールは引退しました。",
   "archBriefTitle": "アーキテクチャ（概要）",
   "strategiesTitle": "戦略",
-  "strategiesP1": "**4 つの plan-aware GO ティア。** 各ティアは GO マップとより強い **GO Plus** マップを宣言し、`apply-strategy.js` が `~/.olympus/go-plan.json` を読んで正しい方を書き込みます。`go-max-quality` は隠れたレガシーエイリアスのままです。",
+  "strategiesP1": "**5 つの plan-aware GO ティア、既定は Eco。** 各ティアは GO マップとより強い **GO Plus** マップを宣言し、`apply-strategy.js` が `~/.olympus/go-plan.json` を読んで正しい方を書き込みます。`go-max-quality` は隠れたレガシーエイリアスのままです。",
   "strategiesP2": "**ZEN は明示的な上限付き PAYG。** `zen-max-quality`、`zen-balanced`、`zen-budget` は 5h/週/月の **USD + トークン上限**（月 $400 / $150 / $50、対応するトークン上限付き）を宣言します。支出ブレーキは戦略上限を `cost-caps.json` と env caps に統合し、より厳しい値が勝ちます。これは上限であり、請求書ではありません。",
   "strategiesP3": "**カスタム戦略は編集可能。** Settings から作成、編集、複製、削除。固定数制限なし。任意の月次 USD/トークン上限。各モデルは OpenCode に実際に登録されたプロバイダーに対して検証されます。Builder は**現在の**戦略から始まるので、単純な Start がライブ設定を誤って切り替えることはありません。",
   "strategiesP4": "**Local はあなたのハードウェアで動きます。** OLYMPUS は Ollama `:11434`、LM Studio `:1234`、vLLM `:8000`、llama.cpp `:8080`、または OpenAI 互換エンドポイントを検査し、何も応答しなければ probe テーブルとともに適用を拒否します。要件: tool calling + 32k 以上のコンテキスト。[LOCAL-LLM.md](LOCAL-LLM.md) を参照。",
@@ -89,5 +89,6 @@
   "supportDiscussions": "- **ディスカッション:** [github.com/texugo7badger/olympus/discussions](https://github.com/texugo7badger/olympus/discussions)",
   "supportDev": "開発者を支援",
   "supportMade": "制作: <a href=\"https://github.com/texugo7badger\">@texugo7badger</a>",
-  "canonicalNote": "この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。"
+  "canonicalNote": "この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。",
+  "strategiesConcurrency": "**同時に何プロジェクトか（v0.1.32）。** Capacity Advisor が RAM とコストを読み、**アクティブ 1 + バックグラウンド 1、preview 1** に制限します。本日は **1 walk**（RAM は 2 可、コストが 85% で制限）。"
 }

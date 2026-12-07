@@ -7,12 +7,17 @@
     <rect x="56" y="92" width="72" height="10" rx="2" fill="#D4A574" fill-opacity="0.18"/>
     <text x="64" y="100" fill="#D4A574">aime</text>
     <text x="142" y="100" fill="#8A93A6">7badger</text>
-    <text x="228" y="100" fill="#8A93A6">subalchemy</text>
-    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">3 projects · independent</text>
+    <text x="228" y="100" fill="#8A93A6">mirante</text>
+    <text x="316" y="100" fill="#8A93A6">subalchemy</text>
+    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">4 projects · independent</text>
+    <circle cx="60" cy="120" r="2.5" fill="#67C9E8"/><text x="68" y="123" fill="#8A93A6">planning</text>
+    <circle cx="140" cy="120" r="2.5" fill="#7BAE8E"/><text x="148" y="123" fill="#8A93A6">execution</text>
+    <circle cx="228" cy="120" r="2.5" fill="#D4A574"/><text x="236" y="123" fill="#8A93A6">paused</text>
+    <circle cx="304" cy="120" r="2.5" fill="#D4A574"/><text x="312" y="123" fill="#8A93A6">finished</text>
   </g>
   <rect x="50" y="110" width="340" height="250" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28"/>
   <text x="68" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1">PROJECT TABS + BRAIN</text>
-  <text x="68" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6">aime · 7badger · subalchemy</text>
+  <text x="68" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6">aime · 7badger · mirante · subalchemy</text>
   <g opacity="0.9">
     <circle cx="220" cy="250" r="62" stroke="#6BAEB5" stroke-opacity="0.35"/>
     <circle cx="220" cy="250" r="40" stroke="#6BAEB5" stroke-opacity="0.25"/>
@@ -41,10 +46,10 @@
     <text x="1014" y="236" fill="#8A93A6">hop 1/5 · atlas</text>
     <text x="1014" y="256" fill="#8A93A6">hop 2/5 · hephaestus</text>
     <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
-    <text x="1014" y="310" fill="#67C9E8">cost · aime $0.61</text>
+    <text x="1014" y="310" fill="#67C9E8">cost · per project</text>
     <text x="1014" y="326" fill="#8A93A6">lane · warm 10m → sleep</text>
     <rect x="1010" y="338" width="8" height="10" fill="#D4A574"/>
   </g>
-  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.31 · real screens, not mockups</text>
-  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.31</text>
+  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.32 · real screens, not mockups</text>
+  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.32</text>
 </svg>

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.31 · README.es.md</sub>
+<sub>OLYMPUS v0.1.32 · README.es.md</sub>
 
-> **v0.1.31 — Simple Mode & Eco Onboarding. Settings abre en Simple: un interruptor Simple/Avanzado, los tres presets (Eco/Balanced/Quality) y el cost guard; Avanzado devuelve todos los tiers, el constructor y la matriz por dios. El onboarding vuelve a recomendar Eco (go-eco en GO, zen-budget en Zen), nunca Balanced; Balanced/Quality siguen como pruebas limitadas que mantienen los límites y vuelven a Eco. Texto en ocho idiomas; diagramas explicativos solo en inglés. Runtime 77/77; OpenCode 2.4.5.**
+> **v0.1.32 — Capacidad, Flujo de Proyectos & Terminal Móvil. El Parthenon muestra cuántos proyectos caben ahora (RAM + costo; hoy 1 walk, RAM permite 2). Las pestañas tienen planificación/ejecución/detenido/finalizada y + abre un proyecto nuevo o existente. Un preview detenido sigue detenido; el idioma sobrevive al reinicio; el móvil tiene terminal con informe, cambio de proyecto y prompts. Runtime 77/77; OpenCode 2.4.5.**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-v0.1.31 — Simple Mode & Eco Onboarding. Settings abre en Simple: un interruptor Simple/Avanzado, los tres presets (Eco/Balanced/Quality) y el cost guard; Avanzado devuelve todos los tiers, el constructor y la matriz por dios. El onboarding vuelve a recomendar Eco (go-eco en GO, zen-budget en Zen), nunca Balanced; Balanced/Quality siguen como pruebas limitadas que mantienen los límites y vuelven a Eco. Texto en ocho idiomas; diagramas explicativos solo en inglés. Runtime 77/77; OpenCode 2.4.5.
+v0.1.32 — Capacidad, Flujo de Proyectos & Terminal Móvil. El Parthenon muestra cuántos proyectos caben ahora (RAM + costo; hoy 1 walk, RAM permite 2). Las pestañas tienen planificación/ejecución/detenido/finalizada y + abre un proyecto nuevo o existente. Un preview detenido sigue detenido; el idioma sobrevive al reinicio; el móvil tiene terminal con informe, cambio de proyecto y prompts. Runtime 77/77; OpenCode 2.4.5.
 
 ## Arquitectura de un vistazo
 
@@ -193,20 +193,20 @@ La voz responde **solo a lo que preguntas** — no narra el walk. Si falta la la
 
 ![The pantheon](public/diagrams/pantheon.svg)
 
-| Dios | Dominio | Modelo (go-balanced) |
+| Dios | Dominio | Modelo (go-eco, predeterminado) |
 |-----|--------|---------------------|
 | **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy3 |
+| **Atlas** | Orchestration & execution | Hy4 Flash |
 | **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | GLM-5.3-Flash |
 | **Dionysus** | QA / testing | MiMo-V2.6-Flash |
 | **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
 | **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
 | **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |
+| **Callimachus** | Background vault curator | Hy4 Flash |
 
-La tabla anterior es el roster **go-balanced** (el default). DeepSeek V4.1 Flash (la línea 1017) es la lane preferida en las estrategias GO; DeepSeek V4 Pro está retirado; el planner va en DeepSeek V4.1 Flash en todas las estrategias GO; la antigua regla del planner GLM-5.3 está retirada.
+La tabla anterior es el roster **go-eco** (el default). DeepSeek V4.1 Flash (la línea 1017) es la lane preferida en las estrategias GO; DeepSeek V4 Pro está retirado; el planner va en DeepSeek V4.1 Flash en todas las estrategias GO; la antigua regla del planner GLM-5.3 está retirada.
 
 ## Arquitectura (breve)
 
@@ -216,14 +216,17 @@ La tabla anterior es el roster **go-balanced** (el default). DeepSeek V4.1 Flash
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**Cuatro tiers GO plan-aware.** Cada tier declara un mapa GO y un mapa **GO Plus** más fuerte; `apply-strategy.js` lee `~/.olympus/go-plan.json` y escribe el correcto. `go-max-quality` sigue siendo un alias legacy oculto.
+**Cinco tiers GO plan-aware, Eco por defecto.** Cada tier declara un mapa GO y un mapa **GO Plus** más fuerte; `apply-strategy.js` lee `~/.olympus/go-plan.json` y escribe el correcto. `go-max-quality` sigue siendo un alias legacy oculto.
 
 | Tier | Mapa GO | Mapa GO Plus |
 |------|--------|-------------|
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
-| `go-quality` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
-| `go-balanced` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
-| `go-budget` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |
+| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
+| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
+| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
+| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
+| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
+
+**Cuántos proyectos a la vez (v0.1.32).** El Capacity Advisor lee RAM y costo y limita a **1 activo + 1 en background y 1 preview**; hoy lee **1 walk** (RAM permite 2, el costo limita al 85%).
 
 **ZEN es PAYG con techos explícitos.** `zen-max-quality`, `zen-balanced` y `zen-budget` declaran techos de **USD + tokens** por 5h/semana/mes ($400 / $150 / $50 al mes, con techos de tokens correspondientes). El freno de gasto combina el techo de la estrategia con `cost-caps.json` y los caps de entorno; el valor más estricto gana. Son techos, no facturas.
 
@@ -305,4 +308,4 @@ Todos los contribuidores deben aceptar el [Contributor License Agreement (CLA)](
 
 </div>
 
-<sub>OLYMPUS v0.1.31 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>
+<sub>OLYMPUS v0.1.32 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>

@@ -11,6 +11,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { sampleResources, resetResourceCache } from '@/lib/resource-governor';
+import { capacityAdvice } from '@/lib/capacity-advisor';
 import { cleanupServer } from '@/lib/opencode-session';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
@@ -18,7 +19,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return NextResponse.json({ ok: true, resources: sampleResources() }, { headers: NO_CACHE_HEADERS });
+  return NextResponse.json({ ok: true, resources: sampleResources(), capacity: capacityAdvice() }, { headers: NO_CACHE_HEADERS });
 }
 
 export async function POST(req: NextRequest) {

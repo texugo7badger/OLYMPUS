@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.31 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.32 · README.ar.md</sub>
 
-> **v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع البسيط: مفتاح Simple/Advanced واحد، وثلاثة إعدادات (Eco/Balanced/Quality) وحارس التكلفة؛ ويعيد Advanced كل الفئات والمنشئ ومصفوفة الآلهة. يعود onboarding ليوصي بـ Eco (go-eco على GO، وzen-budget على Zen) ولا يوصي بـ Balanced؛ ويبقى Balanced/Quality تجارب محدودة تحفظ الحدود وتعود إلى Eco. النص بثماني لغات؛ الرسوم التوضيحية بالإنجليزية فقط. Runtime 77/77؛ OpenCode 2.4.5.**
+> **v0.1.32 — السعة وتدفق المشاريع وطرفية الجوال. يعرض Parthenon كم مشروعاً يتسع الآن (RAM + التكلفة؛ اليوم 1 walk وRAM يسمح 2). تعرض التبويبات تخطيط/تنفيذ/متوقف/منتهٍ، و+ يفتح مشروعاً جديداً أو موجوداً. المعاينة المتوقفة تبقى متوقفة؛ اللغة تبقى بعد إعادة التشغيل؛ وللجوال طرفية مع التقرير وتبديل المشروع والطلبات. Runtime 77/77؛ OpenCode 2.4.5.**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع البسيط: مفتاح Simple/Advanced واحد، وثلاثة إعدادات (Eco/Balanced/Quality) وحارس التكلفة؛ ويعيد Advanced كل الفئات والمنشئ ومصفوفة الآلهة. يعود onboarding ليوصي بـ Eco (go-eco على GO، وzen-budget على Zen) ولا يوصي بـ Balanced؛ ويبقى Balanced/Quality تجارب محدودة تحفظ الحدود وتعود إلى Eco. النص بثماني لغات؛ الرسوم التوضيحية بالإنجليزية فقط. Runtime 77/77؛ OpenCode 2.4.5.
+v0.1.32 — السعة وتدفق المشاريع وطرفية الجوال. يعرض Parthenon كم مشروعاً يتسع الآن (RAM + التكلفة؛ اليوم 1 walk وRAM يسمح 2). تعرض التبويبات تخطيط/تنفيذ/متوقف/منتهٍ، و+ يفتح مشروعاً جديداً أو موجوداً. المعاينة المتوقفة تبقى متوقفة؛ اللغة تبقى بعد إعادة التشغيل؛ وللجوال طرفية مع التقرير وتبديل المشروع والطلبات. Runtime 77/77؛ OpenCode 2.4.5.
 
 ## البنية في لمحة
 
@@ -195,20 +195,20 @@ v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع ال
 
 ![The pantheon](public/diagrams/pantheon.svg)
 
-| الإله | المجال | النموذج (go-balanced) |
+| الإله | المجال | النموذج (go-eco، الافتراضي) |
 |-----|--------|---------------------|
 | **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy3 |
+| **Atlas** | Orchestration & execution | Hy4 Flash |
 | **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | GLM-5.3-Flash |
 | **Dionysus** | QA / testing | MiMo-V2.6-Flash |
 | **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
 | **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
 | **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |
+| **Callimachus** | Background vault curator | Hy4 Flash |
 
-الجدول أعلاه هو تشكيلة **go-balanced** (الافتراضية). DeepSeek V4.1 Flash (خط 1017) هو المسار المفضل في استراتيجيات GO؛ DeepSeek V4 Pro متقاعد؛ والمخطط يعمل على DeepSeek V4.1 Flash في كل استراتيجيات GO؛ وقاعدة مخطط GLM-5.3 القديمة متقاعدة.
+الجدول أعلاه هو تشكيلة **go-eco** (الافتراضية). DeepSeek V4.1 Flash (خط 1017) هو المسار المفضل في استراتيجيات GO؛ DeepSeek V4 Pro متقاعد؛ والمخطط يعمل على DeepSeek V4.1 Flash في كل استراتيجيات GO؛ وقاعدة مخطط GLM-5.3 القديمة متقاعدة.
 
 ## البنية (مختصرة)
 
@@ -218,14 +218,17 @@ v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع ال
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**أربع فئات GO واعية بالخطة.** كل فئة تعلن خريطة GO وخريطة **GO Plus** أقوى؛ يقرأ `apply-strategy.js` ملف `~/.olympus/go-plan.json` ويكتب الخريطة الصحيحة. يبقى `go-max-quality` اسمًا مستعارًا قديمًا مخفيًا.
+**خمس فئات GO plan-aware، وEco هي الافتراضية.** **أربع فئات GO واعية بالخطة.** كل فئة تعلن خريطة GO وخريطة **GO Plus** أقوى؛ يقرأ `apply-strategy.js` ملف `~/.olympus/go-plan.json` ويكتب الخريطة الصحيحة. يبقى `go-max-quality` اسمًا مستعارًا قديمًا مخفيًا.
 
 | الفئة | خريطة GO | خريطة GO Plus |
 |------|--------|-------------|
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
-| `go-quality` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
-| `go-balanced` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
-| `go-budget` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |
+| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
+| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
+| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
+| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
+| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
+
+**كم مشروعاً في الوقت نفسه (v0.1.32).** يقرأ Capacity Advisor الذاكرة والتكلفة ويحدّد **1 نشط + 1 في الخلفية و1 preview**؛ اليوم **1 walk** (RAM يسمح بـ2، والتكلفة تحدّ عند 85%).
 
 **ZEN دفع حسب الاستخدام بحدود صريحة.** `zen-max-quality` و`zen-balanced` و`zen-budget` تعلن حدود **USD + رموز** لكل 5 ساعات/أسبوع/شهر ($400 / $150 / $50 شهريًا، مع حدود رموز مطابقة). يدمج مكبح الإنفاق حد الاستراتيجية مع `cost-caps.json` وحدود البيئة؛ القيمة الأكثر صرامة تفوز. هذه حدود لا فواتير.
 
@@ -307,6 +310,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.31 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.32 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

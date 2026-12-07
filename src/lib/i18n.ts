@@ -57,7 +57,15 @@ function init(): void {
     if (isLanguage(stored)) { current = stored; hadLocal = true; }
     localStamp = window.localStorage.getItem(LS_STAMP) || '';
   } catch { /* private mode */ }
+  // The server injected the saved language into <html data-language>. It is
+  // the fallback when localStorage was cleared (new origin, reinstall, a
+  // private window): the user's choice must survive a relaunch.
+  if (!hadLocal) {
+    const docLang = document.documentElement?.dataset?.language;
+    if (isLanguage(docLang)) current = docLang;
+  }
   applyDocumentLang();
+  emit();
   // v0.0.63 — THE BOOT RECONCILIATION. Before this, the desktop only pushed
   // its language when the user CHANGED it: a pt-BR desktop whose
   // ~/.olympus/language.json still said 'en' made the phone speak English.

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T18:33:23.773338Z",
-  "current": "0.1.31",
+  "updatedAt": "2026-12-07T19:04:24.202389Z",
+  "current": "0.1.32",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.32",
+      "date": "2026-12-07",
+      "title": "Capacity, Project Flow & Mobile Chat",
+      "highlights": [
+        "The Parthenon now answers how many projects fit now from measured RAM (~1.1 GB/walk, ~1.5 GB/preview, 1.2 GB floor) and cost (monthly % vs the 85% hard stop, ~$0.50 Eco project-day).",
+        "Policy on top: 1 active + 1 background walk, 1 preview, capped at 2. The card names the binding limit instead of guessing.",
+        "On 2026-12-07 it reads 1 walk: RAM allows 2, cost binds at 79% monthly ($0.41/day to the hard stop).",
+        "Localized in eight languages; runtime 77/77; hygiene 9/9; OpenCode 2.4.5.",
+        "Tabs carry planning/execution/paused/finished and + opens a new or existing project; a stopped preview stays stopped.",
+        "The saved language survives a reboot; terminal MCP profiles are gone (baseline + autoequip for Atlas too); Smart Burn explains itself; the mobile companion has a terminal with report, project switch and prompts."
+      ]
+    },
     {
       "version": "0.1.31",
       "date": "2026-12-07",

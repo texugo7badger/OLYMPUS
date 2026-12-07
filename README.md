@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.31 — Simple Mode & Eco Onboarding.** Settings opens in Simple: one Simple/Advanced switch, three presets (Eco, Balanced, Quality) and the cost guard; Advanced restores every tier, the custom builder and the per-god matrix. Eco is the default and the onboarding recommendation again (the status endpoint still recommended Balanced); Balanced and Quality are time-boxed, project-scoped trials that keep the caps and auto-revert. The switch and the preset copy are localized in all eight languages. Explanatory diagrams stay English-only. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
+**v0.1.32 — Capacity, Project Flow & Mobile Chat.** The Parthenon answers how many projects fit **now** from measured RAM (~1.1 GB/walk, ~1.5 GB/preview, 1.2 GB floor) and cost (monthly % vs the 85% hard stop, ~$0.50 Eco project-day); policy 1 active + 1 background walk, 1 preview, capped at 2 — today it reads **1 walk** (cost binds at 79% monthly, $0.41/day; RAM allows 2). Tabs now show **planning / execution / paused / finished**, and **+** opens a new or an existing project. A preview you stop stays stopped (the hop trigger respects it); the saved language survives a reboot; and the mobile companion gained a terminal with the campaign report, project switching and prompt sending. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
 
 ## Architecture at a glance
 
@@ -299,20 +299,20 @@ and `ffmpeg` on PATH. The first transcription downloads the Whisper base model
 
 ![The pantheon](public/diagrams/pantheon.svg)
 
-| God | Domain | Model (go-balanced) |
+| God | Domain | Model (go-eco, default) |
 |-----|--------|---------------------|
 | **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy3 |
+| **Atlas** | Orchestration & execution | Hy4 Flash |
 | **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | DeepSeek V4.1 Flash |
+| **Athena** | Frontend / design | GLM-5.3-Flash |
 | **Dionysus** | QA / testing | MiMo-V2.6-Flash |
 | **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
 | **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
 | **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | DeepSeek V4.1 Flash |
+| **Callimachus** | Background vault curator | Hy4 Flash |
 
-The table above is the **go-balanced** roster (the default). DeepSeek V4.1 Flash (the 1017 line) is the preferred lane across the GO strategies; DeepSeek V4 Pro is retired; the planner rides DeepSeek V4.1 Flash in every GO strategy; the old GLM-5.3 planner rule is retired.
+The table above is the **go-eco** roster (the default on every new project unless the project overrides it). DeepSeek V4.1 Flash (the 1017 line) is the preferred lane across the GO strategies; DeepSeek V4 Pro is retired; the planner rides DeepSeek V4.1 Flash in every GO strategy; the old GLM-5.3 planner rule is retired.
 
 ## Architecture (brief)
 
@@ -322,14 +322,17 @@ The table above is the **go-balanced** roster (the default). DeepSeek V4.1 Flash
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**Four plan-aware GO tiers.** Each tier declares a GO map and a stronger **GO Plus** map; `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one. `go-max-quality` remains a hidden legacy alias.
+**Five GO tiers, Eco by default.** Each tier declares a GO map and a stronger **GO Plus** map; `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one. `go-max-quality` remains a hidden legacy alias.
 
 | Tier | GO map | GO Plus map |
 |------|--------|-------------|
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro (backend/frontend/security) · Hy4 Preview (QA) · MiMo V2.6 Pro (integrations) · GPT-5.6 Luna (data/DevOps) · Callimachus DeepSeek | the same top roster |
-| `go-quality` | Apollo DeepSeek · Atlas Hy3 · Kimi K3.1 Pro (backend/security) · DeepSeek (frontend/QA/DB/vault) · MiMo Flash (integrations/DevOps) | Kimi on frontend too · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps |
-| `go-balanced` (default) | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on the volume gods | Kimi backend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna DevOps |
-| `go-budget` | Apollo DeepSeek · Atlas Hy3 · DeepSeek specialists · MiMo Flash on volume + vault | MiMo Pro on the volume gods · MiMo Flash on the vault |
+| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek on backend/security/DB · MiMo Flash on QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
+| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
+| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna on data/DevOps |
+| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
+| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
+
+**How many projects at once.** The Capacity Advisor (v0.1.32) reads RAM and cost and caps the answer: **1 active + 1 background walk, 1 preview at a time**, never more than 2 walks. On 2026-12-07 it reads 1 walk — RAM allows 2, cost binds at 79% monthly ($0.41/day to the 85% hard stop). See [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md#how-many-projects-at-once-v0132).
 
 **ZEN is PAYG with explicit ceilings.** `zen-max-quality`, `zen-balanced` and `zen-budget` declare 5h/weekly/monthly **USD + token caps** ($400 / $150 / $50 per month, with matching token ceilings). The spend brake merges the strategy ceiling with `cost-caps.json` and the env caps; the stricter value wins. These are ceilings, not invoices.
 

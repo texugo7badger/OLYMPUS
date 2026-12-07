@@ -313,7 +313,7 @@ recommends a strategy change if the brain's maturity warrants it:
   (the gods are smart enough to use cheaper models).
 - Short-circuit hit rate < 30% AND avg confidence < 0.5 → suggest `go-max-quality`
   (the gods are still learning, use the best models).
-- Otherwise → suggest `go-balanced` (the default).
+- Otherwise → suggest `go-eco` (the default).
 
 The suggestion is **non-blocking** — Apollo mentions it in natural language
 and the user decides. The brain never silently changes its own strategy.

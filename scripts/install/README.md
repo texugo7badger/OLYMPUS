@@ -15,7 +15,7 @@ The installer runs **6 interactive steps**:
 1. **Prerequisites** — Node.js v18+ (v22 LTS recommended), npm, Git, a C/C++ compiler (clang / gcc / MSVC).
 2. **`npm install`** — bundles OpenCode CLI locally (accessible via `olympus opencode`) so OLYMPUS never touches your global Node setup.
 3. **TypeScript build** — compiles the ECC plugin, the OLYMPUS overlay + Symphony extension, and the Electron main process.
-4. **Bootstrap runtime state** — creates `~/.olympus/`, seeds the vault at `~/OLYMPUS-VAULT/`, applies the default model strategy (e.g. `go-balanced`).
+4. **Bootstrap runtime state** — creates `~/.olympus/`, seeds the vault at `~/OLYMPUS-VAULT/`, applies the default model strategy (`go-eco`).
 5. **Detect external editors** — scans `PATH` for Zed / VSCode / VSCodium / Cursor and saves the result to `~/.olympus/editor-config.json`. This drives the **Editor Bridge** (the "Edit in IDE" button opens the user's preferred editor on the active project).
 6. **OpenCode authorization** — prints instructions to launch the local OpenCode CLI via `olympus opencode` and authorize **all** LLM access inside OpenCode — GO plan OAuth, OpenCode Zen (`/connect`), or any other provider (OpenRouter/NVIDIA) registered in OpenCode. Keys are never injected by the installer.
 

@@ -89,11 +89,7 @@ interface HealthSummary {
 
 const NEEDS = new Set<HealthStatus>(['needs-auth', 'needs-service', 'needs-binary', 'needs-app']);
 const isUnavailable = (s: HealthStatus) => NEEDS.has(s) || s === 'optional-unavailable';
-const TERMINAL_PROFILES: Array<{ id: string; label: string; note: string; servers: string[] }> = [
-  { id: 'minimal', label: 'Minimal', note: 'files, memory, sequential thinking', servers: ['filesystem', 'memory', 'sequential-thinking'] },
-  { id: 'research', label: 'Research', note: 'minimal + current docs and browser probes', servers: ['filesystem', 'memory', 'sequential-thinking', 'context7', 'chrome-devtools'] },
-  { id: 'design', label: 'Design', note: 'research + Figma, Playwright, Nakkas and the design catalog', servers: ['filesystem', 'memory', 'sequential-thinking', 'context7', 'chrome-devtools', 'playwright', 'figma', 'nakkas', 'olympus-craft'] },
-];
+
 
 export default function MCPConfigPanel() {
   const language = useLanguage();
@@ -111,7 +107,6 @@ export default function MCPConfigPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toggling, setToggling] = useState<string | null>(null);
-  const [profileBusy, setProfileBusy] = useState<string | null>(null);
   const [probing, setProbing] = useState(false);
   const [bulkBusy, setBulkBusy] = useState<string | null>(null);
   const [restartHint, setRestartHint] = useState(false);
@@ -188,30 +183,7 @@ export default function MCPConfigPanel() {
       .finally(() => load());
   }, []);
 
-  const applyProfile = async (profile: typeof TERMINAL_PROFILES[number]) => {
-    setProfileBusy(profile.id);
-    setError(null);
-    try {
-      for (const name of profile.servers) {
-        const server = servers.find((x) => x.name === name);
-        if (!server || server.enabled) continue;
-        const st = statusOf(server);
-        if (st === 'dead' || isUnavailable(st) || st === 'needs-auth') continue;
-        await fetch('/api/olympus/mcp/state', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, enabled: true }),
-        });
-      }
-      await load();
-      loadHealth(true);
-      setRestartHint(true);
-      setSyncNote(`Terminal profile “${profile.label}” applied. A new Apollo session picks it up; campaign hops ignore it.`);
-    } catch (e: any) {
-      setError(e.message || 'profile apply failed');
-    } finally {
-      setProfileBusy(null);
-    }
-  };
+;
 
   const toggleMcp = async (name: string) => {
     const server = servers.find((s) => s.name === name);
@@ -385,29 +357,16 @@ export default function MCPConfigPanel() {
           <b className="text-olympus-cyan">{t('menu.terminalLaneTitle', language)}</b> {t('menu.terminalLaneBody', language)}
         </div>
 
-        {/* v0.1.8 — terminal profiles: the interactive lane has a small,
-            intentional set. Campaign hops are still automatic. */}
+        {/* v0.1.32 — no terminal profiles: the base terminal keeps every
+            enabled healthy MCP so Apollo can plan freely. Hops auto-equip the
+            curated baseline + their own manifest; Atlas follows the same rule. */}
         <div className="rounded-md border border-olympus-gold/15 bg-olympus-card/40 p-2">
           <div className="flex items-center gap-1.5 mb-1">
             <Plug size={10} className="text-olympus-gold" />
-            <span className="text-[9px] font-mono font-semibold uppercase tracking-wide text-olympus-text">{t('menu.terminalProfiles', language)}</span>
+            <span className="text-[9px] font-mono font-semibold text-olympus-text">{t('menu.terminalLaneTitle', language)}</span>
             <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">{t('menu.addsNeverDisables', language)}</span>
           </div>
-          <div className="grid grid-cols-3 gap-1">
-            {TERMINAL_PROFILES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                disabled={profileBusy != null}
-                onClick={() => void applyProfile(p)}
-                data-tip={p.note}
-                className="rounded border border-olympus-gold/15 px-1.5 py-1 text-left hover:bg-olympus-gold/10 disabled:opacity-50"
-              >
-                <span className="block text-[9px] font-mono text-olympus-gold">{profileBusy === p.id ? '…' : p.label}</span>
-                <span className="block text-[7.5px] font-mono text-olympus-text-dim truncate">{p.note}</span>
-              </button>
-            ))}
-          </div>
+          <p className="text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">{t('menu.terminalLaneBody', language)}</p>
         </div>
 
         {/* v0.0.53 — the MCP market: a verified free-first seed + the live

@@ -1,6 +1,6 @@
 {
   "tagline": "تكلفة منخفضة. جودة ممتازة. محلي عند الحاجة.",
-  "latest": "v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع البسيط: مفتاح Simple/Advanced واحد، وثلاثة إعدادات (Eco/Balanced/Quality) وحارس التكلفة؛ ويعيد Advanced كل الفئات والمنشئ ومصفوفة الآلهة. يعود onboarding ليوصي بـ Eco (go-eco على GO، وzen-budget على Zen) ولا يوصي بـ Balanced؛ ويبقى Balanced/Quality تجارب محدودة تحفظ الحدود وتعود إلى Eco. النص بثماني لغات؛ الرسوم التوضيحية بالإنجليزية فقط. Runtime 77/77؛ OpenCode 2.4.5.",
+  "latest": "v0.1.32 — السعة وتدفق المشاريع وطرفية الجوال. يعرض Parthenon كم مشروعاً يتسع الآن (RAM + التكلفة؛ اليوم 1 walk وRAM يسمح 2). تعرض التبويبات تخطيط/تنفيذ/متوقف/منتهٍ، و+ يفتح مشروعاً جديداً أو موجوداً. المعاينة المتوقفة تبقى متوقفة؛ اللغة تبقى بعد إعادة التشغيل؛ وللجوال طرفية مع التقرير وتبديل المشروع والطلبات. Runtime 77/77؛ OpenCode 2.4.5.",
   "quickTitle": "بدء سريع",
   "quickLead": "**خمسة أوامر من استنساخ نظيف إلى تطبيق سطح المكتب.**",
   "quickAfter": "`npm start` يفتح OLYMPUS في نافذة سطح مكتب مستقلة. أول رسالة في الطرفية تبدأ جلسة warm؛ وكل رسالة بعدها تعيد استخدام السياق نفسه.",
@@ -58,11 +58,11 @@
   "pantheonTitle": "البانثيون",
   "godCol": "الإله",
   "domainCol": "المجال",
-  "modelCol": "النموذج (go-balanced)",
-  "pantheonNote": "الجدول أعلاه هو تشكيلة **go-balanced** (الافتراضية). DeepSeek V4.1 Flash (خط 1017) هو المسار المفضل في استراتيجيات GO؛ DeepSeek V4 Pro متقاعد؛ والمخطط يعمل على DeepSeek V4.1 Flash في كل استراتيجيات GO؛ وقاعدة مخطط GLM-5.3 القديمة متقاعدة.",
+  "modelCol": "النموذج (go-eco، الافتراضي)",
+  "pantheonNote": "الجدول أعلاه هو تشكيلة **go-eco** (الافتراضية). DeepSeek V4.1 Flash (خط 1017) هو المسار المفضل في استراتيجيات GO؛ DeepSeek V4 Pro متقاعد؛ والمخطط يعمل على DeepSeek V4.1 Flash في كل استراتيجيات GO؛ وقاعدة مخطط GLM-5.3 القديمة متقاعدة.",
   "archBriefTitle": "البنية (مختصرة)",
   "strategiesTitle": "الاستراتيجيات",
-  "strategiesP1": "**أربع فئات GO واعية بالخطة.** كل فئة تعلن خريطة GO وخريطة **GO Plus** أقوى؛ يقرأ `apply-strategy.js` ملف `~/.olympus/go-plan.json` ويكتب الخريطة الصحيحة. يبقى `go-max-quality` اسمًا مستعارًا قديمًا مخفيًا.",
+  "strategiesP1": "**خمس فئات GO plan-aware، وEco هي الافتراضية.** **أربع فئات GO واعية بالخطة.** كل فئة تعلن خريطة GO وخريطة **GO Plus** أقوى؛ يقرأ `apply-strategy.js` ملف `~/.olympus/go-plan.json` ويكتب الخريطة الصحيحة. يبقى `go-max-quality` اسمًا مستعارًا قديمًا مخفيًا.",
   "strategiesP2": "**ZEN دفع حسب الاستخدام بحدود صريحة.** `zen-max-quality` و`zen-balanced` و`zen-budget` تعلن حدود **USD + رموز** لكل 5 ساعات/أسبوع/شهر ($400 / $150 / $50 شهريًا، مع حدود رموز مطابقة). يدمج مكبح الإنفاق حد الاستراتيجية مع `cost-caps.json` وحدود البيئة؛ القيمة الأكثر صرامة تفوز. هذه حدود لا فواتير.",
   "strategiesP3": "**الاستراتيجيات المخصصة قابلة للتحرير.** أنشئ وحرّر وكرّر واحذف من Settings؛ بلا حد عددي ثابت؛ حدود USD/رموز شهرية اختيارية؛ كل نموذج يُتحقق منه مقابل المزوّدين المسجلين فعليًا في OpenCode. يبدأ Builder بالاستراتيجية **الحالية**، لذا لا يبدّل Start البسيط الإعداد الحي بالخطأ.",
   "strategiesP4": "**Local يعمل على عتادك.** يفحص OLYMPUS Ollama `:11434` وLM Studio `:1234` وvLLM `:8000` وllama.cpp `:8080` أو أي نقطة نهاية متوافقة مع OpenAI؛ ويرفض التطبيق مع جدول probe عندما لا يستجيب شيء. المتطلبات: tool calling + سياق ≥32k؛ انظر [LOCAL-LLM.md](LOCAL-LLM.md).",
@@ -89,5 +89,6 @@
   "supportDiscussions": "- **المناقشات:** [github.com/texugo7badger/olympus/discussions](https://github.com/texugo7badger/olympus/discussions)",
   "supportDev": "ادعم المطوّر",
   "supportMade": "صنع بواسطة <a href=\"https://github.com/texugo7badger\">@texugo7badger</a>",
-  "canonicalNote": "هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد."
+  "canonicalNote": "هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.",
+  "strategiesConcurrency": "**كم مشروعاً في الوقت نفسه (v0.1.32).** يقرأ Capacity Advisor الذاكرة والتكلفة ويحدّد **1 نشط + 1 في الخلفية و1 preview**؛ اليوم **1 walk** (RAM يسمح بـ2، والتكلفة تحدّ عند 85%)."
 }

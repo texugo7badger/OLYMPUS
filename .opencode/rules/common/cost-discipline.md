@@ -25,16 +25,15 @@
 
 > Verified against https://opencode.ai/v2/docs/console/go/ on 2026-10-29 (Go plan, $10/mo).
 
-## Strategy Allocation (go-balanced, the default)
+## Strategy Allocation (go-eco, the default)
 
 - **Apollo**: DeepSeek V4.1 Flash (1M ctx / 384k out) — the 1017 benchmark leader; 173,330 req/month makes planning effectively uncapped.
-- **Atlas**: Hy3 — orchestration at $0.14/$0.58.
-- **Specialist gods (backend/security/DB/vault)**: DeepSeek V4.1 Flash.
-- **Specialist gods (frontend/QA/integrations)**: Qwen3.7 Plus.
-- **DevOps**: MiniMax M3.
-- **Volume tier (go-budget)**: MiMo-V2.6-Flash — $0.14/$0.28, 150,400 req/month.
-- **small_model** (session titles, etc.): DeepSeek V4.1 Flash.
-- **Retired**: DeepSeek V4 Pro (V4.1 Flash 1017 is better and cheaper), GLM-5.3-Flash on quality roles, and the free tier.
+- **Atlas**: Hy4 Flash on Eco/Balanced/Budget, Hy4 on Quality, Hy3 on Ultra — Hy3 is not the Eco lane.
+- **Specialist gods (backend/security/DB)**: DeepSeek V4.1 Flash.
+- **Frontend**: GLM-5.3-Flash (Qwen is not assigned; its Go route returns 401).
+- **QA / integrations / DevOps**: MiMo V2.6 Flash on Eco; Hy4 Flash and MiMo Pro above it.
+- **Vault**: Hy4 Flash on Eco; GLM-5.3-Flash on Budget/Balanced/Quality; DeepSeek on Ultra.
+- **Retired**: DeepSeek V4 Pro, Kimi on Eco/Balanced, Qwen3.7/3.8, MiniMax M3, and the free tier.
 
 ## Token Savings Techniques
 

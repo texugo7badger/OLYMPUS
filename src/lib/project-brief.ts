@@ -14,6 +14,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { getVaultRoot } from './vault-root';
 
@@ -148,13 +149,32 @@ export function buildProjectBrief(root: string | undefined): ProjectBrief {
   const completed = rows.filter((r) => r.status === 'completed').length;
   const parkedCount = rows.filter((r) => r.status === 'parked').length;
   const next = rows.filter((r) => r.status === 'pending').slice(0, 4);
-  const status: BriefStatus = inFlight.length > 0
+  // v0.1.32 — the supervisor and the pause marker are newer truth than
+  // `inFlight`: a stop leaves the hop-state inFlight entry behind, and the
+  // tab kept showing "execução" for a walk that was already stopped.
+  const slug = path.basename(root);
+  const home = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
+  const supervisor = readJson(path.join(home, 'supervisor', `${slug}.json`));
+  const paused = readJson(path.join(home, 'atlas-paused.json'))?.[slug];
+  let supervisorAlive = false;
+  if (supervisor?.pid) {
+    try { process.kill(Number(supervisor.pid), 0); supervisorAlive = true; } catch { supervisorAlive = false; }
+  }
+  // A completed plan is FINISHED even when its supervisor recorded a failed
+  // exit (mirante: 27/27 GREEN, supervisor "no-walk"). A paused/failed walk
+  // before completion is PARKED. Running with a live pid wins over stale
+  // inFlight entries.
+  const status: BriefStatus = supervisor?.status === 'running' && supervisorAlive
     ? 'running'
-    : parked
-      ? 'parked'
-      : rows.length > 0 && completed >= rows.length
-        ? 'done'
-        : 'idle';
+    : rows.length > 0 && completed >= rows.length
+      ? 'done'
+      : paused || supervisor?.status === 'failed'
+        ? 'parked'
+        : inFlight.length > 0
+          ? 'running'
+          : parked
+            ? 'parked'
+            : 'idle';
 
   const vault = getVaultRoot();
   const scope = {

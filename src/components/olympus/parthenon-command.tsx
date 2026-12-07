@@ -14,6 +14,7 @@
  */
 'use client';
 
+import CapacityCard from './capacity-card';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -300,6 +301,9 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
           </button>
         </div>
       </div>
+
+      {/* v0.1.32 — how many projects fit now, from RAM and cost. */}
+      <CapacityCard active={active} />
 
       {/* Atlas — the operator; quick actions, no model turn. */}
       <div className="mt-1.5 rounded-lg border border-olympus-cyan/25 bg-olympus-cyan/5 px-2 py-1.5">
