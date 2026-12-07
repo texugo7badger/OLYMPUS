@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.32 · README.es.md</sub>
+<sub>OLYMPUS v0.1.33 · README.es.md</sub>
 
-> **v0.1.32 — Capacidad, Flujo de Proyectos & Terminal Móvil. El Parthenon muestra cuántos proyectos caben ahora (RAM + costo; hoy 1 walk, RAM permite 2). Las pestañas tienen planificación/ejecución/detenido/finalizada y + abre un proyecto nuevo o existente. Un preview detenido sigue detenido; el idioma sobrevive al reinicio; el móvil tiene terminal con informe, cambio de proyecto y prompts. Runtime 77/77; OpenCode 2.4.5.**
+> **v0.1.33 — Security & Polish. glob fijado en 14.0.6 por override (CVE-2026-144291, dev-only; audit 0), updates seguros (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0), chokidar 6/TS 7 diferidos con motivo, los 7 PRs cerrados y el SVG de screens sin texto sobre caja. Runtime 77/77; OpenCode 2.4.5.**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-v0.1.32 — Capacidad, Flujo de Proyectos & Terminal Móvil. El Parthenon muestra cuántos proyectos caben ahora (RAM + costo; hoy 1 walk, RAM permite 2). Las pestañas tienen planificación/ejecución/detenido/finalizada y + abre un proyecto nuevo o existente. Un preview detenido sigue detenido; el idioma sobrevive al reinicio; el móvil tiene terminal con informe, cambio de proyecto y prompts. Runtime 77/77; OpenCode 2.4.5.
+v0.1.33 — Security & Polish. glob fijado en 14.0.6 por override (CVE-2026-144291, dev-only; audit 0), updates seguros (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0), chokidar 6/TS 7 diferidos con motivo, los 7 PRs cerrados y el SVG de screens sin texto sobre caja. Runtime 77/77; OpenCode 2.4.5.
 
 ## Arquitectura de un vistazo
 
@@ -308,4 +308,4 @@ Todos los contribuidores deben aceptar el [Contributor License Agreement (CLA)](
 
 </div>
 
-<sub>OLYMPUS v0.1.32 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>
+<sub>OLYMPUS v0.1.33 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>

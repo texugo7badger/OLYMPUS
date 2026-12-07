@@ -2,6 +2,17 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.33] — 2026-12-07
+
+### Security & Polish
+
+- **CVE-2026-144291 / GHSA-c6wh-w8c3-cv3g (glob) fixed.** The dev-only transitive `glob@7.2.3` (electron-builder → @electron/asar / rimraf) is replaced by a root `overrides.glob: "14.0.6"`; a clean install resolves a single `glob@14.0.6`, `npm audit` reports **0 vulnerabilities**, and `@electron/asar` loads against it.
+- **Safe dependency updates applied:** `better-sqlite3` 13.2.0 (native prebuild), `marked` 18.4.0, `tailwind-merge` 3.7.3, `zustand` 5.1.0. The VS Code extension's `ws` is already 8.23.1.
+- **Deferred, with reasons:** `chokidar@6` is a major that changes the watcher/glob API used by the vault and the FS watch route; the extension's TypeScript 7 / @types/vscode 1.146 group needs its own migration. Both PRs are closed rather than merged blind.
+- **All 7 open Dependabot PRs are closed** — four applied here, one superseded, two deferred.
+- **Screens SVG fixed.** The Apollo chat cards are re-laid out inside the chat panel; no text sits on a box or under the cost panel. The tab strip names the four projects; the footer is v0.1.33.
+- Runtime: 77/77 suites (42 public); hygiene 9/9; OpenCode 2.4.5.
+
 ## [v0.1.32] — 2026-12-07
 
 ### Capacity Advisor

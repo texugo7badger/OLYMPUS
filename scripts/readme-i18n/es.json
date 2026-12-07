@@ -1,6 +1,6 @@
 {
   "tagline": "Bajo coste. Excelente calidad. Local cuando lo necesitas.",
-  "latest": "v0.1.32 — Capacidad, Flujo de Proyectos & Terminal Móvil. El Parthenon muestra cuántos proyectos caben ahora (RAM + costo; hoy 1 walk, RAM permite 2). Las pestañas tienen planificación/ejecución/detenido/finalizada y + abre un proyecto nuevo o existente. Un preview detenido sigue detenido; el idioma sobrevive al reinicio; el móvil tiene terminal con informe, cambio de proyecto y prompts. Runtime 77/77; OpenCode 2.4.5.",
+  "latest": "v0.1.33 — Security & Polish. glob fijado en 14.0.6 por override (CVE-2026-144291, dev-only; audit 0), updates seguros (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0), chokidar 6/TS 7 diferidos con motivo, los 7 PRs cerrados y el SVG de screens sin texto sobre caja. Runtime 77/77; OpenCode 2.4.5.",
   "quickTitle": "Inicio rápido",
   "quickLead": "**Cinco comandos desde un clon limpio hasta la app de escritorio.**",
   "quickAfter": "`npm start` abre OLYMPUS en su propia ventana de escritorio. El primer mensaje de la terminal inicia la sesión warm; todos los siguientes reutilizan el mismo contexto.",

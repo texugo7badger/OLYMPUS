@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.32 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.33 · README.zh.md</sub>
 
-> **v0.1.32 — 容量、项目流与移动终端。Parthenon 显示现在能跑几个项目（RAM + 成本；今天 1 个 walk，RAM 允许 2）。标签显示规划/执行/已停止/已完成，+ 可打开新项目或现有项目。停止的预览保持停止；语言在重启后保留；移动端新增终端，含报告、切换项目和提示。Runtime 77/77；OpenCode 2.4.5。**
+> **v0.1.33 — Security & Polish。通过 override 将 glob 固定为 14.0.6（CVE-2026-144291，仅开发依赖；audit 0），安全更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0），chokidar 6/TS 7 说明原因后延期，7 个 PR 全部关闭，screens SVG 不再有文字压在框上。Runtime 77/77；OpenCode 2.4.5。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.32 — 容量、项目流与移动终端。Parthenon 显示现在能跑几个项目（RAM + 成本；今天 1 个 walk，RAM 允许 2）。标签显示规划/执行/已停止/已完成，+ 可打开新项目或现有项目。停止的预览保持停止；语言在重启后保留；移动端新增终端，含报告、切换项目和提示。Runtime 77/77；OpenCode 2.4.5。
+v0.1.33 — Security & Polish。通过 override 将 glob 固定为 14.0.6（CVE-2026-144291，仅开发依赖；audit 0），安全更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0），chokidar 6/TS 7 说明原因后延期，7 个 PR 全部关闭，screens SVG 不再有文字压在框上。Runtime 77/77；OpenCode 2.4.5。
 
 ## 架构一览
 
@@ -308,4 +308,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.32 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.33 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

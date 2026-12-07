@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.32 — Capacity, Project Flow & Mobile Chat.** The Parthenon answers how many projects fit **now** from measured RAM (~1.1 GB/walk, ~1.5 GB/preview, 1.2 GB floor) and cost (monthly % vs the 85% hard stop, ~$0.50 Eco project-day); policy 1 active + 1 background walk, 1 preview, capped at 2 — today it reads **1 walk** (cost binds at 79% monthly, $0.41/day; RAM allows 2). Tabs now show **planning / execution / paused / finished**, and **+** opens a new or an existing project. A preview you stop stays stopped (the hop trigger respects it); the saved language survives a reboot; and the mobile companion gained a terminal with the campaign report, project switching and prompt sending. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
+**v0.1.33 — Security & Polish.** `glob` is pinned to **14.0.6** with a root override (GHSA-c6wh-w8c3-cv3g / CVE-2026-144291, dev-only) and the lockfile resolves a single patched copy; `npm audit` reports **0**. Safe Dependabot updates landed (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0); the chokidar 6 major and the extension's TypeScript 7 group are deferred with reasons, and **all 7 open PRs are closed**. The screens SVG was re-laid out so no text sits on a box. The v0.1.32 capacity/project-flow/mobile work stays. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
 
 ## Architecture at a glance
 

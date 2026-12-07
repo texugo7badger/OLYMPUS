@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.32 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.33 · README.ar.md</sub>
 
-> **v0.1.32 — السعة وتدفق المشاريع وطرفية الجوال. يعرض Parthenon كم مشروعاً يتسع الآن (RAM + التكلفة؛ اليوم 1 walk وRAM يسمح 2). تعرض التبويبات تخطيط/تنفيذ/متوقف/منتهٍ، و+ يفتح مشروعاً جديداً أو موجوداً. المعاينة المتوقفة تبقى متوقفة؛ اللغة تبقى بعد إعادة التشغيل؛ وللجوال طرفية مع التقرير وتبديل المشروع والطلبات. Runtime 77/77؛ OpenCode 2.4.5.**
+> **v0.1.33 — Security & Polish. تم تثبيت glob عند 14.0.6 عبر override (CVE-2026-144291، dev-only؛ audit 0)، وتحديثات آمنة (better-sqlite3 13.2.0، marked 18.4.0، tailwind-merge 3.7.3، zustand 5.1.0)، وتأجيل chokidar 6/TS 7 مع السبب، وإغلاق جميع PRs السبعة، وإصلاح SVG screens بلا نص فوق الصندوق. Runtime 77/77؛ OpenCode 2.4.5.**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.32 — السعة وتدفق المشاريع وطرفية الجوال. يعرض Parthenon كم مشروعاً يتسع الآن (RAM + التكلفة؛ اليوم 1 walk وRAM يسمح 2). تعرض التبويبات تخطيط/تنفيذ/متوقف/منتهٍ، و+ يفتح مشروعاً جديداً أو موجوداً. المعاينة المتوقفة تبقى متوقفة؛ اللغة تبقى بعد إعادة التشغيل؛ وللجوال طرفية مع التقرير وتبديل المشروع والطلبات. Runtime 77/77؛ OpenCode 2.4.5.
+v0.1.33 — Security & Polish. تم تثبيت glob عند 14.0.6 عبر override (CVE-2026-144291، dev-only؛ audit 0)، وتحديثات آمنة (better-sqlite3 13.2.0، marked 18.4.0، tailwind-merge 3.7.3، zustand 5.1.0)، وتأجيل chokidar 6/TS 7 مع السبب، وإغلاق جميع PRs السبعة، وإصلاح SVG screens بلا نص فوق الصندوق. Runtime 77/77؛ OpenCode 2.4.5.
 
 ## البنية في لمحة
 
@@ -310,6 +310,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.32 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.33 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

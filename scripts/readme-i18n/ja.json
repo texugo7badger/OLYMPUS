@@ -1,6 +1,6 @@
 {
   "tagline": "低コスト。高品質。必要なときはローカルで。",
-  "latest": "v0.1.32 — 容量・プロジェクトフロー・モバイル端末。Parthenon が今いくつのプロジェクトを実行できるか表示（RAM + コスト、本日 1 walk、RAM は 2）。タブは計画/実行/停止/完了の 4 状態、+ で新規または既存プロジェクトを開きます。停止した preview は停止のまま、言語は再起動後も保持、モバイルにレポート・プロジェクト切替・プロンプト付き端末を追加。Runtime 77/77、OpenCode 2.4.5。",
+  "latest": "v0.1.33 — Security & Polish。glob を override で 14.0.6 に固定（CVE-2026-144291、dev-only、audit 0）、安全な更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0）、chokidar 6/TS 7 は理由付きで延期、7 つの PR をすべてクローズ、screens SVG のテキスト重なりを修正。Runtime 77/77、OpenCode 2.4.5。",
   "quickTitle": "クイックスタート",
   "quickLead": "**クリーンな clone からデスクトップアプリまで 5 コマンド。**",
   "quickAfter": "`npm start` は OLYMPUS を専用のデスクトップウィンドウで開きます。最初のターミナルメッセージが warm セッションを起動し、以降のメッセージは同じコンテキストを再利用します。",

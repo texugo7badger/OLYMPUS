@@ -198,13 +198,13 @@ ${art}`;
     <path d="M196 228 L244 236 L252 268 L214 272 Z" stroke="#D4A574" stroke-opacity="0.25"/>
   </g>`;
   const chat = `  <g>
-    <rect x="600" y="188" width="250" height="40" rx="8" fill="#0B0E14" stroke="#D4A574" stroke-opacity="0.25"/>
-    <text x="614" y="212" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#E8E4DC"${rtl}>Apollo: plan the campaign</text>
-    <rect x="640" y="242" width="280" height="52" rx="8" fill="#0B0E14" stroke="#6BAEB5" stroke-opacity="0.3"/>
-    <text x="654" y="263" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#8A93A6"${rtl}>5 hops · 3 demigods · forecast</text>
-    <text x="654" y="280" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#7BAE8E">$0 free lane · 60 min</text>
-    <text x="614" y="322" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#D4A574"${rtl}>project pinned · aime</text>
-    <text x="614" y="338" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6"${rtl}>no cross-tab context</text>
+    <rect x="450" y="186" width="320" height="38" rx="8" fill="#0B0E14" stroke="#D4A574" stroke-opacity="0.25"/>
+    <text x="464" y="210" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#E8E4DC">Apollo: plan the campaign</text>
+    <rect x="450" y="236" width="320" height="98" rx="8" fill="#0B0E14" stroke="#6BAEB5" stroke-opacity="0.3"/>
+    <text x="464" y="258" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#8A93A6">5 hops · 3 demigods · forecast</text>
+    <text x="464" y="276" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#7BAE8E">$0 free lane · 60 min</text>
+    <text x="464" y="302" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#D4A574">project pinned · aime</text>
+    <text x="464" y="320" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6">no cross-tab context</text>
   </g>`;
   const term = `  <g font-family="ui-monospace, Menlo, monospace" font-size="9">
     <text x="1014" y="196" fill="#7BAE8E">$ olympus start</text>
@@ -226,10 +226,6 @@ ${art}`;
     <text x="228" y="100" fill="#8A93A6">mirante</text>
     <text x="316" y="100" fill="#8A93A6">subalchemy</text>
     <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">4 projects · independent</text>
-    <circle cx="60" cy="120" r="2.5" fill="#67C9E8"/><text x="68" y="123" fill="#8A93A6">planning</text>
-    <circle cx="140" cy="120" r="2.5" fill="#7BAE8E"/><text x="148" y="123" fill="#8A93A6">execution</text>
-    <circle cx="228" cy="120" r="2.5" fill="#D4A574"/><text x="236" y="123" fill="#8A93A6">paused</text>
-    <circle cx="304" cy="120" r="2.5" fill="#D4A574"/><text x="312" y="123" fill="#8A93A6">finished</text>
   </g>`;
   return `<svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.screensTitle)}">
   <rect width="1200" height="420" fill="#0B0E14"/>

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T19:04:24.202389Z",
-  "current": "0.1.32",
+  "updatedAt": "2026-12-07T20:19:10.640454Z",
+  "current": "0.1.33",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.33",
+      "date": "2026-12-07",
+      "title": "Security & Polish",
+      "highlights": [
+        "glob is pinned to 14.0.6 by a root override (GHSA-c6wh-w8c3-cv3g / CVE-2026-144291, dev-only); the lock resolves one patched copy and npm audit reports 0.",
+        "Safe Dependabot updates: better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0. chokidar 6 and the extension TypeScript 7 group are deferred with reasons; all 7 open PRs are closed.",
+        "The screens SVG was re-laid out: no text on a box, four projects named, footer v0.1.33.",
+        "Runtime 77/77; hygiene 9/9; OpenCode 2.4.5."
+      ]
+    },
     {
       "version": "0.1.32",
       "date": "2026-12-07",
