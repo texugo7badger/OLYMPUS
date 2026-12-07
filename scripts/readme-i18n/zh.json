@@ -1,6 +1,6 @@
 {
   "tagline": "低成本。高品质。需要时本地运行。",
-  "latest": "v0.1.30 — Unslop & Design Quality。unslop 技能（CC BY 4.0，Damir Sokolovsky）已为 Athena vendor，并加入 OLYMPUS 覆盖层：方向通过内联 design-review，随后项目 token、八语言 i18n、WCAG 2.2 AA、60 FPS 与截图证据。规则手册将 anti-slop 设为常驻法，/unslop 执行审计 → 方向 → 九轮修改，impeccable 按该方向执行。OpenDesign MCP 经探测后移除：它需要外部 OD_DAEMON_URL 守护进程，在列出工具前即失败；静态参考与 design-wisdom 保留。Runtime 77/77；OpenCode 2.4.5。",
+  "latest": "v0.1.31 — Simple Mode & Eco Onboarding。Settings 以简单模式打开：一个 Simple/Advanced 开关、三个预设（Eco/Balanced/Quality）与 cost guard；Advanced 恢复所有层级、构建器和按神矩阵。引导重新推荐 Eco（GO 用 go-eco，Zen 用 zen-budget），不再推荐 Balanced；Balanced/Quality 仍是保留上限并自动回到 Eco 的限时试用。八语言文案；说明图仅英文。Runtime 77/77；OpenCode 2.4.5。",
   "quickTitle": "快速开始",
   "quickLead": "**从干净克隆到桌面应用，只需五条命令。**",
   "quickAfter": "`npm start` 会在独立桌面窗口中打开 OLYMPUS。第一条终端消息启动 warm 会话；之后每条消息复用同一上下文。",

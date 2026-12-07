@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.30 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.31 · README.fr.md</sub>
 
-> **v0.1.30 — Unslop & Design Quality. La skill unslop (CC BY 4.0, Damir Sokolovsky) est vendorisée pour Athena avec un overlay OLYMPUS : la direction passe par le design-review inline, puis les tokens du projet, l'i18n en huit langues, WCAG 2.2 AA, 60 FPS et une preuve par capture. Le rulebook fait de l'anti-slop une loi, /unslop exécute audit → direction → neuf passes, et impeccable exécute la direction. Le MCP OpenDesign a été testé puis retiré : il exige un daemon externe OD_DAEMON_URL et échouait avant de lister un outil ; les références statiques et design-wisdom restent. Runtime 77/77 ; OpenCode 2.4.5.**
+> **v0.1.31 — Simple Mode & Eco Onboarding. Settings s'ouvre en Simple : un commutateur Simple/Avancé, les trois presets (Eco/Balanced/Quality) et le cost guard ; Avancé rend tous les tiers, le constructeur et la matrice par dieu. L'onboarding recommande de nouveau Eco (go-eco sur GO, zen-budget sur Zen), jamais Balanced ; Balanced/Quality restent des essais limités qui gardent les plafonds et reviennent à Eco. Texte en huit langues ; diagrammes explicatifs en anglais uniquement. Runtime 77/77 ; OpenCode 2.4.5.**
 
 ## Démarrage rapide
 
@@ -76,7 +76,7 @@ La différence n'est pas un coupon de réduction : ce sont des cache hits, le ro
 
 ## Dernière version
 
-v0.1.30 — Unslop & Design Quality. La skill unslop (CC BY 4.0, Damir Sokolovsky) est vendorisée pour Athena avec un overlay OLYMPUS : la direction passe par le design-review inline, puis les tokens du projet, l'i18n en huit langues, WCAG 2.2 AA, 60 FPS et une preuve par capture. Le rulebook fait de l'anti-slop une loi, /unslop exécute audit → direction → neuf passes, et impeccable exécute la direction. Le MCP OpenDesign a été testé puis retiré : il exige un daemon externe OD_DAEMON_URL et échouait avant de lister un outil ; les références statiques et design-wisdom restent. Runtime 77/77 ; OpenCode 2.4.5.
+v0.1.31 — Simple Mode & Eco Onboarding. Settings s'ouvre en Simple : un commutateur Simple/Avancé, les trois presets (Eco/Balanced/Quality) et le cost guard ; Avancé rend tous les tiers, le constructeur et la matrice par dieu. L'onboarding recommande de nouveau Eco (go-eco sur GO, zen-budget sur Zen), jamais Balanced ; Balanced/Quality restent des essais limités qui gardent les plafonds et reviennent à Eco. Texte en huit langues ; diagrammes explicatifs en anglais uniquement. Runtime 77/77 ; OpenCode 2.4.5.
 
 ## Architecture en un coup d'œil
 
@@ -305,4 +305,4 @@ Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)]
 
 </div>
 
-<sub>OLYMPUS v0.1.30 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+<sub>OLYMPUS v0.1.31 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>

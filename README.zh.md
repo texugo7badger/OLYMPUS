@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.30 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.31 · README.zh.md</sub>
 
-> **v0.1.30 — Unslop & Design Quality。unslop 技能（CC BY 4.0，Damir Sokolovsky）已为 Athena vendor，并加入 OLYMPUS 覆盖层：方向通过内联 design-review，随后项目 token、八语言 i18n、WCAG 2.2 AA、60 FPS 与截图证据。规则手册将 anti-slop 设为常驻法，/unslop 执行审计 → 方向 → 九轮修改，impeccable 按该方向执行。OpenDesign MCP 经探测后移除：它需要外部 OD_DAEMON_URL 守护进程，在列出工具前即失败；静态参考与 design-wisdom 保留。Runtime 77/77；OpenCode 2.4.5。**
+> **v0.1.31 — Simple Mode & Eco Onboarding。Settings 以简单模式打开：一个 Simple/Advanced 开关、三个预设（Eco/Balanced/Quality）与 cost guard；Advanced 恢复所有层级、构建器和按神矩阵。引导重新推荐 Eco（GO 用 go-eco，Zen 用 zen-budget），不再推荐 Balanced；Balanced/Quality 仍是保留上限并自动回到 Eco 的限时试用。八语言文案；说明图仅英文。Runtime 77/77；OpenCode 2.4.5。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.30 — Unslop & Design Quality。unslop 技能（CC BY 4.0，Damir Sokolovsky）已为 Athena vendor，并加入 OLYMPUS 覆盖层：方向通过内联 design-review，随后项目 token、八语言 i18n、WCAG 2.2 AA、60 FPS 与截图证据。规则手册将 anti-slop 设为常驻法，/unslop 执行审计 → 方向 → 九轮修改，impeccable 按该方向执行。OpenDesign MCP 经探测后移除：它需要外部 OD_DAEMON_URL 守护进程，在列出工具前即失败；静态参考与 design-wisdom 保留。Runtime 77/77；OpenCode 2.4.5。
+v0.1.31 — Simple Mode & Eco Onboarding。Settings 以简单模式打开：一个 Simple/Advanced 开关、三个预设（Eco/Balanced/Quality）与 cost guard；Advanced 恢复所有层级、构建器和按神矩阵。引导重新推荐 Eco（GO 用 go-eco，Zen 用 zen-budget），不再推荐 Balanced；Balanced/Quality 仍是保留上限并自动回到 Eco 的限时试用。八语言文案；说明图仅英文。Runtime 77/77；OpenCode 2.4.5。
 
 ## 架构一览
 
@@ -305,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.30 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.31 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

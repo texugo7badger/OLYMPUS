@@ -1,6 +1,6 @@
 {
   "tagline": "تكلفة منخفضة. جودة ممتازة. محلي عند الحاجة.",
-  "latest": "v0.1.30 — Unslop & Design Quality. تم تضمين مهارة unslop (CC BY 4.0، Damir Sokolovsky) لـ Athena مع طبقة OLYMPUS: الاتجاه عبر design-review المضمّن، ثم رموز المشروع، وi18n بثماني لغات، وWCAG 2.2 AA، و60 FPS، وإثبات بلقطة شاشة. يجعل الدليل anti-slop قانوناً دائماً، ويشغّل /unslop التدقيق → الاتجاه → تسع مراحل، وينفّذ impeccable الاتجاه. تم فحص OpenDesign MCP وسحبه: يحتاج daemon خارجي OD_DAEMON_URL ويفشل قبل سرد الأدوات؛ تبقى المراجع الثابتة وdesign-wisdom. Runtime 77/77؛ OpenCode 2.4.5.",
+  "latest": "v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع البسيط: مفتاح Simple/Advanced واحد، وثلاثة إعدادات (Eco/Balanced/Quality) وحارس التكلفة؛ ويعيد Advanced كل الفئات والمنشئ ومصفوفة الآلهة. يعود onboarding ليوصي بـ Eco (go-eco على GO، وzen-budget على Zen) ولا يوصي بـ Balanced؛ ويبقى Balanced/Quality تجارب محدودة تحفظ الحدود وتعود إلى Eco. النص بثماني لغات؛ الرسوم التوضيحية بالإنجليزية فقط. Runtime 77/77؛ OpenCode 2.4.5.",
   "quickTitle": "بدء سريع",
   "quickLead": "**خمسة أوامر من استنساخ نظيف إلى تطبيق سطح المكتب.**",
   "quickAfter": "`npm start` يفتح OLYMPUS في نافذة سطح مكتب مستقلة. أول رسالة في الطرفية تبدأ جلسة warm؛ وكل رسالة بعدها تعيد استخدام السياق نفسه.",

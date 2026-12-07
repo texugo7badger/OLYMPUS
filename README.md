@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.30 — Unslop & Design Quality.** The unslop skill is vendored with its CC BY 4.0 credit (Damir Sokolovsky) and an OLYMPUS overlay: the direction goes through the inline design-review card, then project tokens, eight-language i18n, WCAG 2.2 AA, 60 FPS and screenshot evidence. Athena declares it hot, the rulebook makes anti-slop standing law, and `/unslop` runs the audit → direction → nine passes; impeccable executes the chosen direction. The OpenDesign MCP was probed and retired — the package is a client for an external `OD_DAEMON_URL` daemon OLYMPUS never ships, so it failed before listing a tool; the static design references and `design-wisdom.ts` stay. Explanatory diagrams (guide, screens, core-flow) are English-only: localized SVG copies are removed because RTL/CJK text metrics broke them, while headings and alt text stay localized. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
+**v0.1.31 — Simple Mode & Eco Onboarding.** Settings opens in Simple: one Simple/Advanced switch, three presets (Eco, Balanced, Quality) and the cost guard; Advanced restores every tier, the custom builder and the per-god matrix. Eco is the default and the onboarding recommendation again (the status endpoint still recommended Balanced); Balanced and Quality are time-boxed, project-scoped trials that keep the caps and auto-revert. The switch and the preset copy are localized in all eight languages. Explanatory diagrams stay English-only. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
 
 ## Architecture at a glance
 

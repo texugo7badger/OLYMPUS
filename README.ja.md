@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.30 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.31 · README.ja.md</sub>
 
-> **v0.1.30 — Unslop & Design Quality。unslop スキル（CC BY 4.0、Damir Sokolovsky）を Athena 用に vendored し、OLYMPUS オーバーレイを追加：方向性はインライン design-review、次にプロジェクトトークン、8言語 i18n、WCAG 2.2 AA、60 FPS、スクリーンショット証拠。ルールブックで anti-slop を常設ルール化し、/unslop が監査 → 方向性 → 9パスを実行、impeccable がその方向性を実装します。OpenDesign MCP は検証の結果、外部 OD_DAEMON_URL デーモンが必要でツール一覧前に失敗するため削除。静的参照と design-wisdom は残します。Runtime 77/77、OpenCode 2.4.5。**
+> **v0.1.31 — Simple Mode & Eco Onboarding。Settings はシンプルで開きます：Simple/Advanced の 1 スイッチ、Eco/Balanced/Quality の 3 プリセット、cost guard。Advanced で全ティア、ビルダー、神ごとのマトリクスが戻ります。オンボーディングは再び Eco を推奨（GO は go-eco、Zen は zen-budget）し、Balanced は推奨しません。Balanced/Quality はキャップを維持して Eco に戻る期間限定トライアルです。8 言語対応、説明図は英語のみ。Runtime 77/77、OpenCode 2.4.5。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.30 — Unslop & Design Quality。unslop スキル（CC BY 4.0、Damir Sokolovsky）を Athena 用に vendored し、OLYMPUS オーバーレイを追加：方向性はインライン design-review、次にプロジェクトトークン、8言語 i18n、WCAG 2.2 AA、60 FPS、スクリーンショット証拠。ルールブックで anti-slop を常設ルール化し、/unslop が監査 → 方向性 → 9パスを実行、impeccable がその方向性を実装します。OpenDesign MCP は検証の結果、外部 OD_DAEMON_URL デーモンが必要でツール一覧前に失敗するため削除。静的参照と design-wisdom は残します。Runtime 77/77、OpenCode 2.4.5。
+v0.1.31 — Simple Mode & Eco Onboarding。Settings はシンプルで開きます：Simple/Advanced の 1 スイッチ、Eco/Balanced/Quality の 3 プリセット、cost guard。Advanced で全ティア、ビルダー、神ごとのマトリクスが戻ります。オンボーディングは再び Eco を推奨（GO は go-eco、Zen は zen-budget）し、Balanced は推奨しません。Balanced/Quality はキャップを維持して Eco に戻る期間限定トライアルです。8 言語対応、説明図は英語のみ。Runtime 77/77、OpenCode 2.4.5。
 
 ## アーキテクチャ概観
 
@@ -305,4 +305,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.30 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.31 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

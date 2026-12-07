@@ -1030,6 +1030,34 @@ export default function SettingsDialog() {
               </div>
             )}
 
+            {/* v0.1.31 — one obvious mode switch. Simple is the default:
+                three presets and the cost guard; Advanced exposes the full
+                matrix (all tiers, custom builder, per-god rows). */}
+            <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card/40 p-1.5">
+              <div className="flex items-center gap-2">
+                <span className="px-1 text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('settings.mode', language)}</span>
+                <div className="ml-auto flex items-center gap-1 rounded-md border border-olympus-gold/15 bg-olympus-bg p-0.5" role="tablist" aria-label={t('settings.mode', language)}>
+                  {(['simple', 'advanced'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="tab"
+                      aria-selected={simpleMode === (m === 'simple')}
+                      onClick={() => {
+                        const v = m === 'simple';
+                        setSimpleMode(v);
+                        try { localStorage.setItem('olympus:simple-mode', v ? '1' : '0'); } catch { /* private */ }
+                      }}
+                      className={`rounded px-2 py-0.5 text-[9px] font-mono transition-colors ${simpleMode === (m === 'simple') ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-text'}`}
+                    >
+                      {t(m === 'simple' ? 'settings.modeSimple' : 'settings.modeAdvanced', language)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="mt-1 px-1 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">{t('settings.modeHint', language)}</p>
+            </div>
+
             {/* v0.0.32 — Appearance: mode, 12 presets, accent, icon, stable. */}
             <section>
               <div className="flex items-center gap-2 mb-2">
@@ -1187,21 +1215,23 @@ export default function SettingsDialog() {
                     {data.goPlan === 'go' ? 'GO map' : data.goPlan === 'go-teams' ? 'GO Teams map' : 'GO Plus map'}
                   </span>
                 )}
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setBuilderEdit(null);
-                    setBuilderName('');
-                    setBuilderCaps({});
-                    setBuilderGods(undefined);
-                    setOpen(false);
-                    setBuilderOpen(true);
-                  }}
-                  className="ml-auto h-6 px-2 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/10"
-                  aria-label="Build a strategy — pick a model per god"
-                >
-                  <Plus size={11} className="mr-1" /> {t('settings.build', language)}
-                </Button>
+                {!simpleMode && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setBuilderEdit(null);
+                      setBuilderName('');
+                      setBuilderCaps({});
+                      setBuilderGods(undefined);
+                      setOpen(false);
+                      setBuilderOpen(true);
+                    }}
+                    className="ml-auto h-6 px-2 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/10"
+                    aria-label="Build a strategy — pick a model per god"
+                  >
+                    <Plus size={11} className="mr-1" /> {t('settings.build', language)}
+                  </Button>
+                )}
               </div>
               {data && (
                 <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[8px] font-mono text-olympus-text-dim">
@@ -1227,6 +1257,11 @@ export default function SettingsDialog() {
               {data && (!data.burn || data.burn.mode === 'off') && (
                 <p className="mb-2 text-[8px] font-mono leading-relaxed text-olympus-text-dim">{t('surface.policyOff', language)}</p>
               )}
+              {simpleMode && (
+                <p className="mb-2 rounded-md border border-olympus-green/20 bg-olympus-green/5 px-2 py-1.5 text-[8.5px] font-mono leading-relaxed text-olympus-green">
+                  {t('settings.ecoDefault', language)}
+                </p>
+              )}
               <div className="grid grid-cols-3 gap-1.5 mb-2">
                 {activeBlocked && (
                   <div className="col-span-3 flex items-start gap-2 rounded-md border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 p-2">
@@ -1238,7 +1273,7 @@ export default function SettingsDialog() {
                     </div>
                   </div>
                 )}
-                {goStrategies.map(s => {
+                {(simpleMode ? goStrategies.filter(s => ['go-eco', 'go-balanced', 'go-quality'].includes(s.id)) : goStrategies).map(s => {
                   const isActive = strategy === s.id;
                   const req = strategyApiRequirement(s.id);
                   const blocked = req ? data?.auth?.[req.kind] === false : false;
@@ -1287,7 +1322,7 @@ export default function SettingsDialog() {
                   );
                 })}
               </div>
-              {customStrategies.length > 0 && (
+              {!simpleMode && customStrategies.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {customStrategies.map(s => {
                     const isActive = strategy === s.id;
@@ -1438,10 +1473,6 @@ export default function SettingsDialog() {
                 </span>
               </div>
               <div className="mb-2 space-y-1 rounded-md border border-olympus-gold/10 bg-olympus-card/40 p-2 text-[9px] font-mono text-olympus-text-dim">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={simpleMode} onChange={(e) => { const v = e.target.checked; setSimpleMode(v); try { localStorage.setItem('olympus:simple-mode', v ? '1' : '0'); } catch {} }} className="accent-olympus-gold" />
-                  <span>{t('settings.simpleMode', language)}</span>
-                </label>
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={interviewEnabled} onChange={(e) => { const v = e.target.checked; setInterviewEnabled(v); try { localStorage.setItem('olympus:interview-enabled', v ? '1' : '0'); } catch {} }} className="accent-olympus-gold" />
                   <span>{t('settings.interviewPrompt', language)}</span>

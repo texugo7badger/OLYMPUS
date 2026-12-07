@@ -2540,7 +2540,9 @@ if (!gotLock) {
         const cleanupScript = join(sourceRoot, 'scripts', 'olympus-cleanup.mjs');
         if (existsSync(cleanupScript)) {
           execFileSync(process.execPath, [cleanupScript, '--boot'], {
-            env: { ...process.env, OLYMPUS_ROOT: sourceRoot },
+            // process.execPath is Electron here; RUN_AS_NODE makes it
+            // behave as Node so the .mjs reaper runs, not a second app.
+            env: { ...process.env, OLYMPUS_ROOT: sourceRoot, ELECTRON_RUN_AS_NODE: '1' },
             stdio: 'ignore',
             timeout: 6_000,
           });
@@ -2777,7 +2779,9 @@ if (!gotLock) {
       const cleanupScript = join(sourceRoot, 'scripts', 'olympus-cleanup.mjs');
       if (existsSync(cleanupScript)) {
         execFileSync(process.execPath, [cleanupScript, '--boot'], {
-          env: { ...process.env, OLYMPUS_ROOT: sourceRoot },
+          // process.execPath is Electron here; RUN_AS_NODE makes it behave
+          // as Node so the .mjs reaper runs instead of opening a second app.
+          env: { ...process.env, OLYMPUS_ROOT: sourceRoot, ELECTRON_RUN_AS_NODE: '1' },
           stdio: 'ignore',
           timeout: 6_000,
         });

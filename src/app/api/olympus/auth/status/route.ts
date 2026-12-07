@@ -100,15 +100,18 @@ export async function GET() {
   const activeStrategy = readActiveStrategy();
 
   // Determine recommended strategy
-  let recommendedStrategy = 'go-balanced';
+  // v0.1.31 — Eco is the default recommendation. Balanced/Quality are
+  // time-boxed trials, never the onboarding default (v0.1.28 made Eco the
+  // single spend policy; a Balanced recommendation contradicted it).
+  let recommendedStrategy = 'go-eco';
   let recommendedReason = '';
 
   if (goPlan.configured) {
-    recommendedStrategy = 'go-balanced';
-    recommendedReason = 'GO plan detected — use go-balanced for the full 71-agent OLYMPUS experience. Switch to go-budget for savings, go-max-quality for best sustainable quality, or go-ultra for the maximum verified quality (highest burn).';
+    recommendedStrategy = 'go-eco';
+    recommendedReason = 'GO plan detected — Eco is the default: the lowest list value with a quality floor, and the caps stay enforced. Balanced and Quality are time-boxed, project-scoped trials that auto-revert to Eco; Advanced can still pick any tier.';
   } else if (zenPlan.configured) {
-    recommendedStrategy = 'zen-balanced';
-    recommendedReason = 'OpenCode Zen detected — use zen-balanced for the full 71-agent OLYMPUS experience on pay-as-you-go models (no request caps). Zero-retention, charged per request.';
+    recommendedStrategy = 'zen-budget';
+    recommendedReason = 'OpenCode Zen detected — zen-budget is the economy default on pay-as-you-go models (no request caps, zero retention, charged per request). Balance/Quality are time-boxed trials.';
   } else {
     recommendedStrategy = 'local';
     recommendedReason = 'No GO or ZEN plan detected. The zero-cost path is the LOCAL lane (your own hardware — Ollama / LM Studio / vLLM / llama.cpp / any OpenAI-compatible endpoint). You can also build a custom strategy from any provider registered in OpenCode (free endpoints included, with a speed/limit warning).';

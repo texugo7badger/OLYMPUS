@@ -1,6 +1,6 @@
 {
   "tagline": "Bajo coste. Excelente calidad. Local cuando lo necesitas.",
-  "latest": "v0.1.30 — Unslop & Design Quality. La skill unslop (CC BY 4.0, Damir Sokolovsky) está vendorizada para Athena con un overlay OLYMPUS: la dirección pasa por el design-review inline, luego tokens del proyecto, i18n en ocho idiomas, WCAG 2.2 AA, 60 FPS y evidencia por captura. El rulebook convierte el anti-slop en ley, /unslop corre auditoría → dirección → nueve pasadas, e impeccable ejecuta la dirección. El MCP OpenDesign fue probado y retirado: exige un daemon externo OD_DAEMON_URL y fallaba antes de listar herramientas; las referencias estáticas y design-wisdom se quedan. Runtime 77/77; OpenCode 2.4.5.",
+  "latest": "v0.1.31 — Simple Mode & Eco Onboarding. Settings abre en Simple: un interruptor Simple/Avanzado, los tres presets (Eco/Balanced/Quality) y el cost guard; Avanzado devuelve todos los tiers, el constructor y la matriz por dios. El onboarding vuelve a recomendar Eco (go-eco en GO, zen-budget en Zen), nunca Balanced; Balanced/Quality siguen como pruebas limitadas que mantienen los límites y vuelven a Eco. Texto en ocho idiomas; diagramas explicativos solo en inglés. Runtime 77/77; OpenCode 2.4.5.",
   "quickTitle": "Inicio rápido",
   "quickLead": "**Cinco comandos desde un clon limpio hasta la app de escritorio.**",
   "quickAfter": "`npm start` abre OLYMPUS en su propia ventana de escritorio. El primer mensaje de la terminal inicia la sesión warm; todos los siguientes reutilizan el mismo contexto.",

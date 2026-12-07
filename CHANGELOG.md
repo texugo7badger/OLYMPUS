@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.31] — 2026-12-07
+
+### Simple Mode & Eco Onboarding
+
+- **One switch, fewer defaults.** Settings opens in **Simple**: a single Simple/Advanced control at the top, the three presets that matter (Eco, Balanced, Quality) and the cost guard. **Advanced** restores every tier (including Ultra/Zen), the custom strategy builder and the per-god matrix. The per-god grid stays hidden in Simple.
+- **Eco is the onboarding default again.** `/api/olympus/auth/status` recommended `go-balanced` and applied it during onboarding, contradicting the v0.1.28 Eco single-spend policy. It now recommends `go-eco` on GO and `zen-budget` on Zen; Balanced/Quality remain time-boxed, project-scoped trials that keep the caps and auto-revert to Eco.
+- **The preset copy is honest.** Simple mode states that Eco is the lowest list value with a quality floor, and that Balanced/Quality are trials — not a silent spend increase.
+- **Eight languages.** The mode switch, its hint and the Eco-default copy are localized (en, pt-BR, es, fr, de, ja, zh, ar), including the Arabic dictionary.
+- Runtime: 77/77 suites (42 public); hygiene 9/9; OpenCode 2.4.5.
+
 ## [v0.1.30] — 2026-12-07
 
 ### Unslop & Design Quality

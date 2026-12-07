@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.30 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.31 · README.ar.md</sub>
 
-> **v0.1.30 — Unslop & Design Quality. تم تضمين مهارة unslop (CC BY 4.0، Damir Sokolovsky) لـ Athena مع طبقة OLYMPUS: الاتجاه عبر design-review المضمّن، ثم رموز المشروع، وi18n بثماني لغات، وWCAG 2.2 AA، و60 FPS، وإثبات بلقطة شاشة. يجعل الدليل anti-slop قانوناً دائماً، ويشغّل /unslop التدقيق → الاتجاه → تسع مراحل، وينفّذ impeccable الاتجاه. تم فحص OpenDesign MCP وسحبه: يحتاج daemon خارجي OD_DAEMON_URL ويفشل قبل سرد الأدوات؛ تبقى المراجع الثابتة وdesign-wisdom. Runtime 77/77؛ OpenCode 2.4.5.**
+> **v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع البسيط: مفتاح Simple/Advanced واحد، وثلاثة إعدادات (Eco/Balanced/Quality) وحارس التكلفة؛ ويعيد Advanced كل الفئات والمنشئ ومصفوفة الآلهة. يعود onboarding ليوصي بـ Eco (go-eco على GO، وzen-budget على Zen) ولا يوصي بـ Balanced؛ ويبقى Balanced/Quality تجارب محدودة تحفظ الحدود وتعود إلى Eco. النص بثماني لغات؛ الرسوم التوضيحية بالإنجليزية فقط. Runtime 77/77؛ OpenCode 2.4.5.**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.30 — Unslop & Design Quality. تم تضمين مهارة unslop (CC BY 4.0، Damir Sokolovsky) لـ Athena مع طبقة OLYMPUS: الاتجاه عبر design-review المضمّن، ثم رموز المشروع، وi18n بثماني لغات، وWCAG 2.2 AA، و60 FPS، وإثبات بلقطة شاشة. يجعل الدليل anti-slop قانوناً دائماً، ويشغّل /unslop التدقيق → الاتجاه → تسع مراحل، وينفّذ impeccable الاتجاه. تم فحص OpenDesign MCP وسحبه: يحتاج daemon خارجي OD_DAEMON_URL ويفشل قبل سرد الأدوات؛ تبقى المراجع الثابتة وdesign-wisdom. Runtime 77/77؛ OpenCode 2.4.5.
+v0.1.31 — Simple Mode & Eco Onboarding. يفتح Settings في الوضع البسيط: مفتاح Simple/Advanced واحد، وثلاثة إعدادات (Eco/Balanced/Quality) وحارس التكلفة؛ ويعيد Advanced كل الفئات والمنشئ ومصفوفة الآلهة. يعود onboarding ليوصي بـ Eco (go-eco على GO، وzen-budget على Zen) ولا يوصي بـ Balanced؛ ويبقى Balanced/Quality تجارب محدودة تحفظ الحدود وتعود إلى Eco. النص بثماني لغات؛ الرسوم التوضيحية بالإنجليزية فقط. Runtime 77/77؛ OpenCode 2.4.5.
 
 ## البنية في لمحة
 
@@ -307,6 +307,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.30 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.31 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

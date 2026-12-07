@@ -119,10 +119,19 @@ function killGroup(pid) {
 if (!DRY) try {
   const paused = readJson(path.join(HOME, 'atlas-paused.json'), {});
   const slugs = new Set();
-  for (const e of readJson(path.join(HOME, 'hop-servers.json'), [])) slugs.add(path.basename(String(e.lane || '')));
-  for (const f of fs.readdirSync(path.join(HOME, 'supervisor'))) {
-    if (f.endsWith('.json')) slugs.add(f.slice(0, -5));
+  // Only a LIVE lane server or walker is a campaign we are stopping. Pausing
+  // every historical supervisor file also paused dead fixtures/test lanes
+  // (v0.1.31); registration alone is not evidence of a running campaign.
+  for (const e of readJson(path.join(HOME, 'hop-servers.json'), [])) {
+    if (alive(Number(e.pid))) slugs.add(path.basename(String(e.lane || '')));
   }
+  try {
+    for (const f of fs.readdirSync(path.join(HOME, 'supervisor'))) {
+      if (!f.endsWith('.json')) continue;
+      const st = readJson(path.join(HOME, 'supervisor', f), null);
+      if (st?.pid && alive(Number(st.pid))) slugs.add(f.slice(0, -5));
+    }
+  } catch { /* no supervisors */ }
   for (const slug of slugs) if (slug) paused[slug] = { at: new Date().toISOString(), reason: 'OLYMPUS cleanup — campaign stopped' };
   fs.mkdirSync(HOME, { recursive: true });
   fs.writeFileSync(path.join(HOME, 'atlas-paused.json'), JSON.stringify(paused, null, 2) + '\n', { mode: 0o600 });

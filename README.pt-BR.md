@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.30 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.31 · README.pt-BR.md</sub>
 
-> **v0.1.30 — Unslop & Design Quality. A skill unslop (CC BY 4.0, Damir Sokolovsky) está vendorizada para a Athena com um overlay OLYMPUS: a direção passa pelo design-review inline, depois tokens do projeto, i18n em oito idiomas, WCAG 2.2 AA, 60 FPS e evidência por screenshot. O rulebook torna o anti-slop lei, /unslop corre auditoria → direção → nove passes, e o impeccable executa a direção. O MCP OpenDesign foi sondado e retirado: exige um daemon externo OD_DAEMON_URL e falhava antes de listar ferramentas; as referências estáticas e o design-wisdom ficam. Runtime 77/77; OpenCode 2.4.5.**
+> **v0.1.31 — Simple Mode & Eco Onboarding. O Settings abre em Simples: um interruptor Simples/Avançado, os três presets (Eco/Balanced/Quality) e o cost guard; o Avançado devolve todos os tiers, o construtor e a grade por deus. O onboarding volta a recomendar Eco (go-eco no GO, zen-budget no Zen), nunca Balanced; Balanced/Quality seguem como testes limitados que mantêm os caps e voltam ao Eco. Texto em oito idiomas; diagramas explicativos só em inglês. Runtime 77/77; OpenCode 2.4.5.**
 
 ## Início rápido
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-v0.1.30 — Unslop & Design Quality. A skill unslop (CC BY 4.0, Damir Sokolovsky) está vendorizada para a Athena com um overlay OLYMPUS: a direção passa pelo design-review inline, depois tokens do projeto, i18n em oito idiomas, WCAG 2.2 AA, 60 FPS e evidência por screenshot. O rulebook torna o anti-slop lei, /unslop corre auditoria → direção → nove passes, e o impeccable executa a direção. O MCP OpenDesign foi sondado e retirado: exige um daemon externo OD_DAEMON_URL e falhava antes de listar ferramentas; as referências estáticas e o design-wisdom ficam. Runtime 77/77; OpenCode 2.4.5.
+v0.1.31 — Simple Mode & Eco Onboarding. O Settings abre em Simples: um interruptor Simples/Avançado, os três presets (Eco/Balanced/Quality) e o cost guard; o Avançado devolve todos os tiers, o construtor e a grade por deus. O onboarding volta a recomendar Eco (go-eco no GO, zen-budget no Zen), nunca Balanced; Balanced/Quality seguem como testes limitados que mantêm os caps e voltam ao Eco. Texto em oito idiomas; diagramas explicativos só em inglês. Runtime 77/77; OpenCode 2.4.5.
 
 ## Arquitetura num relance
 
@@ -305,4 +305,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.30 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.31 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
