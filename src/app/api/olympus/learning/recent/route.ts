@@ -248,7 +248,7 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         id: `mcp:${name}`,
         type: 'mcp',
         name,
-        god: /design|originkit|figma|shadcn|opendesign/.test(name) ? 'athena' : /postgres|docker|kubernetes|rea/.test(name) ? 'persephone' : 'hermes',
+        god: /design|originkit|figma|shadcn/.test(name) ? 'athena' : /postgres|docker|kubernetes|rea/.test(name) ? 'persephone' : 'hermes',
         ts: o.lastUsed ?? st.mtime.toISOString(),
         summary: o.samples > 0
           ? `${o.successes}/${o.samples} conclusões (${Math.round((rate ?? 0) * 100)}%) — lane viva equipada por dispatch`

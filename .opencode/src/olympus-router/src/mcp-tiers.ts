@@ -95,11 +95,6 @@ export const GOD_MCP_TIERS: Record<string, GodMcpTiers> = {
       { server: 'playwright', domains: ['frontend', 'ui', 'testing'] },
     ],
     warm: [
-      // opendesign — free, open-source, BYOK design-systems MCP (the
-      // no-charge stand-in for the paid "magic" MCP): 71+ production design
-      // systems queried on-demand via od_list_projects + od_get_project.
-      // Low token cost.
-      { server: 'opendesign', domains: ['frontend', 'design', 'design-system'] },
       { server: 'figma', domains: ['frontend', 'design'] },
       { server: 'shadcn', domains: ['frontend', 'design-system'] },
     ],

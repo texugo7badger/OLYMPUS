@@ -129,7 +129,7 @@ function build(code) {
   add(BOX(1220, 572, 520, 330, '#6BAEB5'));
   add(T(1242, 602, L.realTitle, { size: 15, weight: 700, fill: '#6BAEB5' }));
   add(T(1242, 630, '71 agents · 39 curated MCP tools · 8 languages', { size: 10.5, fill: '#D6DEE5' }));
-  add(T(1242, 650, 'OpenCode 2.4.5 · 72/72 stable · 53/53 runtime · 9/9 hygiene', { size: 10.5, fill: '#D6DEE5' }));
+  add(T(1242, 650, 'OpenCode 2.4.5 · 77/77 stable · 9/9 hygiene', { size: 10.5, fill: '#D6DEE5' }));
   add(T(1242, 676, 'AIME example: 9 hops · p90 4h54 · 1/9 at capture', { size: 10.5, fill: '#D6DEE5' }));
   add(T(1242, 696, 'Long hops are real: 20 min base, 40 min hard cap.', { size: 10, fill: '#8A93A6' }));
   add(T(1242, 716, 'Only a hop still producing output is extended.', { size: 10, fill: '#8A93A6' }));
@@ -148,9 +148,14 @@ function build(code) {
 }
 
 fs.mkdirSync(path.join(ROOT, 'public', 'diagrams'), { recursive: true });
+// v0.1.30 — English only. A localized core-flow SVG is a layout bug
+// multiplier (RTL/CJK metrics); the README keeps localized headings and alt
+// text, the drawing stays English.
 for (const code of LANGS) {
-  const file = path.join(ROOT, 'public', 'diagrams', `core-flow-${code}.svg`);
-  fs.writeFileSync(file, build(code));
-  console.log('wrote', path.relative(ROOT, file));
+  if (code === 'en') continue;
+  try { fs.unlinkSync(path.join(ROOT, 'public', 'diagrams', `core-flow-${code}.svg`)); } catch { /* gone */ }
 }
-console.log(`core-flow: ${LANGS.length} localized SVGs · v${VERSION}`);
+const file = path.join(ROOT, 'public', 'diagrams', 'core-flow-en.svg');
+fs.writeFileSync(file, build('en'));
+console.log('wrote', path.relative(ROOT, file));
+console.log(`core-flow: 1 English SVG · v${VERSION}`);

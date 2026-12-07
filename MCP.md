@@ -66,7 +66,12 @@ Every other shipped server is **off** with an honest requirement:
 - **app**: `godot`, `blender`, `rea`
 - **binary**: `mcp-gateway`
 - **optional/heavy**: `chrome-devtools`, `playwright`, `serena`, `tamp`,
-  `nakkas`, `shadcn`, `opendesign`, `pollinations`
+  `nakkas`, `shadcn`, `pollinations`
+
+`opendesign` was **retired in v0.1.30**: the npm package is a client for an
+external OpenDesign daemon (`OD_DAEMON_URL`) that OLYMPUS never shipped, so it
+failed before listing a tool. The static design-system references and
+`src/lib/design-wisdom.ts` remain; the unslop skill carries the design method.
 
 ## Commands
 

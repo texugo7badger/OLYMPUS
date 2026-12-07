@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.29 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.30 · README.zh.md</sub>
 
-> **v0.1.29 — Clean Close & Clarity。关闭 OLYMPUS 现在会停止 walker、lane server、preview、Playwright/Chromium、OpenCode 与 Terminal Bridge；X 真正退出，tray 为 opt-in。启动 reaper 清理残留进程。全局 Eco 是唯一来源，header 不再显示旧的 Balanced。访谈为 opt-in，Simple mode 隐藏按神网格，terminal 显示项目/每跳策略与模型，Benchmarks 有 Global/This project。OpenCode 2.4.5；runtime 76/76。**
+> **v0.1.30 — Unslop & Design Quality。unslop 技能（CC BY 4.0，Damir Sokolovsky）已为 Athena vendor，并加入 OLYMPUS 覆盖层：方向通过内联 design-review，随后项目 token、八语言 i18n、WCAG 2.2 AA、60 FPS 与截图证据。规则手册将 anti-slop 设为常驻法，/unslop 执行审计 → 方向 → 九轮修改，impeccable 按该方向执行。OpenDesign MCP 经探测后移除：它需要外部 OD_DAEMON_URL 守护进程，在列出工具前即失败；静态参考与 design-wisdom 保留。Runtime 77/77；OpenCode 2.4.5。**
 
 ## 快速开始
 
@@ -29,7 +29,7 @@ npm run build:app
 npm start
 ```
 
-<p align="center"><img src="public/diagrams/guide-zh.svg" alt="OLYMPUS 快速开始指南" width="100%"></p>
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS 快速开始指南" width="100%"></p>
 
 `npm start` 会在独立桌面窗口中打开 OLYMPUS。第一条终端消息启动 warm 会话；之后每条消息复用同一上下文。
 
@@ -54,7 +54,7 @@ OLYMPUS 应用的真实截图，打开三个项目：独立标签页、按项目
 
 </div>
 
-<p align="center"><img src="public/diagrams/screens-zh.svg" alt="大脑图谱与 Apollo 聊天" width="100%"></p>
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="大脑图谱与 Apollo 聊天" width="100%"></p>
 
 ## 什么是 OLYMPUS？
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.29 — Clean Close & Clarity。关闭 OLYMPUS 现在会停止 walker、lane server、preview、Playwright/Chromium、OpenCode 与 Terminal Bridge；X 真正退出，tray 为 opt-in。启动 reaper 清理残留进程。全局 Eco 是唯一来源，header 不再显示旧的 Balanced。访谈为 opt-in，Simple mode 隐藏按神网格，terminal 显示项目/每跳策略与模型，Benchmarks 有 Global/This project。OpenCode 2.4.5；runtime 76/76。
+v0.1.30 — Unslop & Design Quality。unslop 技能（CC BY 4.0，Damir Sokolovsky）已为 Athena vendor，并加入 OLYMPUS 覆盖层：方向通过内联 design-review，随后项目 token、八语言 i18n、WCAG 2.2 AA、60 FPS 与截图证据。规则手册将 anti-slop 设为常驻法，/unslop 执行审计 → 方向 → 九轮修改，impeccable 按该方向执行。OpenDesign MCP 经探测后移除：它需要外部 OD_DAEMON_URL 守护进程，在列出工具前即失败；静态参考与 design-wisdom 保留。Runtime 77/77；OpenCode 2.4.5。
 
 ## 架构一览
 
@@ -92,7 +92,7 @@ v0.1.29 — Clean Close & Clarity。关闭 OLYMPUS 现在会停止 walker、lane
 
 ## OLYMPUS — 一次调用，端到端
 
-<img src="public/diagrams/core-flow-zh.svg" alt="OLYMPUS — 一次调用，端到端" width="100%">
+<img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS — 一次调用，端到端" width="100%">
 
 ## Token 经济
 
@@ -305,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.29 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.30 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

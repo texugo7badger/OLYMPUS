@@ -24,6 +24,7 @@ last_updated: 2026-07-24
 - `impeccable` (craft sub-command) — impeccable repo (auto-upgrades model to kimi-k3; full skill with 32 reference files, CLI, scripts)
 - `impeccable` (shape sub-command) — impeccable repo
 - `impeccable` (audit sub-command) — impeccable repo
+- `unslop` — heydamir/unslop (CC BY 4.0, vendored; audit → direction → nine passes)
 - `frontend-patterns` — ECC repo
 - `frontend-a11y` — ECC repo
 - `design-system` — ECC repo

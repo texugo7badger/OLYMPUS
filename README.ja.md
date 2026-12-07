@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.29 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.30 · README.ja.md</sub>
 
-> **v0.1.29 — Clean Close & Clarity。OLYMPUS を閉じると walker、lane server、preview、Playwright/Chromium、OpenCode、Terminal Bridge をすべて停止します。X は本当に終了し、tray は opt-in です。起動時 reaper が残存プロセスを掃除します。Global Eco が唯一のソースで、header に古い Balanced は出ません。インタビューは opt-in、Simple mode は god ごとのグリッドを隠し、terminal はプロジェクト/ホップごとの戦略・モデルを表示、Benchmarks は Global/This project。OpenCode 2.4.5、runtime 76/76。**
+> **v0.1.30 — Unslop & Design Quality。unslop スキル（CC BY 4.0、Damir Sokolovsky）を Athena 用に vendored し、OLYMPUS オーバーレイを追加：方向性はインライン design-review、次にプロジェクトトークン、8言語 i18n、WCAG 2.2 AA、60 FPS、スクリーンショット証拠。ルールブックで anti-slop を常設ルール化し、/unslop が監査 → 方向性 → 9パスを実行、impeccable がその方向性を実装します。OpenDesign MCP は検証の結果、外部 OD_DAEMON_URL デーモンが必要でツール一覧前に失敗するため削除。静的参照と design-wisdom は残します。Runtime 77/77、OpenCode 2.4.5。**
 
 ## クイックスタート
 
@@ -29,7 +29,7 @@ npm run build:app
 npm start
 ```
 
-<p align="center"><img src="public/diagrams/guide-ja.svg" alt="OLYMPUS クイックスタートガイド" width="100%"></p>
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS クイックスタートガイド" width="100%"></p>
 
 `npm start` は OLYMPUS を専用のデスクトップウィンドウで開きます。最初のターミナルメッセージが warm セッションを起動し、以降のメッセージは同じコンテキストを再利用します。
 
@@ -54,7 +54,7 @@ chmod +x OLYMPUS-*.AppImage
 
 </div>
 
-<p align="center"><img src="public/diagrams/screens-ja.svg" alt="脳のアトラスとアポロンとのチャット" width="100%"></p>
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="脳のアトラスとアポロンとのチャット" width="100%"></p>
 
 ## OLYMPUS とは
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.29 — Clean Close & Clarity。OLYMPUS を閉じると walker、lane server、preview、Playwright/Chromium、OpenCode、Terminal Bridge をすべて停止します。X は本当に終了し、tray は opt-in です。起動時 reaper が残存プロセスを掃除します。Global Eco が唯一のソースで、header に古い Balanced は出ません。インタビューは opt-in、Simple mode は god ごとのグリッドを隠し、terminal はプロジェクト/ホップごとの戦略・モデルを表示、Benchmarks は Global/This project。OpenCode 2.4.5、runtime 76/76。
+v0.1.30 — Unslop & Design Quality。unslop スキル（CC BY 4.0、Damir Sokolovsky）を Athena 用に vendored し、OLYMPUS オーバーレイを追加：方向性はインライン design-review、次にプロジェクトトークン、8言語 i18n、WCAG 2.2 AA、60 FPS、スクリーンショット証拠。ルールブックで anti-slop を常設ルール化し、/unslop が監査 → 方向性 → 9パスを実行、impeccable がその方向性を実装します。OpenDesign MCP は検証の結果、外部 OD_DAEMON_URL デーモンが必要でツール一覧前に失敗するため削除。静的参照と design-wisdom は残します。Runtime 77/77、OpenCode 2.4.5。
 
 ## アーキテクチャ概観
 
@@ -92,7 +92,7 @@ v0.1.29 — Clean Close & Clarity。OLYMPUS を閉じると walker、lane server
 
 ## OLYMPUS — 1回の呼び出しを端から端まで
 
-<img src="public/diagrams/core-flow-ja.svg" alt="OLYMPUS — 1回の呼び出しを端から端まで" width="100%">
+<img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS — 1回の呼び出しを端から端まで" width="100%">
 
 ## トークン経済
 
@@ -305,4 +305,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.29 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.30 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

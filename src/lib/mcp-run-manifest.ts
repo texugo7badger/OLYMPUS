@@ -2,7 +2,7 @@
  * mcp-run-manifest.ts — v0.0.30 (#B3).
  *
  * THE SPECIMEN (AIME, 2026-10-31): the lane spawned 16 MCP servers / 107
- * tools for every hop, including tamp/serena/opendesign/postgres/docker,
+ * tools for every hop, including tamp/serena/postgres/docker,
  * while the plan declared only four (chrome-devtools, context7, nakkas,
  * playwright). The unused fleet burned startup time and tool-schema tokens;
  * the broken ones poisoned the run log.

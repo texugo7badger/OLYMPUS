@@ -6,8 +6,9 @@
  * decision layer: the principles that change a direction, plus the token
  * recipes of the reference systems designers actually recognize.
  *
- * The full charter still lives in the `opendesign` MCP lane (Athena) and in
- * `.opencode/skills/`; this file is the user-facing, one-click layer.
+ * v0.1.30 — the `opendesign` MCP is retired (it required an external
+ * OD_DAEMON_URL that OLYMPUS never shipped). This file is the self-contained,
+ * one-click layer; the vendored skills carry the long-form theory.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */

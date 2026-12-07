@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.29 — Clean Close & Clarity.** Closing OLYMPUS now stops the whole tree: detached walkers, lane servers, previews, Playwright/Chromium and tunnels; X means quit, and "keep running in tray" is an explicit choice. A boot reaper clears survivors from a previous crash. Global Eco is the single strategy source: the Cost header no longer shows a stale Balanced, the interview is opt-in (Settings toggle), and the default follows the global Eco strategy. Every terminal shows the project strategy + active god model, and each delegation/hop line names the model; Benchmarks gained **Global / This project** scopes, and Simple mode hides the per-god grid for a calmer Settings. Full battery: 76/76; hygiene 9/9; OpenCode 2.4.5.
+**v0.1.30 — Unslop & Design Quality.** The unslop skill is vendored with its CC BY 4.0 credit (Damir Sokolovsky) and an OLYMPUS overlay: the direction goes through the inline design-review card, then project tokens, eight-language i18n, WCAG 2.2 AA, 60 FPS and screenshot evidence. Athena declares it hot, the rulebook makes anti-slop standing law, and `/unslop` runs the audit → direction → nine passes; impeccable executes the chosen direction. The OpenDesign MCP was probed and retired — the package is a client for an external `OD_DAEMON_URL` daemon OLYMPUS never ships, so it failed before listing a tool; the static design references and `design-wisdom.ts` stay. Explanatory diagrams (guide, screens, core-flow) are English-only: localized SVG copies are removed because RTL/CJK text metrics broke them, while headings and alt text stay localized. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
 
 ## Architecture at a glance
 
@@ -134,8 +134,8 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**76 PASS / 0 FAIL / 0 declared skip** across 76 suites is the v0.1.29 stable
-gate (41 public in a clean clone; the tracked-local suites need the live
+**77 PASS / 0 FAIL / 0 declared skip** across 77 suites is the v0.1.30 stable
+gate (42 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.17 gate was 72/72.
 `npm run hygiene -- --battery` runs all nine gates (typescript, lint, docs,
 i18n, strategy-sync, privacy, suite-manifest, audit-high, extension-audit).
@@ -384,7 +384,7 @@ OLYMPUS is licensed under the [GNU Affero General Public License v3 or later](LI
 - **Network use triggers source disclosure** — if you modify OLYMPUS and expose it to users over a network, you MUST offer those users the source code of your modified version (AGPL-3.0 §13).
 - **Derivative works must also be AGPL-3.0-or-later.** You cannot relicense OLYMPUS under a proprietary or permissive license.
 
-Vendored code (ECC, OpenDesign, superpowers, caveman, impeccable, context-cache, go-cache recipe) retains its upstream license (MIT or Apache-2.0). See [CREDITS.md](CREDITS.md).
+Vendored code (ECC, OpenDesign, Unslop, superpowers, caveman, impeccable, context-cache, go-cache recipe) retains its upstream license (MIT, Apache-2.0 or CC BY 4.0). See [CREDITS.md](CREDITS.md).
 
 ### Contributing
 

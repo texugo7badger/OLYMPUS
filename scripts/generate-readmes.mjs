@@ -259,7 +259,7 @@ ${t.quickLead}
 
 ${INSTALL}
 
-<p align="center"><img src="public/diagrams/guide-${code}.svg" alt="${t.guideAlt}" width="100%"></p>
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="${t.guideAlt}" width="100%"></p>
 
 ${t.quickAfter}
 
@@ -281,7 +281,7 @@ ${t.screensLead}
 
 </div>
 
-<p align="center"><img src="public/diagrams/screens-${code}.svg" alt="${t.screensAlt}" width="100%"></p>
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="${t.screensAlt}" width="100%"></p>
 
 ## ${t.whatTitle}
 
@@ -319,7 +319,7 @@ ${t.walkP}
 
 ## ${CORE[code].title}
 
-<img src="public/diagrams/core-flow-${code}.svg" alt="${CORE[code].title}" width="100%">
+<img src="public/diagrams/core-flow-en.svg" alt="${CORE[code].title}" width="100%">
 
 ## ${t.tokenTitle}
 
@@ -499,16 +499,23 @@ function langSvg(native, code) {
 }
 
 fs.mkdirSync(path.join(ROOT, 'public', 'diagrams'), { recursive: true });
+// v0.1.30 — explanatory diagrams are ENGLISH ONLY. Localized SVG copies
+// broke under RTL/CJK text metrics and multiplied the surface that had to be
+// restamped. The language buttons stay localized (they are selectors, not
+// explanations); every README links the same English guide/screens/core-flow.
+const explain = ['guide', 'screens', 'core-flow'];
 for (const l of LANGS) {
   fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `lang-${l.code}.svg`), langSvg(l.native, l.code));
-  fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `guide-${l.code}.svg`), guideSvg(l.code));
-  fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `screens-${l.code}.svg`), screensSvg(l.code));
   if (l.code !== 'en') {
+    for (const kind of explain) {
+      try { fs.unlinkSync(path.join(ROOT, 'public', 'diagrams', `${kind}-${l.code}.svg`)); } catch { /* already gone */ }
+    }
     fs.writeFileSync(path.join(ROOT, l.file), readme(l.code));
     console.log('wrote', l.file);
   }
 }
-// v0.1.25 — the detailed core-flow infographic, one per language, stamped
-// with the same VERSION as the READMEs.
+fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', 'guide-en.svg'), guideSvg('en'));
+fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', 'screens-en.svg'), screensSvg('en'));
+// The detailed core-flow infographic, English only, stamped with VERSION.
 execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'core-flow-svg.mjs')], { stdio: 'inherit' });
-console.log(`wrote 8 language buttons + 8 guide SVGs + 8 screens SVGs + 8 core-flow SVGs · v${VERSION}`);
+console.log(`wrote 8 language buttons + English guide/screens/core-flow SVGs · v${VERSION}`);

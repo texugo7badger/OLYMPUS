@@ -118,7 +118,7 @@ const GOD_DISPATCH_CATALOG: Record<string, {
       { task: '2D asset crafting (vector-first SVG, the forge canvas, design tokens)', agent: '2d-asset-designer' },
     ],
     skills: ['frontend-patterns', 'frontend-a11y', 'impeccable', 'design-system', 'brand-guidelines', 'verification-before-completion', 'dispatching-parallel-agents'],
-    mcps: ['chrome-devtools', 'playwright', 'nakkas', 'figma', 'opendesign', 'shadcn', 'originkit'],
+    mcps: ['chrome-devtools', 'playwright', 'nakkas', 'figma', 'shadcn', 'originkit'],
   },
   dionysus: {
     // Dionysus = QA & TESTING. TDD, E2E, evidence collection, performance.

@@ -18,7 +18,7 @@ OLYMPUS is built on the shoulders of giants. This file lists the upstream projec
 | Caveman skill | MIT | [caveman](https://github.com/obra/caveman) |
 | Impeccable skill | MIT | [impeccable](https://github.com/obra/impeccable) |
 | OpenDesign references | MIT | [OpenDesign](https://github.com/opendesign) |
-| OpenDesign MCP (opendesign-mcp) | MIT | [nexu-io/open-design](https://github.com/nexu-io/open-design) |
+| Unslop skill | CC BY 4.0 | [heydamir/unslop](https://github.com/heydamir/unslop) |
 | olympus-go-cache (recipe port) | MIT | [opencode-go-cache](https://github.com/sst/opencode) |
 | brain-atlas (renderer) | MIT | [brain-atlas](https://github.com/obra/brain-atlas) |
 | mcp-compressor | Apache-2.0 | [mcp-compressor](https://github.com/atlassian/mcp-compressor) |
@@ -88,7 +88,8 @@ SQLite extension for vector search. Powers the skill index (TF-IDF cosine search
 The `.opencode/skills/` directory contains 330 vendored skills from multiple sources:
 - Superpowers repo (14 sub-skills)
 - ECC repo
-- OpenDesign references
+- OpenDesign references (static design-system cards; the live MCP was retired in v0.1.30)
+- Unslop skill (audit → direction → nine passes; vendored for Athena)
 - OLYMPUS gap-fillers (caveman, impeccable, continuous-learning-v2, etc.)
 - Additional specialist skills
 

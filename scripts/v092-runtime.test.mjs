@@ -916,19 +916,22 @@ ok('PN27: the Arabic language card is anchored inside its card (no clip over the
 });
 
 
-ok('PN28: the core-flow infographic exists in eight languages and is linked from every README', () => {
+ok('PN28: one English core-flow infographic is linked from every README', () => {
   const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
   const version = (JSON.parse(src('package.json'))).version;
+  const svgPath = 'public/diagrams/core-flow-en.svg';
+  assert.ok(fs.existsSync(path.join(ROOT, svgPath)), svgPath);
+  assert.match(src(svgPath), new RegExp(`v${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), `${svgPath} stamp`);
   for (const lang of langs) {
-    const svgPath = `public/diagrams/core-flow-${lang}.svg`;
-    assert.ok(fs.existsSync(path.join(ROOT, svgPath)), svgPath);
-    assert.match(src(svgPath), new RegExp(`v${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), `${svgPath} stamp`);
     const readme = lang === 'en' ? 'README.md' : `README.${lang}.md`;
-    assert.match(src(readme), new RegExp(`core-flow-${lang.replace('-', '\\-')}\.svg`), `${readme} link`);
+    assert.match(src(readme), /core-flow-en\.svg/, `${readme} links the English diagram`);
+    if (lang !== 'en') {
+      assert.ok(!fs.existsSync(path.join(ROOT, `public/diagrams/core-flow-${lang}.svg`)), `no localized core-flow-${lang}.svg`);
+    }
   }
+  // The README section titles stay localized text; the drawing does not.
   const labels = JSON.parse(src('scripts/core-flow-labels.json'));
   for (const lang of langs) assert.ok(labels[lang]?.title, `labels ${lang}`);
-  assert.match(src('README.md'), /core-flow-en\.svg/);
 });
 
 

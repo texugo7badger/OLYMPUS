@@ -1,6 +1,6 @@
 {
   "tagline": "Custo baixo. Qualidade excelente. Local quando precisas.",
-  "latest": "v0.1.29 — Clean Close & Clarity. Fechar o OLYMPUS agora para tudo: walkers, lane servers, previews, Playwright/Chromium, OpenCode e Terminal Bridge; X fecha mesmo e o tray é opt-in. Um reaper no arranque limpa sobreviventes. Eco global é a fonte única; o header não mostra Balanced antigo. Entrevista é opt-in, Simple mode esconde a grade por deus, o terminal mostra a estratégia/modelo por projeto e por hop, e Benchmarks tem Global/Este projeto. OpenCode 2.4.5; runtime 76/76.",
+  "latest": "v0.1.30 — Unslop & Design Quality. A skill unslop (CC BY 4.0, Damir Sokolovsky) está vendorizada para a Athena com um overlay OLYMPUS: a direção passa pelo design-review inline, depois tokens do projeto, i18n em oito idiomas, WCAG 2.2 AA, 60 FPS e evidência por screenshot. O rulebook torna o anti-slop lei, /unslop corre auditoria → direção → nove passes, e o impeccable executa a direção. O MCP OpenDesign foi sondado e retirado: exige um daemon externo OD_DAEMON_URL e falhava antes de listar ferramentas; as referências estáticas e o design-wisdom ficam. Runtime 77/77; OpenCode 2.4.5.",
   "quickTitle": "Início rápido",
   "quickLead": "**Cinco comandos de um clone limpo até à app desktop.**",
   "quickAfter": "`npm start` abre o OLYMPUS na sua própria janela desktop. A primeira mensagem no terminal arranca a sessão warm; todas as seguintes reutilizam o mesmo contexto.",
@@ -81,7 +81,7 @@
   "licenseBullet1": "- Livre para usar, modificar, distribuir e alojar (pessoal, comercial, SaaS — qualquer propósito).",
   "licenseBullet2": "- **O uso em rede obriga à divulgação do código-fonte** — se modificares o OLYMPUS e o expuseres a utilizadores por rede, DEVES oferecer-lhes o código-fonte da tua versão modificada (AGPL-3.0 §13).",
   "licenseBullet3": "- **Trabalhos derivados também devem ser AGPL-3.0-or-later.** Não podes relicenciar o OLYMPUS sob uma licença proprietária ou permissiva.",
-  "licenseVendor": "Código vendorizado (ECC, OpenDesign, superpowers, caveman, impeccable, context-cache, go-cache recipe) mantém a licença upstream (MIT ou Apache-2.0). Vê [CREDITS.md](CREDITS.md).",
+  "licenseVendor": "Código vendorizado (ECC, OpenDesign, Unslop, superpowers, caveman, impeccable, context-cache, go-cache recipe) mantém a licença upstream (MIT, Apache-2.0 ou CC BY 4.0). Vê [CREDITS.md](CREDITS.md).",
   "contributingTitle": "Contribuir",
   "contributingP": "Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CLA.md) antes de o pull request poder ser merged. O CLA é gerido automaticamente pelo [CLA Assistant 2.0](https://cla-assistant.io/) — da primeira vez que abres um PR, o bot publica um comentário com um link de aceitação de um clique.",
   "supportTitle": "Suporte",

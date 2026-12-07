@@ -1345,15 +1345,6 @@
         "shadcn-mcp@1.0.0"
       ]
     },
-    "opendesign": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "npx",
-        "-y",
-        "open-design-mcp@0.16.1"
-      ]
-    },
     "olympus-craft": {
       "type": "local",
       "enabled": true,

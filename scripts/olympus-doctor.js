@@ -670,9 +670,9 @@ check("prompt cache", "ok", "native opencode v2 provider caching (the go-cache p
 // 18. context cache — native v2 provider caching (#189)
 check("context cache", "ok", "native opencode v2 provider caching (the context-cache plugin was retired)");
 
-// Design-systems static cards: OLYMPUS relies solely on the live OpenDesign
-// MCP lookup instead of static fallback cards in vault-brain/design-systems/.
-// If the directory still exists, it is harmless.
+// Design-systems: v0.1.30 retired the OpenDesign MCP (it needed an external
+// OD_DAEMON_URL). design-wisdom.ts is the self-contained decision layer; any
+// static cards left in vault-brain/design-systems/ are harmless references.
 
 // 20. vault-brain/mastered-skills/ has profiles for all 10 gods
 const masteredSkillsDir = path.join(OLYMPUS_ROOT, ".opencode", "vault-brain", "mastered-skills");

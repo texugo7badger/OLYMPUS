@@ -92,7 +92,7 @@ const isUnavailable = (s: HealthStatus) => NEEDS.has(s) || s === 'optional-unava
 const TERMINAL_PROFILES: Array<{ id: string; label: string; note: string; servers: string[] }> = [
   { id: 'minimal', label: 'Minimal', note: 'files, memory, sequential thinking', servers: ['filesystem', 'memory', 'sequential-thinking'] },
   { id: 'research', label: 'Research', note: 'minimal + current docs and browser probes', servers: ['filesystem', 'memory', 'sequential-thinking', 'context7', 'chrome-devtools'] },
-  { id: 'design', label: 'Design', note: 'research + Figma, Playwright, Nakkas and the design catalog', servers: ['filesystem', 'memory', 'sequential-thinking', 'context7', 'chrome-devtools', 'playwright', 'figma', 'nakkas', 'opendesign', 'olympus-craft'] },
+  { id: 'design', label: 'Design', note: 'research + Figma, Playwright, Nakkas and the design catalog', servers: ['filesystem', 'memory', 'sequential-thinking', 'context7', 'chrome-devtools', 'playwright', 'figma', 'nakkas', 'olympus-craft'] },
 ];
 
 export default function MCPConfigPanel() {

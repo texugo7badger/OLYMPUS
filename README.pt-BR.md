@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.29 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.30 · README.pt-BR.md</sub>
 
-> **v0.1.29 — Clean Close & Clarity. Fechar o OLYMPUS agora para tudo: walkers, lane servers, previews, Playwright/Chromium, OpenCode e Terminal Bridge; X fecha mesmo e o tray é opt-in. Um reaper no arranque limpa sobreviventes. Eco global é a fonte única; o header não mostra Balanced antigo. Entrevista é opt-in, Simple mode esconde a grade por deus, o terminal mostra a estratégia/modelo por projeto e por hop, e Benchmarks tem Global/Este projeto. OpenCode 2.4.5; runtime 76/76.**
+> **v0.1.30 — Unslop & Design Quality. A skill unslop (CC BY 4.0, Damir Sokolovsky) está vendorizada para a Athena com um overlay OLYMPUS: a direção passa pelo design-review inline, depois tokens do projeto, i18n em oito idiomas, WCAG 2.2 AA, 60 FPS e evidência por screenshot. O rulebook torna o anti-slop lei, /unslop corre auditoria → direção → nove passes, e o impeccable executa a direção. O MCP OpenDesign foi sondado e retirado: exige um daemon externo OD_DAEMON_URL e falhava antes de listar ferramentas; as referências estáticas e o design-wisdom ficam. Runtime 77/77; OpenCode 2.4.5.**
 
 ## Início rápido
 
@@ -29,7 +29,7 @@ npm run build:app
 npm start
 ```
 
-<p align="center"><img src="public/diagrams/guide-pt-BR.svg" alt="Guia de início rápido do OLYMPUS" width="100%"></p>
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="Guia de início rápido do OLYMPUS" width="100%"></p>
 
 `npm start` abre o OLYMPUS na sua própria janela desktop. A primeira mensagem no terminal arranca a sessão warm; todas as seguintes reutilizam o mesmo contexto.
 
@@ -54,7 +54,7 @@ Um ecrã real da app OLYMPUS com três projetos abertos: abas independentes, cus
 
 </div>
 
-<p align="center"><img src="public/diagrams/screens-pt-BR.svg" alt="o atlas do cérebro e o chat do Apolo" width="100%"></p>
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="o atlas do cérebro e o chat do Apolo" width="100%"></p>
 
 ## O que é o OLYMPUS?
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-v0.1.29 — Clean Close & Clarity. Fechar o OLYMPUS agora para tudo: walkers, lane servers, previews, Playwright/Chromium, OpenCode e Terminal Bridge; X fecha mesmo e o tray é opt-in. Um reaper no arranque limpa sobreviventes. Eco global é a fonte única; o header não mostra Balanced antigo. Entrevista é opt-in, Simple mode esconde a grade por deus, o terminal mostra a estratégia/modelo por projeto e por hop, e Benchmarks tem Global/Este projeto. OpenCode 2.4.5; runtime 76/76.
+v0.1.30 — Unslop & Design Quality. A skill unslop (CC BY 4.0, Damir Sokolovsky) está vendorizada para a Athena com um overlay OLYMPUS: a direção passa pelo design-review inline, depois tokens do projeto, i18n em oito idiomas, WCAG 2.2 AA, 60 FPS e evidência por screenshot. O rulebook torna o anti-slop lei, /unslop corre auditoria → direção → nove passes, e o impeccable executa a direção. O MCP OpenDesign foi sondado e retirado: exige um daemon externo OD_DAEMON_URL e falhava antes de listar ferramentas; as referências estáticas e o design-wisdom ficam. Runtime 77/77; OpenCode 2.4.5.
 
 ## Arquitetura num relance
 
@@ -92,7 +92,7 @@ Um plano torna-se um DAG, o DAG é equilibrado (máx. 40% por deus), o walker co
 
 ## OLYMPUS — uma chamada, de ponta a ponta
 
-<img src="public/diagrams/core-flow-pt-BR.svg" alt="OLYMPUS — uma chamada, de ponta a ponta" width="100%">
+<img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS — uma chamada, de ponta a ponta" width="100%">
 
 ## Economia de tokens
 
@@ -278,7 +278,7 @@ O OLYMPUS está licenciado sob a [GNU Affero General Public License v3 ou poster
 - **O uso em rede obriga à divulgação do código-fonte** — se modificares o OLYMPUS e o expuseres a utilizadores por rede, DEVES oferecer-lhes o código-fonte da tua versão modificada (AGPL-3.0 §13).
 - **Trabalhos derivados também devem ser AGPL-3.0-or-later.** Não podes relicenciar o OLYMPUS sob uma licença proprietária ou permissiva.
 
-Código vendorizado (ECC, OpenDesign, superpowers, caveman, impeccable, context-cache, go-cache recipe) mantém a licença upstream (MIT ou Apache-2.0). Vê [CREDITS.md](CREDITS.md).
+Código vendorizado (ECC, OpenDesign, Unslop, superpowers, caveman, impeccable, context-cache, go-cache recipe) mantém a licença upstream (MIT, Apache-2.0 ou CC BY 4.0). Vê [CREDITS.md](CREDITS.md).
 
 ### Contribuir
 
@@ -305,4 +305,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.29 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.30 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

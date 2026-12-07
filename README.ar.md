@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.29 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.30 · README.ar.md</sub>
 
-> **v0.1.29 — Clean Close & Clarity. إغلاق OLYMPUS يوقف كل شيء: walkers وlane servers وpreviews وPlaywright/Chromium وOpenCode وTerminal Bridge؛ X يغلق فعلاً وtray اختياري. reaper عند البدء ينظف البقايا. Eco العالمي هو المصدر الوحيد، والheader لا يعرض Balanced قديماً. المقابلة اختيارية، Simple mode يخفي شبكة الآلهة، والterminal يعرض الاستراتيجية/الموديل لكل مشروع وكل hop، وBenchmarks فيه Global/This project. OpenCode 2.4.5؛ runtime 76/76.**
+> **v0.1.30 — Unslop & Design Quality. تم تضمين مهارة unslop (CC BY 4.0، Damir Sokolovsky) لـ Athena مع طبقة OLYMPUS: الاتجاه عبر design-review المضمّن، ثم رموز المشروع، وi18n بثماني لغات، وWCAG 2.2 AA، و60 FPS، وإثبات بلقطة شاشة. يجعل الدليل anti-slop قانوناً دائماً، ويشغّل /unslop التدقيق → الاتجاه → تسع مراحل، وينفّذ impeccable الاتجاه. تم فحص OpenDesign MCP وسحبه: يحتاج daemon خارجي OD_DAEMON_URL ويفشل قبل سرد الأدوات؛ تبقى المراجع الثابتة وdesign-wisdom. Runtime 77/77؛ OpenCode 2.4.5.**
 
 ## بدء سريع
 
@@ -31,7 +31,7 @@ npm run build:app
 npm start
 ```
 
-<p align="center"><img src="public/diagrams/guide-ar.svg" alt="دليل البدء السريع لأوليمبوس" width="100%"></p>
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="دليل البدء السريع لأوليمبوس" width="100%"></p>
 
 `npm start` يفتح OLYMPUS في نافذة سطح مكتب مستقلة. أول رسالة في الطرفية تبدأ جلسة warm؛ وكل رسالة بعدها تعيد استخدام السياق نفسه.
 
@@ -56,7 +56,7 @@ chmod +x OLYMPUS-*.AppImage
 
 </div>
 
-<p align="center"><img src="public/diagrams/screens-ar.svg" alt="أطلس الدماغ ومحادثة أبولو" width="100%"></p>
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="أطلس الدماغ ومحادثة أبولو" width="100%"></p>
 
 ## ما هو أوليمبوس؟
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.29 — Clean Close & Clarity. إغلاق OLYMPUS يوقف كل شيء: walkers وlane servers وpreviews وPlaywright/Chromium وOpenCode وTerminal Bridge؛ X يغلق فعلاً وtray اختياري. reaper عند البدء ينظف البقايا. Eco العالمي هو المصدر الوحيد، والheader لا يعرض Balanced قديماً. المقابلة اختيارية، Simple mode يخفي شبكة الآلهة، والterminal يعرض الاستراتيجية/الموديل لكل مشروع وكل hop، وBenchmarks فيه Global/This project. OpenCode 2.4.5؛ runtime 76/76.
+v0.1.30 — Unslop & Design Quality. تم تضمين مهارة unslop (CC BY 4.0، Damir Sokolovsky) لـ Athena مع طبقة OLYMPUS: الاتجاه عبر design-review المضمّن، ثم رموز المشروع، وi18n بثماني لغات، وWCAG 2.2 AA، و60 FPS، وإثبات بلقطة شاشة. يجعل الدليل anti-slop قانوناً دائماً، ويشغّل /unslop التدقيق → الاتجاه → تسع مراحل، وينفّذ impeccable الاتجاه. تم فحص OpenDesign MCP وسحبه: يحتاج daemon خارجي OD_DAEMON_URL ويفشل قبل سرد الأدوات؛ تبقى المراجع الثابتة وdesign-wisdom. Runtime 77/77؛ OpenCode 2.4.5.
 
 ## البنية في لمحة
 
@@ -94,7 +94,7 @@ v0.1.29 — Clean Close & Clarity. إغلاق OLYMPUS يوقف كل شيء: walk
 
 ## OLYMPUS — نداء واحد من البداية إلى النهاية
 
-<img src="public/diagrams/core-flow-ar.svg" alt="OLYMPUS — نداء واحد من البداية إلى النهاية" width="100%">
+<img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS — نداء واحد من البداية إلى النهاية" width="100%">
 
 ## اقتصاد الرموز
 
@@ -280,7 +280,7 @@ bash scripts/install/uninstall.sh
 - **الاستخدام عبر الشبكة يفعّل الإفصاح عن المصدر** — إذا عدّلت OLYMPUS وعرضته للمستخدمين عبر شبكة، يجب عليك تقديم شفرة المصدر لنسختك المعدلة لهم (AGPL-3.0 §13).
 - **الأعمال المشتقة يجب أن تكون أيضًا AGPL-3.0-or-later.** لا يمكنك إعادة ترخيص OLYMPUS تحت رخصة احتكارية أو متسامحة.
 
-الشيفرة المضمّنة (ECC، OpenDesign، superpowers، caveman، impeccable، context-cache، go-cache recipe) تحتفظ برخصتها الأصلية (MIT أو Apache-2.0). انظر [CREDITS.md](CREDITS.md).
+الشيفرة المضمّنة (ECC، OpenDesign، superpowers، caveman، impeccable، context-cache، go-cache recipe) تحتفظ برخصتها الأصلية (MIT أو Apache-2.0 أو CC BY 4.0). انظر [CREDITS.md](CREDITS.md).
 
 ### المساهمة
 
@@ -307,6 +307,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.29 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.30 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

@@ -88,6 +88,27 @@ Always append to the activity feed. Never overwrite. Use the event types: `sessi
 - ECC's skill instructions (in the `instructions` array) are canonical for demigods.
 - Caveman is per-god: never (Apollo, Athena), lite (Artemis), full (the other 5 + Callimachus).
 
+## 10b. Design Quality (unslop)
+
+Every user-visible surface is audited against the unslop signs before it ships:
+hue gradients on chrome, gradient text, glows, colored shadows, emoji used as
+icons, "New ✨" badges, glass/nebula/blob filler, uppercase tracked labels,
+looping pulse, uneven spacing, everything centered. The method is the vendored
+`unslop` skill (CC BY 4.0, Damir Sokolovsky): audit → direction → spacing →
+color → icons → copy → type → layout → details → visuals → motion.
+
+Craft rules that always win:
+
+- One tinted neutral ramp, three text roles, one accent used rarely; no hue
+  gradients on surfaces; borders are hairlines at 6–10% of the text color.
+- One icon set, one size, one stroke; no emoji in the interface.
+- 4px spacing grid; equal things share size; nested radii add up.
+- Type: a few sizes, weights 400–600, sentence case, no gradient text.
+- One or two rich moments in content; quiet chrome everywhere else.
+- Motion explains, never loops: transform/opacity only, one easing curve.
+- OLYMPUS gates: project tokens, eight-language i18n, WCAG 2.2 AA, 60 FPS,
+  screenshot evidence. `impeccable` follows the same direction.
+
 ## 11. MCP Usage
 
 - Use MCPs per your god's prompt declaration. Don't invoke MCPs not listed for your god.
@@ -97,7 +118,6 @@ Always append to the activity feed. Never overwrite. Use the event types: `sessi
 - `playwright` — E2E browser automation (Dionysus, Athena)
 - `sequential-thinking` — multi-step reasoning primitive
 - `nakkas` — AI-driven SVG artwork generation (Athena)
-- `opendesign` — 71+ production design systems, on-demand lookup (Athena)
 - `postgres` — read-only EXPLAIN ANALYZE (Persephone)
 - `docker` — deploy + rollback (Prometheus)
 - `exa` — web research (Hermes)

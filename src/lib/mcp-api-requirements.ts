@@ -162,7 +162,6 @@ const SERVICE_AND_APP: Record<string, McpServerRequirement> = {
   tamp: OPTIONAL('output compression (opt-in)'),
   nakkas: OPTIONAL('animated SVG generation (opt-in)'),
   shadcn: OPTIONAL('shadcn component registry (opt-in)'),
-  opendesign: OPTIONAL('design-system references (opt-in)'),
   pollinations: OPTIONAL('free image/text/audio generation (opt-in)'),
   'brave-search': OPTIONAL('web search — needs a Brave API key'),
   fal: OPTIONAL('remote image generation — needs FAL_KEY'),

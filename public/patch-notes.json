@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T18:03:07.979204Z",
-  "current": "0.1.29",
+  "updatedAt": "2026-12-07T18:23:02.433749Z",
+  "current": "0.1.30",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.30",
+      "date": "2026-12-07",
+      "title": "Unslop & Design Quality",
+      "highlights": [
+        "The unslop skill (CC BY 4.0, Damir Sokolovsky) is vendored for Athena with an OLYMPUS overlay: direction via the inline design-review card, project tokens, eight-language i18n, WCAG 2.2 AA, 60 FPS and screenshot evidence.",
+        "The rulebook makes anti-slop standing law and /unslop runs audit → direction → nine passes; impeccable executes the chosen direction instead of competing with it.",
+        "The OpenDesign MCP was probed and retired: it requires an external OD_DAEMON_URL daemon and failed before listing a tool. The static design references and design-wisdom stay.",
+        "Runtime 77/77 (42 public); hygiene 9/9; OpenCode 2.4.5.",
+        "Explanatory diagrams (guide, screens, core-flow) are English-only now; localized SVG copies were removed because RTL/CJK metrics broke them. README headings and alt text stay localized."
+      ]
+    },
     {
       "version": "0.1.29",
       "date": "2026-12-07",

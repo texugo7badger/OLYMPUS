@@ -118,7 +118,7 @@ next release can be compared honestly — not a success claim.
 | Short-circuit gate | 2,999 valid evaluations, **0 short-circuits**, confidence 0 (not cold start — the similarity × confidence math cannot reach 0.85) |
 | Cost (5h) | 893 step-finish rows; input 2.92M, output 1.04M, cache read 89.7M, reasoning 329k; OpenCode step cost **$1.7272**; heuristic list value **$1.7480**; provider invoice **not exposed** |
 | Cache ratio | **86:1** cache read / output |
-| MCP | 28 configured: **10 alive, 107 tools, 5 enabled-but-dead, 1 auth, 12 disabled**; 7 servers failed on every AIME run (tamp, serena, opendesign, git, postgres, docker, originkit) |
+| MCP | 28 configured at the 2026-11-01 audit: **10 alive, 107 tools, 5 enabled-but-dead, 1 auth, 12 disabled**; 7 servers failed on every AIME run (tamp, serena, opendesign, git, postgres, docker, originkit). `opendesign` was removed in v0.1.30 (it needs an external daemon) |
 | Context indicator | 0% was a schema bug (`session`/`message` vs `session_v2`/`session_message`), not an empty session; v0.0.30 reads the v2 tables and shows "—" when unknown |
 | Sync Map | 731 entries, **669 marked "prompt died mid-flight"** at process exit (false failures) |
 | Visual truth | 4/6 landing sections rendered at `opacity: 0`; the login form made zero requests to `/api/auth`; the work card was "GREEN" but not mounted |

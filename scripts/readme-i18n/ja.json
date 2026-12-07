@@ -1,6 +1,6 @@
 {
   "tagline": "低コスト。高品質。必要なときはローカルで。",
-  "latest": "v0.1.29 — Clean Close & Clarity。OLYMPUS を閉じると walker、lane server、preview、Playwright/Chromium、OpenCode、Terminal Bridge をすべて停止します。X は本当に終了し、tray は opt-in です。起動時 reaper が残存プロセスを掃除します。Global Eco が唯一のソースで、header に古い Balanced は出ません。インタビューは opt-in、Simple mode は god ごとのグリッドを隠し、terminal はプロジェクト/ホップごとの戦略・モデルを表示、Benchmarks は Global/This project。OpenCode 2.4.5、runtime 76/76。",
+  "latest": "v0.1.30 — Unslop & Design Quality。unslop スキル（CC BY 4.0、Damir Sokolovsky）を Athena 用に vendored し、OLYMPUS オーバーレイを追加：方向性はインライン design-review、次にプロジェクトトークン、8言語 i18n、WCAG 2.2 AA、60 FPS、スクリーンショット証拠。ルールブックで anti-slop を常設ルール化し、/unslop が監査 → 方向性 → 9パスを実行、impeccable がその方向性を実装します。OpenDesign MCP は検証の結果、外部 OD_DAEMON_URL デーモンが必要でツール一覧前に失敗するため削除。静的参照と design-wisdom は残します。Runtime 77/77、OpenCode 2.4.5。",
   "quickTitle": "クイックスタート",
   "quickLead": "**クリーンな clone からデスクトップアプリまで 5 コマンド。**",
   "quickAfter": "`npm start` は OLYMPUS を専用のデスクトップウィンドウで開きます。最初のターミナルメッセージが warm セッションを起動し、以降のメッセージは同じコンテキストを再利用します。",

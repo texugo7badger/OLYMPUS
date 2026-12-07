@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.30] — 2026-12-07
+
+### Unslop & Design Quality
+
+- **The unslop skill is vendored, with its credit.** `.opencode/skills/unslop/` carries the upstream audit, direction and nine passes (spacing → color → icons → copy → type → layout → details → visuals → motion) plus the CC BY 4.0 license, NOTICE and Damir Sokolovsky attribution. The OLYMPUS overlay (`references/olympus.md`) pins the gates: the direction is a `olympus-design-review` user choice in interactive sessions, project tokens come from `globals.css`, every string goes through eight-language i18n, RTL uses logical properties, WCAG 2.2 AA, transform/opacity only at 60 FPS, and a visual fix ships with screenshot evidence.
+- **The lane uses it.** Athena declares `unslop` in her hot skills and carries the anti-slop gate in her prompt; `.opencode/rules/common/operating-principles.md` makes the craft rules standing law; `/unslop` runs the audit → direction → passes on a target. `impeccable` runs after the direction is set — diagnosis and execution, not two competing redesigns.
+- **OpenDesign MCP verified dead and removed.** `open-design-mcp@0.16.1` is a client for an external OpenDesign daemon: with no `OD_DAEMON_URL` it exits with `FATAL: invalid core env vars` before listing a tool, and OLYMPUS never shipped that daemon. It is gone from `opencode.json`, `.mcp.json`, the router tiers, the dispatch graph, the MCP panel and the API requirements. The static design-system references and `src/lib/design-wisdom.ts` remain; the retirement is documented in `MCP.md` with the reason.
+- **Explanatory diagrams are English-only.** The localized `guide-*`, `screens-*` and `core-flow-*` SVGs are removed: RTL/CJK text metrics made those copies buggy and multiplied the restamp surface. Every README now links the English `guide-en.svg`, `screens-en.svg` and `core-flow-en.svg`; headings and alt text stay localized, language buttons stay localized. `docs-check` fails if a localized copy or a per-language link returns.
+- Runtime: 77/77 suites (42 public); hygiene 9/9; OpenCode 2.4.5.
+
 ## [v0.1.29] — 2026-12-07
 
 ### Clean Close & Clarity

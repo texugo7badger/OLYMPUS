@@ -148,6 +148,7 @@ scripts/*.test.mjs
 !scripts/quick-edit.test.mjs
 !scripts/plan-balance.test.mjs
 !scripts/design-contract.test.mjs
+!scripts/design-slop.test.mjs
 !scripts/design-approval.test.mjs
 !scripts/app-update.test.mjs
 !scripts/mark-batch.test.mjs
