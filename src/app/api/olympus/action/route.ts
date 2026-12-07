@@ -32,6 +32,7 @@ import { isHibernating } from '@/lib/hibernation';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { guardedModelForGod } from '@/lib/agent-model';
 import { projectModelForGod } from '@/lib/project-strategies';
+import { spendGuardBlockForProject } from '@/lib/spend-guard';
 // Warm OpenCode session manager — one persistent `opencode serve` per app
 // run. First message cold-starts the server; every subsequent message reuses
 // the running server + session (no cold start, context retained).
@@ -1069,6 +1070,23 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         try { controller.close(); } catch {}
         closed = true;
       };
+
+      // v0.1.28 — THE CHAT SPEND BRAKE. The walker already checks caps before
+      // every hop; the interactive terminal did not. A single 8h chat day could
+      // burn the account with no brake. Local models bypass the GO caps.
+      const costProject = opts.project ?? opts.intent?.slug ?? null;
+      const costModel = costProject ? projectModelForGod(costProject, opts.agent || 'apollo') : null;
+      const localModel = costModel ? /^(local|ollama|lmstudio|vllm|llamacpp)\//i.test(costModel) : false;
+      if (!localModel) {
+        const spendBlock = spendGuardBlockForProject(costProject);
+        if (spendBlock) {
+          send({ type: 'error', msg: `Budget guard: ${spendBlock}`, ts: new Date().toISOString() });
+          send({ type: 'action_done', action: opts.meta.action, node: opts.meta.node, code: 429, ts: new Date().toISOString() });
+          try { controller.close(); } catch {}
+          closed = true;
+          return;
+        }
+      }
 
       // W-N WARM-STALL (the 2026-10-21 13:21 specimen — the 15-minute silent
       // death): the warm lane had ONLY the startup timer (defeated the

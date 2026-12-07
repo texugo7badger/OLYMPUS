@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     guard: readBudgetGuard(),
-    allowed: ['local', 'go-budget', ...(readBudgetGuard().allowBalanced ? ['go-balanced'] : [])],
+    allowed: ['local', 'go-eco', 'go-budget', ...(readBudgetGuard().allowBalanced ? ['go-balanced'] : [])],
     blocked: ['go-quality', 'go-ultra', 'go-max-quality', 'zen-max-quality', 'zen-balanced', 'zen-budget'],
   }, { headers: NO_CACHE_HEADERS });
 }

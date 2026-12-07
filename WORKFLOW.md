@@ -18,6 +18,29 @@ The retrieval build runs as a background job (`core` skills+knowledge, then
 no curated build matches, and it never enters the catalog without evidence.
 `OLYMPUS_RLM=1` enables the depth-2 recursive envelope (off by default).
 
+## Lean Mode & spend guard (v0.1.28)
+
+1. **Eco is the default.** DeepSeek V4.1 Flash stays on Apollo/backend/
+   security/data; Hy4 Flash takes Atlas/Callimachus; GLM-5.3-Flash frontend;
+   MiMo V2.6 Flash QA/DevOps. No Kimi/Hy3/Hy4 Preview.
+2. **One brake, two truths.** The guard reads the GO console 5h/weekly/monthly
+   percentages and a forward USD allowance. `cost-caps.json` `since` means only
+   spend after the arm instant counts; the historical month is not charged
+   twice. Either line blocks.
+3. **Chat, hop and campaign stop at the boundary.** The action route sends no
+   provider request when blocked; the walker parks the next hop with
+   `budget-guard`; `startDetachedWalk` refuses a GO campaign at the line.
+   Local/free lanes bypass the GO windows.
+4. **Trials are gradual.** Quality/Ultra/Zen are 15/30/60-minute, project-scoped
+   trials. They never raise the caps, auto-revert to Eco, and the project model
+   falls back to the global/burn map after expiry.
+5. **Preview carries the tab.** Desktop start/stop/restart send the explicit
+   project slug; the Bun dialect gets `PORT` (not `-p`); the start card has a
+   real button. Creative mode has a safe fallback and an error boundary.
+6. **Honest math.** With no local LLM, 8h/day on GO cannot fit the remaining
+   allowance. Install a local Ollama/LM Studio model for the bulk of the day,
+   or keep GO for final checks only.
+
 ## Multi-project isolation (v0.1.27)
 
 One OLYMPUS window can keep several projects open. The contract is:

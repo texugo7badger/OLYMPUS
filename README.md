@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.27 — Project Isolation & Budget Guard.** Every open tab owns its routing: the terminal, the phone and the studio send the project explicitly, the action route never falls back to a globally active project, and cost, benchmarks, logs and activity are filtered per project. Pane state (left pane + right tab + filters) is restored per tab. Budget-only is the default: Quality, Ultra and Zen require an explicit unlock; the project ceiling is MIN(hardware, GO quota) and blocks only NEW campaigns, never the ones already running. Idle lane servers sleep after 2 minutes (the active project gets 10, cap 2 warm lanes) and wake on demand; closing a tab releases its idle runtime unless a walk is still alive. Creative mode gained project tabs; the phone gained a multi-project status strip and a studio project selector. OpenCode remains 2.4.5.
+**v0.1.28 — Lean Mode & Spend Guard.** Eco is now the default: DeepSeek V4.1 Flash where quality matters (Apollo, backend, security, data), Hy4 Flash for orchestration and vault, GLM-5.3-Flash for frontend, MiMo V2.6 Flash for QA/DevOps — no Kimi, Hy3 or Hy4 Preview by default. The spend guard combines the provider's 5h/weekly/monthly windows with a forward USD allowance that counts only spend after you arm it, so the historical month is not charged twice. Chat, hops and new campaigns stop before the hard line; local/free lanes bypass the GO caps. A strategy trial is time-boxed (15/30/60 min), project-scoped and never raises the caps; it auto-reverts to Eco. The preview manager now sends the tab's explicit project slug on start/stop, the Bun dialect gets `PORT` not `-p`, and creative mode has a safe fallback + error boundary. Full battery: 76/76; hygiene 9/9; OpenCode 2.4.5.
 
 ## Architecture at a glance
 
@@ -134,7 +134,7 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**75 PASS / 0 FAIL / 0 declared skip** across 75 suites is the v0.1.27 stable
+**76 PASS / 0 FAIL / 0 declared skip** across 76 suites is the v0.1.28 stable
 gate (41 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.17 gate was 72/72.
 `npm run hygiene -- --battery` runs all nine gates (typescript, lint, docs,

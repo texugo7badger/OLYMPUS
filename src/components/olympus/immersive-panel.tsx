@@ -54,7 +54,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   const [theme] = useTheme();
   const palette = resolvePalette(theme);
   const activeProject = useOlympus((s) => s.activeProject);
-  const projectTabs = useOlympus((s) => s.projectTabs);
+  const projectTabs = useOlympus((s) => s.projectTabs) ?? [];
   const setActiveProjectTab = useOlympus((s) => s.setActiveProjectTab);
   const setLeftPane = useOlympus((s) => s.setLeftPane);
   // v0.0.77 — a hop click opens its info sheet (the same live sheet Recent
@@ -263,7 +263,16 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   // lets the user switch projects without leaving the studio. The old
   // one-shot /projects read pinned the boot project forever.
   useEffect(() => {
-    if (activeProject?.slug) setProjectSlug(activeProject.slug);
+    if (activeProject?.slug) { setProjectSlug(activeProject.slug); return; }
+    // Fallback to the server pointer/first project when the store has not
+    // selected one yet (the studio must still show its progress strip).
+    fetch('/api/olympus/projects', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const slug = d?.active?.slug ?? d?.projects?.[0]?.slug;
+        if (slug) setProjectSlug(String(slug));
+      })
+      .catch(() => { /* the strip hides */ });
   }, [activeProject?.slug]);
   useEffect(() => {
     // A project switch is a new constellation: clear the old project's
@@ -684,7 +693,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         <span className="text-[9px] font-mono" style={{ color: palette.textDim }}>{t('studio.subtitle', language)}</span>
         {projectTabs.length > 0 && (
           <div className="ml-3 flex min-w-0 items-center gap-1 overflow-x-auto custom-scroll" role="tablist" aria-label={t('tabs.open', language)}>
-            {projectTabs.map((tab) => {
+            {projectTabs.filter((tab) => tab?.project?.slug).map((tab) => {
               const selected = projectSlug === tab.id;
               return (
                 <button

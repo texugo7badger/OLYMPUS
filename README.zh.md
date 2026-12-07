@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.27 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.28 · README.zh.md</sub>
 
-> **v0.1.27 — 项目隔离与 Budget Guard。** 每个标签页显式发送自己的项目（桌面、手机与 studio），服务器绝不回退到全局项目；成本、基准、日志与活动按项目过滤。面板状态按标签页恢复。默认 Budget-only：Quality、Ultra 与 Zen 需显式解锁；项目上限为 MIN(硬件, GO 配额)，只阻止新战役。空闲 lane 2 分钟后休眠（活动项目 10 分钟，最多 2 个），下次自动唤醒；运行中的 turn/walk 绝不被切断。创意模式新增项目标签页，手机显示所有项目。OpenCode 2.4.5；runtime 75/75。**
+> **v0.1.28 — Lean Mode 与 Spend Guard。默认 Eco：规划/后端 DeepSeek V4.1 Flash，编排 Hy4 Flash，前端 GLM-5.3-Flash，QA/DevOps MiMo V2.6 Flash；不使用 Kimi/Hy3/Hy4 Preview。一个 guard 结合提供商的 5h/周/月窗口与未来 USD 预算（只计算启用后的支出）；chat、hop 和战役在硬线前停止，local/free 放行。试用按项目限时，不提高 cap，并自动回到 Eco。Preview start/stop 携带明确 slug；runtime 76/76。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.27 — 项目隔离与 Budget Guard。** 每个标签页显式发送自己的项目（桌面、手机与 studio），服务器绝不回退到全局项目；成本、基准、日志与活动按项目过滤。面板状态按标签页恢复。默认 Budget-only：Quality、Ultra 与 Zen 需显式解锁；项目上限为 MIN(硬件, GO 配额)，只阻止新战役。空闲 lane 2 分钟后休眠（活动项目 10 分钟，最多 2 个），下次自动唤醒；运行中的 turn/walk 绝不被切断。创意模式新增项目标签页，手机显示所有项目。OpenCode 2.4.5；runtime 75/75。
+v0.1.28 — Lean Mode 与 Spend Guard。默认 Eco：规划/后端 DeepSeek V4.1 Flash，编排 Hy4 Flash，前端 GLM-5.3-Flash，QA/DevOps MiMo V2.6 Flash；不使用 Kimi/Hy3/Hy4 Preview。一个 guard 结合提供商的 5h/周/月窗口与未来 USD 预算（只计算启用后的支出）；chat、hop 和战役在硬线前停止，local/free 放行。试用按项目限时，不提高 cap，并自动回到 Eco。Preview start/stop 携带明确 slug；runtime 76/76。
 
 ## 架构一览
 
@@ -305,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.27 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.28 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

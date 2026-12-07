@@ -94,6 +94,18 @@ await ev(`(async()=>{try{
   localStorage.setItem('olympus:language-updated-at',new Date().toISOString());
   await fetch('/api/olympus/language',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:'en'})});
 }catch{}return true;})()`);
+// v0.1.28 — the shot must show multi-project mode. Seed the persisted tab
+// state from the server's project list (a fresh headless profile has none).
+const projectsPayload = await ev(`fetch('/api/olympus/projects',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)`);
+const allProjects = Array.isArray(projectsPayload?.projects) ? projectsPayload.projects : [];
+const shotProjects = allProjects.slice(0, 3);
+if (shotProjects.length >= 2) {
+  const active = shotProjects.some((p) => p.slug === projectsPayload?.active?.slug)
+    ? projectsPayload.active.slug
+    : shotProjects[0].slug;
+  const state = JSON.stringify({ tabs: shotProjects.map((p) => ({ id: p.slug, project: p })), active });
+  await ev(`localStorage.setItem('olympus-project-tabs-v1', ${JSON.stringify(state)})`);
+}
 await send('Page.reload');
 await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`);
 await waitFor(`document.querySelector('canvas.brain-atlas-canvas')`);

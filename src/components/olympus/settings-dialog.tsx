@@ -348,6 +348,18 @@ const STRATEGY_MODELS: Record<string, Record<string, string>> = {
     prometheus: 'opencode-go/mimo-v2.6-flash',
     callimachus: 'opencode-go/glm-5.3-flash',
   },
+  'go-eco': {
+    apollo: 'opencode-go/deepseek-v4.1-flash',
+    atlas: 'opencode-go/hy4-flash',
+    artemis: 'opencode-go/deepseek-v4.1-flash',
+    athena: 'opencode-go/glm-5.3-flash',
+    dionysus: 'opencode-go/mimo-v2.6-flash',
+    hephaestus: 'opencode-go/deepseek-v4.1-flash',
+    hermes: 'opencode-go/mimo-v2.6-flash',
+    persephone: 'opencode-go/deepseek-v4.1-flash',
+    prometheus: 'opencode-go/mimo-v2.6-flash',
+    callimachus: 'opencode-go/hy4-flash',
+  },
   // Zen — full 128-agent shape on OpenCode Zen (pay-as-you-go). Models
   // use the opencode/<id> prefix (distinct from GO's opencode-go/<id>).
   // Zen is built around PROPRIETARY APIs (GPT, Claude, Gemini, Kimi,
@@ -497,6 +509,11 @@ export default function SettingsDialog() {
   // v0.1.27 — Budget-only + the honest project ceiling (hardware ∩ quota).
   const [guardMode, setGuardMode] = useState<'budget' | 'open' | null>(null);
   const [guardAllowBalanced, setGuardAllowBalanced] = useState(true);
+  // v0.1.28 — the unified spend truth + the time-boxed trial.
+  const [spendStatus, setSpendStatus] = useState<any>(null);
+  const [trialStrategy, setTrialStrategy] = useState<'go-balanced' | 'go-quality' | 'go-ultra'>('go-balanced');
+  const [trialMinutes, setTrialMinutes] = useState(30);
+  const [trialBusy, setTrialBusy] = useState(false);
   const [projectLimit, setProjectLimit] = useState<null | {
     maxOpenProjects: number;
     maxConcurrentWalks: number;
@@ -583,10 +600,12 @@ export default function SettingsDialog() {
     Promise.all([
       fetch('/api/olympus/budget-guard', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch('/api/olympus/project-limit', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([g, l]) => {
+      fetch('/api/olympus/spend-guard', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([g, l, s]) => {
       if (!live) return;
       if (g?.guard) { setGuardMode(g.guard.mode); setGuardAllowBalanced(g.guard.allowBalanced !== false); }
       if (l?.limit) setProjectLimit(l.limit);
+      if (s?.status) setSpendStatus(s.status);
     }).catch(() => { /* the card shows the known defaults */ });
     return () => { live = false; };
   }, [open]);
@@ -810,6 +829,63 @@ export default function SettingsDialog() {
     } catch (e: any) {
       toast.error('Failed to update the budget guard', { description: e?.message || String(e) });
     }
+  };
+
+
+  const refreshSpend = async () => {
+    try {
+      const r = await fetch('/api/olympus/spend-guard', { cache: 'no-store' });
+      const d = await r.json().catch(() => null);
+      if (r.ok && d?.status) setSpendStatus(d.status);
+    } catch { /* the card keeps the last known truth */ }
+  };
+
+  const armForwardBudget = async () => {
+    try {
+      const r = await fetch('/api/olympus/spend-guard', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'arm' }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      if (d.status) setSpendStatus(d.status);
+      toast.success('Forward budget armed', { description: 'Only spend from now counts against the remaining allowance.' });
+    } catch (e: any) {
+      toast.error('Failed to arm the forward budget', { description: e?.message || String(e) });
+    }
+  };
+
+  const startStrategyTrial = async () => {
+    if (!projectSlug) { toast.error('Select a project before starting a trial'); return; }
+    setTrialBusy(true);
+    try {
+      const r = await fetch('/api/olympus/spend-guard', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'trial-start', project: projectSlug, strategy: trialStrategy, minutes: trialMinutes }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      if (d.status) setSpendStatus(d.status);
+      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: trialStrategy } })); } catch {}
+      toast.success('Trial started', { description: `${trialStrategy} for ${projectSlug} · ${trialMinutes} min. It auto-reverts and never raises the caps.` });
+    } catch (e: any) {
+      toast.error('Failed to start the trial', { description: e?.message || String(e) });
+    } finally { setTrialBusy(false); }
+  };
+
+  const stopStrategyTrial = async () => {
+    setTrialBusy(true);
+    try {
+      const r = await fetch('/api/olympus/spend-guard', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'trial-stop', project: projectSlug }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      if (d.status) setSpendStatus(d.status);
+      toast.success('Trial stopped', { description: 'The project is back on the Eco strategy.' });
+    } catch (e: any) {
+      toast.error('Failed to stop the trial', { description: e?.message || String(e) });
+    } finally { setTrialBusy(false); }
   };
 
   // save the benchmark recording config.
@@ -1373,7 +1449,7 @@ export default function SettingsDialog() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => void setGuard('open')}
+                  onClick={() => void startStrategyTrial()}
                   aria-pressed={guardMode === 'open'}
                   className={cn(
                     'rounded-md border px-2 py-1.5 text-left text-[9px] font-mono transition-colors',
@@ -1382,8 +1458,8 @@ export default function SettingsDialog() {
                       : 'border-olympus-gold/15 text-olympus-text-dim hover:border-olympus-gold/30',
                   )}
                 >
-                  <span className="block font-semibold">Unlock Quality/Ultra</span>
-                  <span className="block opacity-70">Explicit opt-in for the expensive tiers.</span>
+                  <span className="block font-semibold">Start a trial</span>
+                  <span className="block opacity-70">Time-boxed; caps stay enforced; auto-reverts to Eco.</span>
                 </button>
               </div>
               <label className="mt-1.5 flex items-center gap-2 text-[9px] font-mono text-olympus-text-dim">
@@ -1414,6 +1490,79 @@ export default function SettingsDialog() {
                   ) : projectLimit.overLimit ? (
                     <div className="mt-1 text-olympus-amber-soft">The running campaigns are allowed to finish; a NEW campaign waits for the window.</div>
                   ) : null}
+                </div>
+              )}
+              {spendStatus && (
+                <div className={cn(
+                  'mt-2 rounded-md border p-2 text-[9px] font-mono leading-relaxed',
+                  spendStatus.blocked ? 'border-olympus-red/30 bg-olympus-red/5 text-olympus-red' : 'border-olympus-gold/10 bg-olympus-card/50 text-olympus-text-dim',
+                )}>
+                  <div className="flex items-center gap-2">
+                    <span className="text-olympus-gold">spend guard</span>
+                    <span className="ml-auto uppercase tracking-wide">{spendStatus.blocked ? 'blocked' : spendStatus.mode}</span>
+                  </div>
+                  <div className="mt-0.5">
+                    provider · month {spendStatus.provider.monthlyPct ?? '—'}% · week {spendStatus.provider.weeklyPct ?? '—'}% · 5h {spendStatus.provider.h5Pct ?? '—'}%
+                    {spendStatus.provider.stale ? ' · anchor stale' : ''}
+                  </div>
+                  <div className="mt-0.5">
+                    forward caps · ${spendStatus.config.forwardFiveHourUsd}/5h · ${spendStatus.config.forwardWeeklyUsd}/week · ${spendStatus.config.forwardMonthlyUsd}/month
+                    {' · '}daily allowance {spendStatus.dailyAllowanceUsd != null ? `$${spendStatus.dailyAllowanceUsd.toFixed(2)}` : '—'}
+                  </div>
+                  {spendStatus.reasons.slice(0, 2).map((r: string) => <div key={r} className="mt-0.5">{r}</div>)}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void armForwardBudget()}
+                      className="rounded border border-olympus-green/30 bg-olympus-green/10 px-1.5 py-0.5 text-[8px] text-olympus-green hover:bg-olympus-green/20"
+                      data-tip="Count only spend from NOW against the forward caps (the historical month is not counted)"
+                    >
+                      arm forward budget
+                    </button>
+                    {spendStatus.trial?.active ? (
+                      <button
+                        type="button"
+                        onClick={() => void stopStrategyTrial()}
+                        disabled={trialBusy}
+                        className="rounded border border-olympus-red/30 bg-olympus-red/10 px-1.5 py-0.5 text-[8px] text-olympus-red hover:bg-olympus-red/20 disabled:opacity-50"
+                      >
+                        stop trial · {spendStatus.trial.strategy}
+                      </button>
+                    ) : (
+                      <>
+                        <select
+                          value={trialStrategy}
+                          onChange={(e) => setTrialStrategy(e.target.value as any)}
+                          className="rounded border border-olympus-gold/15 bg-olympus-bg px-1 py-0.5 text-[8px] text-olympus-text outline-none"
+                          aria-label="Trial strategy"
+                        >
+                          <option value="go-balanced">Balanced</option>
+                          <option value="go-quality">Quality</option>
+                          <option value="go-ultra">Ultra</option>
+                        </select>
+                        <select
+                          value={trialMinutes}
+                          onChange={(e) => setTrialMinutes(Number(e.target.value))}
+                          className="rounded border border-olympus-gold/15 bg-olympus-bg px-1 py-0.5 text-[8px] text-olympus-text outline-none"
+                          aria-label="Trial minutes"
+                        >
+                          <option value={15}>15 min</option>
+                          <option value={30}>30 min</option>
+                          <option value={60}>60 min</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => void startStrategyTrial()}
+                          disabled={trialBusy || !projectSlug}
+                          className="rounded border border-olympus-gold/30 bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] text-olympus-gold hover:bg-olympus-gold/20 disabled:opacity-50"
+                          data-tip="Time-boxed and project-scoped; the caps still apply and it auto-reverts to Eco"
+                        >
+                          start trial
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <div className="mt-1 opacity-70">A trial never raises the caps; it auto-reverts and keeps the project on Eco otherwise.</div>
                 </div>
               )}
             </section>

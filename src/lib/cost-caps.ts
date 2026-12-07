@@ -47,6 +47,12 @@ export interface CostCaps {
   strategy?: string;
   strategyCaps?: CostWindowCaps;
   /**
+   * v0.1.28 — a FORWARD allowance. Only rows after this ISO instant count, so
+   * a user who already spent 77% of the month can set a remaining budget
+   * without the past spend immediately tripping the cap.
+   */
+  since?: string;
+  /**
    * v0.0.84 — per-model caps (issue #277). The GO plan's buckets are
    * workspace-wide per MODEL, not per API key, so a global cap cannot see the
    * bucket that is actually hot. Keys match by exact id or suffix: a cap for
@@ -138,7 +144,15 @@ function readStrategyCaps(home?: string): { strategy: string; caps: CostWindowCa
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(homeDir(home), 'strategy.json'), 'utf-8'));
     strategy = String(raw?.strategy ?? '');
-  } catch { /* no strategy file */ }
+  } catch {
+    // v0.1.28 — the CLI apply writes active-strategy.json; Settings writes
+    // strategy.json. Read both so a go-eco apply cannot leave the walker
+    // uncapped because the canonical file was absent.
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(homeDir(home), 'active-strategy.json'), 'utf-8'));
+      strategy = String(raw?.strategy ?? '');
+    } catch { /* no strategy file */ }
+  }
   let caps: CostWindowCaps = {};
   try {
     if (strategy.startsWith('custom-')) {
@@ -155,10 +169,12 @@ function readStrategyCaps(home?: string): { strategy: string; caps: CostWindowCa
 export function readCostCaps(home?: string): CostCaps {
   let global: CostWindowCaps = {};
   let models: Record<string, CostWindowCaps> = {};
+  let since: string | undefined;
   try {
     const file = path.join(homeDir(home), 'cost-caps.json');
     const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
     global = parseWindows(raw?.global ?? raw ?? {});
+    if (typeof raw?.since === 'string' && Number.isFinite(Date.parse(raw.since))) since = raw.since;
     if (raw?.models && typeof raw.models === 'object' && !Array.isArray(raw.models)) {
       for (const [id, cap] of Object.entries(raw.models)) {
         const parsed = parseWindows(cap);
@@ -182,7 +198,7 @@ export function readCostCaps(home?: string): CostCaps {
     monthlyTokens: num(env.OLYMPUS_CAP_MONTHLY_TOKENS) ?? global.monthlyTokens,
   };
   const enabled = hasAnyCap(global) || hasAnyCap(strategyInfo.caps) || Object.keys(models).length > 0;
-  return { enabled, global, strategy: strategyInfo.strategy, strategyCaps: strategyInfo.caps, models };
+  return { enabled, global, strategy: strategyInfo.strategy, strategyCaps: strategyInfo.caps, models, ...(since ? { since } : {}) };
 }
 
 /** Read the ledger, cached by mtime — the walker may ask once per hop. */
@@ -287,6 +303,15 @@ export function evaluateCostCaps(
   now = Date.now(),
 ): CostCapVerdict {
   if (!caps.enabled) return { ok: true, enabled: false };
+  // v0.1.28 — a forward allowance starts counting at `since`; the spend
+  // before the user enabled the cap is history, not this budget.
+  if (caps.since) {
+    const sinceMs = Date.parse(caps.since);
+    if (Number.isFinite(sinceMs)) rows = rows.filter((r) => {
+      const t = Date.parse(String(r?.ts ?? ''));
+      return Number.isFinite(t) && t >= sinceMs;
+    });
+  }
   const globalHit = evaluateWindows(caps.global, rows, now);
   if (globalHit) return globalHit;
   // v0.0.84 — the per-model buckets are the ones the GO plan actually meters.
@@ -307,6 +332,13 @@ export function checkCostCaps(home?: string, now = Date.now()): CostCapVerdict {
 
 /** The caps, as the UI/route prints them (never a silent zero). */
 export function describeCaps(caps: CostCaps, rows: CostLedgerRow[], now = Date.now()) {
+  if (caps.since) {
+    const sinceMs = Date.parse(caps.since);
+    if (Number.isFinite(sinceMs)) rows = rows.filter((r) => {
+      const t = Date.parse(String(r?.ts ?? ''));
+      return Number.isFinite(t) && t >= sinceMs;
+    });
+  }
   const usage = {
     fiveHour: windowUsage(rows, 5 * HOUR, now),
     weekly: windowUsage(rows, 7 * DAY, now),

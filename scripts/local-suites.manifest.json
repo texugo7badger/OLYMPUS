@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-06T22:37:13.529Z",
+  "generatedAt": "2026-12-07T15:39:49.535Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -183,12 +183,16 @@
     {
       "suite": "project-limit.test.mjs",
       "reason": "development-only suite; hermetic core does not include it"
+    },
+    {
+      "suite": "spend-guard.test.mjs",
+      "reason": "reads the local app home (~/.olympus)"
     }
   ],
   "count": {
-    "total": 75,
+    "total": 76,
     "public": 41,
     "trackedLocal": 31,
-    "local": 3
+    "local": 4
   }
 }

@@ -628,7 +628,7 @@ ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
   const ids = entries.map((e) => e.id);
   assert.deepEqual(
     ids.filter((id) => id.startsWith('go-')),
-    ['go-ultra', 'go-quality', 'go-balanced', 'go-budget'],
+    ['go-ultra', 'go-quality', 'go-balanced', 'go-budget', 'go-eco'],
   );
   const go = strategies.resolveStrategyGods('go-balanced', 'go');
   const plus = strategies.resolveStrategyGods('go-balanced', 'go-plus');
@@ -708,7 +708,7 @@ ok('PN17: Cost, Settings and the applied config show the same GO Plus map', () =
   // v0.1.25 — the test follows the ACTIVE plan-aware strategy instead of
   // assuming GO Balanced (the app is allowed to apply go-budget after a
   // campaign). Exactly one GO map must match the applied config.
-  const matching = ['go-budget', 'go-balanced', 'go-quality', 'go-ultra'].filter((id) => {
+  const matching = ['go-eco', 'go-budget', 'go-balanced', 'go-quality', 'go-ultra'].filter((id) => {
     const map = strategies.resolveStrategyGods(id, 'go-plus');
     return map && gods.every((god) => map[god] === applied.agent[god].model);
   });
@@ -1227,7 +1227,7 @@ ok('PN44: the interview is project-scoped and reprices when the strategy changes
   assert.match(api, /effectiveProjectStrategy/);
   assert.match(api, /body\?\.strategy/);
   assert.match(api, /forecastStrategy/);
-  assert.match(api, /monthlyPct >= 40/);
+  assert.match(api, /recommended = 'go-eco'/);
   const card = src('src/components/olympus/apollo-interview-card.tsx');
   assert.match(card, /projectSlug\?: string \| null/);
   assert.match(card, /project: projectSlug \|\| undefined, strategy/);

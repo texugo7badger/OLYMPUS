@@ -186,7 +186,7 @@
     "multi-agent-architect": {
       "parent_god": "atlas",
       "mode": "subagent",
-      "model": "opencode-go/hy3",
+      "model": "opencode-go/hy4-flash",
       "prompt": "{file:.opencode/prompts/agents/demigods/atlas/multi_agent_architect.txt}"
     },
     "network-architect": {

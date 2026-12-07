@@ -10,6 +10,27 @@
 >
 > The rule of this file: a number without a source is not a number.
 
+## 0. v0.1.28 Lean Mode & spend guard
+
+The default is now **Eco**, and the brake is one policy across chat, hops and
+campaigns:
+
+| Surface | Rule |
+|---|---|
+| Default map | DeepSeek V4.1 Flash (Apollo/backend/security/data), Hy4 Flash (Atlas/Callimachus), GLM-5.3-Flash (frontend), MiMo V2.6 Flash (QA/DevOps). No Kimi/Hy3/Hy4 Preview. |
+| Strategy caps | `go-eco` declares **$2/5h · $10/week · $40/month** list value. |
+| Forward allowance | `cost-caps.json` with `since`: only spend after the arm instant counts. A user already at 77% sets the remaining budget without the historical month tripping it. |
+| Provider truth | The guard combines the GO console 5h/weekly/monthly percentages with the forward USD caps; **either** line blocks. A stale anchor warns; `spend-guard.json` carries the hard percentages (85/75/40 by default). |
+| Chat | The action route checks the guard before a turn; a blocked turn gets an SSE error and sends no provider request. Local/free lanes bypass. |
+| Hop/campaign | `startDetachedWalk` refuses a GO campaign at the line; the walker checks before every hop and parks with `budget-guard` at the boundary. Existing hops finish; nothing is cut mid-turn. |
+| Trial | Quality/Ultra/Zen are time-boxed (15/30/60 min), project-scoped, never raise the caps, and auto-revert to Eco. |
+| Daily view | Settings shows provider month/week/5h, the forward caps, the daily allowance (`remaining / days-left`) and the exact blocked reason. |
+
+The current machine has **no local LLM endpoint**. Eight hours/day on GO cannot
+fit the remaining allowance; the honest path is a local Ollama/LM Studio model
+for the bulk of the day and GO only for the final review, or a much smaller
+daily GO budget. The guard does not pretend otherwise.
+
 ## 0. v0.1.27 project isolation & budget guard
 
 A multi-project OLYMPUS must not spend the whole account on one tab, and a

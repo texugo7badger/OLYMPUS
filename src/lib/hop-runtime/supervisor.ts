@@ -36,6 +36,9 @@ import { findOlympusRoot } from '../opencode-spawn';
 import { loadHopState } from './hop-state';
 import { readHibernationPlan } from '../hibernation';
 import { computeProjectLimit } from '../project-limit';
+import { spendGuardBlockForProject } from '../spend-guard';
+import { budgetGuardBlock } from '../budget-guard';
+import { effectiveProjectStrategy } from '../project-strategies';
 
 export interface SupervisorState {
   slug: string;
@@ -179,6 +182,16 @@ export function startDetachedWalk(opts: {
   if (laneLock.holder && laneLock.alive) {
     return { ok: false, reason: 'already-running', pid: laneLock.holder.pid, logFile: existing.state?.logFile };
   }
+
+  // v0.1.28 — the spend guard is checked BEFORE the project ceiling. A GO
+  // campaign cannot start/resume while the provider window or the forward
+  // allowance is over its hard line; local/free lanes bypass it. The user can
+  // start a time-boxed trial to explore a richer strategy within the caps.
+  const projectStrategy = effectiveProjectStrategy(opts.slug).strategy;
+  const budgetBlock = budgetGuardBlock(projectStrategy, opts.slug);
+  if (budgetBlock) return { ok: false, reason: budgetBlock };
+  const spendBlock = spendGuardBlockForProject(opts.slug);
+  if (spendBlock) return { ok: false, reason: spendBlock };
 
   // v0.1.27 — the smart project limit: the MINIMUM of the user's hardware
   // and the GO quota. Existing campaigns (a plan or supervisor state) may

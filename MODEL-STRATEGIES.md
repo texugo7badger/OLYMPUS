@@ -1,6 +1,6 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.27** · OpenCode **2.4.5** · 4 plan-aware GO tiers · per-project strategies · Budget-only guard · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.28** · OpenCode **2.4.5** · 5 GO tiers (Eco default) · per-project strategies · Spend Guard + time-boxed trials · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
 different model lanes, and the strategy decides the lane per god. The global config is written to `opencode.json`; a project may override its
@@ -22,7 +22,8 @@ it refuses a new campaign only, never a running one.
 | `go-ultra` | GO / GO Plus | highest | DeepSeek V4.1 Flash | Hy3 | Maximum verified quality — Kimi K3.1 Pro code/frontend/security, Hy4 Preview QA, MiMo V2.6 Pro integrations, GPT-5.6 Luna data/DevOps |
 | `go-quality` | GO / GO Plus | higher | DeepSeek V4.1 Flash | Hy3 | Kimi on code/security; a stronger GO Plus map (Kimi frontend, Hy4 QA, MiMo Pro, GPT-5.6 Luna) |
 | `go-balanced` (default) | GO / GO Plus | moderate | DeepSeek V4.1 Flash | Hy3 | Sustainable 8h/day; GO Plus upgrades code/QA/integrations/DevOps |
-| `go-budget` | GO / GO Plus | low | DeepSeek V4.1 Flash | Hy3 | Lowest sustainable GO cost; GO Plus upgrades the volume gods to MiMo Pro |
+| `go-eco` (default) | GO / GO Plus | lowest | DeepSeek V4.1 Flash | Hy4 Flash | Maximum economy; Hy4/GLM/MiMo volume; hard $2/5h · $10/week · $40/month caps; no Kimi/Hy3/Hy4 Preview |
+| `go-budget` | GO / GO Plus | low | DeepSeek V4.1 Flash | Hy4 Flash | Lowest sustainable GO cost; GO Plus upgrades the volume gods to MiMo Pro |
 | `zen-max-quality` | ZEN | higher | GPT 6.1 Sol | GPT 6.1 Sol | Frontier private models + explicit caps |
 | `zen-balanced` | ZEN | moderate | GPT 6.1 Sol | GPT 6 Luna | Private models without runaway cost + caps |
 | `zen-budget` | ZEN | low | GPT 6 Luna | GPT 6 Luna | Cheapest private lane + caps |

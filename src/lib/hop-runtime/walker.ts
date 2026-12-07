@@ -29,7 +29,7 @@ import { join, isAbsolute, basename } from 'node:path';
 import { spawn } from 'node:child_process';
 import { syncLaneFile } from '@/lib/lane-config';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
-import { projectModelForGod } from '@/lib/project-strategies';
+import { projectModelForGod, effectiveProjectStrategy } from '@/lib/project-strategies';
 import { readGoConsoleAnchor } from '@/lib/go-console';
 import { guardedModelForGod } from '@/lib/agent-model';
 import { validateDispatchPlan, DEFAULT_HOP_BUDGET_TOKENS, type DispatchPlan, type PlanHop } from './plan-schema';
@@ -56,6 +56,7 @@ import { laneRosterFor } from '@/lib/lane-roster';
 import { backupBeforeDestructiveHop } from '@/lib/destructive-guard';
 import { applyRunManifestFile, buildHopMcpManifest, buildRunMcpManifest, getRunMcpManifest, setRunMcpManifest } from '@/lib/mcp-run-manifest';
 import { checkCostCaps } from '@/lib/cost-caps';
+import { spendGuardBlockForProject } from '@/lib/spend-guard';
 import { SEED_DESIGN_BUILDS, buildPrompt, mergeBuildStats, tierFor, type DesignBuild, type DesignBuildStats } from '@/lib/design-builds';
 import { compileDerivedBuild, recordDerivedBuild } from '@/lib/build-compiler';
 import { queryResonance } from '@/lib/symphony/resonance-index';
@@ -2040,14 +2041,29 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
         // walk stops: a budget is a human decision, not a transient error to
         // retry. The list value is the measured unit (a subscription reports a
         // $0 invoice while still burning quota).
-        const capVerdict = checkCostCaps();
-        if (!capVerdict.ok) {
-          stopped = true;
-          const reason = capVerdict.window === '5h' ? 'cost-cap-5h' : capVerdict.window === 'weekly' ? 'cost-cap-weekly' : 'cost-cap-monthly';
-          parkedHop = { hopId: next.id, reason, ts: new Date().toISOString(), error: capVerdict.reason };
-          emit({ type: 'hop_parked', hop: next.id, god: next.god, reason, error: capVerdict.reason });
-          persistState();
-          return;
+        // v0.1.28 — the provider window (5h/weekly/monthly) and the forward
+        // USD allowance are one brake. Local/free lanes bypass both.
+        const walkSlug = basename(laneRoot);
+        const walkStrategy = effectiveProjectStrategy(walkSlug).strategy;
+        const bypassBudget = walkStrategy === 'local' || String(walkStrategy).startsWith('free-');
+        if (!bypassBudget) {
+          const spendBlock = spendGuardBlockForProject(walkSlug);
+          if (spendBlock) {
+            stopped = true;
+            parkedHop = { hopId: next.id, reason: 'budget-guard', ts: new Date().toISOString(), error: spendBlock };
+            emit({ type: 'hop_parked', hop: next.id, god: next.god, reason: 'budget-guard', error: spendBlock });
+            persistState();
+            return;
+          }
+          const capVerdict = checkCostCaps();
+          if (!capVerdict.ok) {
+            stopped = true;
+            const reason = capVerdict.window === '5h' ? 'cost-cap-5h' : capVerdict.window === 'weekly' ? 'cost-cap-weekly' : 'cost-cap-monthly';
+            parkedHop = { hopId: next.id, reason, ts: new Date().toISOString(), error: capVerdict.reason };
+            emit({ type: 'hop_parked', hop: next.id, god: next.god, reason, error: capVerdict.reason });
+            persistState();
+            return;
+          }
         }
         // v0.0.91 — THE HUMAN SIGNATURE. A signature design stop does not
         // spend a token until the user's approval matches THIS contract and

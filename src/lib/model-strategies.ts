@@ -97,6 +97,7 @@ export type LLMStrategy =
   | 'go-max-quality'         // LEGACY alias of go-quality (kept so an old saved state still applies)
   | 'go-balanced'            // DeepSeek V4.1 Flash planner + Hy3 orchestration + DeepSeek/MiMo specialists — sustainable 8h/day
   | 'go-budget'              // DeepSeek V4.1 Flash everywhere but Atlas (Hy3) — lowest sustainable GO cost
+  | 'go-eco'                 // Maximum economy: Hy4 Flash volume + DeepSeek planner/backend + GLM frontend + MiMo QA; hard caps
   | 'zen-max-quality'        // "ZEN Max Quality" — proprietary frontier on OpenCode Zen (Claude Sonnet 5 coding + GPT-5.4 reasoning, opencode/<id>, no caps)
   | 'zen-balanced'           // "ZEN" — full 128-agent OLYMPUS on OpenCode Zen's proprietary models (opencode/<id>), no request caps
   | 'zen-budget'             // "ZEN Budget" — lowest cost on OpenCode Zen (MiniMax M2.7 everywhere but Apollo), still proprietary
@@ -340,6 +341,40 @@ export const LLM_STRATEGIES: Record<Exclude<LLMStrategy, `custom-${string}`>, LL
       callimachus:      'opencode-go/glm-5.3-flash',
     },
     vaultLlm: 'opencode-go/deepseek-v4.1-flash',
+    estCostPerDay: 'low',
+  },
+  /**
+   * GO Eco — the maximum-economy default. It keeps the quality floor where it
+   * matters (DeepSeek V4.1 Flash for Apollo and backend/security/data), moves
+   * the volume roles to the cheapest capable lanes (Hy4 Flash orchestration +
+   * vault, GLM frontend, MiMo QA/DevOps), and declares hard list-value caps so
+   * the walker/chat stop long before the account window does. No Kimi, Hy3 or
+   * Hy4 Preview: those are adventure-only, behind a trial reservation.
+   * Mirrors go-eco in scripts/apply-strategy.js (check-strategy-sync).
+   */
+  'go-eco': {
+    label: 'GO Eco',
+    description:
+      'Maximum economy with quality — the default. Apollo/backend/security/data on DeepSeek V4.1 Flash (the planner quality floor); Atlas and Callimachus on Hy4 Flash (0.07/0.281 per 1M); Athena on GLM-5.3-Flash; Dionysus/Hermes/Prometheus on MiMo V2.6 Flash (0.14/0.28). No Kimi, Hy3 or Hy4 Preview. Hard caps: $2/5h, $10/week, $40/month list value — a trial must reserve more before a richer tier runs.',
+    plan: 'GO',
+    tier: 'budget',
+    reasoningModel: 'deepseek-v4.1-flash',
+    codeModel: 'deepseek-v4.1-flash',
+    terminalModel: 'opencode-go/deepseek-v4.1-flash',
+    gods: {
+      apollo:      'opencode-go/deepseek-v4.1-flash',
+      atlas:       'opencode-go/hy4-flash',
+      artemis:     'opencode-go/deepseek-v4.1-flash',
+      athena:      'opencode-go/glm-5.3-flash',
+      dionysus:    'opencode-go/mimo-v2.6-flash',
+      hephaestus:  'opencode-go/deepseek-v4.1-flash',
+      hermes:      'opencode-go/mimo-v2.6-flash',
+      persephone:  'opencode-go/deepseek-v4.1-flash',
+      prometheus:  'opencode-go/mimo-v2.6-flash',
+      callimachus: 'opencode-go/hy4-flash',
+    },
+    caps: { fiveHourUsd: 2, weeklyUsd: 10, monthlyUsd: 40 },
+    vaultLlm: 'opencode-go/hy4-flash',
     estCostPerDay: 'low',
   },
   /**
@@ -697,7 +732,7 @@ export const GO_SAFE_FALLBACKS = [
   'opencode-go/gpt-5.6-luna',
 ] as const;
 
-export const DEFAULT_LLM_STRATEGY: LLMStrategy = 'go-balanced';
+export const DEFAULT_LLM_STRATEGY: LLMStrategy = 'go-eco';
 
 /**
  * Helper — is the given id a custom (user-defined) strategy?

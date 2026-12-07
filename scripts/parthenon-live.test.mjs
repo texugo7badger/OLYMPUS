@@ -62,6 +62,10 @@ const a = inbox.appendGodInbox('athena', { role: 'you', text: 'move the hero dow
 const b = inbox.appendGodInbox('athena', { role: 'god', text: 'Applied to the current section.', source: 'mark', status: 'done', replyTo: a.id });
 inbox.updateGodInbox('athena', a.id, { status: 'done' });
 const read = inbox.readGodInbox('athena', 10);
+expect('P-34: campaign reports/hop updates are scoped to the tab project',
+  /if \(!projectSlug\) return;/.test(terminal) && /e\.meta\.slug === projectSlug/.test(terminal) && /laneRoot\.endsWith\(`\/\$\{projectSlug\}`\)/.test(terminal),
+  'the Apollo inbox is rendered unscoped in every tab');
+
 expect('P-6: the inbox round-trips a mark and its reply', read.length === 2 && read[0].id === a.id && read[1].replyTo === a.id && read[1].text.includes('Applied'), read);
 inbox.appendGodInbox('athena', { role: 'you', text: 'pending mark', source: 'mark', status: 'pending' });
 expect('P-7: a pending mark is countable (the badge source)', inbox.pendingGodInboxCount('athena') === 1, inbox.pendingGodInboxCount('athena'));

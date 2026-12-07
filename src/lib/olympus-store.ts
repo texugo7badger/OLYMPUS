@@ -165,6 +165,7 @@ export type LLMStrategy =
   | 'go-max-quality'
   | 'go-balanced'
   | 'go-budget'
+  | 'go-eco'
   | 'zen-max-quality'
   | 'zen-balanced'
   | 'zen-budget'

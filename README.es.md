@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.27 · README.es.md</sub>
+<sub>OLYMPUS v0.1.28 · README.es.md</sub>
 
-> **v0.1.27 — Aislamiento por proyecto y Budget Guard.** Cada pestaña envía su proyecto explícitamente (escritorio, móvil y studio); el servidor nunca cae al proyecto global, y coste, benchmarks, logs y actividad se filtran por proyecto. El estado del panel se restaura por pestaña. Budget-only es el predeterminado: Quality, Ultra y Zen exigen desbloqueo explícito; el límite de proyectos es MIN(hardware, cuota GO) y solo bloquea campañas nuevas. Las lanes ociosas duermen tras 2 min (10 min en el proyecto activo, máx. 2) y despiertan solas; un turno o walk en curso nunca se corta. El modo creativo ganó pestañas de proyecto y el móvil muestra todos los proyectos. OpenCode 2.4.5; runtime 75/75.**
+> **v0.1.28 — Lean Mode y Spend Guard. Eco es el predeterminado: DeepSeek V4.1 Flash en planificador/backend, Hy4 Flash en orquestación, GLM-5.3-Flash en frontend y MiMo V2.6 Flash en QA/DevOps; sin Kimi, Hy3 ni Hy4 Preview. Un único guard combina las ventanas del proveedor con un presupuesto USD futuro (solo cuenta el gasto tras armarlo); chat, hops y campañas paran antes del límite, y local/free pasa. Los trials de estrategia son temporales, por proyecto, sin subir los caps y vuelven a Eco. Preview start/stop con slug explícito; runtime 76/76.**
 
 ## Inicio rápido
 
@@ -76,7 +76,7 @@ La diferencia no es un cupón de descuento: son aciertos de caché, enrutar a la
 
 ## Última versión
 
-v0.1.27 — Aislamiento por proyecto y Budget Guard.** Cada pestaña envía su proyecto explícitamente (escritorio, móvil y studio); el servidor nunca cae al proyecto global, y coste, benchmarks, logs y actividad se filtran por proyecto. El estado del panel se restaura por pestaña. Budget-only es el predeterminado: Quality, Ultra y Zen exigen desbloqueo explícito; el límite de proyectos es MIN(hardware, cuota GO) y solo bloquea campañas nuevas. Las lanes ociosas duermen tras 2 min (10 min en el proyecto activo, máx. 2) y despiertan solas; un turno o walk en curso nunca se corta. El modo creativo ganó pestañas de proyecto y el móvil muestra todos los proyectos. OpenCode 2.4.5; runtime 75/75.
+v0.1.28 — Lean Mode y Spend Guard. Eco es el predeterminado: DeepSeek V4.1 Flash en planificador/backend, Hy4 Flash en orquestación, GLM-5.3-Flash en frontend y MiMo V2.6 Flash en QA/DevOps; sin Kimi, Hy3 ni Hy4 Preview. Un único guard combina las ventanas del proveedor con un presupuesto USD futuro (solo cuenta el gasto tras armarlo); chat, hops y campañas paran antes del límite, y local/free pasa. Los trials de estrategia son temporales, por proyecto, sin subir los caps y vuelven a Eco. Preview start/stop con slug explícito; runtime 76/76.
 
 ## Arquitectura de un vistazo
 
@@ -305,4 +305,4 @@ Todos los contribuidores deben aceptar el [Contributor License Agreement (CLA)](
 
 </div>
 
-<sub>OLYMPUS v0.1.27 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>
+<sub>OLYMPUS v0.1.28 · Este README está completo en español; el README inglés (`README.md`) es la referencia canónica.</sub>

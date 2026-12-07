@@ -92,8 +92,12 @@ export function projectGodMap(slug: string | null | undefined): Record<string, s
   return { ...base, ...eff.overrides };
 }
 
-/** One god's model for a project; null when the strategy is unknown. */
+/** One god's model for a project; null when the strategy is unknown or
+ *  blocked by the Budget guard (an expired trial falls back to the global
+ *  Eco/burn map instead of silently keeping Quality). */
 export function projectModelForGod(slug: string | null | undefined, god: string): string | null {
+  const eff = effectiveProjectStrategy(slug);
+  if (budgetGuardBlock(eff.strategy, slug)) return null;
   const model = projectGodMap(slug)[god];
   return typeof model === 'string' && model.includes('/') ? model : null;
 }
@@ -112,7 +116,7 @@ export function writeProjectStrategy(
   // v0.1.27 — Budget-only guard: a project cannot opt itself into Quality,
   // Ultra or Zen behind the user's back. The guard is a single server-side
   // file, so Settings and the interview cannot disagree.
-  if (budgetGuardBlock(strategy)) return null;
+  if (budgetGuardBlock(strategy, slug)) return null;
   // The strategy must resolve to a real map; an unknown id is refused rather
   // than stored as a silent global fallback.
   if (!resolveStrategyGods(strategy, plan)) return null;

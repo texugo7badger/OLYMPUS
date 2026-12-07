@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-06T23:03:49.180365Z",
-  "current": "0.1.27",
+  "updatedAt": "2026-12-07T15:44:27.074700Z",
+  "current": "0.1.28",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.28",
+      "date": "2026-12-07",
+      "title": "Lean Mode & Spend Guard",
+      "highlights": [
+        "Eco is the default: DeepSeek V4.1 Flash on Apollo/backend/security/data, Hy4 Flash on Atlas/Callimachus, GLM-5.3-Flash frontend, MiMo V2.6 Flash QA/DevOps; no Kimi, Hy3 or Hy4 Preview.",
+        "One spend guard combines the provider's 5h/weekly/monthly windows with a forward USD allowance; only spend after `since` counts. Chat, hops and new campaigns stop before the hard line; local/free lanes bypass.",
+        "Quality/Ultra/Zen are time-boxed (15/30/60 min), project-scoped trials that never raise the caps and auto-revert to Eco. The permanent unlock button is gone.",
+        "Preview start/stop/restart now carry the explicit tab slug; the Bun dialect gets PORT (not -p); the preview card has a real Start button. Creative mode has a safe fallback and an error boundary.",
+        "The machine has no local LLM, so 8h/day on GO is bounded by the remaining allowance; install a local Ollama/LM Studio model for the bulk of the day. Runtime 76/76; hygiene 9/9; OpenCode 2.4.5."
+      ]
+    },
     {
       "version": "0.1.27",
       "date": "2026-12-06",

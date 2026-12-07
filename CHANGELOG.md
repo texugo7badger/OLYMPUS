@@ -2,6 +2,20 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.28] — 2026-12-07
+
+### Lean Mode & Spend Guard
+
+- **Eco is the default.** DeepSeek V4.1 Flash stays on Apollo/backend/security/data (the quality floor); Hy4 Flash takes Atlas and Callimachus; Athena rides GLM-5.3-Flash; Dionysus/Hermes/Prometheus ride MiMo V2.6 Flash. No Kimi, Hy3 or Hy4 Preview in the default map. The strategy declares hard caps: **$2/5h, $10/week, $40/month list value**.
+- **One spend guard.** It combines the provider's 5h/weekly/monthly windows with a forward USD allowance. Only spend after `since` counts, so a user already at 77% could set the remaining budget without the historical month tripping the cap. `GET/POST /api/olympus/spend-guard` exposes the truth; Settings shows provider %, forward caps, daily allowance, the blocked reason and an **arm forward budget** action.
+- **Chat is braked too.** The interactive terminal now checks the same guard the walker uses; a blocked turn gets a clear SSE error and no provider call. Local/free strategies bypass the GO windows.
+- **Campaigns stop before the line.** `startDetachedWalk` refuses a GO campaign at the hard line; the walker checks the provider window + forward allowance + USD caps before every hop and parks with `budget-guard`. Existing campaigns are paused at the next hop boundary, never cut mid-hop.
+- **Gradual strategy trials.** Quality/Ultra/Zen are no longer a permanent unlock. A trial is time-boxed (15/30/60 min), scoped to one project, and never raises the caps. It auto-reverts to Eco; the project model falls back to the global/burn map when the trial expires. The old permanent “unlock” button is replaced by **Start a trial**.
+- **Preview reliability.** Desktop start/stop/restart now send the tab's explicit `slug` (no global active-project fallback); the Bun dialect gets `PORT` (not `-p`); the start card has a real **Start preview** button; idle previews sleep and wake explicitly. The 7badger/subalchemy failures were reproduced and verified (`:3031` HTTP 200, 23 ms).
+- **Campaign reports are project-scoped.** The Apollo inbox is one thread; the terminal now filters `campaign-report`/`campaign-hop` entries by the tab's `meta.slug` (or `laneRoot` basename). A 7badger terminal no longer shows subalchemy/aime reports or hop updates; only its own project. The cross-tab specimen is the v0.1.28 screenshot subject.
+- **Creative mode safety.** The studio falls back to the server/first project when the store has no active project, filters malformed persisted tabs, and is wrapped in an error boundary so a panel failure cannot take the app down.
+- **Honest limits.** No local LLM is installed on the current machine, so 8h/day on GO is not compatible with the remaining budget; the guard will block after the forward allowance. Install a local Ollama/LM Studio model for the bulk of the day, or use GO only for final checks. Process/cwd isolation remains v0.1.29. Runtime: 76/76.
+
 ## [v0.1.27] — 2026-12-06
 
 ### Project Isolation & Budget Guard

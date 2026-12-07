@@ -1656,7 +1656,16 @@ export default function InteractiveTerminal({ project = null, active = true }: {
   // finishes while the chat is idle still speaks (and survives a reload).
   const seenCampaignInbox = useRef<Set<string>>(new Set());
   const campaignInboxPrimed = useRef(false);
+  // v0.1.28 — campaign reports/hop updates are PROJECT-SCOPED. The inbox is
+  // one Apollo thread; without this filter every open tab rendered every
+  // campaign (the 7badger tab showed subalchemy/aime reports). A tab only
+  // sees entries whose meta.slug (or laneRoot basename) is its own project.
   useEffect(() => {
+    campaignInboxPrimed.current = false;
+    seenCampaignInbox.current.clear();
+  }, [projectSlug]);
+  useEffect(() => {
+    if (!projectSlug) return;
     let cancelled = false;
     const tick = async () => {
       try {
@@ -1667,6 +1676,8 @@ export default function InteractiveTerminal({ project = null, active = true }: {
           e?.role === 'system'
           && typeof e?.meta?.kind === 'string'
           && e.meta.kind.startsWith('campaign')
+          && (e.meta.slug === projectSlug
+            || (typeof e.meta.laneRoot === 'string' && e.meta.laneRoot.endsWith(`/${projectSlug}`)))
           && Date.parse(String(e.ts ?? '')) > Date.now() - 24 * 3600_000,
         );
         if (cancelled) return;
@@ -1687,7 +1698,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     const first = setTimeout(() => { void tick(); }, 2500);
     const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void tick(); }, 10_000);
     return () => { cancelled = true; clearTimeout(first); clearInterval(iv); };
-  }, [addMessage]);
+  }, [addMessage, projectSlug]);
 
   // v0.0.71 — poll the shared creative queue for the active project.
   useEffect(() => {

@@ -499,6 +499,21 @@ const BUILTIN_STRATEGIES = {
     prometheus:   'opencode-go/mimo-v2.6-flash',
     callimachus:  'opencode-go/glm-5.3-flash',
   },
+  // GO Eco — v0.1.28 maximum-economy default; mirrors go-eco in
+  // src/lib/model-strategies.ts. Callimachus drops to Hy4 Flash; no Kimi/Hy3/
+  // Hy4 Preview. The strategy declares hard caps (2/10/40 list value).
+  'go-eco': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy4-flash',
+    artemis:      'opencode-go/deepseek-v4.1-flash',
+    athena:       'opencode-go/glm-5.3-flash',
+    dionysus:     'opencode-go/mimo-v2.6-flash',
+    hephaestus:   'opencode-go/deepseek-v4.1-flash',
+    hermes:       'opencode-go/mimo-v2.6-flash',
+    persephone:   'opencode-go/deepseek-v4.1-flash',
+    prometheus:   'opencode-go/mimo-v2.6-flash',
+    callimachus:  'opencode-go/hy4-flash',
+  },
   // ZEN Max Quality — frontier proprietary APIs on OpenCode Zen (opencode/<id>).
   // Apollo stays on GLM-5.3 (sacred); Atlas uses GPT 6 Sol for orchestration
   // (Hy3 is GO-only); Hephaestus + Artemis + Hermes get Claude Sonnet 5
@@ -638,6 +653,21 @@ const BUILTIN_STRATEGIES_GO_PLUS = {
     persephone:   'opencode-go/deepseek-v4.1-flash',
     prometheus:   'opencode-go/mimo-v2.6-flash',
     callimachus:  'opencode-go/glm-5.3-flash',
+  },
+  // GO Eco — v0.1.28 maximum-economy default; mirrors go-eco in
+  // src/lib/model-strategies.ts. Callimachus drops to Hy4 Flash; no Kimi/Hy3/
+  // Hy4 Preview. The strategy declares hard caps (2/10/40 list value).
+  'go-eco': {
+    apollo:       'opencode-go/deepseek-v4.1-flash',
+    atlas:        'opencode-go/hy4-flash',
+    artemis:      'opencode-go/deepseek-v4.1-flash',
+    athena:       'opencode-go/glm-5.3-flash',
+    dionysus:     'opencode-go/mimo-v2.6-flash',
+    hephaestus:   'opencode-go/deepseek-v4.1-flash',
+    hermes:       'opencode-go/mimo-v2.6-flash',
+    persephone:   'opencode-go/deepseek-v4.1-flash',
+    prometheus:   'opencode-go/mimo-v2.6-flash',
+    callimachus:  'opencode-go/hy4-flash',
   },
 };
 
@@ -2882,6 +2912,7 @@ async function main() {
     try { guard = JSON.parse(fs.readFileSync(path.join(OLYMPUS_HOME, 'budget-guard.json'), 'utf-8')); } catch { /* defaults */ }
     if (guard?.mode !== 'open') {
       const allowed = strategy === 'local'
+        || strategy === 'go-eco'
         || strategy === 'go-budget'
         || (guard?.allowBalanced !== false && strategy === 'go-balanced');
       if (!allowed) {

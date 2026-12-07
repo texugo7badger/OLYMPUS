@@ -791,7 +791,7 @@ export default function LivePreview() {
               windows). Start when nothing runs; stop when the manager owns
               the server (an unmanaged ephemeral server stops with its
               owner — the button honestly hides). */}
-          <DevServerControls status={status} onDone={() => { reloadNow(null); probe(); }} />
+          <DevServerControls status={status} slug={projectSlug} onDone={() => { reloadNow(null); probe(); }} />
           <OlympusTooltip content="Mark an element for editing" side="bottom">
             <button onClick={() => setMarkMode(!markMode)} className={cn('flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono transition-all', markMode ? 'bg-olympus-gold/20 text-olympus-gold ring-1 ring-olympus-gold/40' : 'text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10')}>
               <MousePointerClick size={11} /> {markMode ? 'click preview…' : 'Mark'}
@@ -1205,7 +1205,7 @@ export default function LivePreview() {
  * START when nothing runs (the manager installs deps first, probes after,
  * answers honest); STOP only when the manager owns the running server (an
  * unmanaged ephemeral server stops with its owner — no fake control). */
-function DevServerControls({ status, onDone }: { status: ProbeStatus | null; onDone: () => void }) {
+function DevServerControls({ status, slug, onDone }: { status: ProbeStatus | null; slug: string | null; onDone: () => void }) {
   const [busy, setBusy] = useState<null | 'start' | 'stop' | 'restart'>(null);
   const [error, setError] = useState<string | null>(null);
   const managed = status?.manager?.running === true;
@@ -1218,7 +1218,7 @@ function DevServerControls({ status, onDone }: { status: ProbeStatus | null; onD
       const post = (path: string) => fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ port: status?.port }),
+        body: JSON.stringify({ port: status?.port, slug }),
       }).then((r) => r.json());
       if (action === 'restart') {
         const stopped = await post('/api/olympus/dev-server/stop');

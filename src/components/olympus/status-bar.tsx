@@ -4,7 +4,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useOlympus, GOD_ICONS } from '@/lib/olympus-store';
 import {
  Wifi, WifiOff, Key, Terminal,
@@ -13,6 +13,25 @@ import {
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+
+class StudioBoundary extends Component<{ children: ReactNode; onClose: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 p-6" role="dialog" aria-modal="true">
+          <div className="max-w-md rounded-xl border border-olympus-red/30 bg-olympus-panel p-5 text-center">
+            <p className="text-sm font-mono text-olympus-red">Creative mode failed to render.</p>
+            <p className="mt-2 text-[10px] font-mono text-olympus-text-dim">The rest of OLYMPUS is unaffected. Close and retry; the terminal shows the exact error.</p>
+            <button onClick={this.props.onClose} className="mt-4 rounded border border-olympus-gold/30 bg-olympus-gold/10 px-3 py-1.5 text-[10px] font-mono text-olympus-gold">close</button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const CompactBrainButton = dynamic(() => import('./compact-brain-button'), { ssr: false });
 const ProjectSwitcher = dynamic(() => import('./project-switcher'), { ssr: false });
@@ -165,7 +184,7 @@ export default function StatusBar({
  <span>OLYMPUS</span>
               {!hideVersion && (
    <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.27'}
+     v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.28'}
    </span>
 )}
    <button
@@ -209,7 +228,7 @@ export default function StatusBar({
 		   {!tight && <span className="text-[9px] font-mono font-semibold whitespace-nowrap">{t('status.artStudio', language)}</span>}
 		   <Mic size={9} className="text-olympus-cyan" />
 		 </button>
-		 {studio && <ImmersivePanel onClose={() => setStudio(false)} />}
+		 {studio && <StudioBoundary onClose={() => setStudio(false)}><ImmersivePanel onClose={() => setStudio(false)} /></StudioBoundary>}
 		 {/* v0.0.58 — the mobile companion on the same server: QR pairing,
 		     campaign, projects, prompt and voice from the phone. */}
 		 <button
