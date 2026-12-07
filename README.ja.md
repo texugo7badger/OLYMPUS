@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.28 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.29 · README.ja.md</sub>
 
-> **v0.1.28 — Lean Mode と Spend Guard。Eco が既定です：プランナー/バックエンドは DeepSeek V4.1 Flash、オーケストレーションは Hy4 Flash、フロントエンドは GLM-5.3-Flash、QA/DevOps は MiMo V2.6 Flash。Kimi/Hy3/Hy4 Preview は使いません。1 つの guard がプロバイダーの 5h/週/月ウィンドウと将来の USD 予算を組み合わせ、chat・hop・キャンペーンは上限前に停止、local/free は通過します。トライアルは時間制限・プロジェクト単位で、cap を上げず Eco に戻ります。Preview start/stop は明示的な slug。runtime 76/76。**
+> **v0.1.29 — Clean Close & Clarity。OLYMPUS を閉じると walker、lane server、preview、Playwright/Chromium、OpenCode、Terminal Bridge をすべて停止します。X は本当に終了し、tray は opt-in です。起動時 reaper が残存プロセスを掃除します。Global Eco が唯一のソースで、header に古い Balanced は出ません。インタビューは opt-in、Simple mode は god ごとのグリッドを隠し、terminal はプロジェクト/ホップごとの戦略・モデルを表示、Benchmarks は Global/This project。OpenCode 2.4.5、runtime 76/76。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.28 — Lean Mode と Spend Guard。Eco が既定です：プランナー/バックエンドは DeepSeek V4.1 Flash、オーケストレーションは Hy4 Flash、フロントエンドは GLM-5.3-Flash、QA/DevOps は MiMo V2.6 Flash。Kimi/Hy3/Hy4 Preview は使いません。1 つの guard がプロバイダーの 5h/週/月ウィンドウと将来の USD 予算を組み合わせ、chat・hop・キャンペーンは上限前に停止、local/free は通過します。トライアルは時間制限・プロジェクト単位で、cap を上げず Eco に戻ります。Preview start/stop は明示的な slug。runtime 76/76。
+v0.1.29 — Clean Close & Clarity。OLYMPUS を閉じると walker、lane server、preview、Playwright/Chromium、OpenCode、Terminal Bridge をすべて停止します。X は本当に終了し、tray は opt-in です。起動時 reaper が残存プロセスを掃除します。Global Eco が唯一のソースで、header に古い Balanced は出ません。インタビューは opt-in、Simple mode は god ごとのグリッドを隠し、terminal はプロジェクト/ホップごとの戦略・モデルを表示、Benchmarks は Global/This project。OpenCode 2.4.5、runtime 76/76。
 
 ## アーキテクチャ概観
 
@@ -305,4 +305,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.28 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.29 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

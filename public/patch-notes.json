@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T15:44:27.074700Z",
-  "current": "0.1.28",
+  "updatedAt": "2026-12-07T18:03:07.979204Z",
+  "current": "0.1.29",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.29",
+      "date": "2026-12-07",
+      "title": "Clean Close & Clarity",
+      "highlights": [
+        "X now quits and stops the whole tree: walkers, lane servers, previews, Playwright/Chromium, warm OpenCode and the Terminal Bridge. The tray keep-running is an explicit choice; a boot reaper clears survivors.",
+        "Global Eco is the single source: strategy.json, active-strategy.json and llm-providers.json agree; the Cost header no longer shows a stale Balanced. Allow Balanced is off for maximum economy.",
+        "Interview is opt-in (Settings toggle); Simple mode hides the per-god grid. Every terminal shows the project strategy + active god model, and every delegation/hop line names the model.",
+        "Benchmarks have Global / This project scopes. Campaign reports and preview start/stop remain project-scoped. OpenCode 2.4.5; runtime 76/76."
+      ]
+    },
     {
       "version": "0.1.28",
       "date": "2026-12-07",

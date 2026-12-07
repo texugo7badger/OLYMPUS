@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.28 — Lean Mode & Spend Guard.** Eco is now the default: DeepSeek V4.1 Flash where quality matters (Apollo, backend, security, data), Hy4 Flash for orchestration and vault, GLM-5.3-Flash for frontend, MiMo V2.6 Flash for QA/DevOps — no Kimi, Hy3 or Hy4 Preview by default. The spend guard combines the provider's 5h/weekly/monthly windows with a forward USD allowance that counts only spend after you arm it, so the historical month is not charged twice. Chat, hops and new campaigns stop before the hard line; local/free lanes bypass the GO caps. A strategy trial is time-boxed (15/30/60 min), project-scoped and never raises the caps; it auto-reverts to Eco. The preview manager now sends the tab's explicit project slug on start/stop, the Bun dialect gets `PORT` not `-p`, and creative mode has a safe fallback + error boundary. Full battery: 76/76; hygiene 9/9; OpenCode 2.4.5.
+**v0.1.29 — Clean Close & Clarity.** Closing OLYMPUS now stops the whole tree: detached walkers, lane servers, previews, Playwright/Chromium and tunnels; X means quit, and "keep running in tray" is an explicit choice. A boot reaper clears survivors from a previous crash. Global Eco is the single strategy source: the Cost header no longer shows a stale Balanced, the interview is opt-in (Settings toggle), and the default follows the global Eco strategy. Every terminal shows the project strategy + active god model, and each delegation/hop line names the model; Benchmarks gained **Global / This project** scopes, and Simple mode hides the per-god grid for a calmer Settings. Full battery: 76/76; hygiene 9/9; OpenCode 2.4.5.
 
 ## Architecture at a glance
 
@@ -134,7 +134,7 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**76 PASS / 0 FAIL / 0 declared skip** across 76 suites is the v0.1.28 stable
+**76 PASS / 0 FAIL / 0 declared skip** across 76 suites is the v0.1.29 stable
 gate (41 public in a clean clone; the tracked-local suites need the live
 app/vault). The previous v0.1.17 gate was 72/72.
 `npm run hygiene -- --battery` runs all nine gates (typescript, lint, docs,

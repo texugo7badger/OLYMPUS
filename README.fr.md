@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.28 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.29 · README.fr.md</sub>
 
-> **v0.1.28 — Lean Mode et Spend Guard. Eco est le défaut : DeepSeek V4.1 Flash pour le planificateur/backend, Hy4 Flash pour l'orchestration, GLM-5.3-Flash pour le frontend et MiMo V2.6 Flash pour QA/DevOps ; sans Kimi, Hy3 ni Hy4 Preview. Un seul guard combine les fenêtres du fournisseur et un budget USD futur (seules les dépenses après l'armement comptent) ; chat, hops et campagnes s'arrêtent avant la limite, local/free passe. Les trials sont limités dans le temps, par projet, sans relever les caps et reviennent à Eco. Preview start/stop avec slug explicite ; runtime 76/76.**
+> **v0.1.29 — Clean Close & Clarity. Fermer OLYMPUS arrête tout : walkers, lane servers, previews, Playwright/Chromium, OpenCode et Terminal Bridge ; X ferme vraiment et le tray est opt-in. Un reaper au démarrage nettoie les survivants. Eco global est la source unique ; le header n'affiche plus un Balanced périmé. L'entretien est opt-in, Simple mode masque la grille par dieu, le terminal montre la stratégie/modèle par projet et par hop, et Benchmarks a Global/Ce projet. OpenCode 2.4.5 ; runtime 76/76.**
 
 ## Démarrage rapide
 
@@ -76,7 +76,7 @@ La différence n'est pas un coupon de réduction : ce sont des cache hits, le ro
 
 ## Dernière version
 
-v0.1.28 — Lean Mode et Spend Guard. Eco est le défaut : DeepSeek V4.1 Flash pour le planificateur/backend, Hy4 Flash pour l'orchestration, GLM-5.3-Flash pour le frontend et MiMo V2.6 Flash pour QA/DevOps ; sans Kimi, Hy3 ni Hy4 Preview. Un seul guard combine les fenêtres du fournisseur et un budget USD futur (seules les dépenses après l'armement comptent) ; chat, hops et campagnes s'arrêtent avant la limite, local/free passe. Les trials sont limités dans le temps, par projet, sans relever les caps et reviennent à Eco. Preview start/stop avec slug explicite ; runtime 76/76.
+v0.1.29 — Clean Close & Clarity. Fermer OLYMPUS arrête tout : walkers, lane servers, previews, Playwright/Chromium, OpenCode et Terminal Bridge ; X ferme vraiment et le tray est opt-in. Un reaper au démarrage nettoie les survivants. Eco global est la source unique ; le header n'affiche plus un Balanced périmé. L'entretien est opt-in, Simple mode masque la grille par dieu, le terminal montre la stratégie/modèle par projet et par hop, et Benchmarks a Global/Ce projet. OpenCode 2.4.5 ; runtime 76/76.
 
 ## Architecture en un coup d'œil
 
@@ -305,4 +305,4 @@ Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)]
 
 </div>
 
-<sub>OLYMPUS v0.1.28 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+<sub>OLYMPUS v0.1.29 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>

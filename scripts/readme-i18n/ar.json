@@ -1,6 +1,6 @@
 {
   "tagline": "تكلفة منخفضة. جودة ممتازة. محلي عند الحاجة.",
-  "latest": "v0.1.28 — Lean Mode وSpend Guard. Eco هو الافتراضي: DeepSeek V4.1 Flash للمخطط/الخلفية، Hy4 Flash للتنسيق، GLM-5.3-Flash للواجهة، MiMo V2.6 Flash لـQA/DevOps؛ بلا Kimi أو Hy3 أو Hy4 Preview. حارس واحد يجمع نوافذ المزود مع ميزانية USD مستقبلية (يُحسب الإنفاق بعد التسليح فقط)؛ chat وhop والحملات تتوقف قبل الحد، وlocal/free يمر. التجارب محدودة بالوقت ولكل مشروع، ولا ترفع caps وتعود إلى Eco. Preview start/stop مع slug صريح؛ runtime 76/76.",
+  "latest": "v0.1.29 — Clean Close & Clarity. إغلاق OLYMPUS يوقف كل شيء: walkers وlane servers وpreviews وPlaywright/Chromium وOpenCode وTerminal Bridge؛ X يغلق فعلاً وtray اختياري. reaper عند البدء ينظف البقايا. Eco العالمي هو المصدر الوحيد، والheader لا يعرض Balanced قديماً. المقابلة اختيارية، Simple mode يخفي شبكة الآلهة، والterminal يعرض الاستراتيجية/الموديل لكل مشروع وكل hop، وBenchmarks فيه Global/This project. OpenCode 2.4.5؛ runtime 76/76.",
   "quickTitle": "بدء سريع",
   "quickLead": "**خمسة أوامر من استنساخ نظيف إلى تطبيق سطح المكتب.**",
   "quickAfter": "`npm start` يفتح OLYMPUS في نافذة سطح مكتب مستقلة. أول رسالة في الطرفية تبدأ جلسة warm؛ وكل رسالة بعدها تعيد استخدام السياق نفسه.",

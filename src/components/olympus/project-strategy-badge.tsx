@@ -1,0 +1,64 @@
+/**
+ * project-strategy-badge.tsx — v0.1.30.
+ *
+ * The user must never be blind about the model a project/hop is spending.
+ * This compact badge reads the EFFECTIVE project strategy (global or project
+ * override) and shows the active god's model + the tier colour.
+ *
+ * License: AGPL-3.0-or-later (original OLYMPUS code).
+ */
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export function shortModel(model: string | null | undefined): string {
+  return String(model || '').replace(/^opencode-go\//, '').replace(/^opencode\//, '') || '—';
+}
+
+function tierOf(strategy: string | null | undefined): { label: string; cls: string; dot: string } {
+  const s = String(strategy || '');
+  if (s.includes('eco')) return { label: 'Eco', cls: 'text-olympus-green ring-olympus-green/30 bg-olympus-green/10', dot: 'bg-olympus-green' };
+  if (s.includes('ultra') || s.includes('max-quality')) return { label: 'Ultra', cls: 'text-olympus-red ring-olympus-red/30 bg-olympus-red/10', dot: 'bg-olympus-red' };
+  if (s.includes('quality')) return { label: 'Quality', cls: 'text-olympus-amber-soft ring-olympus-amber-soft/30 bg-olympus-amber-soft/10', dot: 'bg-olympus-amber-soft' };
+  if (s.includes('budget')) return { label: 'Budget', cls: 'text-olympus-cyan ring-olympus-cyan/30 bg-olympus-cyan/10', dot: 'bg-olympus-cyan' };
+  if (s.includes('balanced')) return { label: 'Balanced', cls: 'text-olympus-blue ring-olympus-blue/30 bg-olympus-blue/10', dot: 'bg-olympus-blue' };
+  if (s === 'local') return { label: 'Local', cls: 'text-olympus-purple ring-olympus-purple/30 bg-olympus-purple/10', dot: 'bg-olympus-purple' };
+  return { label: s || 'Strategy', cls: 'text-olympus-text-dim ring-olympus-gold/20 bg-olympus-card/60', dot: 'bg-olympus-text-dim' };
+}
+
+export default function ProjectStrategyBadge({
+  projectSlug,
+  god = 'apollo',
+  className = '',
+}: {
+  projectSlug: string | null;
+  god?: string;
+  className?: string;
+}) {
+  const [data, setData] = useState<{ strategy?: string; models?: Record<string, string>; scoped?: boolean } | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (!projectSlug) { setData(null); return; }
+    fetch(`/api/olympus/strategy?project=${encodeURIComponent(projectSlug)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d?.ok) setData(d); })
+      .catch(() => { /* the badge hides */ });
+    return () => { live = false; };
+  }, [projectSlug]);
+  if (!data?.strategy) return null;
+  const tier = tierOf(data.strategy);
+  const model = shortModel(data.models?.[god] ?? data.models?.apollo);
+  const all = Object.entries(data.models || {}).map(([g, m]) => `${g}: ${shortModel(m)}`).join('\n');
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[8px] font-mono ring-1 ${tier.cls} ${className}`}
+      data-tip={`Project strategy: ${data.strategy}${data.scoped ? ' (project override)' : ' (global)'}\n${all}`}
+      title={`Project strategy: ${data.strategy}\n${all}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${tier.dot}`} />
+      {tier.label}
+      <span className="opacity-60">·</span>
+      <span className="max-w-[150px] truncate">{god} {model}</span>
+    </span>
+  );
+}

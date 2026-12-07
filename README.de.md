@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.28 · README.de.md</sub>
+<sub>OLYMPUS v0.1.29 · README.de.md</sub>
 
-> **v0.1.28 — Lean Mode & Spend Guard. Eco ist der Standard: DeepSeek V4.1 Flash für Planer/Backend, Hy4 Flash für Orchestrierung, GLM-5.3-Flash für Frontend und MiMo V2.6 Flash für QA/DevOps; kein Kimi, Hy3 oder Hy4 Preview. Ein Guard verbindet die Provider-Fenster mit einem zukünftigen USD-Budget (nur Ausgaben nach dem Armieren zählen); Chat, Hops und Kampagnen stoppen vor der Grenze, local/free passiert. Trials sind zeitlich begrenzt, pro Projekt, heben die Caps nicht an und fallen auf Eco zurück. Preview start/stop mit explizitem Slug; Runtime 76/76.**
+> **v0.1.29 — Clean Close & Clarity. Schließen beendet jetzt alles: Walker, Lane-Server, Previews, Playwright/Chromium, OpenCode und Terminal Bridge; X schließt wirklich, Tray ist opt-in. Ein Boot-Reaper räumt Überlebende auf. Globales Eco ist die einzige Quelle; der Header zeigt kein altes Balanced mehr. Das Interview ist opt-in, Simple Mode blendet das Pro-Gott-Raster aus, das Terminal zeigt Strategie/Modell pro Projekt und Hop, Benchmarks hat Global/Dieses Projekt. OpenCode 2.4.5; Runtime 76/76.**
 
 ## Schnellstart
 
@@ -76,7 +76,7 @@ Die Differenz ist kein Rabattgutschein: Es sind Cache-Hits, Routing zur richtige
 
 ## Letzte Version
 
-v0.1.28 — Lean Mode & Spend Guard. Eco ist der Standard: DeepSeek V4.1 Flash für Planer/Backend, Hy4 Flash für Orchestrierung, GLM-5.3-Flash für Frontend und MiMo V2.6 Flash für QA/DevOps; kein Kimi, Hy3 oder Hy4 Preview. Ein Guard verbindet die Provider-Fenster mit einem zukünftigen USD-Budget (nur Ausgaben nach dem Armieren zählen); Chat, Hops und Kampagnen stoppen vor der Grenze, local/free passiert. Trials sind zeitlich begrenzt, pro Projekt, heben die Caps nicht an und fallen auf Eco zurück. Preview start/stop mit explizitem Slug; Runtime 76/76.
+v0.1.29 — Clean Close & Clarity. Schließen beendet jetzt alles: Walker, Lane-Server, Previews, Playwright/Chromium, OpenCode und Terminal Bridge; X schließt wirklich, Tray ist opt-in. Ein Boot-Reaper räumt Überlebende auf. Globales Eco ist die einzige Quelle; der Header zeigt kein altes Balanced mehr. Das Interview ist opt-in, Simple Mode blendet das Pro-Gott-Raster aus, das Terminal zeigt Strategie/Modell pro Projekt und Hop, Benchmarks hat Global/Dieses Projekt. OpenCode 2.4.5; Runtime 76/76.
 
 ## Architektur auf einen Blick
 
@@ -305,4 +305,4 @@ Alle Beitragenden müssen dem [Contributor License Agreement (CLA)](CLA.md) zust
 
 </div>
 
-<sub>OLYMPUS v0.1.28 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>
+<sub>OLYMPUS v0.1.29 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>

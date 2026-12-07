@@ -615,12 +615,14 @@ ok('PN13: the brain keeps its full cloud (no silent auto-lean regression)', () =
   assert.doesNotMatch(brain, /Auto · lean/);
 });
 
-ok('PN14: minimize keeps the window; closing hibernates by default', () => {
+ok('PN14: minimize keeps the window; closing quits by default (v0.1.29)', () => {
   const main = src('electron/main.ts');
   assert.match(main, /olympus:window-minimize[\s\S]{0,120}mainWindow\?\.minimize\(\)/);
+  // v0.1.29 — CLOSE MEANS CLOSE. Hibernate is an explicit opt-in; X quits.
   assert.match(main, /readCloseToHibernate\(\)[\s\S]{0,120}void hibernateNow\(\)/);
   const prefs = src('src/lib/power-prefs.ts');
-  assert.match(prefs, /closeToHibernate: true/);
+  assert.match(prefs, /closeToHibernate: false/);
+  assert.match(prefs, /autoHibernateOnLock: false/);
 });
 
 ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {

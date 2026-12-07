@@ -2,6 +2,18 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.29] — 2026-12-07
+
+### Clean Close & Clarity
+
+- **X means quit, and quit means everything stops.** The default `closeToHibernate` is now false. `quit-cleanup` stops every alive walker, pauses its lane, kills lane servers, managed previews, the warm OpenCode server and the Terminal Bridge; the tray keep-running is an explicit opt-in. A boot reaper (`scripts/olympus-cleanup.mjs --boot`) clears detached walkers, lanes, previews and Playwright/Chromium survivors from a previous close. The 12–14 GB after a closed window was exactly these detached children.
+- **Global Eco is the single source.** `strategy.json`, `active-strategy.json` and the legacy `llm-providers.json` now agree on `go-eco`; all four projects are Eco. The Cost header no longer reads a stale Balanced. `Allow Balanced` is off for maximum economy; the Budget tier remains the one with the Balanced option.
+- **Interview is opt-in.** Prompts follow the global/project strategy by default; Settings has a visible `Ask strategy before each prompt` toggle (off = global Eco). `Simple mode` hides the per-god grid and advanced model rows, leaving the strategy cards, cost guard, benchmark and preview.
+- **You can see the model.** The terminal header has a project strategy badge (`Eco · god model`), and every delegation/hop line names the model. The badge tooltip lists all ten god models and whether the strategy is global or a project override.
+- **Benchmarks have Global and This project scopes** over the same project-tagged ledger. The panel switches without duplicating data.
+- **Campaign reports stay in their tab** (v0.1.28) and **preview start/stop carries the slug** (v0.1.28); this release makes close/quit own the process tree.
+- Runtime: 76/76; hygiene 9/9; OpenCode 2.4.5.
+
 ## [v0.1.28] — 2026-12-07
 
 ### Lean Mode & Spend Guard

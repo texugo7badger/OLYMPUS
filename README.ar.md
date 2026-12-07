@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.28 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.29 · README.ar.md</sub>
 
-> **v0.1.28 — Lean Mode وSpend Guard. Eco هو الافتراضي: DeepSeek V4.1 Flash للمخطط/الخلفية، Hy4 Flash للتنسيق، GLM-5.3-Flash للواجهة، MiMo V2.6 Flash لـQA/DevOps؛ بلا Kimi أو Hy3 أو Hy4 Preview. حارس واحد يجمع نوافذ المزود مع ميزانية USD مستقبلية (يُحسب الإنفاق بعد التسليح فقط)؛ chat وhop والحملات تتوقف قبل الحد، وlocal/free يمر. التجارب محدودة بالوقت ولكل مشروع، ولا ترفع caps وتعود إلى Eco. Preview start/stop مع slug صريح؛ runtime 76/76.**
+> **v0.1.29 — Clean Close & Clarity. إغلاق OLYMPUS يوقف كل شيء: walkers وlane servers وpreviews وPlaywright/Chromium وOpenCode وTerminal Bridge؛ X يغلق فعلاً وtray اختياري. reaper عند البدء ينظف البقايا. Eco العالمي هو المصدر الوحيد، والheader لا يعرض Balanced قديماً. المقابلة اختيارية، Simple mode يخفي شبكة الآلهة، والterminal يعرض الاستراتيجية/الموديل لكل مشروع وكل hop، وBenchmarks فيه Global/This project. OpenCode 2.4.5؛ runtime 76/76.**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.28 — Lean Mode وSpend Guard. Eco هو الافتراضي: DeepSeek V4.1 Flash للمخطط/الخلفية، Hy4 Flash للتنسيق، GLM-5.3-Flash للواجهة، MiMo V2.6 Flash لـQA/DevOps؛ بلا Kimi أو Hy3 أو Hy4 Preview. حارس واحد يجمع نوافذ المزود مع ميزانية USD مستقبلية (يُحسب الإنفاق بعد التسليح فقط)؛ chat وhop والحملات تتوقف قبل الحد، وlocal/free يمر. التجارب محدودة بالوقت ولكل مشروع، ولا ترفع caps وتعود إلى Eco. Preview start/stop مع slug صريح؛ runtime 76/76.
+v0.1.29 — Clean Close & Clarity. إغلاق OLYMPUS يوقف كل شيء: walkers وlane servers وpreviews وPlaywright/Chromium وOpenCode وTerminal Bridge؛ X يغلق فعلاً وtray اختياري. reaper عند البدء ينظف البقايا. Eco العالمي هو المصدر الوحيد، والheader لا يعرض Balanced قديماً. المقابلة اختيارية، Simple mode يخفي شبكة الآلهة، والterminal يعرض الاستراتيجية/الموديل لكل مشروع وكل hop، وBenchmarks فيه Global/This project. OpenCode 2.4.5؛ runtime 76/76.
 
 ## البنية في لمحة
 
@@ -307,6 +307,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.28 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.29 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

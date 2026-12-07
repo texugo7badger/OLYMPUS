@@ -37,6 +37,7 @@ import PermissionsPanel from './permissions-panel';
 import DesignChoiceCard from './design-choice-card';
 import { SafeCampaignReportCard } from './campaign-report-card';
 import ApolloInterviewCard, { type InterviewChoice } from './apollo-interview-card';
+import ProjectStrategyBadge, { shortModel } from './project-strategy-badge';
 // #212 — the honest OpenCode v2 update indicator (renders only when a
 // newer npm `latest` exists; OLYMPUS controls the update lane).
 import OpencodeUpdateBadge from './opencode-update-badge';
@@ -383,6 +384,17 @@ export default function InteractiveTerminal({ project = null, active = true }: {
   const storeProject = useOlympus((s) => s.activeProject);
   const activeProject = project ?? storeProject;
   const projectSlug = activeProject?.slug ?? null;
+  // v0.1.30 — per-hop model truth: the delegation line names the project model.
+  const [projectModels, setProjectModels] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let live = true;
+    if (!projectSlug) { setProjectModels({}); return; }
+    fetch(`/api/olympus/strategy?project=${encodeURIComponent(projectSlug)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d?.models) setProjectModels(d.models); })
+      .catch(() => { /* the badge hides */ });
+    return () => { live = false; };
+  }, [projectSlug]);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'sys-1', type: 'system', text: t('terminal.welcome1', getLanguage()), ts: new Date().toISOString() },
     { id: 'sys-2', type: 'system', text: t('terminal.welcome2', getLanguage()), ts: new Date().toISOString() },
@@ -764,7 +776,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     if (ev.type === 'ws_connected') return;
     if (ev.type === 'prompt_received') { addMessage({ type: 'system', text: ev.msg || 'Prompt received by Apollo' }); return; }
     if (ev.type === 'delegation' && ev.from && ev.to) {
-      addMessage({ type: 'delegation', text: `${GOD_NAMES[ev.from] || ev.from} delegating to ${GOD_NAMES[ev.to] || ev.to}`, god: ev.to });
+      addMessage({ type: 'delegation', text: `${GOD_NAMES[ev.from] || ev.from} delegating to ${GOD_NAMES[ev.to] || ev.to}${projectModels[ev.to] ? ` · ${shortModel(projectModels[ev.to])}` : ''}`, god: ev.to });
       updateGodActivity(ev.to, 'thinking', ev.msg || 'Receiving delegation...');
       pushPulse(ev.from, ev.to);
       setActiveGod(ev.to);
@@ -779,7 +791,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
       const demigod = ev.demigod || 'demigod';
       addMessage({
         type: 'delegation',
-        text: `>> ${GOD_NAMES[god] || god} → ${demigod}${ev.description ? ` — ${ev.description}` : ''}`,
+        text: `>> ${GOD_NAMES[god] || god} → ${demigod}${projectModels[demigod] || projectModels[god] ? ` · ${shortModel(projectModels[demigod] || projectModels[god])}` : ''}${ev.description ? ` — ${ev.description}` : ''}`,
         god,
         demigod,
       });
@@ -1337,7 +1349,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     }
     // Unknown event types — log to console for debugging but don't show in UI.
     // This prevents noise from opencode internal events.
-  }, [pushEvent, pushPulse, setActiveGod, addMessage, updateGodActivity, clearPermissionTimer]);
+  }, [pushEvent, pushPulse, setActiveGod, addMessage, updateGodActivity, clearPermissionTimer, projectModels]);
 
   // SSE-only — no WebSocket. The interactive terminal sends
   // prompts via POST to /api/olympus/action and receives events via the SSE
@@ -1604,7 +1616,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     if (!trimmed) return;
     const staged = attachments ?? pendingAttachments;
     let enabled = true;
-    try { enabled = localStorage.getItem('olympus:interview-enabled') !== '0'; } catch { /* private */ }
+    try { enabled = localStorage.getItem('olympus:interview-enabled') === '1'; } catch { /* private */ }
     const trivial = trimmed.startsWith('/')
       || trimmed.length < 8
       || /^(sim|ok|okay|continuar|continue|prossiga|go on|valeu|obrigado)\b/i.test(trimmed);
@@ -2488,6 +2500,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
           <span className="text-[9px] text-olympus-green">
             Interactive Mode
           </span>
+          <ProjectStrategyBadge projectSlug={projectSlug} god={focusedGod ?? 'apollo'} className="ml-1" />
           {unattended && (
             <span className="text-[8px] font-mono uppercase tracking-wide px-1 py-0.5 rounded bg-olympus-purple/15 text-olympus-purple ring-1 ring-olympus-purple/30" data-tip="No human at the keyboard: gates auto-approve and parks resume within the budget">
               unattended

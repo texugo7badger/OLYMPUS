@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.28 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.29 · README.zh.md</sub>
 
-> **v0.1.28 — Lean Mode 与 Spend Guard。默认 Eco：规划/后端 DeepSeek V4.1 Flash，编排 Hy4 Flash，前端 GLM-5.3-Flash，QA/DevOps MiMo V2.6 Flash；不使用 Kimi/Hy3/Hy4 Preview。一个 guard 结合提供商的 5h/周/月窗口与未来 USD 预算（只计算启用后的支出）；chat、hop 和战役在硬线前停止，local/free 放行。试用按项目限时，不提高 cap，并自动回到 Eco。Preview start/stop 携带明确 slug；runtime 76/76。**
+> **v0.1.29 — Clean Close & Clarity。关闭 OLYMPUS 现在会停止 walker、lane server、preview、Playwright/Chromium、OpenCode 与 Terminal Bridge；X 真正退出，tray 为 opt-in。启动 reaper 清理残留进程。全局 Eco 是唯一来源，header 不再显示旧的 Balanced。访谈为 opt-in，Simple mode 隐藏按神网格，terminal 显示项目/每跳策略与模型，Benchmarks 有 Global/This project。OpenCode 2.4.5；runtime 76/76。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.28 — Lean Mode 与 Spend Guard。默认 Eco：规划/后端 DeepSeek V4.1 Flash，编排 Hy4 Flash，前端 GLM-5.3-Flash，QA/DevOps MiMo V2.6 Flash；不使用 Kimi/Hy3/Hy4 Preview。一个 guard 结合提供商的 5h/周/月窗口与未来 USD 预算（只计算启用后的支出）；chat、hop 和战役在硬线前停止，local/free 放行。试用按项目限时，不提高 cap，并自动回到 Eco。Preview start/stop 携带明确 slug；runtime 76/76。
+v0.1.29 — Clean Close & Clarity。关闭 OLYMPUS 现在会停止 walker、lane server、preview、Playwright/Chromium、OpenCode 与 Terminal Bridge；X 真正退出，tray 为 opt-in。启动 reaper 清理残留进程。全局 Eco 是唯一来源，header 不再显示旧的 Balanced。访谈为 opt-in，Simple mode 隐藏按神网格，terminal 显示项目/每跳策略与模型，Benchmarks 有 Global/This project。OpenCode 2.4.5；runtime 76/76。
 
 ## 架构一览
 
@@ -305,4 +305,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.28 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.29 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

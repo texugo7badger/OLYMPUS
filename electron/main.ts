@@ -2533,6 +2533,19 @@ if (!gotLock) {
       // loudly when the standalone artifact predates the source tree.
       standaloneStalenessWarn();
       console.log('[olympus:electron] no external Next.js detected — spawning our own...');
+      // v0.1.29 — START CLEAN. No external Next owns this app; reap detached
+      // walkers, lane servers, previews and Playwright children from a
+      // previous close before spawning the new Next.
+      try {
+        const cleanupScript = join(sourceRoot, 'scripts', 'olympus-cleanup.mjs');
+        if (existsSync(cleanupScript)) {
+          execFileSync(process.execPath, [cleanupScript, '--boot'], {
+            env: { ...process.env, OLYMPUS_ROOT: sourceRoot },
+            stdio: 'ignore',
+            timeout: 6_000,
+          });
+        }
+      } catch { /* the boot must never be blocked by cleanup */ }
       nextProcess = spawnNext();
       writeBootHealth({ boot: 'spawned' });
     }
@@ -2757,6 +2770,19 @@ if (!gotLock) {
     // v0.0.96 — a real quit must free the preview/MCP fleet, not leave them
     // in the app scope. The route runs before the Next child is killed below.
     void postJson('/api/olympus/power/quit-cleanup', {}, 4_000);
+    // v0.1.29 — the route is best-effort and async; the cleanup script is the
+    // synchronous last word. It kills only OLYMPUS-owned process groups and
+    // never the foreign OpenCode harness.
+    try {
+      const cleanupScript = join(sourceRoot, 'scripts', 'olympus-cleanup.mjs');
+      if (existsSync(cleanupScript)) {
+        execFileSync(process.execPath, [cleanupScript, '--boot'], {
+          env: { ...process.env, OLYMPUS_ROOT: sourceRoot },
+          stdio: 'ignore',
+          timeout: 6_000,
+        });
+      }
+    } catch { /* the quit below still runs */ }
     // Tear down the Terminal Bridge WebSocket server + any clients.
     try { shutdownTerminalBridge(); } catch {}
 

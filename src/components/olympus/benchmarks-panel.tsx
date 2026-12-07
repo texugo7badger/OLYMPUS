@@ -85,6 +85,8 @@ export default function BenchmarksPanel({ project = null }: { project?: string |
   const language = useLanguage();
   const [stats, setStats] = useState<BenchmarkStats | null>(null);
   const [loading, setLoading] = useState(true);
+  // v0.1.30 — one ledger, two scopes: the global aggregate or this project.
+  const [scope, setScope] = useState<'project' | 'global'>('project');
   const [error, setError] = useState<string | null>(null);
   // Local mirror of the recording config (for the inline toggle).
   const [recording, setRecording] = useState(false);
@@ -93,7 +95,7 @@ export default function BenchmarksPanel({ project = null }: { project?: string |
 
   const fetchStats = useCallback(async () => {
     try {
-      const qs = project ? `?project=${encodeURIComponent(project)}` : '';
+      const qs = scope === 'project' && project ? `?project=${encodeURIComponent(project)}` : '';
       const r = await fetch(`/api/olympus/benchmarks${qs}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d: BenchmarkStats = await r.json();
@@ -106,7 +108,7 @@ export default function BenchmarksPanel({ project = null }: { project?: string |
     } finally {
       setLoading(false);
     }
-  }, [project]);
+  }, [project, scope]);
 
   useEffect(() => {
     fetchStats();
@@ -170,6 +172,20 @@ export default function BenchmarksPanel({ project = null }: { project?: string |
       <div className="flex items-center gap-2 mb-4">
         <BarChart3 size={16} className="text-olympus-gold" />
         <h2 className="text-sm font-semibold text-olympus-gold">Benchmarks</h2>
+        <div className="ml-2 flex items-center gap-1 rounded-md border border-olympus-gold/15 bg-olympus-bg p-0.5" role="tablist" aria-label="Benchmark scope">
+          {(['project', 'global'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              aria-selected={scope === s}
+              onClick={() => setScope(s)}
+              className={`rounded px-1.5 py-0.5 text-[8px] font-mono transition-colors ${scope === s ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-text'}`}
+            >
+              {s === 'project' ? t('benchmark.scope.project', language) : t('benchmark.scope.global', language)}
+            </button>
+          ))}
+        </div>
         <span
           className={cn(
             'ml-2 text-[9px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wider',

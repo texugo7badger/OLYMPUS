@@ -20,7 +20,9 @@ export interface PowerPrefs {
   closeToHibernate: boolean;
 }
 
-export const DEFAULT_POWER_PREFS: PowerPrefs = { autoHibernateOnLock: true, closeToHibernate: true };
+// v0.1.29 — CLOSE MEANS CLOSE. Background campaigns are an explicit
+// hibernate/tray choice, never the default of the X button.
+export const DEFAULT_POWER_PREFS: PowerPrefs = { autoHibernateOnLock: false, closeToHibernate: false };
 
 export function powerPrefsPath(home = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus')): string {
   return path.join(home, 'power-prefs.json');

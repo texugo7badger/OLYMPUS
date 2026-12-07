@@ -10,7 +10,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Loader2, Recycle } from 'lucide-react';
+import { Activity, Loader2, Recycle, Skull } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useDocVisible } from '@/lib/use-doc-visible';
@@ -33,6 +33,10 @@ export default function ResourceGovernorCard() {
   const docVisible = useDocVisible();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [busy, setBusy] = useState(false);
+  // v0.1.29 — the honest owned-process census (vault previews, Playwright,
+  // lanes, walkers), not a cmdline guess. The clean action reaps only these.
+  const [census, setCensus] = useState<{ count: number; rssMb: number } | null>(null);
+  const [cleaning, setCleaning] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -42,12 +46,21 @@ export default function ResourceGovernorCard() {
     } catch { /* the card is best-effort */ }
   }, []);
 
+  const loadCensus = useCallback(async () => {
+    try {
+      const r = await fetch('/api/olympus/power/memory', { cache: 'no-store' });
+      const d = await r.json();
+      if (d?.ok && d.census) setCensus({ count: d.census.count, rssMb: d.census.rssMb });
+    } catch { /* the row hides */ }
+  }, []);
+
   useEffect(() => {
     if (!docVisible) return;
     void load();
-    const iv = setInterval(() => { void load(); }, 30_000);
+    void loadCensus();
+    const iv = setInterval(() => { void load(); void loadCensus(); }, 30_000);
     return () => clearInterval(iv);
-  }, [docVisible, load]);
+  }, [docVisible, load, loadCensus]);
 
   const reclaim = async () => {
     setBusy(true);
@@ -68,6 +81,29 @@ export default function ResourceGovernorCard() {
       toast.error('could not reach the governor');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const cleanChildren = async () => {
+    setCleaning(true);
+    try {
+      const r = await fetch('/api/olympus/power/memory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clean' }),
+      });
+      const d = await r.json();
+      if (d?.ok) {
+        setCensus({ count: d.after.count, rssMb: d.after.rssMb });
+        await load();
+        toast.success(`${t('memory.cleaned', language)} · ${d.stopped?.length || 0}+${d.reaped?.length || 0}`);
+      } else {
+        toast.error(d?.error || t('memory.failed', language));
+      }
+    } catch {
+      toast.error('could not reach the memory route');
+    } finally {
+      setCleaning(false);
     }
   };
 
@@ -116,6 +152,20 @@ export default function ResourceGovernorCard() {
             <span>{snapshot.processCount} OLYMPUS process{snapshot.processCount === 1 ? '' : 'es'} · {(snapshot.olympusRssMb / 1024).toFixed(2)} GB RSS</span>
             <span>· load {snapshot.load1.toFixed(2)} / {snapshot.cores} cores</span>
             {snapshot.reason && <span className={tone}>· {snapshot.reason}</span>}
+          </div>
+          <div className="flex items-center gap-2 text-[8.5px] font-mono" data-tip="Previews, Playwright/Chromium, lane servers and walkers that belong to OLYMPUS">
+            <span className="text-olympus-text-dim">
+              {census ? `${census.count} ${t('memory.owned', language)} · ${(census.rssMb / 1024).toFixed(2)} GB` : '—'}
+            </span>
+            <button
+              type="button"
+              onClick={() => void cleanChildren()}
+              disabled={cleaning || !census?.count}
+              className="ml-auto flex items-center gap-1 rounded border border-olympus-red/30 px-1.5 py-0.5 text-[8px] text-olympus-red hover:bg-olympus-red/10 disabled:opacity-40"
+            >
+              {cleaning ? <Loader2 size={8} className="animate-spin" /> : <Skull size={8} />}
+              {t('memory.clean', language)}
+            </button>
           </div>
           <p className="text-[8.5px] font-mono text-olympus-text-dim leading-relaxed">
             A new dev server is refused when it would leave less than 1.2 GB free. Reclaim stops the optional chat fleet first.

@@ -1,6 +1,6 @@
 {
   "tagline": "Custo baixo. Qualidade excelente. Local quando precisas.",
-  "latest": "v0.1.28 — Lean Mode e Spend Guard. Eco é o padrão: DeepSeek V4.1 Flash no planejador/backend, Hy4 Flash na orquestração, GLM-5.3-Flash no frontend e MiMo V2.6 Flash em QA/DevOps; sem Kimi, Hy3 ou Hy4 Preview. Um único guard combina as janelas do provedor com um orçamento USD futuro (só o gasto depois de armar conta); chat, hops e campanhas param antes do limite, e local/free passa. Trials de estratégia são limitados no tempo, por projeto, sem subir os caps e voltam ao Eco. Preview start/stop com slug explícito; runtime 76/76.",
+  "latest": "v0.1.29 — Clean Close & Clarity. Fechar o OLYMPUS agora para tudo: walkers, lane servers, previews, Playwright/Chromium, OpenCode e Terminal Bridge; X fecha mesmo e o tray é opt-in. Um reaper no arranque limpa sobreviventes. Eco global é a fonte única; o header não mostra Balanced antigo. Entrevista é opt-in, Simple mode esconde a grade por deus, o terminal mostra a estratégia/modelo por projeto e por hop, e Benchmarks tem Global/Este projeto. OpenCode 2.4.5; runtime 76/76.",
   "quickTitle": "Início rápido",
   "quickLead": "**Cinco comandos de um clone limpo até à app desktop.**",
   "quickAfter": "`npm start` abre o OLYMPUS na sua própria janela desktop. A primeira mensagem no terminal arranca a sessão warm; todas as seguintes reutilizam o mesmo contexto.",

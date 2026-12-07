@@ -514,6 +514,9 @@ export default function SettingsDialog() {
   const [trialStrategy, setTrialStrategy] = useState<'go-balanced' | 'go-quality' | 'go-ultra'>('go-balanced');
   const [trialMinutes, setTrialMinutes] = useState(30);
   const [trialBusy, setTrialBusy] = useState(false);
+  // v0.1.30 — simple mode + the interview opt-out (client preference).
+  const [simpleMode, setSimpleMode] = useState(() => { try { return localStorage.getItem('olympus:simple-mode') !== '0'; } catch { return true; } });
+  const [interviewEnabled, setInterviewEnabled] = useState(() => { try { return localStorage.getItem('olympus:interview-enabled') === '1'; } catch { return false; } });
   const [projectLimit, setProjectLimit] = useState<null | {
     maxOpenProjects: number;
     maxConcurrentWalks: number;
@@ -1363,7 +1366,8 @@ export default function SettingsDialog() {
 	                </div>
 	              </div>
 	            )}
-	            <section>
+	            {!simpleMode && (
+<section>
 	              <div className="flex items-center gap-2 mb-2">
 	                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('settings.perGodModel', language)}</h3>
 	                <button
@@ -1416,6 +1420,7 @@ export default function SettingsDialog() {
 	                })}
 	              </div>
 	            </section>
+            )}
 
             {/* v0.1.27 — BUDGET-ONLY + THE SMART PROJECT LIMIT. One
                 server-side guard, one honest ceiling derived from the
@@ -1431,6 +1436,16 @@ export default function SettingsDialog() {
                 )}>
                   {guardMode === 'open' ? 'unlocked' : 'budget-only'}
                 </span>
+              </div>
+              <div className="mb-2 space-y-1 rounded-md border border-olympus-gold/10 bg-olympus-card/40 p-2 text-[9px] font-mono text-olympus-text-dim">
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={simpleMode} onChange={(e) => { const v = e.target.checked; setSimpleMode(v); try { localStorage.setItem('olympus:simple-mode', v ? '1' : '0'); } catch {} }} className="accent-olympus-gold" />
+                  <span>{t('settings.simpleMode', language)}</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={interviewEnabled} onChange={(e) => { const v = e.target.checked; setInterviewEnabled(v); try { localStorage.setItem('olympus:interview-enabled', v ? '1' : '0'); } catch {} }} className="accent-olympus-gold" />
+                  <span>{t('settings.interviewPrompt', language)}</span>
+                </label>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button

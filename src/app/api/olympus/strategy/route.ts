@@ -19,7 +19,7 @@ import { execSync } from 'child_process';
 // dead server.
 import { killWarmServerForStrategy } from '@/lib/opencode-session';
 import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
-import { effectiveProjectStrategy } from '@/lib/project-strategies';
+import { effectiveProjectStrategy, projectGodMap } from '@/lib/project-strategies';
 import { findOlympusRoot } from '@/lib/opencode-spawn';
 
 export const runtime = 'nodejs';
@@ -49,6 +49,7 @@ export async function GET(req: NextRequest) {
         project,
         scoped: eff.scoped,
         plan: eff.plan,
+        models: projectGodMap(project),
       });
     }
     return NextResponse.json({ ok: true, strategy: state.strategy, appliedAt: state.appliedAt, agentCount: state.agentCount });
