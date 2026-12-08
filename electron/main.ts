@@ -956,8 +956,14 @@ async function restoreHibernatedDevServers(): Promise<void> {
   let data: any = null;
   try { data = JSON.parse(readFileSync(HIBERNATION_DEVSERVERS, 'utf-8')); } catch { return; }
   const stopped: string[] = Array.isArray(data?.stopped) ? data.stopped.filter((s: unknown) => typeof s === 'string') : [];
+  // v0.1.38 — lazy wake: the route records the active project in `restore`.
+  // An explicit empty array means "restore none"; only an OLD file (no
+  // `restore` key) falls back to every stopped server.
+  const restore: string[] = Array.isArray(data?.restore)
+    ? data.restore.filter((s: unknown) => typeof s === 'string')
+    : stopped;
   try { unlinkSync(HIBERNATION_DEVSERVERS); } catch { /* already gone */ }
-  for (const slug of stopped) {
+  for (const slug of restore) {
     // The start route can return ok when the npm parent spawned but the dev
     // server exited a moment later (the Next 16.4.x security nudge is the
     // specimen). Verify with the live-preview probe and retry once; never
@@ -1063,11 +1069,13 @@ async function hibernateNow(forceFree = false): Promise<void> {
   startHibernationWatch();
   // v0.1.11 — hibernation lives in the Linux tray/statusbar only.
   // Never create a taskbar window: closing the window is not "open another".
+  // v0.1.38 — the route returns the measured reclaim; show it honestly.
+  const freedMb = Number(result?.freedMb) || 0;
   try {
     tray?.setToolTip('OLYMPUS — hibernating (campaign running; notifications on)');
-    notifyDesktop('walk', 'OLYMPUS hibernating', 'The window is closed; the campaign keeps running and you will be notified on done/park. Restore from the tray.');
+    notifyDesktop('walk', 'OLYMPUS hibernating', `The window is closed; the campaign keeps running and you will be notified on done/park. Restore from the tray.${freedMb > 0 ? ` ${freedMb} MB reclaimed.` : ''}`);
   } catch { /* tray may be gone */ }
-  console.log(`[olympus:hibernate] renderer destroyed; chat stopped; preview stopped=${(result.devServers || []).join(',') || 'none'} kept=${(result.kept || []).join(',') || 'none'}; campaign stays alive`);
+  console.log(`[olympus:hibernate] renderer destroyed; chat stopped; preview stopped=${(result.devServers || []).join(',') || 'none'} kept=${(result.kept || []).join(',') || 'none'}; freed=${freedMb}MB; campaign stays alive`);
 }
 
 /**
@@ -2316,6 +2324,59 @@ app.setName('OLYMPUS');
 // decision is now: always disable unless --reset-gpu is explicitly passed.
 const GPU_FALLBACK_MARKER = join(nodeOs.homedir(), '.olympus', 'gpu-fallback');
 const GPU_FALLBACK_ARG = '--olympus-disable-gpu';
+const GPU_FALLBACK_TTL_MS = 24 * 3600_000;
+const GPU_FALLBACK_MAX_LAUNCHES = 5;
+
+/**
+ * v0.1.38 — the software fallback is TIME-BOXED. The old marker was a bare
+ * ISO string and never expired: two GPU crashes condemned every future launch
+ * to software rendering. The marker now carries the app version + launch
+ * count and expires after 24h, 5 launches or a version change.
+ */
+function writeGpuFallbackMarker(crashes: number, reason: string): void {
+  try {
+    mkdirSync(dirname(GPU_FALLBACK_MARKER), { recursive: true });
+    const raw = {
+      createdAt: new Date().toISOString(),
+      appVersion: readAppVersion(),
+      launches: 0,
+      crashes,
+      reason,
+    };
+    writeFileSync(GPU_FALLBACK_MARKER, JSON.stringify(raw, null, 2) + '\n', 'utf-8');
+  } catch { /* the marker is best-effort; never block the crash path */ }
+}
+
+function gpuFallbackState(): { active: boolean; expired: boolean } {
+  try {
+    const text = readFileSync(GPU_FALLBACK_MARKER, 'utf-8').trim();
+    if (!text) return { active: true, expired: false };
+    let raw: any;
+    try { raw = JSON.parse(text); } catch { raw = { createdAt: text }; }
+    const created = Date.parse(String(raw?.createdAt || ''));
+    const age = Number.isFinite(created) ? Date.now() - created : Infinity;
+    const version = String(raw?.appVersion || '');
+    const launches = Number(raw?.launches) || 0;
+    // v0.1.38 — a legacy marker (bare ISO, no appVersion) is expired: the
+    // release retries hardware acceleration once, then the new TTL applies.
+    if (!version) {
+      try { unlinkSync(GPU_FALLBACK_MARKER); } catch { /* already gone */ }
+      return { active: false, expired: true };
+    }
+    if (!Number.isFinite(created) || age > GPU_FALLBACK_TTL_MS
+      || (version && version !== readAppVersion())
+      || launches >= GPU_FALLBACK_MAX_LAUNCHES) {
+      try { unlinkSync(GPU_FALLBACK_MARKER); } catch { /* already gone */ }
+      return { active: false, expired: true };
+    }
+    raw.launches = launches + 1;
+    raw.lastSeenAt = new Date().toISOString();
+    try { writeFileSync(GPU_FALLBACK_MARKER, JSON.stringify(raw, null, 2) + '\n', 'utf-8'); } catch { /* read-only home */ }
+    return { active: true, expired: false };
+  } catch {
+    return { active: false, expired: false };
+  }
+}
 
 // GPU policy (v0.0.38): hardware acceleration is the DEFAULT. The creative
 // mode's canvas + plasma orb hold 60 FPS with the GPU and fall to ~20 FPS in
@@ -2327,7 +2388,11 @@ const GPU_FALLBACK_ARG = '--olympus-disable-gpu';
 // from the 127.0.0.1 shell, so a heavy project cannot drag the OLYMPUS UI to
 // 30 FPS. Measured on AIME: parent 54→60, iframe 52→60.
 app.commandLine.appendSwitch('site-per-process');
-const gpuMarkerPersisted = existsSync(GPU_FALLBACK_MARKER);
+const gpuState = gpuFallbackState();
+const gpuMarkerPersisted = gpuState.active;
+if (gpuState.expired) {
+  console.log('[olympus:electron] GPU fallback expired (24h / 5 launches / version change) — retrying hardware acceleration');
+}
 const gpuExplicitlyOff = process.argv.includes('--disable-gpu') || process.argv.includes(GPU_FALLBACK_ARG);
 const resetGpu = process.argv.includes('--reset-gpu');
 if (resetGpu) {
@@ -2658,8 +2723,7 @@ if (!gotLock) {
         if (rendererCrashTimes.length >= 3 && !safeRelaunching) {
           safeRelaunching = true;
           try {
-            mkdirSync(dirname(GPU_FALLBACK_MARKER), { recursive: true });
-            writeFileSync(GPU_FALLBACK_MARKER, new Date().toISOString(), 'utf-8');
+            writeGpuFallbackMarker(1, 'renderer-crash-loop');
             const args = process.argv.slice(1).filter((a) => a !== '--olympus-safe-mode');
             args.push(GPU_FALLBACK_ARG, '--olympus-safe-mode');
             console.error('[olympus:electron] renderer crashed 3x in 2 min — relaunching in SAFE mode');
@@ -2709,8 +2773,7 @@ if (!gotLock) {
         // rendering forever (~20 FPS). The user can retry with --reset-gpu.
         if (gpuCrashCount >= 2 && !process.argv.includes(GPU_FALLBACK_ARG)) {
           try {
-            mkdirSync(dirname(GPU_FALLBACK_MARKER), { recursive: true });
-            writeFileSync(GPU_FALLBACK_MARKER, new Date().toISOString(), 'utf-8');
+            writeGpuFallbackMarker(gpuCrashCount, 'gpu-crash');
             // `app.disableHardwareAcceleration()` is a PRE-READY switch — the
             // old call here (after ready) threw "can only be called before app
             // is ready" and left the crash loop running with acceleration

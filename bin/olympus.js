@@ -37,7 +37,7 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -104,6 +104,32 @@ const PKG_VERSION = (() => {
   } catch {}
   return '0.0.1';
 })();
+
+/**
+ * v0.1.38 — the host guard. The app (Electron + Next + opencode serve + MCP
+ * children) runs inside a systemd user scope with a hard memory ceiling. If
+ * the workload exceeds it, the kernel kills THIS scope, never the desktop.
+ * The preflight tests the exact properties; a host without cgroup delegation
+ * falls back to a direct launch. `OLYMPUS_MEMORY_SCOPE=off` disables it.
+ */
+function memoryScopeArgs() {
+  if (process.env.OLYMPUS_MEMORY_SCOPE === 'off') return null;
+  if (process.platform !== 'linux') return null;
+  const high = process.env.OLYMPUS_MEMORY_HIGH || '6G';
+  const max = process.env.OLYMPUS_MEMORY_MAX || '8G';
+  const swap = process.env.OLYMPUS_MEMORY_SWAP_MAX || '2G';
+  try {
+    const probe = spawnSync('systemd-run', [
+      '--user', '--scope', '--quiet', '--collect',
+      '-p', `MemoryHigh=${high}`, '-p', `MemoryMax=${max}`, '-p', `MemorySwapMax=${swap}`,
+      'true',
+    ], { stdio: 'ignore', timeout: 4_000 });
+    if (probe.status !== 0) return null;
+    return { high, max, swap };
+  } catch {
+    return null;
+  }
+}
 
 // ─── Banner ──────────────────────────────────────────────────────────────────
 
@@ -399,7 +425,36 @@ function startElectron(extraArgs = []) {
   // clears the marker and retries hardware acceleration.
   const resetGpu = process.argv.includes('--reset-gpu');
   const gpuMarker = join(homedir(), '.olympus', 'gpu-fallback');
-  const forceSoftware = process.argv.includes('--disable-gpu') || (!resetGpu && existsSync(gpuMarker));
+  // v0.1.38 — the software fallback is TIME-BOXED. A marker from two crashes
+  // used to condemn every future launch to software rendering (no expiry, no
+  // version reset). It now expires after 24h or 5 launches, and a version
+  // change retries hardware acceleration.
+  const GPU_FALLBACK_TTL_MS = 24 * 3600_000;
+  const GPU_FALLBACK_MAX_LAUNCHES = 5;
+  const gpuFallbackActive = () => {
+    try {
+      const text = readFileSync(gpuMarker, 'utf-8').trim();
+      if (!text) return true;
+      let raw;
+      try { raw = JSON.parse(text); } catch { raw = { createdAt: text }; }
+      const created = Date.parse(String(raw?.createdAt || ''));
+      const age = Number.isFinite(created) ? Date.now() - created : Infinity;
+      const version = String(raw?.appVersion || '');
+      const launches = Number(raw?.launches) || 0;
+      // v0.1.38 — a legacy marker (bare ISO, no appVersion) is expired: the
+      // release retries hardware acceleration once, then the new TTL applies.
+      if (!version) {
+        try { unlinkSync(gpuMarker); } catch {}
+        return false;
+      }
+      if (!Number.isFinite(created) || age > GPU_FALLBACK_TTL_MS || (version && version !== PKG_VERSION) || launches >= GPU_FALLBACK_MAX_LAUNCHES) {
+        try { unlinkSync(gpuMarker); } catch {}
+        return false;
+      }
+      return true;
+    } catch { return false; }
+  };
+  const forceSoftware = process.argv.includes('--disable-gpu') || (!resetGpu && gpuFallbackActive());
   // v0.0.61 — `olympus dev --safe` (or OLYMPUS_SAFE_MODE=1) starts without
   // the terminal/decorative surfaces, for a machine in a crash loop.
   const safeMode = process.argv.includes('--safe') || process.env.OLYMPUS_SAFE_MODE === '1';
@@ -427,7 +482,24 @@ function startElectron(extraArgs = []) {
   console.log(`${c.gray}olympus: app root: ${ROOT}${c.reset}`);
   console.log('');
 
-  const child = spawn(electronExePath, electronArgs, {
+  const scope = memoryScopeArgs();
+  const scopeUnit = `olympus-app-${process.pid}-${Date.now()}`;
+  const launchCommand = scope ? 'systemd-run' : electronExePath;
+  const launchArgs = scope
+    ? [
+        '--user', '--scope', '--quiet', '--collect',
+        '-p', `MemoryHigh=${scope.high}`, '-p', `MemoryMax=${scope.max}`, '-p', `MemorySwapMax=${scope.swap}`,
+        '--unit', scopeUnit,
+        electronExePath, ...electronArgs,
+      ]
+    : electronArgs;
+  if (scope) {
+    console.log(`${c.gray}olympus: memory scope ${scope.high}/${scope.max} (swap ${scope.swap}) — an OOM kills this scope, not the desktop${c.reset}`);
+  } else if (process.env.OLYMPUS_MEMORY_SCOPE !== 'off') {
+    console.log(`${c.gray}olympus: memory scope unavailable on this host — direct launch${c.reset}`);
+  }
+
+  const child = spawn(launchCommand, launchArgs, {
     stdio: 'inherit',
     cwd: ROOT,
     env: {

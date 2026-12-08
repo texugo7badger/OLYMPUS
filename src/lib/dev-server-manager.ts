@@ -43,7 +43,7 @@ import { join, resolve } from 'node:path';
 import net from 'node:net';
 import { probeDevServer, type DevServerProbe } from './dev-server-probe';
 import { workspaceLaneDir, findOlympusRoot } from './opencode-spawn';
-import { getProject, reconcileProjectPath } from './project-context';
+import { getProject, getActiveProjectSlug, reconcileProjectPath } from './project-context';
 
 export interface DevServerState {
   /** The spawned process's pid (the process-group leader — detached). */
@@ -88,6 +88,52 @@ export interface DevServerStatus {
   rssMB: number | null;
   /** The honest human sentence — what the caller may quote. */
   note: string;
+}
+
+/**
+ * v0.1.38 — the preview budget. A user with four projects could keep four
+ * Next dev servers alive (each 0.5–4 GB); the resource governor refused only
+ * at red, after the machine was already under pressure. The manager now caps
+ * the fleet (default 2, env OLYMPUS_MAX_PREVIEWS) and evicts the oldest
+ * INACTIVE preview. The active project and a live hop's preview are never
+ * victims: the cap is a soft guard, not a campaign cutter.
+ */
+const MAX_PREVIEWS = (() => {
+  const raw = Number(process.env.OLYMPUS_MAX_PREVIEWS);
+  return Number.isFinite(raw) && raw > 0 ? Math.min(4, Math.round(raw)) : 2;
+})();
+
+/** v0.1.38 — a preview's V8 heap is bounded (default 2 GB). */
+const PREVIEW_HEAP_MB = (() => {
+  const raw = Number(process.env.OLYMPUS_PREVIEW_HEAP_MB);
+  return Number.isFinite(raw) && raw > 0 ? Math.min(4096, Math.round(raw)) : 2048;
+})();
+
+function previewNodeOptions(): string {
+  const base = String(process.env.NODE_OPTIONS || '')
+    .replace(/--max-old-space-size=\d+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `${base} --max-old-space-size=${PREVIEW_HEAP_MB}`.trim();
+}
+
+async function enforcePreviewCap(currentSlug: string): Promise<string[]> {
+  const servers = await list();
+  const active = (() => { try { return getActiveProjectSlug(); } catch { return null; } })();
+  const running = servers.filter((s) => s.slug !== currentSlug
+    && s.slug !== active
+    && (s.state === 'running' || s.state === 'starting' || s.running));
+  if (running.length < MAX_PREVIEWS) return [];
+  const oldest = [...running].sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')));
+  const excess = running.length - MAX_PREVIEWS + 1;
+  const evicted: string[] = [];
+  for (const server of oldest.slice(0, excess)) {
+    try {
+      const result = await stop(server.slug);
+      if (result.ok) evicted.push(server.slug);
+    } catch { /* one stubborn preview must not block the new one */ }
+  }
+  return evicted;
 }
 
 export interface DevServerStartResult {
@@ -392,6 +438,11 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
     try { unlinkSync(stateFilePath(projectSlug)); } catch {}
   }
 
+  // v0.1.38 — the preview budget. Evict the oldest INACTIVE preview before a
+  // new one starts; the active project is never a victim.
+  const evicted = await enforcePreviewCap(projectSlug);
+  if (evicted.length > 0) console.log(`[dev-server] preview cap ${MAX_PREVIEWS}: stopped ${evicted.join(', ')}`);
+
   // Port resolution: explicit > the note's livePreviewPort (panel parity)
   // > an honest ephemeral fallback.
   let resolvedPort = port ?? null;
@@ -469,7 +520,11 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
     cwd: projectPath,
     detached: true,          // the durable lane: a new process group, immune to the spawning session's death
     stdio: ['ignore', fd, fd],
-    env: { ...process.env, PORT: String(resolvedPort) }, // belt-and-braces for env-port servers
+    env: {
+      ...process.env,
+      PORT: String(resolvedPort), // belt-and-braces for env-port servers
+      NODE_OPTIONS: previewNodeOptions(), // v0.1.38 — bounded V8 heap per preview
+    },
   });
   let child = spawnDev(outFd);
 
@@ -610,6 +665,10 @@ export async function startStatic(projectSlug: string, port?: number, rootOverri
   if (existing && !isPidAlive(existing.pid)) {
     try { unlinkSync(stateFilePath(projectSlug)); } catch {}
   }
+
+  // v0.1.38 — the same preview budget for the static lane.
+  const evicted = await enforcePreviewCap(projectSlug);
+  if (evicted.length > 0) console.log(`[dev-server] preview cap ${MAX_PREVIEWS}: stopped ${evicted.join(', ')}`);
 
   // The entry: the note's entry, else index.html, else atlas.html, else
   // the first root *.html — the honest static deliverable.

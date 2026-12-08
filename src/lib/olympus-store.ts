@@ -422,7 +422,10 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
       compactState: 'idle', compactCooldownEnds: null,
       compactUndoEnds: null, compactRunId: null,
     }),
-  leftPane: 'brain',
+  // v0.1.38 — boot into the light dashboard, not the WebGL2 brain. The 3D
+  // atlas remains one click away (and is capped/lazy in software mode); the
+  // first paint must not depend on a 3D chunk on this class of hardware.
+  leftPane: 'god-intelligence',
   setLeftPane: (p) => set({ leftPane: p }),
   rightTab: 'terminal',
   setRightTab: (t) => set({ rightTab: t }),
