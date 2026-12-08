@@ -40,6 +40,9 @@ electron-builder-cache/
 !src/app/share/preview/\[token\]/\[\[...path\]\]/
 !src/app/share/preview/\[token\]/\[\[...path\]\]/route.ts
 *tokens*
+# The vendored Unslop skill ships a tokens.md reference (design tokens, not
+# secrets); the broad *tokens* rule above must not swallow it.
+!.opencode/skills/unslop/references/tokens.md
 
 # Demigod prompt templates are source, not secrets. The broad patterns above
 # (e.g. *secrets* matching artemis/secrets_scanner.txt) must never swallow a

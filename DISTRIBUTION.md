@@ -1,9 +1,11 @@
-# OLYMPUS distribution — the v0.1.0 installer plan
+# OLYMPUS distribution — the Linux-first installer plan
 
-> Status: **plan** (v0.0.81). The current installed launcher
+> Status: **Linux-first** (v0.1.36). The supported artifact is the
+> **Linux x86_64 AppImage** (plus `.deb`/`.tar.gz`); Windows and macOS are
+> **deferred** until the Linux lane has a green release pipeline and a real
+> external user. The current installed launcher
 > (`~/.local/bin/olympus-desktop`) runs the repo in development mode; the
-> AppImage is the production artifact. This document is the contract for the
-> v0.1.0 installer and the Windows/macOS lanes.
+> AppImage is the production artifact. This document is the contract.
 
 ## Why this exists
 
@@ -18,9 +20,12 @@ ship and launch the **standalone production server**, never `next dev`.
 
 | OS | Format | Minimum | Notes |
 |---|---|---|---|
-| Linux | AppImage + `.deb` | Ubuntu 22.04 / glibc 2.35 | The AppImage is the portable lane; `.deb` for desktop integration. |
-| Windows | NSIS `.exe` | Windows 10 22H2+ | WebView2 is bundled by Electron; `node-pty`/`better-sqlite3` need `electron-rebuild`. |
-| macOS | `.dmg` + `.zip` | macOS 13+ | `arm64` and `x64`; hardened runtime + notarization for Gatekeeper. |
+| **Linux (shipping)** | AppImage | Ubuntu 22.04 / glibc 2.35 | The AppImage is the portable lane. A `.deb` was built and verified locally in v0.1.37 (1.3 GB, xz); it joins the release after the AppImage lane is proven. |
+| Windows (deferred) | NSIS `.exe` | Windows 10 22H2+ | WebView2 is bundled by Electron; `node-pty`/`better-sqlite3` need `electron-rebuild`. |
+| macOS (deferred) | `.dmg` + `.zip` | macOS 13+ | `arm64` and `x64`; hardened runtime + notarization for Gatekeeper. |
+
+Only the Linux lane is built by `release.yml` in v0.1.36. The Windows/macOS
+rows stay here as the design contract, not as a shipped promise.
 
 ## Architecture of the installed app
 
@@ -67,10 +72,10 @@ SSD.
 ## CI matrix (v0.1.0)
 
 ```
-linux-x64   ubuntu-22.04   AppImage + deb
-win-x64     windows-2022   NSIS
-mac-arm64   macos-14       dmg + zip (signed/notarized)
-mac-x64     macos-13       dmg + zip (signed/notarized)
+linux-x64   ubuntu-22.04   AppImage + deb        (shipping)
+win-x64     windows-2022   NSIS                  (deferred)
+mac-arm64   macos-14       dmg + zip             (deferred, signed/notarized)
+mac-x64     macos-13       dmg + zip             (deferred, signed/notarized)
 ```
 
 Each lane runs: `tsc`, `lint`, the pure core suites, the production build,
@@ -79,11 +84,13 @@ after the full battery is green on the release commit.
 
 ## Stable channel
 
-`scripts/mark-stable.mjs` refuses on any battery FAIL and writes
-`public/stable.json` + `public/versions.json`. Settings shows the running
-version, the stable version and the evidence; development versions are
-selectable only when stable is disabled. The binary swap is the installer's
-job; the channel is the declaration.
+`main` is the only long-lived branch; development versions are **tags**, not a
+branch (the old `dev` branch was retired in v0.1.37). `scripts/mark-stable.mjs`
+refuses on any battery FAIL and writes `public/stable.json` +
+`public/versions.json`. Settings shows the running version, the stable version
+and the evidence; development versions are selectable only when stable is
+disabled. The binary swap is the installer's job; the channel is the
+declaration.
 
 ## Out of scope for v0.1.0
 

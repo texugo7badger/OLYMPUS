@@ -2,6 +2,17 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.37] — 2026-12-08
+
+### Release Truth & the Linux Door
+
+- **The installer exists again.** The `tar@8` security override broke node-gyp 13's header download (`extract needs input or file`), so v0.1.17 → v0.1.36 tagged without a single artifact. A root `preinstall` now seeds node-gyp's header cache with the system `tar`, before dependencies install: `npm ci` builds `node-pty`, `tar@8` stays everywhere, and `npm audit` reports **0 vulnerabilities**. No audit exception, no forked node-gyp.
+- **The release gate refuses an empty release.** `release.yml` fails if `dist-electron` has no `OLYMPUS-*` artifact, uses `--publish never` so electron-builder cannot race the explicit release step, and uploads the **AppImage** to the tag. The `.deb` was built and verified locally (1.3 GB, xz) but ships after the AppImage lane is proven; the `.tar.gz` is retired. The timeout is 60 minutes (install + Next build + package).
+- **The front door is readable.** README reduced to the download, the five-command source path, the evidence, the capabilities and a grouped docs index; the 18-theme wall and the per-feature essays moved to their existing docs. Linux x86_64 is the only shipping lane; Windows and macOS are explicitly deferred.
+- **The issue map is current.** `ISSUES.md` names the four open issues (all `good first issue`) and stops claiming 22.
+- **Repository stance.** OLYMPUS stays public under AGPL-3.0. The future open-core edition is a separate MIT repository, private while it is in development; this release does not relicense the original tree.
+- Gates: `tsc` clean, `lint` clean, `docs:check` green, `repo:privacy` green, `npm audit` 0; runtime **73/73** (0 FAIL, 0 declared skip) and hygiene 9/9. `public/stable.json` is the manifest of record.
+
 ## [v0.1.36] — 2026-12-08
 
 ### Close/Reload & Simple Settings
@@ -10,6 +21,8 @@ All notable changes to OLYMPUS are documented in this file.
 - **No more infinite loading.** The boot now runs the cleanup **before** the existing-server check (the script's parent guard protects a live external server), and `isNextAlreadyRunning` requires `/api/olympus/ping`. A stale Next that served the static shell but not the API is reaped instead of attached.
 - **Settings simplified.** In Advanced, the per-god model matrix and the benchmark/diagnostics/brain/resource cards are **collapsed drawers**; Simple hides the trial/ceiling and all diagnostic cards. The spend guard off/on control stays visible, with the new labels localized.
 - **AIME/subalchemy leftovers cleaned:** the app close left the AIME lane/preview and the orphan Next; the reaper removed 36 processes / 4.3 GB. The walks themselves had finished/parked (AIME 4/6 at design-review, subalchemy 3/3).
+- **Release truth restored.** The `tar@8` security override broke node-gyp 13's header download (`extract needs input or file`), so v0.1.17 → v0.1.35 tagged without an installer. The root `preinstall` now seeds node-gyp's header cache with the system `tar`; `npm ci` builds node-pty against `tar@8` and `npm audit` reports **0 vulnerabilities**. The release workflow fails on an empty `dist-electron` instead of uploading a literal glob, and uploads the AppImage/deb/tar.gz to the tag.
+- **Repository front door.** README reduced to the download, the five-command source path, the evidence and the docs index; Windows/macOS marked deferred (Linux x86_64 is the only shipping lane); `ISSUES.md` now points at the four open issues.
 - OpenCode 2.4.6; runtime 77/77; hygiene 9/9.
 
 ## [v0.1.35] — 2026-12-08

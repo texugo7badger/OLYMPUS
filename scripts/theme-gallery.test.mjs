@@ -30,15 +30,15 @@ ok('each card is a pure SVG with the theme name and palette', () => {
   }
 });
 
-ok('the README and the gallery link every theme', () => {
+ok('the README links the gallery and the gallery links every theme', () => {
   const readme = read('README.md');
   const gallery = read('screenshots/THEMES.md');
-  // v0.0.72 — the gallery moved from generated SVG cards to real screenshots
-  // (screenshots/themes/<id>.png). Both are accepted; every theme must be
-  // linked in both documents either way.
+  // v0.1.37 — the README is the front door, not the gallery: it links
+  // screenshots/THEMES.md and may show a subset. Every theme must stay
+  // linked from the gallery itself.
   const linked = (doc, id) => doc.includes(`themes/${id}.svg`) || doc.includes(`themes/${id}.png`);
+  assert.ok(readme.includes('screenshots/THEMES.md'), 'README does not link screenshots/THEMES.md');
   for (const preset of THEME_PRESETS) {
-    assert.ok(linked(readme, preset.id), `README ${preset.id}`);
     assert.ok(linked(gallery, preset.id), `gallery ${preset.id}`);
   }
 });

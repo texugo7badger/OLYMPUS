@@ -1,16 +1,27 @@
 {
-  "updatedAt": "2026-12-08T16:30:44.384052Z",
-  "current": "0.1.36",
+  "updatedAt": "2026-12-08T18:41:02.459Z",
+  "current": "0.1.37",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.6",
     "min": "2.3.0",
     "gate": "approved",
-    "gateDate": "2026-12-05",
+    "gateDate": "2026-12-08",
     "gateCommand": "npm run opencode:gate -- --version <version> --install",
-    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
+    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.6 passed the gate (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.37",
+      "date": "2026-12-08",
+      "title": "Release Truth & the Linux Door",
+      "highlights": [
+        "tar@8 no longer blocks node-gyp: the root preinstall seeds node-gyp's header cache with the system tar, so npm ci builds node-pty and npm audit is 0.",
+        "release.yml fails on an empty dist-electron and uploads the Linux AppImage to the tag; the v0.1.17 → v0.1.36 tags had no installer.",
+        "README reduced to the download, the five-command source path and the evidence; Linux x86_64 is the only shipping lane (Windows/macOS deferred).",
+        "main is the only long-lived branch; development versions are tags in Settings. The stale dev branch is retired."
+      ]
+    },
     {
       "version": "0.1.36",
       "date": "2026-12-08",

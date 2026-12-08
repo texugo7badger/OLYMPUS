@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.36",
+  "version": "0.1.37",
   "description": "Olympus \u2014 a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -72,6 +72,7 @@
     "plugins:compile": "tsc -p .opencode/tsconfig.plugins.json",
     "electron:dev": "concurrently -k -n next,electron -c cyan,magenta \"next dev -p 3737 -H 127.0.0.1\" \"wait-on http://localhost:3737/api/olympus/health && npm run rebuild:native && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron .\"",
     "olympus": "node bin/olympus.js",
+    "preinstall": "node scripts/seed-node-headers.mjs",
     "postinstall": "node scripts/postinstall.js",
     "prebuild": "node scripts/invalidate-build-stamp.js",
     "prebuild:app": "node scripts/invalidate-build-stamp.js",

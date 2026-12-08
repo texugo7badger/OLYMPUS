@@ -1,19 +1,129 @@
 {
   "stable": {
-    "version": "0.1.17",
-    "tag": "v0.1.17",
+    "version": "0.1.37",
+    "tag": "v0.1.37",
     "stable": true,
     "tests": {
-      "pass": 72,
+      "pass": 73,
       "fail": 0,
       "skip": 0,
-      "suites": 72
+      "suites": 73
     },
-    "releasedAt": "2026-12-01T04:29:50.034003Z",
-    "commit": "v0.1.17",
+    "releasedAt": "2026-12-08T18:44:27.369Z",
+    "commit": "f5d01ab",
     "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
   },
   "versions": [
+    {
+      "version": "0.1.36",
+      "tag": "v0.1.36",
+      "stable": false
+    },
+    {
+      "version": "0.1.35",
+      "tag": "v0.1.35",
+      "stable": false
+    },
+    {
+      "version": "0.1.34",
+      "tag": "v0.1.34",
+      "stable": false
+    },
+    {
+      "version": "0.1.33",
+      "tag": "v0.1.33",
+      "stable": false
+    },
+    {
+      "version": "0.1.32",
+      "tag": "v0.1.32",
+      "stable": false
+    },
+    {
+      "version": "0.1.31",
+      "tag": "v0.1.31",
+      "stable": false
+    },
+    {
+      "version": "0.1.30",
+      "tag": "v0.1.30",
+      "stable": false
+    },
+    {
+      "version": "0.1.29",
+      "tag": "v0.1.29",
+      "stable": false
+    },
+    {
+      "version": "0.1.28",
+      "tag": "v0.1.28",
+      "stable": false
+    },
+    {
+      "version": "0.1.27",
+      "tag": "v0.1.27",
+      "stable": false
+    },
+    {
+      "version": "0.1.26",
+      "tag": "v0.1.26",
+      "stable": false
+    },
+    {
+      "version": "0.1.25",
+      "tag": "v0.1.25",
+      "stable": false
+    },
+    {
+      "version": "0.1.24-hotfix.3",
+      "tag": "v0.1.24-hotfix.3",
+      "stable": false
+    },
+    {
+      "version": "0.1.24-hotfix.2",
+      "tag": "v0.1.24-hotfix.2",
+      "stable": false
+    },
+    {
+      "version": "0.1.24-hotfix.1",
+      "tag": "v0.1.24-hotfix.1",
+      "stable": false
+    },
+    {
+      "version": "0.1.24",
+      "tag": "v0.1.24",
+      "stable": false
+    },
+    {
+      "version": "0.1.23",
+      "tag": "v0.1.23",
+      "stable": false
+    },
+    {
+      "version": "0.1.22-hotfix.1",
+      "tag": "v0.1.22-hotfix.1",
+      "stable": false
+    },
+    {
+      "version": "0.1.22",
+      "tag": "v0.1.22",
+      "stable": false
+    },
+    {
+      "version": "0.1.21",
+      "tag": "v0.1.21",
+      "stable": false
+    },
+    {
+      "version": "0.1.20",
+      "tag": "v0.1.20",
+      "stable": false
+    },
+    {
+      "version": "0.1.19-hotfix.1",
+      "tag": "v0.1.19-hotfix.1",
+      "stable": false
+    },
     {
       "version": "0.1.19",
       "tag": "v0.1.19",
@@ -27,186 +137,31 @@
     {
       "version": "0.1.17",
       "tag": "v0.1.17",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.16",
       "tag": "v0.1.16",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.15",
       "tag": "v0.1.15",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.14",
       "tag": "v0.1.14",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.13",
       "tag": "v0.1.13",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.12",
       "tag": "v0.1.12",
-      "stable": true
-    },
-    {
-      "version": "0.1.11",
-      "tag": "v0.1.11",
-      "stable": true
-    },
-    {
-      "version": "0.1.10",
-      "tag": "v0.1.10",
-      "stable": false
-    },
-    {
-      "version": "0.1.9",
-      "tag": "v0.1.9",
-      "stable": false
-    },
-    {
-      "version": "0.1.8",
-      "tag": "v0.1.8",
-      "stable": false
-    },
-    {
-      "version": "0.1.7",
-      "tag": "v0.1.7",
-      "stable": false
-    },
-    {
-      "version": "0.1.6",
-      "tag": "v0.1.6",
-      "stable": false
-    },
-    {
-      "version": "0.1.5",
-      "tag": "v0.1.5",
-      "stable": false
-    },
-    {
-      "version": "0.1.4",
-      "tag": "v0.1.4",
-      "stable": false
-    },
-    {
-      "version": "0.1.3",
-      "tag": "v0.1.3",
-      "stable": false
-    },
-    {
-      "version": "0.1.2",
-      "tag": "v0.1.2",
-      "stable": false
-    },
-    {
-      "version": "0.1.1",
-      "tag": "v0.1.1",
-      "stable": false
-    },
-    {
-      "version": "0.1.0",
-      "tag": "v0.1.0",
-      "stable": false
-    },
-    {
-      "version": "0.0.99",
-      "tag": "v0.0.99",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-17",
-      "tag": "v0.0.98-17",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-16",
-      "tag": "v0.0.98-16",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-15",
-      "tag": "v0.0.98-15",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-14",
-      "tag": "v0.0.98-14",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-13",
-      "tag": "v0.0.98-13",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-12",
-      "tag": "v0.0.98-12",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-11",
-      "tag": "v0.0.98-11",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-10",
-      "tag": "v0.0.98-10",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-9.1",
-      "tag": "v0.0.98-9.1",
-      "stable": false
-    },
-    {
-      "version": "0.0.98-9",
-      "tag": "v0.0.98-9",
-      "stable": false
-    },
-    {
-      "version": "0.0.98",
-      "tag": "v0.0.98",
-      "stable": false
-    },
-    {
-      "version": "0.0.97",
-      "tag": "v0.0.97",
-      "stable": false
-    },
-    {
-      "version": "0.0.96",
-      "tag": "v0.0.96",
-      "stable": false
-    },
-    {
-      "version": "0.0.95",
-      "tag": "v0.0.95",
-      "stable": false
-    },
-    {
-      "version": "0.0.94",
-      "tag": "v0.0.94",
-      "stable": false
-    },
-    {
-      "version": "0.0.93",
-      "tag": "v0.0.93",
-      "stable": false
-    },
-    {
-      "version": "0.0.92",
-      "tag": "v0.0.92",
-      "stable": false
-    },
-    {
-      "version": "0.0.91",
-      "tag": "v0.0.91",
       "stable": false
     }
   ]

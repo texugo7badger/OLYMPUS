@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Low-cost. Excellent quality. Local when you need it.</strong>
+  <strong>Declare the intent. OLYMPUS plans, executes and verifies — inside a budget.</strong>
 </p>
 
 <p align="center">
@@ -23,44 +23,47 @@
 
 ---
 
+> **Preview · December 2026.** The supported artifact is the **Linux x86_64
+> AppImage**. Windows and macOS are not shipped yet. The original OLYMPUS
+> repository stays public under AGPL-3.0; the future open-core edition is a
+> separate MIT repository, private while it is in development.
+
 ## Quick Start
 
-**Five commands from a clean clone to the desktop app.**
-
-```bash
-git clone https://github.com/texugo7badger/olympus.git
-cd olympus
-npm install
-npm run build:app
-npm start
-```
-
-`npm start` opens OLYMPUS as its own desktop window. The first terminal message
-starts the warm session; every message after it reuses the same context.
-
-<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start guide" width="100%"></p>
-
-**Prefer the AppImage?** Download the latest `OLYMPUS-*.AppImage` from
-[Releases](https://github.com/texugo7badger/olympus/releases), then:
+**Install the app (Linux x86_64, no Node.js needed).** Download the latest
+`OLYMPUS-*.AppImage` from [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest), then:
 
 ```bash
 chmod +x OLYMPUS-*.AppImage
 ./OLYMPUS-*.AppImage
 ```
 
-Authorize providers inside OpenCode once (OLYMPUS has no API-key field):
-`olympus opencode` → `/connect` → OpenCode Go (plan) or OpenCode Zen
-(pay-as-you-go). The zero-cost path is **Local** — Ollama, LM Studio, vLLM,
-llama.cpp or any OpenAI-compatible endpoint ([LOCAL-LLM.md](LOCAL-LLM.md)).
+**Or run from source.** Node.js 22 LTS, then:
+
+```bash
+git clone https://github.com/texugo7badger/OLYMPUS.git
+cd OLYMPUS
+npm ci
+npm run build:app
+npm start
+```
+
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start guide" width="100%"></p>
+
+On first run, connect a provider inside OpenCode (OLYMPUS has no API-key
+field): `olympus opencode` → `/connect` → **OpenCode Go** (plan) or
+**OpenCode Zen** (pay-as-you-go). The zero-cost path is **Local** — Ollama,
+LM Studio, vLLM, llama.cpp or any OpenAI-compatible endpoint
+([LOCAL-LLM.md](LOCAL-LLM.md)).
 
 ## Screens
 
-One clean screen from the running OLYMPUS app: three project tabs, the brain
-and the chat, no mockups.
+One clean screen from the running app: project tabs, the brain and the Apollo
+chat, no mockups.
 
 <div align="center">
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — three project tabs, the brain atlas and the Apollo chat" /></a>
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
 <sub><b>OLYMPUS</b> · three project tabs, the 3D brain on the left, the Apollo chat on the right.</sub>
 
@@ -68,6 +71,8 @@ and the chat, no mockups.
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens — project tabs, per-project cost and the Apollo terminal" width="100%"></p>
 
+More surfaces — themes, phone, creative mode — live in
+[screenshots/](screenshots/) and [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## What is OLYMPUS?
 
@@ -78,28 +83,35 @@ campaign runs as small hops on disk — sessions are lanes, the disk carries the
 campaign — so an app restart, a provider hiccup or a closed window does not
 erase the work.
 
-The brain learns from completed hops: empirical instincts grow samples and
-confidence, and the gate short-circuits only when both specific tags match.
+You declare the intent and attach the references. OLYMPUS turns that into a
+plan, runs it inside the project's budget, and verifies the artifacts. The
+brain learns from completed hops; the gate only short-circuits when the tags
+match, and the ledger never invents a number.
 
 ## Economy — where the money goes
 
 <img src="public/diagrams/economy-flow.svg" alt="Economy flow: prompt → plan → hop → model → cache/short-circuit → cost" width="100%">
 
-The 30-day story on this machine is three numbers and one refusal:
+The 30-day story on the maintainer's machine is three numbers and one refusal:
 
 - **$40** — the subscription;
 - **$190** — the AI/model value reported by the user (market/list reference);
 - **~$113–125** — the OLYMPUS ledger's list value for the measured month.
 
-The difference is not a discount coupon: it is cache hits, routing to the right
-lane, cheap workhorses for volume, free/local work and small hops that never
-re-send the whole context. The labels are strict: **step cost** is the
-provider's own per-step field, **list value** is the public catalogue price,
+The difference is cache hits, routing to the right lane, cheap workhorses for
+volume, free/local work and small hops that never re-send the whole context.
+**Step cost** is the provider's field, **list value** is the catalogue price,
 and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.36 — Close/Reload & Simple Settings.** X now calls `app.quit()` instead of only setting a flag, so the Electron main and Next server cannot remain alive as a 1.68 GB "closed" app; the boot reaps a previous standalone Next **before** attaching and requires `/api/olympus/ping` (a static shell that cannot answer the API is no longer reused, which was the infinite loading). Settings is simpler: Advanced keeps the model matrix and diagnostics in **collapsed drawers**, while Simple hides the trial/ceiling and diagnostic cards; the guard off button stays. OpenCode 2.4.6; 7badger :3046 and subalchemy :3031 previews fixed. Full battery 77/77; hygiene 9/9.
+**v0.1.37 — Release Truth & the Linux Door.** The `tar@8` security override
+had broken node-gyp's header download; a root `preinstall` now seeds the
+header cache with the system `tar`, so `npm ci` builds `node-pty`, `npm audit`
+is clean, and the release workflow uploads the **Linux AppImage** to the tag
+instead of leaving it empty. README reduced to the download and the evidence.
+Runtime 73/73; hygiene 9/9. Full history:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
 
@@ -114,8 +126,8 @@ The same Next server serves the desktop and the phone. Deep dive:
 
 ![The hop runtime](public/diagrams/hop-runtime.svg)
 
-A plan becomes a DAG, the DAG is balanced (max 40% per god), the walker runs
-at most three hops, the transport prefers warm and falls back to spawn, and
+A plan becomes a DAG, the DAG is balanced (max 40% per god), the walker runs at
+most three hops, the transport prefers warm and falls back to spawn, and
 **verification decides** — never the model's claim. Budgets: 60-minute
 campaign, 30-minute hop, 14 tool calls, 16k output tokens. A park names its
 cause and resumes from disk.
@@ -134,148 +146,67 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-**77 PASS / 0 FAIL / 0 declared skip** across 77 suites is the v0.1.30 stable
-gate (42 public in a clean clone; the tracked-local suites need the live
-app/vault). The previous v0.1.17 gate was 72/72.
-`npm run hygiene -- --battery` runs all nine gates (typescript, lint, docs,
-i18n, strategy-sync, privacy, suite-manifest, audit-high, extension-audit).
-The 100-hop deterministic
-certification passed (100/100, p50/p95 189/225 ms); the 8-hour model soak is
-**not claimed**. The campaign's economics are measured by `npm run cost:audit`
-(tokens/hop, cache hit, list value, invoice unknown) and the docs are gated by
-`npm run docs:check`. Read [TESTING.md](TESTING.md) and
-[HYGIENE.md](HYGIENE.md).
+The stable gate is **73 PASS / 0 FAIL / 0 declared skip across 73 suites**
+(42 public in a clean clone; the tracked-local suites need the live app/vault).
+`npm run hygiene -- --battery` runs the nine gates. The 100-hop
+certification passed (100/100); the 8-hour soak is **not claimed**. Economics
+are measured by `npm run cost:audit` and the docs are gated by
+`npm run docs:check`. Read [TESTING.md](TESTING.md) and [HYGIENE.md](HYGIENE.md).
 
 ## Responsive by design
 
-Phone, tablet, desktop and TV are one machine. `/m` is the premium phone
-surface; the desktop shell is resizable; the status bar collapses; performance
-mode is one switch for low-end hardware. The breakpoints, rules and the queue
-live in [RESPONSIVE.md](RESPONSIVE.md).
+Phone, tablet, desktop and TV are one machine. `/m` is the phone surface; the
+desktop shell is resizable; performance mode is one switch for low-end
+hardware. Details in [RESPONSIVE.md](RESPONSIVE.md).
 
 ## Languages — OLYMPUS is global
 
 ![Eight languages](public/diagrams/languages.svg)
 
-The Settings selector applies instantly to the app chrome, the terminal, the
-build queue, the projects, the reference catalog, the Pattern Studio and the
-gods' replies. The chat carries the language to the model; the voices are
-chosen from the same language. Arabic is first-class **RTL**.
-
-| | | | | | | | |
-|---|---|---|---|---|---|---|---|
-| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
-
-God names and domains localize too — *Apolo, Atena, Hefesto, Perséfone* in
-Português; *Apollon, Athéna, Héphaïstos* in Français; *アポロン, アテナ* in
-日本語. Missing keys fall back to English, so a partial dictionary never
-renders blank. The full table and speech locales live in
-[LANGUAGES.md](LANGUAGES.md).
+Eight locales — English, Português, Español, Français, Deutsch, 日本語, 中文
+and العربية (first-class RTL). The language applies to the chrome, the
+terminal, the projects and the gods' replies; missing keys fall back to
+English. Full table in [LANGUAGES.md](LANGUAGES.md).
 
 ## Mobile companion — the walk leaves the desk
 
 ![Mobile companion](public/diagrams/mobile.svg)
 
-**v0.0.71.** The phone opens `/m` — one screen, voice first: the plasma ring
-fills the view, **hold the mic in the middle**, speak, release; the server STT
-transcribes and the request goes to Apollo in the active project's lane. The
-god row below the ring picks the voice/persona; the details sheet holds the
-campaign, the project, the live preview, git, cost, theme and language. The
-creative button opens `/m/studio`: the desktop creative surface, responsive
-from 320 px to tablet, with the progress per god, the development feed, the
-prompt queue and the same ring.
-Pairing is one QR in the status bar; the token rides the URL fragment, never a
-query string. Outside the house, **start remote tunnel** gives an HTTPS
-Cloudflare link for the phone (stop it when done); the theme follows the PC
-both ways and the creativity particle field rides along. The switch to LAN mode is explicit and says a restart is
-required. Rotate the token to revoke every paired phone.
-
-The preview is a SERVER answer now, not a client-side guess. `GET
-/api/olympus/projects/preview?slug=` probes the port and returns the reachable
-URL: the desktop's LAN IPv4 on the same Wi-Fi, or a per-port HTTPS
-`cloudflared` tunnel when you are away (the old
-`http://<location.hostname>:<port>` could never work through the tunnel —
-wrong host, mixed content). Start/stop the dev server and the tunnel from the
-phone. The phone speaks the desktop's language (it reads the shared choice and
-never overwrites it), and `/m/studio` is the creativity surface: the same
-particles, orb and per-god voice, stacked for one hand. Every god keeps its
-Greek epithet and tone (Phoebus the Luminous, Kore of the Two Worlds, the
-Forethinker) in all eight languages.
-
-Read [MOBILE.md](MOBILE.md) for the security model and the honest limits.
-
-**Talent Studio** is a first-class route (`/talent`) and a status-bar button:
-the god's own animated symbol, ten sector chips, five temperature dots, speed,
-output budget and quality — saved, exportable and in the build prompt.
+The phone opens `/m`: the plasma ring, hold the mic, speak, release — the
+server transcribes and Apollo answers in the active project's lane. Pair with
+one QR; the token rides the URL fragment. Outside the house, start the
+Cloudflare tunnel and stop it when done. Security model and limits:
+[MOBILE.md](MOBILE.md).
 
 ## Creative mode — progress you can question
 
-![Creative mode](public/diagrams/creative.svg)
-
 The creativity screen (desktop and phone) is the same surface: the live
-development feed, the progress bar (completed ÷ the **current plan** — a new
-prompt can lower it because the plan grew), one bar per god, the build crystal,
-the prompt queue, and the plasma ring. **Hold the mic inside the ring**, speak,
-release: the server STT transcribes and the request goes to Apollo in the
-project's lane. Tap a god's bar and that god explains its number, aloud, in
-your language. The phone mirrors the god and voice switches of the desktop.
-
-**The loader is the theme's logo.** A sphere of stars drifts around the peak;
-the light fills it as the app boots. Same component on PC and phone, 60 FPS,
-static in stable mode.
-
-![The stardrift loader](public/diagrams/loader.svg)
-
-**Notifications follow your palette.** When the app is visible, the toast is
-themed (type accent + your bg/panel/text); when it is hidden, the OS owns the
-notification and follows the system theme — stated, not hidden.
-
-![Themed notifications](public/diagrams/notifications.svg)
+development feed, the progress bar (completed ÷ the current plan — a new
+prompt can lower it because the plan grew), one bar per god, the build crystal
+and the prompt queue. Tap a god's bar and that god explains its number, aloud,
+in your language.
 
 ## Themes — eighteen families and a palette lab
 
 Every theme repaints the app, the terminal, the brain, the loader, the tray,
-the system icon and the scrollbars. The full gallery lives in [screenshots/THEMES.md](screenshots/THEMES.md);
-click a card to open it.
+the system icon and the scrollbars. The full gallery lives in
+[screenshots/THEMES.md](screenshots/THEMES.md).
 
 | | | |
 |---|---|---|
-| [<img src="screenshots/themes/olympus.svg" width="360" alt="Olympus" />](screenshots/themes/olympus.svg) | [<img src="screenshots/themes/obsidian.svg" width="360" alt="Obsidian" />](screenshots/themes/obsidian.svg) | [<img src="screenshots/themes/ember.svg" width="360" alt="Ember" />](screenshots/themes/ember.svg) |
-| [<img src="screenshots/themes/violet.svg" width="360" alt="Violet" />](screenshots/themes/violet.svg) | [<img src="screenshots/themes/forest.svg" width="360" alt="Forest" />](screenshots/themes/forest.svg) | [<img src="screenshots/themes/ice.svg" width="360" alt="Ice" />](screenshots/themes/ice.svg) |
-| [<img src="screenshots/themes/parchment.svg" width="360" alt="Parchment" />](screenshots/themes/parchment.svg) | [<img src="screenshots/themes/eclipse.svg" width="360" alt="Eclipse" />](screenshots/themes/eclipse.svg) | [<img src="screenshots/themes/mist.svg" width="360" alt="Mist" />](screenshots/themes/mist.svg) |
-| [<img src="screenshots/themes/blossom.svg" width="360" alt="Blossom" />](screenshots/themes/blossom.svg) | [<img src="screenshots/themes/sand.svg" width="360" alt="Sand" />](screenshots/themes/sand.svg) | [<img src="screenshots/themes/mint.svg" width="360" alt="Mint" />](screenshots/themes/mint.svg) |
-| [<img src="screenshots/themes/vampire.svg" width="360" alt="Vampire" />](screenshots/themes/vampire.svg) | [<img src="screenshots/themes/celestial.svg" width="360" alt="Celestial" />](screenshots/themes/celestial.svg) | [<img src="screenshots/themes/abyss.svg" width="360" alt="Abyss" />](screenshots/themes/abyss.svg) |
-| [<img src="screenshots/themes/rosewood.svg" width="360" alt="Rosewood" />](screenshots/themes/rosewood.svg) | [<img src="screenshots/themes/ivory.svg" width="360" alt="Ivory" />](screenshots/themes/ivory.svg) | [<img src="screenshots/themes/paper.svg" width="360" alt="Paper" />](screenshots/themes/paper.svg) |
+| [<img src="screenshots/themes/olympus.svg" width="300" alt="Olympus" />](screenshots/themes/olympus.svg) | [<img src="screenshots/themes/obsidian.svg" width="300" alt="Obsidian" />](screenshots/themes/obsidian.svg) | [<img src="screenshots/themes/ember.svg" width="300" alt="Ember" />](screenshots/themes/ember.svg) |
 
 Beyond the presets, the **palette lab** generates all 14 colors of a family
 from a hue + harmony, with contrast floors (text ≥ 7:1, dim ≥ 4.5:1, accent
-≥ 3:1). Apply it and every surface follows — including the OS icon.
-
+≥ 3:1).
 
 ## Voice — the gods speak, and they listen
 
-**They speak.** The free, open-source [`edge-tts`](https://github.com/rany2/edge-tts)
-lane gives each of the ten gods a distinct, calm neural voice in the selected
-language — no API key. Apollo is warm and measured, Hephaestus is deep and
-slow, Hermes is quick and light. The Pattern Studio's orb is an organic plasma
-sphere that expands while the god speaks, tinted by the active god; the
-terminal speaks the final reply once per run.
-
-**They listen.** Choose any audio input on your machine in the studio, press
-the mic, and speak. The clip is transcribed locally by
-[`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) (Whisper base via
-ffmpeg → 16 kHz PCM), and the transcript is sent as your question. The god
-answers in persona and speaks the answer. **No audio leaves the machine** for
-STT.
-
-The voice answers **only what you ask** — it does not narrate the walk. If the
-neural lane is missing, the app falls back to the browser voice and says so;
-`GET /api/olympus/voice/status` reports the honest state of TTS, STT and
-ffmpeg.
-
-**Requirements:** `pip install --user --break-system-packages edge-tts faster-whisper`
-and `ffmpeg` on PATH. The first transcription downloads the Whisper base model
-(~74 MB); it is cached by faster-whisper.
+They speak through the free `edge-tts` lane — ten distinct neural voices in
+the selected language, no API key. They listen through local
+`faster-whisper` (audio never leaves the machine for STT). Apollo is warm and
+measured, Hephaestus deep and slow, Hermes quick and light. Requirements and
+the honest fallback: [VOICE.md](VOICE.md).
 
 ## Key Features
 
@@ -284,16 +215,13 @@ and `ffmpeg` on PATH. The first transcription downloads the Whisper base model
 | Feature | What it does |
 |---------|--------------|
 | **10 Gods** | Apollo (primary) + Atlas (orchestration) + 7 specialists + Callimachus (background vault curator). Each has a fixed domain and model. |
-| **61 Demigods** | Unprefixed live specialists organized under `.opencode/prompts/agents/demigods/<god>/`; 61 never-used ids archived with a one-command restore. |
-| **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a `VibrationalSignature` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
-| **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
-| **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (`npm run cost:audit`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (`GATE.md`). |
-| **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [EDITORS.md](EDITORS.md). |
-| **Native Terminal** | Built-in `node-pty`/`xterm.js` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
-| **Warm Session** | One persistent `opencode serve` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
-| **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via `isomorphic-git`. |
+| **61 Demigods** | Unprefixed live specialists under `.opencode/prompts/agents/demigods/<god>/`; 61 never-used ids archived with a one-command restore. |
+| **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a `VibrationalSignature`; the old 70–90% transport claim was **refuted in CAL-1** — the saving is measured per campaign. |
+| **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`: seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
+| **Hop runtime** | A deterministic spine walks small hops with artifacts on disk; verification costs 0 LLM tokens; a park resumes from the last unfinished hop. |
+| **Multi-project** | Independent project tabs, strategies, terminals and cost. The Capacity Advisor caps at 1 active + 1 background walk and 1 preview. |
+| **Editor Bridge** | No built-in editor — OLYMPUS launches your IDE (Zed, VSCode, VSCodium, Cursor) and shares the live terminal via a token-gated bridge. See [EDITORS.md](EDITORS.md). |
+| **Warm session** | One persistent `opencode serve` per app run: the first message cold-starts it, every following message reuses the server and session. |
 
 ## The Pantheon
 
@@ -312,7 +240,9 @@ and `ffmpeg` on PATH. The first transcription downloads the Whisper base model
 | **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
 | **Callimachus** | Background vault curator | Hy4 Flash |
 
-The table above is the **go-eco** roster (the default on every new project unless the project overrides it). DeepSeek V4.1 Flash (the 1017 line) is the preferred lane across the GO strategies; DeepSeek V4 Pro is retired; the planner rides DeepSeek V4.1 Flash in every GO strategy; the old GLM-5.3 planner rule is retired.
+The **go-eco** roster is the default. The four GO tiers (`go-eco`,
+`go-balanced`, `go-quality`, `go-ultra`) each declare a GO map and a stronger
+GO Plus map; the planner rides DeepSeek V4.1 Flash in every GO strategy.
 
 ## Architecture (brief)
 
@@ -322,26 +252,14 @@ The table above is the **go-eco** roster (the default on every new project unles
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**Four GO tiers, Eco by default.** Each tier declares a GO map and a stronger **GO Plus** map; `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one. `go-max-quality` remains a hidden legacy alias.
-
-| Tier | GO map | GO Plus map |
-|------|--------|-------------|
-| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek on backend/security/DB · MiMo Flash on QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
-| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna on data/DevOps |
-| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
-
-**How many projects at once.** The Capacity Advisor (v0.1.32) reads RAM and cost and caps the answer: **1 active + 1 background walk, 1 preview at a time**, never more than 2 walks. On 2026-12-07 it reads 1 walk — RAM allows 2, cost binds at 79% monthly ($0.41/day to the 85% hard stop). See [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md#how-many-projects-at-once-v0132).
-
-**ZEN is PAYG with explicit ceilings.** `zen-max-quality`, `zen-balanced` and `zen-budget` declare 5h/weekly/monthly **USD + token caps** ($400 / $150 / $50 per month, with matching token ceilings). The spend brake merges the strategy ceiling with `cost-caps.json` and the env caps; the stricter value wins. These are ceilings, not invoices.
-
-**Custom strategies are editable.** Create, edit, duplicate and delete from Settings; no fixed count limit; optional monthly USD/token caps; every model is validated against the providers actually registered in OpenCode. The Builder defaults to the **current** strategy, so a simple Start never switches the live config by accident.
-
-**Local runs on your hardware.** OLYMPUS probes Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080` or any OpenAI-compatible endpoint; the apply refuses with the probe table when nothing answers. Requirements: tool calling + ≥32k context; see [LOCAL-LLM.md](LOCAL-LLM.md).
-
-**Lane truth (v0.1.24, OpenCode 2.4.6).** OpenCode **2.4.6** is pinned after the isolated gate. A real 1-token probe verified DeepSeek V4.1 Flash, MiMo V2.6 Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview. **Gemini 4 Argon returns HTTP 404 at the provider**; qwen3.8-flash/max, qwen3.7-plus and minimax-m3 answer “requires an API key” — none is assigned a role. The Settings card shows the active plan and the map that will run; the Cost table reads the model actually applied in `opencode.json`.
-
-See [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) for the full per-god matrix, the caps and the Strategy Builder.
+**Four GO tiers, Eco by default**; `apply-strategy.js` reads
+`~/.olympus/go-plan.json` and writes the right map. The Capacity Advisor reads
+RAM and cost and answers **1 active + 1 background walk, 1 preview** (never
+more than 2 walks). ZEN is pay-as-you-go with explicit USD/token ceilings.
+Custom strategies are editable and validated against the providers registered
+in OpenCode. Local runs on Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`,
+llama.cpp `:8080` or any OpenAI-compatible endpoint. See
+[MODEL-STRATEGIES.md](MODEL-STRATEGIES.md).
 
 ## Uninstall
 
@@ -357,45 +275,36 @@ bash scripts/install/uninstall.sh
 |----------|-------------|
 | [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
-| [EDITORS.md](EDITORS.md) | Supported external editors (Zed, VSCode, VSCodium, Cursor), per-OS install commands, Terminal Bridge protocol |
-| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | LLM strategy reference — GO plan strategies, Zen (private models), Local (your hardware), the Strategy Builder, demigod inheritance, switching strategies |
-| [BENCHMARKS.md](BENCHMARKS.md) | Eval harness (CI golden tasks) + always-on opt-in benchmark recording (real-world metrics), vault pruning policy |
-| [BRAIN-HEALTH.md](BRAIN-HEALTH.md) | The four brain pools, what Compact Brain vs the recycler does, the health score and the before/after benchmark |
-| [VOICE.md](VOICE.md) | The voice ladder (Chatterbox / Kokoro / edge-tts), licenses, per-god profiles and setup |
-| [LANGUAGES.md](LANGUAGES.md) | The eight locales, Arabic RTL coverage, speech locales and the honest mobile fallback |
-| [MOBILE.md](MOBILE.md) | The phone companion (`/m`), pairing, the tunnel and the security model |
-| [RESPONSIVE.md](RESPONSIVE.md) | Breakpoints, the phone/tablet/desktop/TV rules and performance mode |
-| [MEDIA.md](MEDIA.md) | The honest media & growth matrix — image lanes, hardware tiers, Craft app maturity, games/marketing pilot, guardrails |
-| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — how OLYMPUS achieves quality at low cost |
-| [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
+| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — dispatch + the hop runtime |
+| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | GO/Zen/Local strategies, the Strategy Builder, demigod inheritance |
+| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — what is measured and what is still design intent |
+| [TESTING.md](TESTING.md) · [HYGIENE.md](HYGIENE.md) | Test strategy, the stable gate, the zero-error gate of record |
+| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion, pairing, the tunnel, breakpoints |
+| [VOICE.md](VOICE.md) · [LANGUAGES.md](LANGUAGES.md) | Voice ladder and the eight locales |
 | [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
-| [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
-| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
-| [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |
-| [Discussions](https://github.com/texugo7badger/olympus/discussions) | Ideas and Q&A — the feedback channel after a launch post |
-| [CREDITS.md](CREDITS.md) | Open-source projects that make OLYMPUS possible |
-| [CLA.md](CLA.md) | Contributor License Agreement (required for all PRs) |
+| [STABILITY.md](STABILITY.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Stability history and every declared limit |
+| [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | Security policy and how to contribute |
+| [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 
 ## License — AGPL-3.0-or-later
 
-OLYMPUS is licensed under the [GNU Affero General Public License v3 or later](LICENSE). This is a strong copyleft license that guarantees:
+OLYMPUS is licensed under the [GNU Affero General Public License v3 or later](LICENSE).
+It is free to use, modify, distribute and host; network use triggers source
+disclosure; derivative works must stay AGPL-3.0-or-later.
 
-- Free to use, modify, distribute, and host (personal, commercial, SaaS — any purpose).
-- **Network use triggers source disclosure** — if you modify OLYMPUS and expose it to users over a network, you MUST offer those users the source code of your modified version (AGPL-3.0 §13).
-- **Derivative works must also be AGPL-3.0-or-later.** You cannot relicense OLYMPUS under a proprietary or permissive license.
-
-Vendored code (ECC, OpenDesign, Unslop, superpowers, caveman, impeccable, context-cache, go-cache recipe) retains its upstream license (MIT, Apache-2.0 or CC BY 4.0). See [CREDITS.md](CREDITS.md).
+Vendored code (ECC, OpenDesign, Unslop, superpowers, caveman, impeccable,
+context-cache, go-cache recipe) retains its upstream license (MIT, Apache-2.0
+or CC BY 4.0). See [CREDITS.md](CREDITS.md).
 
 ### Contributing
 
-All contributors must accept the [Contributor License Agreement (CLA)](CLA.md) before their pull request can be merged. The CLA is managed automatically by [CLA Assistant 2.0](https://cla-assistant.io/) — the first time you open a PR, the bot posts a comment with a one-click acceptance link.
+Contributors accept the [CLA](CLA.md) before a pull request can be merged —
+the bot posts a one-click acceptance link on the first PR.
 
 ## Support
 
-- **Issues:** [github.com/texugo7badger/olympus/issues](https://github.com/texugo7badger/olympus/issues)
-- **Discussions:** [github.com/texugo7badger/olympus/discussions](https://github.com/texugo7badger/olympus/discussions)
+- **Issues:** [github.com/texugo7badger/OLYMPUS/issues](https://github.com/texugo7badger/OLYMPUS/issues)
+- **Discussions:** [github.com/texugo7badger/OLYMPUS/discussions](https://github.com/texugo7badger/OLYMPUS/discussions)
 
 <div align="center">
 

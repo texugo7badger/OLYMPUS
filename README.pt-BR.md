@@ -13,7 +13,7 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.36 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.37 · README.pt-BR.md</sub>
 
 > **v0.1.36 — Close/Reload & Simple Settings. X chama app.quit (sem Next zumbi de 1.68 GB), o boot limpa um Next órfão antes de anexar e exige /api/olympus/ping (sem loading infinito), Settings guarda matriz/diagnóstico em gavetas Advanced e esconde trial/teto no Simple. OpenCode 2.4.6; previews :3046/:3031; runtime 77/77.**
 
@@ -308,4 +308,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.36 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.37 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

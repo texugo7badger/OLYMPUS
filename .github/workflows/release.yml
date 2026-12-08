@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -66,14 +66,22 @@ jobs:
       - name: Verify the standalone (boot gate)
         run: node scripts/verify-standalone.mjs
       - name: Build Linux installers
-        run: npx electron-builder --linux
+        run: npx electron-builder --linux AppImage --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Verify the artifacts exist
+        run: |
+          set -euo pipefail
+          ls -lh dist-electron
+          # A tag without an AppImage is not a release: fail here instead of
+          # creating an empty release page.
+          test -n "$(find dist-electron -maxdepth 1 -type f -name 'OLYMPUS-*' -print -quit)"
+
       # The title law: every release is titled exactly "OLYMPUS vX.Y.Z".
       # We commit direct to main, so Release Drafter sees no merged PRs and
-      # cannot be the source of truth. Create/update the release here, then
-      # upload the artifacts; the maintainer replaces the generated body with
+      # cannot be the source of truth. Create/update the release only after
+      # the artifacts exist; the maintainer replaces the generated body with
       # the honest release notes in the same action.
       - name: Create or update the release
         env:
@@ -91,8 +99,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           RELEASE_TAG="${{ github.ref_name }}"
-          for f in dist-electron/OLYMPUS-*; do
-            echo "Uploading $f..."
-            gh release upload "$RELEASE_TAG" "$f" --clobber
-          done
+          find dist-electron -maxdepth 1 -type f -name 'OLYMPUS-*' -print0 |
+            while IFS= read -r -d '' f; do
+              echo "Uploading $f..."
+              gh release upload "$RELEASE_TAG" "$f" --clobber
+            done

@@ -514,6 +514,15 @@ window, reference docs) and `curar agora` posts the 7-stage heartbeat. The
 learning rows animate on a fresh poll; the detail box is the shared
 `LearningDetailModal`.
 
+## Branches and channels — main is the line
+
+`main` is the only long-lived branch. Every release is a tag on `main`; the
+GitHub Release body is the notes. There is **no `dev` branch**: the optional
+preview is a **tag** selected in Settings → Version (stable vs development),
+and the stable manifest (`public/stable.json`) is written only by a green
+battery. The old `dev` branch was 0 commits ahead of main and was retired in
+v0.1.37 — its checkout was 177 commits behind.
+
 ## Release ritual — the tag IS the release notes
 
 Every version follows the same order; no step is optional.

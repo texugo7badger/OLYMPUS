@@ -2,48 +2,15 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> v0.1.36 · 2026-12-08 · Close/Reload & Simple Settings: X calls app.quit (no zombie Next), boot reaps a stale standalone Next and requires /api/olympus/ping (no infinite loading), settings keeps the matrix/diagnostics in collapsed Advanced drawers and hides trial/ceiling in Simple; OpenCode 2.4.6; previews :3046/:3031 verified; runtime 77/77.
+> **v0.1.37 · 2026-12-08 · Release Truth & the Linux Door.** The `tar@8`
+> override no longer blocks node-gyp (`npm ci` green), `npm audit` is clean,
+> the release workflow refuses an empty `dist-electron` and uploads the Linux
+> AppImage to the tag. Linux x86_64 is the only shipping lane; Windows and
+> macOS are deferred.
 >
-> v0.1.25 was Optimization, Brain v2 & i18n: Atlas reads the effective strategy/burn model (no hardcoded HY3); Settings expose the policy/source/lane; a fresh 5h cycle plans with quality and execution steps down under pressure; a persisted hop variant (standard/low, B5 ~83%) applies at the next hop boundary; `npm run brain:v2` is a deterministic scorecard (218 active, 187 project, 0 quick, ~95k tokens, confidence 0.669, P@5 73% / MRR 0.733); every dashboard menu is localized in eight languages; multi-project tabs give each project its own mounted terminal, conversation, transcript and queue (folder name = identity, light-theme Atlas); runtime 66/66. v0.1.24-hotfix.3 was Core Flow: eight localized infographics explain one real call end to end (OLYMPUS on OpenCode v2, Apollo/Atlas, RAG, RLM, Symphony, verification, memory, $40/$190/~$113–125); READMEs now have 24 sections. v0.1.24-hotfix.2 was Arabic language card: `languages.svg` now renders العربية with an RTL end anchor and an Arabic font stack inside the card. v0.1.24-hotfix.1 was Time & i18n polish: the image ladder shows quality · cost · time; the critical loop verified the single strategy (GO Balanced, GO Ultra = extreme), the statusbar step/list/invoice-unknown chip, the Parthenon and brain in light mode, and the two dashboards in Portuguese. v0.1.24 was Media & Growth: `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault. PhotoCraft/PdfCraft are early alpha; CAD, full video and a full game pipeline are not claimed. Four plan-aware GO tiers + GO Plus maps, ZEN caps, editable custom strategies, OpenCode 2.4.5. ONE strategy record across Settings/Cost/statusbar/interview; GO Ultra = **extreme**, cost tiers localized; the statusbar shows step/list (invoice unknown) responsively, the interview follows the selected language, and the media ladder adds ComfyUI local + Muapi BYOK (locked without a key). Hygiene 9/9, runtime 66/66; the last full 72-suite stable gate remains v0.1.17. v0.1.23 was Global OLYMPUS & Economy (Arabic RTL, eight READMEs, economy flowchart).
->
-> v0.1.18 was GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
->
-> v0.1.17 was the current stable release. Real cloudflared share links (auto-start, health-checked, HTTP/2) and OpenCode 2.4.4. v0.1.16 was Cost truth, Smart Burn sync and seven-language cost/burn/chart/menu labels. v0.1.15 was OpenCode 2.4.3 (gate-approved) and the cross-spawn security override. v0.1.14 was Stability & walk truth: watchdog, memory/GPU, project restore, DAG preflight, bounded repairs. v0.1.13 was Marks 2.0 (element + screenshot + recording). v0.1.12 was Cost/GO stability; v0.1.11 was the P0 hotfix; v0.1.10 was the modal/i18n patch. v0.1.9 was Final polish and truth: one 1920×1080 clean screenshot, consolidated base brain, MCP profiles + Craft focus. v0.1.8 was v0.1.7 was Base brain, clean boot and shell i18n: the AIME audit/reset (79 seeds, 51 knowledge notes, 187 project memories), strict quick circuits, Brain health + brain:bench, Smooth startup, cost-free status bar, Parthenon/menu translations in 7 languages, and the modal/dock fixes. v0.1.6 was shell truth and focus: one repository screen, a status bar that never clips labels, one branded loader language, clean boot without a project, the hibernate window in taskbar/alt-tab, six Logs tabs, and the Vault truth (242 active instincts, 1,041 archived, 0 quick circuits; the brain-maturity card removed). v0.1.5 was cleanup and truth: dead editor/terminal/plasma surfaces removed, the sync-map panel retired, nine unused devDependencies pruned, and the 66-suite/8-gate battery green. v0.1.4 delivered the Resonance Index (609 signatures, 0 fake quick circuits), validated derived builds, the depth-2 RLM envelope behind `OLYMPUS_RLM=1`, the embedding cache and the background index job. **v0.1.5 is the previous stable; v0.1.4 remains a prerelease.** Performance and truth: the atlas pauses when idle (render on demand), lean mode keeps the 60 FPS target by dropping expensive passes, the Pantheon measures 60 FPS p50/p95 in the software window, Craft and References are separate menus, native tools are detected, and Callimachus only promotes cross-project evidence (0 invented quick circuits). v0.1.1 was fluidity: one Apollo terminal, a clean Parthenon, Continue → Apollo replan with Atlas evidence, hibernate keeping a live campaign. v0.1.0 closed
-> the long-campaign truth gaps (GO lane probes + fallback, generation boundary,
-> empirical learning, Apollo's disk-truth brief, preview window, batched marks,
-> boot handshake, cost/burn keep-last, design provenance, deduped
-> notifications). `npm run hygiene` passes tsc, lint, docs, strategy sync, privacy, suite
-> manifest and audit-high; the 57 hermetic suites are green. v0.0.99 is the
-> previous stable: hygiene total plus the interactive REAL-origin preview and
-> the phone lane. The 0.0.98 line is complete; the generation boundary,
-> Portfolio, delivery profiles and every guard remain. v0.0.98-11 made the socket the port owner and the
-> process group the MCP owner; v0.0.98-10 added the verification-hop guard,
-> the blocked-signal dedupe and the log filter. The 98.x line adds the plan archive,
-> the telemetry definition/tool ledger, the Callimachus status card and the
-> learning animation on top of v0.0.98. The GO 5-hour limit is a WAIT
-> with the console reset; a blocked gate recovers its quarantined
-> dependencies; the report is deterministic and lands in Apollo's chat; the
-> Logs workspace and the terminal 5h/weekly/monthly meter make every hop and
-> cost visible. v0.0.99 makes the live preview a real interactive surface
-> again (real origin + Electron webview, replay-safe hop reloads, LAN/device
-> presets) and the phone a first-class prompt lane (language header, answer
-> accumulator, streamed reply, stop, voice primer, performance mode, presence
-> heartbeat and a supervised tunnel). v0.0.97's exact console anchor, stale-anchor pause, rolling
-> 65/80/100 and qwen→DeepSeek guard remain. v0.0.96's hibernation v2 remains. The harness is shipped and
-> measured; the 8-hour / 100-hop certification is **not** claimed yet. The
-> hibernation path is a bounded, detached walk with an explicit window, not
-> the note-8 claim. v0.0.96 turned hibernation into a real quit, gated it on
-> streaming turns, kept only a preview a live hop needs and restored stopped
-> previews on wake; the GO graph is anchored to the console (Monday weekly reset) and
-> the smart burn applies at hop/message boundaries without config rewrites.
-> v0.0.95's OpenCode 2.3.2 alignment and patch-notes screen remain. This page
-> records what was actually run and what remains. The cost side is now measured by `npm run cost:audit`
-> (tokens/hop, cache hit, list value, invoice unknown) and bounded by the
-> opt-in caps in `~/.olympus/cost-caps.json`. Since v0.0.73 a campaign can
-> walk in a **detached supervisor process**: the app restarting no longer
-> kills the walk, and an orphaned state is resumed once at boot (bounded).
-> The suspend contract is drilled (`npm run suspend:drill`): a hop with 1.5s
-> timers survives a suspend marker written mid-flight.
+> The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
+> keeps the protocol, the gate of record and the declared limits.
+
 
 ## The same-hop loop breaker (v0.0.98-9.1)
 

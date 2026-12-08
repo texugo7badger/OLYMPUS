@@ -2,31 +2,15 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> v0.1.36 · 2026-12-08 · Close/Reload & Simple Settings: X calls app.quit (no zombie Next), boot reaps a stale standalone Next and requires /api/olympus/ping (no infinite loading), settings keeps the matrix/diagnostics in collapsed Advanced drawers and hides trial/ceiling in Simple; OpenCode 2.4.6; previews :3046/:3031 verified; runtime 77/77.
+> **v0.1.37 · 2026-12-08 · Release Truth & the Linux Door.** The `tar@8`
+> override no longer blocks node-gyp (`npm ci` green), `npm audit` is clean,
+> the release workflow refuses an empty `dist-electron` and uploads the Linux
+> AppImage to the tag. Linux x86_64 is the only shipping lane; Windows and
+> macOS are deferred.
 >
-> v0.1.25 was **OPTIMIZATION, BRAIN V2 & I18N.** Atlas reads the effective strategy/burn model (no hardcoded HY3); Settings expose the policy, source and lane; a fresh 5h cycle plans with quality and execution steps down; a persisted hop variant (standard/low, B5 ~83% thinking-token cut) applies at the next hop boundary; Brain v2 is a deterministic scorecard (218 active, 187 project, 0 quick, ~95k context tokens, confidence 0.669 avg, P@5 73% / MRR 0.733); every dashboard menu and the Patch notes chrome are localized in eight languages; runtime 66/66. v0.1.24-hotfix.3 was **CORE FLOW — one call, end to end.** Eight localized 1800×1000 infographics explain OLYMPUS on OpenCode v2, Apollo/Atlas, RAG, RLM, Symphony, verification, memory and the $40/$190/~$113–125 ledger; the READMEs now carry 24 sections. v0.1.24-hotfix.2 was **ARABIC LANGUAGE CARD — the RTL label is inside its card.** `languages.svg` now anchors العربية with `text-anchor="end"` + an Arabic font stack, so the word no longer clips over the AR icon. v0.1.24-hotfix.1 was **TIME & I18N POLISH — the critical loop found the missing time rung and verified the session.** The image ladder now shows quality · cost · time; the single strategy (GO Balanced, GO Ultra = extreme), the statusbar step/list/invoice-unknown chip, the Parthenon/brain light mode, and the God Intelligence/Recent Activity dashboards in Portuguese were checked live. v0.1.24 was **MEDIA & GROWTH — the honest matrix, the hardware probe, the asset pilot.** `GET /api/olympus/media` probes the real GPU/VRAM/RAM/ComfyUI and labels every modality real/alpha/partial/not-yet/pilot; PhotoCraft/PdfCraft are early alpha and CAD/full video/full game pipeline are not claimed. `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault with no autonomous ad spend. Seven localized READMEs are complete (same 24 sections, including the core-flow infographic) and localized SVG screens/guide/core-flow are version-stamped on every push (docs-check D-12/D-13). v0.1.23 was Arabic RTL + eight READMEs + the money story. v0.1.22-hotfix.1 was the campaign-report isolation fix. The last full 72-suite stable gate remains v0.1.17.
->
-> v0.1.18 was the quality release — GO Ultra and planner-sized hops: 64k output ceiling, 60/120 tool budget, 20-min hop, 120-min campaign.
->
-> v0.1.17 was the stable release — Share links and OpenCode 2.4.4. One repository screen; the status bar never clips labels; one branded loader language; clean boot without a project; hibernate keeps a taskbar/alt-tab window; Logs is six runtime tabs; the Vault panel separates 242 active from 1,041 archived and reports 0 quick circuits. 66 hermetic suites, 8/8 hygiene and the v0.1.6 UI gate are green. v0.1.4 delivered the Resonance Index (609 signatures, 0 fake quick circuits), the Build Compiler (validated derived loadouts, evidence-gated promotion), the RLM envelope (depth 2, 4 children, budget-capped), the embedding cache and the background index job. **v0.1.5 is the previous stable; v0.1.4 remains a prerelease.** The 100-hop
-> certification passed (100/100 script hops, evidence linked below); the
-> 8-hour model soak is **NOT claimed** and remains a declared P2 gap. The 57
-> hermetic suites are green, `npm run hygiene` passes tsc, lint, docs, strategy sync, privacy,
-> suite manifest and audit-high, and HYGIENE.md declares every remaining P2
-> limit. [KNOWN-ISSUES.md](KNOWN-ISSUES.md) lists each declared gap and the
-> post-0.1.0 backlog. v0.1.2 pauses the atlas when idle, adds an automatic lean mode, separates Craft from References, detects native tools, stages an editable Reference-Use prompt, and replaces the quick-circuit heuristic with a deterministic cross-project proof plus a 1/hour model budget. The Pantheon measures 60 FPS p50/p95 in the software Electron window with no long tasks; 0 quick circuits are validated (187 project-scoped, 55 technical). v0.1.1 centralized every mark in Apollo's terminal and made Continue ask Apollo with Atlas evidence. v0.1.0 closed the long-campaign truth gaps: GO lane probes and
-> fallback, generation boundary, empirical learning, Apollo's disk-truth brief,
-> the preview window, batched marks, the boot handshake, cost/burn keep-last,
-> design provenance and deduped notifications.
-> v0.0.99 restored the live preview as an interactive REAL-origin
-> surface (Electron webview, replay-safe hop reloads) and makes the phone a
-> functional prompt/voice lane with a live presence heartbeat.
-> v0.0.98-11 was the boot-truth release; v0.0.98-10 was
-> the hygiene/guard-v2 release; v0.0.98 remains the
-> quota-wait/blocked-dependency/Logs release; v0.0.97 the GO console anchor;
-> v0.0.96 the hibernation v2 and smart burn; v0.0.95's OpenCode 2.3.2 alignment
-> and patch-notes screen remain. This page is the report; it does not claim what
-> was not run.
+> The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
+> keeps the protocol, the gate of record and the declared limits.
+
 
 ## The ladder that shipped (v0.0.38 → v0.0.58)
 

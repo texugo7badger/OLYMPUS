@@ -129,7 +129,7 @@ export default function VersionChannelCard() {
       )}
 
       <p className="text-[7.5px] font-mono text-olympus-text-dim leading-relaxed">
-        The channel is a declaration; the binary swap lands with the v0.1.0 installer/updater. Stable is never a hand-written label: it is the last green battery.
+        The channel is a declaration; the binary swap lands with the installer/updater. Stable is never a hand-written label: it is the last green battery. `main` is the stable line; development entries are release tags, never a branch.
       </p>
       {error && <p className="text-[8px] font-mono text-olympus-red">{error}</p>}
     </section>
