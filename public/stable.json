@@ -9,6 +9,6 @@
     "suites": 73
   },
   "releasedAt": "2026-12-08T18:44:27.369Z",
-  "commit": "f5d01ab",
+  "commit": "7779cd8b911bdc86d019184787709a89d928401d",
   "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
 }
