@@ -194,6 +194,37 @@ export async function registerNode() {
     } catch (e: any) { console.error('[olympus-ws] Failed to start:', e.message); }
   });
 
+  // v0.1.38 — MCP ORPHAN SWEEP. The previous serve's children are detached
+  // group leaders; the group-only cleanup left them alive across restarts.
+  // The sweep runs once after boot and then once a minute; it skips every
+  // live foreign OpenCode CLI and every live lane serve.
+  {
+    const g = globalThis as any;
+    if (!g.__olympusMcpSweep) {
+      g.__olympusMcpSweep = true;
+      let busy = false;
+      const sweep = () => {
+        if (busy) return;
+        busy = true;
+        void import('./lib/owned-processes')
+          .then(async ({ reapOrphanedMcpProcesses }) => {
+            const r = await reapOrphanedMcpProcesses();
+            if (r.killed.length > 0) {
+              console.log(`[olympus:mcp-sweep] reaped ${r.killed.length} orphaned MCP process(es), ${r.freedMb} MB`);
+            }
+          })
+          .catch(() => { /* diagnostics only */ })
+          .finally(() => { busy = false; });
+        // Warm the async resource census so the first dashboard read is fast.
+        void import('./lib/resource-governor')
+          .then(({ refreshResourceCache }) => refreshResourceCache())
+          .catch(() => { /* the card loads on demand */ });
+      };
+      setTimeout(sweep, 3_000).unref?.();
+      setInterval(sweep, 60_000).unref?.();
+    }
+  }
+
   // v0.0.73 — ADOPT ORPHANED DETACHED WALKS. A campaign that outlived the
   // server (the whole point of the supervisor) is resumed once, bounded, only
   // for lanes that opted into autoResume. The delay lets the app finish
