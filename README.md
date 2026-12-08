@@ -70,7 +70,7 @@ chat, no mockups.
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
-<sub><b>OLYMPUS</b> · three project tabs, the 3D brain on the left, the Apollo chat on the right.</sub>
+<sub><b>OLYMPUS</b> · three project tabs, the 3D brain on demand (shown), the Apollo chat on the right.</sub>
 
 </div>
 
@@ -110,12 +110,12 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.37 — Release Truth & the Linux Door.** The `tar@8` security override
-had broken node-gyp's header download; a root `preinstall` now seeds the
-header cache with the system `tar`, so `npm ci` builds `node-pty`, `npm audit`
-is clean, and the release workflow uploads the **Linux AppImage** to the tag
-instead of leaving it empty. README reduced to the download and the evidence.
-Runtime 73/73; hygiene 9/9. Full history:
+**v0.1.38 — Performance Hardening.** The MCP fleet is owned as a process
+tree, one `opencode serve` owns port 3777, hibernate reclaims the whole tree
+and measures the freed MB, the boot no longer starts in the 3D brain, the
+GPU software fallback expires, previews are capped with a bounded heap, and
+the app runs inside a systemd memory scope. No product surface was removed:
+the 3D brain is one click away. Runtime 74/74; hygiene 9/9. Full history:
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
@@ -151,8 +151,8 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-The stable gate is **73 PASS / 0 FAIL / 0 declared skip across 73 suites**
-(42 public in a clean clone; the tracked-local suites need the live app/vault).
+The stable gate is **74 PASS / 0 FAIL / 0 declared skip across 74 suites**
+(43 public in a clean clone; the tracked-local suites need the live app/vault).
 `npm run hygiene -- --battery` runs the nine gates. The 100-hop
 certification passed (100/100); the 8-hour soak is **not claimed**. Economics
 are measured by `npm run cost:audit` and the docs are gated by

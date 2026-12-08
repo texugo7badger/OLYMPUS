@@ -3,6 +3,34 @@
 ![Benchmarks](public/diagrams/benchmarks.svg)
 
 
+## Performance hardening — v0.1.38, 2026-12-08
+
+**Measured baseline (before the fix).** The live app and host logs showed:
+
+| Signal | Observed |
+|---|---|
+| MCP fleets | 3 complete fleets under one `opencode serve`; 20+ MCP processes; ~3.1 GB RSS |
+| Cleanup | `kill(-servePid)` reached the serve and left every MCP child (own pgid) alive |
+| `/api/olympus/resources` | 2.29 s for 546 bytes (synchronous `/proc` census) |
+| Brain graph | 103 ms × 5 boot calls; `brainHealth()` called `buildGraph()` a second time (2,091 instinct files) |
+| Host | OOM at 13:47 and 14:17; swap 100% full at the first OOM |
+
+**Probes added by the release.** `perf-process-tree` spawns a fake serve with
+detached children and proves the PPID tree dies (4/4). The cleanup dry-run
+counts owned previews/MCPs and names a foreign CLI fleet as protected. The
+`/resources` route now serves a warm snapshot (<50 ms) and refreshes async.
+
+**Measured after (v0.1.38 standalone, 2026-12-08):**
+`/api/olympus/resources` cold 2.53 s (async, non-blocking), warm
+5.7–32.8 ms; `/api/olympus/graph` cold 287 ms, warm 5.6–11.4 ms. The old boot
+fired five graph requests and `brainHealth()` built the graph a second time;
+the new route serves one cached graph per 30 s.
+
+**Acceptance targets (not claims):** idle app RSS 1.2–1.7 GB; idle CPU 2–4%;
+boot to interactive 1.8–2.8 s; hibernate reclaim ≥80% of app-owned RSS; zero
+orphan MCPs after hibernate/quit; no global OOM with Firefox open; shell
+55–60 FPS. The final measured table ships in the v0.1.38 GitHub Release body.
+
 ## Per-project reports — v0.1.27
 
 The benchmark ledger has carried a `project` field since v0.0.24; v0.1.27

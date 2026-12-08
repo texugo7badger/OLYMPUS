@@ -70,7 +70,7 @@ Implementation: `src/lib/opencode-session.ts` (server lifecycle + event mapping)
 
 | Detail | Value |
 |--------|-------|
-| Default port | `3777` (env override `OLYMPUS_OPENCODE_PORT`; scans +5 if busy) |
+| Default port | `3777` (env override `OLYMPUS_OPENCODE_PORT`); one port — a foreign listener is named, never bypassed |
 | Bind | `127.0.0.1` only, per-instance random password (`OPENCODE_SERVER_PASSWORD`) |
 | PID file | `~/.olympus/opencode-server.pid` — leftover servers from crashes are reused; killed on app exit |
 | Log | `~/.olympus/opencode-server.log` (rotated at 1 MB) |
@@ -78,6 +78,27 @@ Implementation: `src/lib/opencode-session.ts` (server lifecycle + event mapping)
 | Lifecycle | killed on app exit; orphaned servers from crashes are detected and reused |
 
 Live events (`GET /event`) are mapped to the same UI event shapes the one-shot CLI emitted (`step_start` / `text` / `step_finish` / `tool.call` / `tool.response` / `error`), so the frontend is unchanged. The OLYMPUS overlay + router plugins load in serve mode exactly as in one-shot mode (verified: full command/tool/agent/permission config), so dispatch tracking, instinct capture, `session.idle` Callimachus heartbeat, and live.jsonl capture all work identically.
+
+## Process ownership (v0.1.38)
+
+The live defect was structural: OpenCode spawns every MCP child as its own
+process-group leader, so `kill(-servePid)` reached the serve and left the MCP
+children alive (three fleets, 20+ processes). The release makes the **PPID
+tree** the unit of ownership:
+
+- `src/lib/process-tree.ts` lists `/proc`, walks descendants, SIGTERMs the
+  tree, waits, SIGKILLs survivors and returns `{killed, freedMb, gone}`.
+- `cleanupServerAsync()` uses it for hibernate/quit/reclaim; the synchronous
+  `cleanupServer()` signals the same tree and schedules the SIGKILL.
+- `src/lib/owned-processes.ts` classifies MCP processes by command + cwd and
+  protects a live foreign OpenCode CLI (and the app's own pid-file serve) by
+  walking the ancestor chain. The boot/60s sweep reaps only orphans.
+- The launcher runs the app tree inside a systemd user scope
+  (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=2G`): an OOM kills the
+  scope, not the desktop. `OLYMPUS_MEMORY_SCOPE=off` disables it; hosts
+  without cgroup delegation fall back to a direct launch.
+- The dev-server manager caps managed previews at 2 (active project protected)
+  and bounds each preview's V8 heap at 2 GB.
 
 ---
 

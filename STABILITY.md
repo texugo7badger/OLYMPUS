@@ -2,14 +2,39 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> **v0.1.37 · 2026-12-08 · Release Truth & the Linux Door.** The `tar@8`
-> override no longer blocks node-gyp (`npm ci` green), `npm audit` is clean,
-> the release workflow refuses an empty `dist-electron` and uploads the Linux
-> AppImage to the tag. Linux x86_64 is the only shipping lane; Windows and
-> macOS are deferred.
+> **v0.1.38 · 2026-12-08 · Performance Hardening.** The MCP fleet is owned
+> as a PPID tree, one `opencode serve` owns 3777, hibernate reclaims the tree
+> and measures the freed MB, the boot opens on the God Intelligence dashboard,
+> the GPU fallback expires, the graph/resource probes are cached/async,
+> previews are capped and the app runs inside a systemd memory scope. Linux
+> x86_64 is the only shipping lane; Windows and macOS are deferred.
 >
 > The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
 > keeps the protocol, the gate of record and the declared limits.
+
+## The performance contract (v0.1.38)
+
+- **Process ownership.** The app chat serve is one process on 3777; cleanup,
+  hibernate and quit walk the PPID tree (`terminateTree`) and the boot/60s
+  sweep reaps orphan MCP fleets. A live lane serve and a live foreign OpenCode
+  CLI are never touched.
+- **Memory budget.** The launcher runs the app inside a systemd user scope
+  with `MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=2G` (env-configurable;
+  `OLYMPUS_MEMORY_SCOPE=off` disables). An OOM kills the scope, not the
+  desktop. The scope covers the launcher's app tree; a separately launched
+  terminal `opencode` session is outside it.
+- **Hibernate.** Stops the app chat/MCP tree and every idle preview; keeps only
+  a preview with a hop actively in flight. Wake restores the active project,
+  the rest on demand, and the HUD/notification reports the measured `freedMb`.
+- **Boot.** The God Intelligence dashboard is the default; the 3D brain is one
+  click away. The brain graph and resource census are cached/async; no request
+  rescans 2,091 instincts twice.
+- **Previews.** At most 2 managed previews (env `OLYMPUS_MAX_PREVIEWS`), each
+  with a 2 GB V8 heap; the active project is never evicted.
+- **Declared limits.** Linux x86_64 only. Hardware acceleration is the default
+  with a time-boxed software fallback (24h / 5 launches / version change).
+  The TRIM/VM tuning is host-level and documented separately; it is not
+  applied by the app.
 
 
 ## The same-hop loop breaker (v0.0.98-9.1)

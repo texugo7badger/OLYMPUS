@@ -1,11 +1,13 @@
 # OLYMPUS Roadmap
 
-**v0.1.37 is the current release** (2026-12-08) — Release Truth & the Linux
-Door: the `tar@8` override no longer blocks node-gyp, `npm ci` and `npm audit`
-are green, the release workflow refuses an empty `dist-electron` and uploads
-the Linux AppImage to the tag, and the README was reduced to the download and
-the evidence. Linux x86_64 is the only shipping lane; Windows and macOS are
-deferred.
+**v0.1.38 is the current release** (2026-12-08) — Performance Hardening: the
+MCP fleet is owned as a PPID tree and reaped when its serve dies; one
+`opencode serve` owns 3777; hibernate stops the app chat/MCP tree and measures
+the reclaim; the boot opens on the God Intelligence dashboard; the GPU
+fallback expires; the graph/resource probes are cached/async; previews are
+capped; and the app runs inside a systemd memory scope. No product surface was
+removed: the 3D brain is one click away. Linux x86_64 is the only shipping
+lane; Windows and macOS are deferred.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and

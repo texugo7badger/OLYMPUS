@@ -2,11 +2,12 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> **v0.1.37 · 2026-12-08 · Release Truth & the Linux Door.** The `tar@8`
-> override no longer blocks node-gyp (`npm ci` green), `npm audit` is clean,
-> the release workflow refuses an empty `dist-electron` and uploads the Linux
-> AppImage to the tag. Linux x86_64 is the only shipping lane; Windows and
-> macOS are deferred.
+> **v0.1.38 · 2026-12-08 · Performance Hardening.** The MCP fleet is owned
+> as a PPID tree, one `opencode serve` owns 3777, hibernate reclaims the tree
+> and measures the freed MB, the boot opens on the God Intelligence dashboard,
+> the GPU fallback expires, the graph/resource probes are cached/async,
+> previews are capped and the app runs inside a systemd memory scope. Linux
+> x86_64 is the only shipping lane; Windows and macOS are deferred.
 >
 > The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
 > keeps the protocol, the gate of record and the declared limits.

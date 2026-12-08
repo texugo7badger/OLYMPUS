@@ -2,6 +2,59 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.38] — 2026-12-08
+
+### Performance Hardening — the freeze stops here
+
+- **The MCP fleet is a tree, not a process group.** `cleanupServer` now walks
+  the PPID tree; the old `kill(-servePid)` reached the serve and left every
+  MCP child alive (the live specimen had three fleets and 20+ children).
+  `terminateTree` SIGTERMs, waits, SIGKILLs the survivors and returns the
+  measured reclaim. Hibernate, quit, reclaim and the orphan sweep use it.
+- **One serve, one port.** The app chat serve owns 3777; a probe timeout is
+  "busy", not "dead"; a foreign listener is named instead of bypassed. No more
+  3778/3779 fleets.
+- **The MCP orphan sweep.** Boot + 60 s: every known MCP command is checked
+  against its owning serve; a dead serve's children are reaped, a live lane
+  serve and a live foreign CLI are never touched. The census and the cleanup
+  script share the ancestor guard.
+- **Role-aware autoequip.** The planner lane keeps the curated six + GitHub +
+  Brave; execution hops keep the six; design/QA hops add Nakkas/Playwright per
+  hop. The root config drops Playwright and OriginKit from the always-on set;
+  a hop manifest is capped at 8 servers.
+- **Hibernate reclaims by measurement.** A live campaign between hops no
+  longer pins the app chat/MCP fleet or every preview. Wake restores only the
+  active project; the rest come back on demand. The HUD/notification reports
+  the measured `freedMb`.
+- **Light boot.** The default pane is the God Intelligence dashboard, not the
+  WebGL2 brain. The 3D atlas remains one click away and is bounded in software
+  mode.
+- **GPU fallback with a time box.** The marker is JSON `{createdAt, appVersion,
+  launches, crashes}` and expires after 24h, 5 launches or a version change.
+  `--reset-gpu` remains the explicit retry; software is no longer forever.
+- **The event loop is free.** `buildGraph`/`brainHealth` are cached for 30s
+  (no second scan of 2,091 instincts), the `/resources` census is async with
+  stale-while-revalidate, and the boot warm list is bounded.
+- **Preview budget.** At most 2 managed previews (env
+  `OLYMPUS_MAX_PREVIEWS`), the oldest inactive evicted, the active project
+  protected; each preview gets a 2 GB V8 heap.
+- **Host guard.** The launcher runs the app inside a systemd user scope
+  (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=2G`, env-configurable);
+  hosts without cgroup delegation fall back to a direct launch. An OOM kills
+  the scope, not the desktop.
+- **CI truth.** The OpenCode gate test no longer pins a release date; the
+  approved `gateDate` is validated as a real date. `main` core is green again
+  with this release.
+- **Docs move with the tag.** README/ROADMAP/STABILITY/V1-READINESS follow the
+  v0.1.37 concise truth shape; STABILITY gains the Performance Contract.
+
+**Gates:** `tsc` clean, `lint` clean, `docs:check` green, `repo:privacy`
+green, `npm ci` + `npm audit` 0, battery 74/74 (recorded in
+`public/stable.json`), build + standalone gate green. Linux x86_64 only;
+Windows/macOS deferred.
+
+**Published v0.1.38 on the v0.1.x line; v0.1.37 remains the previous stable.**
+
 ## [v0.1.37] — 2026-12-08
 
 ### Release Truth & the Linux Door

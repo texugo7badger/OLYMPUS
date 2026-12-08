@@ -13,7 +13,7 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.37 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.38 · README.ja.md</sub>
 
 > **v0.1.36 — Close/Reload & Simple Settings。X は app.quit を呼び（1.68 GB のゾンビ Next なし）、起動時に孤立 Next を掃除してから接続し /api/olympus/ping を要求（無限ロードなし）。Settings は matrix/診断を Advanced の折りたたみに、Simple は trial/上限を非表示。OpenCode 2.4.6、previews :3046/:3031、runtime 77/77。**
 
@@ -308,4 +308,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.37 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.38 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

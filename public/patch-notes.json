@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T18:41:02.459Z",
-  "current": "0.1.37",
+  "updatedAt": "2026-12-08T19:40:35.997564Z",
+  "current": "0.1.38",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.6",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.6 passed the gate (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.38",
+      "date": "2026-12-08",
+      "title": "Performance Hardening",
+      "highlights": [
+        "The MCP fleet is owned as a PPID tree: hibernate/quit reclaim the serve and every child and report the measured freed MB.",
+        "One opencode serve owns 3777; the boot/60s orphan sweep reaps only dead-serve fleets and protects a live foreign CLI.",
+        "The boot opens on the God Intelligence dashboard; the 3D brain is one click away.",
+        "The GPU software fallback expires after 24h/5 launches/a version change; previews are capped at 2 with a 2 GB heap.",
+        "The app runs inside a systemd memory scope (6G high / 8G max); an OOM kills the scope, not the desktop.",
+        "Role-aware autoequip keeps GitHub + Brave for the planner and adds Nakkas/Playwright only to design/QA hops. Runtime 74/74."
+      ]
+    },
     {
       "version": "0.1.37",
       "date": "2026-12-08",

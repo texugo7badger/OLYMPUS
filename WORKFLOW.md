@@ -514,6 +514,36 @@ window, reference docs) and `curar agora` posts the 7-stage heartbeat. The
 learning rows animate on a fresh poll; the detail box is the shared
 `LearningDetailModal`.
 
+## Performance hardening (v0.1.38)
+
+- **Boot.** The default left pane is the God Intelligence dashboard. The 3D
+  brain mounts only when selected (and is bounded in software mode); the
+  terminal/panels keep their lazy chunks. The brain graph and resource census
+  are cached/async, so the shell paints before the data.
+- **One serve.** The app chat serve owns `3777`; a probe timeout is treated as
+  "busy", not "dead". A foreign listener on 3777 is named in the error instead
+  of being bypassed on 3778. `OLYMPUS_OPENCODE_PORT` remains the explicit
+  override.
+- **Hibernate.** The route waits for active turns, stops every idle managed
+  preview, stops the app chat/MCP **tree** (serve + every descendant), reaps
+  orphan MCPs, and returns the measured `freedMb`. A preview is kept only when
+  a hop is actively in flight. Wake restores only the active project; the
+  others stay stopped until opened. The HUD/notification shows the reclaim.
+- **Preview budget.** At most 2 managed previews (`OLYMPUS_MAX_PREVIEWS`), the
+  oldest inactive evicted, the active project protected; each preview runs
+  with `--max-old-space-size=2048` (`OLYMPUS_PREVIEW_HEAP_MB`).
+- **Host guard.** `bin/olympus.js` launches the app inside a systemd user scope
+  (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=2G`; override with
+  `OLYMPUS_MEMORY_HIGH/MAX/SWAP_MAX`). `OLYMPUS_MEMORY_SCOPE=off` disables it;
+  a host without cgroup delegation falls back to a direct launch.
+- **GPU.** Hardware acceleration is the default. The software fallback marker
+  expires after 24h, 5 launches or a version change; `--reset-gpu` retries
+  immediately.
+- **Cleanup on quit.** `quit-cleanup` stops walkers, lane servers, previews,
+  the chat/MCP tree, and reaps owned leftovers. `scripts/olympus-cleanup.mjs
+  --boot` runs before the next attach and now includes MCP processes, with the
+  foreign-CLI ancestor guard.
+
 ## Branches and channels — main is the line
 
 `main` is the only long-lived branch. Every release is a tag on `main`; the
