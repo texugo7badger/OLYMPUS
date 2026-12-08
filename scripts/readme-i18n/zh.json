@@ -1,6 +1,6 @@
 {
   "tagline": "低成本。高品质。需要时本地运行。",
-  "latest": "v0.1.34 — Eco Unblock & Performance。显式 guard off（保持 Eco，提供商仍可限流），隐藏旧 GO Budget，重新启用 GPU，清理 /tmp/opencode 测试预览（4 个 stray 是 13 GB 泄漏），AIME 在 Eco 恢复。Next 16.5.1；runtime 77/77。",
+  "latest": "v0.1.35 — 预览、+ Add 与 OpenCode 2.4.6。7badger/静态项目在 lane 端口 (:3046) 提供服务，切换项目时重置预览错误，标签栏显示 + Add，OpenCode 2.4.6 与 exploded-view 技能（2D → 3D）加入武器库。Runtime 77/77；Next 16.5.1。",
   "quickTitle": "快速开始",
   "quickLead": "**从干净克隆到桌面应用，只需五条命令。**",
   "quickAfter": "`npm start` 会在独立桌面窗口中打开 OLYMPUS。第一条终端消息启动 warm 会话；之后每条消息复用同一上下文。",

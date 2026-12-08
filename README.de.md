@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.34 · README.de.md</sub>
+<sub>OLYMPUS v0.1.35 · README.de.md</sub>
 
-> **v0.1.34 — Eco Unblock & Performance. Explizites Guard-off (Eco bleibt; der Anbieter kann weiter drosseln), Legacy-GO-Budget versteckt, GPU wieder aktiv, Test-Previews in /tmp/opencode bereinigt (4 Strays = das 13-GB-Leck), AIME wieder auf Eco. Next 16.5.1; Runtime 77/77.**
+> **v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/statische Lanes laufen auf dem Lane-Port (:3046), der Preview-Fehler wird beim Projektwechsel zurückgesetzt, + Add ist in den Tabs sichtbar, OpenCode 2.4.6 und der exploded-view-Skill (2D → 3D) sind im Arsenal. Runtime 77/77; Next 16.5.1.**
 
 ## Schnellstart
 
@@ -76,7 +76,7 @@ Die Differenz ist kein Rabattgutschein: Es sind Cache-Hits, Routing zur richtige
 
 ## Letzte Version
 
-v0.1.34 — Eco Unblock & Performance. Explizites Guard-off (Eco bleibt; der Anbieter kann weiter drosseln), Legacy-GO-Budget versteckt, GPU wieder aktiv, Test-Previews in /tmp/opencode bereinigt (4 Strays = das 13-GB-Leck), AIME wieder auf Eco. Next 16.5.1; Runtime 77/77.
+v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/statische Lanes laufen auf dem Lane-Port (:3046), der Preview-Fehler wird beim Projektwechsel zurückgesetzt, + Add ist in den Tabs sichtbar, OpenCode 2.4.6 und der exploded-view-Skill (2D → 3D) sind im Arsenal. Runtime 77/77; Next 16.5.1.
 
 ## Architektur auf einen Blick
 
@@ -308,4 +308,4 @@ Alle Beitragenden müssen dem [Contributor License Agreement (CLA)](CLA.md) zust
 
 </div>
 
-<sub>OLYMPUS v0.1.34 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>
+<sub>OLYMPUS v0.1.35 · Dieses README ist vollständig auf Deutsch; das englische README (`README.md`) ist die kanonische Referenz.</sub>

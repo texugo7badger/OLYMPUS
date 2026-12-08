@@ -2,6 +2,18 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.35] — 2026-12-08
+
+### Preview Fix, Add Project & OpenCode 2.4.6
+
+- **7badger preview fixed.** The manager now detects a static/Eleventy lane (root `index.html` + `@11ty/eleventy` or `preview:static`) and serves it with the manager's static server on the lane port **:3046**; `npm run dev` was healthy on 11ty's internal **:8080**, so the probe on :3046 failed even when the site was up. Eleventy is also in the trigger markers.
+- **The failure card belongs to its project.** A failed start on 7badger no longer shows its log under subalchemy; the error resets on project switch.
+- **Visible + Add in the tab bar** (new project or an existing project), localized.
+- **OpenCode 2.4.6** — CLI and plugin updated (`opencode v2.4.6`), isolated gate passed (schema v2, tokens, abort, clean exit).
+- **New arsenal skill `exploded-view`** — 2D image/drawing → interactive 3D teardown. It fuses the measurement gate (`mechanism`), staged explosion/x-ray/clip/labels (`exploded-view`), self-contained offline HTML (`blueprint-3d-sheet`), one-image → 3D film (`cutaway`) and gltf-exploder. Original OLYMPUS text; references credited in `CREDITS.md` and `NOTICE.md`.
+- AIME was resumed/finished (10/10 GREEN) and is replanned for the card teardown with the new skill.
+- Next 16.5.1; OpenCode 2.4.6; runtime 77/77; hygiene 9/9.
+
 ## [v0.1.34] — 2026-12-08
 
 ### Eco Unblock & Performance

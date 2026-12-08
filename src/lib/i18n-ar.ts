@@ -99,6 +99,7 @@ export const AR_DICT: Record<string, string> = {
   'tabs.state.execution': 'تنفيذ',
   'tabs.state.paused': 'متوقف',
   'tabs.state.finished': 'الحملة منتهية',
+  'tabs.add': 'إضافة',
   'tabs.newProject': 'مشروع جديد',
   'tabs.openProject': 'فتح مشروع',
   'tabs.noOtherProjects': 'لا مشاريع أخرى',

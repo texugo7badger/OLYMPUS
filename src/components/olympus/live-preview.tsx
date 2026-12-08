@@ -1208,6 +1208,10 @@ export default function LivePreview() {
 function DevServerControls({ status, slug, onDone }: { status: ProbeStatus | null; slug: string | null; onDone: () => void }) {
   const [busy, setBusy] = useState<null | 'start' | 'stop' | 'restart'>(null);
   const [error, setError] = useState<string | null>(null);
+  // v0.1.35 — a failure card belongs to the project that produced it. Without
+  // this reset, switching from 7badger to subalchemy showed 7badger's log
+  // under the new project's preview.
+  useEffect(() => { setError(null); }, [slug]);
   const managed = status?.manager?.running === true;
   const anythingRunning = status?.running === true;
 

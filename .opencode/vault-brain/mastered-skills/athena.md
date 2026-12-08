@@ -25,6 +25,7 @@ last_updated: 2026-07-24
 - `impeccable` (shape sub-command) — impeccable repo
 - `impeccable` (audit sub-command) — impeccable repo
 - `unslop` — heydamir/unslop (CC BY 4.0, vendored; audit → direction → nine passes)
+- `exploded-view` — OLYMPUS fusion: measurement gate + staged 3D explosion + offline HTML
 - `frontend-patterns` — ECC repo
 - `frontend-a11y` — ECC repo
 - `design-system` — ECC repo

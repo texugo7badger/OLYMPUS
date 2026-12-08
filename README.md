@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.34 — Eco Unblock & Performance.** A one-click **guard off** (Settings → spend guard, or the Parthenon card when blocked) keeps Eco and stops the guard from blocking turns/hops; the provider can still rate-limit. The legacy **GO Budget** strategy is hidden from the picker and docs — Eco is the only economy tier. Hardware acceleration is re-enabled (the stale `gpu-fallback` marker was cleared) and the reaper now owns test previews under `/tmp/opencode`: the four stray Next servers (one at 88% CPU) were the 13 GB leak. AIME is back on Eco at 1/3 with the guard off. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5; Next 16.5.1.
+**v0.1.35 — Preview Fix, Add Project & OpenCode 2.4.6.** The dev-server manager now serves Eleventy/static lanes on the lane port (7badger **:3046**) instead of the 11ty dev server's internal 8080, and the preview failure card resets when you switch projects — the 7badger log no longer appears under subalchemy. The tab bar has a visible **+ Add** for a new or an existing project. **OpenCode 2.4.6** (CLI + plugin) passed the isolated gate. New arsenal skill **exploded-view**: 2D image/drawing → interactive 3D teardown, fusing the measurement gate (mechanism), staged Three.js explosion (exploded-view), offline HTML sheet (blueprint-3d-sheet), image→3D film (cutaway) and gltf-exploder; credits in CREDITS/NOTICE. AIME is being replanned for the card teardown with it. Full battery: 77/77; hygiene 9/9; Next 16.5.1.
 
 ## Architecture at a glance
 
@@ -339,7 +339,7 @@ The table above is the **go-eco** roster (the default on every new project unles
 
 **Local runs on your hardware.** OLYMPUS probes Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080` or any OpenAI-compatible endpoint; the apply refuses with the probe table when nothing answers. Requirements: tool calling + ≥32k context; see [LOCAL-LLM.md](LOCAL-LLM.md).
 
-**Lane truth (v0.1.24).** OpenCode **2.4.5** is pinned after the isolated gate. A real 1-token probe verified DeepSeek V4.1 Flash, MiMo V2.6 Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview. **Gemini 4 Argon returns HTTP 404 at the provider**; qwen3.8-flash/max, qwen3.7-plus and minimax-m3 answer “requires an API key” — none is assigned a role. The Settings card shows the active plan and the map that will run; the Cost table reads the model actually applied in `opencode.json`.
+**Lane truth (v0.1.24, OpenCode 2.4.6).** OpenCode **2.4.6** is pinned after the isolated gate. A real 1-token probe verified DeepSeek V4.1 Flash, MiMo V2.6 Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview. **Gemini 4 Argon returns HTTP 404 at the provider**; qwen3.8-flash/max, qwen3.7-plus and minimax-m3 answer “requires an API key” — none is assigned a role. The Settings card shows the active plan and the map that will run; the Cost table reads the model actually applied in `opencode.json`.
 
 See [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) for the full per-god matrix, the caps and the Strategy Builder.
 

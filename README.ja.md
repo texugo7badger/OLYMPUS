@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.34 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.35 · README.ja.md</sub>
 
-> **v0.1.34 — Eco Unblock & Performance。明示的な guard off（Eco のまま、プロバイダーは制限可能）、旧 GO Budget を非表示、GPU を再有効化、/tmp/opencode のテスト preview を掃除（4 つの stray が 13 GB リーク）、AIME を Eco で再開。Next 16.5.1、runtime 77/77。**
+> **v0.1.35 — Preview、+ Add、OpenCode 2.4.6。7badger/静的レーンは lane ポート (:3046) で配信、プロジェクト切替で preview エラーをリセット、タブに + Add を表示、OpenCode 2.4.6 と exploded-view スキル (2D → 3D) を追加。Runtime 77/77、Next 16.5.1。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.34 — Eco Unblock & Performance。明示的な guard off（Eco のまま、プロバイダーは制限可能）、旧 GO Budget を非表示、GPU を再有効化、/tmp/opencode のテスト preview を掃除（4 つの stray が 13 GB リーク）、AIME を Eco で再開。Next 16.5.1、runtime 77/77。
+v0.1.35 — Preview、+ Add、OpenCode 2.4.6。7badger/静的レーンは lane ポート (:3046) で配信、プロジェクト切替で preview エラーをリセット、タブに + Add を表示、OpenCode 2.4.6 と exploded-view スキル (2D → 3D) を追加。Runtime 77/77、Next 16.5.1。
 
 ## アーキテクチャ概観
 
@@ -308,4 +308,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.34 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.35 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

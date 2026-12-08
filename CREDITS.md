@@ -19,6 +19,7 @@ OLYMPUS is built on the shoulders of giants. This file lists the upstream projec
 | Impeccable skill | MIT | [impeccable](https://github.com/obra/impeccable) |
 | OpenDesign references | MIT | [OpenDesign](https://github.com/opendesign) |
 | Unslop skill | CC BY 4.0 | [heydamir/unslop](https://github.com/heydamir/unslop) |
+| Exploded-view references (mechanism, exploded-view, blueprint-3d-sheet, cutaway, gltf-exploder) | reference only — read each upstream license | [mechanism](https://github.com/DiegoLopez0208/mechanism) · [exploded-view](https://github.com/moh4696/open-3d-skills) · [blueprint-3d-sheet](https://github.com/lubocsu/blueprint-3d-sheet) · [cutaway](https://github.com/Nyxera0x/cutaway) · [gltf-exploder](https://github.com/) |
 | olympus-go-cache (recipe port) | MIT | [opencode-go-cache](https://github.com/sst/opencode) |
 | brain-atlas (renderer) | MIT | [brain-atlas](https://github.com/obra/brain-atlas) |
 | mcp-compressor | Apache-2.0 | [mcp-compressor](https://github.com/atlassian/mcp-compressor) |

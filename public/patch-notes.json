@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-08T02:57:24.196072Z",
-  "current": "0.1.34",
+  "updatedAt": "2026-12-08T13:53:49.810675Z",
+  "current": "0.1.35",
   "opencode": {
     "package": "@opencode/cli",
-    "tested": "2.4.5",
+    "tested": "2.4.6",
     "min": "2.3.0",
     "gate": "approved",
     "gateDate": "2026-12-05",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.35",
+      "date": "2026-12-08",
+      "title": "Preview Fix, Add Project & OpenCode 2.4.6",
+      "highlights": [
+        "7badger preview fixed: Eleventy/static lanes serve on the lane port :3046 instead of 11ty's internal :8080; the 7badger log no longer appears under subalchemy.",
+        "Visible + Add in the tab bar (new or existing project).",
+        "OpenCode CLI + plugin updated to 2.4.6 (gate passed).",
+        "New exploded-view skill: 2D → interactive 3D teardown with a measurement gate, staged explosion, offline HTML and credited references."
+      ]
+    },
     {
       "version": "0.1.34",
       "date": "2026-12-08",

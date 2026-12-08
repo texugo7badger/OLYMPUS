@@ -24,7 +24,7 @@ import { isPreviewStopped, previewStopReason } from './preview-intent';
 
 /** The frontend marker set — a dev script alone is not enough (a plain
  *  node server is not the preview the user asked to see). */
-export const FRONTEND_MARKERS = ['next', 'vite', 'react-scripts', 'astro', 'svelte', '@angular', 'nuxt', 'remix'];
+export const FRONTEND_MARKERS = ['next', 'vite', 'react-scripts', 'astro', 'svelte', '@angular', 'nuxt', 'remix', '@11ty/eleventy'];
 
 export interface FrontendGate {
   ok: boolean;

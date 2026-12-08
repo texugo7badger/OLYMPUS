@@ -296,6 +296,26 @@ function baseStatus(slug: string): DevServerStatus {
  * with the SAME state (never a second spawn on the same port); a busy port
  * this manager does not own is an honest refusal, never a double-spawn.
  */
+/**
+ * v0.1.35 — Eleventy (and similar static generators) serve their DEV server on
+ * an internal port (11ty hardcodes 8080), while the Live Preview expects the
+ * lane port (7badger: 3046). Running `npm run dev` then probing 3046 produced
+ * the "spawned dev server died" card even when it was healthy on 8080. A
+ * project with a root index.html and Eleventy/preview:static is served by the
+ * manager's own static server on the lane port instead.
+ */
+function isStaticPreviewLane(root: string): boolean {
+  try {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
+    const deps = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+    const hasEleventy = Boolean(deps['@11ty/eleventy']) || String(pkg?.scripts?.dev ?? '').includes('eleventy');
+    const hasStaticScript = typeof pkg?.scripts?.['preview:static'] === 'string';
+    return (hasEleventy || hasStaticScript) && existsSync(join(root, 'index.html'));
+  } catch {
+    return false;
+  }
+}
+
 export async function start(projectSlug: string, port?: number, rootOverride?: string | null): Promise<DevServerStartResult> {
   const laneDirRoot = workspaceLaneDir();
   // #112 (PREVIEW-2): the lane-aware truth. The #110 autonomous intake
@@ -333,6 +353,12 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
       projectPath: null, state: null,
       error: `refusing to spawn inside the OLYMPUS root (${projectPath}) — the never-the-repo guard (#99)`,
     };
+  }
+
+  // v0.1.35 — a static lane (Eleventy root index.html) is served by the
+  // manager's static server on the lane port; its own dev server uses 8080.
+  if (isStaticPreviewLane(projectPath)) {
+    return startStatic(projectSlug, port, projectPath);
   }
 
   // R39-01 (v0.0.39) — the resource governor. A dev server is a heavy

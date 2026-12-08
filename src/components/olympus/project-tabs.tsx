@@ -176,9 +176,10 @@ export default function ProjectTabs() {
           aria-label={t('tabs.new', language)}
           aria-expanded={addOpen}
           data-tip={t('tabs.new', language)}
-          className="flex h-full items-center justify-center border-l border-olympus-gold/10 px-2.5 text-olympus-text-dim transition-colors hover:bg-olympus-gold/5 hover:text-olympus-gold"
+          className="flex h-full items-center justify-center gap-1 border-l border-olympus-gold/25 bg-olympus-gold/10 px-3 text-[9px] font-semibold text-olympus-gold transition-colors hover:bg-olympus-gold/20"
         >
           <Plus size={12} />
+          <span className="hidden sm:inline">{t('tabs.add', language)}</span>
         </button>
         {addOpen && (
           <div className="absolute right-0 top-full z-50 mt-1 w-60 overflow-hidden rounded-md border border-olympus-gold/20 bg-olympus-panel shadow-xl">

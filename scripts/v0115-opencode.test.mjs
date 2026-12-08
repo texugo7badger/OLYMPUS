@@ -18,20 +18,20 @@ function ok(name, fn) {
 }
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
 
-ok('O1: CLI and plugin are pinned to 2.4.5', () => {
+ok('O1: CLI and plugin are pinned to 2.4.6', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.dependencies['@opencode/cli'], '2.4.5');
-  assert.equal(pkg.dependencies['@opencode/plugin'], '2.4.5');
+  assert.equal(pkg.dependencies['@opencode/cli'], '2.4.6');
+  assert.equal(pkg.dependencies['@opencode/plugin'], '2.4.6');
 });
 
-ok('O2: the installed CLI reports 2.4.5', () => {
+ok('O2: the installed CLI reports 2.4.6', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/@opencode/cli/package.json'), 'utf-8'));
-  assert.equal(pkg.version, '2.4.5');
+  assert.equal(pkg.version, '2.4.6');
 });
 
-ok('O3: patch notes record the approved 2.4.5 gate', () => {
+ok('O3: patch notes record the approved 2.4.6 gate', () => {
   const notes = JSON.parse(read('public/patch-notes.json'));
-  assert.equal(notes.opencode.tested, '2.4.5');
+  assert.equal(notes.opencode.tested, '2.4.6');
   assert.equal(notes.opencode.gate, 'approved');
   assert.equal(notes.opencode.gateDate, '2026-12-05');
 });

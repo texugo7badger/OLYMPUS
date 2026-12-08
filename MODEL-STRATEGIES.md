@@ -1,6 +1,6 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.32** · OpenCode **2.4.5** · 4 visible GO tiers (Eco default) · per-project strategies · Spend Guard + time-boxed trials · Capacity Advisor · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.35** · OpenCode **2.4.6** · 4 visible GO tiers (Eco default) · per-project strategies · Spend Guard + time-boxed trials · Capacity Advisor · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
 different model lanes, and the strategy decides the lane per god. The global config is written to `opencode.json`; a project may override its
@@ -106,7 +106,7 @@ on both plans; the legacy budget entry is hidden from the picker.
 
 **Qwen3.8 Flash** is the strongest frontend/TypeScript lane on the public
 benchmarks (Arena WebDev / Agentic TypeScript), and it is included in Go at
-5,400 requests/5h and $30/$90. But OpenCode **2.4.5** routes it through the
+5,400 requests/5h and $30/$90. But OpenCode **2.4.6** routes it through the
 OpenAI-compatible provider while the model uses the Anthropic Messages API;
 the CLI returns `401 OpenCode Go requires an API key` even though a direct
 probe with the same key succeeds. `opencode-go@messages`, Zen
@@ -179,7 +179,7 @@ and ≥32k context; see [LOCAL-LLM.md](LOCAL-LLM.md).
 
 ## Lane truth (v0.1.24, measured)
 
-OpenCode **2.4.5** passed the isolated gate (serve boot, suspend recovery, v2
+OpenCode **2.4.6** passed the isolated gate (serve boot, suspend recovery, v2
 session/agent/model/prompt, SSE, tokens, schema, abort, clean exit).
 
 A real one-token probe verified:

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.34 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.35 · README.zh.md</sub>
 
-> **v0.1.34 — Eco Unblock & Performance。显式 guard off（保持 Eco，提供商仍可限流），隐藏旧 GO Budget，重新启用 GPU，清理 /tmp/opencode 测试预览（4 个 stray 是 13 GB 泄漏），AIME 在 Eco 恢复。Next 16.5.1；runtime 77/77。**
+> **v0.1.35 — 预览、+ Add 与 OpenCode 2.4.6。7badger/静态项目在 lane 端口 (:3046) 提供服务，切换项目时重置预览错误，标签栏显示 + Add，OpenCode 2.4.6 与 exploded-view 技能（2D → 3D）加入武器库。Runtime 77/77；Next 16.5.1。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.34 — Eco Unblock & Performance。显式 guard off（保持 Eco，提供商仍可限流），隐藏旧 GO Budget，重新启用 GPU，清理 /tmp/opencode 测试预览（4 个 stray 是 13 GB 泄漏），AIME 在 Eco 恢复。Next 16.5.1；runtime 77/77。
+v0.1.35 — 预览、+ Add 与 OpenCode 2.4.6。7badger/静态项目在 lane 端口 (:3046) 提供服务，切换项目时重置预览错误，标签栏显示 + Add，OpenCode 2.4.6 与 exploded-view 技能（2D → 3D）加入武器库。Runtime 77/77；Next 16.5.1。
 
 ## 架构一览
 
@@ -308,4 +308,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.34 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.35 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

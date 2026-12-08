@@ -1,6 +1,6 @@
 {
   "tagline": "Coût faible. Excellente qualité. Local quand il le faut.",
-  "latest": "v0.1.34 — Eco Unblock & Performance. Guard off explicite (Eco reste ; le fournisseur peut encore limiter), GO Budget hérité masqué, GPU réactivée, previews de test dans /tmp/opencode nettoyés (4 strays = la fuite de 13 Go), AIME relancé en Eco. Next 16.5.1 ; runtime 77/77.",
+  "latest": "v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/statiques servent sur le port du lane (:3046), l’erreur de preview se réinitialise au changement de projet, + Add visible dans les onglets, OpenCode 2.4.6 et le skill exploded-view (2D → 3D) dans l’arsenal. Runtime 77/77 ; Next 16.5.1.",
   "quickTitle": "Démarrage rapide",
   "quickLead": "**Cinq commandes d'un clone propre jusqu'à l'app de bureau.**",
   "quickAfter": "`npm start` ouvre OLYMPUS dans sa propre fenêtre de bureau. Le premier message du terminal démarre la session warm ; chaque message suivant réutilise le même contexte.",
