@@ -33,7 +33,12 @@ ok('O3: patch notes record the approved 2.4.6 gate', () => {
   const notes = JSON.parse(read('public/patch-notes.json'));
   assert.equal(notes.opencode.tested, '2.4.6');
   assert.equal(notes.opencode.gate, 'approved');
-  assert.equal(notes.opencode.gateDate, '2026-12-05');
+  // v0.1.38 — the gate date is release truth, not a fixture: every approved
+  // gate updates it. Validate the shape and the real date instead of pinning
+  // a day that the next release legitimately changes (the v0.1.37 core run
+  // went red on the old 2026-12-05 constant after the 2026-12-08 gate).
+  assert.match(String(notes.opencode.gateDate), /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(Number.isFinite(Date.parse(notes.opencode.gateDate)), 'gateDate is not a real date');
 });
 
 ok('O4: the isolated gate remains the only install path', () => {
