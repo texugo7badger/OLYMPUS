@@ -7,7 +7,7 @@
   yml is not a human download). The full version string needs room, so the
   layout keeps six fields (size lives in the README/docs, not the bar).
 -->
-<svg width="840" height="36" viewBox="0 0 840 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS v0.1.35 — AGPL-3.0 — 19 downloads — 1 forks — 3 stars — last commit 2026-12-08 — ~97 MB — 2 contributors">
+<svg width="840" height="36" viewBox="0 0 840 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS v0.1.35 — AGPL-3.0 — 19 downloads — 1 forks — 3 stars — last commit 2026-12-08 — ~98 MB — 2 contributors">
   <rect x="1" y="1" width="838" height="34" rx="7" fill="#0F1419" stroke="#D4A574" stroke-opacity="0.16" />
 
   <g font-family="'SF Mono', Monaco, 'DejaVu Sans Mono', monospace" font-size="9.5" letter-spacing="0.3">
