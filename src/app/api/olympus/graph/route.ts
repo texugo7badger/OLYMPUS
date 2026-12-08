@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   }
 
   const graph = buildGraph(activeProject);
-  const health = brainHealth();
+  const health = brainHealth(graph);
   return NextResponse.json({
     graph,
     health,

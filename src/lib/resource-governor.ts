@@ -74,42 +74,45 @@ function isOlympusProcess(cmdline: string): boolean {
   return /(electron|opencode|next-server|olympus|node .*next|node .*runner)/i.test(cmdline);
 }
 
-/** A bounded process census: /proc only, no shell, no vendor calls. */
-function processCensus(): { count: number; rssMb: number } {
+/**
+ * v0.1.38 — ASYNC CENSUS. The sync version read /proc for every process on
+ * the Next event loop (2.29s for 546 bytes under load). This one uses
+ * fs.promises with a bounded concurrency pool and never blocks a request.
+ */
+async function processCensusAsync(): Promise<{ count: number; rssMb: number }> {
+  let entries: string[] = [];
+  try {
+    entries = await fs.promises.readdir('/proc');
+  } catch {
+    return { count: 0, rssMb: 0 };
+  }
+  const pids = entries.filter((entry) => /^\d+$/.test(entry));
   let count = 0;
   let rssKb = 0;
-  try {
-    for (const entry of fs.readdirSync('/proc')) {
-      if (!/^\d+$/.test(entry)) continue;
+  const CONCURRENCY = 64;
+  for (let i = 0; i < pids.length; i += CONCURRENCY) {
+    const batch = pids.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map(async (entry) => {
       try {
-        const cmd = fs.readFileSync(`/proc/${entry}/cmdline`, 'utf-8').replace(/\0/g, ' ').trim();
-        if (!cmd || !isOlympusProcess(cmd)) continue;
-        const status = fs.readFileSync(`/proc/${entry}/status`, 'utf-8');
+        const cmd = (await fs.promises.readFile(`/proc/${entry}/cmdline`, 'utf-8')).replace(/\0/g, ' ').trim();
+        if (!cmd || !isOlympusProcess(cmd)) return;
+        const status = await fs.promises.readFile(`/proc/${entry}/status`, 'utf-8');
         const rss = Number((/^VmRSS:\s+(\d+)\s+kB/m.exec(status) ?? [])[1]);
         count += 1;
         if (Number.isFinite(rss)) rssKb += rss;
       } catch { /* process vanished mid-census */ }
-    }
-  } catch { /* not Linux */ }
+    }));
+  }
   return { count, rssMb: Math.round(rssKb / 1024) };
 }
 
 let cached: { at: number; snapshot: ResourceSnapshot } | null = null;
+let refreshPromise: Promise<ResourceSnapshot> | null = null;
 
-/**
- * One bounded sample (cached for 4s so a polling UI cannot turn the census
- * into a hot loop). The census is skipped when the cache is fresh.
- */
-export function sampleResources(opts: { cacheMs?: number } = {}): ResourceSnapshot {
-  const cacheMs = opts.cacheMs ?? 4_000;
-  const now = Date.now();
-  if (cached && now - cached.at < cacheMs) return cached.snapshot;
-
-  const mem = readMeminfo() ?? {
-    totalMb: Math.round(os.totalmem() / 1024 / 1024),
-    availableMb: Math.round(os.freemem() / 1024 / 1024),
-  };
-  const census = processCensus();
+function buildSnapshot(
+  mem: { totalMb: number; availableMb: number },
+  census: { count: number; rssMb: number },
+): ResourceSnapshot {
   const usedPct = mem.totalMb > 0 ? Math.round(((mem.totalMb - mem.availableMb) / mem.totalMb) * 100) : 0;
   const load1 = os.loadavg()[0];
   const cores = Math.max(1, os.cpus().length);
@@ -126,7 +129,7 @@ export function sampleResources(opts: { cacheMs?: number } = {}): ResourceSnapsh
     reason = `memory ${usedPct}% used, ${mem.availableMb} MB available`;
   }
 
-  const snapshot: ResourceSnapshot = {
+  return {
     at: new Date().toISOString(),
     totalMb: mem.totalMb,
     availableMb: mem.availableMb,
@@ -138,8 +141,54 @@ export function sampleResources(opts: { cacheMs?: number } = {}): ResourceSnapsh
     verdict,
     reason,
   };
+}
+
+function quickMemory(): { totalMb: number; availableMb: number } {
+  return readMeminfo() ?? {
+    totalMb: Math.round(os.totalmem() / 1024 / 1024),
+    availableMb: Math.round(os.freemem() / 1024 / 1024),
+  };
+}
+
+/** Refresh the cached snapshot; concurrent callers share one census. */
+export async function refreshResourceCache(): Promise<ResourceSnapshot> {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    const mem = quickMemory();
+    const census = await processCensusAsync();
+    const snapshot = buildSnapshot(mem, census);
+    cached = { at: Date.now(), snapshot };
+    return snapshot;
+  })().finally(() => { refreshPromise = null; });
+  return refreshPromise;
+}
+
+/**
+ * One bounded sample. Synchronous callers (admission, capacity) get the last
+ * snapshot immediately; the async route gets the fresh one. A cold call
+ * returns memory truth + a zero census and warms in the background — it
+ * never blocks the event loop for seconds.
+ */
+export function sampleResources(opts: { cacheMs?: number } = {}): ResourceSnapshot {
+  const cacheMs = opts.cacheMs ?? 10_000;
+  const now = Date.now();
+  if (cached && now - cached.at < cacheMs) return cached.snapshot;
+  if (cached) {
+    void refreshResourceCache().catch(() => { /* keep the last snapshot */ });
+    return cached.snapshot;
+  }
+  const snapshot = buildSnapshot(quickMemory(), { count: 0, rssMb: 0 });
   cached = { at: now, snapshot };
+  void refreshResourceCache().catch(() => { /* keep the quick snapshot */ });
   return snapshot;
+}
+
+/** Route-facing sample: awaits the async census (warm cache is instant). */
+export async function sampleResourcesAsync(opts: { cacheMs?: number } = {}): Promise<ResourceSnapshot> {
+  const cacheMs = opts.cacheMs ?? 10_000;
+  const now = Date.now();
+  if (cached && now - cached.at < cacheMs) return cached.snapshot;
+  return refreshResourceCache();
 }
 
 /**
@@ -170,4 +219,5 @@ export function admitWorkload(estimatedMb: number, kind = 'workload'): Admission
 /** Test seam — the cache must not leak between assertions. */
 export function resetResourceCache(): void {
   cached = null;
+  refreshPromise = null;
 }

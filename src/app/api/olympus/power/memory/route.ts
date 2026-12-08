@@ -14,9 +14,9 @@ import { censusOwnedProcesses, reapOwnedProcesses } from '@/lib/owned-processes'
 import { list as listPreviews, stop as stopPreview } from '@/lib/dev-server-manager';
 import { listSupervisors, stopSupervisor } from '@/lib/hop-runtime/supervisor';
 import { shutdownHopServers, reapOrphanHopServers } from '@/lib/hop-runtime/warm-server';
-import { cleanupServer } from '@/lib/opencode-session';
+import { cleanupServerAsync } from '@/lib/opencode-session';
 import { setPaused } from '@/lib/atlas-pause';
-import { resetResourceCache, sampleResources } from '@/lib/resource-governor';
+import { resetResourceCache, sampleResourcesAsync } from '@/lib/resource-governor';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
 export const runtime = 'nodejs';
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
   } catch { /* no managed previews */ }
   try { shutdownHopServers(); } catch { /* in-memory lanes */ }
   try { reapOrphanHopServers(); } catch { /* detached lanes */ }
-  try { cleanupServer(); } catch { /* chat fleet already down */ }
+  try { await cleanupServerAsync(); } catch { /* chat fleet already down */ }
   // Playwright/Chromium children of the dead fleet have no manager; reap them
   // by ownership evidence only.
   const reaped = await reapOwnedProcesses();
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       survived: reaped.survived,
       before,
       after,
-      resources: sampleResources({ cacheMs: 0 }),
+      resources: await sampleResourcesAsync({ cacheMs: 0 }),
     },
     { headers: NO_CACHE_HEADERS },
   );

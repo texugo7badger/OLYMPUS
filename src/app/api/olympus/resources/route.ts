@@ -10,16 +10,17 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { sampleResources, resetResourceCache } from '@/lib/resource-governor';
+import { sampleResources, sampleResourcesAsync, resetResourceCache } from '@/lib/resource-governor';
 import { capacityAdvice } from '@/lib/capacity-advisor';
-import { cleanupServer } from '@/lib/opencode-session';
+import { cleanupServerAsync } from '@/lib/opencode-session';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return NextResponse.json({ ok: true, resources: sampleResources(), capacity: capacityAdvice() }, { headers: NO_CACHE_HEADERS });
+  const resources = await sampleResourcesAsync({ cacheMs: 5_000 });
+  return NextResponse.json({ ok: true, resources, capacity: capacityAdvice() }, { headers: NO_CACHE_HEADERS });
 }
 
 export async function POST(req: NextRequest) {
@@ -31,16 +32,18 @@ export async function POST(req: NextRequest) {
   }
   const before = sampleResources();
   let reclaimed = false;
+  let freedMb = 0;
   let note = 'nothing had to be stopped';
   try {
-    cleanupServer();
+    const cleanup = await cleanupServerAsync();
+    freedMb = cleanup.freedMb;
     reclaimed = true;
-    note = 'the app chat server and its MCP fleet were stopped; the next prompt recreates them';
+    note = `the app chat server and its MCP tree were stopped (${freedMb} MB); the next prompt recreates them`;
   } catch (e: any) {
     note = `reclaim failed: ${e?.message || String(e)}`;
   }
   // The census cache is stale the moment a fleet dies.
   resetResourceCache();
-  const after = sampleResources();
-  return NextResponse.json({ ok: true, reclaimed, note, before, after }, { headers: NO_CACHE_HEADERS });
+  const after = await sampleResourcesAsync({ cacheMs: 0 });
+  return NextResponse.json({ ok: true, reclaimed, freedMb, note, before, after }, { headers: NO_CACHE_HEADERS });
 }

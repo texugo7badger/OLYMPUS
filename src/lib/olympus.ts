@@ -16,6 +16,14 @@ import { priceTokens } from './model-pricing';
 const _cwd = process.cwd();
 const OLYMPUS_ROOT = process.env.OLYMPUS_ROOT || _cwd;
 const VAULT = getVaultRoot();
+
+// v0.1.38 — the brain graph is read on boot, on pane switches and on focus;
+// every request used to re-read 2,091 instinct files (and brainHealth called
+// buildGraph a SECOND time). One bounded cache keyed by the active project
+// keeps the UI event loop free without serving stale data for long.
+const GRAPH_CACHE_TTL_MS = 30_000;
+let graphCache: { at: number; key: string; graph: GraphData } | null = null;
+let healthCache: { at: number; health: any } | null = null;
 const METRICS_DIR = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'metrics');
 
 export type NodeType =
@@ -445,7 +453,7 @@ function loadAllKnowledge(): { id: string; name: string; path: string; category:
  *   - All knowledge visible
  *   - Instincts filtered by browsing rules (project-bound hidden)
  */
-export function buildGraph(activeProject?: ActiveProjectContext | null): GraphData {
+function buildGraphUncached(activeProject?: ActiveProjectContext | null): GraphData {
   const nodes: GraphNode[] = [];
   const links: GraphLink[] = [];
   const activeStacks = activeProject?.stacks ?? [];
@@ -727,8 +735,27 @@ export function buildGraph(activeProject?: ActiveProjectContext | null): GraphDa
 /**
  * Brain health KPIs. Includes scope + atlas breakdown.
  */
-export function brainHealth() {
-  const graph = buildGraph();
+export function buildGraph(activeProject?: ActiveProjectContext | null): GraphData {
+  const key = activeProject?.slug ?? '__browse__';
+  const now = Date.now();
+  if (graphCache && graphCache.key === key && now - graphCache.at < GRAPH_CACHE_TTL_MS) {
+    return graphCache.graph;
+  }
+  const graph = buildGraphUncached(activeProject);
+  graphCache = { at: now, key, graph };
+  return graph;
+}
+
+/** Test/selection seam: drop the graph + health caches. */
+export function invalidateGraphCache(): void {
+  graphCache = null;
+  healthCache = null;
+}
+
+export function brainHealth(graphData?: GraphData) {
+  const now = Date.now();
+  if (healthCache && now - healthCache.at < GRAPH_CACHE_TTL_MS) return healthCache.health;
+  const graph = graphData ?? buildGraph();
   const instinctsDir = path.join(VAULT, '05_Auto_Learning', 'instincts');
   let instinctCount = 0;
   let archivedCount = 0;
@@ -860,7 +887,7 @@ export function brainHealth() {
     if (fs.existsSync(projectRoot)) walk(projectRoot);
   } catch { /* best-effort */ }
 
-  return {
+  const health = {
     total_instincts: instinctCount,
     total_archived: archivedCount,
     total_quick_circuits: quickCircuitCount,
@@ -890,6 +917,8 @@ export function brainHealth() {
     total_plugins: totalPlugins,
     total_commands: totalCommands,
   };
+  healthCache = { at: Date.now(), health };
+  return health;
 }
 
 /**
