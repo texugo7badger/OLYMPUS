@@ -18,8 +18,10 @@ import {
   applyRunManifestFile,
   applyRunManifestToConfig,
   buildHopMcpManifest,
+  buildRoleMcpManifest,
   buildRunMcpManifest,
   isDesignHop,
+  MAX_HOP_MCPS,
 } from '../src/lib/mcp-run-manifest.ts';
 
 let passed = 0;
@@ -65,6 +67,39 @@ ok('v0.0.91: a data hop does NOT carry the design fleet', () => {
 ok('v0.0.91: a design skill also selects the design kit', () => {
   assert.equal(isDesignHop({ id: 'polish', god: 'hephaestus', skills: ['impeccable'] }), true);
   assert.equal(isDesignHop({ id: 'api-route', god: 'hephaestus', skills: ['api-design'] }), false);
+});
+
+ok('v0.1.38: the planner profile keeps GitHub and adds Brave for research', () => {
+  const m = buildHopMcpManifest({ id: 'plan-release', god: 'apollo', prompt: 'plan the next release; compare the latest docs' });
+  assert.ok(m.includes('github'));
+  assert.ok(m.includes('brave-search'));
+  assert.ok(!m.includes('playwright'));
+  assert.ok(!m.includes('nakkas'));
+});
+
+ok('v0.1.38: a local planner hop does not pay for Brave', () => {
+  const m = buildHopMcpManifest({ id: 'plan-local', god: 'apollo', prompt: 'plan the migration inside this repo' });
+  assert.ok(m.includes('github'));
+  assert.ok(!m.includes('brave-search'));
+});
+
+ok('v0.1.38: QA gets Playwright, not Nakkas', () => {
+  const m = buildHopMcpManifest({ id: 'e2e-login', god: 'dionysus', prompt: 'run the e2e suite' });
+  assert.ok(m.includes('playwright'));
+  assert.ok(!m.includes('nakkas'));
+});
+
+ok('v0.1.38: the hop manifest never exceeds the cap', () => {
+  const m = buildHopMcpManifest({
+    id: 'design-everything', god: 'athena', prompt: 'design the landing',
+    mcp: 'postgres', mcps: ['docker', 'kubernetes', 'grafana'],
+  });
+  assert.ok(m.length <= MAX_HOP_MCPS, `got ${m.length}`);
+});
+
+ok('v0.1.38: buildRoleMcpManifest is the named profile entry point', () => {
+  const hop = { id: 'architect', god: 'apollo', prompt: 'architect the plan' };
+  assert.deepEqual(buildRoleMcpManifest(hop), buildHopMcpManifest(hop));
 });
 
 ok('v0.0.91: the hop manifest still honors an explicit mcp', () => {

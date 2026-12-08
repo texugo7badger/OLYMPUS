@@ -1168,7 +1168,7 @@
     },
     "originkit": {
       "type": "remote",
-      "enabled": true,
+      "enabled": false,
       "url": "https://mcp.originkit.dev/vellumai",
       "headers": {
         "Authorization": "Bearer {env:ORIGINKIT_API_KEY}"
@@ -1234,7 +1234,7 @@
     },
     "playwright": {
       "type": "local",
-      "enabled": true,
+      "enabled": false,
       "command": [
         "npx",
         "-y",

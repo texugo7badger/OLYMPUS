@@ -51,6 +51,41 @@ export const DESIGN_MCPS = ['nakkas', 'playwright'] as const;
 /** Hops whose ids/prompts are design work, not just any Athena review. */
 export const DESIGN_HOP_RE = /(^|[-_/])(design|hero|logo|landing|onboarding|motion|ui|card|nav|sakuga|clip)([-_/]|$)/i;
 
+/**
+ * v0.1.38 — ROLE-AWARE AUTOEQUIP.
+ *
+ * The root/app chat lane keeps the planner set (baseline + GitHub + Brave).
+ * A hop gets the execution baseline plus only the role tools its god/task
+ * needs. Playwright and Nakkas are execution/verification tools, not planner
+ * tools: an Apollo hop can still declare them, and Athena/Dionysus get them
+ * automatically for design/QA work.
+ */
+export const PLANNER_MCPS = ['github'] as const;
+export const RESEARCH_MCPS = ['brave-search'] as const;
+export const MAX_HOP_MCPS = 8;
+
+const PLANNER_HOP_RE = /(^|[-_/])(plan|planner|architect|architecture|spec|roadmap|research|discovery|intake)([-_/]|$)/i;
+const RESEARCH_RE = /(https?:\/\/|github\.com|gitlab\.com|\bissue\b|pull request|\bPR\b|library|documentation|\bdocs\b|research|compare|benchmark|latest|release|changelog|versão|versao)/i;
+const BROWSER_RE = /(e2e|playwright|screenshot|visual|browser|pixel|render check|ui test|smoke test)/i;
+
+export function isPlannerHop(hop: { id?: string; god?: string; prompt?: string; skills?: string[] }): boolean {
+  if (String(hop?.god ?? '').toLowerCase() === 'apollo') return true;
+  return PLANNER_HOP_RE.test(String(hop?.id ?? ''))
+    || PLANNER_HOP_RE.test(String(hop?.prompt ?? '').slice(0, 400));
+}
+
+export function needsResearch(hop: { id?: string; god?: string; prompt?: string; skills?: string[] }): boolean {
+  const text = `${hop?.id ?? ''} ${hop?.prompt ?? ''} ${(hop?.skills ?? []).join(' ')}`;
+  return RESEARCH_RE.test(text);
+}
+
+export function needsBrowser(hop: { id?: string; god?: string; prompt?: string; skills?: string[] }): boolean {
+  const god = String(hop?.god ?? '').toLowerCase();
+  if (god === 'dionysus' || god === 'hermes') return true;
+  const text = `${hop?.id ?? ''} ${hop?.prompt ?? ''} ${(hop?.skills ?? []).join(' ')}`;
+  return BROWSER_RE.test(text);
+}
+
 export function isDesignHop(hop: { id?: string; god?: string; prompt?: string; skills?: string[]; mcp?: string | null; mcps?: string[] | null }): boolean {
   if (String(hop?.god ?? '').toLowerCase() === 'athena') return true;
   if (DESIGN_HOP_RE.test(String(hop?.id ?? ''))) return true;
@@ -77,14 +112,34 @@ export function buildHopMcpManifest(
   for (const name of BASELINE_MCPS) add(name);
   add(hop?.mcp ?? null);
   for (const name of hop?.mcps ?? []) add(name);
+  // v0.1.38 — the planner keeps structured research (issues/PRs) and, when
+  // the task actually asks for external evidence, Brave. Execution tools
+  // (Playwright/Nakkas) stay out of the planner unless the hop declares them.
+  if (isPlannerHop(hop)) {
+    for (const name of PLANNER_MCPS) add(name);
+    if (needsResearch(hop)) for (const name of RESEARCH_MCPS) add(name);
+  }
   if (isDesignHop(hop)) {
     for (const name of DESIGN_MCPS) add(name);
     // OriginKit is a remote MCP with a free-key gate; enabling it without the
     // key produces a 401 on every call. The app exports the key to the walker.
     if (process.env.ORIGINKIT_API_KEY) add('originkit');
+  } else if (needsBrowser(hop)) {
+    // QA/integration verification, not a design hop: the browser is the tool.
+    add('playwright');
   }
   if (laneRoot && existsSync(path.join(laneRoot, '.git'))) add('git');
-  return out;
+  // Hard cap: a hop never grows the 16-server fleet back. The baseline and
+  // the explicit/role tools come first; extras beyond the cap are dropped.
+  return out.slice(0, MAX_HOP_MCPS);
+}
+
+/** v0.1.38 — the named entry point for a role profile (tests/UI). */
+export function buildRoleMcpManifest(
+  hop: { id?: string; god?: string; prompt?: string; skills?: string[]; mcp?: string | null; mcps?: string[] | null },
+  laneRoot?: string,
+): string[] {
+  return buildHopMcpManifest(hop, laneRoot);
 }
 
 /** The per-lane manifest (campaign-scoped). */
