@@ -43,10 +43,15 @@ chmod +x OLYMPUS-*.AppImage
 ```bash
 git clone https://github.com/texugo7badger/OLYMPUS.git
 cd OLYMPUS
+node scripts/seed-node-headers.mjs   # one-time: node-gyp headers (tar@8 workaround)
 npm ci
 npm run build:app
 npm start
 ```
+
+The first command is a no-op once node-gyp's cache exists; without it,
+`npm ci` on npm 10 hits node-gyp's broken `tar@8` download (see
+[v0.1.37](CHANGELOG.md)).
 
 <p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start guide" width="100%"></p>
 

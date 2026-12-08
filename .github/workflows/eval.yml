@@ -44,6 +44,9 @@ jobs:
       - name: Strategy definitions in sync
         run: node scripts/check-strategy-sync.js
 
+      - name: Seed node-gyp headers (tar@8 keeps node-gyp's download broken)
+        run: node scripts/seed-node-headers.mjs
+
       - name: Install dependencies
         run: npm ci
 
