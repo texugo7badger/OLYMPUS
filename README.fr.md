@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.35 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.36 · README.fr.md</sub>
 
-> **v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/statiques servent sur le port du lane (:3046), l’erreur de preview se réinitialise au changement de projet, + Add visible dans les onglets, OpenCode 2.4.6 et le skill exploded-view (2D → 3D) dans l’arsenal. Runtime 77/77 ; Next 16.5.1.**
+> **v0.1.36 — Close/Reload & Simple Settings. X appelle app.quit (plus de Next zombie de 1,68 Go), le boot nettoie un Next orphelin avant l’attache et exige /api/olympus/ping (plus de chargement infini), Settings range matrice/diagnostic dans des tiroirs Advanced et cache trial/plafond en Simple. OpenCode 2.4.6 ; previews :3046/:3031 ; runtime 77/77.**
 
 ## Démarrage rapide
 
@@ -76,7 +76,7 @@ La différence n'est pas un coupon de réduction : ce sont des cache hits, le ro
 
 ## Dernière version
 
-v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/statiques servent sur le port du lane (:3046), l’erreur de preview se réinitialise au changement de projet, + Add visible dans les onglets, OpenCode 2.4.6 et le skill exploded-view (2D → 3D) dans l’arsenal. Runtime 77/77 ; Next 16.5.1.
+v0.1.36 — Close/Reload & Simple Settings. X appelle app.quit (plus de Next zombie de 1,68 Go), le boot nettoie un Next orphelin avant l’attache et exige /api/olympus/ping (plus de chargement infini), Settings range matrice/diagnostic dans des tiroirs Advanced et cache trial/plafond en Simple. OpenCode 2.4.6 ; previews :3046/:3031 ; runtime 77/77.
 
 ## Architecture en un coup d'œil
 
@@ -308,4 +308,4 @@ Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)]
 
 </div>
 
-<sub>OLYMPUS v0.1.35 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+<sub>OLYMPUS v0.1.36 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>

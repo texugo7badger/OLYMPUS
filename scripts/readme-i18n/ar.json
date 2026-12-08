@@ -1,6 +1,6 @@
 {
   "tagline": "تكلفة منخفضة. جودة ممتازة. محلي عند الحاجة.",
-  "latest": "v0.1.35 — Preview و+ Add وOpenCode 2.4.6. تُخدم مشاريع 7badger/الثابتة على منفذ lane (:3046)، ويُعاد ضبط خطأ المعاينة عند تبديل المشروع، و+ Add ظاهر في التبويبات، وOpenCode 2.4.6 ومهارة exploded-view (2D → 3D) في الترسانة. Runtime 77/77؛ Next 16.5.1.",
+  "latest": "v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next زومبي 1.68 GB)، والإقلاع ينظف Next اليتيم قبل الاتصال ويطلب /api/olympus/ping (لا تحميل لا نهائي)، وSettings يضع المصفوفة/التشخيص في أدراج Advanced ويخفي trial/الحد في Simple. OpenCode 2.4.6؛ previews :3046/:3031؛ runtime 77/77.",
   "quickTitle": "بدء سريع",
   "quickLead": "**خمسة أوامر من استنساخ نظيف إلى تطبيق سطح المكتب.**",
   "quickAfter": "`npm start` يفتح OLYMPUS في نافذة سطح مكتب مستقلة. أول رسالة في الطرفية تبدأ جلسة warm؛ وكل رسالة بعدها تعيد استخدام السياق نفسه.",

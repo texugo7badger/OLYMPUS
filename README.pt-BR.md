@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.35 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.36 · README.pt-BR.md</sub>
 
-> **v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/estáticos servem na porta do lane (:3046), o erro de preview reseta ao trocar de projeto, o + Add está visível nas abas, OpenCode 2.4.6 e o skill exploded-view (2D → 3D) entrou no arsenal. Runtime 77/77; Next 16.5.1.**
+> **v0.1.36 — Close/Reload & Simple Settings. X chama app.quit (sem Next zumbi de 1.68 GB), o boot limpa um Next órfão antes de anexar e exige /api/olympus/ping (sem loading infinito), Settings guarda matriz/diagnóstico em gavetas Advanced e esconde trial/teto no Simple. OpenCode 2.4.6; previews :3046/:3031; runtime 77/77.**
 
 ## Início rápido
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/estáticos servem na porta do lane (:3046), o erro de preview reseta ao trocar de projeto, o + Add está visível nas abas, OpenCode 2.4.6 e o skill exploded-view (2D → 3D) entrou no arsenal. Runtime 77/77; Next 16.5.1.
+v0.1.36 — Close/Reload & Simple Settings. X chama app.quit (sem Next zumbi de 1.68 GB), o boot limpa um Next órfão antes de anexar e exige /api/olympus/ping (sem loading infinito), Settings guarda matriz/diagnóstico em gavetas Advanced e esconde trial/teto no Simple. OpenCode 2.4.6; previews :3046/:3031; runtime 77/77.
 
 ## Arquitetura num relance
 
@@ -308,4 +308,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.35 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.36 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

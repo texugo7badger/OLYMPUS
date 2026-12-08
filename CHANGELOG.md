@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.36] — 2026-12-08
+
+### Close/Reload & Simple Settings
+
+- **X quits for real.** The close handler now calls `app.quit()` explicitly. Before, it only set `app.isQuitting`; a hidden HUD/tray window could suppress `window-all-closed`, leaving the Electron main + Next server alive as the 1.68 GB "closed" process.
+- **No more infinite loading.** The boot now runs the cleanup **before** the existing-server check (the script's parent guard protects a live external server), and `isNextAlreadyRunning` requires `/api/olympus/ping`. A stale Next that served the static shell but not the API is reaped instead of attached.
+- **Settings simplified.** In Advanced, the per-god model matrix and the benchmark/diagnostics/brain/resource cards are **collapsed drawers**; Simple hides the trial/ceiling and all diagnostic cards. The spend guard off/on control stays visible, with the new labels localized.
+- **AIME/subalchemy leftovers cleaned:** the app close left the AIME lane/preview and the orphan Next; the reaper removed 36 processes / 4.3 GB. The walks themselves had finished/parked (AIME 4/6 at design-review, subalchemy 3/3).
+- OpenCode 2.4.6; runtime 77/77; hygiene 9/9.
+
 ## [v0.1.35] — 2026-12-08
 
 ### Preview Fix, Add Project & OpenCode 2.4.6

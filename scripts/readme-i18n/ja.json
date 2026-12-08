@@ -1,6 +1,6 @@
 {
   "tagline": "低コスト。高品質。必要なときはローカルで。",
-  "latest": "v0.1.35 — Preview、+ Add、OpenCode 2.4.6。7badger/静的レーンは lane ポート (:3046) で配信、プロジェクト切替で preview エラーをリセット、タブに + Add を表示、OpenCode 2.4.6 と exploded-view スキル (2D → 3D) を追加。Runtime 77/77、Next 16.5.1。",
+  "latest": "v0.1.36 — Close/Reload & Simple Settings。X は app.quit を呼び（1.68 GB のゾンビ Next なし）、起動時に孤立 Next を掃除してから接続し /api/olympus/ping を要求（無限ロードなし）。Settings は matrix/診断を Advanced の折りたたみに、Simple は trial/上限を非表示。OpenCode 2.4.6、previews :3046/:3031、runtime 77/77。",
   "quickTitle": "クイックスタート",
   "quickLead": "**クリーンな clone からデスクトップアプリまで 5 コマンド。**",
   "quickAfter": "`npm start` は OLYMPUS を専用のデスクトップウィンドウで開きます。最初のターミナルメッセージが warm セッションを起動し、以降のメッセージは同じコンテキストを再利用します。",

@@ -1,6 +1,6 @@
 {
   "tagline": "Custo baixo. Qualidade excelente. Local quando precisas.",
-  "latest": "v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/estáticos servem na porta do lane (:3046), o erro de preview reseta ao trocar de projeto, o + Add está visível nas abas, OpenCode 2.4.6 e o skill exploded-view (2D → 3D) entrou no arsenal. Runtime 77/77; Next 16.5.1.",
+  "latest": "v0.1.36 — Close/Reload & Simple Settings. X chama app.quit (sem Next zumbi de 1.68 GB), o boot limpa um Next órfão antes de anexar e exige /api/olympus/ping (sem loading infinito), Settings guarda matriz/diagnóstico em gavetas Advanced e esconde trial/teto no Simple. OpenCode 2.4.6; previews :3046/:3031; runtime 77/77.",
   "quickTitle": "Início rápido",
   "quickLead": "**Cinco comandos de um clone limpo até à app desktop.**",
   "quickAfter": "`npm start` abre o OLYMPUS na sua própria janela desktop. A primeira mensagem no terminal arranca a sessão warm; todas as seguintes reutilizam o mesmo contexto.",

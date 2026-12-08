@@ -1419,6 +1419,8 @@ export default function SettingsDialog() {
 	              </div>
 	            )}
 	            {!simpleMode && (
+<details className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-2">
+              <summary className="cursor-pointer text-[10px] font-mono text-olympus-gold">{t('settings.advancedMatrix', language)}</summary>
 <section>
 	              <div className="flex items-center gap-2 mb-2">
 	                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('settings.perGodModel', language)}</h3>
@@ -1472,6 +1474,7 @@ export default function SettingsDialog() {
 	                })}
 	              </div>
 	            </section>
+            </details>
             )}
 
             {/* v0.1.27 — BUDGET-ONLY + THE SMART PROJECT LIMIT. One
@@ -1479,7 +1482,7 @@ export default function SettingsDialog() {
                 machine and the GO window. */}
             <section>
               <div className="flex items-center gap-2 mb-2">
-                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Budget & project limit</h3>
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('settings.budgetTitle', language)}</h3>
                 <span className={cn(
                   'ml-auto rounded px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wide',
                   guardMode === 'open'
@@ -1495,6 +1498,8 @@ export default function SettingsDialog() {
                   <span>{t('settings.interviewPrompt', language)}</span>
                 </label>
               </div>
+              {!simpleMode && (
+                <>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -1555,13 +1560,15 @@ export default function SettingsDialog() {
                   ) : null}
                 </div>
               )}
+                </>
+              )}
               {spendStatus && (
                 <div className={cn(
                   'mt-2 rounded-md border p-2 text-[9px] font-mono leading-relaxed',
                   spendStatus.blocked ? 'border-olympus-red/30 bg-olympus-red/5 text-olympus-red' : 'border-olympus-gold/10 bg-olympus-card/50 text-olympus-text-dim',
                 )}>
                   <div className="flex items-center gap-2">
-                    <span className="text-olympus-gold">spend guard</span>
+                    <span className="text-olympus-gold">{t('settings.spendGuard', language)}</span>
                     <span className="ml-auto uppercase tracking-wide">{spendStatus.config.enabled === false ? 'off' : spendStatus.blocked ? 'blocked' : spendStatus.mode}</span>
                   </div>
                   <div className="mt-0.5">
@@ -1593,7 +1600,7 @@ export default function SettingsDialog() {
                       )}
                       data-tip="Keep Eco and stop the guard from blocking turns/hops; the provider can still rate-limit."
                     >
-                      {spendStatus.config.enabled === false ? 'guard off — turn on' : 'turn guard off (keep Eco)'}
+                      {spendStatus.config.enabled === false ? t('settings.guardOn', language) : t('settings.guardOff', language)}
                     </button>
                     {spendStatus.trial?.active ? (
                       <button
@@ -1647,7 +1654,10 @@ export default function SettingsDialog() {
                 benchmark recording. When enabled, each finished run is logged
                 to ~/OLYMPUS-VAULT/07_Reviews/benchmarks/dispatches.jsonl as
                 it goes idle. The Benchmarks panel shows the running totals. */}
-            <section>
+            {!simpleMode && (
+            <details className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-2">
+              <summary className="cursor-pointer text-[10px] font-mono text-olympus-gold">{t('settings.advancedTools', language)}</summary>
+<section>
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide flex items-center gap-1.5">
                   <BarChart3 size={11} className="text-olympus-gold" />
@@ -1729,6 +1739,8 @@ export default function SettingsDialog() {
             <BrainV2Card />
             <BrainHealthCard />
             <ResourceGovernorCard />
+            </details>
+            )}
 
             {error && (
               <div className="flex items-center gap-1.5 text-[10px] font-mono text-olympus-red">

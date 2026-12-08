@@ -1,6 +1,6 @@
 {
   "tagline": "Geringe Kosten. Exzellente Qualität. Lokal, wenn nötig.",
-  "latest": "v0.1.35 — Preview, + Add & OpenCode 2.4.6. 7badger/statische Lanes laufen auf dem Lane-Port (:3046), der Preview-Fehler wird beim Projektwechsel zurückgesetzt, + Add ist in den Tabs sichtbar, OpenCode 2.4.6 und der exploded-view-Skill (2D → 3D) sind im Arsenal. Runtime 77/77; Next 16.5.1.",
+  "latest": "v0.1.36 — Close/Reload & Simple Settings. X ruft app.quit (kein 1,68-GB-Zombie-Next), der Boot räumt ein verwaistes Next vor dem Attach auf und verlangt /api/olympus/ping (kein Endlos-Laden), Settings legt Matrix/Diagnose in Advanced-Schubladen und verbirgt Trial/Deckel in Simple. OpenCode 2.4.6; Previews :3046/:3031; Runtime 77/77.",
   "quickTitle": "Schnellstart",
   "quickLead": "**Fünf Befehle vom sauberen Clone bis zur Desktop-App.**",
   "quickAfter": "`npm start` öffnet OLYMPUS in einem eigenen Desktop-Fenster. Die erste Terminal-Nachricht startet die Warm-Session; jede weitere nutzt denselben Kontext.",

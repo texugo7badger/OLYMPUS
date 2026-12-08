@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.35 — Preview Fix, Add Project & OpenCode 2.4.6.** The dev-server manager now serves Eleventy/static lanes on the lane port (7badger **:3046**) instead of the 11ty dev server's internal 8080, and the preview failure card resets when you switch projects — the 7badger log no longer appears under subalchemy. The tab bar has a visible **+ Add** for a new or an existing project. **OpenCode 2.4.6** (CLI + plugin) passed the isolated gate. New arsenal skill **exploded-view**: 2D image/drawing → interactive 3D teardown, fusing the measurement gate (mechanism), staged Three.js explosion (exploded-view), offline HTML sheet (blueprint-3d-sheet), image→3D film (cutaway) and gltf-exploder; credits in CREDITS/NOTICE. AIME is being replanned for the card teardown with it. Full battery: 77/77; hygiene 9/9; Next 16.5.1.
+**v0.1.36 — Close/Reload & Simple Settings.** X now calls `app.quit()` instead of only setting a flag, so the Electron main and Next server cannot remain alive as a 1.68 GB "closed" app; the boot reaps a previous standalone Next **before** attaching and requires `/api/olympus/ping` (a static shell that cannot answer the API is no longer reused, which was the infinite loading). Settings is simpler: Advanced keeps the model matrix and diagnostics in **collapsed drawers**, while Simple hides the trial/ceiling and diagnostic cards; the guard off button stays. OpenCode 2.4.6; 7badger :3046 and subalchemy :3031 previews fixed. Full battery 77/77; hygiene 9/9.
 
 ## Architecture at a glance
 

@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.35 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.36 · README.ar.md</sub>
 
-> **v0.1.35 — Preview و+ Add وOpenCode 2.4.6. تُخدم مشاريع 7badger/الثابتة على منفذ lane (:3046)، ويُعاد ضبط خطأ المعاينة عند تبديل المشروع، و+ Add ظاهر في التبويبات، وOpenCode 2.4.6 ومهارة exploded-view (2D → 3D) في الترسانة. Runtime 77/77؛ Next 16.5.1.**
+> **v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next زومبي 1.68 GB)، والإقلاع ينظف Next اليتيم قبل الاتصال ويطلب /api/olympus/ping (لا تحميل لا نهائي)، وSettings يضع المصفوفة/التشخيص في أدراج Advanced ويخفي trial/الحد في Simple. OpenCode 2.4.6؛ previews :3046/:3031؛ runtime 77/77.**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.35 — Preview و+ Add وOpenCode 2.4.6. تُخدم مشاريع 7badger/الثابتة على منفذ lane (:3046)، ويُعاد ضبط خطأ المعاينة عند تبديل المشروع، و+ Add ظاهر في التبويبات، وOpenCode 2.4.6 ومهارة exploded-view (2D → 3D) في الترسانة. Runtime 77/77؛ Next 16.5.1.
+v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next زومبي 1.68 GB)، والإقلاع ينظف Next اليتيم قبل الاتصال ويطلب /api/olympus/ping (لا تحميل لا نهائي)، وSettings يضع المصفوفة/التشخيص في أدراج Advanced ويخفي trial/الحد في Simple. OpenCode 2.4.6؛ previews :3046/:3031؛ runtime 77/77.
 
 ## البنية في لمحة
 
@@ -310,6 +310,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.35 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.36 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

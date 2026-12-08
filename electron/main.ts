@@ -281,14 +281,17 @@ async function isNextAlreadyRunning(): Promise<boolean> {
   // the 174-EADDRINUSE cure: no second spawn on an occupied 3737.
   const tcpAlive = await isPortListening('127.0.0.1', PORT, 750);
   if (!tcpAlive) return false;
-  const CHECK_TIMEOUT_MS = 2500; // the port is alive; only confirm the app answers
+  const CHECK_TIMEOUT_MS = 6000; // an API ping under load; no static-shell fallback
   const start = Date.now();
   return new Promise((resolve) => {
     // v0.0.91 fix — the health route can be momentarily unavailable while a
     // server is booting; the root page is enough to prove a Next.js server is
     // listening. Alternate the two so an orphan that answers `/` is reused
     // instead of spawning a duplicate that dies with EADDRINUSE.
-    const urls = [`${BASE_URL}/api/olympus/ping`, `${BASE_URL}/`];
+    // v0.1.36 — the API ping is the contract. A Next that serves `/` but
+    // cannot answer `/api/olympus/ping` is the infinite-loading orphan; do
+    // not attach to it (the boot cleanup now reaps it first).
+    const urls = [`${BASE_URL}/api/olympus/ping`];
     let attemptIndex = 0;
     function attempt() {
       if (Date.now() - start > CHECK_TIMEOUT_MS) {
@@ -1660,6 +1663,10 @@ function createWindow() {
       return;
     }
     app.isQuitting = true;
+    // v0.1.36 — CLOSE MEANS QUIT. Setting the flag alone left the Electron
+    // main + Next server alive when a hidden HUD/tray window kept
+    // `window-all-closed` from firing (the 1.68 GB "closed" app specimen).
+    setImmediate(() => { try { app.quit(); } catch { /* quitting */ } });
   });
 
   // A dead renderer must never leave a zombie window that cannot be closed.
@@ -2523,6 +2530,20 @@ if (!gotLock) {
     });
 
     console.log('[olympus:electron] checking for existing Next.js server...');
+    // v0.1.36 — START CLEAN BEFORE ATTACH. The old path only reaped orphans
+    // when no server was listening; a hung standalone Next on 3737 was
+    // reused and the window loaded forever. The script's parent guard keeps
+    // a healthy Electron/Next from another live instance untouched.
+    try {
+      const cleanupScript = join(sourceRoot, 'scripts', 'olympus-cleanup.mjs');
+      if (existsSync(cleanupScript)) {
+        execFileSync(process.execPath, [cleanupScript, '--boot'], {
+          env: { ...process.env, OLYMPUS_ROOT: sourceRoot, ELECTRON_RUN_AS_NODE: '1' },
+          stdio: 'ignore',
+          timeout: 6_000,
+        });
+      }
+    } catch { /* the boot must never be blocked */ }
     const alreadyRunning = (await isPortListening('127.0.0.1', PORT, 750)) || (await isNextAlreadyRunning());
     if (alreadyRunning) {
       console.log('[olympus:electron] Next.js already running externally — skipping spawn.');

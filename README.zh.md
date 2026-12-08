@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.35 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.36 · README.zh.md</sub>
 
-> **v0.1.35 — 预览、+ Add 与 OpenCode 2.4.6。7badger/静态项目在 lane 端口 (:3046) 提供服务，切换项目时重置预览错误，标签栏显示 + Add，OpenCode 2.4.6 与 exploded-view 技能（2D → 3D）加入武器库。Runtime 77/77；Next 16.5.1。**
+> **v0.1.36 — Close/Reload & Simple Settings。X 调用 app.quit（不再有 1.68 GB 僵尸 Next），启动时先清理孤立 Next 再连接并要求 /api/olympus/ping（无无限加载），Settings 将矩阵/诊断放入 Advanced 折叠，Simple 隐藏 trial/上限。OpenCode 2.4.6；previews :3046/:3031；runtime 77/77。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.35 — 预览、+ Add 与 OpenCode 2.4.6。7badger/静态项目在 lane 端口 (:3046) 提供服务，切换项目时重置预览错误，标签栏显示 + Add，OpenCode 2.4.6 与 exploded-view 技能（2D → 3D）加入武器库。Runtime 77/77；Next 16.5.1。
+v0.1.36 — Close/Reload & Simple Settings。X 调用 app.quit（不再有 1.68 GB 僵尸 Next），启动时先清理孤立 Next 再连接并要求 /api/olympus/ping（无无限加载），Settings 将矩阵/诊断放入 Advanced 折叠，Simple 隐藏 trial/上限。OpenCode 2.4.6；previews :3046/:3031；runtime 77/77。
 
 ## 架构一览
 
@@ -308,4 +308,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.35 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.36 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

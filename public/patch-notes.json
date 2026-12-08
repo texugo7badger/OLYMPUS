@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T13:53:49.810675Z",
-  "current": "0.1.35",
+  "updatedAt": "2026-12-08T16:30:44.384052Z",
+  "current": "0.1.36",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.6",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.36",
+      "date": "2026-12-08",
+      "title": "Close/Reload & Simple Settings",
+      "highlights": [
+        "X now calls app.quit(); the main/Next cannot remain as a 1.68 GB closed app.",
+        "Boot reaps a stale standalone Next before attach and requires /api/olympus/ping — no infinite loading.",
+        "Settings: Advanced drawers for the model matrix and diagnostics; Simple hides trial/ceiling/diagnostic cards; guard off stays.",
+        "OpenCode 2.4.6; 7badger :3046 and subalchemy :3031 previews fixed; runtime 77/77."
+      ]
+    },
     {
       "version": "0.1.35",
       "date": "2026-12-08",
