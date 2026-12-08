@@ -39,7 +39,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnOpencode, freeTierPreflight, authLaneCensus, resolveWorkspaceLane, ensureOpencodeDbHealthy } from '@/lib/opencode-spawn';
-import { killProcessGroup, listProcesses, reapOrphanProcesses, terminateProcessGroup } from '@/lib/process-group';
+import { reapOrphanProcesses } from '@/lib/process-group';
+import { killTree, terminateTree, isAlive as isTreePidAlive } from '@/lib/process-tree';
+import { reapOrphanedMcpProcesses } from '@/lib/owned-processes';
 import { loadBenchmarkConfig, appendBenchmarkEntry } from '@/lib/benchmarks';
 import { identityFor, rememberSessionAgent, type AgentScope, type SessionAgent } from '@/lib/benchmark-attribution';
 import { LLM_STRATEGIES } from '@/lib/model-strategies';
@@ -81,7 +83,7 @@ const SESSION_MAP_FILE = path.join(OLYMPUS_HOME, 'opencode-sessions.json');
 const PROVIDERS_FILE = path.join(OLYMPUS_HOME, 'llm-providers.json');
 
 const DEFAULT_PORT = 3777;
-const PORT_SCAN = 5;                        // try up to N ports after the default
+const PORT_SCAN = 0;                        // v0.1.38 — ONE port (3777); never grow a second fleet
 const SERVER_READY_TIMEOUT_MS = 60_000;     // serve boot is ~2s; 60s is generous
 const SERVER_PROBE_TIMEOUT_MS = 2_500;
 const REQUEST_TIMEOUT_MS = 15_000;          // default per-API-call timeout
@@ -906,22 +908,20 @@ export function invalidateServer() {
  * (~5s) against the fresh opencode.json. THE STRATEGY RESPECTS THE CONFIG.
  */
 function performWarmServerKill(reason: string): void {
-  const killTree = (pid: number) => {
-    // The serve is detached: its process group owns the MCP children.
-    // v0.0.98-11 — group SIGTERM, then SIGKILL after 5s; the old single-PID
-    // signal left `uvx mcp-server-git` children alive for 2,600s+.
-    killProcessGroup(pid, 'SIGTERM');
-    const timer = setTimeout(() => killProcessGroup(pid, 'SIGKILL'), 5_000);
+  const killServeTree = (pid: number) => {
+    // v0.1.38 — the tree, not the group. OpenCode's MCP children are their
+    // own process-group leaders; only the PPID walk reaches them.
+    const killed = killTree(pid, 'SIGTERM');
+    const timer = setTimeout(() => killTree(pid, 'SIGKILL'), 5_000);
     timer.unref?.();
+    console.log(`[opencode-session] ${reason} — warm serve tree ${pid} SIGTERM (${killed.length} process(es); the next prompt cold-starts on the fresh config)`);
   };
   if (serverChild && serverChild.exitCode === null && serverChild.signalCode === null) {
-    killTree(serverChild.pid ?? 0);
-    console.log(`[opencode-session] ${reason} — warm serve process group SIGTERM (the next prompt cold-starts on the fresh config)`);
+    killServeTree(serverChild.pid ?? 0);
   } else {
     const pidFile = readPidFile();
     if (pidFile && pidFile.pid !== process.pid && isProcessAlive(pidFile.pid) && isOpencodeProcess(pidFile.pid)) {
-      killTree(pidFile.pid);
-      console.log(`[opencode-session] ${reason} — adopted serve ${pidFile.pid} process group SIGTERM`);
+      killServeTree(pidFile.pid);
     }
   }
   removePidFile();
@@ -985,13 +985,13 @@ function nextPort(start: number): number {
 
 /** True when /proc/<pid>/cmdline contains "opencode" (guards against killing
  *  an unrelated process that happens to own the port). */
+/** Read a process command line from /proc (Linux); empty when unavailable. */
+function processCmdline(pid: number): string {
+  try { return fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').replace(/\0/g, ' ').trim(); } catch { return ''; }
+}
+
 function isOpencodeProcess(pid: number): boolean {
-  try {
-    const cmdline = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8');
-    return cmdline.includes('opencode');
-  } catch {
-    return false;
-  }
+  return processCmdline(pid).includes('opencode');
 }
 
 /** Find the PID listening on a TCP port. lsof first, ss as fallback. */
@@ -1020,11 +1020,13 @@ async function killStaleServe(pid: number, reason: string): Promise<boolean> {
     console.log(`[opencode-session] NOT killing pid ${pid} (${reason}) — not an opencode process`);
     return false;
   }
-  console.log(`[opencode-session] Killing stale opencode serve process group (pid ${pid}) — ${reason}`);
-  // v0.0.98-11 — the group owns the MCP children; terminate both.
-  const gone = await terminateProcessGroup(pid, 4_000);
-  if (!gone) console.log(`[opencode-session] WARNING: process group ${pid} ignored SIGKILL`);
-  return gone;
+  console.log(`[opencode-session] Killing stale opencode serve process tree (pid ${pid}) — ${reason}`);
+  // v0.1.38 — the PPID tree, not the process group (MCP children lead their
+  // own groups). `terminateTree` also reports the measured reclaim.
+  const tree = await terminateTree(pid, 4_000);
+  if (!tree.gone) console.log(`[opencode-session] WARNING: tree ${pid} has survivors after SIGKILL`);
+  console.log(`[opencode-session] stale serve tree ${pid}: ${tree.killed.length} process(es), ${tree.freedMb} MB freed`);
+  return tree.gone;
 }
 
 /**
@@ -1044,6 +1046,9 @@ export async function ensureServer(): Promise<ServerInfo> {
     try {
       const reaped = reapOrphanProcesses('uvx mcp-server-git', 1_800);
       if (reaped.length > 0) console.log(`[opencode-session] reaped ${reaped.length} orphaned MCP child(ren): ${reaped.map((p) => p.pid).join(', ')}`);
+      // v0.1.38 — every MCP name, tree-aware, foreign-CLI-safe.
+      const mcp = await reapOrphanedMcpProcesses();
+      if (mcp.killed.length > 0) console.log(`[opencode-session] reaped ${mcp.killed.length} orphaned MCP process(es) (${mcp.freedMb} MB): ${mcp.killed.join(', ')}`);
     } catch { /* best effort */ }
   }
 
@@ -1121,16 +1126,28 @@ export async function ensureServer(): Promise<ServerInfo> {
       }
       if (probe.status === 401) {
         const ownerPid = findPortOwnerPid(port);
-        if (ownerPid) {
-          await killStaleServe(ownerPid, `orphaned password-protected serve on port ${port} (401)`);
-          continue; // re-probe the same port — the owner is gone now
+        if (ownerPid && pidFile?.pid === ownerPid) {
+          await killStaleServe(ownerPid, `stale OLYMPUS serve on port ${port} (401)`);
+          continue; // re-probe the same port — our stale owner is gone now
         }
+        throw new Error(
+          `port ${port} is held by a password-protected opencode serve (pid ${ownerPid ?? 'unknown'}) that is not this app's — ` +
+          'close that session or set OLYMPUS_OPENCODE_PORT to a free port',
+        );
       }
       if (i < PORT_SCAN) port = nextPort(port);
     }
 
-    // No live server — spawn one (the only cold start).
+    // No live server — spawn one (the only cold start). v0.1.38: never scan
+    // to a new port. A foreign listener on 3777 is named, not bypassed.
     port = startPort;
+    const occupied = findPortOwnerPid(startPort);
+    if (occupied && occupied !== process.pid) {
+      throw new Error(
+        `port ${startPort} is held by pid ${occupied} (${processCmdline(occupied) || 'unknown command'}) — ` +
+        'refusing to spawn a second serve; close the owner or set OLYMPUS_OPENCODE_PORT',
+      );
+    }
     let lastError: string | null = null;
     for (let attempt = 0; attempt <= PORT_SCAN; attempt++) {
       try {
@@ -1291,15 +1308,61 @@ export async function respondToPermission(
   return res.ok;
 }
 
+export interface CleanupResult {
+  killed: number[];
+  freedMb: number;
+  gone: boolean;
+}
+
+/** The live serve PID this process can safely own (never a foreign CLI). */
+function servePid(): number | null {
+  if (serverChild && serverChild.pid && isTreePidAlive(serverChild.pid)) return serverChild.pid;
+  const pidFile = readPidFile();
+  if (!pidFile || pidFile.pid === process.pid || !isTreePidAlive(pidFile.pid)) return null;
+  try {
+    const cwd = fs.readlinkSync(`/proc/${pidFile.pid}/cwd`);
+    if (cwd.startsWith(OLYMPUS_HOME) || cwd.startsWith(VAULT_ROOT)) return pidFile.pid;
+  } catch { /* not Linux / gone */ }
+  return null;
+}
+
+/**
+ * v0.1.38 — THE REAL CLEANUP. The old function signalled the serve and left
+ * its MCP children (each its own pgid) alive. This awaits the full tree death
+ * and returns the measured reclaim, so hibernate can prove what it freed.
+ */
+export async function cleanupServerAsync(): Promise<CleanupResult> {
+  pendingStrategyKill = false;
+  abortActiveRuns('warm server reset');
+  const pid = servePid();
+  let result: CleanupResult = { killed: [], freedMb: 0, gone: true };
+  if (pid) {
+    result = await terminateTree(pid, 5_000);
+    console.log(`[opencode-session] cleanupServerAsync: tree ${pid} — ${result.killed.length} process(es), ${result.freedMb} MB freed, gone=${result.gone}`);
+  }
+  removePidFile();
+  releaseServerLock();
+  if (serverLogFd !== null) {
+    try { fs.closeSync(serverLogFd); } catch {}
+    serverLogFd = null;
+  }
+  serverChild = null;
+  serverPromise = null;
+  return result;
+}
+
 export function cleanupServer() {
   // #175: a reset kills the serve under live runs — abort them with a name.
   pendingStrategyKill = false;
   abortActiveRuns('warm server reset');
-  if (serverChild && serverChild.exitCode === null && serverChild.signalCode === null) {
-    const pid = serverChild.pid ?? 0;
-    killProcessGroup(pid, 'SIGTERM');
-    const timer = setTimeout(() => killProcessGroup(pid, 'SIGKILL'), 5_000);
+  const pid = servePid();
+  if (pid) {
+    // v0.1.38 — the tree, not the process group: OpenCode spawns every MCP
+    // child as its own group leader, so `kill(-servePid)` never reached them.
+    const killed = killTree(pid, 'SIGTERM');
+    const timer = setTimeout(() => killTree(pid, 'SIGKILL'), 5_000);
     timer.unref?.();
+    console.log(`[opencode-session] cleanupServer: tree ${pid} signalled (${killed.length} process(es))`);
   }
   removePidFile();
   releaseServerLock();

@@ -21,7 +21,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { activeRunCount, cleanupServer, waitForActiveRuns } from '@/lib/opencode-session';
+import { activeRunCount, cleanupServerAsync, waitForActiveRuns } from '@/lib/opencode-session';
+import { reapOrphanedMcpProcesses } from '@/lib/owned-processes';
 import { list, stop } from '@/lib/dev-server-manager';
 import { pruneHibernationPlan } from '@/lib/hibernation';
 import { getActiveProjectSlug } from '@/lib/project-context';
@@ -70,21 +71,22 @@ export async function POST(req: NextRequest) {
       }, { status: 409 });
     }
 
-    // 2) Keep the preview when a live hop is in flight (a visual hop may need
-    // it); otherwise stop every managed dev server and record the list for the
-    // wake restore.
+    // 2) Keep a preview ONLY while a hop is actively in flight. A campaign
+    // that is live between hops does not need the preview; stopping it is the
+    // reclaim that makes hibernate worth anything. v0.1.38.
     const hop = liveHopNeedsPreview();
     const forceFree = body?.forceFree === true;
-    const keepPreview = forceFree ? false : (body?.keepPreview === true || hop.keep || hop.campaignLive);
-    // v0.1.1 — a live campaign owns the OpenCode/MCP server. Stopping it here
-    // cut the hop's transport and turned every hibernate into a park.
-    const keepChat = forceFree ? false : hop.campaignLive;
+    const keepPreview = forceFree ? false : (body?.keepPreview === true || hop.keep);
+    // v0.1.38 — the app chat/MCP fleet is independent of the walker's lane
+    // serve. A live campaign no longer pins the app fleet; only an in-flight
+    // hop (which may be using the same warm serve) keeps it.
+    const keepChat = forceFree ? false : hop.keep;
     const stopped: string[] = [];
     const kept: string[] = [];
     try {
       for (const server of await list()) {
         if (!(server.state === 'running' || server.state === 'starting' || server.running)) continue;
-        if (keepPreview || hop.campaignLive) { kept.push(server.slug); continue; }
+        if (keepPreview) { kept.push(server.slug); continue; }
         try {
           const result = await stop(server.slug);
           if (result.ok) stopped.push(server.slug);
@@ -92,11 +94,15 @@ export async function POST(req: NextRequest) {
       }
     } catch { /* dev servers are best-effort; the chat cleanup still runs */ }
 
+    // Wake restores only the active project, and only if it was actually
+    // stopped. Every other preview comes back on demand (no 3x2.5s loop).
+    const restore = hop.slug && stopped.includes(hop.slug) ? [hop.slug] : [];
     try {
       fs.mkdirSync(path.dirname(DEVSERVERS_FILE()), { recursive: true });
       fs.writeFileSync(DEVSERVERS_FILE(), JSON.stringify({
         stopped,
         kept,
+        restore,
         keepPreview,
         hop,
         at: new Date().toISOString(),
@@ -107,21 +113,31 @@ export async function POST(req: NextRequest) {
     // the WAL is checkpointed and the local embedding model is unloaded.
     pauseRetrievalIndexing('hibernate');
 
-    // 4) The chat/MCP fleet is idle now. Stop it — unless a live campaign
-    // needs the same server for its next hop.
-    if (!keepChat) cleanupServer();
+    // 4) The chat/MCP fleet is idle now. Stop its TREE (serve + every MCP
+    // child) and reap any orphan the crash left behind. The measured reclaim
+    // is the truth the HUD/notification shows. v0.1.38.
+    const cleanup = keepChat
+      ? { killed: [] as number[], freedMb: 0, gone: true }
+      : await cleanupServerAsync();
+    const reaped = keepChat
+      ? { killed: [] as number[], freedMb: 0, orphans: 0 }
+      : await reapOrphanedMcpProcesses();
+    const freedMb = cleanup.freedMb + reaped.freedMb;
     return NextResponse.json({
       ok: true,
       stopped: true,
       waitedMs: Date.now() - started,
       devServers: stopped,
       kept,
+      restore,
       keepPreview,
       hop,
       keptChat: keepChat,
+      killed: [...cleanup.killed, ...reaped.killed],
+      freedMb,
       note: keepPreview
-        ? (keepChat ? 'The live campaign keeps chat/MCP and the preview; the window sleeps without parking the walk.' : 'Chat/MCP stopped; the preview stays because a live hop is in flight.')
-        : 'Chat/MCP and idle preview servers stopped; they restart on demand/wake.',
+        ? (keepChat ? 'The live hop keeps chat/MCP and the preview; the window sleeps without parking the walk.' : 'Chat/MCP stopped; the preview stays because a live hop is in flight.')
+        : 'Chat/MCP tree and idle preview servers stopped; the active preview restores on wake, the rest on demand.',
     });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e?.message || String(e) }, { status: 500 });

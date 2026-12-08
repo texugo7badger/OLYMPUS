@@ -108,7 +108,7 @@ setInterval(()=>{},1000);`;
     expect('the spawn veto is policy-driven (live process never replaced)', /decideWatchdog/.test(main) && /processAlive/.test(main) && /activeTurn/.test(main));
     expect('the watchdog is single-flight', /watchdogBusy/.test(main) && /finally[\s\S]{0,120}watchdogBusy = false/.test(main));
     expect('the boot-health record is written', /BOOT_HEALTH_FILE/.test(main) && /writeBootHealth/.test(main));
-    expect('the warm-serve kill signals the group', /killProcessGroup\(serverChild/.test(sess) || /killProcessGroup\(pid/.test(sess));
+    expect('the warm-serve kill signals the whole tree', /killTree\(pid, 'SIGTERM'\)/.test(sess) || /terminateTree\(/.test(sess));
     expect('the serve reaps orphan MCP children', /reapOrphanProcesses\('uvx mcp-server-git'/.test(sess));
     expect('the boot-health API reads the record + probes', /boot-health\.json/.test(route) && /isPortListening/.test(route));
     // v0.1.6 — Boot health moved from Logs to Settings → System & release.

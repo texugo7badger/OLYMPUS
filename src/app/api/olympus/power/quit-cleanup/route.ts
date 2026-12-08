@@ -12,7 +12,7 @@ import { NextResponse } from 'next/server';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cleanupServer } from '@/lib/opencode-session';
+import { cleanupServerAsync } from '@/lib/opencode-session';
 import { list, stop } from '@/lib/dev-server-manager';
 import { listSupervisors, stopSupervisor } from '@/lib/hop-runtime/supervisor';
 import { shutdownHopServers, reapOrphanHopServers } from '@/lib/hop-runtime/warm-server';
@@ -57,7 +57,7 @@ export async function POST() {
       }
     }
   } catch { /* best effort */ }
-  cleanupServer();
+  cleanupServerAsync().catch(() => { /* the quit is already in motion */ });
   try { fs.unlinkSync(path.join(home, 'hibernation-devservers.json')); } catch { /* none */ }
   return NextResponse.json({ ok: true, stopped, failures });
 }

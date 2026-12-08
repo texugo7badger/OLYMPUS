@@ -42,6 +42,55 @@ function cwd(pid) {
 function alive(pid) {
   try { process.kill(pid, 0); return true; } catch { return false; }
 }
+
+// v0.1.38 — the MCP fleet is part of the owned tree. OpenCode spawns every
+// MCP child as its own process-group leader, so the old preview-only census
+// left them alive. The ancestor guard protects a live foreign OpenCode CLI.
+const MCP_RE = /(?:mcp-craft-launch\.mjs|@playwright\/mcp|playwright-mcp|server-github|mcp-nakkas\.mjs|context7-mcp|server-memory|server-filesystem|server-sequential-thinking|sequential-thinking[\/\\]dist|mcp-server-git|mcp-compressor)/i;
+const OPENCODE_RE = /(^|[\s/])opencode(\.exe)?($|\s)/i;
+function mcpName(a) {
+  if (/playwright/i.test(a)) return 'playwright';
+  if (/server-github|mcp-compressor/i.test(a)) return 'github';
+  if (/context7/i.test(a)) return 'context7';
+  if (/nakkas/i.test(a)) return 'nakkas';
+  if (/mcp-server-git/i.test(a)) return 'git';
+  if (/server-memory/i.test(a)) return 'memory';
+  if (/server-filesystem/i.test(a)) return 'filesystem';
+  if (/sequential-thinking/i.test(a)) return 'sequential-thinking';
+  if (/mcp-craft/i.test(a)) return 'olympus-craft';
+  return 'mcp';
+}
+function parentPid(pid) {
+  try {
+    const raw = fs.readFileSync(`/proc/${pid}/stat`, 'utf-8');
+    const rest = raw.slice(raw.lastIndexOf(')') + 2).split(' ');
+    return Number(rest[1]) || 0;
+  } catch { return 0; }
+}
+function ourServePid() {
+  try {
+    const raw = readJson(path.join(HOME, 'opencode-server.pid'), null);
+    return Number(raw?.pid) || 0;
+  } catch { return 0; }
+}
+function hasForeignCliAncestor(pid) {
+  const ours = ourServePid();
+  let current = pid;
+  const seen = new Set();
+  while (current > 1 && !seen.has(current)) {
+    seen.add(current);
+    const parent = parentPid(current);
+    if (!parent || parent <= 1) break;
+    if (parent === ours) return false;
+    if (OPENCODE_RE.test(cmd(parent))) {
+      const pcwd = cwd(parent);
+      const ownedCwd = pcwd.startsWith(VAULT + path.sep) || pcwd.startsWith(DATA + path.sep);
+      if (!ownedCwd) return true;
+    }
+    current = parent;
+  }
+  return false;
+}
 function owned(pid) {
   if (!Number.isFinite(pid) || pid <= 1) return false;
   if (pid === process.pid || pid === process.ppid) return false;
@@ -56,6 +105,8 @@ function owned(pid) {
     } catch { /* fall through */ }
     return true;
   }
+  // v0.1.38 — never kill a fleet owned by a live foreign OpenCode CLI.
+  if (hasForeignCliAncestor(pid)) return false;
   // Never touch the user's foreign OpenCode harness from ~/Projects/olympus.
   if (c.startsWith(path.join(os.homedir(), 'Projects', 'olympus'))) return false;
   if (a.includes(`${path.join(os.homedir(), 'Projects', 'olympus')}/node_modules`) && !a.includes('/OLYMPUS-VAULT/')) return false;
@@ -108,6 +159,9 @@ function collect() {
     if (!inProject) continue;
     if (/next-server|next dev|static-preview-server|playwright|chrome-headless|chromium|walk-lane/.test(a)) {
       add(pid, `child:${path.basename(c || 'project')}`);
+    }
+    if (MCP_RE.test(a) && !hasForeignCliAncestor(pid)) {
+      add(pid, `mcp:${mcpName(a)}`);
     }
   }
   return [...targets.entries()].map(([pid, reason]) => {

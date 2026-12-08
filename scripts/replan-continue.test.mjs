@@ -63,7 +63,13 @@ async function main() {
   expect('R6: Continue focuses the terminal when replanning', /d\?\.replan/.test(parthenon) && /olympus:focus-terminal/.test(parthenon) && /parthenon\.askReplan/.test(parthenon), 'UI does not focus Apollo');
 
   const hibernate = src('src/app/api/olympus/chat/hibernate/route.ts');
-  expect('H1: a live campaign keeps its OpenCode/MCP server through hibernate', /campaignLive/.test(hibernate) && /keepChat/.test(hibernate) && /if \(!keepChat\) cleanupServer\(\)/.test(hibernate), 'hibernate still kills the live campaign server');
+  expect(
+    'H1: hibernate stops the app chat/MCP fleet between hops and keeps it for an in-flight hop',
+    /const keepChat = forceFree \? false : hop\.keep;/.test(hibernate)
+      && /cleanupServerAsync\(\)/.test(hibernate)
+      && !/keepChat = .*campaignLive/.test(hibernate),
+    'hibernate still pins the app fleet to a campaign that is only live between hops',
+  );
   expect('H2: the window controls show when the preload window API exists', /window\.olympus\?\.window/.test(src('src/components/olympus/status-bar.tsx')), 'controls still gated on isElectron');
 
   console.log(failures === 0 ? '\nreplan-continue: PASS' : `\nreplan-continue: ${failures} FAIL`);
