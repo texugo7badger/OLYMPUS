@@ -115,9 +115,9 @@ const PKG_VERSION = (() => {
 function memoryScopeArgs() {
   if (process.env.OLYMPUS_MEMORY_SCOPE === 'off') return null;
   if (process.platform !== 'linux') return null;
-  const high = process.env.OLYMPUS_MEMORY_HIGH || '6G';
-  const max = process.env.OLYMPUS_MEMORY_MAX || '8G';
-  const swap = process.env.OLYMPUS_MEMORY_SWAP_MAX || '2G';
+  const high = process.env.OLYMPUS_MEMORY_HIGH || '4G';
+  const max = process.env.OLYMPUS_MEMORY_MAX || '6G';
+  const swap = process.env.OLYMPUS_MEMORY_SWAP_MAX || '1G';
   try {
     const probe = spawnSync('systemd-run', [
       '--user', '--scope', '--quiet', '--collect',
@@ -129,6 +129,45 @@ function memoryScopeArgs() {
   } catch {
     return null;
   }
+}
+
+/**
+ * v0.1.39 — every heavy lane gets its own cgroup. The app has
+ * `memoryScopeArgs()`; the CLI and the test lane get the same treatment with
+ * tighter ceilings (4G max each, 4G reserved for GNOME/Firefox/WPE). A lane
+ * that exceeds its ceiling is killed by the kernel, never the desktop. Returns
+ * the systemd-run prefix (without the command) or null when unavailable.
+ */
+function laneScopeArgs({ slice, high, max, swap, env = {} }) {
+  if (process.env.OLYMPUS_MEMORY_SCOPE === 'off') return null;
+  if (process.platform !== 'linux') return null;
+  try {
+    const probe = spawnSync('systemd-run', [
+      '--user', '--scope', '--quiet', '--collect',
+      '-p', `MemoryHigh=${high}`, '-p', `MemoryMax=${max}`, '-p', `MemorySwapMax=${swap}`,
+      'true',
+    ], { stdio: 'ignore', timeout: 4_000 });
+    if (probe.status !== 0) return null;
+    return {
+      bin: 'systemd-run',
+      args: [
+        '--user', '--scope', '--quiet', '--collect',
+        `--slice=${slice}`,
+        '-p', `MemoryHigh=${high}`, '-p', `MemoryMax=${max}`, '-p', `MemorySwapMax=${swap}`,
+        '-p', 'ManagedOOMMemoryPressure=auto', '-p', 'ManagedOOMMemoryPressureLimit=60%',
+        ...Object.entries(env).map(([k, v]) => `--setenv=${k}=${v}`),
+        '--',
+      ],
+    };
+  } catch {
+    return null;
+  }
+}
+
+function runScoped(command, args, { cwd, env = process.env } = {}) {
+  const r = spawnSync(command, args, { stdio: 'inherit', cwd, env });
+  if (r.error) fail(`failed to launch ${command}: ${r.error.message}`);
+  return r.status ?? 1;
 }
 
 // ─── Banner ──────────────────────────────────────────────────────────────────
@@ -163,6 +202,11 @@ ${c.bold}Commands:${c.reset}
   ${c.gold}install${c.reset}               Run the interactive installer (creates ~/.olympus, ~/OLYMPUS-VAULT)
   ${c.gold}init${c.reset}                  Alias for \`install\` (backward compat)
   ${c.gold}doctor${c.reset}                Run the 68-point installation health check
+  ${c.gold}cleanup${c.reset}               Stop OLYMPUS-owned workloads. ${c.dim}--dry-run --deep --json${c.reset}
+                          ${c.gray}--tests${c.reset} Playwright/next-dev test lane
+                          ${c.gray}--mcp${c.reset} idle MCP fleets · ${c.gray}--files${c.reset} old logs/temp
+                          ${c.gray}--include-cli${c.reset} other CLI sessions (never this one)
+  ${c.gold}run${c.reset} --lane test -- <cmd> Run a heavy lane under the cross-process lock + cgroup
   ${c.gold}dev${c.reset}                   Launch the OLYMPUS Electron desktop window (spawns Next.js internally)
   ${c.gold}start${c.reset}                 Alias for \`dev\`
   ${c.gold}build${c.reset}                 Build a standalone desktop installer (.AppImage)
@@ -184,6 +228,8 @@ ${c.bold}Examples:${c.reset}
   ${c.dim}olympus dev${c.reset}                                     ${c.gray}# Launch the OLYMPUS desktop window${c.reset}
   ${c.dim}olympus build${c.reset}                                   ${c.gray}# Build a standalone installer${c.reset}
   ${c.dim}olympus apply-strategy go-budget${c.reset}                ${c.gray}# Switch to the budget strategy${c.reset}
+  ${c.dim}olympus cleanup --dry-run --deep${c.reset}                ${c.gray}# Census test/MCP/files (kills nothing)${c.reset}
+  ${c.dim}olympus run --lane test -- npx playwright test${c.reset} ${c.gray}# One test lane, 4G cgroup${c.reset}
   ${c.dim}olympus apply-strategy zen-balanced${c.reset}             ${c.gray}# Switch to the Zen strategy (pay-as-you-go)${c.reset}
   ${c.dim}olympus refresh-models${c.reset}                              ${c.gray}# Refresh live free model lists${c.reset}
   ${c.dim}olympus opencode${c.reset}                                   ${c.gray}# Launch local OpenCode CLI for authorization${c.reset}
@@ -489,7 +535,10 @@ function startElectron(extraArgs = []) {
     ? [
         '--user', '--scope', '--quiet', '--collect',
         '-p', `MemoryHigh=${scope.high}`, '-p', `MemoryMax=${scope.max}`, '-p', `MemorySwapMax=${scope.swap}`,
+        '-p', 'ManagedOOMMemoryPressure=auto', '-p', 'ManagedOOMMemoryPressureLimit=60%',
+        '--slice=olympus-app.slice',
         '--unit', scopeUnit,
+        '--setenv=OLYMPUS_SCOPED=1', '--setenv=OLYMPUS_SCOPE_SLICE=olympus-app.slice',
         electronExePath, ...electronArgs,
       ]
     : electronArgs;
@@ -670,17 +719,72 @@ function main() {
       // Useful for: authorization (`olympus opencode`), one-off prompts
       // (`olympus opencode run --agent apollo "hello"`), or any other
       // opencode command without needing a global install.
+      //
+      // v0.1.39 — the CLI (serve + every MCP fleet it spawns) runs inside
+      // `olympus-cli.slice` with a 4G ceiling. The pre-v0.1.39 CLI inherited
+      // the terminal's `MemoryMax=infinity` and a runaway MCP fleet could take
+      // the whole host down. `OLYMPUS_MEMORY_SCOPE=off` restores the old path.
       const opencodeBin = findOpencodeBin();
       if (!opencodeBin) {
         fail('OpenCode CLI not found in node_modules/.bin/ — run npm install first');
       }
-      const result = spawnSync(opencodeBin, args, {
-        stdio: 'inherit',
-        cwd: ROOT || undefined,
+      const scope = laneScopeArgs({
+        slice: process.env.OLYMPUS_CLI_SLICE || 'olympus-cli.slice',
+        high: process.env.OLYMPUS_CLI_MEMORY_HIGH || '3G',
+        max: process.env.OLYMPUS_CLI_MEMORY_MAX || '4G',
+        swap: process.env.OLYMPUS_CLI_MEMORY_SWAP_MAX || '1G',
+        env: { OLYMPUS_SCOPED: '1', OLYMPUS_SCOPE_SLICE: process.env.OLYMPUS_CLI_SLICE || 'olympus-cli.slice' },
       });
-      if (result.status !== 0 && result.status !== null) {
-        process.exit(result.status);
+      const status = scope
+        ? runScoped(scope.bin, [...scope.args, opencodeBin, ...args], { cwd: ROOT || undefined, env: process.env })
+        : runScoped(opencodeBin, args, { cwd: ROOT || undefined, env: process.env });
+      if (status !== 0) process.exit(status);
+      return;
+    }
+    case 'run': {
+      // `olympus run --lane test -- <command...>` runs a heavy lane under the
+      // cross-process lane lock AND its own cgroup. Two Playwright runs used to
+      // start concurrently in the same project (workers:1 each) and exhaust
+      // swap; the second run is now refused with the holder's pid.
+      let lane = 'test';
+      let ttl = '3600';
+      const rest = [];
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '--lane' && args[i + 1]) { lane = args[++i]; continue; }
+        if (args[i] === '--ttl' && args[i + 1]) { ttl = args[++i]; continue; }
+        rest.push(args[i]);
       }
+      const sep = rest.indexOf('--');
+      const command = sep >= 0 ? rest.slice(sep + 1) : rest;
+      if (command.length === 0) {
+        fail('usage: olympus run --lane test [--ttl 3600] -- <command...>');
+      }
+      const laneLock = join(ROOT, 'scripts', 'lane-lock.mjs');
+      if (!existsSync(laneLock)) fail(`lane-lock.mjs not found at ${laneLock}`);
+      const result = spawnSync(process.execPath, [
+        laneLock, 'run', '--lane', lane, '--ttl', ttl,
+        '--scope', process.env.OLYMPUS_TEST_SLICE || 'olympus-tests.slice',
+        '--', ...command,
+      ], { stdio: 'inherit', cwd: process.cwd(), env: process.env });
+      if (result.status !== 0) process.exit(result.status ?? 1);
+      return;
+    }
+    case 'cleanup': {
+      // `olympus cleanup [--dry-run] [--tests] [--mcp] [--files] [--deep]
+      //                   [--include-cli] [--json]`
+      // Default keeps the v0.1.38 owned-process rules. `--tests` stops
+      // Playwright/next dev test workloads, `--mcp` stops idle secondary MCP
+      // fleets, `--files` prunes old logs/temp, `--deep` does all three. The
+      // current session is always protected; `--include-cli` only kills OTHER
+      // CLI/serve process trees.
+      const cleanupScript = join(ROOT, 'scripts', 'olympus-cleanup.mjs');
+      if (!existsSync(cleanupScript)) fail(`olympus-cleanup.mjs not found at ${cleanupScript}`);
+      const result = spawnSync(process.execPath, [cleanupScript, ...args], {
+        stdio: 'inherit',
+        cwd: ROOT,
+        env: process.env,
+      });
+      if (result.status !== 0) fail(`olympus cleanup exited with code ${result.status}`, result.status ?? 1);
       return;
     }
     case 'terminal':

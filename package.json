@@ -1,7 +1,7 @@
 {
   "name": "olympus",
-  "version": "0.1.38",
-  "description": "Olympus \u2014 a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
+  "version": "0.1.39",
+  "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
   "license": "AGPL-3.0-or-later",
@@ -133,7 +133,10 @@
     "docs:core-flow": "node scripts/core-flow-svg.mjs",
     "brain:v2": "node scripts/brain-v2.mjs",
     "brain:v2:full": "node scripts/brain-v2.mjs --retrieval",
-    "cleanup": "node scripts/olympus-cleanup.mjs"
+    "cleanup": "node scripts/olympus-cleanup.mjs",
+    "test:lane": "node scripts/lane-lock.test.mjs",
+    "test:host": "npx tsx scripts/host-guard.test.mjs",
+    "test:perf": "node scripts/lane-lock.test.mjs && npx tsx scripts/host-guard.test.mjs"
   },
   "dependencies": {
     "@alloc/quick-lru": "^5.2.0",

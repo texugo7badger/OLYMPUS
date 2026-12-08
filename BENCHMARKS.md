@@ -3,6 +3,35 @@
 ![Benchmarks](public/diagrams/benchmarks.svg)
 
 
+## Host containment — v0.1.39, 2026-12-08
+
+**Measured live cleanup (this host, this release).** The OOM happened with
+OLYMPUS closed; the terminal scope was the owner:
+
+| Signal | Before | After |
+|---|---|---|
+| Host memory used | ~10.9 GB (3 MCP fleets + 2 Playwright runs + `next dev`) | 4.1 GB used / 11 GB available |
+| Swap | 7.5 GB total, **172 kB free** at the OOM | 0 B used |
+| Processes stopped | 38 (fleets `release-truth`/`aime`, 2 Playwright runs, Chromium, `next dev` 1.67 GB) | 0 survivors |
+| Disk free | 11 GB | 19 GB |
+| Terminal scope | `MemoryMax=infinity`, peak 10.8 GB RSS + 5.5 GB swap | 2.8–3.3 GB current; `olympus-cli.slice` capped at 4G for new sessions |
+
+The kernel OOM killed `WPEWebProcess` (3.4 GB) instead of the test workload;
+the fix is cgroup ownership, not a bigger swap file.
+
+**Probes added.** `scripts/lane-lock.test.mjs` (13/13): a different command is
+refused from the same pid, the same command retry is re-entrant, release is
+owner+command checked, a dead holder is reclaimed, a concurrent `run` exits 3,
+cleanup dry-run sees a Playwright process and kills nothing, and an idle MCP
+fleet outside `OLYMPUS_ROOT` is targeted while the app fleet is kept.
+`scripts/host-guard.test.mjs` (8/8): memory/swap/load/cgroup/top fields are
+plausible, the JSONL line is written, and `OLYMPUS_HOST_GUARD=off` disables it.
+
+**Scopes shipped.** App 4G high / 6G max / 1G swap; CLI 3G/4G/1G; tests
+3G/4G/1G; all with `ManagedOOMMemoryPressure=auto` at 60%. **Not claimed:** a
+multi-hour soak under all three lanes at once; the final soak table ships in
+the v0.1.39 GitHub Release body if it is run.
+
 ## Performance hardening — v0.1.38, 2026-12-08
 
 **Measured baseline (before the fix).** The live app and host logs showed:

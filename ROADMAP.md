@@ -1,13 +1,14 @@
 # OLYMPUS Roadmap
 
-**v0.1.38 is the current release** (2026-12-08) — Performance Hardening: the
-MCP fleet is owned as a PPID tree and reaped when its serve dies; one
-`opencode serve` owns 3777; hibernate stops the app chat/MCP tree and measures
-the reclaim; the boot opens on the God Intelligence dashboard; the GPU
-fallback expires; the graph/resource probes are cached/async; previews are
-capped; and the app runs inside a systemd memory scope. No product surface was
-removed: the 3D brain is one click away. Linux x86_64 is the only shipping
-lane; Windows and macOS are deferred.
+**v0.1.39 is the current release** (2026-12-08) — Host Containment & Cleanup:
+the CLI and the test lane run in their own capped slices (3G high / 4G max /
+1G swap), the app defaults to 4G/6G/1G, and every scope asks `systemd-oomd`
+for pressure at 60%; a cross-process test lock and the `permission.ask` hook
+refuse a second concurrent Playwright run; `olympus cleanup` takes
+`--tests/--mcp/--files/--deep` while protecting the current session; the host
+flight recorder writes `~/.olympus/perf/host.jsonl`; GPU crash relaunches stay
+inside the app cgroup. Linux x86_64 is the only shipping lane; Windows and
+macOS are deferred.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and

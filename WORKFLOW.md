@@ -514,6 +514,30 @@ window, reference docs) and `curar agora` posts the 7-stage heartbeat. The
 learning rows animate on a fresh poll; the detail box is the shared
 `LearningDetailModal`.
 
+## Host containment (v0.1.39)
+
+- **Cleanup command.** `olympus cleanup` keeps the v0.1.38 owned-tree rules;
+  `--tests` stops Playwright/Chromium/test-spawned `next dev`, `--mcp` stops
+  MCP fleets outside this session/app root, `--files` prunes old logs/temp and
+  dead pid files, and `--deep` is all three. `--include-cli` stops OTHER
+  OpenCode trees; the caller's ancestors and the app serve are always
+  protected. Always start with `--dry-run`.
+- **One test lane.** `olympus run --lane test -- <command>` acquires the
+  cross-process lock, runs inside `olympus-tests.slice` (3G/4G/1G) and
+  releases on exit. The `permission.ask` hook refuses a second concurrent test
+  command from any session; the same command retry is re-entrant.
+- **CLI scope.** `olympus opencode` runs in `olympus-cli.slice` (3G/4G/1G)
+  instead of inheriting the terminal's unlimited `MemoryMax`.
+- **App scope.** The launcher defaults to 4G high / 6G max / 1G swap and all
+  scopes request `ManagedOOMMemoryPressure=auto` at 60%. `OLYMPUS_MEMORY_SCOPE=off`
+  restores a direct launch.
+- **Flight recorder.** `~/.olympus/perf/host.jsonl` gets one line every 15s
+  (memory, swap, load, cgroup usage, top RSS); it rotates at 8 MB.
+  `OLYMPUS_HOST_GUARD=off` disables it.
+- **Scoped relaunch.** `OLYMPUS_SCOPED=1` (set by the launcher) sends GPU /
+  renderer crash relaunches back through `systemd-run` with the same slice and
+  limits, so a crash loop cannot escape the cgroup.
+
 ## Performance hardening (v0.1.38)
 
 - **Boot.** The default left pane is the God Intelligence dashboard. The 3D

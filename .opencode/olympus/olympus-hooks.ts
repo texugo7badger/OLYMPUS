@@ -48,6 +48,7 @@ import type { PluginInput } from "@opencode-ai/plugin";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { execFileSync } from "node:child_process";
 // #181: the shared pricing module — live catalog first, the pinned 2026-09-28
 // snapshot as FALLBACK only. estimateSpendUsd() below delegates here; the
 // old in-file MODEL_PRICING_USD_PER_1M table moved into this module verbatim.
@@ -285,6 +286,65 @@ interface ToolOutput {
 interface PermissionEvent {
   tool: string;
   args: unknown;
+}
+
+// v0.1.39 — one heavy test lane at a time. Two Playwright runs + their
+// `next dev` webServers started concurrently and exhausted swap (the
+// 2026-12-08 host OOM). The lock is cross-process (scripts/lane-lock.mjs), so
+// it also stops a run started from a second terminal. The current session is
+// the holder; tool.execute.after releases it.
+const TEST_LANE_RE = /\b(?:playwright\s+(?:test|run|install|codegen)|npx\s+playwright|npm\s+(?:run\s+)?(?:test|e2e)|pnpm\s+(?:run\s+)?(?:test|e2e)|yarn\s+(?:run\s+)?(?:test|e2e)|vitest|jest|next\s+dev|battery|soak)\b/i;
+function bashCommand(args: unknown): string {
+  if (!args || typeof args !== "object") return "";
+  const command = (args as ToolArgs).command;
+  return typeof command === "string" ? command : "";
+}
+function laneLockScript(): string | null {
+  const starts = [process.env.OLYMPUS_ROOT, process.cwd()].filter(Boolean) as string[];
+  for (const start of starts) {
+    let dir = start;
+    for (let i = 0; i < 4; i++) {
+      const candidate = path.join(dir, "scripts", "lane-lock.mjs");
+      if (fs.existsSync(candidate)) return candidate;
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  }
+  return null;
+}
+function acquireTestLane(command: string): { ok: boolean; reason?: string } {
+  if (!TEST_LANE_RE.test(command)) return { ok: true };
+  const script = laneLockScript();
+  if (!script) return { ok: true };
+  try {
+    const raw = execFileSync(process.execPath, [
+      script, "acquire", "--lane", "test", "--ttl", "7200",
+      "--pid", String(process.pid), "--cmd", command.slice(0, 240), "--json",
+    ], { encoding: "utf-8", timeout: 4_000 });
+    const parsed = JSON.parse(raw) as { ok?: boolean; reason?: string };
+    return parsed.ok ? { ok: true } : { ok: false, reason: parsed.reason };
+  } catch (err: any) {
+    // Exit 3 is the busy lane; anything else is lock infrastructure, which
+    // must never block legitimate work.
+    if (err?.status === 3) {
+      try {
+        const parsed = JSON.parse(String(err.stdout || "{}"));
+        return { ok: false, reason: parsed.reason || "test lane busy" };
+      } catch { return { ok: false, reason: "test lane busy" }; }
+    }
+    return { ok: true };
+  }
+}
+function releaseTestLane(command: string): void {
+  if (!TEST_LANE_RE.test(command)) return;
+  const script = laneLockScript();
+  if (!script) return;
+  try {
+    execFileSync(process.execPath, [
+      script, "release", "--lane", "test", "--pid", String(process.pid), "--cmd", command.slice(0, 240), "--json",
+    ], { encoding: "utf-8", timeout: 3_000 });
+  } catch { /* not the holder / infrastructure */ }
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -993,6 +1053,19 @@ export const OlympusHooksPlugin: OlympusHooksPluginFn = async ({
         }
       }
 
+      // v0.1.39 — one heavy test lane at a time. The lock is cross-process,
+      // so a second terminal cannot start a concurrent Playwright run either.
+      if (event.tool === "bash") {
+        const command = bashCommand(event.args);
+        const lane = acquireTestLane(command);
+        if (!lane.ok) {
+          const msg = `Test lane busy — ${lane.reason || "another Playwright/test run is active"}. `
+            + "Wait for it to finish, or inspect with: node scripts/lane-lock.mjs status --lane test";
+          log("warn", `[Olympus] BLOCKED test lane — ${msg}`);
+          return { approved: false, reason: msg };
+        }
+      }
+
       if (!state.isCallimachus) {
         return { approved: undefined };
       }
@@ -1177,6 +1250,9 @@ export const OlympusHooksPlugin: OlympusHooksPluginFn = async ({
      *      "failure" when the dispatch is finalized).
      */
     "tool.execute.after": async (input: ToolInput, output: unknown) => {
+      // v0.1.39 — the test lane is released when the bash call ends (success
+      // or failure), so a crashed run never blocks the next one past its TTL.
+      if (input.tool === "bash") releaseTestLane(bashCommand(input.args));
       const state = getActiveAgent();
       const isError = isToolOutputError(input.tool, output);
       // v0.1.3 — Context7 docs become durable local knowledge instead of

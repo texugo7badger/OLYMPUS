@@ -2,12 +2,15 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> **v0.1.38 · 2026-12-08 · Performance Hardening.** The MCP fleet is owned
-> as a PPID tree, one `opencode serve` owns 3777, hibernate reclaims the tree
-> and measures the freed MB, the boot opens on the God Intelligence dashboard,
-> the GPU fallback expires, the graph/resource probes are cached/async,
-> previews are capped and the app runs inside a systemd memory scope. Linux
-> x86_64 is the only shipping lane; Windows and macOS are deferred.
+> **v0.1.39 · 2026-12-08 · Host Containment & Cleanup.** The CLI and the
+> test lane run in their own capped slices (3G high / 4G max / 1G swap), the
+> app defaults to 4G/6G/1G, and every scope requests `systemd-oomd` pressure
+> at 60%. A cross-process test lock plus the `permission.ask` hook refuses a
+> second concurrent Playwright run; `olympus cleanup --tests/--mcp/--files`
+> stops the runaway workloads while protecting the current session; the host
+> flight recorder writes `~/.olympus/perf/host.jsonl`; GPU crash relaunches
+> stay inside the app cgroup. Linux x86_64 is the only shipping lane; Windows
+> and macOS are deferred.
 >
 > The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
 > keeps the protocol, the gate of record and the declared limits.

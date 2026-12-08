@@ -13,7 +13,7 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.38 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.39 · README.zh.md</sub>
 
 > **v0.1.36 — Close/Reload & Simple Settings。X 调用 app.quit（不再有 1.68 GB 僵尸 Next），启动时先清理孤立 Next 再连接并要求 /api/olympus/ping（无无限加载），Settings 将矩阵/诊断放入 Advanced 折叠，Simple 隐藏 trial/上限。OpenCode 2.4.6；previews :3046/:3031；runtime 77/77。**
 
@@ -308,4 +308,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.38 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.39 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

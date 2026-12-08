@@ -117,8 +117,9 @@ provider reports zero. That is the honest answer, not a free lunch.
 
 ### The MCP surface
 
-- **6 servers / 39 tools** enabled by default (filesystem, memory, git,
-  context7, sequential-thinking, olympus-craft).
+- **7 servers** enabled by default (filesystem, memory, git, context7,
+  sequential-thinking, olympus-craft, github); `brave-search`, `playwright`,
+  `nakkas` and `originkit` are opt-in per lane, never global.
 - Measured by `npm run mcp:audit`; the 128-tool budget is enforced in the
   panel.
 - Heavy servers (rea 207 tools, grafana 79, comfyui 41) are opt-in. They are
@@ -130,16 +131,38 @@ The MCP set follows the job, not a global always-on list:
 
 | Lane | MCPs | Why |
 |---|---|---|
-| Planner (Apollo chat + Apollo hops) | curated six + `github` + `brave-search` when the task needs research | issues/PRs and external evidence without losing the baseline |
-| Execution (Atlas/Hephaestus/Persephone) | curated six (+ `git` in a git lane) | the smallest useful tool surface |
-| Design (Athena) | curated six + `nakkas` + `playwright` | visual work only |
-| QA/integration (Dionysus/Hermes) | curated six + `playwright` | e2e/visual verification only |
+| Planner (Apollo chat + Apollo hops) | curated seven + `brave-search` when the task needs research | issues/PRs and external evidence without losing the baseline |
+| Execution (Atlas/Hephaestus/Persephone) | curated seven | the smallest useful tool surface |
+| Design (Athena) | curated seven + `nakkas` + `playwright` | visual work only |
+| QA/integration (Dionysus/Hermes) | curated seven + `playwright` | e2e/visual verification only |
 
 The root `opencode.json` no longer enables Playwright or OriginKit by default;
 the per-hop manifest enables them for the hop that needs them and is capped at
 8 servers. Fewer tools means fewer schemas in the prompt, a faster first token
 and less chance of choosing the wrong tool — the planner keeps GitHub/Brave,
 the executor does not pay for a browser it will not use.
+
+### Host containment (v0.1.39)
+
+Token cost is not the only budget: an unbounded test lane can freeze the host
+before any model is billed. The 2026-12-08 OOM was two Playwright runs (each
+`workers:1`) plus `next dev` in the terminal scope, with `Free swap = 172 kB`.
+
+- **One test lane.** `scripts/lane-lock.mjs` is a cross-process lock (owner +
+  command checked, stale pid/TTL reclaimed). The Olympus `permission.ask` hook
+  refuses a second concurrent test command; `tool.execute.after` releases it.
+- **Cgroups, not hope.** `olympus opencode` runs in `olympus-cli.slice`
+  (3G/4G/1G), `olympus run --lane test` in `olympus-tests.slice` (3G/4G/1G),
+  the app in `olympus-app.slice` (4G/6G/1G). Every scope sets
+  `ManagedOOMMemoryPressure=auto` at 60%, and 4 GB stays reserved for the
+  desktop (GNOME/Firefox/WPE).
+- **Evidence.** `~/.olympus/perf/host.jsonl` records memory/swap/load, the
+  app's cgroup usage and the top RSS processes every 15s (8 MB, rotates).
+  A freeze now leaves a local trace instead of only a kernel line.
+- **Cleanup.** `olympus cleanup --tests --mcp --files` stops the runaway
+  workloads and prunes old logs/temp; `--deep` is all three. The current
+  session and the app serve are protected by ancestry, and `--include-cli`
+  only touches OTHER sessions.
 
 ### The hop runtime
 

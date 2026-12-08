@@ -1355,7 +1355,7 @@
     },
     "brave-search": {
       "type": "local",
-      "enabled": true,
+      "enabled": false,
       "command": [
         "node",
         "{env:HOME}/.olympus/mcp-cache/node_modules/@brave/brave-search-mcp-server/dist/index.js"

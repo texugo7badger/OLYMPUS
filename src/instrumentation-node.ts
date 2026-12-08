@@ -194,6 +194,23 @@ export async function registerNode() {
     } catch (e: any) { console.error('[olympus-ws] Failed to start:', e.message); }
   });
 
+  // v0.1.39 — HOST FLIGHT RECORDER. The 2026-12-08 freeze left no local
+  // evidence of what grew (the kernel log only said "Free swap = 172 kB").
+  // One JSON line every 15s with memory/swap/load, this app's cgroup usage
+  // and the top RSS processes -> ~/.olympus/perf/host.jsonl (8 MB, rotates).
+  {
+    const g = globalThis as any;
+    if (!g.__olympusHostGuard) {
+      g.__olympusHostGuard = true;
+      void import('./lib/host-guard')
+        .then(({ startHostGuard }) => {
+          const r = startHostGuard();
+          if (r.started) console.log(`[olympus:host-guard] recording to ${r.file}`);
+        })
+        .catch(() => { /* diagnostics only */ });
+    }
+  }
+
   // v0.1.38 — MCP ORPHAN SWEEP. The previous serve's children are detached
   // group leaders; the group-only cleanup left them alive across restarts.
   // The sweep runs once after boot and then once a minute; it skips every

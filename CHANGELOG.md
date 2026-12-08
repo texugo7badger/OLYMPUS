@@ -2,6 +2,36 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.39] — 2026-12-08
+
+### Host Containment & Cleanup — the terminal stops taking the host down
+
+- **Cleanup lanes.** `olympus cleanup` now accepts `--tests` (Playwright,
+  Chromium and test-spawned `next dev`), `--mcp` (idle MCP fleets whose cwd is
+  not this session or the app root), `--files` (logs/temp/dead pid files) and
+  `--deep` (all three). `--include-cli` stops OTHER OpenCode CLI/serve trees;
+  the current session and its ancestors are always protected. `--dry-run`
+  censuses without killing, deleting or rewriting a registry.
+- **One test lane.** `scripts/lane-lock.mjs` is a cross-process, owner+command
+  checked lock with stale-pid/TTL reclaim. `olympus run --lane test -- <cmd>`
+  runs a heavy lane under the lock and the `olympus-tests.slice` cgroup. The
+  Olympus `permission.ask` hook refuses a second concurrent test command and
+  releases the lane on `tool.execute.after`.
+- **CLI cgroup.** `olympus opencode` launches inside `olympus-cli.slice`
+  (3G high / 4G max / 1G swap) instead of inheriting the terminal's
+  `MemoryMax=infinity`. The app defaults to 4G high / 6G max / 1G swap and all
+  scopes set `ManagedOOMMemoryPressure=auto` at 60%.
+- **Flight recorder.** `src/lib/host-guard.ts` appends memory, swap, load,
+  cgroup usage and the top RSS processes to `~/.olympus/perf/host.jsonl` every
+  15s (8 MB, rotates). `OLYMPUS_HOST_GUARD=off` disables it.
+- **Scoped GPU relaunch.** A GPU/renderer crash relaunch goes back through
+  `systemd-run` with the same slice/limits (`OLYMPUS_SCOPED=1`), instead of
+  escaping the app's cgroup.
+- **Measured cleanup.** The live run stopped 38 processes (two Playwright
+  runs, `next dev` 1.67 GB, two idle fleets), moved host memory from ~10.9 GB
+  used to 4.1 GB used (swap 0) and freed 8 GB of disk (npm cache, obsolete
+  `_npx`, old Playwright browsers, config backups).
+
 ## [v0.1.38] — 2026-12-08
 
 ### Performance Hardening — the freeze stops here

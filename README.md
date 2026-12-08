@@ -110,13 +110,16 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.38 — Performance Hardening.** The MCP fleet is owned as a process
-tree, one `opencode serve` owns port 3777, hibernate reclaims the whole tree
-and measures the freed MB, the boot no longer starts in the 3D brain, the
-GPU software fallback expires, previews are capped with a bounded heap, and
-the app runs inside a systemd memory scope. No product surface was removed:
-the 3D brain is one click away. Runtime 74/74; hygiene 9/9. Full history:
-[CHANGELOG.md](CHANGELOG.md).
+**v0.1.39 — Host Containment & Cleanup.** The host OOM of 2026-12-08 came
+from the terminal, not the app: two Playwright runs plus `next dev`, three MCP
+fleets under one serve, and a 7.2 GB terminal scope with `MemoryMax=infinity`.
+This release gives the CLI and the test lane their own 4G cgroups, adds a
+cross-process test-lane lock (`olympus run --lane test`), ships
+`olympus cleanup --tests/--mcp/--files/--deep` (the current session is always
+protected), records host memory/swap/load to `~/.olympus/perf/host.jsonl`, and
+keeps GPU crash relaunches inside the app's cgroup. The live cleanup reclaimed
+**38 processes / ~6.8 GB** and freed **8 GB of disk**. Runtime 74/74; hygiene
+9/9. Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
 

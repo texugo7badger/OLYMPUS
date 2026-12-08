@@ -2328,6 +2328,44 @@ const GPU_FALLBACK_TTL_MS = 24 * 3600_000;
 const GPU_FALLBACK_MAX_LAUNCHES = 5;
 
 /**
+ * v0.1.39 — a crash relaunch must stay inside the app's cgroup. The old
+ * `app.relaunch()` re-exec'd the AppImage directly; when the app was started
+ * by `olympus` inside `systemd-run --scope`, the new process could escape the
+ * memory ceiling and the next GPU crash took the host down with it. When
+ * OLYMPUS_SCOPED=1 (set by bin/olympus.js), relaunch through systemd-run with
+ * the same slice/limits instead.
+ */
+function relaunchPreservingScope(relaunchArgs: string[]): void {
+  const scoped = process.env.OLYMPUS_SCOPED === '1' && process.platform === 'linux';
+  const systemdRun = existsSync('/usr/bin/systemd-run') ? '/usr/bin/systemd-run' : 'systemd-run';
+  if (!scoped) {
+    app.relaunch({ args: relaunchArgs });
+    return;
+  }
+  const slice = process.env.OLYMPUS_SCOPE_SLICE || 'olympus-app.slice';
+  const high = process.env.OLYMPUS_MEMORY_HIGH || '4G';
+  const max = process.env.OLYMPUS_MEMORY_MAX || '6G';
+  const swap = process.env.OLYMPUS_MEMORY_SWAP_MAX || '1G';
+  const target = process.env.APPIMAGE || process.execPath;
+  try {
+    app.relaunch({
+      execPath: systemdRun,
+      args: [
+        '--user', '--scope', '--quiet', '--collect',
+        `--slice=${slice}`,
+        '-p', `MemoryHigh=${high}`, '-p', `MemoryMax=${max}`, '-p', `MemorySwapMax=${swap}`,
+        '-p', 'ManagedOOMMemoryPressure=auto', '-p', 'ManagedOOMMemoryPressureLimit=60%',
+        '--setenv=OLYMPUS_SCOPED=1', `--setenv=OLYMPUS_SCOPE_SLICE=${slice}`,
+        '--', target, ...relaunchArgs,
+      ],
+    });
+  } catch (err) {
+    logError('scoped-relaunch', err);
+    app.relaunch({ args: relaunchArgs });
+  }
+}
+
+/**
  * v0.1.38 — the software fallback is TIME-BOXED. The old marker was a bare
  * ISO string and never expired: two GPU crashes condemned every future launch
  * to software rendering. The marker now carries the app version + launch
@@ -2727,7 +2765,7 @@ if (!gotLock) {
             const args = process.argv.slice(1).filter((a) => a !== '--olympus-safe-mode');
             args.push(GPU_FALLBACK_ARG, '--olympus-safe-mode');
             console.error('[olympus:electron] renderer crashed 3x in 2 min — relaunching in SAFE mode');
-            app.relaunch({ args });
+            relaunchPreservingScope(args);
             app.exit(0);
           } catch (err) {
             logError('safe-mode-relaunch', err);
@@ -2789,10 +2827,7 @@ if (!gotLock) {
             const relaunchArgs = process.argv.slice(1)
               .filter((a) => !a.startsWith('--olympus-disable-gpu'))
               .concat(GPU_FALLBACK_ARG);
-            app.relaunch({
-              execPath: process.env.APPIMAGE || process.execPath,
-              args: relaunchArgs,
-            });
+            relaunchPreservingScope(relaunchArgs);
             app.exit(0);
           } catch (err) {
             logError('gpu-fallback-relaunch', err);
