@@ -10,6 +10,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { ChevronDown, Gauge } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDocVisible } from '@/lib/use-doc-visible';
@@ -31,6 +32,7 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
   const docVisible = useDocVisible();
   const [advice, setAdvice] = useState<Advice | null>(null);
   const [open, setOpen] = useState(false);
+  const [offBusy, setOffBusy] = useState(false);
 
   useEffect(() => {
     // The Parthenon is visible even when another pane owns the keyboard; the
@@ -50,6 +52,24 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
   }, [docVisible]);
 
   if (!advice) return null;
+  const disableGuard = async () => {
+    setOffBusy(true);
+    try {
+      const r = await fetch('/api/olympus/spend-guard', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'config', patch: { enabled: false } }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      setAdvice((a) => (a ? { ...a, blocked: false, binding: 'policy' as const } : a));
+      toast.success('Spend guard off — Eco stays');
+    } catch (e: any) {
+      toast.error(e?.message || 'could not disable the guard');
+    } finally {
+      setOffBusy(false);
+    }
+  };
+
   const tone = advice.walks === 0
     ? 'border-olympus-red/30 bg-olympus-red/5 text-olympus-red'
     : advice.binding === 'cost'
@@ -89,6 +109,16 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
             </>
           )}
           <p>{t('capacity.policy', language, { preview: (advice.ram.previewMb / 1024).toFixed(1) })}</p>
+          {advice.blocked && (
+            <button
+              type="button"
+              onClick={() => void disableGuard()}
+              disabled={offBusy}
+              className="mt-1 rounded border border-olympus-amber-soft/40 bg-olympus-amber-soft/10 px-1.5 py-0.5 text-[8px] text-olympus-amber-soft hover:bg-olympus-amber-soft/20 disabled:opacity-50"
+            >
+              {offBusy ? '…' : 'Turn guard off (keep Eco)'}
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.33 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.34 · README.ja.md</sub>
 
-> **v0.1.33 — Security & Polish。glob を override で 14.0.6 に固定（CVE-2026-144291、dev-only、audit 0）、安全な更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0）、chokidar 6/TS 7 は理由付きで延期、7 つの PR をすべてクローズ、screens SVG のテキスト重なりを修正。Runtime 77/77、OpenCode 2.4.5。**
+> **v0.1.34 — Eco Unblock & Performance。明示的な guard off（Eco のまま、プロバイダーは制限可能）、旧 GO Budget を非表示、GPU を再有効化、/tmp/opencode のテスト preview を掃除（4 つの stray が 13 GB リーク）、AIME を Eco で再開。Next 16.5.1、runtime 77/77。**
 
 ## クイックスタート
 
@@ -76,7 +76,7 @@ OLYMPUS は OpenCode 上に構築されたマルチエージェント AI ワー�
 
 ## 最新リリース
 
-v0.1.33 — Security & Polish。glob を override で 14.0.6 に固定（CVE-2026-144291、dev-only、audit 0）、安全な更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0）、chokidar 6/TS 7 は理由付きで延期、7 つの PR をすべてクローズ、screens SVG のテキスト重なりを修正。Runtime 77/77、OpenCode 2.4.5。
+v0.1.34 — Eco Unblock & Performance。明示的な guard off（Eco のまま、プロバイダーは制限可能）、旧 GO Budget を非表示、GPU を再有効化、/tmp/opencode のテスト preview を掃除（4 つの stray が 13 GB リーク）、AIME を Eco で再開。Next 16.5.1、runtime 77/77。
 
 ## アーキテクチャ概観
 
@@ -308,4 +308,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.33 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.34 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

@@ -588,7 +588,7 @@ export function strategyEntries(): StrategyEntry[] {
   return (Object.keys(LLM_STRATEGIES) as Array<keyof typeof LLM_STRATEGIES>)
     // The legacy alias still applies from an old saved state, but the
     // Settings picker shows the canonical four GO tiers only.
-    .filter((id) => id !== 'go-max-quality')
+    .filter((id) => id !== 'go-max-quality' && id !== 'go-budget')
     .map((id) => {
       const cfg = LLM_STRATEGIES[id];
       return {

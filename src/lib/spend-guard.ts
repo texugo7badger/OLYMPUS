@@ -27,6 +27,8 @@ import {
 
 export interface SpendGuardConfig {
   mode: 'eco' | 'standard' | 'open';
+  /** v0.1.34 — the explicit "guard off, keep Eco" switch. */
+  enabled: boolean;
   monthlyHardPct: number;
   weeklyHardPct: number;
   h5HardPct: number;
@@ -70,6 +72,7 @@ const CAPS_FILE = () => path.join(HOME(), 'cost-caps.json');
 
 const DEFAULTS: Omit<SpendGuardConfig, 'updatedAt'> = {
   mode: 'eco',
+  enabled: true,
   monthlyHardPct: 85,
   weeklyHardPct: 75,
   h5HardPct: 40,
@@ -89,6 +92,7 @@ export function readSpendGuard(): SpendGuardConfig {
   try { raw = JSON.parse(fs.readFileSync(CONFIG_FILE(), 'utf-8')); } catch { /* defaults */ }
   return {
     mode: raw?.mode === 'standard' || raw?.mode === 'open' ? raw.mode : 'eco',
+    enabled: raw?.enabled !== false,
     monthlyHardPct: num(raw?.monthlyHardPct, DEFAULTS.monthlyHardPct, 50, 100),
     weeklyHardPct: num(raw?.weeklyHardPct, DEFAULTS.weeklyHardPct, 40, 100),
     h5HardPct: num(raw?.h5HardPct, DEFAULTS.h5HardPct, 10, 100),
@@ -104,6 +108,7 @@ export function writeSpendGuard(patch: Partial<SpendGuardConfig>): SpendGuardCon
   const current = readSpendGuard();
   const next: SpendGuardConfig = {
     mode: patch.mode === 'standard' || patch.mode === 'open' ? patch.mode : patch.mode === 'eco' ? 'eco' : current.mode,
+    enabled: typeof patch.enabled === 'boolean' ? patch.enabled : current.enabled,
     monthlyHardPct: num(patch.monthlyHardPct, current.monthlyHardPct, 50, 100),
     weeklyHardPct: num(patch.weeklyHardPct, current.weeklyHardPct, 40, 100),
     h5HardPct: num(patch.h5HardPct, current.h5HardPct, 10, 100),
@@ -160,6 +165,12 @@ export function readSpendGuardStatus(now = Date.now()): SpendGuardStatus {
   if (weeklyPct != null && weeklyPct >= config.weeklyHardPct) reasons.push(`provider weekly ${weeklyPct}% >= ${config.weeklyHardPct}%`);
   if (h5Pct != null && h5Pct >= config.h5HardPct) reasons.push(`provider 5h ${h5Pct}% >= ${config.h5HardPct}% (resets ${anchor?.rollingResetAt ?? 'soon'})`);
   const warnings: string[] = [];
+  if (!config.enabled) {
+    // The user's explicit switch: keep the provider numbers visible, but do
+    // not stop a turn/hop. Eco remains the strategy.
+    reasons.length = 0;
+    warnings.push('Spend guard is OFF by the user — Eco remains the strategy; the provider hard stop can still rate-limit.');
+  }
   if (stale) warnings.push('GO console anchor is stale — sync the console for an exact window.');
   if (!anchor) warnings.push('No GO console anchor; the local forward allowance is the only brake.');
   if (monthlyPct != null && monthlyPct >= config.monthlyHardPct - 10) warnings.push(`Monthly ${monthlyPct}% — reserve is nearly gone.`);
@@ -207,6 +218,7 @@ export function spendGuardBlockForProject(project: string | null | undefined): s
     if (strategy === 'local') return null;
     if (String(strategy).startsWith('free-')) return null;
   } catch { /* fall through to the guard */ }
+  if (!readSpendGuard().enabled) return null;
   const status = readSpendGuardStatus();
   if (!status.blocked) return null;
   return `spend-guard: ${status.reasons.join(' · ')} — use a local lane, wait for the reset, or start a trial.`;

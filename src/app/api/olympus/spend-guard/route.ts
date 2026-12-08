@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
     const patch: Partial<SpendGuardConfig> = {};
     if (raw && typeof raw === 'object') {
       if (raw.mode === 'eco' || raw.mode === 'standard' || raw.mode === 'open') patch.mode = raw.mode;
+      if (typeof raw.enabled === 'boolean') patch.enabled = raw.enabled;
       for (const key of ['monthlyHardPct', 'weeklyHardPct', 'h5HardPct', 'monthlyCapUsd', 'forwardMonthlyUsd', 'forwardWeeklyUsd', 'forwardFiveHourUsd'] as const) {
         if (Number.isFinite(Number(raw[key]))) (patch as any)[key] = Number(raw[key]);
       }

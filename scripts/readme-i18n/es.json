@@ -1,6 +1,6 @@
 {
   "tagline": "Bajo coste. Excelente calidad. Local cuando lo necesitas.",
-  "latest": "v0.1.33 — Security & Polish. glob fijado en 14.0.6 por override (CVE-2026-144291, dev-only; audit 0), updates seguros (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0), chokidar 6/TS 7 diferidos con motivo, los 7 PRs cerrados y el SVG de screens sin texto sobre caja. Runtime 77/77; OpenCode 2.4.5.",
+  "latest": "v0.1.34 — Eco Unblock & Performance. Guard off explícito (Eco sigue; el proveedor aún puede limitar), GO Budget legado oculto, GPU reactivada, previews de prueba en /tmp/opencode limpiados (4 strays eran la fuga de 13 GB), AIME retomado en Eco. Next 16.5.1; runtime 77/77.",
   "quickTitle": "Inicio rápido",
   "quickLead": "**Cinco comandos desde un clon limpio hasta la app de escritorio.**",
   "quickAfter": "`npm start` abre OLYMPUS en su propia ventana de escritorio. El primer mensaje de la terminal inicia la sesión warm; todos los siguientes reutilizan el mismo contexto.",

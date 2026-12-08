@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.33 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.34 · README.pt-BR.md</sub>
 
-> **v0.1.33 — Security & Polish. glob fixado em 14.0.6 por override (CVE-2026-144291, dev-only; audit 0), updates seguros (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0), chokidar 6/TS 7 adiados com motivo, os 7 PRs fechados e o SVG de screens sem texto sobre box. Runtime 77/77; OpenCode 2.4.5.**
+> **v0.1.34 — Eco Unblock & Performance. Guard off explícito (Eco continua; o provedor ainda pode limitar), GO Budget legado escondido, GPU reativada, previews de teste em /tmp/opencode limpos (4 strays eram o vazamento de 13 GB), AIME retomado no Eco. Next 16.5.1; runtime 77/77.**
 
 ## Início rápido
 
@@ -76,7 +76,7 @@ A diferença não é um cupão de desconto: são cache hits, routing para a lane
 
 ## Última versão
 
-v0.1.33 — Security & Polish. glob fixado em 14.0.6 por override (CVE-2026-144291, dev-only; audit 0), updates seguros (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0), chokidar 6/TS 7 adiados com motivo, os 7 PRs fechados e o SVG de screens sem texto sobre box. Runtime 77/77; OpenCode 2.4.5.
+v0.1.34 — Eco Unblock & Performance. Guard off explícito (Eco continua; o provedor ainda pode limitar), GO Budget legado escondido, GPU reativada, previews de teste em /tmp/opencode limpos (4 strays eram o vazamento de 13 GB), AIME retomado no Eco. Next 16.5.1; runtime 77/77.
 
 ## Arquitetura num relance
 
@@ -308,4 +308,4 @@ Todos os contribuidores devem aceitar o [Contributor License Agreement (CLA)](CL
 
 </div>
 
-<sub>OLYMPUS v0.1.33 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>
+<sub>OLYMPUS v0.1.34 · Este README está completo em português; o README inglês (`README.md`) é a referência canónica.</sub>

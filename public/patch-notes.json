@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T20:19:10.640454Z",
-  "current": "0.1.33",
+  "updatedAt": "2026-12-08T02:57:24.196072Z",
+  "current": "0.1.34",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.4.5",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.5 passed the full gate on 2026-12-05 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.34",
+      "date": "2026-12-08",
+      "title": "Eco Unblock & Performance",
+      "highlights": [
+        "Explicit guard off (Settings or the Parthenon blocked card) keeps Eco and stops the local guard from blocking turns/hops; the provider can still rate-limit.",
+        "The legacy GO Budget strategy is hidden from the picker and docs; Eco is the only economy tier.",
+        "Hardware acceleration re-enabled (gpu-fallback cleared); test previews under /tmp/opencode are reaped — four strays (one at 88% CPU) were the 13 GB leak. AIME resumed on Eco.",
+        "Next 16.5.1; OpenCode 2.4.5; runtime 77/77; hygiene 9/9."
+      ]
+    },
     {
       "version": "0.1.33",
       "date": "2026-12-07",

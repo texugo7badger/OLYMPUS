@@ -630,8 +630,12 @@ ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
   const ids = entries.map((e) => e.id);
   assert.deepEqual(
     ids.filter((id) => id.startsWith('go-')),
-    ['go-ultra', 'go-quality', 'go-balanced', 'go-budget', 'go-eco'],
+    ['go-ultra', 'go-quality', 'go-balanced', 'go-eco'],
   );
+  // v0.1.34 — the legacy budget tier is hidden from the picker, but still
+  // resolves an old saved state.
+  assert.equal(ids.includes('go-budget'), false);
+  assert.ok(strategies.LLM_STRATEGIES['go-budget']);
   const go = strategies.resolveStrategyGods('go-balanced', 'go');
   const plus = strategies.resolveStrategyGods('go-balanced', 'go-plus');
   assert.equal(go.hephaestus, 'opencode-go/deepseek-v4.1-flash');

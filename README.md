@@ -99,7 +99,7 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.33 — Security & Polish.** `glob` is pinned to **14.0.6** with a root override (GHSA-c6wh-w8c3-cv3g / CVE-2026-144291, dev-only) and the lockfile resolves a single patched copy; `npm audit` reports **0**. Safe Dependabot updates landed (better-sqlite3 13.2.0, marked 18.4.0, tailwind-merge 3.7.3, zustand 5.1.0); the chokidar 6 major and the extension's TypeScript 7 group are deferred with reasons, and **all 7 open PRs are closed**. The screens SVG was re-laid out so no text sits on a box. The v0.1.32 capacity/project-flow/mobile work stays. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5.
+**v0.1.34 — Eco Unblock & Performance.** A one-click **guard off** (Settings → spend guard, or the Parthenon card when blocked) keeps Eco and stops the guard from blocking turns/hops; the provider can still rate-limit. The legacy **GO Budget** strategy is hidden from the picker and docs — Eco is the only economy tier. Hardware acceleration is re-enabled (the stale `gpu-fallback` marker was cleared) and the reaper now owns test previews under `/tmp/opencode`: the four stray Next servers (one at 88% CPU) were the 13 GB leak. AIME is back on Eco at 1/3 with the guard off. Full battery: 77/77; hygiene 9/9; OpenCode 2.4.5; Next 16.5.1.
 
 ## Architecture at a glance
 
@@ -322,12 +322,11 @@ The table above is the **go-eco** roster (the default on every new project unles
 
 ![Strategies](public/diagrams/strategies.svg)
 
-**Five GO tiers, Eco by default.** Each tier declares a GO map and a stronger **GO Plus** map; `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one. `go-max-quality` remains a hidden legacy alias.
+**Four GO tiers, Eco by default.** Each tier declares a GO map and a stronger **GO Plus** map; `apply-strategy.js` reads `~/.olympus/go-plan.json` and writes the right one. `go-max-quality` remains a hidden legacy alias.
 
 | Tier | GO map | GO Plus map |
 |------|--------|-------------|
 | `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek on backend/security/DB · MiMo Flash on QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
-| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
 | `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna on data/DevOps |
 | `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
 | `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |

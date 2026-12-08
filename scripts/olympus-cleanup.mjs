@@ -59,6 +59,13 @@ function owned(pid) {
   // Never touch the user's foreign OpenCode harness from ~/Projects/olympus.
   if (c.startsWith(path.join(os.homedir(), 'Projects', 'olympus'))) return false;
   if (a.includes(`${path.join(os.homedir(), 'Projects', 'olympus')}/node_modules`) && !a.includes('/OLYMPUS-VAULT/')) return false;
+  // Test fixtures spawned by the battery live under /tmp/opencode (and the
+  // legacy /home/<user>/aime-proof|aime-nobreak dirs). They are real Next
+  // previews; before v0.1.34 they survived every run and could hold 3+ GB and
+  // a full core each. Only preview commands are matched — never a shell.
+  const testPreview = (c.startsWith('/tmp/opencode' + path.sep) || /aime-proof|aime-nobreak|gen12-proof|olympus-aime-bc/.test(c))
+    && /next dev|next-server|static-preview-server|playwright|chromium/.test(a);
+  if (testPreview) return true;
   return c.startsWith(VAULT + path.sep)
     || c.startsWith(DATA + path.sep)
     || c.startsWith('/tmp/opencode/aime-')
@@ -93,7 +100,11 @@ function collect() {
     const c = cwd(pid);
     const a = cmd(pid);
     if (!c && !a) continue;
-    const inProject = c.startsWith(VAULT + path.sep) || c.startsWith(DATA + path.sep) || a.includes('/OLYMPUS-VAULT/02_Projects/');
+    const inProject = c.startsWith(VAULT + path.sep)
+      || c.startsWith(DATA + path.sep)
+      || c.startsWith('/tmp/opencode' + path.sep)
+      || /aime-proof|aime-nobreak|gen12-proof|olympus-aime-bc/.test(c)
+      || a.includes('/OLYMPUS-VAULT/02_Projects/');
     if (!inProject) continue;
     if (/next-server|next dev|static-preview-server|playwright|chrome-headless|chromium|walk-lane/.test(a)) {
       add(pid, `child:${path.basename(c || 'project')}`);

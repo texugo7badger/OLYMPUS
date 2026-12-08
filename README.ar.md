@@ -15,9 +15,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.33 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.34 · README.ar.md</sub>
 
-> **v0.1.33 — Security & Polish. تم تثبيت glob عند 14.0.6 عبر override (CVE-2026-144291، dev-only؛ audit 0)، وتحديثات آمنة (better-sqlite3 13.2.0، marked 18.4.0، tailwind-merge 3.7.3، zustand 5.1.0)، وتأجيل chokidar 6/TS 7 مع السبب، وإغلاق جميع PRs السبعة، وإصلاح SVG screens بلا نص فوق الصندوق. Runtime 77/77؛ OpenCode 2.4.5.**
+> **v0.1.34 — Eco Unblock & Performance. إيقاف guard صريح (Eco يبقى؛ المزود قد يحدّ)، إخفاء GO Budget القديم، إعادة تمكين GPU، تنظيف previews الاختبار في /tmp/opencode (4 strays كانت تسريب 13 GB)، واستئناف AIME على Eco. Next 16.5.1؛ runtime 77/77.**
 
 ## بدء سريع
 
@@ -78,7 +78,7 @@ chmod +x OLYMPUS-*.AppImage
 
 ## أحدث إصدار
 
-v0.1.33 — Security & Polish. تم تثبيت glob عند 14.0.6 عبر override (CVE-2026-144291، dev-only؛ audit 0)، وتحديثات آمنة (better-sqlite3 13.2.0، marked 18.4.0، tailwind-merge 3.7.3، zustand 5.1.0)، وتأجيل chokidar 6/TS 7 مع السبب، وإغلاق جميع PRs السبعة، وإصلاح SVG screens بلا نص فوق الصندوق. Runtime 77/77؛ OpenCode 2.4.5.
+v0.1.34 — Eco Unblock & Performance. إيقاف guard صريح (Eco يبقى؛ المزود قد يحدّ)، إخفاء GO Budget القديم، إعادة تمكين GPU، تنظيف previews الاختبار في /tmp/opencode (4 strays كانت تسريب 13 GB)، واستئناف AIME على Eco. Next 16.5.1؛ runtime 77/77.
 
 ## البنية في لمحة
 
@@ -310,6 +310,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.33 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.34 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

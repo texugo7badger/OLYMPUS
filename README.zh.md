@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.33 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.34 · README.zh.md</sub>
 
-> **v0.1.33 — Security & Polish。通过 override 将 glob 固定为 14.0.6（CVE-2026-144291，仅开发依赖；audit 0），安全更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0），chokidar 6/TS 7 说明原因后延期，7 个 PR 全部关闭，screens SVG 不再有文字压在框上。Runtime 77/77；OpenCode 2.4.5。**
+> **v0.1.34 — Eco Unblock & Performance。显式 guard off（保持 Eco，提供商仍可限流），隐藏旧 GO Budget，重新启用 GPU，清理 /tmp/opencode 测试预览（4 个 stray 是 13 GB 泄漏），AIME 在 Eco 恢复。Next 16.5.1；runtime 77/77。**
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ OLYMPUS 是构建在 OpenCode 上的多智能体 AI 工作区，打包为独立 
 
 ## 最新版本
 
-v0.1.33 — Security & Polish。通过 override 将 glob 固定为 14.0.6（CVE-2026-144291，仅开发依赖；audit 0），安全更新（better-sqlite3 13.2.0、marked 18.4.0、tailwind-merge 3.7.3、zustand 5.1.0），chokidar 6/TS 7 说明原因后延期，7 个 PR 全部关闭，screens SVG 不再有文字压在框上。Runtime 77/77；OpenCode 2.4.5。
+v0.1.34 — Eco Unblock & Performance。显式 guard off（保持 Eco，提供商仍可限流），隐藏旧 GO Budget，重新启用 GPU，清理 /tmp/opencode 测试预览（4 个 stray 是 13 GB 泄漏），AIME 在 Eco 恢复。Next 16.5.1；runtime 77/77。
 
 ## 架构一览
 
@@ -308,4 +308,4 @@ OLYMPUS 采用 [GNU Affero General Public License v3 或更高版本](LICENSE)�
 
 </div>
 
-<sub>OLYMPUS v0.1.33 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>
+<sub>OLYMPUS v0.1.34 · 本 README 为完整中文版；英文 README（`README.md`）是规范参考。</sub>

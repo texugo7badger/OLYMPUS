@@ -2,6 +2,17 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.34] — 2026-12-08
+
+### Eco Unblock & Performance
+
+- **Guard off, Eco stays.** The spend guard now has an explicit `enabled` switch. Settings → spend guard and the Parthenon's blocked state expose **turn guard off (keep Eco)**; the provider windows stay visible and can still rate-limit, but the local guard no longer blocks a turn or a hop. The weekly 75% block that stopped AIME is gone.
+- **The legacy GO Budget strategy is hidden** from the Settings picker (and from the README/MODEL-STRATEGIES tables). Eco is the only economy tier; older saved states still resolve.
+- **Performance: hardware acceleration re-enabled.** The stale `~/.olympus/gpu-fallback` marker was cleared; the app launches with GPU acceleration (target 60 FPS) instead of software rendering.
+- **Performance: stray previews reaped.** Three test previews under `/tmp/opencode` and one AIME preview were alive (one at 88% CPU, 13 GB used). The cleanup reaper now owns test previews (`/tmp/opencode`, `aime-proof`, `aime-nobreak`) and only the preview commands; memory returned to 9.3 GB used / 5.8 GB available.
+- **AIME resumed on Eco** (1/3) with the guard off and the AIME preview deliberately stopped to free memory.
+- Next 16.5.1 (from the clean dependency install); OpenCode 2.4.5; runtime 77/77; hygiene 9/9.
+
 ## [v0.1.33] — 2026-12-07
 
 ### Security & Polish

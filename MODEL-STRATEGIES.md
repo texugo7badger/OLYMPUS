@@ -1,6 +1,6 @@
 # OLYMPUS Model Strategies
 
-> Current for **v0.1.32** · OpenCode **2.4.5** · 5 GO tiers (Eco default) · per-project strategies · Spend Guard + time-boxed trials · Capacity Advisor · ZEN PAYG caps · editable custom strategies · Local by probe.
+> Current for **v0.1.32** · OpenCode **2.4.5** · 4 visible GO tiers (Eco default) · per-project strategies · Spend Guard + time-boxed trials · Capacity Advisor · ZEN PAYG caps · editable custom strategies · Local by probe.
 
 OLYMPUS is a strategy machine: the **same 10 gods + 61 demigods** run on
 different model lanes, and the strategy decides the lane per god. The global config is written to `opencode.json`; a project may override its
@@ -8,7 +8,7 @@ god map in `~/.olympus/project-strategies.json`. The walker, the chat turn
 and the Settings view read the project map first, then the global config.
 
 **Budget-only by default (v0.1.28, clarified in v0.1.32).** The guard allows
-`local`, `go-eco`, `go-budget` and `go-balanced`; `go-quality`, `go-ultra`, the
+`local`, `go-eco` and `go-balanced`; `go-quality`, `go-ultra`, the
 hidden alias and every `zen-*` tier require an explicit unlock
 (`~/.olympus/budget-guard.json`, Settings or `apply-strategy --force`).
 Balanced is permitted by the guard but it is **not** the default strategy.
@@ -24,7 +24,6 @@ it refuses a NEW campaign only, never a running one.
 | Strategy | Plan | Burn | Apollo | Atlas | Character |
 |---|---|---|---|---|---|
 | `go-eco` (default) | GO / GO Plus | lowest | DeepSeek V4.1 Flash | Hy4 Flash | Maximum economy; GLM-5.3-Flash frontend, MiMo V2.6 Flash QA/DevOps, no Kimi/Hy3/Preview; hard $2/5h · $10/week · $40/month caps |
-| `go-budget` | GO / GO Plus | low | DeepSeek V4.1 Flash | Hy4 Flash | One step above Eco; GLM vault, same volume lanes |
 | `go-balanced` | GO / GO Plus | moderate | DeepSeek V4.1 Flash | Hy4 Flash | Sustainable 8h/day; Dionysus Hy4 Flash; GO Plus moves data/DevOps to GPT-6 Luna |
 | `go-quality` | GO / GO Plus | higher | DeepSeek V4.1 Flash | Hy4 | Hy4 Preview QA, MiMo V2.6 Pro integrations, GPT-6 Luna data/DevOps |
 | `go-ultra` | GO / GO Plus | highest | DeepSeek V4.1 Flash | Hy3 | Maximum verified quality — Kimi K3.1 Pro code/frontend/security, Hy4 Preview QA, MiMo V2.6 Pro integrations, GPT-5.6 Luna data/DevOps |
@@ -56,31 +55,31 @@ Cost/Settings mismatch is fixed and regression-tested.
 
 ### GO plan
 
-| God | go-eco (default) | go-budget | go-balanced | go-quality | go-ultra |
-|---|---|---|---|---|---|
-| Apollo | DeepSeek V4.1 Flash | DeepSeek | DeepSeek | DeepSeek | DeepSeek V4.1 Flash |
-| Atlas | Hy4 Flash | Hy4 Flash | Hy4 Flash | Hy4 | Hy3 |
-| Hephaestus | DeepSeek | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
-| Athena | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | Kimi K3.1 Pro |
-| Artemis | DeepSeek | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
-| Dionysus | MiMo V2.6 Flash | MiMo V2.6 Flash | Hy4 Flash | Hy4 Preview | Hy4 Preview |
-| Hermes | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Pro | MiMo V2.6 Pro |
-| Persephone | DeepSeek | DeepSeek | DeepSeek | GPT-6 Luna | GPT-5.6 Luna |
-| Prometheus | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Flash | GPT-6 Luna | GPT-5.6 Luna |
-| Callimachus | Hy4 Flash | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | DeepSeek V4.1 Flash |
+| God | go-eco (default) | go-balanced | go-quality | go-ultra |
+| --- | --- | --- | --- | --- |
+| Apollo | DeepSeek V4.1 Flash | DeepSeek | DeepSeek | DeepSeek V4.1 Flash |
+| Atlas | Hy4 Flash | Hy4 Flash | Hy4 | Hy3 |
+| Hephaestus | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
+| Athena | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | Kimi K3.1 Pro |
+| Artemis | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
+| Dionysus | MiMo V2.6 Flash | Hy4 Flash | Hy4 Preview | Hy4 Preview |
+| Hermes | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Pro | MiMo V2.6 Pro |
+| Persephone | DeepSeek | DeepSeek | GPT-6 Luna | GPT-5.6 Luna |
+| Prometheus | MiMo V2.6 Flash | MiMo V2.6 Flash | GPT-6 Luna | GPT-5.6 Luna |
+| Callimachus | Hy4 Flash | GLM-5.3-Flash | GLM-5.3-Flash | DeepSeek V4.1 Flash |
 
 ### GO Plus upgrades
 
-| God | go-eco (default) | go-budget | go-balanced | go-quality | go-ultra |
-|---|---|---|---|---|---|
-| Atlas | Hy4 Flash | Hy4 Flash | Hy4 Flash | Hy4 | Hy3 |
-| Hephaestus | DeepSeek | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
-| Athena | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | Kimi K3.1 Pro |
-| Artemis | DeepSeek | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
-| Dionysus | MiMo V2.6 Flash | MiMo V2.6 Flash | Hy4 Flash | Hy4 Preview | Hy4 Preview |
-| Hermes | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Pro | MiMo V2.6 Pro |
-| Persephone | DeepSeek | DeepSeek | GPT-6 Luna | GPT-6 Luna | GPT-5.6 Luna |
-| Prometheus | MiMo V2.6 Flash | MiMo V2.6 Flash | GPT-6 Luna | GPT-6 Luna | GPT-5.6 Luna |
+| God | go-eco (default) | go-balanced | go-quality | go-ultra |
+| --- | --- | --- | --- | --- |
+| Atlas | Hy4 Flash | Hy4 Flash | Hy4 | Hy3 |
+| Hephaestus | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
+| Athena | GLM-5.3-Flash | GLM-5.3-Flash | GLM-5.3-Flash | Kimi K3.1 Pro |
+| Artemis | DeepSeek | DeepSeek | DeepSeek | Kimi K3.1 Pro |
+| Dionysus | MiMo V2.6 Flash | Hy4 Flash | Hy4 Preview | Hy4 Preview |
+| Hermes | MiMo V2.6 Flash | MiMo V2.6 Flash | MiMo V2.6 Pro | MiMo V2.6 Pro |
+| Persephone | DeepSeek | GPT-6 Luna | GPT-6 Luna | GPT-5.6 Luna |
+| Prometheus | MiMo V2.6 Flash | GPT-6 Luna | GPT-6 Luna | GPT-5.6 Luna |
 
 ## How many projects at once (v0.1.32)
 
@@ -101,7 +100,7 @@ advisor never recommends more than the host and the budget can carry. On
 slot rises and the advisor will say 2; it will still cap at 2, never 4.
 
 `go-ultra` is the same top roster on both plans; **Eco is the cheapest tier**
-on both plans, and `go-budget` is the next step up.
+on both plans; the legacy budget entry is hidden from the picker.
 
 ## Qwen3.8 Flash and DeepSeek V4 (v0.1.26 verification)
 

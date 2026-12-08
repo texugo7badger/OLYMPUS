@@ -41,7 +41,7 @@ report must never mix two projects:
 | Prompt routing | The tab's project is explicit (`body.project`); the server never falls back to the global pointer for a project turn. |
 | Cost report | `cost.jsonl` rows carry `project` for hop lanes; chat rows join `session_id` → `opencode-sessions.json` → project. `?project=` filters the panel. |
 | Hop telemetry | Every project's `.olympus-hop-telemetry.jsonl` is read; the old active-project-only read hid the background campaign's spend. |
-| Budget guard | Budget mode by default: `local`, `go-eco`, `go-budget` and `go-balanced` pass; Quality, Ultra and Zen require an explicit unlock (`~/.olympus/budget-guard.json`). This machine sets `allowBalanced: false` (Eco-only); re-enable Balanced in Settings when you want it. `apply-strategy` and project strategies enforce it. |
+| Budget guard | Budget mode by default: `local`, `go-eco` and `go-balanced` pass; Quality, Ultra and Zen require an explicit unlock (`~/.olympus/budget-guard.json`). This machine sets `allowBalanced: false` (Eco-only); re-enable Balanced in Settings when you want it. `apply-strategy` and project strategies enforce it. |
 | Project ceiling | `MIN(hardware, GO quota)`: cores, total/free RAM and load on one side; 5h / weekly / monthly windows on the other. Only NEW campaigns are refused; running campaigns resume. |
 | Lane lifecycle | A per-lane `opencode serve` sleeps after 2 min of background idleness (10 min active project, max 2 warm lanes) and wakes on demand. A running turn or live walk is never cut. |
 | Idle preview | A background project's preview stops after 15 min without user activity; the active project is kept. |
@@ -176,13 +176,11 @@ a test attached.
 | `go-ultra` | subscription, highest quota burn | slower, top specialists | hard campaigns, full potential |
 | `go-quality` | subscription, higher quota burn | slower, Kimi on code/security | quality-sensitive work |
 | `go-eco` (default) | subscription, lowest burn | GLM frontend + MiMo volume | the default; quota-tight days |
-| `go-budget` | subscription, low burn | same volume lanes, GLM vault | one step above Eco |
 | `go-balanced` | subscription (invoice unknown) | p50 ≈ 9 min/hop (measured) | daily work when Eco is too thin |
 | `zen-max-quality` / `zen-balanced` / `zen-budget` | PAYG, explicit USD + token caps | model-dependent | proprietary APIs with a hard brake |
 
-The five GO tiers are **plan-aware**: `go-plan.json` decides whether the GO
+The four visible GO tiers are **plan-aware**: `go-plan.json` decides whether the GO
 map or the stronger **GO Plus** map is written (`go-quality`/`go-balanced`/
-`go-budget` upgrade code, QA, integrations and DevOps on GO Plus; `go-ultra`
 is the same top roster). ZEN ceilings are merged with `cost-caps.json` and the
 env caps — the stricter value wins. Custom strategies are editable and may
 declare their own monthly USD/token caps.

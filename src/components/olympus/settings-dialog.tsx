@@ -857,6 +857,23 @@ export default function SettingsDialog() {
     }
   };
 
+  const setSpendGuardEnabled = async (enabled: boolean) => {
+    try {
+      const r = await fetch('/api/olympus/spend-guard', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'config', patch: { enabled } }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      if (d.status) setSpendStatus(d.status);
+      toast.success(enabled ? 'Spend guard on' : 'Spend guard off — Eco stays', {
+        description: enabled ? 'The provider windows and hard stops are enforced again.' : 'Turns and hops are not stopped by the guard; the provider can still rate-limit.',
+      });
+    } catch (e: any) {
+      toast.error('Failed to change the spend guard', { description: e?.message || String(e) });
+    }
+  };
+
   const startStrategyTrial = async () => {
     if (!projectSlug) { toast.error('Select a project before starting a trial'); return; }
     setTrialBusy(true);
@@ -1491,7 +1508,7 @@ export default function SettingsDialog() {
                   )}
                 >
                   <span className="block font-semibold">Budget-only</span>
-                  <span className="block opacity-70">GO Budget/Balanced; Quality, Ultra and Zen blocked.</span>
+                  <span className="block opacity-70">Eco/Balanced; Quality, Ultra and Zen blocked.</span>
                 </button>
                 <button
                   type="button"
@@ -1545,7 +1562,7 @@ export default function SettingsDialog() {
                 )}>
                   <div className="flex items-center gap-2">
                     <span className="text-olympus-gold">spend guard</span>
-                    <span className="ml-auto uppercase tracking-wide">{spendStatus.blocked ? 'blocked' : spendStatus.mode}</span>
+                    <span className="ml-auto uppercase tracking-wide">{spendStatus.config.enabled === false ? 'off' : spendStatus.blocked ? 'blocked' : spendStatus.mode}</span>
                   </div>
                   <div className="mt-0.5">
                     provider · month {spendStatus.provider.monthlyPct ?? '—'}% · week {spendStatus.provider.weeklyPct ?? '—'}% · 5h {spendStatus.provider.h5Pct ?? '—'}%
@@ -1564,6 +1581,19 @@ export default function SettingsDialog() {
                       data-tip="Count only spend from NOW against the forward caps (the historical month is not counted)"
                     >
                       arm forward budget
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void setSpendGuardEnabled(spendStatus.config.enabled === false)}
+                      className={cn(
+                        'rounded border px-1.5 py-0.5 text-[8px]',
+                        spendStatus.config.enabled === false
+                          ? 'border-olympus-amber-soft/40 bg-olympus-amber-soft/10 text-olympus-amber-soft hover:bg-olympus-amber-soft/20'
+                          : 'border-olympus-red/30 bg-olympus-red/5 text-olympus-red hover:bg-olympus-red/15',
+                      )}
+                      data-tip="Keep Eco and stop the guard from blocking turns/hops; the provider can still rate-limit."
+                    >
+                      {spendStatus.config.enabled === false ? 'guard off — turn on' : 'turn guard off (keep Eco)'}
                     </button>
                     {spendStatus.trial?.active ? (
                       <button
