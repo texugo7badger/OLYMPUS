@@ -2,15 +2,13 @@
 
 ![Readiness](public/diagrams/readiness.svg)
 
-> **v0.1.39 · 2026-12-08 · Host Containment & Cleanup.** The CLI and the
-> test lane run in their own capped slices (3G high / 4G max / 1G swap), the
-> app defaults to 4G/6G/1G, and every scope requests `systemd-oomd` pressure
-> at 60%. A cross-process test lock plus the `permission.ask` hook refuses a
-> second concurrent Playwright run; `olympus cleanup --tests/--mcp/--files`
-> stops the runaway workloads while protecting the current session; the host
-> flight recorder writes `~/.olympus/perf/host.jsonl`; GPU crash relaunches
-> stay inside the app cgroup. Linux x86_64 is the only shipping lane; Windows
-> and macOS are deferred.
+> **v0.1.40 · 2026-12-09 · Multi-project isolation.** Session maps are per
+> project with merge-on-save and cross-project refusal; the terminal audits
+> duplicate conversations once; reset-session is project-scoped and keeps the
+> shared warm serve. `multi-project.json` defaults to manual (4 walks /
+> 4 previews / 8 tabs, quota advisory), the Parthenon shows real slots, the
+> preview surface mounts only after the probe and failure events survive, and
+> every hop carries the project brief. Linux x86_64 is the only shipping lane.
 >
 > The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
 > keeps the protocol, the gate of record and the declared limits.

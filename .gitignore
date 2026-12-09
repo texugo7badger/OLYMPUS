@@ -166,6 +166,8 @@ scripts/*.test.mjs
 !scripts/hop-loop-guard.test.mjs
 !scripts/lane-lock.test.mjs
 !scripts/host-guard.test.mjs
+!scripts/context-isolation.test.mjs
+!scripts/capacity-unlock.test.mjs
 !scripts/boot-health.test.mjs
 !scripts/plan-health.test.mjs
 !scripts/logs-truth.test.mjs

@@ -15,7 +15,7 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.39 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.40 · README.ar.md</sub>
 
 > **v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next زومبي 1.68 GB)، والإقلاع ينظف Next اليتيم قبل الاتصال ويطلب /api/olympus/ping (لا تحميل لا نهائي)، وSettings يضع المصفوفة/التشخيص في أدراج Advanced ويخفي trial/الحد في Simple. OpenCode 2.4.6؛ previews :3046/:3031؛ runtime 77/77.**
 
@@ -310,6 +310,6 @@ bash scripts/install/uninstall.sh
 
 </div>
 
-<sub>OLYMPUS v0.1.39 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
+<sub>OLYMPUS v0.1.40 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
 
 </div>

@@ -685,47 +685,43 @@ ${uiReferencesBlock}`
     });
   }
 
-  // ---- True-reset mode ---------------------------------------------------
-  // "New session" must genuinely RESET the context window. The 'new-session'
-  // branch above cannot do that: it reuses the live warm serve (ensureServer
-  // is a no-op while one is alive) and injects a transcript summary as the
-  // first message, so the "fresh" session starts out holding the entire
-  // previous conversation. Measured: 53% → 82% after one click.
-  //
-  // A real reset means tearing the serve down. opencode keeps session state
-  // in the serve process (RAM + its SQLite store), so only a new process
-  // gives a genuinely empty window. cleanupServer() kills the child, drops
-  // the PID file and nulls the cached serverPromise; the following
-  // ensureServer() therefore cold-starts a brand-new serve on the next free
-  // port and logs "OpenCode server ready on port N (pid M)".
-  //
-  // Project registration lives in ~/.olympus (not in the serve), so it
-  // survives untouched — as do the vault, permissions and instincts.
+  // ---- Clean-context mode (per project) ----------------------------------
+  // A "new session" in one tab must never kill the shared warm serve: the
+  // v0.1.39 reset-session called cleanupServer(), aborted every other
+  // project's in-flight run and left their session mappings pointing at a
+  // dead serve. v0.1.40 defaults to a PROJECT-SCOPED reset: forget this
+  // conversation, keep the serve, create a fresh session on the next prompt.
+  // `hard: true` keeps the old whole-serve reset for an explicit admin action.
   if (action === 'reset-session') {
     try {
       // v0.0.84 — an optional handoff makes the reset a CONTINUATION, not an
-      // amnesia. The brief is written to disk (0600) BEFORE the serve dies;
-      // the fresh session gets a short prompt with the path and reads it on
-      // demand, so the new window starts near 0% instead of re-injecting the
-      // old transcript (the 53% → 82% regression).
+      // amnesia. The brief is written to disk (0600) BEFORE the mapping is
+      // dropped; the fresh session gets a short prompt with the path and
+      // reads it on demand.
       const handoffText = typeof body.handoff === 'string' ? body.handoff.trim() : '';
       const handoff = handoffText
         ? writeHandoff(handoffText, body.conversationId || undefined)
         : null;
-      cleanupServer();
+      const resetProject = explicitProject ?? getActiveProjectSlug() ?? null;
+      const hardReset = body.hard === true;
+      if (hardReset) {
+        // Explicit admin reset: the old behavior, documented as such.
+        cleanupServer();
+      }
       const server = await ensureServer();
-      // Issue #21: drop the pre-reset conversation's session mapping. Its
-      // `opencode serve` was just killed by cleanupServer(), so the entry is a
-      // dangling reference — leaving it behind means a later context lookup on
-      // that conversationId still reports the pre-reset percentage of a
-      // session that no longer exists. The client sends the OLD id, captured
-      // before it rotated to a fresh one.
-      const forgotten = forgetConversation(body.conversationId || '');
+      const forgotten = forgetConversation(
+        body.conversationId || '',
+        hardReset ? null : resetProject,
+      );
       console.log(
-        `[olympus-action] reset-session: fresh OpenCode server on port ${server.port} (warm=${server.warm}, pruned_stale_mapping=${forgotten}, handoff=${handoff?.path ?? 'none'})`,
+        `[olympus-action] reset-session: mode=${hardReset ? 'server' : 'conversation'} `
+        + `project=${resetProject ?? '-'} port=${server.port} (warm=${server.warm}, `
+        + `pruned_stale_mapping=${forgotten}, handoff=${handoff?.path ?? 'none'})`,
       );
       return NextResponse.json({
         ok: true,
+        reset: hardReset ? 'server' : 'conversation',
+        project: resetProject,
         port: server.port,
         warm: server.warm,
         authed: server.authed,

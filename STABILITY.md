@@ -2,17 +2,13 @@
 
 ![Stability](public/diagrams/stability.svg)
 
-> **v0.1.39 · 2026-12-08 · Host Containment & Cleanup.** The app, the CLI and
-> the test lane are separate cgroups (4G/6G, 3G/4G, 3G/4G) with `systemd-oomd`
-> pressure at 60%; one cross-process test lock plus the `permission.ask` hook
-> stops concurrent Playwright runs; `olympus cleanup --tests/--mcp/--files`
-> stops runaway workloads and protects the current session; a flight recorder
-> writes memory/swap/load/top to `~/.olympus/perf/host.jsonl`; GPU crash
-> relaunches stay inside the app cgroup. Linux x86_64 is the only shipping
-> lane; Windows and macOS are deferred.
->
-> The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page
-> keeps the protocol, the gate of record and the declared limits.
+> **v0.1.40 · 2026-12-09 · Multi-project isolation.** The conversation→session
+> map is per project (merge-on-save, cross-process lock, atomic write,
+> mismatch refusal); `reset-session` is project-scoped and keeps the shared
+> warm serve; `multi-project.json` defaults to manual (4 walks / 4 previews /
+> 8 tabs, quota advisory); the Parthenon shows real capacity; previews mount
+> only after the probe and a failed load is not overwritten; hop prompts carry
+> the project brief. Linux x86_64 is the only shipping lane.
 
 ## The performance contract (v0.1.38)
 
@@ -36,6 +32,13 @@
 - **Cleanup lanes.** `olympus cleanup --tests/--mcp/--files/--deep`; the
   caller's ancestors and the app serve are always protected, and
   `--include-cli` only touches OTHER sessions. `--dry-run` kills nothing.
+- **Context isolation.** Each project has its own session-map file; a
+  conversation owned by another project is never reused. The terminal audits
+  duplicate ids once and rotates the non-owner tabs. A reset in one project
+  never aborts another project's run.
+- **Capacity mode.** `multi-project.json` (`manual` by default) controls
+  walks/previews/tabs and whether the GO quota can block a new campaign; the
+  spend guard has its own switch. The Parthenon reads the same file.
 - **Hibernate.** Stops the app chat/MCP tree and every idle preview; keeps only
   a preview with a hop actively in flight. Wake restores the active project,
   the rest on demand, and the HUD/notification reports the measured `freedMb`.

@@ -116,7 +116,7 @@ function memoryScopeArgs() {
   if (process.env.OLYMPUS_MEMORY_SCOPE === 'off') return null;
   if (process.platform !== 'linux') return null;
   const high = process.env.OLYMPUS_MEMORY_HIGH || '4G';
-  const max = process.env.OLYMPUS_MEMORY_MAX || '6G';
+  const max = process.env.OLYMPUS_MEMORY_MAX || '8G';
   const swap = process.env.OLYMPUS_MEMORY_SWAP_MAX || '1G';
   try {
     const probe = spawnSync('systemd-run', [

@@ -142,6 +142,23 @@ the per-hop manifest enables them for the hop that needs them and is capped at
 and less chance of choosing the wrong tool — the planner keeps GitHub/Brave,
 the executor does not pay for a browser it will not use.
 
+### Multi-project isolation (v0.1.40)
+
+Token context is per project, not per app. The v0.1.39 global conversation map
+held 3 of 40 conversations; a missing entry created a brand-new OpenCode
+session on the next turn, so "the other project" ran without context (and six
+ids were shared across projects).
+
+- The map is one file per project, with merge-on-save, a cross-process lock and
+  atomic writes; a record owned by another project is never reused.
+- The terminal audits duplicate per-project ids once and rotates the
+  non-owner tabs to clean conversations.
+- A project-scoped reset forgets only that project's conversation; the shared
+  warm serve stays up, so no other tab's run is aborted.
+- Hops receive a bounded project brief, not the chat transcript: generation,
+  hops, park, design and pointers to `project.md` / `.olympus-context.json` /
+  `plan.md`. Cross-project context is never imported.
+
 ### Host containment (v0.1.39)
 
 Token cost is not the only budget: an unbounded test lane can freeze the host

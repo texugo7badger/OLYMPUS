@@ -23,6 +23,10 @@ interface Advice {
   previews: number;
   binding: 'ram' | 'cost' | 'policy' | 'blocked';
   blocked: boolean;
+  mode?: 'auto' | 'manual';
+  quotaBlocks?: boolean;
+  ramBlocked?: boolean;
+  quotaWarning?: string | null;
   ram: { availableMb: number; walkMb: number; previewMb: number; floorMb: number; slots: number };
   cost: { monthlyPct: number | null; hardPct: number; dailyToHardUsd: number | null; slots: number };
 }
@@ -33,6 +37,7 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
   const [advice, setAdvice] = useState<Advice | null>(null);
   const [open, setOpen] = useState(false);
   const [offBusy, setOffBusy] = useState(false);
+  const [modeBusy, setModeBusy] = useState(false);
 
   useEffect(() => {
     // The Parthenon is visible even when another pane owns the keyboard; the
@@ -70,11 +75,26 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
     }
   };
 
-  const tone = advice.walks === 0
+  const tone = advice.walks === 0 || advice.ramBlocked
     ? 'border-olympus-red/30 bg-olympus-red/5 text-olympus-red'
-    : advice.binding === 'cost'
+    : advice.quotaWarning
       ? 'border-olympus-amber-soft/30 bg-olympus-amber-soft/5 text-olympus-amber-soft'
       : 'border-olympus-green/25 bg-olympus-green/5 text-olympus-green';
+  const enableManual = async () => {
+    setModeBusy(true);
+    try {
+      const r = await fetch('/api/olympus/multi-project', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'manual' }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      setAdvice((a) => (a ? { ...a, mode: 'manual', walks: Math.max(a.walks, a.ram.slots), blocked: false, binding: 'policy' } : a));
+      toast.success('Multi-project mode on — local capacity unlocked');
+    } catch (e: any) {
+      toast.error(e?.message || 'could not enable multi-project mode');
+    } finally { setModeBusy(false); }
+  };
   const freeGb = (advice.ram.availableMb / 1024).toFixed(1);
   const walkGb = (advice.ram.walkMb / 1024).toFixed(1);
   const daily = advice.cost.dailyToHardUsd == null ? '—' : `$${advice.cost.dailyToHardUsd.toFixed(2)}`;
@@ -93,6 +113,9 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
         <span className="ml-auto rounded bg-olympus-bg/60 px-1.5 py-0.5 text-[8px] font-mono">
           {t('capacity.projects', language, { n: advice.walks })}
         </span>
+        <span className="rounded bg-olympus-bg/60 px-1 py-0.5 text-[7px] font-mono uppercase">
+          {advice.mode ?? 'auto'}
+        </span>
         <ChevronDown size={10} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
       </button>
       <p className="mt-0.5 text-[8px] font-mono text-olympus-text-dim">
@@ -100,16 +123,31 @@ export default function CapacityCard({ active = true }: { active?: boolean }) {
       </p>
       {open && (
         <div className="mt-1 space-y-0.5 border-t border-current/10 pt-1 text-[8px] font-mono leading-relaxed text-olympus-text-dim">
-          {advice.blocked ? (
-            <p className="text-olympus-red">{t('capacity.blocked', language)}</p>
+          {advice.ramBlocked ? (
+            <p className="text-olympus-red">No new project — free RAM is below the {(advice.ram.floorMb / 1024).toFixed(1)} GB floor.</p>
           ) : (
             <>
               <p>{t('capacity.ram', language, { slots: advice.ram.slots, floor: (advice.ram.floorMb / 1024).toFixed(1) })}</p>
               <p>{t('capacity.cost', language, { slots: advice.cost.slots, pct, hard: advice.cost.hardPct })}</p>
             </>
           )}
-          <p>{t('capacity.policy', language, { preview: (advice.ram.previewMb / 1024).toFixed(1) })}</p>
-          {advice.blocked && (
+          {(advice.mode ?? 'auto') === 'auto' ? (
+            <p>{t('capacity.policy', language, { preview: (advice.ram.previewMb / 1024).toFixed(1) })}</p>
+          ) : (
+            <p>Manual: up to {advice.walks} walks · {advice.previews} previews · quota is advisory.</p>
+          )}
+          {advice.quotaWarning && <p className="text-olympus-amber-soft">{advice.quotaWarning}</p>}
+          {(advice.mode ?? 'auto') === 'auto' && (
+            <button
+              type="button"
+              onClick={() => void enableManual()}
+              disabled={modeBusy}
+              className="mt-1 rounded border border-olympus-cyan/40 bg-olympus-cyan/10 px-1.5 py-0.5 text-[8px] text-olympus-cyan hover:bg-olympus-cyan/20 disabled:opacity-50"
+            >
+              {modeBusy ? '…' : 'Enable multi-project mode'}
+            </button>
+          )}
+          {advice.blocked && advice.quotaBlocks && (
             <button
               type="button"
               onClick={() => void disableGuard()}

@@ -21,7 +21,8 @@
  */
 
 import { sampleResources } from './resource-governor';
-import { readSpendGuardStatus } from './spend-guard';
+import { readSpendGuard, readSpendGuardStatus } from './spend-guard';
+import { readMultiProject } from './multi-project';
 
 export const CAPACITY_POLICY = {
   /** A walk = lane opencode serve + walker + MCP children. Measured 2026-12-07. */
@@ -44,8 +45,12 @@ export const CAPACITY_POLICY = {
 
 export interface CapacityAdvice {
   at: string;
-  /** How many project walks can run now, 0–2. */
+  /** How many project walks can run now (RAM-bounded; manual max 4). */
   walks: number;
+  mode: 'auto' | 'manual';
+  quotaBlocks: boolean;
+  ramBlocked: boolean;
+  quotaWarning: string | null;
   active: number;
   background: number;
   previews: number;
@@ -69,7 +74,7 @@ export interface CapacityAdvice {
   blocked: boolean;
 }
 
-let cached: { at: number; advice: CapacityAdvice } | null = null;
+let cached: { at: number; key: string; advice: CapacityAdvice } | null = null;
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
@@ -79,18 +84,26 @@ function clamp(n: number, lo: number, hi: number): number {
 export function capacityAdvice(opts: { cacheMs?: number } = {}): CapacityAdvice {
   const cacheMs = opts.cacheMs ?? 15_000;
   const now = Date.now();
-  if (cached && now - cached.at < cacheMs) return cached.advice;
+  const multi = readMultiProject();
+  const cacheKey = `${multi.mode}:${multi.maxWalks}:${multi.maxPreviews}:${multi.quotaBlocks}:${multi.floorMb}:${readSpendGuard().enabled}`;
+  if (cached && cached.key === cacheKey && now - cached.at < cacheMs) return cached.advice;
 
   const res = sampleResources();
   const guard = readSpendGuardStatus(now);
   const p = CAPACITY_POLICY;
+  // v0.1.40 — local capacity is mode-driven. `manual` allows parallel active
+  // projects; `auto` keeps the conservative 2-walk / 1-preview policy.
+  const effectiveWalks = multi.mode === 'manual' ? multi.maxWalks : Math.min(2, multi.maxWalks);
+  const effectivePreviews = multi.mode === 'manual' ? multi.maxPreviews : 1;
+  const guardOff = guard.config.enabled === false;
+  const quotaBlocks = multi.quotaBlocks && !guardOff;
 
   // RAM: what fits above the floor, with headroom, then capped by policy.
   const usableMb = Math.max(0, res.availableMb - p.floorMb);
   const ramSlots = clamp(
     Math.floor(usableMb / (p.walkMb * p.headroom)),
     0,
-    p.maxWalks,
+    effectiveWalks,
   );
 
   // COST: daily budget to the hard stop vs the measured Eco project-day.
@@ -102,29 +115,44 @@ export function capacityAdvice(opts: { cacheMs?: number } = {}): CapacityAdvice 
     ? Math.max(0, ((hardPct - monthlyPct) / 100) * monthlyCap / daysLeft)
     : null;
   let costSlots: number;
-  if (guard.blocked || (monthlyPct != null && monthlyPct >= hardPct)) costSlots = 0;
+  if (!quotaBlocks) {
+    // The user released the local ceiling. The provider numbers stay visible
+    // as a warning, but they no longer zero the slots (the v0.1.39 bug: the
+    // guard was OFF and the Parthenon still showed 0 projects).
+    costSlots = effectiveWalks;
+  } else if (guard.blocked || (monthlyPct != null && monthlyPct >= hardPct)) costSlots = 0;
   else if (monthlyPct == null || dailyToHardUsd == null) costSlots = 1; // unknown → be careful
-  else if (monthlyPct <= p.twoWalkPct && dailyToHardUsd >= p.estProjectDayUsd) costSlots = 2;
-  else if (dailyToHardUsd >= p.estProjectDayUsd / 2) costSlots = 1;
+  else if (monthlyPct <= p.twoWalkPct && dailyToHardUsd >= p.estProjectDayUsd) costSlots = effectiveWalks;
+  else if (dailyToHardUsd >= p.estProjectDayUsd / 2) costSlots = 2;
   else costSlots = 1; // below half a project-day: one short session still fits
-  costSlots = clamp(costSlots, 0, p.maxWalks);
+  costSlots = clamp(costSlots, 0, effectiveWalks);
 
   const walks = Math.min(ramSlots, costSlots);
-  const binding: CapacityAdvice['binding'] = guard.blocked || walks === 0
-    ? 'blocked'
-    : costSlots < ramSlots
+  const ramBlocked = ramSlots === 0;
+  const binding: CapacityAdvice['binding'] = ramBlocked
+    ? 'ram'
+    : costSlots === 0
       ? 'cost'
       : ramSlots < costSlots
         ? 'ram'
         : 'policy';
+  const quotaWarning = !quotaBlocks && monthlyPct != null && monthlyPct >= hardPct
+    ? `GO monthly ${Math.round(monthlyPct)}% is above the ${hardPct}% soft stop — local capacity is unlocked; the provider may rate-limit.`
+    : !quotaBlocks && guard.provider.weeklyPct != null && guard.provider.weeklyPct >= 75
+      ? `GO weekly ${Math.round(guard.provider.weeklyPct)}% — new walks may be rate-limited; local capacity is unlocked.`
+      : null;
   const advice: CapacityAdvice = {
     at: new Date(now).toISOString(),
     walks,
-    // One project is the one you are actively steering; the second walks
-    // headless. Never two active tabs.
-    active: walks > 0 ? 1 : 0,
-    background: walks > 1 ? 1 : 0,
-    previews: walks > 0 ? p.maxPreviews : 0,
+    mode: multi.mode,
+    quotaBlocks,
+    ramBlocked,
+    quotaWarning,
+    // v0.1.40 — manual mode allows parallel ACTIVE projects. The old
+    // "1 active + 1 background" rule was a policy cap, not a hardware limit.
+    active: walks,
+    background: 0,
+    previews: walks > 0 ? effectivePreviews : 0,
     binding,
     ram: {
       availableMb: res.availableMb,
@@ -142,8 +170,9 @@ export function capacityAdvice(opts: { cacheMs?: number } = {}): CapacityAdvice 
       estProjectDayUsd: p.estProjectDayUsd,
       slots: costSlots,
     },
-    blocked: guard.blocked,
+    blocked: ramBlocked || (quotaBlocks && guard.blocked),
   };
-  cached = { at: now, advice };
+  if (quotaWarning) advice.quotaWarning = quotaWarning;
+  cached = { at: now, key: cacheKey, advice };
   return advice;
 }

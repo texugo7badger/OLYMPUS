@@ -94,19 +94,19 @@ export interface DevServerStatus {
  * v0.1.38 — the preview budget. A user with four projects could keep four
  * Next dev servers alive (each 0.5–4 GB); the resource governor refused only
  * at red, after the machine was already under pressure. The manager now caps
- * the fleet (default 2, env OLYMPUS_MAX_PREVIEWS) and evicts the oldest
+ * the fleet (default 4, env OLYMPUS_MAX_PREVIEWS) and evicts the oldest
  * INACTIVE preview. The active project and a live hop's preview are never
  * victims: the cap is a soft guard, not a campaign cutter.
  */
 const MAX_PREVIEWS = (() => {
   const raw = Number(process.env.OLYMPUS_MAX_PREVIEWS);
-  return Number.isFinite(raw) && raw > 0 ? Math.min(4, Math.round(raw)) : 2;
+  return Number.isFinite(raw) && raw > 0 ? Math.min(8, Math.round(raw)) : 4;
 })();
 
-/** v0.1.38 — a preview's V8 heap is bounded (default 2 GB). */
+/** v0.1.38 — a preview's V8 heap is bounded (v0.1.40: default 1.5 GB). */
 const PREVIEW_HEAP_MB = (() => {
   const raw = Number(process.env.OLYMPUS_PREVIEW_HEAP_MB);
-  return Number.isFinite(raw) && raw > 0 ? Math.min(4096, Math.round(raw)) : 2048;
+  return Number.isFinite(raw) && raw > 0 ? Math.min(4096, Math.round(raw)) : 1536;
 })();
 
 function previewNodeOptions(): string {

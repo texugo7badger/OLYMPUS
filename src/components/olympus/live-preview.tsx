@@ -609,6 +609,11 @@ export default function LivePreview() {
   // host, so the alias showed a logged-out mirror. Electron's <webview>
   // supplies the separate renderer the alias stood in for.
   const frameSrc = frameUrl;
+  // v0.1.40 — mount the real surface only when the server ANSWERS (probe) or
+  // the user pinned a URL. `manager.running` may be true while the port is
+  // still starting; mounting on that state loaded the browser error page and
+  // the old code then treated did-stop-loading as success.
+  const surfaceReady = Boolean(status?.running) || Boolean(customUrl);
   useEffect(() => { setIframeLoaded(false); setSurfaceError(null); }, [frameSrc]);
   const mixedContent = typeof window !== 'undefined'
     && window.location.protocol === 'https:'
@@ -1101,7 +1106,7 @@ export default function LivePreview() {
           className={cn('relative h-full', device === 'fit' ? 'w-full' : 'shrink-0 border-x border-olympus-gold/10 shadow-xl')}
           style={device === 'fit' ? undefined : { width: device === 'phone' ? '390px' : '834px', maxWidth: '100%' }}
         >
-          {(isRunning || customUrl) && (
+          {(surfaceReady || customUrl) && (
             <PreviewSurface
               src={frameSrc}
               title="Live Preview"

@@ -110,16 +110,15 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.39 — Host Containment & Cleanup.** The host OOM of 2026-12-08 came
-from the terminal, not the app: two Playwright runs plus `next dev`, three MCP
-fleets under one serve, and a 7.2 GB terminal scope with `MemoryMax=infinity`.
-This release gives the CLI and the test lane their own 4G cgroups, adds a
-cross-process test-lane lock (`olympus run --lane test`), ships
-`olympus cleanup --tests/--mcp/--files/--deep` (the current session is always
-protected), records host memory/swap/load to `~/.olympus/perf/host.jsonl`, and
-keeps GPU crash relaunches inside the app's cgroup. The live cleanup reclaimed
-**38 processes / ~6.8 GB** and freed **8 GB of disk**. Runtime 74/74; hygiene
-9/9. Full history: [CHANGELOG.md](CHANGELOG.md).
+**v0.1.40 — Multi-projet isolado.** Cada projeto tem agora seu próprio mapa
+de sessão, seu próprio reset de contexto e seu próprio preview; um projeto não
+herda mais a conversa de outro. O guard local foi substituído pelo modo
+`multi-project` (4 walks / 4 previews / 8 abas, quota como aviso), o Parthenon
+mostra a capacidade real em vez de “0 projetos”, e o preview só monta a
+superfície quando o servidor responde. A sonda de contexto prova o isolamento
+por projeto; a sonda de capacidade prova 4 slots com guard desligado e GO em
+93%/97%. Runtime 74/74; hygiene 9/9. Full history:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
 

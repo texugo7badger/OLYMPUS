@@ -514,6 +514,30 @@ window, reference docs) and `curar agora` posts the 7-stage heartbeat. The
 learning rows animate on a fresh poll; the detail box is the shared
 `LearningDetailModal`.
 
+## Multi-project isolation (v0.1.40)
+
+- **One context per project.** `src/lib/session-map.ts` keeps
+  `~/.olympus/sessions/<slug>.json`, merges on save under a cross-process lock
+  and writes atomically. `getOrCreateSession(conversationId, project)` refuses
+  a record owned by another project; a 404 after a serve respawn recreates the
+  session instead of posting into a corpse.
+- **One-time duplicate audit.** The terminal scans every
+  `olympus-active-conversation:<slug>` key, keeps the id for the active tab,
+  rotates the duplicates and marks `olympus-conversation-repair-v2`.
+- **Project-scoped reset.** The Context Indicator's "new session" forgets only
+  this project's conversation and keeps the shared warm serve alive. The old
+  whole-serve reset remains as `hard: true` for an explicit admin action.
+- **Capacity mode.** `multi-project.json` defaults to manual: 4 walks,
+  4 previews, 8 tabs, `quotaBlocks: false`. `auto` restores the 2/1 policy.
+  The supervisor enforces the ceiling only in auto mode; quota is a warning in
+  manual. The Parthenon card shows the slots and the manual toggle.
+- **Preview readiness.** The surface mounts only when the probe answers; a
+  `did-fail-load` sets a failed flag and `did-stop-loading` cannot clear it.
+  The manager cap is 4 previews (1.5 GB heap each); the app scope max is 8G.
+- **Hop context.** Every hop prompt includes the project brief and points at
+  `project.md`, `.olympus-context.json` and `plan.md`; cross-project chat is
+  never imported.
+
 ## Host containment (v0.1.39)
 
 - **Cleanup command.** `olympus cleanup` keeps the v0.1.38 owned-tree rules;

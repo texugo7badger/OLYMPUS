@@ -2,6 +2,44 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.40] — 2026-12-09
+
+### Multi-project isolation — one project can no longer eat another's context
+
+- **Context is per project.** `~/.olympus/opencode-sessions.json` was one
+  global conversationId map written by the app and every lane serve; the live
+  file held 3 of 40 conversations, and 6 conversations were shared by two or
+  three projects. The new `session-map.ts` stores one file per project, merges
+  on save under a cross-process lock, writes atomically, and refuses a record
+  owned by another project. The terminal runs a one-time duplicate audit and
+  rotates every shared conversation to a clean id.
+- **Reset is per project.** `reset-session` no longer calls `cleanupServer()`
+  (which aborted every other tab's run). It forgets only this project's
+  conversation, keeps the shared warm serve, and the next prompt creates a
+  fresh session. `hard: true` remains the explicit whole-serve admin reset.
+- **Capacity unlocked.** `multi-project.json` (default `manual`: 4 walks,
+  4 previews, 8 tabs, quota advisory) replaces the hardcoded 2/1/1 policy.
+  The v0.1.39 bug — spend guard OFF but the Parthenon still showed 0 projects
+  because monthly 93% >= 85% and weekly 97% >= 95% — is cured: quota is a
+  warning unless `quotaBlocks: true`, and the supervisor only enforces the
+  limit in `auto` mode. The Parthenon card shows the real slots and a
+  one-click "Enable multi-project mode".
+- **Preview recovery.** The surface mounts only after the probe answers, and
+  a `did-fail-load` no longer gets overwritten by `did-stop-loading` (the
+  error-page-that-stayed-blank specimen). The manager cap is 4 previews with
+  a 1.5 GB V8 heap; the app scope max is 8G.
+- **Hop context.** Every hop prompt now carries the project brief (generation,
+  hops, park, design) and tells the god to read `project.md`,
+  `.olympus-context.json` and `plan.md`; a hop never imports another project's
+  chat or decisions.
+
+**Measured evidence:** 40 chat conversations scanned, 6 duplicated across
+projects; `8a06aa1f` (AIME + subalchemy), `686845c5` (AIME + subalchemy +
+7badger), `37241db4` (7badger + subalchemy), `95e738df` (AIME + 7badger). The
+session map held 3 entries. After the fix, the context-isolation probe proves
+one file per project, merge-on-save and mismatch refusal; the capacity probe
+proves guard-off + 93% monthly + 97% weekly still yields 4 slots and 8 tabs.
+
 ## [v0.1.39] — 2026-12-08
 
 ### Host Containment & Cleanup — the terminal stops taking the host down

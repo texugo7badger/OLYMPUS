@@ -57,6 +57,7 @@ import { loadPermissions, decidePermission } from '@/lib/permissions';
 
 import { suspendCovers } from './power-suspend';
 import { beginActiveTurn, endActiveTurn, heartbeatActiveTurns } from './active-turn';
+import { forgetProjectConversation, loadProjectSessions, saveProjectSessions, conversationProjectMismatch, type SessionRecord } from './session-map';
 
 const OLYMPUS_HOME = path.join(os.homedir(), '.olympus');
 // Vault root — mirrors src/app/api/olympus/upload/route.ts. Used by the
@@ -79,7 +80,6 @@ const AUTO_APPROVE_PREFIXES: string[] = (
 const PID_FILE = path.join(OLYMPUS_HOME, 'opencode-server.pid');
 const SERVER_LOCK_FILE = path.join(OLYMPUS_HOME, 'opencode-server.lock');
 const LOG_FILE = path.join(OLYMPUS_HOME, 'opencode-server.log');
-const SESSION_MAP_FILE = path.join(OLYMPUS_HOME, 'opencode-sessions.json');
 const PROVIDERS_FILE = path.join(OLYMPUS_HOME, 'llm-providers.json');
 
 const DEFAULT_PORT = 3777;
@@ -87,8 +87,6 @@ const PORT_SCAN = 0;                        // v0.1.38 — ONE port (3777); neve
 const SERVER_READY_TIMEOUT_MS = 60_000;     // serve boot is ~2s; 60s is generous
 const SERVER_PROBE_TIMEOUT_MS = 2_500;
 const REQUEST_TIMEOUT_MS = 15_000;          // default per-API-call timeout
-const MAX_CONVERSATIONS = 50;
-const CONVERSATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 interface ServerInfo {
   port: number;
@@ -337,17 +335,6 @@ export function buildStrategyContextBlock(opts?: { sessionId?: string | null; us
   return lines.join('\n');
 }
 
-interface ConversationRecord {
-  sessionId: string;
-  createdAt: string;
-  lastUsedAt: string;
-  /**
-   * v0.1.27 — the project this conversation belongs to. The cost ledger and
-   * the benchmark rows join on `session_id`, so this is what makes the
-   * per-tab reports truthful even when the warm process has one fixed cwd.
-   */
-  project?: string | null;
-}
 
 let serverPromise: Promise<ServerInfo> | null = null;
 let serverChild: ChildProcess | null = null;
@@ -1378,77 +1365,85 @@ export function cleanupServer() {
 // Conversation → session mapping
 // ---------------------------------------------------------------------------
 
-function loadConversationMap(): Record<string, ConversationRecord> {
-  try {
-    const raw = JSON.parse(fs.readFileSync(SESSION_MAP_FILE, 'utf8'));
-    if (raw && typeof raw === 'object') return raw as Record<string, ConversationRecord>;
-  } catch {}
-  return {};
+function sessionMap(project?: string | null): Record<string, SessionRecord> {
+  return loadProjectSessions(project || null);
 }
 
-function pruneConversations(map: Record<string, ConversationRecord>): Record<string, ConversationRecord> {
-  const now = Date.now();
-  const entries = Object.entries(map)
-    .filter(([, v]) => {
-      try {
-        return v?.sessionId && now - new Date(v.lastUsedAt).getTime() < CONVERSATION_TTL_MS;
-      } catch {
-        return false;
-      }
-    })
-    .sort((a, b) => {
-      try { return new Date(b[1].lastUsedAt).getTime() - new Date(a[1].lastUsedAt).getTime(); } catch { return 0; }
-    })
-    .slice(0, MAX_CONVERSATIONS);
-  return Object.fromEntries(entries);
+function saveSessionMap(project: string | null | undefined, map: Record<string, SessionRecord>): void {
+  saveProjectSessions(project || null, map);
 }
 
-function saveConversationMap(map: Record<string, ConversationRecord>) {
+/** Does this session still exist on the serve we are about to post to? A
+ *  non-404 transport failure keeps the record (never lose context on a blip);
+ *  only an explicit 404 recreates the session. */
+async function sessionExists(server: ServerInfo, sessionId: string): Promise<boolean> {
   try {
-    fs.mkdirSync(OLYMPUS_HOME, { recursive: true });
-    fs.writeFileSync(SESSION_MAP_FILE, JSON.stringify(map, null, 2));
-  } catch {}
+    const res = await apiFetch(
+      server.port,
+      server.authed ? server.password : null,
+      v2Path(server, `/session/${sessionId}`),
+      {},
+      2_500,
+    );
+    if (res.status !== 404) return true;
+    // Some v2 builds expose the session only through its message feed; a 404
+    // on the bare resource is not proof of death until the feed also 404s.
+    const feed = await apiFetch(
+      server.port,
+      server.authed ? server.password : null,
+      v2Path(server, `/session/${sessionId}/message`),
+      {},
+      2_500,
+    );
+    return feed.status !== 404;
+  } catch {
+    return true;
+  }
 }
 
 /**
- * Forget a conversation's session mapping (issue #21).
- *
- * `reset-session` kills the warm `opencode serve` and the client rotates its
- * conversationId, but the OLD conversationId kept its entry in
- * ~/.olympus/opencode-sessions.json. That entry is not merely stale — the
- * serve it points at was just killed, so it is a dangling reference: asking
- * for context on the old conversationId reports the pre-reset percentage of a
- * session that no longer exists. Deleting it keeps the map from accumulating
- * one dead entry per reset.
- *
- * Best-effort and idempotent: a missing key is not an error, and any write
- * failure is swallowed like every other writer of this file.
+ * Forget a conversation's session mapping (issue #21), scoped to its project.
+ * The old global map could only forget one project's entry; with one file per
+ * project a reset in AIME cannot touch 7badger or subalchemy.
  */
-export function forgetConversation(conversationId: string): boolean {
+export function forgetConversation(conversationId: string, project?: string | null): boolean {
   if (!conversationId) return false;
-  const map = loadConversationMap();
-  if (!(conversationId in map)) return false;
-  delete map[conversationId];
-  saveConversationMap(map);
-  return true;
+  return forgetProjectConversation(project || null, conversationId);
 }
 
 /**
  * Get the opencode session ID for a chat conversation, creating it on the
- * warm server on first use. Session IDs survive app restarts (persisted to
- * ~/.olympus/opencode-sessions.json), so context is retained even across
- * cold app starts as long as the client keeps the same conversationId.
+ * warm server on first use. The mapping is PER PROJECT (v0.1.40): a
+ * conversation id reused by another tab can never inherit this project's
+ * session, and every project keeps its own context across app restarts.
  */
 export async function getOrCreateSession(conversationId: string, project?: string | null): Promise<string> {
   const server = await ensureServer();
-
-  const map = loadConversationMap();
+  const map = sessionMap(project);
   const existing = map[conversationId];
+
   if (existing?.sessionId) {
-    existing.lastUsedAt = new Date().toISOString();
-    if (project) existing.project = project;
-    saveConversationMap(pruneConversations(map));
-    return existing.sessionId;
+    // Defense in depth: a legacy/duplicated id must never cross projects.
+    if (conversationProjectMismatch(existing, project)) {
+      delete map[conversationId];
+      saveSessionMap(project, map);
+    } else {
+      // A port change (serve respawn) or a record written before v0.1.40
+      // triggers ONE existence probe; the same-port fast path stays free.
+      const needsProbe = !existing.serverPort || existing.serverPort !== server.port || !existing.validatedAt;
+      if (!needsProbe || await sessionExists(server, existing.sessionId)) {
+        existing.lastUsedAt = new Date().toISOString();
+        existing.project = project ?? existing.project ?? null;
+        existing.serverPort = server.port;
+        existing.validatedAt = new Date().toISOString();
+        map[conversationId] = existing;
+        saveSessionMap(project, map);
+        return existing.sessionId;
+      }
+      // The mapped session is gone (404) — recreate, never post into a corpse.
+      delete map[conversationId];
+      saveSessionMap(project, map);
+    }
   }
 
   // A cold serve can take >10s to accept the create (plugin load + config
@@ -1480,8 +1475,10 @@ export async function getOrCreateSession(conversationId: string, project?: strin
     createdAt: new Date().toISOString(),
     lastUsedAt: new Date().toISOString(),
     project: project ?? null,
+    serverPort: server.port,
+    validatedAt: new Date().toISOString(),
   };
-  saveConversationMap(pruneConversations(map));
+  saveSessionMap(project, map);
   return sessionId;
 }
 

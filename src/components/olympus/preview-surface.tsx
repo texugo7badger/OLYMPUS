@@ -55,6 +55,11 @@ export default function PreviewSurface({
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [browserKey, setBrowserKey] = useState(0);
   const firstReload = useRef(true);
+  // v0.1.40 — once did-fail-load fires, the subsequent did-stop-loading is
+  // the ERROR page finishing, not a successful preview. The old listener
+  // called onLoad for both, wiped the failure and left the user on Chrome's
+  // ERR_EMPTY_RESPONSE page (the "às vezes só não abre" specimen).
+  const failedRef = useRef(false);
   const onLoadRef = useRef(onLoad);
   const onFailRef = useRef(onFail);
 
@@ -68,11 +73,12 @@ export default function PreviewSurface({
     if (!electron) return;
     const el = wrapperRef.current?.querySelector('webview') as any;
     if (!el) return;
-    const ready = () => onLoadRef.current?.();
+    const ready = () => { if (!failedRef.current) onLoadRef.current?.(); };
     const fail = (event: any) => {
       // -3 is ERR_ABORTED (a navigation superseded by another one) — not a
       // failure the user should see.
       if (Number(event?.errorCode) === -3 || Number(event?.errorCode) === 0) return;
+      failedRef.current = true;
       const detail = event?.errorDescription ? String(event.errorDescription) : 'the preview did not load';
       onFailRef.current?.(detail);
     };
@@ -101,6 +107,7 @@ export default function PreviewSurface({
   // A new URL means a fresh load. In the browser the iframe key includes the
   // URL, so React never reuses a stale document; Electron navigates the
   // existing guest through the src attribute.
+  useEffect(() => { failedRef.current = false; }, [src, reloadKey]);
 
   if (electron) {
     return (

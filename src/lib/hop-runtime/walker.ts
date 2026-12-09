@@ -49,6 +49,7 @@ import { verifyHopDeterministic, type HopVerifyResult } from './verify';
 import { recordHopLearning } from './learning';
 import { normalizeOutcome } from '@/lib/learning/outcome';
 import { getActiveProjectSlug } from '@/lib/project-context';
+import { buildStatusBrief } from '@/lib/status-brief';
 import { findOlympusRoot } from '@/lib/opencode-spawn';
 import { classifyRetry, resolveRetryPlan, applyRetryJitter } from '@/lib/opencode-session';
 import { markLaneAlive, markLaneDead, markLaneSlow, laneChain, isLaneDeadClass, isLaneAvailable, readLaneHealth } from '@/lib/lane-health';
@@ -293,6 +294,23 @@ export function composeHopPrompt(hop: PlanHop, laneRoot: string): string {
     '[HOP CONTRACT]',
     `Project lane root: ${laneRoot}`,
   ];
+  // v0.1.40 — THE PROJECT CONTEXT PACKET. A hop used to wake with only its
+  // slice + lane root; the project brief (generation, hops, park, design)
+  // lived in the chat marker only, so an unattended hop could not tell where
+  // it was. The brief is disk truth and bounded (one line + next action); the
+  // hop is told to read the durable files, never another project's chat.
+  try {
+    const brief = buildStatusBrief(basename(laneRoot));
+    if (brief.project) {
+      lines.push(
+        '',
+        '[PROJECT CONTEXT — disk truth, authoritative for this lane]',
+        brief.line,
+        `Next: ${brief.nextAction}`,
+        'Read project.md, .olympus-context.json and plan.md in this lane before editing. This context belongs to THIS project only; never import another project\'s conversation or decisions.',
+      );
+    }
+  } catch { /* the context packet is additive; a hop never blocks on it */ }
   if (hop.artifacts.length > 0) {
     lines.push(`Write these artifacts (paths relative to the lane root): ${hop.artifacts.join(', ')}`);
   }

@@ -518,6 +518,8 @@ export default function SettingsDialog() {
   const [simpleMode, setSimpleMode] = useState(() => { try { return localStorage.getItem('olympus:simple-mode') !== '0'; } catch { return true; } });
   const [interviewEnabled, setInterviewEnabled] = useState(() => { try { return localStorage.getItem('olympus:interview-enabled') === '1'; } catch { return false; } });
   const [projectLimit, setProjectLimit] = useState<null | {
+    mode?: 'auto' | 'manual';
+    quotaBlocks?: boolean;
     maxOpenProjects: number;
     maxConcurrentWalks: number;
     maxConcurrentHops: number;
@@ -1545,6 +1547,7 @@ export default function SettingsDialog() {
                     <span className="text-olympus-gold">project ceiling</span>
                     <span className="ml-auto tabular-nums text-olympus-text">
                       {projectLimit.activeWalks} running · {projectLimit.maxConcurrentWalks} max · {projectLimit.remainingWalks} free
+                      {' · '}{projectLimit.mode ?? 'auto'}
                     </span>
                   </div>
                   <div className="mt-0.5">
@@ -1553,7 +1556,9 @@ export default function SettingsDialog() {
                     {projectLimit.usage.weeklyPct != null ? ` · weekly ${Math.round(projectLimit.usage.weeklyPct)}%` : ''}
                   </div>
                   <div className="mt-0.5 opacity-80">{projectLimit.reason}</div>
-                  {projectLimit.blocked ? (
+                  {projectLimit.mode === 'manual' ? (
+                    <div className="mt-1 text-olympus-green">Manual multi-project mode — quota is advisory; only the RAM floor blocks a new walk.</div>
+                  ) : projectLimit.blocked ? (
                     <div className="mt-1 text-olympus-red">New walks are blocked until the GO window resets.</div>
                   ) : projectLimit.overLimit ? (
                     <div className="mt-1 text-olympus-amber-soft">The running campaigns are allowed to finish; a NEW campaign waits for the window.</div>

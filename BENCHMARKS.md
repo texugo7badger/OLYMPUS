@@ -3,6 +3,32 @@
 ![Benchmarks](public/diagrams/benchmarks.svg)
 
 
+## Multi-project isolation — v0.1.40, 2026-12-09
+
+**Measured before the fix (this host, `opencode.db` + the live map):**
+
+| Signal | Observed |
+|---|---|
+| Chat conversations scanned | 40 |
+| Conversations used by 2–3 projects | **6** (`8a06aa1f` aime+subalchemy; `686845c5` aime+subalchemy+7badger; `37241db4` 7badger+subalchemy; `95e738df` aime+7badger) |
+| Entries in the global session map | **3 of 40** (the app serve and lane serves overwrote the same file) |
+| 7badger recent turns | 9 new session ids from one conversation in ~2h — no continuous context |
+| Parthenon capacity | `walks: 0` while spend guard `enabled: false`; monthly 93% ≥ 85% zeroed the cost slots; weekly 97% → `maxConcurrentWalks: 0`, `maxOpenProjects: 1` |
+| Orphan app serve | 585 MB + 3 MCP fleets (~1.5 GB), reparented to systemd after the app closed |
+| Unmanaged previews | aime 1.9 GB, mirante 612 MB, 7badger 74 MB; manager registry empty |
+
+**Probes added.** `context-isolation.test.mjs` (7/7): one map file per project,
+same conversationId stays isolated, merge-on-save preserves a concurrent
+writer, unowned legacy records are not adopted, mismatch is refused.
+`capacity-unlock.test.mjs` (8/8): manual mode is the default; guard OFF +
+monthly 93% still yields slots; weekly 97% does not block; 4 walks / 8 tabs are
+allowed; quota is named as a warning.
+
+**Honest limits.** The capacity probe uses a deterministic hardware fixture
+for the limit function and the real host for the advisor; a 4-project soak is
+not claimed here. The preview fix is a code-path/event fix; the final visual
+table ships in the v0.1.40 release body if the soak is run.
+
 ## Host containment — v0.1.39, 2026-12-08
 
 **Measured live cleanup (this host, this release).** The OOM happened with

@@ -36,6 +36,7 @@ import { findOlympusRoot } from '../opencode-spawn';
 import { loadHopState } from './hop-state';
 import { readHibernationPlan } from '../hibernation';
 import { computeProjectLimit } from '../project-limit';
+import { readMultiProject } from '../multi-project';
 import { spendGuardBlockForProject } from '../spend-guard';
 import { budgetGuardBlock } from '../budget-guard';
 import { effectiveProjectStrategy } from '../project-strategies';
@@ -200,9 +201,13 @@ export function startDetachedWalk(opts: {
   // on a machine/account that is already at its honest limit.
   const hasExistingCampaign = fs.existsSync(path.join(opts.laneRoot, 'dispatch-plan.json'))
     || fs.existsSync(supervisorStatePath(opts.slug));
-  if (!hasExistingCampaign) {
+  // v0.1.40 — the manual mode is the user's explicit release. The old
+  // project-limit check is advisory there; only the resource floor can still
+  // refuse, and the start path reports it honestly.
+  const multi = readMultiProject();
+  if (!hasExistingCampaign && multi.mode !== 'manual') {
     const activeWalks = listSupervisors().filter((v) => v.alive && v.state?.slug !== opts.slug).length;
-    const limit = computeProjectLimit(activeWalks);
+    const limit = computeProjectLimit(activeWalks, { multi });
     if (limit.blocked || activeWalks >= limit.maxConcurrentWalks) {
       return { ok: false, reason: `project-limit: ${limit.reason}` };
     }

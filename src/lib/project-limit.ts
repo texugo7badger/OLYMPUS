@@ -13,6 +13,7 @@
  */
 import os from 'node:os';
 import { readGoConsoleAnchor } from './go-console';
+import { readMultiProject, type MultiProjectConfig } from './multi-project';
 
 export interface ProjectLimitUsage {
   monthlyPct: number | null;
@@ -48,6 +49,8 @@ export interface ProjectLimit {
   blocked: boolean;
   hardware: ProjectLimitHardware;
   usage: ProjectLimitUsage;
+  mode: 'auto' | 'manual';
+  quotaBlocks: boolean;
   hardwareTier: 'small' | 'medium' | 'large' | 'workstation';
   accountTier: 'unknown' | 'comfortable' | 'watch' | 'reserve' | 'critical';
   reason: string;
@@ -72,7 +75,18 @@ export function readProjectLimitHardware(): ProjectLimitHardware {
   };
 }
 
-function hardwareWalks(h: ProjectLimitHardware): number {
+function hardwareWalks(h: ProjectLimitHardware, mode: 'auto' | 'manual' = 'auto'): number {
+  if (mode === 'manual') {
+    // v0.1.40 — manual mode trusts the measured host, not the old 2-walk
+    // policy. 4 GB stays reserved for GNOME/Firefox/WPE; the rest is slots.
+    let walks = h.cores >= 8 && h.totalMemGB >= 16 ? 5 : h.cores >= 4 ? 4 : 2;
+    if (h.freeMemGB < 2) walks = 1;
+    else if (h.freeMemGB < 4) walks = Math.min(walks, 2);
+    else if (h.freeMemGB < 5) walks = Math.min(walks, 3);
+    if (h.loadPerCore >= 1.2) walks = Math.max(1, walks - 2);
+    else if (h.loadPerCore >= 0.9) walks = Math.max(1, walks - 1);
+    return Math.max(1, Math.min(6, walks));
+  }
   let walks =
     h.cores >= 16 && h.totalMemGB >= 32 ? 4 :
     h.cores >= 8 && h.totalMemGB >= 16 ? 3 :
@@ -92,7 +106,17 @@ function hardwareTier(h: ProjectLimitHardware): ProjectLimit['hardwareTier'] {
   return 'small';
 }
 
-function accountWalks(usage: ProjectLimitUsage): { walks: number; tier: ProjectLimit['accountTier']; reason: string; warnings: string[] } {
+function accountWalks(usage: ProjectLimitUsage, quotaBlocks = true): { walks: number; tier: ProjectLimit['accountTier']; reason: string; warnings: string[] } {
+  if (!quotaBlocks) {
+    return {
+      walks: 6,
+      tier: 'comfortable',
+      reason: 'quota override — the user unlocked local capacity',
+      warnings: [
+        'GO quota is advisory now: new walks can hit provider rate limits until the window resets.',
+      ],
+    };
+  }
   const known = [usage.monthlyPct, usage.weeklyPct, usage.h5Pct].filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
   if (known.length === 0) {
     return { walks: 4, tier: 'unknown', reason: 'quota unknown — hardware ceiling', warnings: ['GO console anchor is missing; sync the GO console for an exact limit.'] };
@@ -114,7 +138,9 @@ function accountWalks(usage: ProjectLimitUsage): { walks: number; tier: ProjectL
 export function computeProjectLimit(activeWalks: number, opts: {
   hardware?: ProjectLimitHardware;
   usage?: ProjectLimitUsage;
+  multi?: MultiProjectConfig;
 } = {}): ProjectLimit {
+  const multi = opts.multi ?? readMultiProject();
   const hardware = opts.hardware ?? readProjectLimitHardware();
   const usage = opts.usage ?? (() => {
     const a = readGoConsoleAnchor();
@@ -127,13 +153,19 @@ export function computeProjectLimit(activeWalks: number, opts: {
       anchorAgeMs: a?.capturedAt ? Date.now() - Date.parse(a.capturedAt) : null,
     };
   })();
-  const hw = hardwareWalks(hardware);
-  const acct = accountWalks(usage);
-  const maxConcurrentWalks = Math.min(hw, acct.walks);
-  const maxOpenProjects = Math.min(4, Math.max(1, maxConcurrentWalks + 1));
+  const hw = hardwareWalks(hardware, multi.mode);
+  const acct = accountWalks(usage, multi.quotaBlocks);
+  const maxConcurrentWalks = multi.mode === 'manual'
+    ? Math.max(0, Math.min(hw, multi.maxWalks))
+    : Math.min(hw, acct.walks, multi.maxWalks);
+  const maxOpenProjects = multi.mode === 'manual'
+    ? multi.maxOpenTabs
+    : Math.min(4, Math.max(1, maxConcurrentWalks + 1));
   const active = Math.max(0, Math.floor(activeWalks));
   const remainingWalks = Math.max(0, maxConcurrentWalks - active);
   const warnings = [...acct.warnings];
+  if (multi.mode === 'manual') warnings.push(`Multi-project manual mode: up to ${multi.maxOpenTabs} tabs / ${multi.maxWalks} walks; RAM floor ${multi.floorMb} MB.`);
+  if (!multi.quotaBlocks && (usage.weeklyPct != null || usage.monthlyPct != null)) warnings.push('Quota blocks are OFF; the provider hard stop is still enforced upstream.');
   if (usage.anchorAgeMs != null && usage.anchorAgeMs > 5 * 60_000) {
     warnings.push('GO anchor is stale (>5 min); sync the GO console for an exact limit.');
   }
@@ -149,6 +181,8 @@ export function computeProjectLimit(activeWalks: number, opts: {
     blocked: maxConcurrentWalks === 0,
     hardware,
     usage,
+    mode: multi.mode,
+    quotaBlocks: multi.quotaBlocks,
     hardwareTier: hardwareTier(hardware),
     accountTier: acct.tier,
     reason: `${acct.reason}; hardware ${hardware.cores} cores / ${hardware.totalMemGB} GB → ${hw} walks`,

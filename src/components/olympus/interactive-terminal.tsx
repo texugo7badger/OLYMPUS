@@ -167,9 +167,50 @@ function persistedActiveTab(): string | null {
     return typeof data?.active === 'string' ? data.active : null;
   } catch { return null; }
 }
+
+// v0.1.40 — THE DUPLICATE AUDIT. The pre-tabs migration copied one
+// conversationId into several per-project keys; the old repair only checked
+// the legacy global key, so AIME/7badger/subalchemy kept sharing a context
+// (six of forty live conversations, measured 2026-12-09). This one-time pass
+// finds EVERY duplicate across project keys, keeps it for the active tab and
+// rotates the others to a fresh id. Clean context beats contaminated context.
+const CONVERSATION_REPAIR_KEY = 'olympus-conversation-repair-v2';
+let conversationRepairDone = false;
+function repairDuplicateConversationIds(): void {
+  if (conversationRepairDone || typeof window === 'undefined') return;
+  conversationRepairDone = true;
+  try {
+    if (window.localStorage.getItem(CONVERSATION_REPAIR_KEY) === '1') return;
+    const prefix = `${ACTIVE_CONVERSATION_KEY}:`;
+    const groups = new Map<string, string[]>();
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key || !key.startsWith(prefix)) continue;
+      const value = window.localStorage.getItem(key);
+      if (!validConversationId(value)) continue;
+      const row = groups.get(value) || [];
+      row.push(key);
+      groups.set(value, row);
+    }
+    const active = persistedActiveTab();
+    for (const [value, keys] of groups) {
+      if (keys.length < 2) continue;
+      const preferred = `${prefix}${active}`;
+      const keep = keys.includes(preferred) ? preferred : keys[0];
+      for (const key of keys) {
+        if (key === keep) continue;
+        const fresh = makeConversationId();
+        window.localStorage.setItem(key, fresh);
+        console.info(`[olympus] context isolated: ${key.slice(prefix.length)} had shared ${value.slice(0, 8)} — rotated to ${fresh.slice(0, 8)}`);
+      }
+    }
+    window.localStorage.setItem(CONVERSATION_REPAIR_KEY, '1');
+  } catch { /* private mode / quota — the server-side guard still applies */ }
+}
 function restoreConversationId(slug: string | null): string {
   try {
     if (typeof window === 'undefined') return makeConversationId();
+    repairDuplicateConversationIds();
     const key = conversationKey(slug);
     const v = window.localStorage.getItem(key);
     if (validConversationId(v)) {
@@ -2385,8 +2426,8 @@ export default function InteractiveTerminal({ project = null, active = true }: {
     const handoff = withHandoff ? buildConversationSummary() : '';
     resetTerminal();
     setSubmitting(true);
-    addMessage({ type: 'system', text: withHandoff ? 'Saving a compact handoff and restarting the warm server…' : 'Restarting warm server…' });
-    updateGodActivity('apollo', 'thinking', 'Restarting warm server...');
+    addMessage({ type: 'system', text: withHandoff ? 'Saving a compact handoff and starting a clean context…' : 'Starting a clean context…' });
+    updateGodActivity('apollo', 'thinking', 'Starting a clean context...');
     ensureThinking();
     let continued = false;
     try {
@@ -2403,7 +2444,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
       }
       addMessage({
         type: 'system',
-        text: `OpenCode server ready on port ${data.port}${data.warm ? ' (reused)' : ''} — clean context window${data.handoff?.path ? ` · handoff ${data.handoff.chars.toLocaleString()} chars` : ''}.`,
+        text: `Clean context ready on port ${data.port} — the shared warm server keeps every other project alive${data.handoff?.path ? ` · handoff ${data.handoff.chars.toLocaleString()} chars` : ''}.`,
       });
       if (data.handoff?.path) {
         // The one click the box promised: continue the SAME work in the clean
