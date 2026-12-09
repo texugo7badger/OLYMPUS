@@ -5,7 +5,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · Symphony protocol · Standalone Electron desktop app
 >
-> **v0.1.40 truth notes.** Multi-project isolation: the conversation→session map is PER PROJECT (`session-map.ts`: one file per project, merge-on-save under a cross-process lock, atomic write, mismatch refusal), the terminal runs a one-time duplicate audit, and `reset-session` is project-scoped (the shared warm serve is no longer killed; `hard: true` is the explicit admin reset). Capacity is a mode: `multi-project.json` defaults to manual (4 walks / 4 previews / 8 tabs, quota advisory); the supervisor only enforces the old ceiling in auto mode; the Parthenon card shows real slots and a one-click manual toggle. The preview surface mounts only after the probe answers and a `did-fail-load` is no longer overwritten by `did-stop-loading`; the manager cap is 4 previews at 1.5 GB heap, app scope max 8G. Every hop prompt carries the project brief and points at `project.md`/`.olympus-context.json`/`plan.md`. Evidence: 6 of 40 chat conversations were cross-project before the fix; context-isolation and capacity-unlock probes are green. Runtime 74/74; hygiene 9/9.
+> **v0.1.40 truth notes.** Multi-project isolation: the conversation→session map is PER PROJECT (`session-map.ts`: one file per project, merge-on-save under a cross-process lock, atomic write, mismatch refusal), the terminal runs a one-time duplicate audit, and `reset-session` is project-scoped (the shared warm serve is no longer killed; `hard: true` is the explicit admin reset). Capacity is a mode: `multi-project.json` defaults to manual (4 walks / 4 previews / 8 tabs, quota advisory); the supervisor only enforces the old ceiling in auto mode; the Parthenon card shows real slots and a one-click manual toggle. The preview surface mounts only after the probe answers and a `did-fail-load` is no longer overwritten by `did-stop-loading`; the manager cap is 4 previews at 1.5 GB heap, app scope max 8G. Every hop prompt carries the project brief and points at `project.md`/`.olympus-context.json`/`plan.md`. Evidence: 6 of 40 chat conversations were cross-project before the fix; context-isolation and capacity-unlock probes are green. Fix (2026-12-09): every reader (context bar, phone queue, Sync Map, cost attribution, strategy cleanup) now uses the per-project maps; verified live 7badger 6% and subalchemy 15%. Runtime 74/74; hygiene 9/9.
 
 ## The 10 Gods
 
@@ -202,3 +202,11 @@ card + the `/api/olympus/dev-server/status` route): probe evidence when green, t
 when there is no probe. The interactive lane cannot host a durable process — the
 dev-server manager (#86) is the host; its status is the single source of truth for
 "running".
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -4,6 +4,25 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [v0.1.40] — 2026-12-09
 
+### Fix — per-project session readers (2026-12-09)
+
+The v0.1.40 writer moved the conversation→session map to
+`~/.olympus/sessions/<slug>.json`, but the context bar, phone queue, Sync Map
+and cost attribution still read the legacy global file. Only subalchemy (the
+one project left in the legacy map) showed a percentage.
+
+- `session-map.ts` now exposes `lookupConversation`, `allSessionRecords` and
+  `sessionProjectIndex`; a named project never adopts an unowned legacy record.
+- `/api/olympus/context-usage` accepts `project`; `ContextIndicator` sends the
+  tab's slug. Verified live: 7badger 6% (58,618/1M), subalchemy 15%
+  (149,207/1M); a new conversation returns `unknown`, never a fake 0%.
+- Phone queue, `atlas-sync` app-session set, cost project attribution and
+  `apply-strategy` clean-up all read/clear every per-project map.
+- The context-isolation probe now covers lookup, mismatch, all-records and
+  session→project indexing.
+
+
+
 ### Multi-project isolation — one project can no longer eat another's context
 
 - **Context is per project.** `~/.olympus/opencode-sessions.json` was one
