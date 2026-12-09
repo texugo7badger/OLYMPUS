@@ -43,6 +43,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireReadAuth } from '@/lib/auth';
+import { lookupConversation } from '@/lib/session-map';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { resolveModelWindow } from '@/lib/model-context';
 import { turnSpeedFrom } from '@/lib/token-speed';
@@ -383,13 +384,14 @@ function readUsageFromDb(sessionId?: string): {
  * The mapping is persisted by src/lib/opencode-session.ts in
  * ~/.olympus/opencode-sessions.json.
  */
-function sessionIdForConversation(conversationId?: string): string | null {
+function sessionIdForConversation(conversationId: string | undefined, project?: string | null): string | null {
   if (!conversationId) return null;
+  // v0.1.40.1 fix — read the per-project map first; the legacy global file is
+  // only a compatibility fallback. The v0.1.40 writer moved to
+  // ~/.olympus/sessions/<slug>.json and this reader was still global, which
+  // is why only the first project (subalchemy) showed a context percentage.
   try {
-    const raw = fs.readFileSync(path.join(os.homedir(), '.olympus', 'opencode-sessions.json'), 'utf-8');
-    const map = JSON.parse(raw);
-    const rec = map[conversationId];
-    return typeof rec?.sessionId === 'string' ? rec.sessionId : null;
+    return lookupConversation(project || null, conversationId)?.sessionId || null;
   } catch {
     return null;
   }
@@ -607,12 +609,15 @@ export async function GET(req: NextRequest) {
   // client passes its conversationId, we read that exact warm session;
   // otherwise we fall back to the most-recently-updated session.
   const conversationId = req.nextUrl.searchParams.get('conversationId') || undefined;
+  // v0.1.40.1 — the tab's project selects its own session map. Without this
+  // the endpoint can only see the legacy global file (subalchemy).
+  const project = req.nextUrl.searchParams.get('project') || undefined;
 
   // A conversationId with NO mapping means a fresh chat (terminal reset or
   // new session — the mapping file is deleted on strategy apply and rotated
   // on reset). Returning the newest session's usage here would show the
   // PREVIOUS conversation's stale context on a reset bar. Zero it instead.
-  const mappedSessionId = conversationId ? sessionIdForConversation(conversationId) : null;
+  const mappedSessionId = conversationId ? sessionIdForConversation(conversationId, project) : null;
   if (conversationId && !mappedSessionId) {
     return NextResponse.json(emptyResponse(), { headers: NO_CACHE_HEADERS });
   }

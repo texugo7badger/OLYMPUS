@@ -31,6 +31,7 @@ async function main() {
   const {
     loadProjectSessions, saveProjectSessions, projectMapFile,
     conversationProjectMismatch, legacyMapFile,
+    lookupConversation, allSessionRecords, sessionProjectIndex,
   } = await import('../src/lib/session-map.ts');
 
   // 1. one file per project; the same conversation id stays isolated
@@ -61,6 +62,15 @@ async function main() {
   // 4. mismatch detection
   expect('a mismatched project is refused', conversationProjectMismatch(rec('ses_aime', 'aime'), '7badger') === true);
   expect('the owning project is accepted', conversationProjectMismatch(rec('ses_aime', 'aime'), 'aime') === false);
+
+  // 5. v0.1.40.1 — the compatibility lookup the context bar uses
+  saveProjectSessions('7badger', { 'conv-7b': rec('ses_7b', '7badger') });
+  expect('lookup finds the 7badger project map', lookupConversation('7badger', 'conv-7b')?.sessionId === 'ses_7b', JSON.stringify(lookupConversation('7badger', 'conv-7b')));
+  expect('lookup refuses that id for another project', lookupConversation('aime', 'conv-7b') === null, JSON.stringify(lookupConversation('aime', 'conv-7b')));
+  expect('lookup falls back to the matching legacy record', lookupConversation('aime', 'conv-aime')?.sessionId === 'ses_legacy_aime', JSON.stringify(lookupConversation('aime', 'conv-aime')));
+  expect('lookup refuses an unowned legacy record', lookupConversation('aime', 'conv-unknown') === null, JSON.stringify(lookupConversation('aime', 'conv-unknown')));
+  expect('allSessionRecords sees every project', allSessionRecords().some((r) => r.conversationId === 'conv-7b' && r.project === '7badger'), JSON.stringify(allSessionRecords()));
+  expect('sessionProjectIndex maps the session id', sessionProjectIndex().get('ses_7b') === '7badger', JSON.stringify([...sessionProjectIndex()]));
 
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch { /* best effort */ }
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);

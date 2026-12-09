@@ -5,6 +5,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import fs from 'fs';
+import { allSessionRecords } from './session-map';
 import path from 'path';
 import os from 'os';
 import { isSkillVisible, isKnowledgeVisible, KNOWLEDGE_STACK_MAP } from './skill-stacks';
@@ -1652,22 +1653,15 @@ export function godCosts(project?: string | null): GodCost[] {
  * warm OpenCode process has one fixed cwd, so the cost ledger's `project`
  * column is empty for chat rows; the conversation map is the truthful join.
  */
-let sessionProjectCache: { mtimeMs: number; map: Map<string, string> } | null = null;
 function conversationProjectMap(): Map<string, string> {
-  const file = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'opencode-sessions.json');
-  let mtimeMs = 0;
-  try { mtimeMs = fs.statSync(file).mtimeMs; } catch { return new Map(); }
-  if (sessionProjectCache && sessionProjectCache.mtimeMs === mtimeMs) return sessionProjectCache.map;
+  // v0.1.40.1 — all per-project maps + the legacy file. The old global-only
+  // read attributed every new session to no project (cost/benchmark wrong).
   const map = new Map<string, string>();
   try {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    for (const rec of Object.values<any>(raw)) {
-      if (rec?.sessionId && typeof rec.project === 'string' && rec.project) {
-        map.set(rec.sessionId, rec.project);
-      }
+    for (const row of allSessionRecords()) {
+      if (row.record.sessionId && row.project) map.set(row.record.sessionId, row.project);
     }
   } catch { /* no map = no project attribution, never a crash */ }
-  sessionProjectCache = { mtimeMs, map };
   return map;
 }
 

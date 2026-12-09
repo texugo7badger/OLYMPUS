@@ -48,6 +48,8 @@ export interface ContextUsage {
 }
 
 export interface ContextIndicatorProps {
+  /** v0.1.40.1 — the tab's project; selects its per-project session map. */
+  project?: string | null;
   /**
    * Returns a summary of the current conversation (last 5-10 messages)
    * to pass to Apollo when starting a new session. The parent owns the
@@ -100,6 +102,7 @@ const QUALITY_COLOR: Record<ContextUsage['quality'], string> = {
 const BAR_WIDTH = 8;
 
 export default function ContextIndicator({
+  project,
   getSummary,
   getConversationId,
   onStart,
@@ -147,7 +150,11 @@ export default function ContextIndicator({
 
     try {
       const convId = getConversationIdRef.current?.() ?? '';
-      const res = await fetch(`/api/olympus/context-usage${convId ? `?conversationId=${encodeURIComponent(convId)}` : ''}`, { cache: 'no-store' });
+      const params = new URLSearchParams();
+      if (convId) params.set('conversationId', convId);
+      if (project) params.set('project', project);
+      const qs = params.toString();
+      const res = await fetch(`/api/olympus/context-usage${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
       if (!res.ok) { setFetchError(true); return; }
       const d: ContextUsage = await res.json();
       setUsage(d);

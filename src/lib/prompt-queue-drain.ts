@@ -22,6 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { listQueue, markQueueItem } from './prompt-queue';
 import { appendDesktopNotify, notifyText, readLanguage } from './desktop-notify';
+import { allSessionRecords } from './session-map';
 
 const GLOBAL_KEY = Symbol.for('olympus.prompt-queue-drain');
 const RETRY_BACKOFF_MS = 2 * 60_000;
@@ -55,14 +56,15 @@ function activeSlug(): string {
   } catch { return ''; }
 }
 
-/** The most recently used conversation — the terminal's current lane, if any. */
+/** The most recently used conversation — across ALL per-project maps
+ *  (v0.1.40.1: the phone queue must find 7badger/AIME, not only the legacy
+ *  subalchemy entry). */
 function latestConversationId(): string | null {
   try {
-    const map = JSON.parse(fs.readFileSync(path.join(home(), 'opencode-sessions.json'), 'utf-8'));
-    const entries = Object.entries(map || {})
-      .filter(([, value]: any) => value && typeof value.sessionId === 'string')
-      .sort((a: any, b: any) => String(b[1].lastUsedAt || '').localeCompare(String(a[1].lastUsedAt || '')));
-    return entries.length > 0 ? String(entries[0][0]) : null;
+    const rows = allSessionRecords()
+      .filter((r) => r.record.sessionId)
+      .sort((a, b) => String(b.record.lastUsedAt || '').localeCompare(String(a.record.lastUsedAt || '')));
+    return rows.length > 0 ? rows[0].conversationId : null;
   } catch { return null; }
 }
 

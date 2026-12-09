@@ -2666,6 +2666,14 @@ function restartWarmServer() {
   }
   try { fs.unlinkSync(pidFile); } catch {}
   try { fs.unlinkSync(sessionMapFile); } catch {}
+  // v0.1.40.1 — clear the per-project maps too; otherwise a strategy switch
+  // resumes sessions created under the OLD model config.
+  try {
+    const sessionsDir = path.join(OLYMPUS_HOME, 'sessions');
+    for (const file of fs.readdirSync(sessionsDir)) {
+      if (file.endsWith('.json')) { try { fs.unlinkSync(path.join(sessionsDir, file)); } catch {} }
+    }
+  } catch {}
 }
 
 function loadOpendcodeJson() {

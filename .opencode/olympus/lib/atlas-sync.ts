@@ -64,13 +64,24 @@ export function olympusAppSessionIds(): Set<string> {
   const now = Date.now();
   if (appSessionCache && now - appSessionCache.at < 5_000) return appSessionCache.ids;
   const ids = new Set<string>();
+  const addMap = (file: string) => {
+    try {
+      const map = JSON.parse(fs.readFileSync(file, "utf-8"));
+      for (const value of Object.values(map || {})) {
+        const sid = (value as { sessionId?: unknown })?.sessionId;
+        if (typeof sid === "string" && sid) ids.add(sid);
+      }
+    } catch { /* one unreadable map must not hide the others */ }
+  };
+  // v0.1.40.1 — the writer moved to ~/.olympus/sessions/<slug>.json. Read all
+  // project maps, then the legacy file, so 7badger/AIME sessions count as app
+  // work instead of disappearing from the Sync Map/Parthenon.
   try {
-    const map = JSON.parse(fs.readFileSync(SESSION_MAP_FILE, "utf-8"));
-    for (const value of Object.values(map || {})) {
-      const sid = (value as { sessionId?: unknown })?.sessionId;
-      if (typeof sid === "string" && sid) ids.add(sid);
+    for (const file of fs.readdirSync(path.join(OLYMPUS_HOME, "sessions"))) {
+      if (file.endsWith(".json")) addMap(path.join(OLYMPUS_HOME, "sessions", file));
     }
-  } catch { /* no map yet */ }
+  } catch { /* no per-project maps yet */ }
+  addMap(SESSION_MAP_FILE);
   appSessionCache = { at: now, ids };
   return ids;
 }

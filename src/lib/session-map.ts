@@ -171,3 +171,73 @@ export function conversationProjectMismatch(rec: SessionRecord | undefined, proj
   if (!rec || !project) return false;
   return Boolean(rec.project && rec.project !== project);
 }
+
+/**
+ * v0.1.40.1 (fix) — every reader that predates the per-project split needs a
+ * compatibility read. `loadProjectSessions` is for the writer/lookup of ONE
+ * project; these helpers answer "what does the app know across all projects?"
+ * without ever returning another project's record as a match.
+ */
+export interface SessionLookup {
+  conversationId: string;
+  record: SessionRecord;
+  /** The project the record belongs to; null for a legacy/global entry. */
+  project: string | null;
+}
+
+export function sessionsDir(): string {
+  return path.join(olympusHome(), 'sessions');
+}
+
+/** All persisted records, per-project files first, legacy last (dedup by
+ *  conversation+project; a per-project record wins over a legacy one). */
+export function allSessionRecords(): SessionLookup[] {
+  const out: SessionLookup[] = [];
+  const seen = new Set<string>();
+  const add = (conversationId: string, record: SessionRecord, project: string | null) => {
+    const key = `${project || '_global'}:${conversationId}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ conversationId, record, project: record.project ?? project });
+  };
+  try {
+    for (const file of fs.readdirSync(sessionsDir())) {
+      if (!file.endsWith('.json')) continue;
+      const project = file.replace(/\.json$/, '');
+      const map = readJson(path.join(sessionsDir(), file));
+      for (const [conv, rec] of Object.entries(map)) {
+        if (rec?.sessionId) add(conv, rec, project === '_global' ? null : project);
+      }
+    }
+  } catch { /* no project maps yet */ }
+  const legacy = readJson(legacyMapFile());
+  for (const [conv, rec] of Object.entries(legacy)) {
+    if (rec?.sessionId) add(conv, rec, rec.project ?? null);
+  }
+  return out;
+}
+
+/** Exact lookup: the project's own map first, then the legacy map only when
+ *  the record is unowned or explicitly owned by this project. */
+export function lookupConversation(project: string | null | undefined, conversationId: string): SessionRecord | null {
+  if (!conversationId) return null;
+  const own = loadProjectSessions(project || null)[conversationId];
+  if (own?.sessionId) return own;
+  const legacy = readJson(legacyMapFile())[conversationId];
+  if (!legacy?.sessionId) return null;
+  if (!project) return legacy.project ? null : legacy;
+  // A named project never adopts an UNOWNED legacy record: that is exactly
+  // the cross-project inheritance this module exists to stop.
+  return legacy.project === project ? legacy : null;
+}
+
+/** sessionId → project for cost/benchmark attribution. Per-project records
+ *  win; a legacy record supplies its stored project or null. */
+export function sessionProjectIndex(): Map<string, string | null> {
+  const index = new Map<string, string | null>();
+  for (const row of allSessionRecords()) {
+    if (!row.record.sessionId) continue;
+    if (!index.has(row.record.sessionId) || row.project) index.set(row.record.sessionId, row.project);
+  }
+  return index;
+}

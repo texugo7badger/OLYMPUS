@@ -2555,6 +2555,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
               + bar (subtle, no clutter). */}
           <div className="ml-2 flex items-center">
             <ContextIndicator
+              project={projectSlug}
               getSummary={buildConversationSummary}
               getConversationId={() => conversationIdRef.current}
               onStart={handleNewSessionStart}
