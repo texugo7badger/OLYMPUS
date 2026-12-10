@@ -557,6 +557,9 @@ export function updateProject(slug: string, patch: Partial<ProjectNote>): Projec
     description: patch.description ?? fm.description,
     vscodium_workspace: patch.vscodium_workspace ?? fm.vscodium_workspace,
     livePreviewPort: patch.livePreviewPort ?? (typeof fm.livePreviewPort === 'number' ? fm.livePreviewPort : (typeof fm.live_preview_port === 'number' ? fm.live_preview_port : undefined)),
+    previewCommand: patch.previewCommand ?? (typeof fm.previewCommand === 'string' ? fm.previewCommand : (typeof fm.preview_command === 'string' ? fm.preview_command : undefined)),
+    previewRebuild: patch.previewRebuild ?? (fm.previewRebuild === true || fm.preview_rebuild === true),
+    previewPath: patch.previewPath ?? (typeof fm.previewPath === 'string' ? fm.previewPath : (typeof fm.preview_path === 'string' ? fm.preview_path : undefined)),
   };
 
   // Preserve body
@@ -576,7 +579,7 @@ stacks: [${updated.stacks.join(', ')}]
 created: ${updated.created}
 last_active: ${updated.last_active}
 vscodium_workspace: ${updated.vscodium_workspace || ''}
-${updated.livePreviewPort ? `livePreviewPort: ${updated.livePreviewPort}\n` : ''}description: ${(updated.description || '').replace(/\n/g, ' ')}
+${updated.livePreviewPort ? `livePreviewPort: ${updated.livePreviewPort}\n` : ''}${updated.previewCommand ? `previewCommand: ${updated.previewCommand}\n` : ''}${updated.previewRebuild !== undefined ? `previewRebuild: ${updated.previewRebuild}\n` : ''}${updated.previewPath ? `previewPath: ${updated.previewPath}\n` : ''}description: ${(updated.description || '').replace(/\n/g, ' ')}
 ---
 
 `;
