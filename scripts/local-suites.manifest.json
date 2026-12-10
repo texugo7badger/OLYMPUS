@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T03:57:23.778Z",
+  "generatedAt": "2026-12-10T20:59:52.298Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -36,6 +36,7 @@
     "parthenon-live.test.mjs",
     "perf-process-tree.test.mjs",
     "plan-recovery.test.mjs",
+    "preview-contract.test.mjs",
     "preview-share.test.mjs",
     "resonance-index.test.mjs",
     "retrieval-bus.test.mjs",
@@ -177,11 +178,28 @@
       "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
     }
   ],
-  "local": [],
+  "local": [
+    {
+      "suite": "budget-guard.test.mjs",
+      "reason": "reads the local app home (~/.olympus)"
+    },
+    {
+      "suite": "lane-lifecycle.test.mjs",
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
+    },
+    {
+      "suite": "project-limit.test.mjs",
+      "reason": "development-only suite; hermetic core does not include it"
+    },
+    {
+      "suite": "spend-guard.test.mjs",
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
+    }
+  ],
   "count": {
-    "total": 78,
-    "public": 47,
+    "total": 83,
+    "public": 48,
     "trackedLocal": 31,
-    "local": 0
+    "local": 4
   }
 }

@@ -175,7 +175,16 @@ export async function maybeStartDevServer(projectSlug: string, laneRoot: string)
       };
     }
 
-    const started = await devServerManager.start(projectSlug, undefined, laneRoot);
+    let started = await devServerManager.start(projectSlug, undefined, laneRoot);
+    // v0.1.40 fix — a build-once preview (7badger's scripts/preview) must
+    // rebuild after a frontend artifact. The old trigger saw "already running"
+    // and left the pane on the previous build forever.
+    if (started.ok && started.alreadyRunning && started.state?.rebuild) {
+      try {
+        await devServerManager.stop(projectSlug);
+        started = await devServerManager.start(projectSlug, undefined, laneRoot);
+      } catch { /* the restart is best-effort; the running preview stays honest */ }
+    }
     if (!started.ok) {
       // #ADOPT-ON-PROBE (the 23:53:31 specimen): the turn had already raised
       // the dev server via bash; the manager — rightly — refused to

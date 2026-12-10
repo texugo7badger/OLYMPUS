@@ -64,6 +64,12 @@ export interface DevServerState {
    *  looked; it ADOPTED it after verifying the pid's cwd, instead of refusing
    *  a healthy preview as a stranger. */
   adopted?: boolean;
+  /** v0.1.40 fix — how the preview is served and whether a start rebuilds. */
+  source?: 'npm-preview' | 'npm-dev' | 'bun-dev' | 'cargo' | 'shell' | 'static' | 'daemon';
+  command?: string;
+  rebuild?: boolean;
+  /** The project's own .preview.pid (7badger daemon), when adopted. */
+  pidFile?: string;
 }
 
 export type DevServerLifecycle = 'running' | 'starting' | 'down' | 'down-stale' | 'none';
@@ -216,9 +222,13 @@ interface DepsStepResult {
  * when the project declares zero dependencies (nothing to install — npm
  * would not even create the dir; verified empirically on this box).
  */
-function ensureProjectDeps(projectPath: string, outFd: number, npmCmd: string): Promise<DepsStepResult> {
+function ensureProjectDeps(projectPath: string, outFd: number, contract: PreviewContract): Promise<DepsStepResult> {
   if (existsSync(join(projectPath, 'node_modules'))) {
     return Promise.resolve({ ok: true, skipped: true, detail: 'node_modules present — install skipped' });
+  }
+  // A Rust lane installs via cargo during `cargo run`; npm has nothing to do.
+  if (existsSync(join(projectPath, 'Cargo.toml')) || !existsSync(join(projectPath, 'package.json'))) {
+    return Promise.resolve({ ok: true, skipped: true, detail: 'no npm deps — Cargo/static lane' });
   }
   let pkg: { dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown> } | null = null;
   try {
@@ -231,7 +241,9 @@ function ensureProjectDeps(projectPath: string, outFd: number, npmCmd: string): 
     return Promise.resolve({ ok: true, skipped: true, detail: 'no dependencies declared — nothing to install' });
   }
   return new Promise<DepsStepResult>((resolveStep) => {
-    const child = spawn(npmCmd, ['install', '--no-audit', '--no-fund'], {
+    const installer = contract.mode === 'bun-dev' ? resolveBin('bun') : resolveBin('npm');
+    const installArgs = contract.mode === 'bun-dev' ? ['install'] : ['install', '--no-audit', '--no-fund'];
+    const child = spawn(installer, installArgs, {
       cwd: projectPath,
       stdio: ['ignore', outFd, outFd],
     });
@@ -362,6 +374,139 @@ function isStaticPreviewLane(root: string): boolean {
   }
 }
 
+/**
+ * v0.1.40 fix — ONE resolver for every preview runtime.
+ *
+ * The v0.1.39 manager always spawned `npm run dev`. That broke the two real
+ * projects on this host:
+ *   - 7badger is Eleventy + Node and owns `scripts/preview` (build then serve
+ *     on :3046). `isStaticPreviewLane` saw `index.html` first, started the
+ *     static server (stale build) and fought the project's daemon.
+ *   - subalchemy is Bun; `npm run dev` executed `bun --watch`, but the Next
+ *     process PATH has no ~/.bun/bin -> `sh: 1: bun: not found`.
+ *
+ * Precedence: note.previewCommand > scripts.preview > scripts.dev (with the
+ * project's package manager) > Cargo.toml > static HTML. The contract also
+ * says whether a start rebuilds (preview scripts/Cargo) or watches (dev).
+ */
+export type PreviewMode = 'npm-preview' | 'npm-dev' | 'bun-dev' | 'cargo' | 'shell' | 'static';
+export interface PreviewContract {
+  kind: 'command' | 'static';
+  mode: PreviewMode;
+  bin: string;
+  args: string[];
+  command: string;
+  rebuild: boolean;
+  label: string;
+  devScript?: string;
+}
+
+function previewPathValue(): string {
+  const extras = [
+    join(homedir(), '.bun', 'bin'),
+    join(homedir(), '.cargo', 'bin'),
+    join(homedir(), '.local', 'bin'),
+    '/usr/local/bin',
+  ];
+  return [...extras, process.env.PATH || ''].filter(Boolean).join(':');
+}
+
+function resolveBin(name: string): string {
+  try {
+    const found = execSync(`command -v ${name}`, { encoding: 'utf-8', timeout: 2500, env: { ...process.env, PATH: previewPathValue() } }).trim();
+    if (found) return found;
+  } catch { /* fall through */ }
+  const candidates = name === 'bun'
+    ? [join(homedir(), '.bun', 'bin', 'bun'), '/usr/local/bin/bun', '/usr/bin/bun']
+    : name === 'cargo'
+      ? [join(homedir(), '.cargo', 'bin', 'cargo'), '/usr/local/bin/cargo', '/usr/bin/cargo']
+      : name === 'npm'
+        ? [join(homedir(), '.nvm', 'versions', 'node', process.version, 'bin', 'npm'), '/usr/local/bin/npm', '/usr/bin/npm']
+        : [];
+  for (const candidate of candidates) if (existsSync(candidate)) return candidate;
+  return name;
+}
+
+function isBunProject(root: string, pkg?: any): boolean {
+  try {
+    if (String(pkg?.packageManager || '').startsWith('bun')) return true;
+    return existsSync(join(root, 'bun.lock')) || existsSync(join(root, 'bun.lockb'));
+  } catch { return false; }
+}
+
+export function resolvePreviewContract(
+  root: string,
+  note?: { previewCommand?: string; previewRebuild?: boolean } | null,
+): PreviewContract {
+  // 1. The project's explicit contract wins.
+  if (note?.previewCommand && note.previewCommand.trim()) {
+    return {
+      kind: 'command', mode: 'shell', bin: '/bin/bash', args: ['-lc', note.previewCommand.trim()],
+      command: note.previewCommand.trim(), rebuild: note.previewRebuild !== false,
+      label: 'project preview command',
+    };
+  }
+
+  let pkg: any = null;
+  try { pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8')); } catch { /* no package */ }
+  const scripts = pkg?.scripts ?? {};
+  const bun = isBunProject(root, pkg);
+
+  // 2. `preview` is the canonical build-and-serve contract (7badger).
+  if (typeof scripts.preview === 'string' && scripts.preview.trim()) {
+    const pm = bun ? resolveBin('bun') : resolveBin('npm');
+    return {
+      kind: 'command', mode: bun ? 'bun-dev' : 'npm-preview', bin: pm,
+      args: bun ? ['run', 'preview'] : ['run', 'preview'],
+      command: `${bun ? 'bun' : 'npm'} run preview`, rebuild: true,
+      label: 'project preview script',
+    };
+  }
+
+  // 3. The dev script with the project's own package manager.
+  if (typeof scripts.dev === 'string' && scripts.dev.trim()) {
+    const script = String(scripts.dev);
+    if (bun) {
+      return {
+        kind: 'command', mode: 'bun-dev', bin: resolveBin('bun'), args: ['run', 'dev'],
+        command: 'bun run dev', rebuild: false, label: 'Bun dev server', devScript: script,
+      };
+    }
+    return {
+      kind: 'command', mode: 'npm-dev', bin: resolveBin('npm'), args: [],
+      command: 'npm run dev', rebuild: false, label: 'dev server', devScript: script,
+    };
+  }
+
+  // 4. A Rust project (the 7badger refactor target) serves via cargo.
+  if (existsSync(join(root, 'Cargo.toml'))) {
+    return {
+      kind: 'command', mode: 'cargo', bin: resolveBin('cargo'), args: ['run'],
+      command: 'cargo run', rebuild: true, label: 'Cargo preview',
+    };
+  }
+
+  // 5. A real static deliverable.
+  if (existsSync(join(root, 'index.html')) || existsSync(join(root, 'atlas.html'))) {
+    return {
+      kind: 'static', mode: 'static', bin: process.execPath, args: [],
+      command: 'static preview', rebuild: false, label: 'static HTML',
+    };
+  }
+
+  // 6. Nothing previewable — keep the old npm dev refusal shape.
+  return {
+    kind: 'command', mode: 'npm-dev', bin: resolveBin('npm'), args: [],
+    command: 'npm run dev', rebuild: false, label: 'dev server (no package.json)', devScript: '',
+  };
+}
+
+export function previewArgs(contract: PreviewContract, port: number): string[] {
+  if (contract.mode === 'npm-dev') return ['run', 'dev', '--', ...devServerPortArgs(contract.devScript || '', port)];
+  return contract.args;
+}
+
+
 export async function start(projectSlug: string, port?: number, rootOverride?: string | null): Promise<DevServerStartResult> {
   const laneDirRoot = workspaceLaneDir();
   // #112 (PREVIEW-2): the lane-aware truth. The #110 autonomous intake
@@ -401,10 +546,52 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
     };
   }
 
-  // v0.1.35 — a static lane (Eleventy root index.html) is served by the
-  // manager's static server on the lane port; its own dev server uses 8080.
-  if (isStaticPreviewLane(projectPath)) {
+  // v0.1.40 fix — resolve the preview contract BEFORE any static shortcut.
+  // 7badger has index.html AND scripts.preview: static-first served a stale
+  // build and fought the project's daemon on :3046.
+  const note = getProject(projectSlug);
+  const contract = resolvePreviewContract(projectPath, note);
+  const hintPort = port ?? note?.livePreviewPort ?? null;
+  if (contract.kind === 'static') {
     return startStatic(projectSlug, port, projectPath);
+  }
+
+  // Adopt the project's own daemon (.preview.pid) when it is already serving.
+  // This is the 7badger preview.sh lifecycle; stopping it is manager-owned now.
+  if (existsSync(join(projectPath, '.preview.pid'))) {
+    try {
+      const pid = Number(readFileSync(join(projectPath, '.preview.pid'), 'utf-8').trim());
+      if (pid > 1 && isPidAlive(pid)) {
+        const probe = hintPort ? await probeDevServer(hintPort, 1500) : null;
+        if (probe?.running) {
+          const now = new Date().toISOString();
+          const adopted: DevServerState = {
+            pid, port: hintPort!, host: probe.host, projectPath,
+            startedAt: now,
+            logFile: join(projectPath, '.preview.log'),
+            lastProbe: { at: now, running: true },
+            adopted: true, source: 'daemon', command: contract.command,
+            rebuild: contract.rebuild, pidFile: join(projectPath, '.preview.pid'),
+          };
+          writeStateFile(projectSlug, adopted);
+          return { ok: true, alreadyRunning: true, slug: projectSlug, pid, port: hintPort!, projectPath, state: adopted };
+        }
+        // The daemon is alive but still building/binding — report starting so
+        // a second preview is never spawned on top of it.
+        if (hintPort) {
+          const starting: DevServerState = {
+            pid, port: hintPort, host: null, projectPath,
+            startedAt: new Date().toISOString(),
+            logFile: join(projectPath, '.preview.log'),
+            lastProbe: null, adopted: true, source: 'daemon',
+            command: contract.command, rebuild: contract.rebuild,
+            pidFile: join(projectPath, '.preview.pid'),
+          };
+          writeStateFile(projectSlug, starting);
+          return { ok: true, alreadyRunning: true, slug: projectSlug, pid, port: hintPort, projectPath, state: starting };
+        }
+      }
+    } catch { /* no daemon pidfile */ }
   }
 
   // R39-01 (v0.0.39) — the resource governor. A dev server is a heavy
@@ -445,11 +632,7 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
 
   // Port resolution: explicit > the note's livePreviewPort (panel parity)
   // > an honest ephemeral fallback.
-  let resolvedPort = port ?? null;
-  if (resolvedPort === null || resolvedPort === undefined) {
-    const project = getProject(projectSlug);
-    resolvedPort = project?.livePreviewPort ?? null;
-  }
+  let resolvedPort = hintPort ?? null;
   if (resolvedPort === null || resolvedPort === undefined) {
     resolvedPort = await freeEphemeralPort();
   }
@@ -475,7 +658,8 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
         startedAt: now,
         logFile: '',
         lastProbe: { at: now, running: true },
-        adopted: true,
+        adopted: true, source: contract.mode, command: contract.command,
+        rebuild: contract.rebuild,
       };
       writeStateFile(projectSlug, adopted);
       return {
@@ -494,13 +678,12 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
   mkdirSync(logDir, { recursive: true });
   const logFile = join(logDir, `${projectSlug}-${Date.now()}.log`);
   const outFd = openSync(logFile, 'a');
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
   // #118 (PLANO-MASTER-1 B4): THE DIGNITY STEP — deps BEFORE the spawn.
   // Deterministic (0 LLM), bounded (OLYMPUS_DEPS_TIMEOUT_MS), logged to
   // this trigger log; a failed install = the honest refusal naming the
   // step + the log — never a spawned corpse, never a silent probe.
-  const depsStep = await ensureProjectDeps(projectPath, outFd, npmCmd);
+  const depsStep = await ensureProjectDeps(projectPath, outFd, contract);
   if (!depsStep.ok) {
     try { closeSync(outFd); } catch { /* already closed */ }
     return {
@@ -510,22 +693,24 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
     };
   }
 
-  // #112 follow-on: the port argv matches the dev script's CLI class
-  // (vite gets --port/--strictPort; the next/node classes keep -p).
-  let devScript = '';
-  try {
-    devScript = String(JSON.parse(readFileSync(join(projectPath, 'package.json'), 'utf-8'))?.scripts?.dev ?? '');
-  } catch { /* an unreadable package.json keeps the default argv class */ }
-  const spawnDev = (fd: number) => spawn(npmCmd, ['run', 'dev', '--', ...devServerPortArgs(devScript, resolvedPort)], {
-    cwd: projectPath,
-    detached: true,          // the durable lane: a new process group, immune to the spawning session's death
-    stdio: ['ignore', fd, fd],
-    env: {
-      ...process.env,
-      PORT: String(resolvedPort), // belt-and-braces for env-port servers
-      NODE_OPTIONS: previewNodeOptions(), // v0.1.38 — bounded V8 heap per preview
-    },
-  });
+  // v0.1.40 fix — spawn the RESOLVED contract with an enriched PATH.
+  // Bun lives in ~/.bun/bin and Cargo in ~/.cargo/bin; the Next process PATH
+  // lacks both (the subalchemy `sh: 1: bun: not found` specimen).
+  const spawnDev = (fd: number) => {
+    const args = previewArgs(contract, resolvedPort);
+    return spawn(contract.bin, args, {
+      cwd: projectPath,
+      detached: true,          // the durable lane: a new process group, immune to the spawning session's death
+      stdio: ['ignore', fd, fd],
+      env: {
+        ...process.env,
+        PATH: previewPathValue(),
+        PORT: String(resolvedPort),
+        PREVIEW_PORT: String(resolvedPort), // 7badger preview.sh reads this
+        ...(contract.mode === 'cargo' ? {} : { NODE_OPTIONS: previewNodeOptions() }),
+      },
+    });
+  };
   let child = spawnDev(outFd);
 
   if (typeof child.pid !== 'number') {
@@ -606,6 +791,9 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
     startedAt: new Date().toISOString(),
     logFile,
     lastProbe: null,
+    source: contract.mode,
+    command: contract.command,
+    rebuild: contract.rebuild,
   };
   mkdirSync(devServersDir(), { recursive: true });
   writeFileSync(stateFilePath(projectSlug), JSON.stringify(state, null, 2), 'utf-8');
@@ -674,10 +862,6 @@ export async function startStatic(projectSlug: string, port?: number, rootOverri
   // the first root *.html — the honest static deliverable.
   let resolvedPort = port ?? null;
   if (resolvedPort === null || resolvedPort === undefined) {
-    const project = getProject(projectSlug);
-    resolvedPort = project?.livePreviewPort ?? null;
-  }
-  if (resolvedPort === null || resolvedPort === undefined) {
     resolvedPort = await freeEphemeralPort();
   }
   const pre = await probeDevServer(resolvedPort, 1000);
@@ -740,6 +924,9 @@ export async function startStatic(projectSlug: string, port?: number, rootOverri
     startedAt: new Date().toISOString(),
     logFile,
     lastProbe: null,
+    source: 'static',
+    command: 'static preview',
+    rebuild: false,
   };
   mkdirSync(devServersDir(), { recursive: true });
   writeFileSync(stateFilePath(projectSlug), JSON.stringify(state, null, 2), 'utf-8');
@@ -901,6 +1088,14 @@ export async function stop(projectSlug: string, waitMs = 5000): Promise<DevServe
   }
 
   try { unlinkSync(stateFilePath(projectSlug)); } catch {}
+  // If the manager adopted the project's .preview.pid daemon, remove the
+  // pidfile only when it still names the pid we just stopped.
+  for (const pidFile of [state.pidFile, join(state.projectPath, '.preview.pid')].filter(Boolean) as string[]) {
+    try {
+      const recorded = Number(readFileSync(pidFile, 'utf-8').trim());
+      if (!recorded || recorded === state.pid) unlinkSync(pidFile);
+    } catch { /* no pidfile */ }
+  }
 
   return {
     ok: true, alreadyStopped: false, slug: projectSlug, pid: state.pid, port: state.port,

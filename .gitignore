@@ -167,6 +167,7 @@ scripts/*.test.mjs
 !scripts/lane-lock.test.mjs
 !scripts/host-guard.test.mjs
 !scripts/context-isolation.test.mjs
+!scripts/preview-contract.test.mjs
 !scripts/capacity-unlock.test.mjs
 !scripts/boot-health.test.mjs
 !scripts/plan-health.test.mjs

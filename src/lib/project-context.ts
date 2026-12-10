@@ -42,6 +42,14 @@ export interface ProjectNote {
   vscodium_workspace?: string;
   /** P3 fix — dev-server port for the Live Preview pane. */
   livePreviewPort?: number;
+  /** v0.1.40 fix — the project's own preview command (npm/bun/cargo/shell).
+   *  When present it wins over the generic dev/static resolver. */
+  previewCommand?: string;
+  /** true when the preview command BUILDS before serving; the hop trigger
+   *  restarts it after a frontend artifact so the pane is never stale. */
+  previewRebuild?: boolean;
+  /** Optional path the panel should open (e.g. /configure). */
+  previewPath?: string;
 }
 
 export interface ActiveProjectFile {
@@ -161,6 +169,9 @@ export function listProjects(): ProjectNote[] {
         description: fm.description,
         vscodium_workspace: fm.vscodium_workspace,
         livePreviewPort: typeof fm.livePreviewPort === 'number' ? fm.livePreviewPort : (typeof fm.live_preview_port === 'number' ? fm.live_preview_port : undefined),
+        previewCommand: typeof fm.previewCommand === 'string' ? fm.previewCommand : (typeof fm.preview_command === 'string' ? fm.preview_command : undefined),
+        previewRebuild: fm.previewRebuild === true || fm.preview_rebuild === true,
+        previewPath: typeof fm.previewPath === 'string' ? fm.previewPath : (typeof fm.preview_path === 'string' ? fm.preview_path : undefined),
       });
     }
   } catch {}
@@ -183,6 +194,9 @@ export function getProject(slug: string): ProjectNote | null {
     description: fm.description,
     vscodium_workspace: fm.vscodium_workspace,
     livePreviewPort: typeof fm.livePreviewPort === 'number' ? fm.livePreviewPort : (typeof fm.live_preview_port === 'number' ? fm.live_preview_port : undefined),
+    previewCommand: typeof fm.previewCommand === 'string' ? fm.previewCommand : (typeof fm.preview_command === 'string' ? fm.preview_command : undefined),
+    previewRebuild: fm.previewRebuild === true || fm.preview_rebuild === true,
+    previewPath: typeof fm.previewPath === 'string' ? fm.previewPath : (typeof fm.preview_path === 'string' ? fm.preview_path : undefined),
   };
 }
 

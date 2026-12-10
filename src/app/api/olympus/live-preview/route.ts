@@ -17,6 +17,12 @@ export async function GET(req: NextRequest) {
   const DEFAULT_PORT = 3000;
   let port = DEFAULT_PORT; let projectName: string | null = null;
   if (slug) { const project = getProject(slug); if (project) { projectName = project.name; port = project.livePreviewPort || DEFAULT_PORT; } }
+  // v0.1.40 fix — the manager may own/adopt a preview on a DIFFERENT port
+  // than the note (a project daemon, a Bun instance, an adopted runner).
+  // Probe the manager's proved port first; the note port stays the fallback.
+  let manager: Awaited<ReturnType<typeof managerStatus>> | null = null;
+  try { manager = slug ? await managerStatus(slug) : null; } catch { manager = null; }
+  if (manager?.running && manager.port) port = manager.port;
   // #102: the dual-stack probe — 127.0.0.1 AND ::1 in parallel; the response
   // url is the REACHABLE url (bracketed for IPv6), not a computed guess.
   const probe = await probeDevServer(port, 1500);
@@ -40,10 +46,6 @@ export async function GET(req: NextRequest) {
   // truth for "running" (AGENTS.md #105 doctrine). The panel's own ephemeral
   // lane probe stays (it sees servers the manager doesn't own); the manager
   // field lets the panel distinguish the two and offer start/stop control.
-  let manager: Awaited<ReturnType<typeof managerStatus>> | null = null;
-  try {
-    manager = slug ? await managerStatus(slug) : null;
-  } catch { manager = null; }
   const lan = lanAddress();
   return NextResponse.json({
     running: probe.running,

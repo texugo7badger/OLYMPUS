@@ -4,6 +4,29 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [v0.1.40] — 2026-12-09
 
+### Fix — preview runtimes and stable ownership (2026-12-10)
+
+The manager always spawned `npm run dev`; two real projects failed differently.
+
+- **7badger is Eleventy + Node, not Rust.** It owns `scripts/preview` (build
+  then serve on :3046), but `isStaticPreviewLane` saw `index.html` first and
+  started a stale static server that fought the project daemon. The resolver
+  now prefers `scripts.preview`, adopts a live `.preview.pid`, and restarts a
+  rebuild-once preview after a frontend artifact.
+- **subalchemy is Bun.** `npm run dev` executed `bun --watch` with a PATH that
+  had no `~/.bun/bin` (`sh: 1: bun: not found`). The resolver now uses the
+  project's package manager and an enriched PATH (bun/cargo/npm); an isolated
+  preview command serves :7787 without fighting the tray app on :7777.
+- **Any runtime.** `previewCommand` in `project.md`, Cargo projects
+  (`cargo run`), npm preview/dev, Bun dev, shell commands and static HTML are
+  resolved before the static shortcut. `ensureProjectDeps` skips Cargo and
+  uses `bun install` for Bun.
+- **Manager port truth.** `/api/olympus/live-preview` probes the manager's
+  proved port when it differs from the note, so adopted/daemon previews open
+  on the real URL. Stop removes the matching `.preview.pid` and frees the port.
+- **Verified live:** 7badger stop → `npm run preview` → build → :3046 200;
+  subalchemy start → :7787 200 → stop port-free; preview-contract 8/8.
+
 ### Fix — per-project session readers (2026-12-09)
 
 The v0.1.40 writer moved the conversation→session map to
