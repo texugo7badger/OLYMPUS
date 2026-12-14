@@ -66,6 +66,10 @@ jobs:
       # "Cannot find module './websocket'" boot crash).
       - name: Complete the standalone tree
         run: node scripts/sync-standalone-assets.mjs
+      # v0.1.48 — sanitize the runtime root before the verify gate: 0 MCP,
+      # 0 skills, 10 gods + 61 demigods, policy data shipped.
+      - name: Prepare clean install runtime
+        run: node scripts/prepare-standalone-clean.mjs
       - name: Verify the standalone (boot gate)
         run: node scripts/verify-standalone.mjs
       - name: Build Linux installers
