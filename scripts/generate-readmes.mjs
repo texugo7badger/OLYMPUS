@@ -31,7 +31,7 @@ const SWITCHER = LANGS.map((l) =>
   `<a href="${l.file}"><img src="public/diagrams/lang-${l.code}.svg" alt="${l.native}" height="26"></a>`,
 ).join('\n  ');
 
-const LATEST = `v${VERSION} — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.`;
+const LATEST = `v${VERSION} — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.`;
 
 const T = {
   en: {

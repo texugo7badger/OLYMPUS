@@ -8,11 +8,11 @@
   --olympus-teal: #6BAE9B;
   --olympus-red: #C4756A;
   --olympus-cyan: #6BAEB5;
-  --olympus-bg: #0A0E16;
-  --olympus-panel: #0E1320;
-  --olympus-card: #121826;
-  --olympus-text: #B8B8B8;
-  --olympus-text-dim: #8B8B8B;
+  --olympus-bg: #080B12;
+  --olympus-panel: #0D1322;
+  --olympus-card: #121B2D;
+  --olympus-text: #DDE2E9;
+  --olympus-text-dim: #9BA4B5;
 }
 
 @import "tailwindcss";

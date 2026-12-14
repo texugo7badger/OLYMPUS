@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.43 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.44 · README.zh.md</sub>
 
-> **v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
+> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
 >
 > [打开活的指南 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 最新版本
 
-**v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
+**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
 
 完整历史：[CHANGELOG.md](CHANGELOG.md)。实测细节在任务指南中。
 

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.43 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.44 · README.pt-BR.md</sub>
 
-> **v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
+> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
 >
 > [Abrir o guia vivo →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido
 
 ## Última versão
 
-**v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
+**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md). A mission carrega o detalhe medido.
 

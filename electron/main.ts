@@ -599,7 +599,11 @@ function resolveIcon(): Electron.NativeImage {
   // Using readFileSync + createFromBuffer() instead of createFromPath()
   // because createFromPath() can silently return empty images on Linux
   // depending on Electron version and display server.
+  const iconRoot = packaged ? join(process.resourcesPath || '', 'next-standalone') : sourceRoot;
   const candidates = [
+    join(iconRoot, 'public', 'logo.png'),
+    join(iconRoot, 'public', 'logo.ico'),
+    join(iconRoot, 'public', 'favicon.ico'),
     join(appRoot, 'public', 'logo.png'),
     join(appRoot, 'public', 'logo.ico'),
     join(appRoot, 'public', 'favicon.ico'),
@@ -638,12 +642,13 @@ function ensureLinuxDesktopEntry(): void {
     const appsDir = join(nodeOs.homedir(), '.local', 'share', 'applications');
     mkdirSync(appsDir, { recursive: true });
 
-    // Pick the best icon path.
-    let iconPath = join(appRoot, 'public', 'logo.png');
-    if (!existsSync(iconPath)) {
-      iconPath = join(appRoot, 'public', 'logo.svg');
-      if (!existsSync(iconPath)) iconPath = '';
-    }
+    // Pick the best icon path. Packaged: resources/next-standalone/public.
+    const iconRoot = packaged ? join(process.resourcesPath || '', 'next-standalone') : sourceRoot;
+    let iconPath = join(iconRoot, 'public', 'logo.png');
+    if (!existsSync(iconPath)) iconPath = join(iconRoot, 'public', 'logo.svg');
+    if (!existsSync(iconPath)) iconPath = join(appRoot, 'public', 'logo.png');
+    if (!existsSync(iconPath)) iconPath = '';
+    if (!iconPath) return;
 
     // v0.0.62 — CLICKING THE ICON MUST WORK. The old entry ran Electron
     // directly with NO --no-sandbox; on this Linux box chrome-sandbox is not
@@ -703,7 +708,7 @@ function buildWindowOptions(): Electron.BrowserWindowConstructorOptions {
     backgroundColor: palette.bg,
     title: 'OLYMPUS',
     icon: appIcon.isEmpty() ? undefined : appIcon,
-    show: false,
+    show: true,
     autoHideMenuBar: true,
     frame: false,
     // v0.0.61 — WINDOWED is the stable default. Fullscreen on this Linux
@@ -1395,7 +1400,9 @@ function createWindow() {
   mainWindow.on('restore', () => { closeNativeNotifications(); });
 
   mainWindow.once('ready-to-show', () => {
+    console.log('[olympus:electron] ready-to-show — showing the window');
     mainWindow?.show();
+    mainWindow?.focus();
     trayNotificationActive = false;
     setTrayIndicator(null);
     if (isDev) {
@@ -2867,13 +2874,23 @@ if (!gotLock) {
       console.error(`[olympus:electron] failed to spawn skill index watcher: ${err.message}`);
     }
 
-    // Safety net: if ready-to-show never fires within 15s, force-show the window.
+    // Safety net: if ready-to-show never fires, force-show the window.
     setTimeout(() => {
-      if (mainWindow && !mainWindow.isVisible()) {
-        console.warn('[olympus:electron] ready-to-show did not fire within 30s — force-showing window.');
-        mainWindow.show();
+      if (!mainWindow) return;
+      try {
+        const visible = mainWindow.isVisible();
+        const bounds = mainWindow.getBounds();
+        console.log(`[olympus:electron] window check: visible=${visible} bounds=${bounds.width}x${bounds.height}@${bounds.x},${bounds.y}`);
+        if (!visible) {
+          console.warn('[olympus:electron] window not visible after 6s — forcing show + center');
+          mainWindow.center();
+          mainWindow.show();
+          mainWindow.focus();
+        }
+      } catch (e) {
+        console.error('[olympus:electron] force-show failed:', e);
       }
-    }, 30_000);
+    }, 6_000);
   });
 
   app.on('activate', () => {

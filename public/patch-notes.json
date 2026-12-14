@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T04:13:54Z",
-  "current": "0.1.43",
+  "updatedAt": "2026-12-14T05:42:37Z",
+  "current": "0.1.44",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.44",
+      "date": "2026-12-14",
+      "title": "Electron Launch Reliability",
+      "highlights": [
+        "The Electron window shows immediately on boot and a 6-second fallback forces show/center if ready-to-show never fires.",
+        "Packaged icons resolve from resources/next-standalone/public; the window/tray/dock use the flat OLYMPUS mark without extraction hacks.",
+        "The 6 shared themes, minimal shell, pinned download and open-data bundle remain.",
+        "Gates: hygiene 13/13, docs D-1..D-19 (D-16 documented), battery 83/83."
+      ]
+    },
     {
       "version": "0.1.43",
       "date": "2026-12-14",

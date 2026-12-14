@@ -69,11 +69,11 @@ const dark = (gold: string, extra: Partial<OlympusPalette> = {}): OlympusPalette
   teal: '#6BAE9B',
   red: '#C4756A',
   cyan: '#6BAEB5',
-  bg: '#0A0E16',
-  panel: '#0E1320',
-  card: '#121826',
-  text: '#E4E4E4',
-  textDim: '#A3A3A3',
+  bg: '#080B12',
+  panel: '#0D1322',
+  card: '#121B2D',
+  text: '#DDE2E9',
+  textDim: '#9BA4B5',
   ...extra,
 });
 
