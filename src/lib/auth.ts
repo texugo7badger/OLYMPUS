@@ -27,19 +27,25 @@ import os from 'os';
 const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 const TOKEN_FILE = path.join(OLYMPUS_HOME, 'session-token');
 const MODE_FILE = path.join(OLYMPUS_HOME, 'network-mode');
-const ALLOWED_LOCAL_ORIGINS = [
-  'http://localhost',
-  'http://127.0.0.1',
-  'http://0:0:0:0:0:0:0:1',  // IPv6 localhost
-  'http://[::1]',
-  // Allow link-local addresses (169.254.x.x is the Windows "Network" URL
-  // Next.js prints, e.g. http://169.254.254.251:3737). Also allow any
-  // 127.x.x.x (loopback range, not just 127.0.0.1).
-  'http://169.254.',
-  'http://127.',
-  'http://[::1]:',
-  'http://[fe80:',  // IPv6 link-local
-];
+/**
+ * Strict loopback/link-local hostname check (no string-prefix matching).
+ * Allows localhost / *.localhost, 127.0.0.0/8, 169.254.0.0/16, ::1 and fe80::.
+ * Rejects lookalikes such as `localhost.evil.com` or `127.evil.com` that a
+ * startsWith() allowlist used to accept (audit finding: localhost Origin
+ * allowlist).
+ */
+function isLocalHostname(raw: string): boolean {
+  const name = raw.trim().toLowerCase().replace(/^\[/, '').replace(/\]$/, '');
+  if (!name) return false;
+  if (name === 'localhost' || name.endsWith('.localhost')) return true;
+  if (name === '::1') return true;
+  if (name.startsWith('fe80:')) return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(name);
+  if (!m) return false;
+  const [a, b, c, d] = m.slice(1).map(Number);
+  if ([a, b, c, d].some((n) => n > 255)) return false;
+  return a === 127 || (a === 169 && b === 254);
+}
 
 /**
  * Read the current network mode. Defaults to 'local' if not configured.
@@ -77,11 +83,20 @@ export function getSessionToken(): string | null {
  * in 'local' mode (127.0.0.1 bind only), a missing Origin is safe.
  */
 export function isLocalOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get('origin') || req.headers.get('referer') || '';
+  const raw = req.headers.get('origin') || req.headers.get('referer') || '';
   // No Origin header = same-machine same-origin request. Allow it in
   // local mode (the browser omits Origin for same-origin POSTs).
-  if (!origin) return true;
-  return ALLOWED_LOCAL_ORIGINS.some((allowed) => origin.startsWith(allowed));
+  if (!raw) return true;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+  // Parse the hostname and compare it whole — never a prefix match, which
+  // would accept http://localhost.evil.com or http://127.evil.com.
+  return isLocalHostname(url.hostname);
 }
 
 /**
@@ -125,21 +140,12 @@ export function isLocalIp(req: NextRequest): boolean {
 export function isLocalHost(req: NextRequest): boolean {
   const host = (req.headers.get('host') || '').trim().toLowerCase();
   if (!host) return false;
-  // Strip the port, keeping bracketed IPv6 literals intact, then drop the
-  // brackets so "::1" and "[::1]" compare equal.
+  // Strip the port, keeping bracketed IPv6 literals intact; isLocalHostname
+  // drops the brackets so "::1" and "[::1]" compare equal.
   const raw = host.startsWith('[')
     ? host.slice(0, host.indexOf(']') + 1)
     : host.split(':')[0];
-  const name = raw.startsWith('[') && raw.endsWith(']') ? raw.slice(1, -1) : raw;
-  if (!name) return false;
-  if (name === 'localhost' || name.endsWith('.localhost')) return true;
-  if (name === '::1') return true;
-  // Link-local, matching ALLOWED_LOCAL_ORIGINS: Next prints the Windows
-  // "Network URL" (169.254.x.x) and IPv6 fe80:: is the Tailscale-style
-  // address, so those must keep working in local mode.
-  if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(name)) return true;
-  if (/^fe80:/.test(name)) return true;
-  return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(name);
+  return isLocalHostname(raw);
 }
 
 /**
