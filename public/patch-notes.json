@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T00:32:02Z",
-  "current": "0.1.41",
+  "updatedAt": "2026-12-14T02:27:29Z",
+  "current": "0.1.42",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.42",
+      "date": "2026-12-14",
+      "title": "Landing v2 & Mission Alignment",
+      "highlights": [
+        "The landing carries the complete install lane — Linux AppImage, Windows via WSL2, macOS via a Linux VM — with an animated install diagram, the latest release and patch notes.",
+        "Eight languages on the front door (en, pt-BR, es, fr, de, ja, zh, ar) with RTL Arabic, a persisted selector and a translated privacy notice.",
+        "A /privacy/ page and a cookie/privacy banner state it plainly: no analytics, no tracking cookies, no account; only language and consent live in localStorage.",
+        "The mission Flow viewer is fixed: 100% by default, Fit/1:1/+/−, a live percentage and pan/wheel in graph units; disclosure 1/2/3 is wired and persisted.",
+        "Mission and landing share the orbit mark, flat active states and quieter labels; the repo dropped 17 superseded docs and adopted a repo-minimalism rule for every later project.",
+        "CSP allows only self scripts, self manifests and same-origin fetches; the Vercel header and the page meta agree."
+      ]
+    },
     {
       "version": "0.1.41",
       "date": "2026-12-14",

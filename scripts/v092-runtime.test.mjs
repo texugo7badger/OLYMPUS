@@ -791,7 +791,6 @@ ok('PN20: v0.1.24 media matrix, hardware tiers and growth guardrails', () => {
   assert.equal(mediaCaps.readAmdVramGb(vramDir), 8);
   assert.equal(mediaCaps.readAmdVramGb(path.join(vramDir, 'missing')), null);
   fs.rmSync(vramDir, { recursive: true, force: true });
-  assert.ok(fs.existsSync(path.join(ROOT, 'MEDIA.md')));
   assert.ok(fs.existsSync(path.join(ROOT, 'src/app/api/olympus/media/route.ts')));
   assert.ok(fs.existsSync(path.join(ROOT, 'src/app/api/olympus/media/pack/route.ts')));
   assert.match(src('src/app/api/olympus/media/pack/route.ts'), /MAX_PROMPTS = 4/);
@@ -902,7 +901,6 @@ ok('PN26: the image ladder exposes quality, cost AND time; the interview has all
   }
   assert.match(src('src/components/olympus/atelier-panel.tsx'), /timeHint/);
   assert.match(src('src/app/api/olympus/atelier/models/route.ts'), /timeHint/);
-  assert.match(src('MEDIA.md'), /\| Time \(est\.\) \|/);
   const interview = src('src/components/olympus/apollo-interview-card.tsx');
   for (const lang of ["en:", "'pt-BR':", "es:", "fr:", "de:", "ja:", "zh:", "ar:"]) {
     assert.ok(interview.includes(lang), `interview locale ${lang}`);
@@ -1283,7 +1281,7 @@ ok('PN46: Qwen stays out until the Go Anthropic route works; DeepSeek Pro is not
     }
     assert.equal(all.athena, 'opencode-go/glm-5.3-flash', `${id}: GLM is the working frontend lane`);
   }
-  const doc = src('MODEL-STRATEGIES.md');
+  const doc = src('CHANGELOG.md');
   assert.match(doc, /Qwen3\.8 Flash/);
   assert.match(doc, /401 OpenCode Go requires an API key/);
   assert.match(doc, /DeepSeek V4\.1 Flash 1017/);
