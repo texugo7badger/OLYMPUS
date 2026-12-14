@@ -61,6 +61,38 @@ module.exports = async function afterPack(context) {
     throw new Error(`after-pack: the packaged standalone is incomplete — missing ${missing.join(', ')}`);
   }
 
+  // v0.1.48 — the packaged runtime root must be a CLEAN INSTALL:
+  // 0 MCP, 0 skills, 10 gods + 61 demigods. Refuse to package otherwise.
+  const cleanProblems = [];
+  let cfg = null;
+  try { cfg = JSON.parse(fs.readFileSync(path.join(dst, 'opencode.json'), 'utf-8')); } catch { cleanProblems.push('opencode.json missing or invalid'); }
+  if (cfg) {
+    const mcp = Object.keys(cfg.mcp || {}).length;
+    if (mcp !== 0) cleanProblems.push(`opencode.json carries ${mcp} MCP server(s)`);
+    const gods = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus']
+      .filter((g) => cfg.agent && cfg.agent[g]);
+    if (gods.length !== 10) cleanProblems.push(`opencode.json carries ${gods.length}/10 gods`);
+  }
+  if (fs.existsSync(path.join(dst, '.mcp.json'))) cleanProblems.push('.mcp.json is present');
+  let skills = 0;
+  const walkSkills = (dir) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walkSkills(p);
+      else if (e.isFile() && e.name === 'SKILL.md') skills++;
+    }
+  };
+  walkSkills(path.join(dst, '.opencode'));
+  if (skills !== 0) cleanProblems.push(`${skills} SKILL.md file(s) present`);
+  if (!fs.existsSync(path.join(dst, 'olympus.json')) || !fs.existsSync(path.join(dst, 'builds', 'clean.json'))) {
+    cleanProblems.push('olympus.json or builds/clean.json missing');
+  }
+  if (cleanProblems.length > 0) {
+    throw new Error(`after-pack: packaged runtime is NOT a clean install — ${cleanProblems.join('; ')}`);
+  }
+
   const files = countFiles(dst);
-  console.log(`[after-pack] standalone ready: ${files} files (next + ws + react + chunks present)`);
+  console.log(`[after-pack] standalone ready: ${files} files (next + ws + react + chunks present) · clean install 0 MCP / 0 skills`);
 };

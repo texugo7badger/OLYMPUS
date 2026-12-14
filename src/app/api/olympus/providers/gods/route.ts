@@ -42,6 +42,8 @@ import { effectiveProjectStrategy, projectGodMap, readProjectStrategy, writeProj
 // Next.js-side serverPromise must be dropped or the next message posts to a
 // dead server.
 import { killWarmServerForStrategy } from '@/lib/opencode-session';
+import { normalizeStrategyId } from '@/lib/policy-modes';
+import { activateBurn, burnGuardBlock, burnGuardStatus, deactivateBurn, effectivePolicyStrategy, migrateLegacyStrategyState } from '@/lib/burn-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -194,16 +196,21 @@ function listCustomStrategies() {
  */
 export async function GET(req: NextRequest) {
   const cfg = loadProviders();
+  migrateLegacyStrategyState();
   const eff = getEffectiveModels();
   const overrides = cfg.per_god_overrides || {};
   const defaultProvider = cfg.default || 'opencode-go';
   const opencodeModels = loadOpencodeModels();
   // v0.1.26 — a project's strategy is its own. Without `?project=` the
   // global record is returned (the default for new projects).
+  // v0.1.48 — aliases normalize to ECO/BALANCED/BURN; a stored BURN id with
+  // no allowed session reports BALANCED (never implicit burn).
   const project = req.nextUrl.searchParams.get('project');
   const projectEff = project ? effectiveProjectStrategy(project) : null;
   const projectMap = project ? projectGodMap(project) : null;
-  const strategy = projectEff?.strategy ?? cfg.strategy;
+  const strategy = projectEff?.strategy
+    ? normalizeStrategyId(projectEff.strategy)
+    : effectivePolicyStrategy(cfg.strategy || readStrategyState().strategy).strategy;
   const plan = readGoPlan() as GoPlanId;
   const strategyMap = projectMap ?? resolveStrategyGods(strategy, plan);
 
@@ -253,9 +260,10 @@ export async function GET(req: NextRequest) {
     modelSource: eff.source,
     atlasModel: projectModels.atlas ?? null,
     burn: eff.burn,
-    // strategyEntries() hides the legacy go-max-quality alias and carries the
-    // v0.1.20 caps/planAware fields.
+    // strategyEntries() exposes exactly the three policy modes (ECO / BALANCED
+    // / BURN); legacy aliases and internal lanes stay hidden.
     availableStrategies: strategyEntries(),
+    burnGuard: burnGuardStatus(),
     // Also surface user-defined custom strategies (loaded from disk).
     customStrategies: listCustomStrategies(),
     availableProviders: BUILTIN_PROVIDERS,
@@ -297,7 +305,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { god, override, strategy, defaultProvider, customStrategy, clearOverrides, resetToDefaults } = body;
+    const { god, override, strategy: rawStrategy, defaultProvider, customStrategy, clearOverrides, resetToDefaults } = body;
+    // v0.1.48 — legacy aliases normalize to the three canonical policy ids.
+    const strategy = typeof rawStrategy === 'string' ? normalizeStrategyId(rawStrategy) : rawStrategy;
 
     // v0.1.26 — project-scoped strategy: never rewrite the global
     // opencode.json, never touch another project's lanes.
@@ -306,6 +316,18 @@ export async function POST(req: NextRequest) {
       const globalStrategy = readStrategyState().strategy;
       const current = readProjectStrategy(project);
       if (strategy && !god && !customStrategy && !defaultProvider && !clearOverrides && !resetToDefaults) {
+        if (strategy === 'go-ultra') {
+          if (body?.burnConfirm === true) {
+            const activated = activateBurn({ confirm: true, minutes: body?.burnMinutes, ceilingUsd: body?.burnCeilingUsd, confirmedBy: body?.burnConfirmedBy || 'user' });
+            if (!activated.ok) {
+              return NextResponse.json({ ok: false, code: 'BURN_CONFIRM_REQUIRED', error: activated.error, burnGuard: burnGuardStatus() }, { status: 409, headers: NO_CACHE_HEADERS });
+            }
+          }
+          const burnBlock = burnGuardBlock('go-ultra');
+          if (burnBlock) {
+            return NextResponse.json({ ok: false, code: 'BURN_CONFIRM_REQUIRED', error: `${burnBlock}. Send burnConfirm:true to start one explicit, session-scoped BURN session.`, burnGuard: burnGuardStatus() }, { status: 403, headers: NO_CACHE_HEADERS });
+          }
+        }
         const written = writeProjectStrategy(project, String(strategy));
         if (!written) return NextResponse.json({ ok: false, error: `unknown strategy: ${strategy}` }, { status: 400 });
         return NextResponse.json({ ok: true, project, strategy: written.strategy, scoped: true }, { headers: NO_CACHE_HEADERS });
@@ -447,6 +469,43 @@ export async function POST(req: NextRequest) {
               { status: 403 },
             );
           }
+        }
+        // v0.1.48 — BURN hard guard. go-ultra (and every legacy alias that
+        // normalizes to it) is refused unless the caller confirmed explicitly
+        // for this session, and never while the kill switch is on.
+        if (strategy === 'go-ultra') {
+          if (!project) {
+            if (body?.burnConfirm === true) {
+              const activated = activateBurn({
+                confirm: true,
+                minutes: body?.burnMinutes,
+                ceilingUsd: body?.burnCeilingUsd,
+                confirmedBy: body?.burnConfirmedBy || 'user',
+              });
+              if (!activated.ok) {
+                return NextResponse.json(
+                  { ok: false, code: 'BURN_CONFIRM_REQUIRED', error: activated.error, burnGuard: burnGuardStatus() },
+                  { status: 409 },
+                );
+              }
+            }
+            const block = burnGuardBlock('go-ultra');
+            if (block) {
+              return NextResponse.json(
+                {
+                  ok: false,
+                  code: 'BURN_CONFIRM_REQUIRED',
+                  error: `${block}. Send burnConfirm:true to start one explicit, session-scoped BURN session.`,
+                  burnGuard: burnGuardStatus(),
+                },
+                { status: 403 },
+              );
+            }
+          }
+        } else if (!project && (strategy === 'go-eco' || strategy === 'go-balanced')) {
+          // Leaving BURN ends its session; no lingering confirmation.
+          const current = burnGuardStatus();
+          if (current.confirmed || current.active) deactivateBurn();
         }
         cfg.strategy = strategy as LLMStrategy;
       }

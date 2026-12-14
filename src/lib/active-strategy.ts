@@ -12,11 +12,14 @@
  */
 import { useEffect, useState } from 'react';
 import { strategyEntries } from './model-strategies';
+import { policyModeFor } from './policy-modes';
 import { useOlympus } from './olympus-store';
 
-/** Human label for a strategy id ('go-balanced' → 'GO Balanced'). */
+/** Human label for a strategy id ('go-balanced' → 'BALANCED', 'go-ultra' → 'BURN'). */
 export function strategyLabel(id: string | null | undefined): string {
   if (!id) return '—';
+  const mode = policyModeFor(id);
+  if (mode) return mode.label;
   return strategyEntries().find((s) => s.id === id)?.label ?? id;
 }
 

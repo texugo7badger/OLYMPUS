@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T18:44:29.895Z",
+  "generatedAt": "2026-12-14T20:18:52.428Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -39,6 +39,7 @@
     "parthenon-live.test.mjs",
     "perf-process-tree.test.mjs",
     "plan-recovery.test.mjs",
+    "policy.test.mjs",
     "preview-contract.test.mjs",
     "preview-share.test.mjs",
     "provider-entitlement.test.mjs",
@@ -201,8 +202,8 @@
     }
   ],
   "count": {
-    "total": 87,
-    "public": 52,
+    "total": 88,
+    "public": 53,
     "trackedLocal": 31,
     "local": 4
   }

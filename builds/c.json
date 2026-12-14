@@ -1,0 +1,23 @@
+{
+  "schema": "olympus.build/1",
+  "version": 1,
+  "id": "c",
+  "name": "C — GO + ChatGPT",
+  "base": "C",
+  "strategy": "go-balanced",
+  "requires": ["go", "chatgpt_plus"],
+  "clean": true,
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": { "install": "lazy", "market": "not-in-core" },
+  "note": "Build C: OpenCode GO writes, ChatGPT Plus judges. Both subscriptions are required; a missing one refuses the install."
+}

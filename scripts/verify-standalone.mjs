@@ -117,6 +117,39 @@ for (const f of ['websocket.js', 'websocket-server.js', 'stream.js', 'receiver.j
   check('public mirror matches source', diffs.length === 0, diffs.length ? diffs.slice(0, 5).join(', ') : `${files.length} files`);
 }
 
+// ── 4c. v0.1.48 clean install in the packaged runtime root ────────────────
+{
+  const GODS = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus'];
+  let cfg = null;
+  try { cfg = JSON.parse(fs.readFileSync(path.join(STANDALONE, 'opencode.json'), 'utf-8')); } catch { cfg = null; }
+  const mcp = cfg && cfg.mcp && typeof cfg.mcp === 'object' ? Object.keys(cfg.mcp).length : -1;
+  check('clean install: standalone opencode.json declares 0 MCP', mcp === 0, `mcp=${mcp}`);
+  const agents = cfg?.agent && typeof cfg.agent === 'object' ? Object.keys(cfg.agent) : [];
+  const godCount = GODS.filter((g) => agents.includes(g)).length;
+  let demigods = 0;
+  for (const god of GODS) {
+    try {
+      demigods += fs.readdirSync(path.join(STANDALONE, '.opencode', 'prompts', 'agents', 'demigods', god))
+        .filter((f) => f.endsWith('.txt')).length;
+    } catch { /* counted below */ }
+  }
+  check('clean install: 10 gods + 61 demigods present', godCount === 10 && demigods === 61, `gods=${godCount} demigods=${demigods}`);
+  let skills = 0;
+  const walkSkills = (dir) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walkSkills(p);
+      else if (e.isFile() && e.name === 'SKILL.md') skills++;
+    }
+  };
+  walkSkills(path.join(STANDALONE, '.opencode'));
+  check('clean install: 0 skill files in standalone .opencode', skills === 0, `SKILL.md=${skills}`);
+  check('clean install: .mcp.json absent from standalone', !fs.existsSync(path.join(STANDALONE, '.mcp.json')));
+  check('clean install: olympus.json + builds/clean.json shipped', fs.existsSync(path.join(STANDALONE, 'olympus.json')) && fs.existsSync(path.join(STANDALONE, 'builds', 'clean.json')));
+}
+
 // ── 5. static assets ──────────────────────────────────────────────────────
 {
   const chunks = path.join(STANDALONE, '.next', 'static', 'chunks');

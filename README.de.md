@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.47 · README.de.md</sub>
+<sub>OLYMPUS v0.1.48 · README.de.md</sub>
 
-> **v0.1.47 — Chamber of Limits & Budget Broker: 15/55/30 phase reserve, 80% Economy Mode breaker and a live tagged budget panel.**
+> **v0.1.48 — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).**
 >
 > [Den lebenden Guide öffnen →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,15 +69,17 @@ USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemes
 
 ## Neueste Version
 
-**v0.1.47 — Chamber of Limits & Budget Broker: 15/55/30 phase reserve, 80% Economy Mode breaker and a live tagged budget panel.**
+**v0.1.48 — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).**
+
+**Modi:** ECO (Standard) · BALANCED · BURN. BURN ist explizit, sitzungsgebunden, durch `olympus.json` geschützt und umgeht nie die Ausgabengrenzen. Die saubere Installation liefert 0 MCPs und 0 Skills; Tools sind lazy opt-in aus dem Market.
 
 Vollständige Historie: [CHANGELOG.md](CHANGELOG.md). Die Mission trägt das gemessene Detail.
 
 ## Tests und Belege
 
-**87 PASS / 0 FAIL / 0 declared skip across 87 suites**
+**88 PASS / 0 FAIL / 0 declared skip across 88 suites**
 
-52 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## Dokumentation
 

@@ -11,6 +11,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { normalizeStrategyId } from './policy-modes';
+import { burnGuardBlock } from './burn-guard';
 
 export interface BudgetGuard {
   mode: 'budget' | 'open';
@@ -80,19 +82,27 @@ export function trialActive(guard: BudgetGuard = readBudgetGuard(), project?: st
   return true;
 }
 
-/** Why a strategy is blocked, or null when it is permitted. */
+/** Why a strategy is blocked, or null when it is permitted.
+ *  v0.1.48: aliases normalize to the three policy ids. BURN (go-ultra and the
+ *  legacy quality/ultra aliases) is ALWAYS gated by burn-guard first — neither
+ *  a trial nor budget-guard "open" mode unlocks it implicitly. */
 export function budgetGuardBlock(strategy: string | null | undefined, project?: string | null): string | null {
   if (!strategy) return null;
+  const canonical = normalizeStrategyId(strategy);
+  const burnBlock = burnGuardBlock(canonical);
+  if (burnBlock) return burnBlock;
   const guard = readBudgetGuard();
   if (guard.mode === 'open' && !guard.trialProject) return null;
   if (trialActive(guard, project)) {
-    if (!guard.trialStrategy || guard.trialStrategy === strategy) return null;
+    const trialCanonical = guard.trialStrategy ? normalizeStrategyId(guard.trialStrategy) : null;
+    if (!trialCanonical || trialCanonical === canonical) return null;
     return `Budget-only: the active trial permits ${guard.trialStrategy}, not ${strategy}.`;
   }
-  if (strategy === 'local' || strategy === 'go-budget' || strategy === 'go-eco') return null;
-  if (guard.allowBalanced && strategy === 'go-balanced') return null;
-  if (strategy.startsWith('zen-')) return `Budget-only: ${strategy} is a paid ZEN tier; switch to Eco/Budget/Balanced or start a trial.`;
-  return `Budget-only: ${strategy} is blocked. Use GO Eco/Budget/Balanced, or start a time-boxed trial.`;
+  if (canonical === 'go-ultra') return null; // an allowed BURN session is explicit + guarded
+  if (canonical === 'local' || canonical === 'go-eco') return null;
+  if (guard.allowBalanced && canonical === 'go-balanced') return null;
+  if (canonical.startsWith('zen-')) return `Budget-only: ${strategy} is a paid ZEN tier; switch to ECO/BALANCED or start a trial.`;
+  return `Budget-only: ${strategy} is blocked. Use ECO/BALANCED, or start a time-boxed trial.`;
 }
 
 /** Close an expired trial. Returns the project whose trial ended, if any. */

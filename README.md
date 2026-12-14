@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.47 · README.md</sub>
+<sub>OLYMPUS v0.1.48 · README.md</sub>
 
-> **v0.1.47 — Chamber of Limits & Budget Broker: 15/55/30 phase reserve, 80% Economy Mode breaker and a live tagged budget panel.**
+> **v0.1.48 — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,15 +69,17 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.47 — Chamber of Limits & Budget Broker: 15/55/30 phase reserve, 80% Economy Mode breaker and a live tagged budget panel.**
+**v0.1.48 — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).**
+
+**Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 
 Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured detail.
 
 ## Testing & evidence
 
-**87 PASS / 0 FAIL / 0 declared skip across 87 suites**
+**88 PASS / 0 FAIL / 0 declared skip across 88 suites**
 
-52 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## Documentation
 

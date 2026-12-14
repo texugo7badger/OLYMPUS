@@ -15,6 +15,7 @@ import { resolveStrategyGods, type GoPlanId } from './model-strategies';
 import { readStrategyState } from './strategy-state';
 import { readGoPlan } from './go-usage';
 import { readBurnPolicy, readBurnDecision } from './burn-state';
+import { effectivePolicyStrategy } from './burn-guard';
 
 export interface EffectiveBurn {
   mode: string;
@@ -37,12 +38,15 @@ export function getEffectiveModels(): EffectiveModels {
   const plan = readGoPlan() as GoPlanId;
   const policy = readBurnPolicy();
   const decision = readBurnDecision();
-  const strategyModels = (resolveStrategyGods(state.strategy, plan) ?? {}) as Record<string, string>;
+  // v0.1.48 — aliases normalize; an unconfirmed/expired BURN id degrades to
+  // BALANCED for effective models instead of showing unguarded max-tier lanes.
+  const effective = effectivePolicyStrategy(state.strategy);
+  const strategyModels = (resolveStrategyGods(effective.strategy, plan) ?? {}) as Record<string, string>;
   const burnActive = policy.mode !== 'off' && decision?.active === true;
   const roster = (burnActive ? (decision?.roster ?? {}) : {}) as Record<string, string>;
   const models = { ...strategyModels, ...roster };
   return {
-    strategy: state.strategy,
+    strategy: effective.strategy,
     plan,
     models,
     source: burnActive && Object.keys(roster).length > 0 ? 'burn' : 'strategy',

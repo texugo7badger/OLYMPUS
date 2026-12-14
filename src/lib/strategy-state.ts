@@ -24,7 +24,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-export const OLYMPUS_HOME = path.join(os.homedir(), '.olympus');
+// v0.1.48 — honor OLYMPUS_HOME so tests/lanes stay isolated from the operator home.
+export const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 export const STRATEGY_STATE_FILE = path.join(OLYMPUS_HOME, 'strategy.json');
 export const LEGACY_ACTIVE_FILE = path.join(OLYMPUS_HOME, 'active-strategy.json');
 export const LEGACY_PROVIDERS_FILE = path.join(OLYMPUS_HOME, 'llm-providers.json');

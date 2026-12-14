@@ -110,6 +110,13 @@ interface SettingsData {
   burn?: { mode: string; active: boolean; step: number; blocked: string | null; roster: Record<string, string> };
   availableStrategies: StrategyEntry[];
   customStrategies?: StrategyEntry[];
+  burnGuard?: {
+    active: boolean;
+    sessionCeilingUsd: number;
+    minutes: number;
+    blockedReason: string | null;
+    policy?: { sessionCeilingUsd: number; sessionMinutes: number };
+  } | null;
   /** null = unknown (offline fallback) → never block. */
   auth?: ApiAuth | null;
   go_plan_last_verified?: string;
@@ -578,6 +585,7 @@ export default function SettingsDialog() {
         auth: d.auth ?? null,
         availableStrategies: Array.isArray(d.availableStrategies) ? d.availableStrategies : fallbackData().availableStrategies,
         customStrategies: Array.isArray(d.customStrategies) ? d.customStrategies : [],
+        burnGuard: d.burnGuard ?? null,
       });
       setEdits(initial);
       setCustomGodModels(customGods);
@@ -753,6 +761,21 @@ export default function SettingsDialog() {
     setSaving(true);
     setError(null);
     try {
+      // v0.1.48 — BURN is never implicit: confirm explicitly before the first
+      // POST, and carry burnConfirm so the server opens one guarded session.
+      const needsBurnConfirm = strategy === 'go-ultra' && data.strategy !== 'go-ultra';
+      if (needsBurnConfirm) {
+        const ceiling = data.burnGuard?.policy?.sessionCeilingUsd ?? data.burnGuard?.sessionCeilingUsd ?? 5;
+        const minutes = data.burnGuard?.policy?.sessionMinutes ?? data.burnGuard?.minutes ?? 30;
+        const ok = typeof window !== 'undefined' && window.confirm(
+          `Activate BURN for one explicit session?\n\n` +
+          `• Session ceiling: $${ceiling} [SEED]\n` +
+          `• Expires after: ${minutes} min [SEED]\n` +
+          `• Kill switch: available via /api/olympus/policy\n` +
+          `• Cost-caps and the Budget Broker still apply — BURN never bypasses them.`
+        );
+        if (!ok) { setSaving(false); return; }
+      }
       for (const god of GOD_IDS) {
         const cls = edits[god] || strategyDefaultFor(god);
         // The selected strategy's default, including custom maps. A value
@@ -772,7 +795,7 @@ export default function SettingsDialog() {
           // Send the target strategy so the API validates this override
           // against the target's catalog (a stale persisted strategy would
           // otherwise reject a valid pin from a retired strategy).
-          body: JSON.stringify({ god, override, strategy, project: projectSlug || undefined }),
+          body: JSON.stringify({ god, override, strategy, project: projectSlug || undefined, ...(needsBurnConfirm ? { burnConfirm: true } : {}) }),
         });
         if (!res.ok) {
           const j = await res.json().catch(() => ({}));
@@ -793,12 +816,13 @@ export default function SettingsDialog() {
         const r = await fetch('/api/olympus/providers/gods', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ strategy, project: projectSlug || undefined }),
+          body: JSON.stringify({ strategy, project: projectSlug || undefined, ...(needsBurnConfirm ? { burnConfirm: true } : {}) }),
         });
         if (!r.ok) {
           const j = await r.json().catch(() => ({}));
           throw new Error(j.error || `Failed to apply strategy (${r.status})`);
         }
+        setData((prev) => prev ? { ...prev, strategy, burnGuard: strategy === 'go-ultra' ? { ...(prev.burnGuard || { sessionCeilingUsd: 5, minutes: 30, blockedReason: null }), active: true, blockedReason: null } : prev.burnGuard } : prev);
         setStoreStrategy(strategy);
         // Notify other components to refresh their cached strategy value.
         try {
@@ -1281,6 +1305,13 @@ export default function SettingsDialog() {
                   {t('settings.ecoDefault', language)}
                 </p>
               )}
+              {strategy === 'go-ultra' && (
+                <p className="mb-2 rounded-md border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 px-2 py-1.5 text-[8.5px] font-mono leading-relaxed text-olympus-amber-soft">
+                  BURN is off by default. Applying it asks for explicit confirmation and opens one session
+                  (ceiling ${data?.burnGuard?.policy?.sessionCeilingUsd ?? data?.burnGuard?.sessionCeilingUsd ?? 5} [SEED],
+                  {' '}{data?.burnGuard?.policy?.sessionMinutes ?? data?.burnGuard?.minutes ?? 30} min [SEED]); cost-caps and the Budget Broker still apply.
+                </p>
+              )}
               <div className="grid grid-cols-3 gap-1.5 mb-2">
                 {activeBlocked && (
                   <div className="col-span-3 flex items-start gap-2 rounded-md border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 p-2">
@@ -1292,17 +1323,11 @@ export default function SettingsDialog() {
                     </div>
                   </div>
                 )}
-                {(simpleMode ? goStrategies.filter(s => ['go-eco', 'go-balanced', 'go-quality'].includes(s.id)) : goStrategies).map(s => {
+                {(simpleMode ? goStrategies.filter(s => ['go-eco', 'go-balanced', 'go-ultra'].includes(s.id)) : goStrategies).map(s => {
                   const isActive = strategy === s.id;
                   const req = strategyApiRequirement(s.id);
                   const blocked = req ? data?.auth?.[req.kind] === false : false;
-                  const strategyKey = s.id.includes('local') ? 'local'
-                    : s.id.includes('max-quality') ? (s.id.startsWith('go') ? 'goMax' : 'zenMax')
-                    : s.id.includes('balanced') ? (s.id.startsWith('go') ? 'goBalanced' : 'zenBalanced')
-                    : s.id.startsWith('go') ? 'goBudget' : 'zenBudget';
-                  const description = s.id === 'go-ultra' || s.id === 'go-quality'
-                    ? s.description
-                    : (t(`strategy.${strategyKey}`, language) || s.description);
+                  const description = s.description;
                   return (
                     <button
                       key={s.id}

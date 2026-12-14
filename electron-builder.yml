@@ -76,6 +76,8 @@ files:
   - opencode.json
   - .mcp.json
   - VERSION
+  - olympus.json
+  - builds/**
   - .opencode/**
   - brain-atlas/**
   - AGENTS.md
@@ -95,6 +97,12 @@ files:
   - "!electron/tsconfig.json"
   # Exclude .opencode's own node_modules (if any — plugins may have local deps).
   - "!.opencode/node_modules/**"
+  # v0.1.48 — the AppImage is a clean install. The runtime root is the
+  # sanitized resources/next-standalone copied by after-pack.cjs; the dev
+  # opencode.json, .mcp.json and skills never enter app.asar either.
+  - "!opencode.json"
+  - "!.mcp.json"
+  - "!.opencode/skills/**"
 
 # Next.js standalone server + static assets + production node_modules.
 # These go into the app's `resources/` directory (outside the ASAR).
@@ -130,10 +138,9 @@ linux:
   synopsis: Multi-agent AI workspace desktop app
   description: |
     OLYMPUS is a standalone desktop application that wraps a multi-agent
-    AI workspace built on OpenCode. 10 gods, 61 demigods, 332
-    skills, 28 MCP servers, cascading token compression (5 layers incl. Symphony v1.0),
-    self-curating brain. Built with Electron + Next.js.
-    Low-cost. Excellent quality. Always free.
+    AI workspace built on OpenCode. Clean install: 10 gods, 61 demigods,
+    0 MCP servers, 0 skills at start; tools and skills are lazy opt-in from
+    the local Market. Built with Electron + Next.js. Low-cost, verified execution.
   target:
     - target: AppImage
       arch: [x64]

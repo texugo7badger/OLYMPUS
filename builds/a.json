@@ -1,0 +1,23 @@
+{
+  "schema": "olympus.build/1",
+  "version": 1,
+  "id": "a",
+  "name": "A — GO only",
+  "base": "A",
+  "strategy": "go-eco",
+  "requires": ["go"],
+  "clean": true,
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": { "install": "lazy", "market": "not-in-core" },
+  "note": "Build A: one OpenCode GO subscription, ECO mode by default, zero MCP and zero skills at install. A missing GO subscription refuses the install."
+}

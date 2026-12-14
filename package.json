@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.47",
+  "version": "0.1.48",
   "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -35,9 +35,9 @@
   ],
   "scripts": {
     "dev": "npm run rebuild:native && electron . --dev",
-    "build": "next build && node scripts/sync-standalone-assets.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder",
-    "build:app": "next build && node scripts/sync-standalone-assets.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js",
-    "build:linux": "next build && node scripts/sync-standalone-assets.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder --linux",
+    "build": "next build && node scripts/sync-standalone-assets.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder",
+    "build:app": "next build && node scripts/sync-standalone-assets.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js",
+    "build:linux": "next build && node scripts/sync-standalone-assets.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder --linux",
     "start": "electron .",
     "lint": "eslint . --no-warn-ignored",
     "lint:fix": "eslint . --fix --no-warn-ignored",
@@ -99,7 +99,7 @@
     "docs:regen:check": "node scripts/docs-regen.mjs --check",
     "menu:audit": "node scripts/menu-audit.mjs",
     "lane:audit": "node scripts/lane-audit.mjs",
-    "f0:check": "npm run docs:check && npm run docs:regen:check && npm run guide:check && npm run menu:audit && npm run lane:audit && npm run assets:check && npm run clean:check && npm run repo:privacy",
+    "f0:check": "npm run docs:check && npm run docs:regen:check && npm run guide:check && npm run menu:audit && npm run lane:audit && npm run assets:check && npm run clean:check && npm run policy:check && npm run repo:privacy",
     "agents:census": "node scripts/agents-census.mjs",
     "references:refresh": "node scripts/references-refresh.mjs",
     "i18n:audit": "tsx scripts/i18n-audit.mjs",
@@ -146,6 +146,7 @@
     "data:bundle": "node scripts/data-bundle.mjs",
     "assets:check": "node scripts/assets-check.mjs",
     "clean:check": "node scripts/clean-install-check.mjs",
+    "policy:check": "node scripts/policy-check.mjs",
     "icons:build": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

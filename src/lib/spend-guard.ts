@@ -18,6 +18,8 @@ import { readGoConsoleAnchor } from './go-console';
 import { readBudgetGuard, trialActive } from './budget-guard';
 import { effectiveProjectStrategy } from './project-strategies';
 import { budgetBrokerBlock } from './budget-broker';
+import { burnGuardBlock, effectivePolicyStrategy } from './burn-guard';
+import { normalizeStrategyId } from './policy-modes';
 import {
   checkCostCaps,
   describeCaps,
@@ -216,10 +218,18 @@ export function readSpendGuardStatus(now = Date.now()): SpendGuardStatus {
 export function spendGuardBlockForProject(project: string | null | undefined): string | null {
   let strategy: string | null = null;
   try {
-    strategy = effectiveProjectStrategy(project).strategy;
+    strategy = normalizeStrategyId(effectiveProjectStrategy(project).strategy);
+    // v0.1.48 — a stored BURN id without an allowed session degrades to
+    // BALANCED (never implicit burn); an allowed session stays BURN.
+    strategy = effectivePolicyStrategy(strategy).strategy;
     if (strategy === 'local') return null;
     if (String(strategy).startsWith('free-')) return null;
   } catch { /* fall through to the guard */ }
+  // v0.1.48 — BURN guard. Additive in front of the broker/spend guard: BURN
+  // has to be explicitly confirmed, unexpired, under its session ceiling and
+  // not killed. It never removes the cost-cap / broker checks below.
+  const burnBlock = burnGuardBlock(strategy);
+  if (burnBlock) return burnBlock;
   if (!readSpendGuard().enabled) return null;
   // v0.1.47 — Chamber of Limits + Budget Broker reserve/breaker. Additive
   // pre-check: cost-caps remains the authority for the hard cap precedence.

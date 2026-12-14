@@ -555,7 +555,8 @@ export function writeGoPlan(plan: GoPlan, startedAt?: number): void {
     fs.mkdirSync(home(), { recursive: true });
     const prev = (() => { try { return JSON.parse(fs.readFileSync(path.join(home(), 'go-plan.json'), 'utf-8')); } catch { return {}; } })();
     const start = startedAt ?? (Date.parse(prev?.startedAt) || todayStart(Date.now()));
-    fs.writeFileSync(path.join(home(), 'go-plan.json'), JSON.stringify({ plan, startedAt: new Date(start).toISOString(), updatedAt: new Date().toISOString() }, null, 2) + '\n', { mode: 0o600 });
+    // v0.1.48 — preserve the policy/builds hash record written by policy.ts.
+    fs.writeFileSync(path.join(home(), 'go-plan.json'), JSON.stringify({ ...prev, plan, startedAt: new Date(start).toISOString(), updatedAt: new Date().toISOString() }, null, 2) + '\n', { mode: 0o600 });
   } catch { /* best effort */ }
 }
 

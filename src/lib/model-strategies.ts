@@ -89,6 +89,8 @@ export const ZEN_PLAN_DOCS_URL = 'https://opencode.ai/docs/zen/';
  *              what's serving (see the living guide).
  * Custom user-defined strategies use the 'custom' tier.
  */
+import { policyModeEntries } from './policy-modes';
+
 export type LLMStrategyTier = 'quality' | 'balanced' | 'budget' | 'local' | 'custom';
 
 export type LLMStrategy =
@@ -582,27 +584,39 @@ export interface StrategyEntry {
   caps?: StrategyCaps;
   /** v0.1.20 — this GO tier ships a distinct GO Plus map. */
   planAware?: boolean;
+  /** v0.1.48 — the three policy modes (ECO / BALANCED / BURN). */
+  policyMode?: 'eco' | 'balanced' | 'burn';
+  /** v0.1.48 — BURN requires explicit confirmation + session guard. */
+  burnGuarded?: boolean;
 }
 
+/**
+ * v0.1.48 — the visible strategy picker is EXACTLY three policy modes:
+ * ECO (go-eco), BALANCED (go-balanced) and BURN (go-ultra, guarded).
+ * Legacy aliases still resolve internally (normalizeStrategyId), but internal
+ * lanes (zen-*, free-*, local, custom-*) and hidden legacy tiers are never
+ * returned here, so every surface shows the same three buttons.
+ */
 export function strategyEntries(): StrategyEntry[] {
-  return (Object.keys(LLM_STRATEGIES) as Array<keyof typeof LLM_STRATEGIES>)
-    // The legacy alias still applies from an old saved state, but the
-    // Settings picker shows the canonical four GO tiers only.
-    .filter((id) => id !== 'go-max-quality' && id !== 'go-budget')
-    .map((id) => {
-      const cfg = LLM_STRATEGIES[id];
-      return {
-        id,
-        label: cfg.label,
-        description: cfg.description,
-        plan: cfg.plan,
-        tier: cfg.tier,
-        terminalModel: cfg.terminalModel,
-        estCostPerDay: cfg.estCostPerDay,
-        caps: cfg.caps,
-        planAware: Boolean(cfg.godsGoPlus),
-      };
+  const out: StrategyEntry[] = [];
+  for (const mode of policyModeEntries()) {
+    const cfg = (LLM_STRATEGIES as Record<string, LLMStrategyConfig | undefined>)[mode.id];
+    if (!cfg) continue;
+    out.push({
+      id: mode.id,
+      label: mode.label,
+      description: mode.description,
+      plan: cfg.plan,
+      tier: cfg.tier,
+      terminalModel: cfg.terminalModel,
+      estCostPerDay: mode.estCostPerDay,
+      caps: cfg.caps,
+      planAware: Boolean(cfg.godsGoPlus),
+      policyMode: mode.key,
+      burnGuarded: mode.burnGuarded,
     });
+  }
+  return out;
 }
 
 export type GoPlanId = 'go' | 'go-plus' | 'go-teams';

@@ -2,6 +2,26 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.48] — 2026-12-14
+
+### Added — Policy layer, BURN guard and real clean install
+
+- **Declarative policy.** Root `olympus.json` (`olympus.policy/1`, version 1) plus `builds/*.json` (`olympus.build/1`: `clean`, `a`, `b`, `c`, `d`) are validated against versioned schemas. `scripts/policy-check.mjs` and `npm run policy:check` gate the policy (part of `f0:check`).
+- **Reproducible hashes in `go-plan.json`.** `src/lib/policy.ts` canonicalizes objects (sorted keys), computes `policyHash` / `buildsHash` / combined `hash`, and records them under `~/.olympus/go-plan.json → policy` while preserving `plan`, `startedAt` and existing fields (`writeGoPlan` now preserves the record too).
+- **Three visible modes.** `src/lib/policy-modes.ts` and `strategyEntries()` expose exactly **ECO** (`go-eco`, default), **BALANCED** (`go-balanced`) and **BURN** (`go-ultra`). Legacy aliases normalize and migrate (`go-budget` → ECO; `go-quality`/`go-max-quality` → BALANCED, never implicit burn; `burn`/`go-burn` → BURN); internal lanes (`zen-*`, `local`, `free-*`, `custom-*`) and legacy tiers are not exposed by the policy picker. Strategy labels use ECO/BALANCED/BURN.
+- **BURN guard.** `src/lib/burn-guard.ts` + `GET/POST /api/olympus/policy`: BURN is off by default; activation refuses without explicit `confirm:true` / `burnConfirm:true`; one session defaults to **$5 / 30 min [SEED]** and is clamped to **$25 / 120 min**; sessions expire; the per-session USD ceiling is checked against the ledger; `burn-kill` stops and blocks reactivation until explicitly reset. Open budget-guard mode and time-boxed trials cannot unlock BURN; `apply-strategy.js` refuses `go-ultra` without an active confirmed session even with `--force`. `spendGuardBlockForProject` degrades an unconfirmed/expired stored BURN to BALANCED and keeps the Budget Broker / `cost-caps.ts` in front of any active session — BURN never bypasses caps.
+- **User-editable builds + subscription gate.** `src/lib/policy.ts` validates builds with a strict field whitelist; `POST /api/olympus/policy/builds` supports `save`, `install` and `delete`. A build that requires a missing subscription (`go`, `go_plus`, `chatgpt_plus`, `zen`, `local`) is refused with `MISSING_SUBSCRIPTION`; normalized builds can never install BURN implicitly. Installed records are written `0600`.
+- **Real clean install in the package.** `scripts/prepare-standalone-clean.mjs` sanitizes `.next/standalone`: `opencode.json` with `mcp: {}` (0 MCP), `.mcp.json` removed, `.opencode/skills` removed (0 skills), `olympus.json` + `builds/*.json` shipped, dev-only trees pruned. `verify-standalone.mjs` and `after-pack.cjs` refuse to package unless the runtime root is 10 gods · 61 demigods · 0 MCP · 0 skills. `electron-builder.yml` excludes the dev `opencode.json`, `.mcp.json` and `.opencode/skills/**` from `app.asar` and updates the package description.
+- **UI.** Settings and Provider Settings show three mode buttons; selecting BURN requires an explicit confirmation dialog naming the session ceiling, expiry, kill switch and that cost-caps/Broker still apply. Provider routes normalize aliases and require `burnConfirm:true` for BURN; switching back to ECO/BALANCED ends the session.
+- **Mission + docs.** `docs/guide.html` `DTA.v0148`, `ver`, `road` v0.1.48 measured, F0 checks, policy hash anchors; READMEs (8 languages) and AGENTS.md updated with the three modes, BURN guard and clean-install contract.
+
+### Evidence
+
+- `scripts/policy.test.mjs`: 39 assertions covering schema/hash reproducibility, canonical JSON, invalid policy/build rejection, user build validation, missing-subscription refuses, install when complete, `go-plan.json` hash preservation, 3-button surface and aliases, BURN default-off/confirm/clamp/expiry/ceiling/kill switch/reset, legacy migration, budget-guard interplay, cost-caps never bypassed, clean-install contract and packaging wires.
+- Updated suites for the new contract: `budget-guard`, `spend-guard`, `v092-runtime` (3-button picker + ECO/BALANCED/BURN labels); `battery`: **88 PASS / 0 FAIL / 0 SKIP (declared) of 88**.
+- `policy:check`, `clean:check`, `f0:check`, `hygiene` and the packaged runtime clean-install gate (after `build:app`).
+- Kernel paths (`walker.ts`, deterministic gates, P1-2 library, `cost-caps.ts`) are unchanged.
+
 ## [v0.1.47] — 2026-12-14
 
 ### Added — Chamber of Limits and Budget Broker

@@ -114,6 +114,27 @@ function readGoPlan() {
 }
 const STATE_FILE = path.join(OLYMPUS_HOME, 'active-strategy.json');
 const MAX_BACKUPS = 10;
+const BURN_GUARD_FILE = path.join(OLYMPUS_HOME, 'burn-guard.json');
+const POLICY_FILE = path.join(OLYMPUS_ROOT, 'olympus.json');
+
+/**
+ * v0.1.48 — BURN (go-ultra) is only allowed while burn-guard.json carries an
+ * explicit, unexpired, unkilled session confirmation AND olympus.json does
+ * not set the kill switch. This is checked even with --force.
+ */
+function burnGuardAllowsBurn() {
+  try {
+    const policy = JSON.parse(fs.readFileSync(POLICY_FILE, 'utf-8'));
+    if (policy?.burn?.killSwitch === true) return false;
+    const state = JSON.parse(fs.readFileSync(BURN_GUARD_FILE, 'utf-8'));
+    if (!state || state.active !== true || state.confirmed !== true || state.killSwitch === true) return false;
+    const expires = Date.parse(state.expiresAt);
+    if (!Number.isFinite(expires) || expires <= Date.now()) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // OpenCode 1.18+ auth file — stores provider keys (both GO and free).
 // opencode's auth.json location — the same resolution opencode itself uses
@@ -2912,6 +2933,14 @@ async function main() {
   if (dryRun) log('** DRY RUN — no files will be written **');
 
   const strategy = resolveStrategy(cliStrategy);
+  // v0.1.48 — BURN hard guard: go-ultra requires an explicitly confirmed,
+  // unexpired, unkilled BURN session (burn-guard.json). --force cannot bypass.
+  if (strategy === 'go-ultra' && !burnGuardAllowsBurn()) {
+    log(`ERROR: BURN (go-ultra) is blocked by the BURN guard — it is off until explicitly confirmed for a session.`);
+    log('  Activate with POST /api/olympus/policy {"action":"burn-confirm","confirm":true}');
+    log('  or use ECO/BALANCED. The kill switch and cost-caps always apply.');
+    process.exit(1);
+  }
   // v0.1.27 — BUDGET-ONLY BY DEFAULT. The GO account can be burned by a
   // single Quality/Ultra/Zen apply; those tiers now require an explicit
   // unlock (--force or ~/.olympus/budget-guard.json {"mode":"open"}).
@@ -2922,11 +2951,12 @@ async function main() {
       const allowed = strategy === 'local'
         || strategy === 'go-eco'
         || strategy === 'go-budget'
+        || strategy === 'go-ultra' // already passed the BURN guard above
         || (guard?.allowBalanced !== false && strategy === 'go-balanced');
       if (!allowed) {
         log(`ERROR: Budget-only mode blocks strategy '${strategy}'.`);
-        log('  Allowed: local, go-budget, go-balanced.');
-        log('  To unlock Quality/Ultra/Zen explicitly: re-run with --force, or set');
+        log('  Allowed: local, ECO (go-eco), BALANCED (go-balanced), and BURN only with an explicit BURN session.');
+        log('  To unlock Zen/other internal lanes explicitly: re-run with --force, or set');
         log('  ~/.olympus/budget-guard.json to {"mode":"open"}.');
         process.exit(1);
       }

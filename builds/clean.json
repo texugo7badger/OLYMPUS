@@ -1,7 +1,12 @@
 {
-  "id": "clean",
+  "schema": "olympus.build/1",
   "version": 1,
+  "id": "clean",
+  "name": "Clean install",
   "base": "A",
+  "strategy": "go-eco",
+  "requires": [],
+  "clean": true,
   "agents": { "gods": 10, "demigods": 61 },
   "mcp": { "enabled": [] },
   "skills": { "enabled": [] },

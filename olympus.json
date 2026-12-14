@@ -1,0 +1,50 @@
+{
+  "schema": "olympus.policy/1",
+  "version": 1,
+  "updatedAt": "2026-12-14",
+  "strategies": {
+    "visible": [
+      { "key": "eco", "id": "go-eco", "label": "ECO", "aliases": ["eco", "go-eco", "go-budget", "budget"] },
+      { "key": "balanced", "id": "go-balanced", "label": "BALANCED", "aliases": ["balanced", "go-balanced", "go-quality", "go-max-quality", "quality"] },
+      { "key": "burn", "id": "go-ultra", "label": "BURN", "aliases": ["burn", "go-burn", "go-ultra", "ultra"] }
+    ],
+    "internalOnly": ["go-budget", "go-quality", "go-max-quality", "zen-*", "free-*", "local", "custom-*"]
+  },
+  "burn": {
+    "defaultEnabled": false,
+    "requireConfirmation": true,
+    "sessionCeilingUsd": 5,
+    "sessionMinutes": 30,
+    "maxSessionCeilingUsd": 25,
+    "maxSessionMinutes": 120,
+    "killSwitch": false,
+    "neverBypassCaps": true
+  },
+  "budget": {
+    "planPct": 15,
+    "writePct": 55,
+    "reviewPct": 30,
+    "breakerPct": 80,
+    "hardCapAuthority": "src/lib/cost-caps.ts"
+  },
+  "cleanInstall": {
+    "build": "builds/clean.json",
+    "gods": 10,
+    "demigods": 61,
+    "mcp": 0,
+    "skills": 0,
+    "inheritsDevLane": false,
+    "market": "lazy-opt-in"
+  },
+  "builds": {
+    "dir": "builds",
+    "schema": "olympus.build/1",
+    "requireSubscriptionMatch": true,
+    "editableByUser": true
+  },
+  "hash": {
+    "algorithm": "sha256",
+    "canonical": "sorted-object-keys",
+    "recordedIn": "go-plan.json"
+  }
+}

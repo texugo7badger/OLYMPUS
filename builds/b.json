@@ -1,0 +1,23 @@
+{
+  "schema": "olympus.build/1",
+  "version": 1,
+  "id": "b",
+  "name": "B — ChatGPT only",
+  "base": "B",
+  "strategy": "go-balanced",
+  "requires": ["chatgpt_plus"],
+  "clean": true,
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": { "install": "lazy", "market": "not-in-core" },
+  "note": "Build B: ChatGPT Plus wallet only. Requires the chatgpt_plus subscription; a missing subscription refuses the install."
+}

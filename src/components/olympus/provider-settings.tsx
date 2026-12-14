@@ -79,6 +79,13 @@ interface ProviderSettingsData {
   modelSource?: 'burn' | 'strategy';
   atlasModel?: string | null;
   burn?: { mode: string; active: boolean; step: number; blocked: string | null; roster: Record<string, string> };
+  burnGuard?: {
+    active: boolean;
+    sessionCeilingUsd: number;
+    minutes: number;
+    blockedReason: string | null;
+    policy?: { sessionCeilingUsd: number; sessionMinutes: number };
+  } | null;
 }
 
 function fallbackData(): ProviderSettingsData {
@@ -238,13 +245,22 @@ export default function ProviderSettings() {
 
   // Shared strategy-apply handler (GO / Zen / Local cards)
   const applyStrategy = async (id: string, warn: string | null) => {
+    let burnConfirm = false;
+    if (id === 'go-ultra' && (data?.strategy ?? storeStrategy) !== 'go-ultra') {
+      const ceiling = data?.burnGuard?.policy?.sessionCeilingUsd ?? data?.burnGuard?.sessionCeilingUsd ?? 5;
+      const minutes = data?.burnGuard?.policy?.sessionMinutes ?? data?.burnGuard?.minutes ?? 30;
+      if (!confirm(
+        `Activate BURN for one explicit session?\n\n• Session ceiling: $${ceiling} [SEED]\n• Expires after: ${minutes} min [SEED]\n• Kill switch: available via /api/olympus/policy\n• Cost-caps and the Budget Broker still apply — BURN never bypasses them.`
+      )) return;
+      burnConfirm = true;
+    }
     setRefreshKey(k => k+1);
     setStrategyWarn(warn);
     try {
       const r = await fetch('/api/olympus/providers/gods', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ strategy: id, project: projectSlug || undefined }),
+        body: JSON.stringify({ strategy: id, project: projectSlug || undefined, ...(burnConfirm ? { burnConfirm: true } : {}) }),
       });
       const d = await r.json();
       if (d.ok) {

@@ -21,6 +21,8 @@ import { killWarmServerForStrategy } from '@/lib/opencode-session';
 import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
 import { effectiveProjectStrategy, projectGodMap } from '@/lib/project-strategies';
 import { findOlympusRoot } from '@/lib/opencode-spawn';
+import { normalizeStrategyId } from '@/lib/policy-modes';
+import { activateBurn, burnGuardBlock, burnGuardStatus, deactivateBurn, effectivePolicyStrategy, migrateLegacyStrategyState } from '@/lib/burn-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,20 +41,33 @@ export async function GET(req: NextRequest) {
     // v0.1.26 — ?project= returns that project's strategy; no project returns
     // the global default. This keeps the statusbar/interview per tab.
     const project = req.nextUrl.searchParams.get('project');
+    migrateLegacyStrategyState();
     const state = readStrategyState();
     if (project) {
       const eff = effectiveProjectStrategy(project);
+      const canonical = normalizeStrategyId(eff.strategy);
       return NextResponse.json({
         ok: true,
-        strategy: eff.strategy,
+        strategy: canonical,
         appliedAt: null,
         project,
         scoped: eff.scoped,
         plan: eff.plan,
         models: projectGodMap(project),
+        burnGuard: burnGuardStatus(),
       });
     }
-    return NextResponse.json({ ok: true, strategy: state.strategy, appliedAt: state.appliedAt, agentCount: state.agentCount });
+    const effective = effectivePolicyStrategy(state.strategy);
+    return NextResponse.json({
+      ok: true,
+      strategy: effective.strategy,
+      requested: effective.requested,
+      degraded: effective.degraded,
+      degradedReason: effective.reason,
+      appliedAt: state.appliedAt,
+      agentCount: state.agentCount,
+      burnGuard: burnGuardStatus(),
+    });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
   }
@@ -71,7 +86,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const strategy = typeof body.strategy === 'string' ? body.strategy : '';
+    const rawStrategy = typeof body.strategy === 'string' ? body.strategy : '';
+    const strategy = normalizeStrategyId(rawStrategy);
     if (!strategy) {
       return NextResponse.json(
         { ok: false, error: 'Missing "strategy" in body' },
@@ -99,6 +115,37 @@ export async function POST(req: NextRequest) {
         { ok: false, error: `Invalid strategy format: "${strategy}". Expected go-*|zen-*|byok-*|custom-*|local (free-* is retired — see the living guide)` },
         { status: 400 },
       );
+    }
+
+    // v0.1.48 — BURN hard guard: never implicit. Requires explicit burnConfirm
+    // for a new session; the kill switch and policy ceilings still apply.
+    if (strategy === 'go-ultra') {
+      if (body?.burnConfirm === true) {
+        const activated = activateBurn({
+          confirm: true,
+          minutes: body?.burnMinutes,
+          ceilingUsd: body?.burnCeilingUsd,
+          confirmedBy: body?.burnConfirmedBy || 'user',
+        });
+        if (!activated.ok) {
+          return NextResponse.json({ ok: false, code: 'BURN_CONFIRM_REQUIRED', error: activated.error, burnGuard: burnGuardStatus() }, { status: 409 });
+        }
+      }
+      const block = burnGuardBlock('go-ultra');
+      if (block) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: 'BURN_CONFIRM_REQUIRED',
+            error: `${block}. Send burnConfirm:true to start one explicit, session-scoped BURN session.`,
+            burnGuard: burnGuardStatus(),
+          },
+          { status: 403 },
+        );
+      }
+    } else if (strategy === 'go-eco' || strategy === 'go-balanced') {
+      const current = burnGuardStatus();
+      if (current.confirmed || current.active) deactivateBurn();
     }
 
     // 1. Persist the strategy field in ~/.olympus/llm-providers.json.

@@ -1,0 +1,23 @@
+{
+  "schema": "olympus.build/1",
+  "version": 1,
+  "id": "d",
+  "name": "D — GO + ChatGPT + Zen consultant",
+  "base": "D",
+  "strategy": "go-balanced",
+  "requires": ["go", "chatgpt_plus", "zen"],
+  "clean": true,
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": { "install": "lazy", "market": "not-in-core" },
+  "note": "Build D: C plus an OpenCode Zen consultant. All three subscriptions are required; a missing one refuses the install."
+}

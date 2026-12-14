@@ -41,6 +41,14 @@ if (!Array.isArray(clean.skills?.enabled) || clean.skills.enabled.length !== 0) 
 if (!Array.isArray(clean.instincts?.seed) || clean.instincts.seed.length !== 5) problems.push('clean.instincts.seed must carry exactly the five protocol instincts');
 if (clean.base !== 'A') problems.push(`clean.base=${clean.base || 'missing'} (I1 ships Build A)`);
 if (clean.optIn?.install !== 'lazy') problems.push('clean.optIn.install must be lazy (N8/N14)');
+if (clean.schema !== 'olympus.build/1') problems.push(`clean.schema=${clean.schema || 'missing'} (must be olympus.build/1)`);
+if (!['go-eco'].includes(String(clean.strategy))) problems.push(`clean.strategy=${clean.strategy || 'missing'} (clean install starts ECO)`);
+if (!Array.isArray(clean.requires) || clean.requires.length !== 0) problems.push('clean.requires must be empty (no subscription required to install the clean core)');
+try {
+  const policy = readJSON('olympus.json');
+  if (policy?.cleanInstall?.mcp !== 0 || policy?.cleanInstall?.skills !== 0) problems.push('olympus.json cleanInstall must declare 0 MCP / 0 skills');
+  if (policy?.cleanInstall?.inheritsDevLane !== false) problems.push('olympus.json cleanInstall.inheritsDevLane must be false');
+} catch { problems.push('olympus.json is missing or invalid'); }
 
 if (json) {
   console.log(JSON.stringify({ ok: problems.length === 0, gods: gods.length, demigods: demigods.length, mcp: clean.mcp?.enabled?.length, skills: clean.skills?.enabled?.length, problems }, null, 2));

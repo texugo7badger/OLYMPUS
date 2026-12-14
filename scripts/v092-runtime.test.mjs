@@ -629,14 +629,15 @@ ok('PN14: minimize keeps the window; closing quits by default (v0.1.29)', () => 
 ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
   const entries = strategies.strategyEntries();
   const ids = entries.map((e) => e.id);
-  assert.deepEqual(
-    ids.filter((id) => id.startsWith('go-')),
-    ['go-ultra', 'go-quality', 'go-balanced', 'go-eco'],
-  );
-  // v0.1.34 — the legacy budget tier is hidden from the picker, but still
-  // resolves an old saved state.
+  // v0.1.48 — the picker exposes exactly the three policy modes in order:
+  // ECO / BALANCED / BURN. Legacy/internal lanes still resolve a saved state
+  // but are never visible buttons.
+  assert.deepEqual(ids, ['go-eco', 'go-balanced', 'go-ultra']);
+  assert.deepEqual(entries.map((e) => e.label), ['ECO', 'BALANCED', 'BURN']);
   assert.equal(ids.includes('go-budget'), false);
+  assert.equal(ids.includes('go-quality'), false);
   assert.ok(strategies.LLM_STRATEGIES['go-budget']);
+  assert.ok(strategies.LLM_STRATEGIES['go-quality']);
   const go = strategies.resolveStrategyGods('go-balanced', 'go');
   const plus = strategies.resolveStrategyGods('go-balanced', 'go-plus');
   assert.equal(go.hephaestus, 'opencode-go/deepseek-v4.1-flash');
@@ -815,8 +816,9 @@ ok('PN22: one active strategy everywhere, the statusbar cost comparison, and loc
   assert.match(src('src/app/api/olympus/providers/gods/route.ts'), /readStrategyState\(\)\.strategy/);
   // The client law: one hook/label; Settings syncs the store, Cost labels it,
   // and the statusbar chip uses the same source.
-  assert.equal(activeStrategy.strategyLabel('go-balanced'), 'GO Balanced');
-  assert.equal(activeStrategy.strategyLabel('go-ultra'), 'GO Ultra');
+  assert.equal(activeStrategy.strategyLabel('go-eco'), 'ECO');
+  assert.equal(activeStrategy.strategyLabel('go-balanced'), 'BALANCED');
+  assert.equal(activeStrategy.strategyLabel('go-ultra'), 'BURN');
   assert.match(src('src/lib/active-strategy.ts'), /useActiveStrategy/);
   assert.match(src('src/components/olympus/status-bar.tsx'), /StatusCostChip/);
   assert.match(src('src/components/olympus/status-cost-chip.tsx'), /useActiveStrategy/);
