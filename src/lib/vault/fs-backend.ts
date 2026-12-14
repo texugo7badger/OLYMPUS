@@ -29,7 +29,7 @@ const DEFAULT_VAULT_ROOT = () => getVaultRoot();
  *
  * This is the canonical OLYMPUS vault layout. Keep in sync with:
  *   - scripts/seed-vault.py  (VAULT_DIRS)
- *   - ARCHITECTURE.md        (vault structure diagram)
+ *   - the living guide        (vault structure diagram)
  *
  * Legacy directories that are no longer used by the current OLYMPUS
  * (`00_System`, `03_Delegations`, `07_Maps`) are intentionally NOT created

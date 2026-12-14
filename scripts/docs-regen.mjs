@@ -43,15 +43,7 @@ const GUIDE = (() => {
 const STAMP_DATE = (MANIFEST.generated_at || new Date().toISOString()).slice(0, 10);
 const STAMP_HASH = (MANIFEST.data_sha256 || 'unknown').slice(0, 8);
 
-const STAMPS = [
-  ['ARCHITECTURE.md', 'v0.1.41'],
-  ['SECURITY.md', 'v0.0.81'],
-  ['MOBILE.md', 'v0.0.71'],
-  ['RESPONSIVE.md', 'n/a'],
-  ['STABILITY.md', 'v0.1.40'],
-  ['V1-READINESS.md', 'v0.1.40'],
-  ['BENCHMARKS.md', 'v0.1.40'],
-];
+const STAMPS = [];
 
 const SVGS = [
   'public/header.svg',

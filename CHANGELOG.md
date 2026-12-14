@@ -43,12 +43,13 @@ All notable changes to OLYMPUS are documented in this file.
 - `docs/guide.html` is the canonical corpus; the landing is generated from
   `VERSION`, `public/patch-notes.json`, `public/stable.json` and
   `public/hygiene.json`, so the front door cannot drift.
-- **Repository unslop.** Fourteen deep-dive docs that duplicated the mission
-  were removed (`EDITORS`, `LOCAL-LLM`, `MODEL-STRATEGIES`, `VOICE`,
-  `LANGUAGES`, `MEDIA`, `RETRIEVAL`, `BRAIN-HEALTH`, `MCP`, `TESTING`,
-  `WORKFLOW`, `GATE`, `DISTRIBUTION`, `IMAGE-GEN`); with ISSUES,
-  KNOWN-ISSUES and HYGIENE, the root keeps 24 docs. The README table, the
-  code strings and the tests now point at the living guide.
+- **Repository unslop.** Twenty-six superseded docs were removed (ISSUES,
+  KNOWN-ISSUES, HYGIENE, EDITORS, LOCAL-LLM, MODEL-STRATEGIES, VOICE,
+  LANGUAGES, MEDIA, RETRIEVAL, BRAIN-HEALTH, MCP, TESTING, WORKFLOW, GATE,
+  DISTRIBUTION, IMAGE-GEN, ARCHITECTURE, BENCHMARKS, TOKEN-ECONOMY,
+  STABILITY, V1-READINESS, MOBILE, RESPONSIVE, BUILD-HUB, BUILD-VERIFY).
+  The root keeps 15 docs; the README is a five-minute front door, and the
+  code strings and tests point at the living guide.
 - **The rule is standing law.** `AGENTS.md` and `CONTRIBUTING.md` now require
   repository minimalism: the root is the code, the gates and the minimum
   legal/agent surface; explanation and empirical data live in the mission.

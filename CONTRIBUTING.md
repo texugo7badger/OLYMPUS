@@ -5,6 +5,15 @@
 
 Thanks for your interest in contributing to OLYMPUS! This guide covers the contribution workflow, code style, and how to add new demigods, skills, and MCPs.
 
+## SEO and social preview
+
+Every page ships Open Graph + Twitter Card tags, a canonical URL, `hreflang`
+for each locale, PNG favicons (32/192), a 180px `apple-touch-icon`, manifest
+icons (192/512), and JSON-LD with the logo. The card is **1200×630**, an
+absolute public URL, with width/height/type/alt. Validate with the Facebook
+Sharing Debugger, Twitter Card Validator and LinkedIn Post Inspector, then
+re-scrape. Image changes get a new URL (`og.png?v=N`) to break the cache.
+
 ## Repository minimalism (unslop)
 
 The repository is the code and the gates, not the manual. The living guide at

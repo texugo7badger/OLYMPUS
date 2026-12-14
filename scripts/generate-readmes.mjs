@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 /**
- * generate-readmes.mjs — v0.1.24: eight complete READMEs, one structure.
+ * generate-readmes.mjs — v0.1.42 (unslop): one minimal README, eight languages.
  *
- * The English README is canonical and hand-maintained. This script writes the
- * seven localized READMEs with the SAME section list, the same tables and the
- * same size, translating the prose from scripts/readme-i18n/<code>.json —
- * never a stub. It also writes the localized SVG "screens" and "quick start
- * guide" for all eight languages, each stamped with the current VERSION, plus
- * the language buttons and the economy flowchart.
+ * The English README is the canonical front door. The seven localized copies
+ * share the exact same section list and technical body; headings, tagline and
+ * the short prose are translated. Diagrams are English-only by design.
  *
  * Usage: node scripts/generate-readmes.mjs
  * License: AGPL-3.0-or-later (original OLYMPUS code).
@@ -15,11 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf-8').trim();
-const CORE = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'core-flow-labels.json'), 'utf-8'));
 
 const LANGS = [
   { code: 'en', native: 'English', file: 'README.md' },
@@ -32,206 +27,115 @@ const LANGS = [
   { code: 'ar', native: 'العربية', file: 'README.ar.md' },
 ];
 
-const LATEST = `v0.1.42 — Landing v2 and mission alignment. The front door carries the full install lane (Linux AppImage; Windows via WSL2; macOS via a Linux VM), the latest release with patch notes, eight languages with RTL Arabic, a privacy page and a dismissible notice with no analytics. The mission aligns with the landing and its Flow viewer is fixed (100%, Fit, 1:1, pan/wheel, disclosure 1/2/3). Runtime 83/83; hygiene 13/13.`;
-
-const INSTALL = '```bash\ngit clone https://github.com/texugo7badger/olympus.git\ncd olympus\nnpm install\nnpm run build:app\nnpm start\n```';
-const APPIMAGE = '```bash\nchmod +x OLYMPUS-*.AppImage\n./OLYMPUS-*.AppImage\n```';
-
-const FEATURES_ROWS = `| **10 Gods** | Apollo (primary) + Atlas (orchestration) + 7 specialists + Callimachus (background vault curator). Each has a fixed domain and model. |
-| **61 Demigods** | Unprefixed live specialists organized under \`.opencode/prompts/agents/demigods/<god>/\`; 61 never-used ids archived with a one-command restore. |
-| **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a \`VibrationalSignature\` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
-| **VaultBrain v3.0** | Self-curating brain at \`~/OLYMPUS-VAULT/05_Auto_Learning/\`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
-| **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (\`npm run cost:audit\`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. \`[DESIGN]\` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (\`the living guide\`). |
-| **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use \`olympus terminal\` in any editor to attach. See [the living guide](https://olympus.7badger.com/mission/). |
-| **Native Terminal** | Built-in \`node-pty\`/\`xterm.js\` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
-| **Warm Session** | One persistent \`opencode serve\` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
-| **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via \`isomorphic-git\`. |`;
-
-const PANTHEON_ROWS = `| **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy4 Flash |
-| **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | GLM-5.3-Flash |
-| **Dionysus** | QA / testing | MiMo-V2.6-Flash |
-| **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
-| **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
-| **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
-| **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | Hy4 Flash |`;
-
-const STRATEGY_ROWS = `| \`go-eco\` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
-| \`go-budget\` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
-| \`go-balanced\` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
-| \`go-quality\` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
-| \`go-ultra\` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |`;
-
-const DOCS_ROWS = `| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
-| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
-| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
-| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
-| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
-| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
-| [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |`;
-
-const THEMES_GRID = `| | | |
-|---|---|---|
-| [<img src="screenshots/themes/olympus.svg" width="360" alt="Olympus" />](screenshots/themes/olympus.svg) | [<img src="screenshots/themes/obsidian.svg" width="360" alt="Obsidian" />](screenshots/themes/obsidian.svg) | [<img src="screenshots/themes/ember.svg" width="360" alt="Ember" />](screenshots/themes/ember.svg) |
-| [<img src="screenshots/themes/violet.svg" width="360" alt="Violet" />](screenshots/themes/violet.svg) | [<img src="screenshots/themes/forest.svg" width="360" alt="Forest" />](screenshots/themes/forest.svg) | [<img src="screenshots/themes/ice.svg" width="360" alt="Ice" />](screenshots/themes/ice.svg) |
-| [<img src="screenshots/themes/parchment.svg" width="360" alt="Parchment" />](screenshots/themes/parchment.svg) | [<img src="screenshots/themes/eclipse.svg" width="360" alt="Eclipse" />](screenshots/themes/eclipse.svg) | [<img src="screenshots/themes/mist.svg" width="360" alt="Mist" />](screenshots/themes/mist.svg) |
-| [<img src="screenshots/themes/blossom.svg" width="360" alt="Blossom" />](screenshots/themes/blossom.svg) | [<img src="screenshots/themes/sand.svg" width="360" alt="Sand" />](screenshots/themes/sand.svg) | [<img src="screenshots/themes/mint.svg" width="360" alt="Mint" />](screenshots/themes/mint.svg) |
-| [<img src="screenshots/themes/vampire.svg" width="360" alt="Vampire" />](screenshots/themes/vampire.svg) | [<img src="screenshots/themes/celestial.svg" width="360" alt="Celestial" />](screenshots/themes/celestial.svg) | [<img src="screenshots/themes/abyss.svg" width="360" alt="Abyss" />](screenshots/themes/abyss.svg) |
-| [<img src="screenshots/themes/rosewood.svg" width="360" alt="Rosewood" />](screenshots/themes/rosewood.svg) | [<img src="screenshots/themes/ivory.svg" width="360" alt="Ivory" />](screenshots/themes/ivory.svg) | [<img src="screenshots/themes/paper.svg" width="360" alt="Paper" />](screenshots/themes/paper.svg) |`;
-
 const SWITCHER = LANGS.map((l) =>
   `<a href="${l.file}"><img src="public/diagrams/lang-${l.code}.svg" alt="${l.native}" height="26"></a>`,
 ).join('\n  ');
 
-const SVG_LABELS = {
+const LATEST = `v${VERSION} — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.`;
+
+const T = {
   en: {
-    guideTitle: 'QUICK START', guideSub: 'from a clean clone to the first walk',
-    steps: ['1 CLONE', '2 BUILD', '3 CONNECT', '4 STRATEGY', '5 ASK APOLLO'],
-    screensTitle: 'SCREENS', screensSub: 'multi-project tabs · per-project cost · one Apollo terminal',
-    panes: ['PROJECT TABS + BRAIN', 'APOLLO CHAT · TAB-SCOPED', 'COST + LANES'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'routing pinned to the project', 'per-project spend · idle lane sleep'],
+    tagline: 'ten gods, one living machine',
+    install: 'Install', what: 'What it is', screens: 'Screens', walk: 'How a walk runs',
+    costs: 'Costs', latest: 'Latest', testing: 'Testing & evidence', docs: 'Documentation', license: 'License',
+    guide: 'Open the living guide',
+    whatP: 'OLYMPUS turns human intent into verified execution. Ten gods plan, dispatch and prove the work; a deterministic spine walks planner-sized hops and writes artifacts to disk. Verification decides — not a narrated claim.',
+    walkP: 'A contract first, then a deterministic spine of small hops on the right lane. Every hop writes to disk, gates run before judgment, and a park resumes from disk. One writer per surface.',
+    costsP: 'USD is canonical and every number carries a tag. The guide holds the measured ledger, the price snapshots and the budget math; the app enforces the cap.',
+    latestNote: 'Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured detail.',
+    docsNote: 'The repository keeps only the gate docs. The living guide is the manual: flows, costs, benchmarks, roadmap and the community exchange.',
+    installNote: 'Linux x86_64 AppImage, no Node.js. Windows runs it through WSL2; macOS runs it inside a Linux VM — both are documented in the guide.',
   },
   'pt-BR': {
-    guideTitle: 'INÍCIO RÁPIDO', guideSub: 'de um clone limpo ao primeiro walk',
-    steps: ['1 CLONE', '2 BUILD', '3 CONECTA', '4 ESTRATÉGIA', '5 PERGUNTA AO APOLO'],
-    screensTitle: 'ECRÃS', screensSub: 'abas multiprojeto · custo por projeto · um terminal Apollo',
-    panes: ['ABAS + CÉREBRO', 'CHAT DO APOLO · POR ABA', 'CUSTO + LANES'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'encaminhamento fixo ao projeto', 'gasto por projeto · lane dorme'],
+    tagline: 'dez deuses, uma máquina viva',
+    install: 'Instalar', what: 'O que é', screens: 'Telas', walk: 'Como um walk roda',
+    costs: 'Custos', latest: 'Última versão', testing: 'Testes e evidências', docs: 'Documentação', license: 'Licença',
+    guide: 'Abrir o guia vivo',
+    whatP: 'O OLYMPUS transforma intenção humana em execução verificada. Dez deuses planejam, despacham e provam o trabalho; uma espinha determinística percorre hops do tamanho do planejador e grava artefatos em disco. A verificação decide — não uma alegação narrada.',
+    walkP: 'Primeiro um contrato, depois uma espinha determinística de hops pequenos na lane certa. Cada hop grava em disco, os gates rodam antes do julgamento, e um park retoma do disco. Um escritor por superfície.',
+    costsP: 'USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido, os snapshots de preço e a matemática do orçamento; o app aplica o teto.',
+    latestNote: 'Histórico completo: [CHANGELOG.md](CHANGELOG.md). A mission carrega o detalhe medido.',
+    docsNote: 'O repositório mantém só as docs dos gates. O guia vivo é o manual: fluxos, custos, benchmarks, roadmap e o intercâmbio da comunidade.',
+    installNote: 'AppImage Linux x86_64, sem Node.js. No Windows roda via WSL2; no macOS dentro de uma VM Linux — ambos documentados no guia.',
   },
   es: {
-    guideTitle: 'INICIO RÁPIDO', guideSub: 'de un clon limpio al primer walk',
-    steps: ['1 CLONA', '2 COMPILA', '3 CONECTA', '4 ESTRATEGIA', '5 PREGUNTA A APOLO'],
-    screensTitle: 'PANTALLAS', screensSub: 'pestañas multiproyecto · coste por proyecto · un terminal Apollo',
-    panes: ['PESTAÑAS + CEREBRO', 'CHAT DE APOLO · POR PESTAÑA', 'COSTE + LANES'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'enrutado fijado al proyecto', 'gasto por proyecto · lane duerme'],
+    tagline: 'diez dioses, una máquina viva',
+    install: 'Instalar', what: 'Qué es', screens: 'Pantallas', walk: 'Cómo corre un walk',
+    costs: 'Costes', latest: 'Última versión', testing: 'Pruebas y evidencia', docs: 'Documentación', license: 'Licencia',
+    guide: 'Abrir la guía viva',
+    whatP: 'OLYMPUS convierte la intención humana en ejecución verificada. Diez dioses planifican, despachan y demuestran el trabajo; una espina determinista recorre hops del tamaño del planificador y escribe artefactos en disco. La verificación decide, no una afirmación narrada.',
+    walkP: 'Primero un contrato, después una espina determinista de hops pequeños en el carril correcto. Cada hop escribe en disco, las puertas corren antes del juicio y un park se reanuda desde el disco. Un escritor por superficie.',
+    costsP: 'USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger medido, los snapshots de precio y la matemática del presupuesto; la app aplica el límite.',
+    latestNote: 'Historial completo: [CHANGELOG.md](CHANGELOG.md). La misión lleva el detalle medido.',
+    docsNote: 'El repositorio conserva solo las docs de las puertas. La guía viva es el manual: flujos, costes, benchmarks, hoja de ruta y el intercambio comunitario.',
+    installNote: 'AppImage Linux x86_64, sin Node.js. Windows lo ejecuta con WSL2; macOS dentro de una VM Linux — ambos documentados en la guía.',
   },
   fr: {
-    guideTitle: 'DÉMARRAGE RAPIDE', guideSub: "d'un clone propre au premier walk",
-    steps: ['1 CLONE', '2 COMPILE', '3 CONNECTE', '4 STRATÉGIE', '5 DEMANDE À APOLLON'],
-    screensTitle: 'ÉCRANS', screensSub: 'onglets multiprojet · coût par projet · un terminal Apollon',
-    panes: ['ONGLETS + CERVEAU', 'CHAT D’APOLLON · PAR ONGLET', 'COÛT + LANES'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'routage fixé au projet', 'dépense par projet · lane en veille'],
+    tagline: 'dix dieux, une machine vivante',
+    install: 'Installer', what: "Ce que c'est", screens: 'Écrans', walk: 'Comment se déroule un walk',
+    costs: 'Coûts', latest: 'Dernière version', testing: 'Tests et preuves', docs: 'Documentation', license: 'Licence',
+    guide: 'Ouvrir le guide vivant',
+    whatP: "OLYMPUS transforme l'intention humaine en exécution vérifiée. Dix dieux planifient, distribuent et prouvent le travail ; une colonne déterministe parcourt des hops à taille de planificateur et écrit les artefacts sur disque. La vérification décide — pas une affirmation narrée.",
+    walkP: 'Un contrat d’abord, puis une colonne déterministe de petits hops sur la bonne voie. Chaque hop écrit sur disque, les portes passent avant le jugement, et un park reprend depuis le disque. Un écrivain par surface.',
+    costsP: 'USD est canonique et chaque nombre porte une étiquette. Le guide contient le ledger mesuré, les instantanés de prix et les calculs de budget ; l’app applique le plafond.',
+    latestNote: 'Historique complet : [CHANGELOG.md](CHANGELOG.md). La mission porte le détail mesuré.',
+    docsNote: 'Le dépôt ne garde que les docs des portes. Le guide vivant est le manuel : flux, coûts, benchmarks, feuille de route et échange communautaire.',
+    installNote: "AppImage Linux x86_64, sans Node.js. Windows l'exécute via WSL2 ; macOS dans une VM Linux — les deux sont documentés dans le guide.",
   },
   de: {
-    guideTitle: 'SCHNELLSTART', guideSub: 'vom sauberen Clone zum ersten Walk',
-    steps: ['1 KLONEN', '2 BAUEN', '3 VERBINDEN', '4 STRATEGIE', '5 APOLLO FRAGEN'],
-    screensTitle: 'BILDSCHIRME', screensSub: 'Multi-Projekt-Tabs · Kosten pro Projekt · ein Apollo-Terminal',
-    panes: ['TABS + GEHIRN', 'APOLLO-CHAT · TAB-GEBUNDEN', 'KOSTEN + LANES'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'Routing an das Projekt gebunden', 'Ausgaben pro Projekt · Lane schläft'],
+    tagline: 'zehn Götter, eine lebende Maschine',
+    install: 'Installieren', what: 'Was es ist', screens: 'Bildschirme', walk: 'Wie ein Walk läuft',
+    costs: 'Kosten', latest: 'Neueste Version', testing: 'Tests und Belege', docs: 'Dokumentation', license: 'Lizenz',
+    guide: 'Den lebenden Guide öffnen',
+    whatP: 'OLYMPUS verwandelt menschliche Absicht in verifizierte Ausführung. Zehn Götter planen, verteilen und beweisen die Arbeit; eine deterministische Wirbelsäule geht planergroße Hops und schreibt Artefakte auf die Platte. Die Verifikation entscheidet — nicht eine erzählte Behauptung.',
+    walkP: 'Zuerst ein Vertrag, dann eine deterministische Wirbelsäule kleiner Hops auf der richtigen Spur. Jeder Hop schreibt auf die Platte, Gates laufen vor dem Urteil, und ein Park setzt von der Platte fort. Ein Schreiber pro Oberfläche.',
+    costsP: 'USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemessene Ledger, die Preis-Snapshots und die Budgetmathematik; die App setzt die Obergrenze durch.',
+    latestNote: 'Vollständige Historie: [CHANGELOG.md](CHANGELOG.md). Die Mission trägt das gemessene Detail.',
+    docsNote: 'Das Repository behält nur die Gate-Docs. Der lebende Guide ist das Handbuch: Flows, Kosten, Benchmarks, Roadmap und Community-Austausch.',
+    installNote: 'Linux x86_64 AppImage, kein Node.js. Windows führt es über WSL2 aus; macOS in einer Linux-VM — beides im Guide dokumentiert.',
   },
   ja: {
-    guideTitle: 'クイックスタート', guideSub: 'クリーンな clone から最初の walk まで',
-    steps: ['1 クローン', '2 ビルド', '3 接続', '4 戦略', '5 アポロンに聞く'],
-    screensTitle: 'スクリーン', screensSub: 'マルチプロジェクトタブ · プロジェクト別コスト · 1つのApollo端末',
-    panes: ['タブ + ブレイン', 'Apolloチャット · タブ単位', 'コスト + レーン'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'プロジェクトに固定されたルーティング', 'プロジェクト別支出 · レーン休止'],
+    tagline: '十柱の神々、ひとつの生きた機械',
+    install: 'インストール', what: '概要', screens: '画面', walk: 'ウォークの流れ',
+    costs: 'コスト', latest: '最新リリース', testing: 'テストと証拠', docs: 'ドキュメント', license: 'ライセンス',
+    guide: '生きたガイドを開く',
+    whatP: 'OLYMPUS は人間の意図を検証済みの実行に変えます。十柱の神々が計画・派遣・証明し、決定論的な背骨がプランナーサイズのホップを歩いて成果物をディスクに書きます。決めるのは検証であり、語られた主張ではありません。',
+    walkP: 'まず契約、次に正しいレーンで小さなホップを歩く決定論的な背骨。各ホップはディスクに書き、ゲートが判断の前に走り、park はディスクから再開します。書き込みは面ごとに一人。',
+    costsP: 'USD が正典で、すべての数字にタグが付きます。ガイドに測定済みの台帳、価格スナップショット、予算計算があり、アプリが上限を適用します。',
+    latestNote: '完全な履歴: [CHANGELOG.md](CHANGELOG.md)。測定の詳細はミッションにあります。',
+    docsNote: 'リポジトリはゲート用ドキュメントだけを保持します。生きたガイドがマニュアルです：フロー、コスト、ベンチマーク、ロードマップ、コミュニティ交換。',
+    installNote: 'Linux x86_64 AppImage、Node.js 不要。Windows は WSL2、macOS は Linux VM で実行します（ガイドに記載）。',
   },
   zh: {
-    guideTitle: '快速开始', guideSub: '从干净克隆到第一次 walk',
-    steps: ['1 克隆', '2 构建', '3 连接', '4 策略', '5 询问 APOLLO'],
-    screensTitle: '界面', screensSub: '多项目标签页 · 按项目成本 · 一个 Apollo 终端',
-    panes: ['标签页 + 大脑', 'Apollo 对话 · 按标签页', '成本 + 通道'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', '路由固定到项目', '按项目支出 · 通道休眠'],
+    tagline: '十位神祇，一台活的机器',
+    install: '安装', what: '概述', screens: '界面', walk: '一次行走如何运行',
+    costs: '成本', latest: '最新版本', testing: '测试与证据', docs: '文档', license: '许可证',
+    guide: '打开活的指南',
+    whatP: 'OLYMPUS 将人类意图转化为经过验证的执行。十位神祇规划、调度并证明工作；确定性脊柱走过规划器规模的跳跃，把产物写入磁盘。决定的是验证，而不是叙述性声明。',
+    walkP: '先立契约，再由确定性脊柱在正确通道上走小步。每次跳跃写入磁盘，门禁先于判断运行，park 从磁盘恢复。每个表面只有一个写入者。',
+    costsP: 'USD 是正典，每个数字都带标签。指南包含实测账本、价格快照和预算数学；应用执行上限。',
+    latestNote: '完整历史：[CHANGELOG.md](CHANGELOG.md)。实测细节在任务指南中。',
+    docsNote: '仓库只保留门禁用文档。活的指南就是手册：流程、成本、基准、路线图和社区交换。',
+    installNote: 'Linux x86_64 AppImage，无需 Node.js。Windows 通过 WSL2，macOS 在 Linux 虚拟机中运行——指南中有说明。',
   },
   ar: {
-    guideTitle: 'بدء سريع', guideSub: 'من استنساخ نظيف إلى أول مسار',
-    steps: ['1 استنساخ', '2 بناء', '3 اتصال', '4 استراتيجية', '5 اسأل أبولو'],
-    screensTitle: 'الشاشات', screensSub: 'تبويبات متعددة المشاريع · تكلفة لكل مشروع · طرفية Apollo واحدة',
-    panes: ['التبويبات + الدماغ', 'محادثة أبولو · حسب التبويب', 'التكلفة + المسارات'],
-    paneSub: ['aime · 7badger · mirante · subalchemy', 'التوجيه مثبت على المشروع', 'الإنفاق لكل مشروع · نوم المسار'],
+    tagline: 'عشرة آلهة، آلة حيّة',
+    install: 'التثبيت', what: 'ما هو', screens: 'الشاشات', walk: 'كيف يسير الـ walk',
+    costs: 'التكاليف', latest: 'أحدث إصدار', testing: 'الاختبارات والأدلة', docs: 'الوثائق', license: 'الترخيص',
+    guide: 'افتح الدليل الحيّ',
+    whatP: 'يحوّل OLYMPUS الإرادة البشرية إلى تنفيذ مُتحقَّق منه. عشرة آلهة يخطّطون ويرسلون ويثبتون العمل؛ عمود فقري حتمي يسير خطوات بحجم المخطِّط ويكتب المخرجات على القرص. التحقّق يقرّر — لا ادعاء مرويّ.',
+    walkP: 'عقد أولًا، ثم عمود فقري حتمي من خطوات صغيرة على المسار الصحيح. كل خطوة تكتب على القرص، والبوابات تعمل قبل الحكم، والـ park يستأنف من القرص. كاتب واحد لكل سطح.',
+    costsP: 'الدولار هو المرجع وكل رقم يحمل وسمًا. الدليل يحمل السجل المقيس ولقطات الأسعار وحساب الميزانية؛ والتطبيق يفرض السقف.',
+    latestNote: 'السجل الكامل: [CHANGELOG.md](CHANGELOG.md). التفاصيل المقيسة في المهمة.',
+    docsNote: 'يحتفظ المستودع بوثائق البوابات فقط. الدليل الحيّ هو الدليل: المسارات والتكاليف والقياسات وخارطة الطريق وتبادل المجتمع.',
+    installNote: 'AppImage لـ Linux x86_64، بلا Node.js. Windows يشغّله عبر WSL2؛ وmacOS داخل جهاز Linux افتراضي — كلاهما موثّق في الدليل.',
   },
 };
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-function guideSvg(code) {
-  const l = SVG_LABELS[code];
-  const rtl = code === 'ar' ? ' direction="rtl"' : '';
-  const boxes = l.steps.map((s, i) => {
-    const x = 50 + i * 222;
-    return `    <rect x="${x}" y="120" width="182" height="86" rx="10" fill="#111722" stroke="${i === 4 ? '#D4A574' : '#6BAEB5'}" stroke-opacity="0.4"/>
-    <text x="${x + 91}" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC"${rtl}>${esc(s)}</text>
-    <text x="${x + 91}" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6"${rtl}>${esc(['git clone · npm install', 'build:app · verify', 'opencode /connect', 'GO · ZEN · local', 'plan · walk · report'][i])}</text>
-    ${i < 4 ? `<path d="M${x + 186} 163 H${x + 216}" stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2"/><path d="M${x + 212} 159 l6 4 -6 4z" fill="#D4A574"/>` : ''}`;
-  }).join('\n');
-  return `<svg width="1200" height="300" viewBox="0 0 1200 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.guideTitle)}">
-  <rect width="1200" height="300" fill="#0B0E14"/>
-  <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3"${rtl}>${esc(l.guideTitle)}</text>
-  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6"${rtl}>${esc(l.guideSub)}</text>
-${boxes}
-  <line x1="50" y1="240" x2="1150" y2="240" stroke="#D4A574" stroke-opacity="0.12"/>
-  <text x="50" y="270" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v${VERSION} · README · quick start</text>
-  <text x="1150" y="270" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v${VERSION}</text>
-</svg>
-`;
-}
-
-function screensSvg(code) {
-  const l = SVG_LABELS[code];
-  const rtl = code === 'ar' ? ' direction="rtl"' : '';
-  const pane = (x, title, sub, art) => `  <rect x="${x}" y="110" width="340" height="250" rx="12" fill="#111722" stroke="#D4A574" stroke-opacity="0.28"/>
-  <text x="${x + 18}" y="142" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#D4A574" letter-spacing="1"${rtl}>${esc(title)}</text>
-  <text x="${x + 18}" y="160" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6"${rtl}>${esc(sub)}</text>
-${art}`;
-  const brain = `  <g opacity="0.9">
-    <circle cx="220" cy="250" r="62" stroke="#6BAEB5" stroke-opacity="0.35"/>
-    <circle cx="220" cy="250" r="40" stroke="#6BAEB5" stroke-opacity="0.25"/>
-    <circle cx="196" cy="228" r="4" fill="#D4A574"/><circle cx="244" cy="236" r="4" fill="#6BAEB5"/>
-    <circle cx="214" cy="272" r="4" fill="#7BAE8E"/><circle cx="252" cy="268" r="4" fill="#B79BE0"/>
-    <path d="M196 228 L244 236 L252 268 L214 272 Z" stroke="#D4A574" stroke-opacity="0.25"/>
-  </g>`;
-  const chat = `  <g>
-    <rect x="450" y="186" width="320" height="38" rx="8" fill="#0B0E14" stroke="#D4A574" stroke-opacity="0.25"/>
-    <text x="464" y="210" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#E8E4DC">Apollo: plan the campaign</text>
-    <rect x="450" y="236" width="320" height="98" rx="8" fill="#0B0E14" stroke="#6BAEB5" stroke-opacity="0.3"/>
-    <text x="464" y="258" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#8A93A6">5 hops · 3 demigods · forecast</text>
-    <text x="464" y="276" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#7BAE8E">$0 free lane · 60 min</text>
-    <text x="464" y="302" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#D4A574">project pinned · aime</text>
-    <text x="464" y="320" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#8A93A6">no cross-tab context</text>
-  </g>`;
-  const term = `  <g font-family="ui-monospace, Menlo, monospace" font-size="9">
-    <text x="1014" y="196" fill="#7BAE8E">$ olympus start</text>
-    <text x="1014" y="216" fill="#8A93A6">warm session ready</text>
-    <text x="1014" y="236" fill="#8A93A6">hop 1/5 · atlas</text>
-    <text x="1014" y="256" fill="#8A93A6">hop 2/5 · hephaestus</text>
-    <text x="1014" y="276" fill="#D4A574">verification: PASS</text>
-    <text x="1014" y="310" fill="#67C9E8">cost · per project</text>
-    <text x="1014" y="326" fill="#8A93A6">lane · warm 10m → sleep</text>
-    <rect x="1010" y="338" width="8" height="10" fill="#D4A574"/>
-  </g>`;
-  // v0.1.27 — the tab strip is the first thing the eye meets: three projects,
-  // independent lanes, one active conversation.
-  const tabs = `  <g font-family="ui-monospace, Menlo, monospace" font-size="8.5">
-    <rect x="50" y="88" width="1100" height="18" rx="4" fill="#111722" stroke="#D4A574" stroke-opacity="0.2"/>
-    <rect x="56" y="92" width="72" height="10" rx="2" fill="#D4A574" fill-opacity="0.18"/>
-    <text x="64" y="100" fill="#D4A574">aime</text>
-    <text x="142" y="100" fill="#8A93A6">7badger</text>
-    <text x="228" y="100" fill="#8A93A6">mirante</text>
-    <text x="316" y="100" fill="#8A93A6">subalchemy</text>
-    <text x="1138" y="100" text-anchor="end" fill="#7BAE8E">4 projects · independent</text>
-  </g>`;
-  return `<svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(l.screensTitle)}">
-  <rect width="1200" height="420" fill="#0B0E14"/>
-  <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3"${rtl}>${esc(l.screensTitle)}</text>
-  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6"${rtl}>${esc(l.screensSub)}</text>
-${tabs}
-${pane(50, l.panes[0], l.paneSub[0], brain)}
-${pane(430, l.panes[1], l.paneSub[1], chat)}
-${pane(810, l.panes[2], l.paneSub[2], term)}
-  <text x="50" y="398" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v${VERSION} · real screens, not mockups</text>
-  <text x="1150" y="398" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v${VERSION}</text>
-</svg>
-`;
-}
-
 function readme(code) {
-  const t = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'readme-i18n', `${code}.json`), 'utf-8'));
-  const body = `# OLYMPUS — ${t.tagline}
+  const t = T[code] || T.en;
+  const file = code === 'en' ? 'README.md' : `README.${code}.md`;
+  return `# OLYMPUS — ${t.tagline}
 
 <img src="public/header.svg" alt="OLYMPUS" width="100%">
 
@@ -239,275 +143,90 @@ function readme(code) {
   ${SWITCHER}
 </p>
 
-<sub>OLYMPUS v${VERSION} · README.${code}.md</sub>
+<sub>OLYMPUS v${VERSION} · ${file}</sub>
 
 > **${LATEST}**
+>
+> [${t.guide} →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
-## ${t.quickTitle}
+## ${t.install}
 
-${t.quickLead}
+${t.installNote}
 
-${INSTALL}
+\`\`\`bash
+chmod +x OLYMPUS-*.AppImage
+./OLYMPUS-*.AppImage
+\`\`\`
 
-<p align="center"><img src="public/diagrams/guide-en.svg" alt="${t.guideAlt}" width="100%"></p>
+Or run from source with Node.js 22 LTS:
 
-${t.quickAfter}
+\`\`\`bash
+git clone https://github.com/texugo7badger/OLYMPUS.git
+cd OLYMPUS
+node scripts/seed-node-headers.mjs
+npm ci
+npm run build:app
+npm start
+\`\`\`
 
-${t.quickImage}
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start" width="100%"></p>
 
-${APPIMAGE}
+## ${t.what}
 
-${t.quickAuth}
+${t.whatP}
 
-## ${t.screensTitle}
+## ${t.screens}
 
-${t.screensLead}
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
-<div align="center">
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — ${t.screensAlt}" /></a>
-
-<sub>${t.screensCaption}</sub>
-
-</div>
-
-<p align="center"><img src="public/diagrams/screens-en.svg" alt="${t.screensAlt}" width="100%"></p>
-
-## ${t.whatTitle}
-
-${t.whatP1}
-
-${t.whatP2}
-
-## ${t.economyTitle}
-
-<img src="public/diagrams/economy-flow.svg" alt="${t.economyAlt}" width="100%">
-
-${t.economyIntro}
-
-${t.economyBullet1}
-${t.economyBullet2}
-${t.economyBullet3}
-
-${t.economyP}
-
-## ${t.latestTitle}
-
-${LATEST}
-
-## ${t.archTitle}
-
-![OLYMPUS architecture](public/diagrams/architecture.svg)
-
-${t.archP}
-
-## ${t.walkTitle}
-
-![The hop runtime](public/diagrams/hop-runtime.svg)
+## ${t.walk}
 
 ${t.walkP}
 
-## ${CORE[code].title}
+<p align="center"><img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS core flow" width="100%"></p>
 
-<img src="public/diagrams/core-flow-en.svg" alt="${CORE[code].title}" width="100%">
+## ${t.costs}
 
-## ${t.tokenTitle}
+<p align="center"><img src="public/diagrams/economy-flow.svg" alt="OLYMPUS token economy" width="100%"></p>
 
-${t.tokenP}
+${t.costsP}
 
-## ${t.testingTitle}
+## ${t.latest}
 
-![Evidence](public/diagrams/testing.svg)
+**${LATEST}**
 
-${t.testingP}
+${t.latestNote}
 
-## ${t.responsiveTitle}
+## ${t.testing}
 
-${t.responsiveP}
+**83 PASS / 0 FAIL / 0 declared skip across 83 suites**
 
-## ${t.languagesTitle}
+43 public in a clean clone; the tracked-local suites need the live app/vault. \`npm run hygiene -- --battery\` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
-![Languages](public/diagrams/languages.svg)
+## ${t.docs}
 
-${t.languagesP1}
+${t.docsNote}
 
-| | | | | | | | |
-|---|---|---|---|---|---|---|---|
-| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
+| Document | Description |
+|---|---|
+| [AGENTS.md](AGENTS.md) | The 10 gods, the 61 demigods and the agent rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
+| [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
+| [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
+| [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
 
-${t.languagesP2}
+## ${t.license}
 
-## ${t.mobileTitle}
-
-![Mobile companion](public/diagrams/mobile.svg)
-
-${t.mobileP1}
-
-${t.mobileP2}
-
-${t.mobileP3}
-
-${t.mobileTalent}
-
-## ${t.creativeTitle}
-
-![Creative mode](public/diagrams/creative.svg)
-
-${t.creativeP1}
-
-${t.creativeP2}
-
-![The stardrift loader](public/diagrams/loader.svg)
-
-${t.creativeP3}
-
-![Themed notifications](public/diagrams/notifications.svg)
-
-## ${t.themesTitle}
-
-${t.themesP1}
-
-${THEMES_GRID}
-
-${t.themesP2}
-
-## ${t.voiceTitle}
-
-${t.voiceP1}
-
-${t.voiceP2}
-
-${t.voiceP3}
-
-${t.voiceReq}
-
-## ${t.featuresTitle}
-
-![Key features](public/diagrams/features.svg)
-
-| ${t.featureCol} | ${t.featureWhatCol} |
-|---------|--------------|
-${FEATURES_ROWS}
-
-## ${t.pantheonTitle}
-
-![The pantheon](public/diagrams/pantheon.svg)
-
-| ${t.godCol} | ${t.domainCol} | ${t.modelCol} |
-|-----|--------|---------------------|
-${PANTHEON_ROWS}
-
-${t.pantheonNote}
-
-## ${t.archBriefTitle}
-
-![The three layers](public/diagrams/architecture-brief.svg)
-
-## ${t.strategiesTitle}
-
-![Strategies](public/diagrams/strategies.svg)
-
-${t.strategiesP1}
-
-| ${t.tierCol} | ${t.goMapCol} | ${t.goPlusMapCol} |
-|------|--------|-------------|
-${STRATEGY_ROWS}
-
-${t.strategiesConcurrency}
-
-${t.strategiesP2}
-
-${t.strategiesP3}
-
-${t.strategiesP4}
-
-${t.strategiesP5}
-
-${t.strategiesP6}
-
-## ${t.uninstallTitle}
-
-${t.uninstallP}
-
-\`\`\`bash
-bash scripts/install/uninstall.sh
-\`\`\`
-
-## ${t.docsTitle}
-
-| ${t.documentCol} | ${t.descriptionCol} |
-|----------|-------------|
-${DOCS_ROWS}
-
-## ${t.licenseTitle}
-
-${t.licenseP}
-
-${t.licenseBullet1}
-${t.licenseBullet2}
-${t.licenseBullet3}
-
-${t.licenseVendor}
-
-### ${t.contributingTitle}
-
-${t.contributingP}
-
-## ${t.supportTitle}
-
-${t.supportIssues}
-${t.supportDiscussions}
-
-<div align="center">
-
-  <h3>${t.supportDev}</h3>
-
-  <table>
-    <tr>
-      <td><a href="https://ko-fi.com/G4H521S5GK"><img src="public/diagrams/support-kofi.svg" height="64" alt="Buy me a coffee at ko-fi.com/texugo7badger" /></a></td>
-      <td width="16"></td>
-      <td><a href="https://livepix.gg/texugo7badger"><img src="public/diagrams/support-pix.svg" height="64" alt="Doe via PIX at livepix.gg/texugo7badger" /></a></td>
-    </tr>
-  </table>
-
-  <sub>${t.supportMade}</sub>
-
-</div>
-
-<sub>OLYMPUS v${VERSION} · ${t.canonicalNote}</sub>
-`;
-  return code === 'ar' ? `<div dir="rtl">\n\n${body}\n</div>\n` : body;
-}
-
-function langSvg(native, code) {
-  const wide = native.length > 8;
-  const w = wide ? 128 : 104;
-  return `<svg width="${w}" height="28" viewBox="0 0 ${w} 28" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${native}">
-  <rect x="0.5" y="0.5" width="${w - 1}" height="27" rx="6" fill="#0F1419" stroke="#D4A574" stroke-opacity="0.35"/>
-  <circle cx="12" cy="14" r="2.2" fill="${code === 'ar' ? '#6BAEB5' : '#D4A574'}"/>
-  <text x="${w / 2 + 5}" y="18" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#E8E4DC"${code === 'ar' ? ' direction="rtl"' : ''}>${native}</text>
-</svg>
+AGPL-3.0-or-later. OLYMPUS is free to use, modify, distribute and host; network use triggers the AGPL source obligation. The future open-core edition is a separate MIT repository, private while in development.
 `;
 }
 
-fs.mkdirSync(path.join(ROOT, 'public', 'diagrams'), { recursive: true });
-// v0.1.30 — explanatory diagrams are ENGLISH ONLY. Localized SVG copies
-// broke under RTL/CJK text metrics and multiplied the surface that had to be
-// restamped. The language buttons stay localized (they are selectors, not
-// explanations); every README links the same English guide/screens/core-flow.
-const explain = ['guide', 'screens', 'core-flow'];
-for (const l of LANGS) {
-  fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', `lang-${l.code}.svg`), langSvg(l.native, l.code));
-  if (l.code !== 'en') {
-    for (const kind of explain) {
-      try { fs.unlinkSync(path.join(ROOT, 'public', 'diagrams', `${kind}-${l.code}.svg`)); } catch { /* already gone */ }
-    }
-    fs.writeFileSync(path.join(ROOT, l.file), readme(l.code));
-    console.log('wrote', l.file);
-  }
+let written = 0;
+for (const lang of LANGS) {
+  const body = readme(lang.code);
+  fs.writeFileSync(path.join(ROOT, lang.file), body);
+  written++;
 }
-fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', 'guide-en.svg'), guideSvg('en'));
-fs.writeFileSync(path.join(ROOT, 'public', 'diagrams', 'screens-en.svg'), screensSvg('en'));
-// The detailed core-flow infographic, English only, stamped with VERSION.
-execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'core-flow-svg.mjs')], { stdio: 'inherit' });
-console.log(`wrote 8 language buttons + English guide/screens/core-flow SVGs · v${VERSION}`);
+console.log(`generate-readmes: wrote ${written} minimal READMEs · v${VERSION}`);

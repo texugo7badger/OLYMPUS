@@ -1,4 +1,4 @@
-# OLYMPUS — Coût faible. Excellente qualité. Local quand il le faut.
+# OLYMPUS — dix dieux, une machine vivante
 
 <img src="public/header.svg" alt="OLYMPUS" width="100%">
 
@@ -15,288 +15,78 @@
 
 <sub>OLYMPUS v0.1.42 · README.fr.md</sub>
 
-> **v0.1.36 — Close/Reload & Simple Settings. X appelle app.quit (plus de Next zombie de 1,68 Go), le boot nettoie un Next orphelin avant l’attache et exige /api/olympus/ping (plus de chargement infini), Settings range matrice/diagnostic dans des tiroirs Advanced et cache trial/plafond en Simple. OpenCode 2.4.6 ; previews :3046/:3031 ; runtime 77/77.**
+> **v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+>
+> [Ouvrir le guide vivant →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
-## Démarrage rapide
+## Installer
 
-**Cinq commandes d'un clone propre jusqu'à l'app de bureau.**
-
-```bash
-git clone https://github.com/texugo7badger/olympus.git
-cd olympus
-npm install
-npm run build:app
-npm start
-```
-
-<p align="center"><img src="public/diagrams/guide-en.svg" alt="Guide de démarrage rapide OLYMPUS" width="100%"></p>
-
-`npm start` ouvre OLYMPUS dans sa propre fenêtre de bureau. Le premier message du terminal démarre la session warm ; chaque message suivant réutilise le même contexte.
-
-**Vous préférez l'AppImage ?** Téléchargez le dernier `OLYMPUS-*.AppImage` depuis [Releases](https://github.com/texugo7badger/olympus/releases), puis :
+AppImage Linux x86_64, sans Node.js. Windows l'exécute via WSL2 ; macOS dans une VM Linux — les deux sont documentés dans le guide.
 
 ```bash
 chmod +x OLYMPUS-*.AppImage
 ./OLYMPUS-*.AppImage
 ```
 
-Autorisez les fournisseurs dans OpenCode une fois (OLYMPUS n'a pas de champ API key) : `olympus opencode` → `/connect` → OpenCode Go (forfait) ou OpenCode Zen (paiement à l'usage). La voie à coût zéro est **Local** — Ollama, LM Studio, vLLM, llama.cpp ou tout endpoint compatible OpenAI ([the living guide](https://olympus.7badger.com/mission/)).
+Or run from source with Node.js 22 LTS:
+
+```bash
+git clone https://github.com/texugo7badger/OLYMPUS.git
+cd OLYMPUS
+node scripts/seed-node-headers.mjs
+npm ci
+npm run build:app
+npm start
+```
+
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start" width="100%"></p>
+
+## Ce que c'est
+
+OLYMPUS transforme l'intention humaine en exécution vérifiée. Dix dieux planifient, distribuent et prouvent le travail ; une colonne déterministe parcourt des hops à taille de planificateur et écrit les artefacts sur disque. La vérification décide — pas une affirmation narrée.
 
 ## Écrans
 
-Un écran réel de l'app OLYMPUS avec trois projets ouverts : onglets indépendants, coût par projet et le chat Apollo de l'onglet actif.
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
-<div align="center">
-
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — l'atlas du cerveau et le chat d'Apollon" /></a>
-
-<sub>**OLYMPUS** · onglets AIME/7badger/subalchemy, coût par projet et le chat Apollo de l'onglet actif.</sub>
-
-</div>
-
-<p align="center"><img src="public/diagrams/screens-en.svg" alt="l'atlas du cerveau et le chat d'Apollon" width="100%"></p>
-
-## Qu'est-ce qu'OLYMPUS ?
-
-OLYMPUS est un espace de travail multi-agents IA construit sur OpenCode, empaqueté comme app de bureau Electron autonome. **Apollon** est le seul dieu qui vous parle ; il planifie le DAG et confie l'exécution à **Atlas** et aux dieux spécialistes. La campagne tourne en petits hops sur le disque — les sessions sont des lanes, le disque porte la campagne — donc un redémarrage, un incident fournisseur ou une fenêtre fermée n'efface pas le travail.
-
-Le cerveau apprend des hops terminés : les instincts empiriques gagnent des échantillons et de la confiance, et la porte ne court-circuite que lorsque les deux tags spécifiques correspondent.
-
-## Économie — où va l'argent
-
-<img src="public/diagrams/economy-flow.svg" alt="Flux économique : prompt → plan → hop → modèle → cache/court-circuit → coût" width="100%">
-
-L'histoire de 30 jours sur cette machine, ce sont trois chiffres et un refus :
-
-- **40 $** — l'abonnement ;
-- **190 $** — la valeur IA/modèles rapportée par l'utilisateur (référence marché/liste) ;
-- **~113–125 $** — la list value du ledger OLYMPUS pour le mois mesuré.
-
-La différence n'est pas un coupon de réduction : ce sont des cache hits, le routage vers la bonne lane, des chevaux de trait bon marché pour le volume, du travail free/local et de petits hops qui ne renvoient jamais tout le contexte. Les libellés sont stricts : **step cost** est le champ par étape du fournisseur, **list value** est le prix du catalogue public, et **la facture est inconnue** — l'UI ne les additionne jamais en un faux total.
-
-## Dernière version
-
-v0.1.36 — Close/Reload & Simple Settings. X appelle app.quit (plus de Next zombie de 1,68 Go), le boot nettoie un Next orphelin avant l’attache et exige /api/olympus/ping (plus de chargement infini), Settings range matrice/diagnostic dans des tiroirs Advanced et cache trial/plafond en Simple. OpenCode 2.4.6 ; previews :3046/:3031 ; runtime 77/77.
-
-## Architecture en un coup d'œil
-
-![OLYMPUS architecture](public/diagrams/architecture.svg)
-
-Dix dieux planifient, dispatchent et exécutent via **Symphony** ; une colonne vertébrale déterministe parcourt de petits hops avec des artefacts sur disque ; le vault porte le cerveau. Le même serveur Next sert le bureau et le téléphone. Pour aller plus loin : [ARCHITECTURE.md](ARCHITECTURE.md).
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
 ## Comment se déroule un walk
 
-![The hop runtime](public/diagrams/hop-runtime.svg)
+Un contrat d’abord, puis une colonne déterministe de petits hops sur la bonne voie. Chaque hop écrit sur disque, les portes passent avant le jugement, et un park reprend depuis le disque. Un écrivain par surface.
 
-Un plan devient un DAG, le DAG est équilibré (max 40 % par dieu), le walker exécute au plus trois hops, le transport préfère warm et retombe sur spawn, et **la vérification décide** — jamais l'affirmation du modèle. Budgets : campagne de 60 minutes, hop de 30 minutes, 14 tool calls, 16k tokens de sortie. Un park nomme sa cause et reprend depuis le disque.
+<p align="center"><img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS core flow" width="100%"></p>
 
-## OLYMPUS — un appel, de bout en bout
+## Coûts
 
-<img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS — un appel, de bout en bout" width="100%">
+<p align="center"><img src="public/diagrams/economy-flow.svg" alt="OLYMPUS token economy" width="100%"></p>
 
-## Économie des tokens
+USD est canonique et chaque nombre porte une étiquette. Le guide contient le ledger mesuré, les instantanés de prix et les calculs de budget ; l’app applique le plafond.
 
-Le contexte est compressé et cité ; le ledger sépare **step cost**, **list value** et la **facture** (inconnue sur GO — jamais inventée) ; le cache hit est mesuré, pas deviné. Lire [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
+## Dernière version
+
+**v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+
+Historique complet : [CHANGELOG.md](CHANGELOG.md). La mission porte le détail mesuré.
 
 ## Tests et preuves
 
-![Evidence](public/diagrams/testing.svg)
+**83 PASS / 0 FAIL / 0 declared skip across 83 suites**
 
-The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
-(43 public in a clean clone; the tracked-local suites need the live app/vault).
-`npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
-certification passed (100/100); the 8-hour soak is **not claimed**. Economics
-are measured by `npm run cost:audit` and the docs are gated by
-`npm run docs:check`. Read [the living guide](https://olympus.7badger.com/mission/).
-
-## Responsive par conception
-
-Téléphone, tablette, bureau et TV sont une seule machine. `/m` est la surface premium pour téléphone ; la shell de bureau est redimensionnable ; la barre d'état se replie ; le performance mode est un interrupteur pour matériel faible. Les breakpoints, règles et la file vivent dans [RESPONSIVE.md](RESPONSIVE.md).
-
-## Langues — OLYMPUS est global
-
-![Languages](public/diagrams/languages.svg)
-
-Le sélecteur de Settings s'applique instantanément au chrome de l'app, au terminal, à la build queue, aux projets, au catalogue de références, au Pattern Studio et aux réponses des dieux. Le chat porte la langue au modèle ; les voix sont choisies depuis la même langue. L'arabe est RTL de première classe, avec le cœur bureau traduit 332/332.
-
-| | | | | | | | |
-|---|---|---|---|---|---|---|---|
-| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
-
-Les noms et domaines des dieux se localisent aussi — *Apolo, Atena, Hefesto, Perséfone* en Português ; *Apollon, Athéna, Héphaïstos* en Français ; *アポロン, アテナ* en 日本語. Les clés manquantes retombent sur l'anglais, donc un dictionnaire partiel ne rend jamais du vide. Le tableau complet et les locales vocales vivent dans [the living guide](https://olympus.7badger.com/mission/).
-
-## Compagnon mobile — le walk quitte le bureau
-
-![Mobile companion](public/diagrams/mobile.svg)
-
-**v0.0.71.** Le téléphone ouvre `/m` — un écran, voice first : l'anneau de plasma remplit la vue, **maintenez le micro au centre**, parlez, relâchez ; le STT serveur transcrit et la requête part vers Apollon dans la lane du projet actif. La rangée de dieux sous l'anneau choisit la voix/persona ; la feuille de détails contient la campagne, le projet, le preview en direct, git, le coût, le thème et la langue. Le bouton créatif ouvre `/m/studio` : la surface créative du bureau, responsive de 320 px à tablette, avec le progrès par dieu, le flux de développement, la file de prompts et le même anneau. L'appairage est un QR dans la barre d'état ; le token voyage dans le fragment d'URL, jamais dans une query string. Hors de la maison, **start remote tunnel** donne un lien HTTPS Cloudflare pour le téléphone (arrêtez-le ensuite) ; le thème suit le PC dans les deux sens et le champ de particules créatif suit. Le passage en LAN mode est explicite et signale qu'un redémarrage est requis. Faites tourner le token pour révoquer tous les téléphones appairés.
-
-Le preview est désormais une réponse du SERVEUR, pas une supposition du client. `GET /api/olympus/projects/preview?slug=` sonde le port et renvoie l'URL joignable : l'IPv4 LAN du bureau sur le même Wi-Fi, ou un tunnel HTTPS `cloudflared` par port quand vous êtes dehors (l'ancien `http://<location.hostname>:<port>` ne pouvait jamais marcher via le tunnel — mauvais hôte, mixed content). Démarrez/arrêtez le dev server et le tunnel depuis le téléphone. Le téléphone parle la langue du bureau (il lit le choix partagé et ne l'écrase jamais), et `/m/studio` est la surface de créativité : les mêmes particules, orbe et voix par dieu, empilées pour une seule main. Chaque dieu garde son épithète et son ton grecs (Phoebus le Lumineux, Kore des Deux Mondes, le Prévenant) dans les huit langues.
-
-Lire [MOBILE.md](MOBILE.md) pour le modèle de sécurité et les limites honnêtes.
-
-**Talent Studio** est une route de première classe (`/talent`) et un bouton de la barre d'état : le symbole animé du dieu, dix chips de secteur, cinq points de température, la vitesse, le budget de sortie et la qualité — sauvegardés, exportables et dans le prompt de build.
-
-## Mode créatif — un progrès que vous pouvez questionner
-
-![Creative mode](public/diagrams/creative.svg)
-
-L'écran de créativité (bureau et téléphone) est la même surface : le flux de développement en direct, la barre de progression (terminés ÷ le **plan actuel** — un nouveau prompt peut la baisser parce que le plan a grandi), une barre par dieu, le cristal de build, la file de prompts et l'anneau de plasma. **Maintenez le micro dans l'anneau**, parlez, relâchez : le STT serveur transcrit et la requête part vers Apollon dans la lane du projet. Touchez la barre d'un dieu et ce dieu explique son chiffre, à voix haute, dans votre langue. Le téléphone reflète les switches de dieu et de voix du bureau.
-
-**Le loader est le logo du thème.** Une sphère d'étoiles dérive autour du pic ; la lumière la remplit au démarrage. Même composant sur PC et téléphone, 60 FPS, statique en stable mode.
-
-![The stardrift loader](public/diagrams/loader.svg)
-
-**Les notifications suivent votre palette.** Quand l'app est visible, le toast est thématisé (accent du type + votre bg/panel/text) ; quand elle est cachée, l'OS possède la notification et suit le thème système — dit, pas caché.
-
-![Themed notifications](public/diagrams/notifications.svg)
-
-## Thèmes — dix-huit familles et un labo de palettes
-
-Chaque thème repeint l'app, le terminal, le cerveau, le loader, la tray, l'icône système et les scrollbars. La galerie complète vit dans [screenshots/THEMES.md](screenshots/THEMES.md) ; cliquez une carte pour l'ouvrir.
-
-| | | |
-|---|---|---|
-| [<img src="screenshots/themes/olympus.svg" width="360" alt="Olympus" />](screenshots/themes/olympus.svg) | [<img src="screenshots/themes/obsidian.svg" width="360" alt="Obsidian" />](screenshots/themes/obsidian.svg) | [<img src="screenshots/themes/ember.svg" width="360" alt="Ember" />](screenshots/themes/ember.svg) |
-| [<img src="screenshots/themes/violet.svg" width="360" alt="Violet" />](screenshots/themes/violet.svg) | [<img src="screenshots/themes/forest.svg" width="360" alt="Forest" />](screenshots/themes/forest.svg) | [<img src="screenshots/themes/ice.svg" width="360" alt="Ice" />](screenshots/themes/ice.svg) |
-| [<img src="screenshots/themes/parchment.svg" width="360" alt="Parchment" />](screenshots/themes/parchment.svg) | [<img src="screenshots/themes/eclipse.svg" width="360" alt="Eclipse" />](screenshots/themes/eclipse.svg) | [<img src="screenshots/themes/mist.svg" width="360" alt="Mist" />](screenshots/themes/mist.svg) |
-| [<img src="screenshots/themes/blossom.svg" width="360" alt="Blossom" />](screenshots/themes/blossom.svg) | [<img src="screenshots/themes/sand.svg" width="360" alt="Sand" />](screenshots/themes/sand.svg) | [<img src="screenshots/themes/mint.svg" width="360" alt="Mint" />](screenshots/themes/mint.svg) |
-| [<img src="screenshots/themes/vampire.svg" width="360" alt="Vampire" />](screenshots/themes/vampire.svg) | [<img src="screenshots/themes/celestial.svg" width="360" alt="Celestial" />](screenshots/themes/celestial.svg) | [<img src="screenshots/themes/abyss.svg" width="360" alt="Abyss" />](screenshots/themes/abyss.svg) |
-| [<img src="screenshots/themes/rosewood.svg" width="360" alt="Rosewood" />](screenshots/themes/rosewood.svg) | [<img src="screenshots/themes/ivory.svg" width="360" alt="Ivory" />](screenshots/themes/ivory.svg) | [<img src="screenshots/themes/paper.svg" width="360" alt="Paper" />](screenshots/themes/paper.svg) |
-
-Au-delà des presets, le **palette lab** génère les 14 couleurs d'une famille à partir d'une teinte + harmonie, avec des planchers de contraste (texte ≥ 7:1, dim ≥ 4.5:1, accent ≥ 3:1). Appliquez-le et toutes les surfaces suivent — y compris l'icône de l'OS.
-
-## Voix — les dieux parlent et écoutent
-
-**Ils parlent.** La lane gratuite et open-source [`edge-tts`](https://github.com/rany2/edge-tts) donne à chacun des dix dieux une voix neuronale distincte et calme dans la langue choisie — sans API key. Apollon est chaleureux et mesuré, Héphaïstos est profond et lent, Hermès est rapide et léger. L'orbe du Pattern Studio est une sphère de plasma organique qui s'étend pendant que le dieu parle, teintée par le dieu actif ; le terminal dit la réponse finale une fois par run.
-
-**Ils écoutent.** Choisissez n'importe quelle entrée audio de votre machine dans le studio, pressez le micro et parlez. Le clip est transcrit localement par [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) (Whisper base via ffmpeg → 16 kHz PCM), et la transcription est envoyée comme votre question. Le dieu répond en persona et dit la réponse. **Aucun audio ne quitte la machine** pour le STT.
-
-La voix répond **uniquement à ce que vous demandez** — elle ne narre pas le walk. Si la lane neuronale manque, l'app retombe sur la voix du navigateur et le dit ; `GET /api/olympus/voice/status` rapporte l'état honnête de TTS, STT et ffmpeg.
-
-**Prérequis :** `pip install --user --break-system-packages edge-tts faster-whisper` et `ffmpeg` dans le PATH. La première transcription télécharge le modèle Whisper base (~74 Mo) ; il est mis en cache par faster-whisper.
-
-## Fonctionnalités clés
-
-![Key features](public/diagrams/features.svg)
-
-| Fonction | Ce qu'elle fait |
-|---------|--------------|
-| **10 Gods** | Apollo (primary) + Atlas (orchestration) + 7 specialists + Callimachus (background vault curator). Each has a fixed domain and model. |
-| **61 Demigods** | Unprefixed live specialists organized under `.opencode/prompts/agents/demigods/<god>/`; 61 never-used ids archived with a one-command restore. |
-| **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a `VibrationalSignature` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
-| **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
-| **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (`npm run cost:audit`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (the living guide). |
-| **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [the living guide](https://olympus.7badger.com/mission/). |
-| **Native Terminal** | Built-in `node-pty`/`xterm.js` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
-| **Warm Session** | One persistent `opencode serve` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
-| **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via `isomorphic-git`. |
-
-## Le Panthéon
-
-![The pantheon](public/diagrams/pantheon.svg)
-
-| Dieu | Domaine | Modèle (go-eco, défaut) |
-|-----|--------|---------------------|
-| **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy4 Flash |
-| **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | GLM-5.3-Flash |
-| **Dionysus** | QA / testing | MiMo-V2.6-Flash |
-| **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
-| **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
-| **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
-| **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | Hy4 Flash |
-
-Le tableau ci-dessus est le roster **go-eco** (le défaut). DeepSeek V4.1 Flash (la ligne 1017) est la lane préférée des stratégies GO ; DeepSeek V4 Pro est retiré ; le planner roule sur DeepSeek V4.1 Flash dans toutes les stratégies GO ; l'ancienne règle du planner GLM-5.3 est retirée.
-
-## Architecture (brève)
-
-![The three layers](public/diagrams/architecture-brief.svg)
-
-## Stratégies
-
-![Strategies](public/diagrams/strategies.svg)
-
-**Cinq tiers GO plan-aware, Eco par défaut.** Chaque tier déclare une carte GO et une carte **GO Plus** plus forte ; `apply-strategy.js` lit `~/.olympus/go-plan.json` et écrit la bonne. `go-max-quality` reste un alias legacy caché.
-
-| Tier | Carte GO | Carte GO Plus |
-|------|--------|-------------|
-| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
-| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
-| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
-| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
-
-**Combien de projets à la fois (v0.1.32).** Le Capacity Advisor lit RAM et coût et limite à **1 actif + 1 en arrière-plan et 1 preview** ; aujourd'hui il lit **1 walk** (la RAM permet 2, le coût limite à 85 %).
-
-**ZEN est PAYG avec des plafonds explicites.** `zen-max-quality`, `zen-balanced` et `zen-budget` déclarent des plafonds **USD + tokens** par 5h/semaine/mois (400 $ / 150 $ / 50 $ par mois, avec les plafonds de tokens correspondants). Le frein de dépense fusionne le plafond de la stratégie avec `cost-caps.json` et les caps d'environnement ; la valeur la plus stricte gagne. Ce sont des plafonds, pas des factures.
-
-**Les stratégies custom sont éditables.** Créez, éditez, dupliquez et supprimez depuis Settings ; pas de limite fixe ; caps mensuels USD/tokens optionnels ; chaque modèle est validé contre les fournisseurs réellement enregistrés dans OpenCode. Le Builder démarre sur la stratégie **actuelle**, donc un simple Start ne change jamais la config live par accident.
-
-**Local tourne sur votre matériel.** OLYMPUS sonde Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080` ou tout endpoint compatible OpenAI ; l'apply refuse avec le tableau de probe quand rien ne répond. Prérequis : tool calling + ≥32k de contexte ; voir [the living guide](https://olympus.7badger.com/mission/).
-
-**Vérité des lanes (v0.1.24).** OpenCode **2.4.5** est épinglé après la porte isolée. Une vraie probe de 1 token a vérifié DeepSeek V4.1 Flash, MiMo V2.6 Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna et Hy4 Preview. **Gemini 4 Argon renvoie HTTP 404 chez le fournisseur** ; qwen3.8-flash/max, qwen3.7-plus et minimax-m3 répondent “requires an API key” — aucun ne reçoit de rôle. La carte Settings montre le plan actif et la carte qui va tourner ; la table Coût lit le modèle réellement appliqué dans `opencode.json`.
-
-Voir [the living guide](https://olympus.7badger.com/mission/) pour la matrice complète par dieu, les caps et le Strategy Builder.
-
-## Désinstaller
-
-Sûr pour le vault — ne supprime jamais votre vault ou dossier de projet sans confirmation.
-
-```bash
-bash scripts/install/uninstall.sh
-```
+43 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## Documentation
 
+Le dépôt ne garde que les docs des portes. Le guide vivant est le manuel : flux, coûts, benchmarks, feuille de route et échange communautaire.
+
 | Document | Description |
-|----------|-------------|
-| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
-| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
-| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
-| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
+|---|---|
+| [AGENTS.md](AGENTS.md) | The 10 gods, the 61 demigods and the agent rules |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
-| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
+| [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
+| [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
 
-## Licence — AGPL-3.0-or-later
+## Licence
 
-OLYMPUS est sous [GNU Affero General Public License v3 ou ultérieure](LICENSE). C'est une licence copyleft forte qui garantit :
-
-- Libre d'utiliser, modifier, distribuer et héberger (personnel, commercial, SaaS — tout usage).
-- **L'usage réseau déclenche la divulgation du code source** — si vous modifiez OLYMPUS et l'exposez à des utilisateurs sur un réseau, vous DEVEZ leur offrir le code source de votre version modifiée (AGPL-3.0 §13).
-- **Les œuvres dérivées doivent aussi être AGPL-3.0-or-later.** Vous ne pouvez pas relicencier OLYMPUS sous une licence propriétaire ou permissive.
-
-Le code vendorisé (ECC, OpenDesign, Unslop, superpowers, caveman, impeccable, context-cache, go-cache recipe) garde sa licence upstream (MIT, Apache-2.0 ou CC BY 4.0). Voir [CREDITS.md](CREDITS.md).
-
-### Contribuer
-
-Tous les contributeurs doivent accepter le [Contributor License Agreement (CLA)](CLA.md) avant que leur pull request puisse être fusionnée. Le CLA est géré automatiquement par [CLA Assistant 2.0](https://cla-assistant.io/) — la première fois que vous ouvrez une PR, le bot publie un commentaire avec un lien d'acceptation en un clic.
-
-## Support
-
-- **Issues :** [github.com/texugo7badger/olympus/issues](https://github.com/texugo7badger/olympus/issues)
-- **Discussions :** [github.com/texugo7badger/olympus/discussions](https://github.com/texugo7badger/olympus/discussions)
-
-<div align="center">
-
-  <h3>Soutenir le dev</h3>
-
-  <table>
-    <tr>
-      <td><a href="https://ko-fi.com/G4H521S5GK"><img src="public/diagrams/support-kofi.svg" height="64" alt="Buy me a coffee at ko-fi.com/texugo7badger" /></a></td>
-      <td width="16"></td>
-      <td><a href="https://livepix.gg/texugo7badger"><img src="public/diagrams/support-pix.svg" height="64" alt="Doe via PIX at livepix.gg/texugo7badger" /></a></td>
-    </tr>
-  </table>
-
-  <sub>Fait par <a href="https://github.com/texugo7badger">@texugo7badger</a></sub>
-
-</div>
-
-<sub>OLYMPUS v0.1.42 · Ce README est complet en français ; le README anglais (`README.md`) est la référence canonique.</sub>
+AGPL-3.0-or-later. OLYMPUS is free to use, modify, distribute and host; network use triggers the AGPL source obligation. The future open-core edition is a separate MIT repository, private while in development.

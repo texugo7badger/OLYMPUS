@@ -141,7 +141,7 @@ function build(code) {
   add(LINE(60, 940, 1740, 940, '#D4A574', 0.12));
   add(T(60, 968, `OLYMPUS v${VERSION} · ${L.footer}`, { size: 10, fill: '#8A93A6' }));
   add(T(1740, 968, 'OpenCode v2 is the base; OLYMPUS is the layer on top.', { size: 10, fill: '#D4A574', anchor: 'end' }));
-  add(T(60, 988, 'Sources: CHANGELOG.md · the living guide · the living guide · TOKEN-ECONOMY.md · live AIME telemetry', { size: 9, fill: '#5F6773' }));
+  add(T(60, 988, 'Sources: CHANGELOG.md · the living guide · live AIME telemetry', { size: 9, fill: '#5F6773' }));
 
   const content = body.join('\n');
   return `<svg width="1800" height="1000" viewBox="0 0 1800 1000" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(L.title)}">\n${content}\n</svg>\n`;

@@ -20,7 +20,7 @@
         "Eight languages on the front door (en, pt-BR, es, fr, de, ja, zh, ar) with RTL Arabic, a persisted selector and a translated privacy notice.",
         "A /privacy/ page and a cookie/privacy banner state it plainly: no analytics, no tracking cookies, no account; only language and consent live in localStorage.",
         "The mission Flow viewer is fixed: 100% by default, Fit/1:1/+/−, a live percentage and pan/wheel in graph units; disclosure 1/2/3 is wired and persisted.",
-        "Mission and landing share the orbit mark, flat active states and quieter labels; the repo dropped 17 superseded docs and adopted a repo-minimalism rule for every later project.",
+        "Mission and landing share the orbit mark; the repo dropped 26 superseded docs and now keeps a 15-doc minimum, with a repo-minimalism rule for every later project.",
         "CSP allows only self scripts, self manifests and same-origin fetches; the Vercel header and the page meta agree."
       ]
     },

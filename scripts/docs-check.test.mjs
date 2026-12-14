@@ -30,12 +30,9 @@ const base = () => {
   write('package.json', JSON.stringify({ version: V }));
   write('src/components/olympus/status-bar.tsx', `const v = process.env.NEXT_PUBLIC_VERSION || '${V}';\n`);
   write('README.md', `# OLYMPUS\n\n## Latest\n\n**v${V} — the honest release.**\n\n## Testing & evidence\n\n**1 PASS / 0 FAIL / 0 declared skip** across 1 suites; the hermetic core.\n`);
-  write('V1-READINESS.md', `# OLYMPUS — v1.0 readiness\n\n> v${V} · 2026-11-07 · GO for an RC after note-8.\n`);
   write('public/stable.json', JSON.stringify({ version: V, tests: { pass: 1, fail: 0, skip: 0, suites: 1 } }));
   write('CHANGELOG.md', `# Changelog\n\n## [v${V}] — 2026-11-04\n\n- shipped.\n`);
   write('ROADMAP.md', `# Roadmap\n\n**v${V} is the current release**.\n`);
-  write('STABILITY.md', `# Stability\n\n> v${V} · the harness.\n`);
-  write('TOKEN-ECONOMY.md', '# Token Economy\n\nMeasured tokens/hop; invoice unknown.\n');
 };
 const run = () => {
   try {
@@ -66,7 +63,7 @@ const stale = run();
 expect('DC-2: a missing changelog entry fails', stale.code === 1 && /D-4/.test(stale.out), stale.out);
 
 base();
-write('TOKEN-ECONOMY.md', '# Token Economy\n\nThat is a 97% input reduction.\n');
+write('README.md', '# OLYMPUS\n\n## Latest\n\n**v'+V+' — old.**\n\n## Testing & evidence\n\n**1 PASS / 0 FAIL / 0 declared skip** across 1 suites; that is a 97% input reduction.\n');
 const claim = run();
 expect('DC-3: the refuted 97% claim fails the gate', claim.code === 1 && /D-7/.test(claim.out), claim.out);
 
