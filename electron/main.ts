@@ -1285,6 +1285,16 @@ ${opts.button ? `<button onclick="location.reload()">${opts.button}</button>` : 
 /** The window/taskbar icon, generated in the user's palette (cached). */
 function themedWindowIcon(): Electron.NativeImage | null {
   try {
+    // Classic is the canonical flat gold mark: use the packaged ICO/PNG
+    // verbatim instead of re-rasterizing the retired chameleon geometry.
+    if (readThemeIconId() === 'classic') {
+      const staticIcon = resolveIcon();
+      if (!staticIcon.isEmpty()) {
+        themedIcon = staticIcon;
+        try { writeFileSync(join(nodeOs.homedir(), '.olympus', 'theme-icon.png'), staticIcon.toPNG()); } catch { /* diagnostics only */ }
+        return staticIcon;
+      }
+    }
     const palette = readThemePalette();
     const png = themeMarkPng({
       accent: palette.accent, purple: palette.purple, bg: palette.bg,

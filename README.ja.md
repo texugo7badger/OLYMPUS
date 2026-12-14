@@ -49,6 +49,8 @@ OLYMPUS は人間の意図を検証済みの実行に変えます。十柱の神
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
+<sub>OLYMPUS 標準テーマ：プロジェクトタブ、脳アトラス、Apollo チャット。</sub>
+
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
 All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
@@ -88,6 +90,10 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 | [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
+
+## 支援
+
+OLYMPUS が時間を節約するなら、プロジェクトを支援してください： [Ko-fi](https://ko-fi.com/G4H521S5GK) · [Livepix](https://livepix.gg/texugo7badger).
 
 ## ライセンス
 

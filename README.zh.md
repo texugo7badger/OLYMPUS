@@ -49,6 +49,8 @@ OLYMPUS 将人类意图转化为经过验证的执行。十位神祇规划、调
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
+<sub>OLYMPUS 默认主题：项目标签页、大脑图谱和 Apollo 聊天。</sub>
+
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
 All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
@@ -88,6 +90,10 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 | [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
+
+## 支持
+
+如果 OLYMPUS 为你节省时间，请支持这个项目： [Ko-fi](https://ko-fi.com/G4H521S5GK) · [Livepix](https://livepix.gg/texugo7badger).
 
 ## 许可证
 

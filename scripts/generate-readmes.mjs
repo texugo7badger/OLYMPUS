@@ -39,6 +39,7 @@ const T = {
     install: 'Install', what: 'What it is', screens: 'Screens', walk: 'How a walk runs',
     costs: 'Costs', latest: 'Latest', testing: 'Testing & evidence', docs: 'Documentation', license: 'License',
     guide: 'Open the living guide',
+    support: 'Support', screenCap: "Default OLYMPUS theme: project tabs, the brain atlas and the Apollo chat.", supportLine: 'If OLYMPUS saves you time, support the work:',
     whatP: 'OLYMPUS turns human intent into verified execution. Ten gods plan, dispatch and prove the work; a deterministic spine walks planner-sized hops and writes artifacts to disk. Verification decides — not a narrated claim.',
     walkP: 'A contract first, then a deterministic spine of small hops on the right lane. Every hop writes to disk, gates run before judgment, and a park resumes from disk. One writer per surface.',
     costsP: 'USD is canonical and every number carries a tag. The guide holds the measured ledger, the price snapshots and the budget math; the app enforces the cap.',
@@ -51,6 +52,7 @@ const T = {
     install: 'Instalar', what: 'O que é', screens: 'Telas', walk: 'Como um walk roda',
     costs: 'Custos', latest: 'Última versão', testing: 'Testes e evidências', docs: 'Documentação', license: 'Licença',
     guide: 'Abrir o guia vivo',
+    support: 'Apoiar', screenCap: "Tema padrão OLYMPUS: abas de projeto, o atlas cerebral e o chat do Apollo.", supportLine: 'Se o OLYMPUS economiza seu tempo, apoie o projeto:',
     whatP: 'O OLYMPUS transforma intenção humana em execução verificada. Dez deuses planejam, despacham e provam o trabalho; uma espinha determinística percorre hops do tamanho do planejador e grava artefatos em disco. A verificação decide — não uma alegação narrada.',
     walkP: 'Primeiro um contrato, depois uma espinha determinística de hops pequenos na lane certa. Cada hop grava em disco, os gates rodam antes do julgamento, e um park retoma do disco. Um escritor por superfície.',
     costsP: 'USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido, os snapshots de preço e a matemática do orçamento; o app aplica o teto.',
@@ -63,6 +65,7 @@ const T = {
     install: 'Instalar', what: 'Qué es', screens: 'Pantallas', walk: 'Cómo corre un walk',
     costs: 'Costes', latest: 'Última versión', testing: 'Pruebas y evidencia', docs: 'Documentación', license: 'Licencia',
     guide: 'Abrir la guía viva',
+    support: 'Apoyar', screenCap: "Tema estándar de OLYMPUS: pestañas de proyecto, el atlas cerebral y el chat de Apollo.", supportLine: 'Si OLYMPUS te ahorra tiempo, apoya el proyecto:',
     whatP: 'OLYMPUS convierte la intención humana en ejecución verificada. Diez dioses planifican, despachan y demuestran el trabajo; una espina determinista recorre hops del tamaño del planificador y escribe artefactos en disco. La verificación decide, no una afirmación narrada.',
     walkP: 'Primero un contrato, después una espina determinista de hops pequeños en el carril correcto. Cada hop escribe en disco, las puertas corren antes del juicio y un park se reanuda desde el disco. Un escritor por superficie.',
     costsP: 'USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger medido, los snapshots de precio y la matemática del presupuesto; la app aplica el límite.',
@@ -75,6 +78,7 @@ const T = {
     install: 'Installer', what: "Ce que c'est", screens: 'Écrans', walk: 'Comment se déroule un walk',
     costs: 'Coûts', latest: 'Dernière version', testing: 'Tests et preuves', docs: 'Documentation', license: 'Licence',
     guide: 'Ouvrir le guide vivant',
+    support: 'Soutenir', screenCap: "Thème OLYMPUS par défaut : onglets de projet, l'atlas cérébral et le chat Apollo.", supportLine: 'Si OLYMPUS vous fait gagner du temps, soutenez le projet :',
     whatP: "OLYMPUS transforme l'intention humaine en exécution vérifiée. Dix dieux planifient, distribuent et prouvent le travail ; une colonne déterministe parcourt des hops à taille de planificateur et écrit les artefacts sur disque. La vérification décide — pas une affirmation narrée.",
     walkP: 'Un contrat d’abord, puis une colonne déterministe de petits hops sur la bonne voie. Chaque hop écrit sur disque, les portes passent avant le jugement, et un park reprend depuis le disque. Un écrivain par surface.',
     costsP: 'USD est canonique et chaque nombre porte une étiquette. Le guide contient le ledger mesuré, les instantanés de prix et les calculs de budget ; l’app applique le plafond.',
@@ -87,6 +91,7 @@ const T = {
     install: 'Installieren', what: 'Was es ist', screens: 'Bildschirme', walk: 'Wie ein Walk läuft',
     costs: 'Kosten', latest: 'Neueste Version', testing: 'Tests und Belege', docs: 'Dokumentation', license: 'Lizenz',
     guide: 'Den lebenden Guide öffnen',
+    support: 'Unterstützen', screenCap: "OLYMPUS-Standardtheme: Projekt-Tabs, der Gehirnatlas und der Apollo-Chat.", supportLine: 'Wenn OLYMPUS dir Zeit spart, unterstütze das Projekt:',
     whatP: 'OLYMPUS verwandelt menschliche Absicht in verifizierte Ausführung. Zehn Götter planen, verteilen und beweisen die Arbeit; eine deterministische Wirbelsäule geht planergroße Hops und schreibt Artefakte auf die Platte. Die Verifikation entscheidet — nicht eine erzählte Behauptung.',
     walkP: 'Zuerst ein Vertrag, dann eine deterministische Wirbelsäule kleiner Hops auf der richtigen Spur. Jeder Hop schreibt auf die Platte, Gates laufen vor dem Urteil, und ein Park setzt von der Platte fort. Ein Schreiber pro Oberfläche.',
     costsP: 'USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemessene Ledger, die Preis-Snapshots und die Budgetmathematik; die App setzt die Obergrenze durch.',
@@ -99,6 +104,7 @@ const T = {
     install: 'インストール', what: '概要', screens: '画面', walk: 'ウォークの流れ',
     costs: 'コスト', latest: '最新リリース', testing: 'テストと証拠', docs: 'ドキュメント', license: 'ライセンス',
     guide: '生きたガイドを開く',
+    support: '支援', screenCap: "OLYMPUS 標準テーマ：プロジェクトタブ、脳アトラス、Apollo チャット。", supportLine: 'OLYMPUS が時間を節約するなら、プロジェクトを支援してください：',
     whatP: 'OLYMPUS は人間の意図を検証済みの実行に変えます。十柱の神々が計画・派遣・証明し、決定論的な背骨がプランナーサイズのホップを歩いて成果物をディスクに書きます。決めるのは検証であり、語られた主張ではありません。',
     walkP: 'まず契約、次に正しいレーンで小さなホップを歩く決定論的な背骨。各ホップはディスクに書き、ゲートが判断の前に走り、park はディスクから再開します。書き込みは面ごとに一人。',
     costsP: 'USD が正典で、すべての数字にタグが付きます。ガイドに測定済みの台帳、価格スナップショット、予算計算があり、アプリが上限を適用します。',
@@ -111,6 +117,7 @@ const T = {
     install: '安装', what: '概述', screens: '界面', walk: '一次行走如何运行',
     costs: '成本', latest: '最新版本', testing: '测试与证据', docs: '文档', license: '许可证',
     guide: '打开活的指南',
+    support: '支持', screenCap: "OLYMPUS 默认主题：项目标签页、大脑图谱和 Apollo 聊天。", supportLine: '如果 OLYMPUS 为你节省时间，请支持这个项目：',
     whatP: 'OLYMPUS 将人类意图转化为经过验证的执行。十位神祇规划、调度并证明工作；确定性脊柱走过规划器规模的跳跃，把产物写入磁盘。决定的是验证，而不是叙述性声明。',
     walkP: '先立契约，再由确定性脊柱在正确通道上走小步。每次跳跃写入磁盘，门禁先于判断运行，park 从磁盘恢复。每个表面只有一个写入者。',
     costsP: 'USD 是正典，每个数字都带标签。指南包含实测账本、价格快照和预算数学；应用执行上限。',
@@ -123,6 +130,7 @@ const T = {
     install: 'التثبيت', what: 'ما هو', screens: 'الشاشات', walk: 'كيف يسير الـ walk',
     costs: 'التكاليف', latest: 'أحدث إصدار', testing: 'الاختبارات والأدلة', docs: 'الوثائق', license: 'الترخيص',
     guide: 'افتح الدليل الحيّ',
+    support: 'الدعم', screenCap: "سمة OLYMPUS الافتراضية: تبويبات المشاريع، أطلس الدماغ ومحادثة Apollo.", supportLine: 'إذا كان OLYMPUS يوفّر وقتك، ادعم المشروع:',
     whatP: 'يحوّل OLYMPUS الإرادة البشرية إلى تنفيذ مُتحقَّق منه. عشرة آلهة يخطّطون ويرسلون ويثبتون العمل؛ عمود فقري حتمي يسير خطوات بحجم المخطِّط ويكتب المخرجات على القرص. التحقّق يقرّر — لا ادعاء مرويّ.',
     walkP: 'عقد أولًا، ثم عمود فقري حتمي من خطوات صغيرة على المسار الصحيح. كل خطوة تكتب على القرص، والبوابات تعمل قبل الحكم، والـ park يستأنف من القرص. كاتب واحد لكل سطح.',
     costsP: 'الدولار هو المرجع وكل رقم يحمل وسمًا. الدليل يحمل السجل المقيس ولقطات الأسعار وحساب الميزانية؛ والتطبيق يفرض السقف.',
@@ -179,6 +187,8 @@ ${t.whatP}
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
+<sub>${t.screenCap}</sub>
+
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
 All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
@@ -218,6 +228,10 @@ ${t.docsNote}
 | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 | [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
+
+## ${t.support}
+
+${t.supportLine} [Ko-fi](https://ko-fi.com/G4H521S5GK) · [Livepix](https://livepix.gg/texugo7badger).
 
 ## ${t.license}
 

@@ -49,6 +49,8 @@ OLYMPUS transforme l'intention humaine en exécution vérifiée. Dix dieux plani
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
+<sub>Thème OLYMPUS par défaut : onglets de projet, l'atlas cérébral et le chat Apollo.</sub>
+
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
 All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
@@ -88,6 +90,10 @@ Le dépôt ne garde que les docs des portes. Le guide vivant est le manuel : flu
 | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 | [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
+
+## Soutenir
+
+Si OLYMPUS vous fait gagner du temps, soutenez le projet : [Ko-fi](https://ko-fi.com/G4H521S5GK) · [Livepix](https://livepix.gg/texugo7badger).
 
 ## Licence
 
