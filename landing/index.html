@@ -75,7 +75,9 @@ a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 48px
 .bar{width:190px;height:2px;background:var(--ln);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--gold);animation:load 2.1s cubic-bezier(.22,.8,.3,1) forwards}
 .patch{margin-top:12px;max-width:330px;line-height:1.45}.patch b{display:block;color:var(--gold2);font:600 10.5px var(--mono);margin-bottom:3px}.patch span{display:block;color:var(--fa);font-size:11px}.patch a{display:inline-block;margin-top:4px;color:var(--dim);font-size:10.5px;text-decoration:underline;text-underline-offset:3px}
 @keyframes load{to{transform:scaleX(1)}}
-header{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--ln)}
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--ln);transition:transform .28s cubic-bezier(.22,.8,.3,1),box-shadow .2s ease;will-change:transform}
+header.hide{transform:translateY(-100%)}
+header.pinned{box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .hd{display:flex;align-items:center;gap:12px;height:64px}.brand{display:flex;align-items:center;gap:10px;font:600 14px var(--mono);letter-spacing:.16em}.brand svg{width:26px;height:26px}
 .vchip{font:500 10.5px var(--mono);color:var(--fa);white-space:nowrap}
 .lang,.theme{margin-inline-start:2px}.lang select,.theme select{background:transparent;border:1px solid var(--ln);border-radius:7px;color:var(--fa);font:500 10.5px var(--mono);padding:4px 6px;outline:none;max-width:112px}.lang select:focus-visible,.theme select:focus-visible{border-color:var(--gold);color:var(--gold2)}
@@ -147,7 +149,7 @@ html[dir="rtl"] .sh > p{text-align:start}html[dir="rtl"] .ar{display:inline-bloc
 html[lang="ja"] h1,html[lang="zh"] h1{letter-spacing:0;line-height:1.1}html[lang="ar"] h1{letter-spacing:0;line-height:1.16}
 @media(max-width:960px){.hg{grid-template-columns:1fr;gap:30px}.orbit{min-height:250px;order:-1}.orbit-img{width:min(300px,72vw)}.hd nav{display:none}.steps{grid-template-columns:1fr}.pan{grid-template-columns:1fr}.rc{grid-template-columns:repeat(2,minmax(0,1fr))}.sh{flex-direction:column;align-items:flex-start}.sh > p{text-align:start}.install-grid{grid-template-columns:1fr}.install-visual .iv{max-width:560px}.connect-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.rc{grid-template-columns:1fr}.wrap{width:calc(100% - 32px)}.hero{padding-top:92px}.kpi .n{font-size:26px}.hd{gap:8px}.brand span{display:none}.privacy{inset-inline-start:12px;bottom:12px;width:calc(100% - 24px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#loader{display:none}.js [data-r]{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#loader{display:none}.js [data-r]{opacity:1;transform:none}header{transition:none}}
 
 .src{margin-top:22px;border-top:1px solid var(--ln);padding-top:18px}
 .src h4{font-size:14px;font-weight:600;margin-bottom:4px}.src p{font-size:12.5px;color:var(--dim)}
@@ -314,6 +316,12 @@ const p=document.getElementById('privacy');if(p&&localStorage.getItem('oly_conse
 document.getElementById('consent')?.addEventListener('click',()=>{try{localStorage.setItem('oly_consent','1')}catch(e){}p.classList.add('hide');setTimeout(()=>{p.hidden=true},300)});
 if(window.OLY_I18N)window.OLY_I18N.init();
 })();
+</script>
+<script>
+(()=>{const h=document.querySelector('header');if(!h)return;const mq=matchMedia('(max-width:960px)');let last=window.scrollY,ticking=false;
+const update=()=>{ticking=false;const y=window.scrollY;const down=y>last;h.classList.toggle('pinned',y>8);if(mq.matches&&y>96&&down)h.classList.add('hide');else if(!down||y<24)h.classList.remove('hide');if(!mq.matches)h.classList.remove('hide');last=y};
+const onScroll=()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}};
+addEventListener('scroll',onScroll,{passive:true});if(mq.addEventListener)mq.addEventListener('change',()=>{if(!mq.matches)h.classList.remove('hide')});update();})();
 </script>
 </body>
 </html>
