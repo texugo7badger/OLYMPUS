@@ -60,11 +60,11 @@ for (const [key, item] of declared) {
   if (kind === 'pillar' && !(manifest.pillars || []).includes(value)) problems.push(`${key} has unknown pillar ${value}`);
   if (kind === 'port' && !(manifest.ports || []).includes(value)) problems.push(`${key} has unknown port ${value}`);
   if (kind && kind !== 'pillar' && kind !== 'port') problems.push(`${key} declares unknown class ${kind}`);
-  const levels = item.disclosure?.levels;
-  if (!Array.isArray(levels) || levels.join(',') !== '1,2,3') {
-    problems.push(`${key} must declare disclosure levels 1,2,3`);
+  const modes = item.modes;
+  if (!Array.isArray(modes) || modes.join(',') !== 'simple,advanced') {
+    problems.push(`${key} must declare modes simple,advanced`);
   }
-  if (item.disclosure?.default !== 1) problems.push(`${key} must open at disclosure level 1`);
+  if (item.defaultMode !== 'simple') problems.push(`${key} must open in simple mode`);
 }
 
 // The nav and the rendered sections must be the same set.

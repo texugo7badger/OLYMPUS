@@ -21,9 +21,10 @@ the post-v0.1.0 community work.
 | v0.1.47 | S1 | Chamber of Limits + Budget Broker: per-phase reserve 15/55/30 + 80% breaker + visible Economy Mode + live budget panel | reserve/breaker tests green · live panel with tags · spend-guard hook additive · review reserve protected · kernel untouched | E1/P0-4 | measured |
 | v0.1.48 | S1 | Policy layer: olympus.json + builds/*.json + 3 modes ECO/BALANCED/BURN + BURN guard + AppImage clean install | hash in go-plan.json · invalid build refused · missing subscription blocks install · BURN explicit-only · 10/61/0/0 packaged · 3 buttons | E1/E3 | measured |
 | v0.1.49 | S1 | Entitlement-aware Task Router + fallback/degradation + disconnection test + atomic locked writes | router pure deterministic · unknown blocks judgment · BURN never fallback · disconnect parks/resumes without duplicate writes · kill/confirm lock · kernel untouched | E1/E2 | measured |
-| v0.1.50 | S1 | verification/budget library (P1-2) with per-lap odometer | per-cycle cost report · E2 proven under the new policy | E2/E1 | planned |
+| v0.1.50 | S1 | Mission 3.0: clean redesign aligned to app and landing + Simple/Advanced modes + canonical animated brand mark | Simple default · Advanced reveals full detail · three-level control removed · 11 views intact · reduced-motion honored · mission-mode 10/10 | E3/E4 | measured |
 | v0.1.51 | S1 | visible-thinking protocol: per-stage events + 7 blocks + 3 disclosure levels | every stage emits a readable plan paragraph | E4 | planned |
 | v0.1.52 | S1 | C6 narrative router + critical checkpoints — closes Sprint 1 | ≤2 interruptions per typical walk | E3/E4 | planned |
+| v0.1.53 | S1 | verification/budget library (P1-2) with per-lap odometer | per-cycle cost report · E2 proven under the new policy | E2/E1 | planned |
 | v0.1.55 | S2 | P0-2 deterministic AGENTS.md generator with hash and timestamp | external agent executes a real task with only the generated file | E2/port | planned |
 | v0.1.60 | S2 | P0-1 SKILL.md adapter on all skills + P0-3 VaultBrain as MCP + document skills | external MCP client reads/writes without breaking E1/E2 | E1/E3/ports | planned |
 | v0.1.70 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |

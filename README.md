@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.49 · README.md</sub>
+<sub>OLYMPUS v0.1.50 · README.md</sub>
 
-> **v0.1.49 — Task Router & Disconnect Safety: deterministic entitlement-aware routing with visible downward degradation, mid-campaign disconnect pause/resume without duplicate writes or spend, and locked atomic state writes.**
+> **v0.1.50 — Mission 3.0: a clean, landing-aligned mission with a Simple / Advanced toggle (Simple default), the three-level disclosure control removed, and the canonical animated brand mark.**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.49 — Task Router & Disconnect Safety: deterministic entitlement-aware routing with visible downward degradation, mid-campaign disconnect pause/resume without duplicate writes or spend, and locked atomic state writes.**
+**v0.1.50 — Mission 3.0: a clean, landing-aligned mission with a Simple / Advanced toggle (Simple default), the three-level disclosure control removed, and the canonical animated brand mark.**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 
@@ -77,7 +77,7 @@ Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured det
 
 ## Testing & evidence
 
-**92 PASS / 0 FAIL / 0 declared skip across 92 suites**
+**93 PASS / 0 FAIL / 0 declared skip across 93 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

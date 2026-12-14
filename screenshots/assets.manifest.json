@@ -1,5 +1,5 @@
 {
-  "version": "v0.1.49",
+  "version": "v0.1.50",
   "build_id": "3t-gtLCkjojJB78XRgqLb",
   "captured_at": "2026-12-14T22:57:14.000Z",
   "surface": "apollo",
@@ -7,10 +7,10 @@
   "height": 1080,
   "screen_sha256": "589a5fb48b1b2a5d6f6bf32174cabdff0ac35fd7ac8bf736d91e6ce96a8f1608",
   "files": {
-    "public/header.svg": "c54f933ccde6428cb59e60d6be39a4ec72aabb4ff19fdaa65b75db60b87b1e70",
-    "public/diagrams/screens-en.svg": "1406d108b023abd2b232cfe74c1ece1c3f4af504f21b387a2d61e4a643dd7dad",
-    "public/diagrams/guide-en.svg": "1fced740b6940f3a7d61afc9eedf22d622396a7ef56c24880ba466aed3079c17",
-    "public/diagrams/core-flow-en.svg": "05f6b2b4404d4a7d3ce04af414b667279eadc47668f723677ad7a826c2ef1e4e",
-    "public/diagrams/languages.svg": "01621e53e2d768a4b0db13a7a1c3749d757806c0c512a5c18dab83996f32ddd1"
+    "public/header.svg": "cd66d64c16b6204207c0b9b46ac7189e85b1b2cd9939659e12b59ec8d3effde9",
+    "public/diagrams/screens-en.svg": "18334e3c6c0d2713bc70bab919aeb587fd07ea894ac938b50502b8499b765de3",
+    "public/diagrams/guide-en.svg": "cd6165363c7e6b32d32c315c1561acd049d2715c96c4c20f9aa8675d428d0301",
+    "public/diagrams/core-flow-en.svg": "92ca412e66de492b7c608a7a34e5cca60140a50d5428d723d70a34cf9f767732",
+    "public/diagrams/languages.svg": "e6e0c432ccb99d32e6a3471a291838d12fa015211fa3d0a06a1eec66fcfa0eea"
   }
 }

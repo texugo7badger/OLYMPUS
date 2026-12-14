@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T22:38:47Z",
-  "current": "0.1.49",
+  "updatedAt": "2026-12-14T23:10:46Z",
+  "current": "0.1.50",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.50",
+      "date": "2026-12-14",
+      "title": "Mission 3.0 \u2014 Simple/Advanced & Clean Redesign",
+      "highlights": [
+        "Mission redesigned to match the app and landing: flatter surfaces, quieter type, generous whitespace, fewer cards and one concise home screen.",
+        "The three-level disclosure control is gone. A single Simple / Advanced toggle (Simple default, persisted) replaces it; Advanced reveals categories, decisions, checklist, stack, risks and l3 details.",
+        "Canonical animated brand mark in the hero (same peak, orbit rings and pulsing dots as the landing/app, prefers-reduced-motion honored).",
+        "Launch Simple: hero, four quiet metrics, four primary actions, latest measured milestone, local-first note. Advanced: the full reference material.",
+        "Menu contract updated to modes simple/advanced (no disclosure field); mission-mode test added; version/docs/readme/manifest refreshed."
+      ]
+    },
     {
       "version": "0.1.49",
       "date": "2026-12-14",

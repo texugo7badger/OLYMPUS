@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "F0 menu contract. Every guide view and every app pane/modal declares exactly one pillar (E1..E5) or port (P0-1..P0-4) and three disclosure levels (1 quiet, 2 box, 3 full). The audit derives the UI ids from docs/guide.html, src/components/olympus/activity-bar.tsx and the pane: entries; this file never invents an item.",
+  "note": "F0 menu contract. Every guide view and every app pane/modal declares exactly one pillar (E1..E5) or port (P0-1..P0-4) and the two user-facing detail modes (simple default, advanced). The audit derives the UI ids from docs/guide.html, src/components/olympus/activity-bar.tsx and the pane: entries; this file never invents an item.",
   "pillars": [
     "E1",
     "E2",
@@ -22,14 +22,11 @@
       "declares": {
         "pillar": "E3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "vault",
@@ -38,14 +35,11 @@
       "declares": {
         "pillar": "E2"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "library",
@@ -54,14 +48,11 @@
       "declares": {
         "pillar": "E1"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "costs",
@@ -70,14 +61,11 @@
       "declares": {
         "pillar": "E1"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "bench",
@@ -86,14 +74,11 @@
       "declares": {
         "pillar": "E2"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "share",
@@ -102,14 +87,11 @@
       "declares": {
         "pillar": "E3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "roadmap",
@@ -118,14 +100,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "flows",
@@ -134,14 +113,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "sims",
@@ -150,14 +126,11 @@
       "declares": {
         "pillar": "E1"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "studio",
@@ -166,14 +139,11 @@
       "declares": {
         "pillar": "E1"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "audit",
@@ -182,14 +152,11 @@
       "declares": {
         "pillar": "E2"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "brain",
@@ -198,14 +165,11 @@
       "declares": {
         "pillar": "E3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "god-detail",
@@ -214,14 +178,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "live-preview",
@@ -230,14 +191,11 @@
       "declares": {
         "pillar": "E3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "god-intelligence",
@@ -246,14 +204,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "timeline",
@@ -262,14 +217,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "logs",
@@ -278,14 +230,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "cost",
@@ -294,14 +243,11 @@
       "declares": {
         "pillar": "E1"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "benchmarks",
@@ -310,14 +256,11 @@
       "declares": {
         "pillar": "E2"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "craft-apps",
@@ -326,14 +269,11 @@
       "declares": {
         "pillar": "E3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "references",
@@ -342,14 +282,11 @@
       "declares": {
         "pillar": "E4"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "provider-settings",
@@ -358,14 +295,11 @@
       "declares": {
         "pillar": "E1"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "mcp-config",
@@ -374,14 +308,11 @@
       "declares": {
         "port": "P0-3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     },
     {
       "id": "settings",
@@ -390,14 +321,11 @@
       "declares": {
         "pillar": "E3"
       },
-      "disclosure": {
-        "levels": [
-          1,
-          2,
-          3
-        ],
-        "default": 1
-      }
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
     }
   ]
 }

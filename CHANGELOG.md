@@ -2,6 +2,25 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.50] — 2026-12-14
+
+### Added — Mission 3.0: Simple/Advanced and clean redesign
+
+- **Disclosure control removed.** The three-level `disclosure 1/2/3` control in the rail and the top-bar cycle button are gone from the mission UI/JS/CSS (`data-act="disc"`, `disc-cycle`, `disc-2/3`, `oly_disc`). A single **Simple / Advanced** segmented switch in the top bar replaces it: **Simple is the default**, persisted in `localStorage` (`oly_mode`), and keyboard `m` toggles it.
+- **Clean mission redesign aligned to app + landing.** Flatter surfaces (`var(--p)` cards with 1px borders, no gradient cards), quieter type scale, fewer cards and more whitespace; the rail, top bar, tables and footer follow the landing/app tokens and the six themes.
+- **Simple home.** The Launch view now opens as a compact home: canonical animated hero mark, honest tagline (`TEN GODS · ONE LIVING MACHINE` / `a brain that learns — and forgets on purpose`), four quiet metrics, four primary actions (Library, Community, Costs, Roadmap), latest measured milestone and a local-first note. Footer Corpus list hidden in Simple.
+- **Advanced mode.** `body.mode-advanced` reveals the reference detail: categories, decisions, prep checklist, stack table and risks, plus `.l2/.l3` details inside records. There is no third level.
+- **Same brand SVG/animation.** Hero mark uses the canonical OLYMPUS peak with crossed orbit rings and three pulsing dots; `brandOrbitA`/`brandOrbitB` + `brandPulse` mirror the landing/app animation and honor `prefers-reduced-motion` (animations disabled).
+- **Menu contract.** `scripts/f0-menu-manifest.json` and `scripts/menu-audit.mjs` now declare/require `modes: ["simple","advanced"]`, `defaultMode: "simple"` for every item, with no disclosure field.
+- **Tests + docs.** New `scripts/mission-mode.test.mjs` (10 assertions: no legacy control, default Simple, handlers, two-mode CSS, home/adv-only blocks, footer rule, animated mark, EN/PT parity, 11 views, menu contract). `DTA.v0150`, `road` v0.1.50 measured, `DTA.v0149` hash preserved, READMEs, AGENTS, patch notes, stable manifest updated. P1-2 odometer moved to the free slot v0.1.53.
+
+### Evidence
+
+- `scripts/mission-mode.test.mjs`: all 10 checks pass; menu-audit PASS (11 guide views + app panes); `guide:check`, `docs-check`, `docs:regen:check`, `assets:check` green.
+- Headless Chromium renders verified at 1440px and 390px: Simple home clean, top-bar Simple/Advanced switch visible, Advanced shows the full sections; no console error.
+- Battery: **93 PASS / 0 FAIL / 0 SKIP (declared) of 93**; hygiene **13/13 PASS**; kernel diff unchanged.
+- Honest limits: historical records inside the data corpus still mention the old three-level policy as history; the live UI shell has no disclosure control. Mobile keeps the horizontal rail scroll pattern already used by the mission.
+
 ## [v0.1.49] — 2026-12-14
 
 ### Added — Task Router, disconnect safety and atomic locked state

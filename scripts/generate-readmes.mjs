@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Task Router & Disconnect Safety: deterministic entitlement-aware routing with visible downward degradation, mid-campaign disconnect pause/resume without duplicate writes or spend, and locked atomic state writes.`;
+const LATEST = `v${VERSION} — Mission 3.0: a clean, landing-aligned mission with a Simple / Advanced toggle (Simple default), the three-level disclosure control removed, and the canonical animated brand mark.`;
 
 const T = {
   en: {
