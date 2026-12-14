@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.46 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.47 · README.zh.md</sub>
 
-> **v0.1.46 — Provider Foundation: versioned Provider Registry, three-state Entitlement Ledger, guarded GitHub/filesystem MCPs, deterministic leaderboard ingest, clean chat clear and mobile mission header fix.**
+> **v0.1.47 — Chamber of Limits & Budget Broker: 15/55/30 phase reserve, 80% Economy Mode breaker and a live tagged budget panel.**
 >
 > [打开活的指南 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,15 +69,15 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 最新版本
 
-**v0.1.46 — Provider Foundation: versioned Provider Registry, three-state Entitlement Ledger, guarded GitHub/filesystem MCPs, deterministic leaderboard ingest, clean chat clear and mobile mission header fix.**
+**v0.1.47 — Chamber of Limits & Budget Broker: 15/55/30 phase reserve, 80% Economy Mode breaker and a live tagged budget panel.**
 
 完整历史：[CHANGELOG.md](CHANGELOG.md)。实测细节在任务指南中。
 
 ## 测试与证据
 
-**86 PASS / 0 FAIL / 0 declared skip across 86 suites**
+**87 PASS / 0 FAIL / 0 declared skip across 87 suites**
 
-51 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+52 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## 文档
 

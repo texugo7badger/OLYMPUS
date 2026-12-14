@@ -2,6 +2,21 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.47] — 2026-12-14
+
+### Added — Chamber of Limits and Budget Broker
+
+- **Budget Broker.** `src/lib/budget-broker.ts` reserves plan 15% / write 55% / review 30%, protects the review reserve from plan/write spending, and evaluates the tightest configured cost window.
+- **80% breaker + Economy Mode.** At 80% of the active cap the breaker trips; non-eco strategies degrade to eco, the review reserve remains protected, and the state is visible in the Cost surface.
+- **Live budget panel.** `src/components/olympus/budget-broker-panel.tsx` shows spend, cap, remaining, phase allocations and breaker state with MEASURED/SEED/UNKNOWN tags. `GET /api/olympus/budget-broker` is read-only.
+- **Additive enforcement.** `spendGuardBlockForProject` consults the Broker before the existing spend guard. `cost-caps.ts`, the walker, deterministic gates and the P1-2 library are unchanged.
+
+### Evidence
+
+- `scripts/budget-broker.test.mjs`: 15/55/30 reserve, review protection, 80% breaker, Economy Mode, phase overspend, no-cap honesty, NaN guards, real cost-caps/ledger snapshot and spend-guard integration.
+- Existing `spend-guard`, `cost-caps`, `budget-guard`, `context-handoff` and `provider-entitlement` suites stay green.
+- Mission `road` v0.1.47 and `DTA.v0147` updated to measured.
+
 ## [v0.1.46] — 2026-12-14
 
 ### Added — provider foundation

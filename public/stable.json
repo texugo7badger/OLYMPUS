@@ -1,14 +1,14 @@
 {
-  "version": "0.1.46",
-  "tag": "v0.1.46",
+  "version": "0.1.47",
+  "tag": "v0.1.47",
   "stable": true,
   "tests": {
-    "pass": 86,
+    "pass": 87,
     "fail": 0,
     "skip": 0,
-    "suites": 86
+    "suites": 87
   },
-  "releasedAt": "2026-12-14T17:20:24.591Z",
-  "commit": "3cd2a9aa",
+  "releasedAt": "2026-12-14T18:44:29Z",
+  "commit": "pending",
   "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
 }

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T17:12:47Z",
-  "current": "0.1.46",
+  "updatedAt": "2026-12-14T18:44:19Z",
+  "current": "0.1.47",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.47",
+      "date": "2026-12-14",
+      "title": "Chamber of Limits & Budget Broker",
+      "highlights": [
+        "Per-phase reserve 15% plan / 55% write / 30% review with the review reserve protected.",
+        "80% breaker activates Economy Mode and degrades non-eco strategies before the hard cap.",
+        "Live Budget Broker panel in Costs with tagged spend, cap, remaining, phase reserves and breaker state.",
+        "spendGuardBlockForProject now consults the Broker additively; cost-caps remains the hard-cap authority.",
+        "Local/free/eco lanes keep working; missing caps are shown as UNKNOWN, never as zero or unlimited."
+      ]
+    },
     {
       "version": "0.1.46",
       "date": "2026-12-14",
