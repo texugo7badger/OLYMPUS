@@ -57,11 +57,11 @@ Every claim carries a tag: `[MEASURED]`, `[MEASURED-STATIC]`, `[TO-MEASURE]`,
 
 | Surface | Headers/CSP | security.txt | Inbound guard | Notes |
 | --- | --- | --- | --- | --- |
-| `7badger.com` (Vercel) | CSP prepared in `deploy/vercel-public.json`; live lacked CSP | 200 | n/a (static) | DMARC/SPF/MX absent; runbook + `deploy/email-dns.mjs` ready |
-| `texugo.7badger.com` (Vercel) | CSP added in `vercel.json` | mirror added | n/a (static) | versions of private stacks removed from copy |
-| `subalchemy.7badger.com` (Vercel) | CSP live `[MEASURED]` | mirror added in v0.1.11 | Host/Origin guard shipped in v0.1.11, tests 437/0 | deploy v0.1.11 pending owner approval |
-| `olympus.7badger.com` (Vercel) | CSP + `frame-ancestors 'none'` live | 404 at probe — landing source outside this repo, add mirror at deploy | local server guard fixed in `src/lib/auth.ts` (21 checks) | — |
+| `7badger.com` (Vercel) | CSP live after 2026-12-14 deploy `[MEASURED]` | 200 | n/a (static) | DMARC/SPF/MX absent; runbook + `deploy/email-dns.mjs` ready |
+| `texugo.7badger.com` (Vercel) | CSP live after 2026-12-14 deploy `[MEASURED]` | 200 | n/a (static) | versions of private stacks removed from copy |
+| `subalchemy.7badger.com` (Vercel) | CSP live `[MEASURED]` | 200 after v0.1.11 deploy | Host/Origin guard live in v0.1.11 (tests 437/0; foreign Origin 403 / absent Origin 403 / same-origin 200 measured) | `subalchemy.vercel.app` alias 200 via `SA_ALLOWED_HOSTS` |
+| `olympus.7badger.com` (Vercel) | CSP + `frame-ancestors 'none'` live | 200 after deploy (`build-site.mjs` copies `public/.well-known/security.txt`) | local server guard fixed in `src/lib/auth.ts` (21 checks) | — |
 | VPS dynamic lane / Traefik | `[TO-MEASURE]` | n/a | app trusts proxy only with `TRUST_PROXY=1` + CIDR | dashboard/socket/80-443 checklist in `7badger/docs/security.md` |
 
-Full probe output: [`reports/portfolio-security-2026-12-14/benchmarks-live.json`](reports/portfolio-security-2026-12-14/benchmarks-live.json)
-and the narrative [`reports/portfolio-security-2026-12-14/REPORT.md`](reports/portfolio-security-2026-12-14/REPORT.md).
+Full probe output (local, gitignored `reports/`): `reports/portfolio-security-2026-12-14/benchmarks-live.json` (pre-deploy) and `benchmarks-live-after.json` (post-deploy)
+and the narrative `reports/portfolio-security-2026-12-14/REPORT.md`.
