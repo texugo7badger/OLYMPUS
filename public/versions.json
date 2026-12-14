@@ -9,15 +9,15 @@
       "skip": 0,
       "suites": 86
     },
-    "releasedAt": "2026-12-14T17:15:56Z",
-    "commit": "pending",
+    "releasedAt": "2026-12-14T17:20:24.591Z",
+    "commit": "3cd2a9aa",
     "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
   },
   "versions": [
     {
-      "version": "0.1.46",
-      "tag": "v0.1.46",
-      "stable": true
+      "version": "0.1.45",
+      "tag": "v0.1.45",
+      "stable": false
     },
     {
       "version": "0.1.44",
@@ -162,31 +162,6 @@
     {
       "version": "0.1.20",
       "tag": "v0.1.20",
-      "stable": false
-    },
-    {
-      "version": "0.1.19-hotfix.1",
-      "tag": "v0.1.19-hotfix.1",
-      "stable": false
-    },
-    {
-      "version": "0.1.19",
-      "tag": "v0.1.19",
-      "stable": false
-    },
-    {
-      "version": "0.1.18",
-      "tag": "v0.1.18",
-      "stable": false
-    },
-    {
-      "version": "0.1.17",
-      "tag": "v0.1.17",
-      "stable": false
-    },
-    {
-      "version": "0.1.16",
-      "tag": "v0.1.16",
       "stable": false
     }
   ]
