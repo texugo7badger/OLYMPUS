@@ -104,7 +104,7 @@ v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next �
 
 ![Evidence](public/diagrams/testing.svg)
 
-**72 PASS / 0 FAIL / 0 declared skip** عبر 72 حزمة هي بوابة v0.1.17 المستقرة (37 علنية في استنساخ نظيف؛ الحزم المحلية تحتاج التطبيق/الخزنة الحية). بوابة v0.1.2 السابقة كانت 57/57. `npm run hygiene -- --battery` يشغّل البوابات التسع (typescript، lint، docs، i18n، strategy-sync، privacy، suite-manifest، audit-high، extension-audit). نجح اعتماد 100-hop الحتمي (100/100، p50/p95 189/225 ms)؛ soak الثماني ساعات **غير مطلوب**. اقتصاد الحملة يُقاس بـ `npm run cost:audit` (tokens/hop، cache hit، list value، الفاتورة غير معروفة) والوثائق محكومة بـ `npm run docs:check`. اقرأ [TESTING.md](TESTING.md) و[HYGIENE.md](HYGIENE.md).
+**72 PASS / 0 FAIL / 0 declared skip** عبر 72 حزمة هي بوابة v0.1.17 المستقرة (37 علنية في استنساخ نظيف؛ الحزم المحلية تحتاج التطبيق/الخزنة الحية). بوابة v0.1.2 السابقة كانت 57/57. `npm run hygiene -- --battery` يشغّل البوابات التسع (typescript، lint، docs، i18n، strategy-sync، privacy، suite-manifest، audit-high، extension-audit). نجح اعتماد 100-hop الحتمي (100/100، p50/p95 189/225 ms)؛ soak الثماني ساعات **غير مطلوب**. اقتصاد الحملة يُقاس بـ `npm run cost:audit` (tokens/hop، cache hit، list value، الفاتورة غير معروفة) والوثائق محكومة بـ `npm run docs:check`. اقرأ [TESTING.md](TESTING.md) و[the living guide](https://olympus.7badger.com/mission).
 
 ## متجاوب بالتصميم
 
@@ -267,7 +267,7 @@ bash scripts/install/uninstall.sh
 | [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
 | [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
 | [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
+| [the living guide](https://olympus.7badger.com/mission) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
 | [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
 | [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |

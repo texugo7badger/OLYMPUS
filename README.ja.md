@@ -102,7 +102,7 @@ v0.1.36 — Close/Reload & Simple Settings。X は app.quit を呼び（1.68 GB 
 
 ![Evidence](public/diagrams/testing.svg)
 
-72 スイートで **72 PASS / 0 FAIL / 0 declared skip** が v0.1.17 の安定ゲートです（クリーンな clone では 37 公開、ローカルスイートはライブのアプリ/Vault が必要）。前回の v0.1.2 ゲートは 57/57。`npm run hygiene -- --battery` は 9 つのゲート（typescript、lint、docs、i18n、strategy-sync、privacy、suite-manifest、audit-high、extension-audit）を実行します。100-hop の決定論的認定は合格（100/100、p50/p95 189/225 ms）。8 時間 soak は**主張しません**。キャンペーンの経済は `npm run cost:audit`（tokens/hop、cache hit、list value、請求書不明）で測定され、ドキュメントは `npm run docs:check` でゲートされます。[TESTING.md](TESTING.md) と [HYGIENE.md](HYGIENE.md) を読んでください。
+72 スイートで **72 PASS / 0 FAIL / 0 declared skip** が v0.1.17 の安定ゲートです（クリーンな clone では 37 公開、ローカルスイートはライブのアプリ/Vault が必要）。前回の v0.1.2 ゲートは 57/57。`npm run hygiene -- --battery` は 9 つのゲート（typescript、lint、docs、i18n、strategy-sync、privacy、suite-manifest、audit-high、extension-audit）を実行します。100-hop の決定論的認定は合格（100/100、p50/p95 189/225 ms）。8 時間 soak は**主張しません**。キャンペーンの経済は `npm run cost:audit`（tokens/hop、cache hit、list value、請求書不明）で測定され、ドキュメントは `npm run docs:check` でゲートされます。[TESTING.md](TESTING.md) と [the living guide](https://olympus.7badger.com/mission) を読んでください。
 
 ## レスポンシブ設計
 
@@ -265,7 +265,7 @@ bash scripts/install/uninstall.sh
 | [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
 | [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
 | [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
+| [the living guide](https://olympus.7badger.com/mission) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
 | [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
 | [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |
