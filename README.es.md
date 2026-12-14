@@ -51,6 +51,8 @@ OLYMPUS convierte la intención humana en ejecución verificada. Diez dioses pla
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## Cómo corre un walk
 
 Primero un contrato, después una espina determinista de hops pequeños en el carril correcto. Cada hop escribe en disco, las puertas corren antes del juicio y un park se reanuda desde el disco. Un escritor por superficie.

@@ -51,6 +51,8 @@ OLYMPUS turns human intent into verified execution. Ten gods plan, dispatch and 
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## How a walk runs
 
 A contract first, then a deterministic spine of small hops on the right lane. Every hop writes to disk, gates run before judgment, and a park resumes from disk. One writer per surface.

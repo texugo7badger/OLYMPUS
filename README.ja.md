@@ -51,6 +51,8 @@ OLYMPUS は人間の意図を検証済みの実行に変えます。十柱の神
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## ウォークの流れ
 
 まず契約、次に正しいレーンで小さなホップを歩く決定論的な背骨。各ホップはディスクに書き、ゲートが判断の前に走り、park はディスクから再開します。書き込みは面ごとに一人。

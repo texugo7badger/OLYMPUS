@@ -51,6 +51,8 @@ OLYMPUS 将人类意图转化为经过验证的执行。十位神祇规划、调
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## 一次行走如何运行
 
 先立契约，再由确定性脊柱在正确通道上走小步。每次跳跃写入磁盘，门禁先于判断运行，park 从磁盘恢复。每个表面只有一个写入者。

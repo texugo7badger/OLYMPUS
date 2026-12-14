@@ -51,6 +51,8 @@ OLYMPUS verwandelt menschliche Absicht in verifizierte Ausführung. Zehn Götter
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## Wie ein Walk läuft
 
 Zuerst ein Vertrag, dann eine deterministische Wirbelsäule kleiner Hops auf der richtigen Spur. Jeder Hop schreibt auf die Platte, Gates laufen vor dem Urteil, und ein Park setzt von der Platte fort. Ein Schreiber pro Oberfläche.

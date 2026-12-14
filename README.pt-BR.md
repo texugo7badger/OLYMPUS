@@ -51,6 +51,8 @@ O OLYMPUS transforma intenção humana em execução verificada. Dez deuses plan
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## Como um walk roda
 
 Primeiro um contrato, depois uma espinha determinística de hops pequenos na lane certa. Cada hop grava em disco, os gates rodam antes do julgamento, e um park retoma do disco. Um escritor por superfície.

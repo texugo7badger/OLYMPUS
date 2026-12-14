@@ -181,6 +181,8 @@ ${t.whatP}
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## ${t.walk}
 
 ${t.walkP}

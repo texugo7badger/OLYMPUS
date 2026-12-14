@@ -51,6 +51,8 @@ npm start
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
+
 ## كيف يسير الـ walk
 
 عقد أولًا، ثم عمود فقري حتمي من خطوات صغيرة على المسار الصحيح. كل خطوة تكتب على القرص، والبوابات تعمل قبل الحكم، والـ park يستأنف من القرص. كاتب واحد لكل سطح.
