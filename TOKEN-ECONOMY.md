@@ -4,7 +4,7 @@
 
 > **v0.0.72 — measured reality.** This page used to sell a 97% input
 > reduction. The instinct gate measured **0 short-circuits in 4,754
-> evaluations** (`GATE.md`), so that reduction is **not happening** and the
+> evaluations** (the living guide), so that reduction is **not happening** and the
 > claim is retired. What follows separates what is **measured** from what is
 > **design intent**, and gives the command that re-measures each number.
 >
@@ -215,7 +215,7 @@ not benchmarks. They are tagged `[DESIGN]` and must never be quoted as wins:
 | Mechanism | Intent | Status |
 |---|---|---|
 | Hot/warm/cold skill tiers | load only mastered + stack-relevant skills | `[DESIGN]` — no A/B measurement |
-| Instinct short-circuit | skip deliberation at confidence ≥ 0.85 | **measured 0/4,754 — retired** (`GATE.md`) |
+| Instinct short-circuit | skip deliberation at confidence ≥ 0.85 | **measured 0/4,754 — retired** (the living guide) |
 | Symphony latent transport | parallel dispatch without extra tokens | `[DESIGN]` — the 70–90% claim was refuted in CAL-1 |
 | Caveman compression | terse output per god | `[DESIGN]` — no measured delta |
 | MCP allowlist | only the god's MCPs load | `[DESIGN]` — the campaign manifest filters the lane config, the loading win is unmeasured |
@@ -259,7 +259,7 @@ npm run mcp:audit
 
 # the instinct gate's real hit rate
 cat ~/OLYMPUS-VAULT/05_Auto_Learning/shortcircuit-log.jsonl | wc -l   # evaluations
-# GATE.md records the verdict: retired at 0 short-circuits.
+# the living guide records the verdict: retired at 0 short-circuits.
 
 # the caps
 cat ~/.olympus/cost-caps.json

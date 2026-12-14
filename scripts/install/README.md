@@ -31,7 +31,7 @@ olympus opencode
 
 (If you don't have `olympus` on PATH, use `npx olympus opencode` or `./node_modules/.bin/opencode`.)
 
-Every provider is authorized the same way — inside OpenCode — and OLYMPUS detects what is registered automatically. There is no installer or UI field for LLM keys. The zero-cost path is **Local** (your own Ollama/LM Studio/vLLM server; see [LOCAL-LLM.md](../../LOCAL-LLM.md)).
+Every provider is authorized the same way — inside OpenCode — and OLYMPUS detects what is registered automatically. There is no installer or UI field for LLM keys. The zero-cost path is **Local** (your own Ollama/LM Studio/vLLM server; see [the living guide](https://olympus.7badger.com/mission/)).
 
 Then launch:
 

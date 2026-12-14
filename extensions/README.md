@@ -88,7 +88,7 @@ The bridge protocol is editor-agnostic. To add support for a new editor (Neovim,
 
 The reference implementation is `scripts/olympus-terminal.js` — a Node.js script that does all of the above and works in any terminal. The VSCode and Zed extensions are essentially thin wrappers around this CLI (Zed) or a native WebSocket client (VSCode).
 
-See [EDITORS.md](../../EDITORS.md) for the full list of supported editors + per-OS install commands.
+See [the living guide](https://olympus.7badger.com/mission/) for the full list of supported editors + per-OS install commands.
 
 ## License
 

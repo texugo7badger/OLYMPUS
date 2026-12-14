@@ -16,9 +16,10 @@ privacy page.
 |---|---|
 | Landing | 8 locales (en, pt-BR, es, fr, de, ja, zh, ar) with RTL Arabic; install tabs for Linux, WSL2 and a macOS Linux VM; latest release + patch notes; `/privacy/` 200 |
 | Mission flow | 11 nodes; default **100%**, Fit **45%**, 1:1 **100%**; pan/wheel in graph units; disclosure 2 → `.l2` visible, 3 → `.l3` visible |
-| Guide | `docs/guide.html` **298,870 bytes**; data sha256 `86d55aaa4822…`; manifest v0.1.42 |
+| Guide | `docs/guide.html` **299,014 bytes**; data sha256 `86d55aaa4822…`; manifest v0.1.42 |
 | Docs | `docs-check` **PASS**: D-1..D-19, 1 warning (D-16: 8 `verified` rows tagged `DESIGN-MATH`); `docs:regen` PASS; `guide:check` PASS |
 | Security | CSP `script-src 'self' 'unsafe-inline'`; `manifest-src 'self'`; `connect-src 'self' https://benchlm.ai`; no analytics, no tracking cookies; only `oly_lang` + `oly_consent` in localStorage |
+| Repo | **24 root docs** (the gate set); **17 superseded docs** removed (ISSUES, KNOWN-ISSUES, HYGIENE + 14 deep dives); the mission is the manual |
 | Runtime | **83/83 suites green** (battery); **hygiene 13/13** |
 
 ## F0 canonical hygiene — v0.1.41, 2026-12-14

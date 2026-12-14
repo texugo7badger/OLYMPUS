@@ -42,7 +42,7 @@ chmod +x OLYMPUS-*.AppImage
 ./OLYMPUS-*.AppImage
 ```
 
-صرّح بالمزوّدين داخل OpenCode مرة واحدة (لا يوجد في OLYMPUS حقل API key): `olympus opencode` → `/connect` → OpenCode Go (خطة) أو OpenCode Zen (الدفع حسب الاستخدام). مسار التكلفة الصفرية هو **Local** — Ollama أو LM Studio أو vLLM أو llama.cpp أو أي نقطة نهاية متوافقة مع OpenAI ([LOCAL-LLM.md](LOCAL-LLM.md)).
+صرّح بالمزوّدين داخل OpenCode مرة واحدة (لا يوجد في OLYMPUS حقل API key): `olympus opencode` → `/connect` → OpenCode Go (خطة) أو OpenCode Zen (الدفع حسب الاستخدام). مسار التكلفة الصفرية هو **Local** — Ollama أو LM Studio أو vLLM أو llama.cpp أو أي نقطة نهاية متوافقة مع OpenAI ([the living guide](https://olympus.7badger.com/mission/)).
 
 ## الشاشات
 
@@ -104,7 +104,12 @@ v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next �
 
 ![Evidence](public/diagrams/testing.svg)
 
-**72 PASS / 0 FAIL / 0 declared skip** عبر 72 حزمة هي بوابة v0.1.17 المستقرة (37 علنية في استنساخ نظيف؛ الحزم المحلية تحتاج التطبيق/الخزنة الحية). بوابة v0.1.2 السابقة كانت 57/57. `npm run hygiene -- --battery` يشغّل البوابات التسع (typescript، lint، docs، i18n، strategy-sync، privacy، suite-manifest، audit-high، extension-audit). نجح اعتماد 100-hop الحتمي (100/100، p50/p95 189/225 ms)؛ soak الثماني ساعات **غير مطلوب**. اقتصاد الحملة يُقاس بـ `npm run cost:audit` (tokens/hop، cache hit، list value، الفاتورة غير معروفة) والوثائق محكومة بـ `npm run docs:check`. اقرأ [TESTING.md](TESTING.md) و[the living guide](https://olympus.7badger.com/mission).
+The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
+(43 public in a clean clone; the tracked-local suites need the live app/vault).
+`npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
+certification passed (100/100); the 8-hour soak is **not claimed**. Economics
+are measured by `npm run cost:audit` and the docs are gated by
+`npm run docs:check`. Read [the living guide](https://olympus.7badger.com/mission/).
 
 ## متجاوب بالتصميم
 
@@ -120,7 +125,7 @@ v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next �
 |---|---|---|---|---|---|---|---|
 | **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
 
-تتوطن أسماء الآلهة ومجالاتها أيضًا — *Apolo, Atena, Hefesto, Perséfone* بالبرتغالية؛ *Apollon, Athéna, Héphaïstos* بالفرنسية؛ *アポロン, アテナ* باليابانية. المفاتيح الناقصة ترتد إلى الإنجليزية، لذا لا يعرض قاموس جزئي فراغًا. الجدول الكامل ولغات الكلام في [LANGUAGES.md](LANGUAGES.md).
+تتوطن أسماء الآلهة ومجالاتها أيضًا — *Apolo, Atena, Hefesto, Perséfone* بالبرتغالية؛ *Apollon, Athéna, Héphaïstos* بالفرنسية؛ *アポロン, アテナ* باليابانية. المفاتيح الناقصة ترتد إلى الإنجليزية، لذا لا يعرض قاموس جزئي فراغًا. الجدول الكامل ولغات الكلام في [the living guide](https://olympus.7badger.com/mission/).
 
 ## الرفيق المحمول — الـ walk يغادر المكتب
 
@@ -184,9 +189,9 @@ v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next �
 | **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a `VibrationalSignature` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
 | **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
 | **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (`npm run cost:audit`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (`GATE.md`). |
+| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (the living guide). |
 | **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [EDITORS.md](EDITORS.md). |
+| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [the living guide](https://olympus.7badger.com/mission/). |
 | **Native Terminal** | Built-in `node-pty`/`xterm.js` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
 | **Warm Session** | One persistent `opencode serve` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
 | **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via `isomorphic-git`. |
@@ -234,11 +239,11 @@ v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next �
 
 **الاستراتيجيات المخصصة قابلة للتحرير.** أنشئ وحرّر وكرّر واحذف من Settings؛ بلا حد عددي ثابت؛ حدود USD/رموز شهرية اختيارية؛ كل نموذج يُتحقق منه مقابل المزوّدين المسجلين فعليًا في OpenCode. يبدأ Builder بالاستراتيجية **الحالية**، لذا لا يبدّل Start البسيط الإعداد الحي بالخطأ.
 
-**Local يعمل على عتادك.** يفحص OLYMPUS Ollama `:11434` وLM Studio `:1234` وvLLM `:8000` وllama.cpp `:8080` أو أي نقطة نهاية متوافقة مع OpenAI؛ ويرفض التطبيق مع جدول probe عندما لا يستجيب شيء. المتطلبات: tool calling + سياق ≥32k؛ انظر [LOCAL-LLM.md](LOCAL-LLM.md).
+**Local يعمل على عتادك.** يفحص OLYMPUS Ollama `:11434` وLM Studio `:1234` وvLLM `:8000` وllama.cpp `:8080` أو أي نقطة نهاية متوافقة مع OpenAI؛ ويرفض التطبيق مع جدول probe عندما لا يستجيب شيء. المتطلبات: tool calling + سياق ≥32k؛ انظر [the living guide](https://olympus.7badger.com/mission/).
 
 **حقيقة المسارات (v0.1.24).** OpenCode **2.4.5** مثبّت بعد البوابة المعزولة. تحقق probe حقيقي برمز واحد من DeepSeek V4.1 Flash وMiMo V2.6 Flash/Pro وHy3 وKimi K3/K3.1 Pro وGLM-5.3-Flash وGPT-6/5.6 Luna وHy4 Preview. **Gemini 4 Argon يعيد HTTP 404 عند المزوّد**؛ qwen3.8-flash/max وqwen3.7-plus وminimax-m3 تجيب “requires an API key” — ولا يُعطى أي منها دورًا. تعرض بطاقة Settings الخطة النشطة والخريطة التي ستعمل؛ ويقرأ جدول Cost النموذج المطبق فعليًا في `opencode.json`.
 
-انظر [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) للمصفوفة الكاملة لكل إله والحدود وStrategy Builder.
+انظر [the living guide](https://olympus.7badger.com/mission/) للمصفوفة الكاملة لكل إله والحدود وStrategy Builder.
 
 ## إلغاء التثبيت
 
@@ -252,28 +257,14 @@ bash scripts/install/uninstall.sh
 
 | المستند | الوصف |
 |----------|-------------|
-| [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
-| [EDITORS.md](EDITORS.md) | Supported external editors (Zed, VSCode, VSCodium, Cursor), per-OS install commands, Terminal Bridge protocol |
-| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | LLM strategy reference — GO plan strategies, Zen (private models), Local (your hardware), the Strategy Builder, demigod inheritance, switching strategies |
-| [BENCHMARKS.md](BENCHMARKS.md) | Eval harness (CI golden tasks) + always-on opt-in benchmark recording (real-world metrics), vault pruning policy |
-| [BRAIN-HEALTH.md](BRAIN-HEALTH.md) | The four brain pools, what Compact Brain vs the recycler does, the health score and the before/after benchmark |
-| [VOICE.md](VOICE.md) | The voice ladder (Chatterbox / Kokoro / edge-tts), licenses, per-god profiles and setup |
-| [LANGUAGES.md](LANGUAGES.md) | The eight locales, Arabic RTL coverage, speech locales and the honest mobile fallback |
-| [MOBILE.md](MOBILE.md) | The phone companion (/m), pairing, the tunnel and the security model |
-| [RESPONSIVE.md](RESPONSIVE.md) | Breakpoints, the phone/tablet/desktop/TV rules and performance mode |
-| [MEDIA.md](MEDIA.md) | The honest media & growth matrix — image lanes, hardware tiers, Craft app maturity, games/marketing pilot, guardrails |
-| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — how OLYMPUS achieves quality at low cost |
-| [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
-| [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
-| [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [the living guide](https://olympus.7badger.com/mission) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
-| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
-| [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |
-| [Discussions](https://github.com/texugo7badger/olympus/discussions) | Ideas and Q&A — the feedback channel after a launch post |
-| [CREDITS.md](CREDITS.md) | Open-source projects that make OLYMPUS possible |
-| [CLA.md](CLA.md) | Contributor License Agreement (required for all PRs) |
+| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
+| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
+| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
+| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
+| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
+| [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 
 ## الرخصة — AGPL-3.0-or-later
 

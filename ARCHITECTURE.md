@@ -10,7 +10,7 @@
 
 ## Overview
 
-OLYMPUS is a multi-agent AI workspace built on OpenCode. It runs as a standalone Electron desktop app with a built-in terminal (shared live with your IDE via the Terminal Bridge), an Editor Bridge launchpad (replaces the built-in Monaco editor — see [EDITORS.md](EDITORS.md)), and a 3D brain atlas that visualizes the entire agent fleet.
+OLYMPUS is a multi-agent AI workspace built on OpenCode. It runs as a standalone Electron desktop app with a built-in terminal (shared live with your IDE via the Terminal Bridge), an Editor Bridge launchpad (replaces the built-in Monaco editor — see [the living guide](https://olympus.7badger.com/mission/)), and a 3D brain atlas that visualizes the entire agent fleet.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -55,7 +55,7 @@ OLYMPUS does not ship a built-in code editor. Instead:
 - **Editor Bridge tab** (replaces the old IDE tab) — a launchpad that detects installed editors (Zed, VSCode, VSCodium, Cursor), lets the user pick one, and launches it on the active project. Also shows the Terminal Bridge status.
 - **Terminal Bridge** — a WebSocket server on `127.0.0.1:3740` (token-gated, token at `~/.olympus/terminal-bridge-token`) that exposes the in-app PTY sessions to any client that speaks the protocol — the `olympus terminal` CLI, your editor's built-in terminal, etc.
 
-See [EDITORS.md](EDITORS.md) for the full protocol reference + per-OS editor install commands.
+See [the living guide](https://olympus.7badger.com/mission/) for the full protocol reference + per-OS editor install commands.
 
 ---
 
@@ -224,7 +224,7 @@ campaign. Off is byte-identical to v0.1.3.
 pass (skills + knowledge), then `all` (instincts, patterns, cached docs).
 `GET /api/olympus/retrieval/reindex` exposes phase/progress/cache hits; a
 content-addressed embedding cache makes rebuilds cheap. See
-[RETRIEVAL.md](RETRIEVAL.md).
+[the living guide](https://olympus.7badger.com/mission/).
 
 ## Shell i18n (v0.1.5)
 
@@ -261,7 +261,7 @@ The foundation release adds a local hybrid index at `~/.olympus/retrieval.db`:
 - **RRF (k=60)** for rank fusion, with hard project/stack/kind/expiry filters;
 - **Context7 cache** so library docs become cited knowledge with a TTL.
 
-The index covers skills, knowledge notes, instincts, patterns and cached docs. It is content-hash incremental and hibernate-safe. Hop prompts receive a bounded `[OLYMPUS-RETRIEVAL]` block; the planner receives the same. Measured on this host: 1,032 chunks / 14.3 MB, P@5 100% vs 73% FTS-only, hybrid p95 235–286 ms. Full contract: [RETRIEVAL.md](RETRIEVAL.md).
+The index covers skills, knowledge notes, instincts, patterns and cached docs. It is content-hash incremental and hibernate-safe. Hop prompts receive a bounded `[OLYMPUS-RETRIEVAL]` block; the planner receives the same. Measured on this host: 1,032 chunks / 14.3 MB, P@5 100% vs 73% FTS-only, hybrid p95 235–286 ms. Full contract: [the living guide](https://olympus.7badger.com/mission/).
 
 ---
 
@@ -300,9 +300,9 @@ plugins were retired in #188/#189 — v2 covers them natively):
 | Review tools | 3 (design-review, integration-review, deploy-review) |
 | Hooks | 13 in the Olympus overlay (+ router/dynamic-context hooks) |
 | LLM strategies | 4 plan-aware GO tiers (`go-ultra`/`go-quality`/`go-balanced`/`go-budget`, each with a GO and a GO Plus map) + 3 ZEN PAYG tiers with USD/token caps + `local` + `custom-*` (`go-max-quality` is a hidden legacy alias; the free tier is retired) |
-| Media & Growth | `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault; Craft apps carry their real maturity labels (see MEDIA.md) |
-| LLM providers | 4 registered (OpenCode GO, OpenCode Zen, OpenRouter free, NVIDIA Build free; the free tier is retired as a strategy) — see [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) |
-| Supported external editors | 4 (Zed, VSCode, VSCodium, Cursor) — see [EDITORS.md](EDITORS.md) |
+| Media & Growth | `GET /api/olympus/media` probes GPU/VRAM/RAM/ComfyUI and labels every modality; `POST /api/olympus/media/pack` generates 1–4 assets through the free/BYOK ladder into the Media Vault; Craft apps carry their real maturity labels (see the living guide) |
+| LLM providers | 4 registered (OpenCode GO, OpenCode Zen, OpenRouter free, NVIDIA Build free; the free tier is retired as a strategy) — see [the living guide](https://olympus.7badger.com/mission/) |
+| Supported external editors | 4 (Zed, VSCode, VSCodium, Cursor) — see [the living guide](https://olympus.7badger.com/mission/) |
 | Terminal Bridge port | 3740 (token-gated, 127.0.0.1 only) |
 | Eval | 15 retrieval queries + 5 golden tasks (see [BENCHMARKS.md](BENCHMARKS.md)) |
 | Telemetry logs | 3 (activity feed, short-circuit log, benchmark log) |

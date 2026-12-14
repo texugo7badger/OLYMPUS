@@ -124,5 +124,5 @@
 <line x1="60" y1="940" x2="1740" y2="940" stroke="#D4A574" stroke-opacity="0.12" />
 <text x="60" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#8A93A6">OLYMPUS v0.1.42 · Estimates are labeled; the invoice is unknown.</text>
 <text x="1740" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" fill="#D4A574" text-anchor="end">OpenCode v2 is the base; OLYMPUS is the layer on top.</text>
-<text x="60" y="988" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#5F6773">Sources: CHANGELOG.md · MEDIA.md · MODEL-STRATEGIES.md · TOKEN-ECONOMY.md · live AIME telemetry</text>
+<text x="60" y="988" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" fill="#5F6773">Sources: CHANGELOG.md · the living guide · TOKEN-ECONOMY.md · live AIME telemetry</text>
 </svg>

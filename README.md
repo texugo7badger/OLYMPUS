@@ -62,7 +62,7 @@ On first run, connect a provider inside OpenCode (OLYMPUS has no API-key
 field): `olympus opencode` → `/connect` → **OpenCode Go** (plan) or
 **OpenCode Zen** (pay-as-you-go). The zero-cost path is **Local** — Ollama,
 LM Studio, vLLM, llama.cpp or any OpenAI-compatible endpoint
-([LOCAL-LLM.md](LOCAL-LLM.md)).
+([the living guide](https://olympus.7badger.com/mission/)).
 
 ## Screens
 
@@ -120,8 +120,9 @@ Arabic, a privacy banner and a `/privacy/` page with no analytics. The mission
 guide aligns with the landing (orbit mark, flat active states, no gradient
 text) and its Flow viewer gains a working camera: 100% by default, Fit/1:1,
 +/−, percentage and pan/wheel, with the disclosure levels wired. The repo
-dropped ISSUES.md, KNOWN-ISSUES.md and HYGIENE.md; the guide and GitHub are the
-source. Runtime 83/83; hygiene 13/13.
+dropped 17 superseded docs (ISSUES, KNOWN-ISSUES, HYGIENE and 14 deep dives);
+the root keeps the 24-doc gate set and the mission is the manual. Runtime 83/83;
+hygiene 13/13.
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
@@ -162,7 +163,7 @@ The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
 `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
 certification passed (100/100); the 8-hour soak is **not claimed**. Economics
 are measured by `npm run cost:audit` and the docs are gated by
-`npm run docs:check`. Read [TESTING.md](TESTING.md) and [the living guide](https://olympus.7badger.com/mission).
+`npm run docs:check`. Read [the living guide](https://olympus.7badger.com/mission/).
 
 ## Responsive by design
 
@@ -177,7 +178,7 @@ hardware. Details in [RESPONSIVE.md](RESPONSIVE.md).
 Eight locales — English, Português, Español, Français, Deutsch, 日本語, 中文
 and العربية (first-class RTL). The language applies to the chrome, the
 terminal, the projects and the gods' replies; missing keys fall back to
-English. Full table in [LANGUAGES.md](LANGUAGES.md).
+English. Full table in [the living guide](https://olympus.7badger.com/mission/).
 
 ## Mobile companion — the walk leaves the desk
 
@@ -217,7 +218,7 @@ They speak through the free `edge-tts` lane — ten distinct neural voices in
 the selected language, no API key. They listen through local
 `faster-whisper` (audio never leaves the machine for STT). Apollo is warm and
 measured, Hephaestus deep and slow, Hermes quick and light. Requirements and
-the honest fallback: [VOICE.md](VOICE.md).
+the honest fallback: [the living guide](https://olympus.7badger.com/mission/).
 
 ## Key Features
 
@@ -231,7 +232,7 @@ the honest fallback: [VOICE.md](VOICE.md).
 | **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`: seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
 | **Hop runtime** | A deterministic spine walks small hops with artifacts on disk; verification costs 0 LLM tokens; a park resumes from the last unfinished hop. |
 | **Multi-project** | Independent project tabs, strategies, terminals and cost. The Capacity Advisor caps at 1 active + 1 background walk and 1 preview. |
-| **Editor Bridge** | No built-in editor — OLYMPUS launches your IDE (Zed, VSCode, VSCodium, Cursor) and shares the live terminal via a token-gated bridge. See [EDITORS.md](EDITORS.md). |
+| **Editor Bridge** | No built-in editor — OLYMPUS launches your IDE (Zed, VSCode, VSCodium, Cursor) and shares the live terminal via a token-gated bridge. See [the living guide](https://olympus.7badger.com/mission/). |
 | **Warm session** | One persistent `opencode serve` per app run: the first message cold-starts it, every following message reuses the server and session. |
 
 ## The Pantheon
@@ -270,7 +271,7 @@ more than 2 walks). ZEN is pay-as-you-go with explicit USD/token ceilings.
 Custom strategies are editable and validated against the providers registered
 in OpenCode. Local runs on Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`,
 llama.cpp `:8080` or any OpenAI-compatible endpoint. See
-[MODEL-STRATEGIES.md](MODEL-STRATEGIES.md).
+[the living guide](https://olympus.7badger.com/mission/).
 
 ## Uninstall
 
@@ -284,17 +285,13 @@ bash scripts/install/uninstall.sh
 
 | Document | Description |
 |----------|-------------|
-| [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
-| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — dispatch + the hop runtime |
-| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | GO/Zen/Local strategies, the Strategy Builder, demigod inheritance |
-| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — what is measured and what is still design intent |
-| [TESTING.md](TESTING.md) · [the living guide](https://olympus.7badger.com/mission) | Test strategy, the stable gate, the zero-error gate of record |
-| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion, pairing, the tunnel, breakpoints |
-| [VOICE.md](VOICE.md) · [LANGUAGES.md](LANGUAGES.md) | Voice ladder and the eight locales |
-| [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
-| [STABILITY.md](STABILITY.md) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | Stability history and every declared limit |
-| [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | Security policy and how to contribute |
+| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
+| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
+| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
+| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
+| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 
 ## License — AGPL-3.0-or-later
