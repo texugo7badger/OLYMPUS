@@ -107,10 +107,11 @@ run('D-30-07 OpenDesign is absent from every live MCP config', () => {
 });
 
 run('D-30-08 the retirement is documented with the reason', () => {
-  const mcp = read('MCP.md');
-  assert.match(mcp, /retired in v0\.1\.30/);
-  assert.match(mcp, /OD_DAEMON_URL/);
-  assert.doesNotMatch(mcp, /`nakkas`, `shadcn`, `opendesign`/);
+  const credits = read('CREDITS.md');
+  const notes = read('public/patch-notes.json');
+  assert.match(credits, /retired in v0\.1\.30/);
+  assert.match(notes, /OD_DAEMON_URL/);
+  assert.doesNotMatch(notes, /`nakkas`, `shadcn`, `opendesign`/);
 });
 
 run('D-30-09 the static design references were not thrown away', () => {
