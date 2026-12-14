@@ -1,14 +1,12 @@
 # OLYMPUS Roadmap
 
-**v0.1.42 is the current release** (2026-12-14) — landing v2 and mission
-alignment: a complete install lane for Linux, Windows via WSL2 and macOS via a
-Linux VM; the latest release and patch notes on the front door; eight
-languages with RTL Arabic; a privacy page with no analytics; the Flow viewer
-camera and disclosure fixes; the repo pruned to the guide and the gates; and
-the stale branches removed. Evidence: hygiene 13/13, battery 83/83, the guide
-manifest hash and the live probes of `/`, `/mission/` and `/privacy/`. Linux
-x86_64 remains the only shipping lane (Windows and macOS are documented
-routes, not native builds).
+**v0.1.43 is the current release** (2026-12-14) — the minimal shell:
+four primary nav items plus Gods/More flyouts, a quieter status bar, six
+shared themes (OLYMPUS, Vampire, Celestial, Paper, Bloom, Mint), the flat
+brand mark, the verified install/auth wizard and the open-data bundle
+(JSON/gzip/Brotli with SHA-256). App shell phase 2 is underway; Provider
+Registry moved to v0.1.44. Evidence: hygiene 13/13, battery 83/83, live
+`/data` 200 with gzip/br headers.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -22,14 +20,15 @@ the post-v0.1.0 community work.
 | v0.1.40 | — | measured baseline: walker 100/100, GO guard, SRI, VaultBrain, Apollo panel | state measured and published | all | measured |
 | v0.1.41 | S1 | F0: canonical VERSION + deterministic doc regenerator + divergence CI + menu and dead-lane audit | 0 divergent docs · 0 assigned lanes 404 · 24/24 menu items declared · 2 strategy-only lanes flagged | E2/hygiene | measured |
 | v0.1.42 | S1 | F0b: landing v2 + bare-machine installers + repo prune + mission flow/disclosure | 8-language landing · Linux/WSL2/macOS-VM install · flow 100%/Fit/1:1 · privacy page · hygiene 13/13 | E2/hygiene | measured |
-| v0.1.43 | S1 | Provider Registry + Entitlement Ledger (three states) + GitHub MCP + filesystem MCP + leaderboard ingest | 3 simulated subscriptions with correct states · unknown never unlimited | E1 | planned |
-| v0.1.44 | S1 | Chamber of Limits (P0-4) + per-subscription caps + degradation ladder + live budget panel | 3-subscription campaign: 0 dead hops · auditable degradation | E1/P0-4 | planned |
-| v0.1.45 | S1 | Budget Broker: per-phase reserve + 80% breaker + visible Economy Mode | no campaign exceeds cap · review never left without quota | E1 | planned |
-| v0.1.46 | S1 | olympus.json + builds/*.json as full policy + hash in go-plan.json | build reproducible by hash · preset requiring a missing subscription does not install | E1/E3 | planned |
-| v0.1.47 | S1 | provider disconnection test mid-campaign | pause with state · resume without duplicate writes or budget excess | E1/E2 | planned |
-| v0.1.48 | S1 | verification/budget library (P1-2) with per-lap odometer | per-cycle cost report · E2 proven under the new policy | E2/E1 | planned |
-| v0.1.49 | S1 | visible-thinking protocol: per-stage events + 7 blocks + 3 disclosure levels | every stage emits a readable plan paragraph | E4 | planned |
-| v0.1.50 | S1 | C6 narrative router + critical checkpoints — closes Sprint 1 | ≤2 interruptions per typical walk | E3/E4 | planned |
+| v0.1.43 | S1 | minimal shell: 4 primary nav + Gods/More flyouts, quiet status bar, 6 themes, flat mark, open data | 4 primary nav · 6 themes · /data br 31.8 KB · hygiene 13/13 | E2/hygiene | measured |
+| v0.1.44 | S1 | Provider Registry + Entitlement Ledger (three states) + GitHub MCP + filesystem MCP + leaderboard ingest | 3 simulated subscriptions with correct states · unknown never unlimited | E1 | planned |
+| v0.1.45 | S1 | Chamber of Limits (P0-4) + per-subscription caps + degradation ladder + live budget panel | 3-subscription campaign: 0 dead hops · auditable degradation | E1/P0-4 | planned |
+| v0.1.46 | S1 | Budget Broker: per-phase reserve + 80% breaker + visible Economy Mode | no campaign exceeds cap · review never left without quota | E1 | planned |
+| v0.1.47 | S1 | olympus.json + builds/*.json as full policy + hash in go-plan.json | build reproducible by hash · preset requiring a missing subscription does not install | E1/E3 | planned |
+| v0.1.48 | S1 | provider disconnection test mid-campaign | pause with state · resume without duplicate writes or budget excess | E1/E2 | planned |
+| v0.1.49 | S1 | verification/budget library (P1-2) with per-lap odometer | per-cycle cost report · E2 proven under the new policy | E2/E1 | planned |
+| v0.1.50 | S1 | visible-thinking protocol: per-stage events + 7 blocks + 3 disclosure levels | every stage emits a readable plan paragraph | E4 | planned |
+| v0.1.51 | S1 | C6 narrative router + critical checkpoints — closes Sprint 1 | ≤2 interruptions per typical walk | E3/E4 | planned |
 | v0.1.55 | S2 | P0-2 deterministic AGENTS.md generator with hash and timestamp | external agent executes a real task with only the generated file | E2/port | planned |
 | v0.1.60 | S2 | P0-1 SKILL.md adapter on all skills + P0-3 VaultBrain as MCP + document skills | external MCP client reads/writes without breaking E1/E2 | E1/E3/ports | planned |
 | v0.1.70 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |

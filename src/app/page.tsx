@@ -831,7 +831,7 @@ export default function OlympusWorkspace() {
           progress={Math.min(0.96, (windowLoaded ? 0.3 : 0.08) + (dataReady ? 0.34 : 0) + (sseConnected ? 0.2 : 0) + (pendingPanels === 0 ? 0.12 : 0))}
         />
       )}
-      <StatusBar health={brainHealth ?? health} />
+      <StatusBar />
       <ProjectTabs />
       <ProjectRestoreNotice />
 

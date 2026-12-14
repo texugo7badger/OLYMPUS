@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.42 · README.de.md</sub>
+<sub>OLYMPUS v0.1.43 · README.de.md</sub>
 
-> **v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+> **v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
 >
 > [Den lebenden Guide öffnen →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemes
 
 ## Neueste Version
 
-**v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+**v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
 
 Vollständige Historie: [CHANGELOG.md](CHANGELOG.md). Die Mission trägt das gemessene Detail.
 

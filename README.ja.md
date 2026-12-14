@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.42 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.43 · README.ja.md</sub>
 
-> **v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+> **v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+**v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
 
 完全な履歴: [CHANGELOG.md](CHANGELOG.md)。測定の詳細はミッションにあります。
 

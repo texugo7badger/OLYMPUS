@@ -2,6 +2,37 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.43] — 2026-12-14
+
+### Changed — the minimal shell
+
+- **Activity bar:** four primary destinations (Brain, Intelligence, Cost,
+  Benchmarks) plus a **Gods** flyout and a **More** flyout. The old 10 nav
+  icons and 10 god icons no longer occupy the rail at once.
+- **Status bar:** the brain metric wall (instincts/skills/agents/confidence)
+  and the secondary launchers moved out of the bar. A single **More** menu
+  holds Compact Brain, Follow Agent, Studio, Mobile, Talent, diagnostics and
+  patch notes; the bar keeps the project, run-state, cost, SSE, APIs and
+  window controls.
+- **Flat surfaces:** no decorative gradient in the activity bar, no backdrop
+  blur on the mission top bar, flat gold buttons and `--on-accent` tokens.
+- **Six shared themes:** OLYMPUS (official), Vampire, Celestial, Paper, Bloom
+  and Mint. The landing and the mission use the same selector, palette and
+  persisted `oly_theme`.
+- **One brand mark:** flat gold peak, two rings and three dots across the
+  site, README header, Electron ICO/PNG icons, favicons and the themed mark.
+- **Open data:** `scripts/data-bundle.mjs` extracts the guide DTA block,
+  verifies gzip/Brotli/JSON round-trips before writing, and publishes
+  `/data/olympus.json`, `.json.gz`, `.json.br` and a SHA-256 manifest.
+- **Install/auth:** the pinned download shows size and SHA-256; the auth flow
+  is `olympus opencode` → `/connect` → close → open OLYMPUS.
+
+### Evidence
+
+- App shell: tsc and lint green; hygiene 13/13.
+- Landing/mission: six themes, 4-step auth, `/data` 200 with gzip/br headers.
+- Battery 83/83; docs D-1..D-19 (D-16 remains the documented warning).
+
 ## [v0.1.42] — 2026-12-14
 
 ### Added — the public door, in eight languages

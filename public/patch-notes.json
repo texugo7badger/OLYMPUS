@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T02:27:29Z",
-  "current": "0.1.42",
+  "updatedAt": "2026-12-14T04:13:54Z",
+  "current": "0.1.43",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.43",
+      "date": "2026-12-14",
+      "title": "Minimal Shell & Six Themes",
+      "highlights": [
+        "The app shell is minimal: four primary nav items, Gods and More flyouts, a quieter status bar; no decorative gradient or metric wall.",
+        "Six themes shared by the landing and the mission: OLYMPUS, Vampire, Celestial, Paper, Bloom and Mint.",
+        "One flat gold mark across the site, README header, Electron icons and favicons; the themed favicon follows the palette.",
+        "The install wizard has a pinned direct download with SHA-256 and the real auth flow: olympus opencode -> /connect -> close -> open OLYMPUS.",
+        "Open data: /data/olympus.json, gzip and Brotli, verified round-trip before writing, with a SHA-256 manifest.",
+        "Gates: hygiene 13/13, battery 83/83, docs D-1..D-19 (D-16 remains the documented warning)."
+      ]
+    },
     {
       "version": "0.1.42",
       "date": "2026-12-14",
