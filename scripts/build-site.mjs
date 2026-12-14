@@ -63,6 +63,7 @@ const dlOptions = releaseList.map((r) => `<option value="${esc(r.url)}" data-ver
 rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'mission'), { recursive: true });
 mkdirSync(path.join(out, 'privacy'), { recursive: true });
+mkdirSync(path.join(out, '.well-known'), { recursive: true });
 
 let landing = read('landing/index.html');
 landing = landing
@@ -107,6 +108,7 @@ for (const [from, to] of [
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
   ['public/releases.json', 'releases.json'],
+  ['public/.well-known/security.txt', '.well-known/security.txt'],
 ]) {
   cpSync(path.join(root, from), path.join(out, to));
 }
