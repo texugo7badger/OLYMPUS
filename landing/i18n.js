@@ -349,8 +349,42 @@
     }
   };
   W.en.foot_data='Data'; W.pt.foot_data='Dados'; W.es.foot_data='Datos'; W.fr.foot_data='Données'; W.de.foot_data='Daten'; W.ja.foot_data='データ'; W.zh.foot_data='数据'; W.ar.foot_data='البيانات';
+  var FLOW = {
+    en: { auth_step1: 'Run olympus opencode', auth_step2: 'Connect with /connect', auth_step3: 'Close OpenCode', auth_step4: 'Open OLYMPUS',
+      auth_go_p: 'In OpenCode, run /connect and connect OpenCode Go. Close OpenCode, then open OLYMPUS.',
+      auth_zen_p: 'In OpenCode, run /connect and connect OpenCode Zen. Close OpenCode, then open OLYMPUS.',
+      auth_local_p: 'No subscription: install Ollama, LM Studio, vLLM or llama.cpp and choose Local in OLYMPUS. There is no account to connect.' },
+    pt: { auth_step1: 'Execute olympus opencode', auth_step2: 'Conecte com /connect', auth_step3: 'Feche o OpenCode', auth_step4: 'Abra o OLYMPUS',
+      auth_go_p: 'No OpenCode, rode /connect e conecte o OpenCode Go. Feche o OpenCode e abra o OLYMPUS.',
+      auth_zen_p: 'No OpenCode, rode /connect e conecte o OpenCode Zen. Feche o OpenCode e abra o OLYMPUS.',
+      auth_local_p: 'Sem assinatura: instale Ollama, LM Studio, vLLM ou llama.cpp e escolha Local no OLYMPUS. Não há conta para conectar.' },
+    es: { auth_step1: 'Ejecuta olympus opencode', auth_step2: 'Conecta con /connect', auth_step3: 'Cierra OpenCode', auth_step4: 'Abre OLYMPUS',
+      auth_go_p: 'En OpenCode, ejecuta /connect y conecta OpenCode Go. Cierra OpenCode y abre OLYMPUS.',
+      auth_zen_p: 'En OpenCode, ejecuta /connect y conecta OpenCode Zen. Cierra OpenCode y abre OLYMPUS.',
+      auth_local_p: 'Sin suscripción: instala Ollama, LM Studio, vLLM o llama.cpp y elige Local en OLYMPUS. No hay cuenta que conectar.' },
+    fr: { auth_step1: 'Lancez olympus opencode', auth_step2: 'Connectez avec /connect', auth_step3: 'Fermez OpenCode', auth_step4: 'Ouvrez OLYMPUS',
+      auth_go_p: 'Dans OpenCode, lancez /connect et connectez OpenCode Go. Fermez OpenCode, puis ouvrez OLYMPUS.',
+      auth_zen_p: 'Dans OpenCode, lancez /connect et connectez OpenCode Zen. Fermez OpenCode, puis ouvrez OLYMPUS.',
+      auth_local_p: "Sans abonnement : installez Ollama, LM Studio, vLLM ou llama.cpp et choisissez Local dans OLYMPUS. Aucun compte à connecter." },
+    de: { auth_step1: 'olympus opencode starten', auth_step2: 'Mit /connect verbinden', auth_step3: 'OpenCode schließen', auth_step4: 'OLYMPUS öffnen',
+      auth_go_p: 'Führe in OpenCode /connect aus und verbinde OpenCode Go. Schließe OpenCode und öffne OLYMPUS.',
+      auth_zen_p: 'Führe in OpenCode /connect aus und verbinde OpenCode Zen. Schließe OpenCode und öffne OLYMPUS.',
+      auth_local_p: 'Kein Abo: installiere Ollama, LM Studio, vLLM oder llama.cpp und wähle Lokal in OLYMPUS. Es gibt kein Konto zu verbinden.' },
+    ja: { auth_step1: 'olympus opencode を実行', auth_step2: '/connect で接続', auth_step3: 'OpenCode を閉じる', auth_step4: 'OLYMPUS を開く',
+      auth_go_p: 'OpenCode で /connect を実行し、OpenCode Go を接続します。OpenCode を閉じて OLYMPUS を開きます。',
+      auth_zen_p: 'OpenCode で /connect を実行し、OpenCode Zen を接続します。OpenCode を閉じて OLYMPUS を開きます。',
+      auth_local_p: 'サブスクなし：Ollama、LM Studio、vLLM、llama.cpp をインストールし、OLYMPUS で Local を選択します。接続するアカウントはありません。' },
+    zh: { auth_step1: '运行 olympus opencode', auth_step2: '用 /connect 连接', auth_step3: '关闭 OpenCode', auth_step4: '打开 OLYMPUS',
+      auth_go_p: '在 OpenCode 中运行 /connect 并连接 OpenCode Go。关闭 OpenCode，然后打开 OLYMPUS。',
+      auth_zen_p: '在 OpenCode 中运行 /connect 并连接 OpenCode Zen。关闭 OpenCode，然后打开 OLYMPUS。',
+      auth_local_p: '无订阅：安装 Ollama、LM Studio、vLLM 或 llama.cpp，并在 OLYMPUS 中选择 Local。无需连接账户。' },
+    ar: { auth_step1: 'شغّل olympus opencode', auth_step2: 'اتصل عبر /connect', auth_step3: 'أغلق OpenCode', auth_step4: 'افتح OLYMPUS',
+      auth_go_p: 'داخل OpenCode، شغّل /connect واربط OpenCode Go. أغلق OpenCode ثم افتح OLYMPUS.',
+      auth_zen_p: 'داخل OpenCode، شغّل /connect واربط OpenCode Zen. أغلق OpenCode ثم افتح OLYMPUS.',
+      auth_local_p: 'بلا اشتراك: ثبّت Ollama أو LM Studio أو vLLM أو llama.cpp واختر Local في OLYMPUS. لا يوجد حساب لربطه.' }
+  };
   var I = { en: EN, pt: PT, es: ES, fr: FR, de: DE, ja: JA, zh: ZH, ar: AR };
-  Object.keys(W).forEach(function(l){ if(I[l]) Object.keys(W[l]).forEach(function(k){ I[l][k]=W[l][k]; }); });
+  [W,FLOW].forEach(function(obj){ Object.keys(obj).forEach(function(l){ if(I[l]) Object.keys(obj[l]).forEach(function(k){ I[l][k]=obj[l][k]; }); }); });
   var current = 'en';
   function detect() {
     try {
