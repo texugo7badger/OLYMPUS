@@ -69,14 +69,14 @@ export async function probeVoiceEngines(force = false): Promise<VoiceEngineStatu
       available: chatterbox,
       detail: chatterbox ? 'sidecar answering on :4123' : 'sidecar not running (probe :4123/health)',
       license: 'MIT', languages: '23+', cloning: true, emotion: true,
-      setup: 'pip install chatterbox-tts && uvicorn app.main:app --port 4123 (see VOICE.md)',
+      setup: 'pip install chatterbox-tts && uvicorn app.main:app --port 4123 (see the living guide)',
     },
     {
       id: 'kokoro', label: 'Kokoro 82M',
       available: kokoro,
       detail: kokoro ? 'python package present' : 'python package missing (import kokoro)',
       license: 'Apache-2.0', languages: '8', cloning: false, emotion: false,
-      setup: 'pip install kokoro (CPU-friendly; see VOICE.md)',
+      setup: 'pip install kokoro (CPU-friendly; see the living guide)',
     },
     {
       id: 'edge', label: 'edge-tts (free neural)',

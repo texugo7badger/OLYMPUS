@@ -1,9 +1,26 @@
 # OLYMPUS Benchmarks + Eval Harness
 
-> Release stamp: v0.1.41 · content v0.1.40 · guide 02baacfe · 2026-12-14
+> Release stamp: v0.1.42 · content v0.1.40 · guide 86d55aaa · 2026-12-14
 
 ![Benchmarks](public/diagrams/benchmarks.svg)
 
+
+## Landing v2 & mission alignment — v0.1.42, 2026-12-14
+
+**Measured on this host, this release.** The front door is generated, not
+hand-maintained: `build-site.mjs` injects VERSION, the stable battery, the
+hygiene score and the current patch notes, then copies the mission and the
+privacy page.
+
+| Signal | Measured |
+|---|---|
+| Landing | 8 locales (en, pt-BR, es, fr, de, ja, zh, ar) with RTL Arabic; install tabs for Linux, WSL2 and a macOS Linux VM; latest release + patch notes; `/privacy/` 200 |
+| Mission flow | 11 nodes; default **100%**, Fit **45%**, 1:1 **100%**; pan/wheel in graph units; disclosure 2 → `.l2` visible, 3 → `.l3` visible |
+| Guide | `docs/guide.html` **299,014 bytes**; data sha256 `86d55aaa4822…`; manifest v0.1.42 |
+| Docs | `docs-check` **PASS**: D-1..D-19, 1 warning (D-16: 8 `verified` rows tagged `DESIGN-MATH`); `docs:regen` PASS; `guide:check` PASS |
+| Security | CSP `script-src 'self' 'unsafe-inline'`; `manifest-src 'self'`; `connect-src 'self' https://benchlm.ai`; no analytics, no tracking cookies; only `oly_lang` + `oly_consent` in localStorage |
+| Repo | **24 root docs** (the gate set); **17 superseded docs** removed (ISSUES, KNOWN-ISSUES, HYGIENE + 14 deep dives); the mission is the manual |
+| Runtime | **83/83 suites green** (battery); **hygiene 13/13** |
 
 ## F0 canonical hygiene — v0.1.41, 2026-12-14
 
@@ -12,7 +29,7 @@ numbers below are the release gates, not a model benchmark.
 
 | Signal | Measured |
 |---|---|
-| Guide | `docs/guide.html` **296,079 bytes**; data sha256 `02baacfede36…`; 22-line Pages workflow; static Vercel project (`olympus-guide`) |
+| Guide | `docs/guide.html` **297,708 bytes** (historical); data sha256 `02baacfede36…`; 22-line Pages workflow; static Vercel project (`olympus`) |
 | Docs divergence | `docs-check` **PASS**: 19 checks (D-1..D-19), **0 FAIL**, 1 warning (D-16: 8 `verified` rows tagged `DESIGN-MATH`) |
 | Menu | **11** guide views + **12** app panes + **1** modal = **24**; **0 undeclared**; 2 views have no number-key shortcut (Tab still works) |
 | Lanes | **386** ids in the OpenCode **v2.5.1** catalogue; **7** assigned; **0 assigned 404**; 2 strategy-only lanes absent (`hy3`, `hy4-preview`) |

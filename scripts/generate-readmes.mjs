@@ -32,6 +32,8 @@ const LANGS = [
   { code: 'ar', native: 'العربية', file: 'README.ar.md' },
 ];
 
+const LATEST = `v0.1.42 — Landing v2 and mission alignment. The front door carries the full install lane (Linux AppImage; Windows via WSL2; macOS via a Linux VM), the latest release with patch notes, eight languages with RTL Arabic, a privacy page and a dismissible notice with no analytics. The mission aligns with the landing and its Flow viewer is fixed (100%, Fit, 1:1, pan/wheel, disclosure 1/2/3). Runtime 83/83; hygiene 13/13.`;
+
 const INSTALL = '```bash\ngit clone https://github.com/texugo7badger/olympus.git\ncd olympus\nnpm install\nnpm run build:app\nnpm start\n```';
 const APPIMAGE = '```bash\nchmod +x OLYMPUS-*.AppImage\n./OLYMPUS-*.AppImage\n```';
 
@@ -40,9 +42,9 @@ const FEATURES_ROWS = `| **10 Gods** | Apollo (primary) + Atlas (orchestration) 
 | **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a \`VibrationalSignature\` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
 | **VaultBrain v3.0** | Self-curating brain at \`~/OLYMPUS-VAULT/05_Auto_Learning/\`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
 | **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (\`npm run cost:audit\`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. \`[DESIGN]\` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (\`GATE.md\`). |
+| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. \`[DESIGN]\` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (\`the living guide\`). |
 | **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use \`olympus terminal\` in any editor to attach. See [EDITORS.md](EDITORS.md). |
+| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use \`olympus terminal\` in any editor to attach. See [the living guide](https://olympus.7badger.com/mission/). |
 | **Native Terminal** | Built-in \`node-pty\`/\`xterm.js\` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
 | **Warm Session** | One persistent \`opencode serve\` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
 | **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via \`isomorphic-git\`. |`;
@@ -64,28 +66,14 @@ const STRATEGY_ROWS = `| \`go-eco\` (default) | Apollo DeepSeek V4.1 Flash · At
 | \`go-quality\` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
 | \`go-ultra\` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |`;
 
-const DOCS_ROWS = `| [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
-| [EDITORS.md](EDITORS.md) | Supported external editors (Zed, VSCode, VSCodium, Cursor), per-OS install commands, Terminal Bridge protocol |
-| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | LLM strategy reference — GO plan strategies, Zen (private models), Local (your hardware), the Strategy Builder, demigod inheritance, switching strategies |
-| [BENCHMARKS.md](BENCHMARKS.md) | Eval harness (CI golden tasks) + always-on opt-in benchmark recording (real-world metrics), vault pruning policy |
-| [BRAIN-HEALTH.md](BRAIN-HEALTH.md) | The four brain pools, what Compact Brain vs the recycler does, the health score and the before/after benchmark |
-| [VOICE.md](VOICE.md) | The voice ladder (Chatterbox / Kokoro / edge-tts), licenses, per-god profiles and setup |
-| [LANGUAGES.md](LANGUAGES.md) | The eight locales, Arabic RTL coverage, speech locales and the honest mobile fallback |
-| [MOBILE.md](MOBILE.md) | The phone companion (/m), pairing, the tunnel and the security model |
-| [RESPONSIVE.md](RESPONSIVE.md) | Breakpoints, the phone/tablet/desktop/TV rules and performance mode |
-| [MEDIA.md](MEDIA.md) | The honest media & growth matrix — image lanes, hardware tiers, Craft app maturity, games/marketing pilot, guardrails |
-| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — how OLYMPUS achieves quality at low cost |
-| [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
-| [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
-| [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
-| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
-| [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |
-| [Discussions](https://github.com/texugo7badger/olympus/discussions) | Ideas and Q&A — the feedback channel after a launch post |
-| [CREDITS.md](CREDITS.md) | Open-source projects that make OLYMPUS possible |
-| [CLA.md](CLA.md) | Contributor License Agreement (required for all PRs) |`;
+const DOCS_ROWS = `| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
+| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
+| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
+| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
+| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
+| [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |`;
 
 const THEMES_GRID = `| | | |
 |---|---|---|
@@ -253,7 +241,7 @@ function readme(code) {
 
 <sub>OLYMPUS v${VERSION} · README.${code}.md</sub>
 
-> **${t.latest}**
+> **${LATEST}**
 
 ## ${t.quickTitle}
 
@@ -305,7 +293,7 @@ ${t.economyP}
 
 ## ${t.latestTitle}
 
-${t.latest}
+${LATEST}
 
 ## ${t.archTitle}
 

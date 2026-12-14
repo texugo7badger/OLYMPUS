@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * build-site.mjs — v0.1.41: the public static site (landing + mission).
+ * build-site.mjs — v0.1.42: the public static site (landing + mission).
  *
  * One host: olympus.7badger.com
  *   /          landing (landing/index.html)
@@ -38,22 +38,48 @@ const hygieneScore = hygieneGates.length
   : '—';
 const today = new Date().toISOString().slice(0, 10);
 
+// The landing carries the current release in the loader and the download card.
+const patch = readJson('public/patch-notes.json');
+const release = Array.isArray(patch?.releases) ? patch.releases[0] : null;
+const patchVersion = String(patch?.current || release?.version || version).replace(/^v/, '');
+const patchTitle = release?.title || 'The living machine';
+const patchNote = Array.isArray(release?.highlights) ? release.highlights[0] : '';
+const patchUrl = `https://github.com/texugo7badger/OLYMPUS/releases/tag/v${patchVersion}`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'mission'), { recursive: true });
+mkdirSync(path.join(out, 'privacy'), { recursive: true });
 
 let landing = read('landing/index.html');
 landing = landing
   .replaceAll('{{VERSION}}', version)
   .replaceAll('{{BATTERY}}', battery)
-  .replaceAll('{{HYGIENE}}', hygieneScore);
+  .replaceAll('{{HYGIENE}}', hygieneScore)
+  .replaceAll('{{PATCH_VERSION}}', patchVersion)
+  .replaceAll('{{PATCH_TITLE}}', esc(patchTitle))
+  .replaceAll('{{PATCH_NOTE}}', esc(patchNote))
+  .replaceAll('{{PATCH_URL}}', patchUrl);
 writeFileSync(path.join(out, 'index.html'), landing);
 
+// The deployed mission always names the release, even if the source guide is
+// stamped later in the release lane. The data block remains the source of truth.
+let mission = read('docs/guide.html').replace(
+  /(<span class="vc" id="ver">)v[^<]+(<\/span>)/,
+  `$1v${version}$2`,
+);
+writeFileSync(path.join(out, 'mission/index.html'), mission);
+writeFileSync(path.join(out, 'privacy/index.html'), read('landing/privacy.html'));
+
 for (const [from, to] of [
-  ['docs/guide.html', 'mission/index.html'],
   ['docs/header.svg', 'mission/header.svg'],
   ['docs/guide.manifest.json', 'mission/guide.manifest.json'],
-  ['landing/og.png', 'og.png'],
+  ['landing/og-icon.png', 'og-icon.png'],
   ['landing/icon.svg', 'icon.svg'],
+  ['landing/orbit.svg', 'orbit.svg'],
+  ['landing/install.svg', 'install.svg'],
+  ['landing/olympus-loader.svg', 'olympus-loader.svg'],
+  ['landing/i18n.js', 'i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
 ]) {
   cpSync(path.join(root, from), path.join(out, to));
@@ -65,7 +91,7 @@ writeFileSync(
 );
 writeFileSync(
   path.join(out, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://olympus.7badger.com/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://olympus.7badger.com/mission/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://olympus.7badger.com/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://olympus.7badger.com/mission/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>\n  <url><loc>https://olympus.7badger.com/privacy/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>\n</urlset>\n`,
 );
 
 const guideBytes = statSync(path.join(root, 'docs/guide.html')).size;
