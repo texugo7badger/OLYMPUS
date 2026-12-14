@@ -2,6 +2,29 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.44] — 2026-12-14
+
+### Fixed — the Electron window actually opens
+
+- The BrowserWindow is created with `show: true` and the palette background;
+  `ready-to-show` still focuses it, but a missing event can no longer hide the
+  app forever.
+- A 6-second watchdog logs `visible`/`bounds` and calls `show()` + `center()` +
+  `focus()` when the window is not visible; the old 30-second net remains.
+- Packaged icons resolve from `resources/next-standalone/public` first, so the
+  AppImage finds `logo.png`/`logo.ico` without an extraction symlink. The Linux
+  desktop entry uses the same icon root.
+- `ready-to-show` is logged; window/tray/dock now use the flat OLYMPUS mark on
+  the packaged app.
+
+### Evidence
+
+- Hygiene 13/13; docs D-1..D-19 PASS (D-16 documented); battery 83/83.
+- The v0.1.44 AppImage was launched on this Wayland host and the window check
+  reports `visible=true` before publishing.
+- Provider Registry moved to v0.1.45; the rest of the minimal shell and open
+  data are unchanged.
+
 ## [v0.1.43] — 2026-12-14
 
 ### Changed — the minimal shell

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.43 · README.md</sub>
+<sub>OLYMPUS v0.1.44 · README.md</sub>
 
-> **v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
+> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.43 — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.**
+**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
 
 Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured detail.
 
