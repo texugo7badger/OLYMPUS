@@ -1,16 +1,27 @@
 {
-  "updatedAt": "2026-12-08T19:40:35.997564Z",
-  "current": "0.1.38",
+  "updatedAt": "2026-12-14T00:32:02Z",
+  "current": "0.1.41",
   "opencode": {
     "package": "@opencode/cli",
-    "tested": "2.4.6",
+    "tested": "2.5.1",
     "min": "2.3.0",
     "gate": "approved",
-    "gateDate": "2026-12-08",
+    "gateDate": "2026-12-14",
     "gateCommand": "npm run opencode:gate -- --version <version> --install",
-    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.4.6 passed the gate (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
+    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.41",
+      "date": "2026-12-14",
+      "title": "F0 Canonical Hygiene",
+      "highlights": [
+        "docs/guide.html is the living corpus: one offline HTML file with a hashed data block, published by GitHub Pages and ready for static hosts.",
+        "VERSION is the single release id; the technical docs carry a release stamp and the forward roadmap is generated from the guide data block.",
+        "D-14..D-19, the menu audit and the lane audit run in CI; 11 guide views + 12 app panes + 1 modal declare a pillar or port.",
+        "OpenCode v2.5.1 passed the isolated conformance gate; @opencode/cli and @opencode/plugin moved from 2.4.6."
+      ]
+    },
     {
       "version": "0.1.38",
       "date": "2026-12-08",

@@ -61,6 +61,18 @@ function countFiles(dir, ext) {
 
 const cfg = readJson(path.join(ROOT, 'opencode.json'), {});
 const catalog = readJson(CACHE, {});
+// v0.1.41 (F0): the local models.json cache can lag the live catalogue (it
+// omitted every GO lane on this host while `opencode models` listed 386 ids).
+// A lane present in the live catalogue is valid; the context window is then
+// honestly reported as unknown instead of inventing one.
+const liveCatalogue = (() => {
+  try {
+    const bin = path.join(ROOT, 'node_modules', '.bin', 'opencode');
+    const res = spawnSync(bin, ['models'], { encoding: 'utf-8', timeout: 120_000 });
+    if (res.status !== 0) return new Set();
+    return new Set(String(res.stdout || '').split('\n').map((l) => l.trim()).filter(Boolean));
+  } catch { return new Set(); }
+})();
 const rows = [];
 let failures = 0;
 
@@ -72,7 +84,7 @@ for (const god of GODS) {
   const lane = agent?.model || null;
   const ctx = modelWindow(catalog, lane);
   if (!lane) issues.push('model lane missing');
-  else if (!ctx) issues.push(`model ${lane} not in the catalog`);
+  else if (!ctx && !liveCatalogue.has(lane)) issues.push(`model ${lane} not in the catalog`);
   const pp = promptPath(agent);
   if (!pp) issues.push('prompt is not a file ref');
   else if (!existsSync(pp)) issues.push(`prompt file missing: ${pp}`);
@@ -92,7 +104,7 @@ const totalDemigods = rows.reduce((n, r) => n + r.demigods, 0);
 if (asJson) {
   console.log(JSON.stringify({ ok: failures === 0, totalDemigods, rows }, null, 2));
 } else {
-  console.log(`gods:check — ${GODS.length} gods, ${totalDemigods} demigods, catalog ${existsSync(CACHE) ? 'present' : 'MISSING'}\n`);
+  console.log(`gods:check — ${GODS.length} gods, ${totalDemigods} demigods, catalog ${existsSync(CACHE) ? 'present' : 'MISSING'}${liveCatalogue.size ? ` + live ${liveCatalogue.size}` : ''}\n`);
   for (const r of rows) {
     const ctx = r.context ? `${Math.round(r.context / 1000)}k` : '—';
     console.log(

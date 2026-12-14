@@ -10,10 +10,9 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const PRIVATE = [
-  [/^docs\//, 'docs/'],
   [/^reports\//, 'reports/'],
   [/^research\//, 'research/'],
   [/(^|\/)\.env$/, '.env'],
@@ -26,6 +25,24 @@ const PRIVATE = [
   [/^release-notes-.*\.md$/, 'release notes belong to the tag release'],
 ];
 
+// v0.1.41 (F0): the living guide is the only public surface under docs/.
+// Everything else under docs/ stays private planning material.
+const PUBLIC_DOCS = new Set([
+  'docs/guide.html',
+  'docs/guide.manifest.json',
+  'docs/header.svg',
+  'docs/vercel.json',
+]);
+
+const GUIDE_CONTENT_RULES = [
+  [/texugo(?!7badger)/i, 'maintainer username'],
+  [/OLYMPUS-VAULT/, 'private vault path'],
+  [/\/home\/texugo\b/, 'maintainer host path'],
+  [/api-configs\.json/, 'private API config'],
+  [/\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{12,}|AIza[0-9A-Za-z_-]{20,})\b/, 'credential-shaped string'],
+  [/\b(subalchemy|mirante)\b/i, 'private project name'],
+];
+
 
 const files = execFileSync('git', ['ls-files'], { encoding: 'utf-8' })
   .split('\n')
@@ -34,8 +51,49 @@ const files = execFileSync('git', ['ls-files'], { encoding: 'utf-8' })
 
 const hits = [];
 for (const f of files) {
+  if (f.startsWith('docs/')) {
+    if (!PUBLIC_DOCS.has(f)) hits.push(`${f} (only guide.html, guide.manifest.json, header.svg and vercel.json may be public)`);
+    continue;
+  }
   for (const [re, label] of PRIVATE) {
     if (re.test(f)) { hits.push(`${f} (${label})`); break; }
+  }
+}
+
+// The published guide carries no private corpus. Scan its bytes, not just its
+// path: a pasted path, username or credential would be a release defect. The
+// detector catalogue is intentionally full of illustrative patterns/examples
+// (it is the scanner's own regex list), so mask `det:[...]` before scanning.
+function stripDetectorBlock(html) {
+  const marker = 'det:[';
+  const at = html.indexOf(marker);
+  if (at < 0) return html;
+  const open = html.indexOf('[', at);
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let i = open; i < html.length; i++) {
+    const ch = html[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '[') depth++;
+    else if (ch === ']') {
+      depth--;
+      if (depth === 0) return html.slice(0, open) + '[]' + html.slice(i + 1);
+    }
+  }
+  return html;
+}
+
+if (PUBLIC_DOCS.has('docs/guide.html') && existsSync('docs/guide.html')) {
+  const guide = stripDetectorBlock(readFileSync('docs/guide.html', 'utf-8'));
+  for (const [re, label] of GUIDE_CONTENT_RULES) {
+    if (re.test(guide)) hits.push(`docs/guide.html (content: ${label})`);
   }
 }
 

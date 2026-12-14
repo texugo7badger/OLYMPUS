@@ -2,6 +2,77 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.41] — 2026-12-14
+
+### Added — the living guide and the F0 gate
+
+- **`docs/guide.html` is now the canonical corpus.** The mission guide ships
+  in the repository (one offline HTML file, 295 KB), with its data block
+  extracted and hashed by `scripts/guide-data.mjs`; `docs/guide.manifest.json`
+  records the version, the data hash, the source hash and the audit results.
+- **GitHub Pages.** `.github/workflows/pages.yml` is materialized from the
+  guide's `DTA.pages` block; the guide becomes the community surface and the
+  bridge for sharing configurations.
+- **Divergence gate D-14..D-19.** The guide must exist and name `VERSION`, the
+  manifest hash must match the data block, verified benchmarks may not carry
+  `DESIGN-MATH`/`SEED`, every technical doc carries a release stamp,
+  `public/stable.json` names the release, and the data block keeps its
+  required sections (including AES-256-GCM metadata).
+- **Menu audit.** `scripts/menu-audit.mjs` derives 11 guide views and 12 app
+  panes + the settings modal from the UI and requires exactly one pillar
+  (E1..E5) or port (P0-1..P0-4) per item in `scripts/f0-menu-manifest.json`.
+- **Lane audit.** `scripts/lane-audit.mjs` validates every assigned lane
+  against a dated `opencode models` snapshot and refuses a dead assigned
+  lane; strategy-only lanes are warnings, never silent.
+- **CSP + privacy.** The guide carries a Content-Security-Policy (no network
+  except the user-initiated `https://benchlm.ai` fetch), `no-referrer`, a
+  host-path detector, and a repository privacy allowlist for exactly four
+  files under `docs/` (guide, manifest, header, Vercel config).
+
+### Changed
+
+- **OpenCode v2 updated:** `@opencode/cli` and `@opencode/plugin` 2.4.6 →
+  2.5.1 (`opencode v2.5.1`).
+- **`VERSION` 0.1.41; `package.json`/lock aligned.** The forward roadmap table
+  in `ROADMAP.md` is generated from the guide data; README carries the living
+  guide link and a new Latest entry.
+- **`gods:check` catalogue fallback:** the check now accepts a lane present in
+  the live `opencode models` catalogue when the local cache is stale, and
+  reports the context window as unknown instead of inventing it.
+
+### Evidence
+
+- `docs-check` PASS with D-14..D-19; guide data sha256 `523a43ef5ed5…`
+  (295,880 bytes) recorded in `docs/guide.manifest.json`.
+- **Battery 83/83 green** (2026-12-14); **hygiene 13/13**; TypeScript and lint
+  green.
+- **OpenCode 2.5.1 isolated gate APPROVED** (serve boot, suspend recovery, v2
+  sessions, agent/model/prompt, SSE, token usage, abort, schema, clean exit).
+- Menu audit: 11 guide views + 12 app panes + 1 modal, 0 undeclared.
+- Lane audit: 0 assigned lanes outside the live catalogue. The 2.5.1 catalogue
+  no longer lists `hy3` and `hy4-preview`; two strategy-only references are
+  reported as warnings and are not assigned by the current config.
+- Guide privacy scan: 0 blocking findings; only `docs/guide.html`,
+  `docs/guide.manifest.json`, `docs/header.svg` and `docs/vercel.json` are
+  public under `docs/`.
+- Static deployment: Vercel project `olympus-guide`, production URL
+  `https://olympus-guide.vercel.app`, canonical domain
+  `https://olympus.mission.7badger.com` (CNAME pending at the DNS provider).
+
+### Known limits
+
+- The guide's 8 canonical benchmark rows are tagged `DESIGN-MATH` while their
+  status says `verified`; D-16 reports this as a warning until the maintainer
+  decides whether they were measured (re-tag `M`/`F`) or design premises
+  (demote to quarantine).
+- The Vercel custom domain needs a DNS-only CNAME: `olympus.mission` →
+  `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until then the live
+  deployment is `https://olympus-guide.vercel.app`.
+- Enabling GitHub Pages is a repository setting, not a code change; the
+  workflow is ready and the deploy waits for the setting.
+- The 21.1 GB disk reclaim (five old merged build trees) is measured and
+  documented but not executed without an explicit removal command.
+
 ## [v0.1.40] — 2026-12-09
 
 ### Fix — preview runtimes and stable ownership (2026-12-10)

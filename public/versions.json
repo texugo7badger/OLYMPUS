@@ -1,23 +1,33 @@
 {
   "stable": {
-    "version": "0.1.38",
-    "tag": "v0.1.38",
+    "version": "0.1.41",
+    "tag": "v0.1.41",
     "stable": true,
     "tests": {
-      "pass": 74,
+      "pass": 83,
       "fail": 0,
       "skip": 0,
-      "suites": 74
+      "suites": 83
     },
-    "releasedAt": "2026-12-08T19:51:49.327Z",
-    "commit": "2d241ad",
+    "releasedAt": "2026-12-14T00:36:23.917Z",
+    "commit": "b4179c77",
     "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
   },
   "versions": [
     {
+      "version": "0.1.40",
+      "tag": "v0.1.40",
+      "stable": false
+    },
+    {
+      "version": "0.1.39",
+      "tag": "v0.1.39",
+      "stable": false
+    },
+    {
       "version": "0.1.38",
       "tag": "v0.1.38",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.37",
@@ -152,16 +162,6 @@
     {
       "version": "0.1.16",
       "tag": "v0.1.16",
-      "stable": false
-    },
-    {
-      "version": "0.1.15",
-      "tag": "v0.1.15",
-      "stable": false
-    },
-    {
-      "version": "0.1.14",
-      "tag": "v0.1.14",
       "stable": false
     }
   ]

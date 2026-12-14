@@ -1,5 +1,7 @@
 # OLYMPUS — hygiene total (v0.1.17)
 
+> Release stamp: v0.1.41 · content v0.1.17 · guide 523a43ef · 2026-12-14
+
 > The 0.1.17 contract: **zero known errors in the deterministic gates**, and
 > every remaining limit declared. `npm run hygiene` is the gate of record;
 > `npm run hygiene -- --battery` adds the hermetic suite sweep.

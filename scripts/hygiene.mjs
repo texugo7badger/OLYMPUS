@@ -28,6 +28,10 @@ const checks = [
   { name: 'typescript', cmd: 'npx', args: ['tsc', '--noEmit'] },
   { name: 'lint', cmd: 'npm', args: ['run', 'lint'] },
   { name: 'docs', cmd: 'npm', args: ['run', 'docs:check'] },
+  { name: 'guide', cmd: 'npm', args: ['run', 'guide:check'] },
+  { name: 'regen', cmd: 'npm', args: ['run', 'docs:regen:check'] },
+  { name: 'menu', cmd: 'npm', args: ['run', 'menu:audit'] },
+  { name: 'lanes', cmd: 'npm', args: ['run', 'lane:audit'] },
   { name: 'strategy-sync', cmd: 'node', args: ['scripts/check-strategy-sync.js'] },
   // v0.1.23 — the hardcoded-string / language audit is a release gate. It
   // requires the desktop core in Arabic and the full set in the other seven.

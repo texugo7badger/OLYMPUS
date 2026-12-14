@@ -139,7 +139,13 @@ opencode.json.bak-*
 scripts/walk-aime.ts
 
 # Maintainer-only docs/research/planning — they live on the maintainer's machine, never in the repo.
-docs/
+# v0.1.41 (F0): the living guide is public; exactly four files under docs/ are allowed.
+docs/*
+!docs/guide.html
+!docs/guide.manifest.json
+!docs/header.svg
+!docs/vercel.json
+!docs/vercel.json
 research/
 
 # Maintainer-only test suites — they read the local vault, lanes and credentials.
