@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import GoUsageBar from './go-usage-bar';
 import GoForecastChart from './go-forecast-chart';
 import BurnPanel from './burn-panel';
+import BudgetBrokerPanel from './budget-broker-panel';
 import { GOD_ICONS } from '@/lib/olympus-store';
 import { Activity, BarChart3, DollarSign, Zap, Server, CheckCircle2, ChevronRight, ChevronDown, Cpu, FileText, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -372,7 +373,7 @@ export default function CostDashboard({ active = true, project = null }: { activ
  </div>
 
       {/* v0.0.83 — GO Plus limits live in the Cost panel too. */}
-      <div className="mb-4 space-y-2"><GoUsageBar /><GoForecastChart /><BurnPanel /></div>
+      <div className="mb-4 space-y-2"><BudgetBrokerPanel /><GoUsageBar /><GoForecastChart /><BurnPanel /></div>
 
  {costError && (
  <div className="mb-3 flex items-center gap-2 rounded-lg border border-olympus-amber-soft/30 bg-olympus-amber-soft/10 px-3 py-2 text-[10px] font-mono text-olympus-amber-soft">

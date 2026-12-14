@@ -156,6 +156,7 @@ scripts/*.test.mjs
 !scripts/provider-entitlement.test.mjs
 !scripts/leaderboard-ingest.test.mjs
 !scripts/mcp-security.test.mjs
+!scripts/budget-broker.test.mjs
 !scripts/night-shift.test.mjs
 !scripts/quick-edit.test.mjs
 !scripts/plan-balance.test.mjs

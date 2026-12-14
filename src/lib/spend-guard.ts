@@ -17,6 +17,7 @@ import path from 'node:path';
 import { readGoConsoleAnchor } from './go-console';
 import { readBudgetGuard, trialActive } from './budget-guard';
 import { effectiveProjectStrategy } from './project-strategies';
+import { budgetBrokerBlock } from './budget-broker';
 import {
   checkCostCaps,
   describeCaps,
@@ -213,12 +214,17 @@ export function readSpendGuardStatus(now = Date.now()): SpendGuardStatus {
  * Local/free strategies always pass. A trial does NOT bypass the caps.
  */
 export function spendGuardBlockForProject(project: string | null | undefined): string | null {
+  let strategy: string | null = null;
   try {
-    const strategy = effectiveProjectStrategy(project).strategy;
+    strategy = effectiveProjectStrategy(project).strategy;
     if (strategy === 'local') return null;
     if (String(strategy).startsWith('free-')) return null;
   } catch { /* fall through to the guard */ }
   if (!readSpendGuard().enabled) return null;
+  // v0.1.47 — Chamber of Limits + Budget Broker reserve/breaker. Additive
+  // pre-check: cost-caps remains the authority for the hard cap precedence.
+  const brokerBlock = budgetBrokerBlock(strategy, { phase: 'write' });
+  if (brokerBlock) return brokerBlock;
   const status = readSpendGuardStatus();
   if (!status.blocked) return null;
   return `spend-guard: ${status.reasons.join(' · ')} — use a local lane, wait for the reset, or start a trial.`;
