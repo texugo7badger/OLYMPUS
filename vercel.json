@@ -44,7 +44,11 @@
         },
         {
           "key": "Strict-Transport-Security",
-          "value": "max-age=31536000; includeSubDomains"
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://olympus.7badger.com"
         }
       ]
     },
