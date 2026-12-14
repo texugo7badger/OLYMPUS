@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.44 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.45 · README.pt-BR.md</sub>
 
-> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+> **v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 >
 > [Abrir o guia vivo →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -47,9 +47,9 @@ O OLYMPUS transforma intenção humana em execução verificada. Dez deuses plan
 
 ## Telas
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — the fullscreen Apollo stage, the quiet dock and the brain box" /></a>
 
-<sub>Tema padrão OLYMPUS: abas de projeto, o atlas cerebral e o chat do Apollo.</sub>
+<sub>Shell 2.0: uma tela cheia, um dock silencioso e o cérebro em uma caixa.</sub>
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
@@ -69,7 +69,7 @@ USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido
 
 ## Última versão
 
-**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+**v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md). A mission carrega o detalhe medido.
 

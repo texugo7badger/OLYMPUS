@@ -304,8 +304,8 @@ export default function ContextIndicator({
           disabled={starting}
           className={cn(
             'flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono',
-            'transition-all',
-            'bg-olympus-gold text-olympus-bg font-semibold ring-1 ring-olympus-gold/50 hover:brightness-110',
+            'transition-colors',
+            'bg-olympus-bg/60 text-olympus-text-dim ring-1 ring-white/5 hover:text-olympus-gold hover:ring-olympus-gold/25',
             starting && 'opacity-70 cursor-wait',
           )}
           aria-label="Handoff and continue — saves a compact brief and restarts the warm server"

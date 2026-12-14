@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T05:42:37Z",
-  "current": "0.1.44",
+  "updatedAt": "2026-12-14T06:57:32Z",
+  "current": "0.1.45",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.45",
+      "date": "2026-12-14",
+      "title": "Shell 2.0",
+      "highlights": [
+        "One fullscreen stage and a quiet dock: Apollo, command box, brain, preview, gods, cost and Market.",
+        "The brain in a box; a command box separate from Apollo with a 20s cap and no shell metacharacters.",
+        "Market hub (MCP plugins, Skills, Builds, References) and portable community reference links.",
+        "Crystal builds with Callimachus; clean install contract with 0 MCP and 0 skills by default.",
+        "Landing brain atlas (Pure/Medium/Wise/Addicted) and the Compact Brain rule.",
+        "F0 closure: D-16 design benchmarks, 24/24 menus with three disclosure levels, assets hash gate."
+      ]
+    },
     {
       "version": "0.1.44",
       "date": "2026-12-14",

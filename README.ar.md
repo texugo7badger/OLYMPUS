@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.44 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.45 · README.ar.md</sub>
 
-> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+> **v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -47,9 +47,9 @@ npm start
 
 ## الشاشات
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — the fullscreen Apollo stage, the quiet dock and the brain box" /></a>
 
-<sub>سمة OLYMPUS الافتراضية: تبويبات المشاريع، أطلس الدماغ ومحادثة Apollo.</sub>
+<sub>Shell 2.0: مسرح كامل، رصيف هادئ، والدماغ في صندوق.</sub>
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
@@ -69,7 +69,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+**v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 
 السجل الكامل: [CHANGELOG.md](CHANGELOG.md). التفاصيل المقيسة في المهمة.
 

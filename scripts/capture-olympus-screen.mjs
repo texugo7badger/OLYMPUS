@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * capture-olympus-screen.mjs — v0.1.6: the ONE repository screenshot.
+ * capture-olympus-screen.mjs — v0.1.45: the ONE repository screenshot.
  *
- * The README carries a single image: the brain atlas + the Apollo chat, captured
- * from the running app. No gallery, no mockups, no tour. The script is kept so
- * the image is reproducible (`npm run shots`).
+ * The README carries the Shell 2.0 hero: the fullscreen Apollo stage, the
+ * quiet dock and the brain box one click away. The capture is reproducible
+ * (`npm run shots`) and writes screenshots/assets.manifest.json so a stale
+ * screen can never ship: the version + sha256 are part of the release gate.
  *
  * Usage: npm run shots   (the app must be running on :3737)
  * Env: OLYMPUS_URL, CDP_PORT, CHROME_BIN
@@ -14,6 +15,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
@@ -21,9 +23,12 @@ import WebSocket from 'ws';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.CDP_PORT || 9273);
 const OUT = path.join(ROOT, 'screenshots', 'olympus.png');
-const CHROME = process.env.CHROME_BIN || path.join(os.homedir(), '.cache/ms-playwright/chromium-1248/chrome-linux64/chrome');
-const APP_URL = process.env.OLYMPUS_URL || 'http://127.0.0.1:3737/';
+const MANIFEST = path.join(ROOT, 'screenshots', 'assets.manifest.json');
+const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf-8').trim();
+const CHROME = process.env.CHROME_BIN || path.join(os.homedir(), '.cache/ms-playwright/chromium-1259/chrome-linux64/chrome');
+const APP_URL = process.env.OLYMPUS_URL || 'http://127.0.0.1:3737/?s=apollo';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-shot-profile-'));
 const chrome = spawn(CHROME, [
@@ -75,7 +80,7 @@ try {
 } catch { /* a local build without a token still renders the public shell */ }
 
 const ev = async (expr) => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }))?.result?.value;
-const waitFor = async (expr, ms = 25000) => {
+const waitFor = async (expr, ms = 30000) => {
   for (let i = 0; i < Math.ceil(ms / 500); i++) {
     if (await ev(`(()=>{try{return Boolean(${expr})}catch{return false}})()`)) return true;
     await sleep(500);
@@ -84,41 +89,55 @@ const waitFor = async (expr, ms = 25000) => {
 };
 
 await send('Page.navigate', { url: APP_URL });
-await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`);
-await waitFor(`document.querySelector('canvas.brain-atlas-canvas')`);
-await sleep(3000);
-
+if (!(await waitFor(`document.querySelector('[data-dock]')`))) {
+  throw new Error('the Shell 2.0 dock never appeared — is the dev server the v0.1.45 build?');
+}
+if (!(await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`))) {
+  throw new Error('the boot loader never left');
+}
 // The repository screenshot is English so contributors read the same labels.
 await ev(`(async()=>{try{
   localStorage.setItem('olympus:language','en');
   localStorage.setItem('olympus:language-updated-at',new Date().toISOString());
   await fetch('/api/olympus/language',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:'en'})});
 }catch{}return true;})()`);
-// v0.1.28 — the shot must show multi-project mode. Seed the persisted tab
-// state from the server's project list (a fresh headless profile has none).
-const projectsPayload = await ev(`fetch('/api/olympus/projects',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)`);
-const allProjects = Array.isArray(projectsPayload?.projects) ? projectsPayload.projects : [];
-const shotProjects = allProjects.slice(0, 3);
-if (shotProjects.length >= 2) {
-  const active = shotProjects.some((p) => p.slug === projectsPayload?.active?.slug)
-    ? projectsPayload.active.slug
-    : shotProjects[0].slug;
-  const state = JSON.stringify({ tabs: shotProjects.map((p) => ({ id: p.slug, project: p })), active });
-  await ev(`localStorage.setItem('olympus-project-tabs-v1', ${JSON.stringify(state)})`);
-}
 await send('Page.reload');
+await waitFor(`document.querySelector('[data-dock]')`);
 await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`);
-await waitFor(`document.querySelector('canvas.brain-atlas-canvas')`);
-await sleep(4000);
-// v0.1.27 — the restore banner is honest but not part of the product shot;
-// dismiss it (the tab bar + the brain + the chat are the subject).
+await waitFor(`document.querySelector('[data-surface="apollo"][aria-current="page"]')`);
+await sleep(3500);
+// The restore banner is honest but not part of the product shot.
 await ev(`(()=>{const b=document.querySelector('[aria-label="Dispensar aviso de restauração"]'); if(b){b.click(); return true;} return false;})()`);
+// The boot/system lines are not the subject; the empty state is. Clear the
+// visible transcript, then hide the remaining system rows for the shot.
+await ev(`(()=>{const b=document.querySelector('[aria-label="Clear chat view (conversation preserved)"]'); if(b){b.click(); return true;} return false;})()`);
+await sleep(700);
+await ev(`(()=>{const empty=document.querySelector('[data-apollo-empty]'); if(!empty)return false; let n=empty.nextElementSibling; while(n){ n.style.display='none'; n=n.nextElementSibling; } return true;})()`);
 await sleep(400);
 
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, Buffer.from(shot.data, 'base64'));
-console.log(`shot ${path.relative(ROOT, OUT)}`);
+
+const boot = await ev(`fetch('/api/olympus/boot-check',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)`);
+const assets = {
+  version: `v${VERSION}`,
+  build_id: boot?.buildId || boot?.build_id || boot?.version || null,
+  captured_at: new Date().toISOString(),
+  surface: 'apollo',
+  width: 1920,
+  height: 1080,
+  screen_sha256: sha256(OUT),
+  files: Object.fromEntries([
+    'public/header.svg',
+    'public/diagrams/screens-en.svg',
+    'public/diagrams/guide-en.svg',
+    'public/diagrams/core-flow-en.svg',
+    'public/diagrams/languages.svg',
+  ].filter((rel) => fs.existsSync(path.join(ROOT, rel))).map((rel) => [rel, sha256(path.join(ROOT, rel))])),
+};
+fs.writeFileSync(MANIFEST, `${JSON.stringify(assets, null, 2)}\n`);
+console.log(`shot ${path.relative(ROOT, OUT)} · v${VERSION} · ${assets.screen_sha256.slice(0, 12)}`);
 
 try { process.kill(-chrome.pid, 'SIGKILL'); } catch {}
 try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch {}

@@ -152,7 +152,7 @@ const PERFORMANCE_PRESETS: { id: PerformancePreset; label: string }[] = [
 /* ------------------------------------------------------------------ */
 /* Main component.                                                     */
 /* ------------------------------------------------------------------ */
-export default function BrainAtlas3D() {
+export default function BrainAtlas3D({ clean = false }: { clean?: boolean } = {}) {
   const language = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -972,7 +972,7 @@ export default function BrainAtlas3D() {
       {/* HUD (top-left) — renderer kind + active god.
           Responsive: god indicator hidden on very small screens to leave
           room for the centered SearchBar (which sits at top-1/2). */}
-      <div className="absolute top-3 left-3 flex items-center gap-1.5 sm:gap-2 text-[10px] font-mono pointer-events-none z-10">
+      <div className={`absolute top-3 left-3 flex items-center gap-1.5 sm:gap-2 text-[10px] font-mono pointer-events-none z-10 ${clean ? 'hidden' : ''}`}>
         <span className="flex items-center gap-1 sm:gap-1.5 bg-olympus-card/85 backdrop-blur border border-olympus-gold/15 rounded-full px-2 sm:px-2.5 py-1">
           <span className="w-1.5 h-1.5 rounded-full bg-olympus-green animate-pulse shrink-0" />
           <span className="text-olympus-text-dim uppercase tracking-wide hidden xs:inline sm:inline">
@@ -996,7 +996,7 @@ export default function BrainAtlas3D() {
           (Smooth / Balanced / Battery saver / Mobile) appears above the
           lobe toggle cluster (z-10). Previously the dropdown was clipped
           behind the lobe toggle buttons. */}
-      <div className="absolute top-3 right-3 flex items-center gap-1 sm:gap-1.5 text-[10px] font-mono z-20">
+      <div className={`absolute top-3 right-3 flex items-center gap-1 sm:gap-1.5 text-[10px] font-mono z-20 ${clean ? 'hidden' : ''}`}>
         <button
           onClick={toggleLabels}
           aria-label="Toggle lobe labels"
@@ -1050,7 +1050,7 @@ export default function BrainAtlas3D() {
       {/* Lobe toggles (right side, below controls).
           Responsive: narrower max-width on small screens; All/None buttons
           stay visible (they're the most-used). */}
-      <div className="absolute top-12 right-3 flex flex-col items-end gap-1 text-[9px] font-mono z-10">
+      <div className={`absolute top-12 right-3 flex flex-col items-end gap-1 text-[9px] font-mono z-10 ${clean ? 'hidden' : ''}`}>
         <div className="flex items-center gap-1">
           <button
             onClick={() => toggleAllLobes(true)}
@@ -1116,7 +1116,7 @@ export default function BrainAtlas3D() {
       {/* Node count + status (bottom-right).
           Lifted from `bottom-3` to `bottom-9` so it never collides with
           the bottom-center rotation hint. */}
-      <div className="absolute bottom-9 right-3 bg-olympus-card/85 backdrop-blur border border-olympus-gold/15 rounded-lg px-2 sm:px-2.5 py-1 text-[10px] text-olympus-text-dim font-mono pointer-events-none flex items-center gap-1.5 sm:gap-2 z-10">
+      <div className={`absolute bottom-9 right-3 bg-olympus-card/85 backdrop-blur border border-olympus-gold/15 rounded-lg px-2 sm:px-2.5 py-1 text-[10px] text-olympus-text-dim font-mono pointer-events-none flex items-center gap-1.5 sm:gap-2 z-10 ${clean ? 'hidden' : ''}`}>
         {nodeCount} nodes · {edgeCount} edges
         {rendererKind === 'canvas2d' && <span className="text-olympus-amber-soft ml-1 hidden sm:inline">· Canvas2D</span>}
       </div>
@@ -1125,7 +1125,7 @@ export default function BrainAtlas3D() {
           ticker. The mark breathes and the stars orbit while the brain
           breathes with the campaign; pointer-events-none keeps the canvas
           fully interactive. */}
-      <div className="absolute bottom-3 left-3 z-10 flex flex-col items-start gap-1 pointer-events-none">
+      <div className={`absolute bottom-3 left-3 z-10 flex flex-col items-start gap-1 pointer-events-none ${clean ? 'hidden' : ''}`}>
         <div className="relative">
           <OlympusLoader bare size={78} className="opacity-90" />
           <span className="absolute bottom-1 right-1 flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide text-olympus-green">
@@ -1151,7 +1151,7 @@ export default function BrainAtlas3D() {
       {/* Brain atlas attribution (bottom-center, subtle).
           Responsive: hidden on very small screens to avoid overlapping the
           focus card (bottom-left) and node count (bottom-right). */}
-      <div className="hidden md:block absolute bottom-1 left-1/2 -translate-x-1/2 text-[8px] font-mono text-olympus-text-dim pointer-events-none whitespace-nowrap z-10">
+      <div className={`hidden md:block absolute bottom-1 left-1/2 -translate-x-1/2 text-[8px] font-mono text-olympus-text-dim pointer-events-none whitespace-nowrap z-10 ${clean ? 'md:hidden' : ''}`}>
         drag to rotate · scroll to zoom · click a node to open ·{' '}
         <a
           href="https://github.com/colorpulse6/brain-atlas"

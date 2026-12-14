@@ -945,3 +945,17 @@ export const MOBILE_DICTS: Record<string, Record<string, string>> = {
     'w.notifyLimit': '在 OLYMPUS 运行时有效；后台推送将随原生应用提供',
   },
 };
+
+/* v0.1.45 — identical mode: the full Shell 2.0 on the same origin. */
+const MOBILE_V0145: Record<string, Record<string, string>> = {
+  en: { 'm.identical': 'Open the full shell', 'm.identicalHint': 'The same screens as the PC, in your hand' },
+  'pt-BR': { 'm.identical': 'Abrir o shell completo', 'm.identicalHint': 'As mesmas telas do PC, na sua mão' },
+  es: { 'm.identical': 'Abrir el shell completo', 'm.identicalHint': 'Las mismas pantallas que el PC, en tu mano' },
+  fr: { 'm.identical': 'Ouvrir le shell complet', 'm.identicalHint': 'Les mêmes écrans que le PC, dans votre main' },
+  de: { 'm.identical': 'Volle Oberfläche öffnen', 'm.identicalHint': 'Dieselben Ansichten wie am PC, in deiner Hand' },
+  ja: { 'm.identical': 'フルシェルを開く', 'm.identicalHint': 'PC と同じ画面を手のひらに' },
+  zh: { 'm.identical': '打开完整界面', 'm.identicalHint': '与 PC 相同的界面，尽在掌中' },
+};
+for (const [lang, dict] of Object.entries(MOBILE_V0145)) {
+  MOBILE_DICTS[lang] = { ...(MOBILE_DICTS[lang] ?? {}), ...dict };
+}

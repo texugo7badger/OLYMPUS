@@ -8,7 +8,7 @@ import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useOlympus } from '@/lib/olympus-store';
 import {
  Wifi, WifiOff, Key,
- Minus, Square, X, Copy, PanelLeftClose, PanelLeftOpen,
+ Minus, Square, X, Copy,
  Sparkles as StudioIcon, Mic, Smartphone, Gem, Ellipsis,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -83,8 +83,6 @@ export default function StatusBar() {
   const router = useRouter();
   const sseConnected = useOlympus(s => s.sseConnected);
   const eventsCount = useOlympus(s => s.events.length);
-  const focusMode = useOlympus(s => s.focusMode);
-  const toggleFocusMode = useOlympus(s => s.toggleFocusMode);
   const [studio, setStudio] = useState(false);
   const [mobilePair, setMobilePair] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -136,21 +134,10 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.44'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.45'}
             </span>
           )}
         </div>
-
-        <button
-          onClick={toggleFocusMode}
-          aria-label={focusMode ? 'Expand left dashboard' : 'Collapse left dashboard'}
-          className={cn(
-            'flex items-center justify-center w-6 h-5 rounded transition-colors shrink-0',
-            focusMode ? 'text-olympus-gold bg-olympus-gold/10 hover:bg-olympus-gold/20' : 'text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10',
-          )}
-        >
-          {focusMode ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}
-        </button>
 
         <NotificationCenter />
         <RunStatePill />

@@ -1,0 +1,23 @@
+{
+  "id": "clean",
+  "version": 1,
+  "base": "A",
+  "agents": { "gods": 10, "demigods": 61 },
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": {
+    "catalog": "builds/catalog.json",
+    "install": "lazy",
+    "market": "not-in-core"
+  },
+  "note": "I1 clean install: the 10 gods and 61 demigods plus the five protocol instincts. No MCP, no skills, no inherited brain. Crystals and tools are opt-in and installed from the catalog; the catalog is never the main screen."
+}

@@ -18,7 +18,7 @@ export default function ProjectRestoreNotice() {
   const setActive = useOlympus((s) => s.setActiveProject);
   if (!notice) return null;
   return (
-    <div className="pointer-events-none absolute left-1/2 top-8 z-[90] -translate-x-1/2">
+    <div className="pointer-events-none absolute left-1/2 top-8 z-[90] hidden -translate-x-1/2 md:block">
       <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-olympus-gold/30 bg-olympus-panel/95 px-3 py-1.5 text-[10px] font-mono text-olympus-text shadow-lg backdrop-blur-sm">
         <RotateCcw size={11} className="text-olympus-gold" />
         <span>{notice}</span>

@@ -560,7 +560,8 @@ ok('PN11: the terminal meter and the Logs workspace are wired', () => {
   assert.match(src('src/components/olympus/interactive-terminal.tsx'), /UsageMeter/);
   const logs = src('src/app/api/olympus/logs/route.ts');
   assert.match(logs, /buildLogsPayload/);
-  assert.match(src('src/components/olympus/activity-bar.tsx'), /leftPane === 'logs'/);
+  // v0.1.45 — the dock is data-driven; Logs lives in the More grid.
+  assert.match(src('src/components/olympus/activity-bar.tsx'), /id: 'logs'/);
   assert.match(src('src/components/olympus/logs-dashboard.tsx'), /HopsTable/);
   assert.match(src('src/lib/logs-index.ts'), /parksByClass/);
   assert.match(src('src/lib/hop-runtime/walker.ts'), /parkMap/);

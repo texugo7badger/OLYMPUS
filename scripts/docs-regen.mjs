@@ -144,7 +144,14 @@ function expected() {
     out.set('README.md', body);
   }
 
-  // 5. ROADMAP forward table
+  // 5. the living guide's static version chip (#ver). The data block has its
+  // own ver.a; this is the header the user sees before the first render.
+  {
+    const body = read('docs/guide.html');
+    out.set('docs/guide.html', body.replace(/(<span class="vc" id="ver">)v[0-9.]+(<\/span>)/, `$1v${VERSION}$2`));
+  }
+
+  // 6. ROADMAP forward table
   {
     let body = read('ROADMAP.md');
     const table = roadmapTable();

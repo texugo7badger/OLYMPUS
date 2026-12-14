@@ -87,6 +87,11 @@ export default function ProjectTabs() {
     return () => window.removeEventListener('keydown', onKey);
   }, [tabs, setActiveTab]);
 
+  // v0.1.45 — one project does not need a permanent tab row. The status-bar
+  // project switcher already shows it; the bar appears when a second tab is
+  // opened. The component still mounts (and hydrates) so multi-tab works.
+  if (tabs.length <= 1) return null;
+
   return (
     <div
       role="tablist"

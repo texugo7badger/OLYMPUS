@@ -114,6 +114,9 @@ export interface CompactPhase {
 
 type CompactState = 'idle' | 'cooldown' | 'in-progress' | 'undo-window';
 
+/** v0.1.45 — the primary fullscreen surfaces of the Shell 2.0 stage. */
+export type SurfaceId = 'apollo' | 'terminal' | 'brain' | 'preview' | 'gods' | 'cost' | 'more' | 'market' | 'skills' | 'builds' | 'legacy';
+
 /* ------------------------------------------------------------------ */
 /* Project context types (mirrors src/lib/project-context.ts).         */
 /* Client-side lightweight shape — server validates against the vault. */
@@ -234,6 +237,16 @@ interface OlympusStore {
     | 'craft-apps' | 'references' | 'logs';
   setLeftPane: (p: OlympusStore['leftPane']) => void;
   /**
+   * v0.1.45 — Shell 2.0: one fullscreen surface at a time.
+   *
+   * `terminal` is the default stage (the walk's front door). `brain`,
+   * `preview`, `gods`, `cost` and `more` are the other primary screens.
+   * `legacy` keeps the split view for the secondary panes opened from the
+   * More grid (craft, logs, references, MCP, strategy, benchmarks, ...).
+   */
+  surface: SurfaceId;
+  setSurface: (s: SurfaceId) => void;
+  /**
    * v0.1.27 — per-tab pane memory. Switching projects restores the pane and
    * right tab that tab was last using; a background tab's Cost/Logs/Activity
    * view never leaks into the foreground tab.
@@ -352,7 +365,7 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   selectedNode: null,
   setSelectedNode: (n) => {
     set({ selectedNode: n });
-    if (n?.type === 'god') set({ leftPane: 'god-detail' });
+    if (n?.type === 'god') set({ leftPane: 'god-detail', surface: 'gods' });
   },
   activeGod: null,
   setActiveGod: (g) => set({ activeGod: g }),
@@ -425,8 +438,31 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   // v0.1.38 — boot into the light dashboard, not the WebGL2 brain. The 3D
   // atlas remains one click away (and is capped/lazy in software mode); the
   // first paint must not depend on a 3D chunk on this class of hardware.
+  // v0.1.45 — the walk's front door is Apollo. The command box is its own
+  // surface; the brain is one box away. The split is reserved for secondary
+  // panes.
+  surface: 'apollo',
+  setSurface: (s) => set((state) => {
+    if (s === 'apollo' || s === 'terminal') return { surface: s, rightTab: 'terminal' };
+    if (s === 'brain') return { surface: s, leftPane: 'brain' };
+    if (s === 'preview') return { surface: s, leftPane: 'live-preview' };
+    if (s === 'gods') return { surface: s, leftPane: 'god-detail' };
+    if (s === 'cost') return { surface: s, leftPane: 'cost' };
+    if (s === 'more') return { surface: s };
+    if (s === 'market' || s === 'skills' || s === 'builds') return { surface: s };
+    return { surface: s, leftPane: state.leftPane };
+  }),
   leftPane: 'god-intelligence',
-  setLeftPane: (p) => set({ leftPane: p }),
+  setLeftPane: (p) => set({
+    leftPane: p,
+    // A secondary pane is a split-view destination; the primary screens keep
+    // their stage. This preserves every existing deep-link in the app.
+    surface: p === 'brain' ? 'brain'
+      : p === 'live-preview' ? 'preview'
+      : p === 'cost' ? 'cost'
+      : p === 'god-intelligence' ? 'gods'
+      : 'legacy',
+  }),
   rightTab: 'terminal',
   setRightTab: (t) => set({ rightTab: t }),
   tabUi: {},
