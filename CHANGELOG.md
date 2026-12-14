@@ -7,17 +7,22 @@ All notable changes to OLYMPUS are documented in this file.
 ### Added — the living guide and the F0 gate
 
 - **`docs/guide.html` is now the canonical corpus.** The mission guide ships
-  in the repository (one offline HTML file, 295 KB), with its data block
+  in the repository (one offline HTML file, 296 KB), with its data block
   extracted and hashed by `scripts/guide-data.mjs`; `docs/guide.manifest.json`
   records the version, the data hash, the source hash and the audit results.
-- **GitHub Pages.** `.github/workflows/pages.yml` is materialized from the
-  guide's `DTA.pages` block; the guide becomes the community surface and the
-  bridge for sharing configurations.
+- **Vercel free is the primary host; GitHub Pages is the fallback.**
+  `.github/workflows/pages.yml` is materialized from the guide's `DTA.pages`
+  block; the guide is the community surface and the bridge for sharing
+  configurations.
 - **Divergence gate D-14..D-19.** The guide must exist and name `VERSION`, the
   manifest hash must match the data block, verified benchmarks may not carry
   `DESIGN-MATH`/`SEED`, every technical doc carries a release stamp,
   `public/stable.json` names the release, and the data block keeps its
   required sections (including AES-256-GCM metadata).
+- **Editorial landing page.** The front door carries a branded loader, an
+  animated orbit, the walk/pantheon/receipts sections and measured release
+  numbers injected by `scripts/build-site.mjs`. No SubAlchemy or 7badger
+  brand links: the page is OLYMPUS only.
 - **Menu audit.** `scripts/menu-audit.mjs` derives 11 guide views and 12 app
   panes + the settings modal from the UI and requires exactly one pillar
   (E1..E5) or port (P0-1..P0-4) per item in `scripts/f0-menu-manifest.json`.
@@ -55,10 +60,10 @@ All notable changes to OLYMPUS are documented in this file.
 - Guide privacy scan: 0 blocking findings; only `docs/guide.html`,
   `docs/guide.manifest.json`, `docs/header.svg` and `docs/vercel.json` are
   public under `docs/`.
-- Static deployment: Vercel project `olympus-guide`, production URL
-  `https://olympus-guide.vercel.app`, canonical host
-  `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`) behind Traefik
-  and Cloudflare; `https://olympus-guide.vercel.app` stays as the static mirror.
+- Static deployment: Vercel project `olympus-guide`; canonical host
+  `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`) built
+  by `node scripts/build-site.mjs` → `dist-site`; the mirror is
+  `https://olympus-guide.vercel.app`.
 
 ### Known limits
 
@@ -66,9 +71,9 @@ All notable changes to OLYMPUS are documented in this file.
   status says `verified`; D-16 reports this as a warning until the maintainer
   decides whether they were measured (re-tag `M`/`F`) or design premises
   (demote to quarantine).
-- The Vercel custom domain needs a DNS-only CNAME: `olympus.mission` →
-  `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until then the live
-  deployment is `https://olympus-guide.vercel.app`.
+- The Vercel custom domain needs a DNS-only CNAME: `olympus` →
+  `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until it verifies, the
+  site is live at `https://olympus-guide.vercel.app`.
 - The single host is **Vercel free** (no VPS): `olympus.7badger.com` is a
   static build (`node scripts/build-site.mjs` → `dist-site`) with the landing
   at `/` and the mission at `/mission/`. The custom domain needs the Cloudflare
