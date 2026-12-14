@@ -5,11 +5,11 @@
 ![Security](public/diagrams/security.svg)
 
 
-> Standalone Electron desktop app, AGPL-3.0-or-later. 128 agents, Symphony protocol, token-gated IPC bridges.
+> Standalone Electron desktop app, AGPL-3.0-or-later. Ten gods + 61 demigods (71 agents), Symphony protocol, token-gated IPC bridges.
 
 ## Attack surface
 
-OLYMPUS is a standalone Electron desktop app. It does not expose any network ports to the outside world by default. The only network traffic is:
+OLYMPUS is a standalone Electron desktop app. The only network traffic is:
 
 - Outbound HTTPS to the OpenCode GO API / OpenCode Zen (LLM inference)
 - Outbound HTTPS to MCP servers (GitHub, Figma, Grafana, etc.)
@@ -18,7 +18,12 @@ OLYMPUS is a standalone Electron desktop app. It does not expose any network por
 - Local WebSocket bridge (port 3738) for real-time UI updates
 - Local Terminal Bridge (port 3740) for IDE extension PTY sharing
 
-No inbound connections are accepted. All network-exposed services bind to `127.0.0.1` only.
+In `local` and `tunnel` modes the Next.js server and both bridges bind to
+`127.0.0.1` only. `lan` mode intentionally binds `0.0.0.0` so the mobile
+companion can reach it; in that mode every mutating request requires the
+bearer token (header or HttpOnly desktop cookie), and local mode still
+enforces the Host/Origin guard below. Policy baseline for the whole
+`7badger.com` portfolio: [`PORTFOLIO-SECURITY.md`](PORTFOLIO-SECURITY.md).
 
 ---
 
@@ -31,6 +36,26 @@ No inbound connections are accepted. All network-exposed services bind to `127.0
 | 3740 | Terminal Bridge (IDE extensions) | WS | 127.0.0.1, token-gated |
 
 ---
+
+## Inbound Host/Origin guard (`src/lib/auth.ts`)
+
+Local mode does not rely on reachability alone: the Next server can be reached
+from the LAN in some launch paths, so every gated route validates the request
+before auth.
+
+- **`isLocalHost`** accepts only strict loopback/link-local hostnames —
+  `localhost`, `*.localhost`, `127.0.0.0/8`, `169.254.0.0/16`, `::1`, `fe80::`.
+  A DNS-rebinding page arrives with its own name in `Host` (`evil.com`) and
+  is refused before any token/origin decision.
+- **`isLocalOrigin`** parses `Origin`/`Referer` as a URL and compares the
+  parsed hostname whole — no `startsWith()` prefix match. Lookalikes such as
+  `http://localhost.evil.com` and `http://127.evil.com` are rejected; an
+  absent Origin is allowed only together with a valid loopback Host. Opaque
+  `Origin: null` is rejected.
+- **`isLocalIp`** treats a missing proxy header as *not local* (unknown is
+  never evidence of locality).
+- Regression suite: `npx tsx scripts/auth-origin-guard.test.mjs` (21 checks,
+  also in `.github/workflows/core.yml`).
 
 ## Terminal Bridge (port 3740)
 
@@ -198,7 +223,7 @@ The Zen key is stored in OpenCode's own `auth.json` under the `opencode` provide
 
 ## Reporting a vulnerability
 
-**Do NOT open a public GitHub issue for security bugs.** Instead, email the maintainer at **texugo7badger@gmail.com** with:
+**Do NOT open a public GitHub issue for security bugs.** Instead, email the maintainer at **contato@7badger.com** (canonical contact: `https://7badger.com/.well-known/security.txt`, mirrored at `public/.well-known/security.txt`) with:
 
 - A description of the vulnerability.
 - Steps to reproduce (or a proof-of-concept).

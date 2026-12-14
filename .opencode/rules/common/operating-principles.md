@@ -135,3 +135,14 @@ Craft rules that always win:
 - `msg`: human-readable summary
 - `project`: the active project slug, or `null` in browsing mode
 - `meta`: optional object for extra context (e.g., `{"status":"in_progress"}`, `{"demigod":"go-reviewer"}`)
+
+## 13. Portfolio Security Baseline
+
+All `7badger.com` surfaces (including OLYMPUS) follow
+`.opencode/rules/common/portfolio-security.md` and `PORTFOLIO-SECURITY.md`:
+host-only cookies, inbound Host/Origin guard, verifiable downloads
+(SHA-256 + verify command, no moving `:latest`), `security.txt` on apex and
+subdomains, e-mail auth (SPF/DKIM/DMARC), trusted-proxy-only forwarded
+headers, HSTS sequencing, weekly CNAME audit, canonical apex links, and
+probe-verified evidence tags. External acts (push, deploy, DNS, release)
+require explicit human approval.
