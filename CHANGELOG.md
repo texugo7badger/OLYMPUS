@@ -42,8 +42,8 @@ All notable changes to OLYMPUS are documented in this file.
 
 ### Evidence
 
-- `docs-check` PASS with D-14..D-19; guide data sha256 `523a43ef5ed5…`
-  (295,880 bytes) recorded in `docs/guide.manifest.json`.
+- `docs-check` PASS with D-14..D-19; guide data sha256 `02baacfede36…`
+  (296,079 bytes) recorded in `docs/guide.manifest.json`.
 - **Battery 83/83 green** (2026-12-14); **hygiene 13/13**; TypeScript and lint
   green.
 - **OpenCode 2.5.1 isolated gate APPROVED** (serve boot, suspend recovery, v2
@@ -56,8 +56,9 @@ All notable changes to OLYMPUS are documented in this file.
   `docs/guide.manifest.json`, `docs/header.svg` and `docs/vercel.json` are
   public under `docs/`.
 - Static deployment: Vercel project `olympus-guide`, production URL
-  `https://olympus-guide.vercel.app`, canonical domain
-  `https://olympus.mission.7badger.com` (CNAME pending at the DNS provider).
+  `https://olympus-guide.vercel.app`, canonical host
+  `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`) behind Traefik
+  and Cloudflare; `https://olympus-guide.vercel.app` stays as the static mirror.
 
 ### Known limits
 
@@ -68,8 +69,11 @@ All notable changes to OLYMPUS are documented in this file.
 - The Vercel custom domain needs a DNS-only CNAME: `olympus.mission` →
   `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until then the live
   deployment is `https://olympus-guide.vercel.app`.
-- Enabling GitHub Pages is a repository setting, not a code change; the
-  workflow is ready and the deploy waits for the setting.
+- The single-host deployment is prepared but not live: the VPS origin
+  `187.127.13.103` had **22/80/443 filtered** (measured 2026-12-14), so
+  Traefik could not serve `olympus.7badger.com`. The Vercel mirror
+  `https://olympus-guide.vercel.app` remains live. Enabling GitHub Pages is a
+  repository setting, not a code change; the workflow is ready.
 - The 21.1 GB disk reclaim (five old merged build trees) is measured and
   documented but not executed without an explicit removal command.
 

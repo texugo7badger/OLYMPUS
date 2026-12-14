@@ -65,7 +65,7 @@ const SVGS = [
   'public/badge-bar.svg',
 ];
 
-const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [texugo7badger.github.io/OLYMPUS/guide.html](https://olympus.mission.7badger.com)';
+const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus-guide.vercel.app)';
 const ROAD_BEGIN = '<!-- OLYMPUS:FORWARD:BEGIN (generated from docs/guide.html — do not edit by hand) -->';
 const ROAD_END = '<!-- OLYMPUS:FORWARD:END -->';
 
@@ -147,7 +147,7 @@ function expected() {
   // 4. README guide link
   {
     let body = read('README.md');
-    if (!body.includes('https://olympus.mission.7badger.com')) {
+    if (!body.includes('https://olympus.7badger.com/mission')) {
       const anchor = body.indexOf('\n---\n');
       if (anchor < 0) throw new Error('README has no first horizontal rule for the guide link');
       body = `${body.slice(0, anchor)}\n\n${GUIDE_LINK}\n${body.slice(anchor)}`;

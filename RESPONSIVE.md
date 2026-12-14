@@ -1,6 +1,6 @@
 # Responsive OLYMPUS — one machine, any screen
 
-> Release stamp: v0.1.41 · content n/a · guide 523a43ef · 2026-12-14
+> Release stamp: v0.1.41 · content n/a · guide 02baacfe · 2026-12-14
 
 > The desk, the lap, the tablet, the phone and the TV are the same machine.
 > Responsiveness is not a stylesheet at the end; it is a product rule.

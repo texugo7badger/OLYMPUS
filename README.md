@@ -22,7 +22,7 @@
 </p>
 
 
-> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.mission.7badger.com](https://olympus.mission.7badger.com) · [live mirror](https://olympus-guide.vercel.app)
+> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus-guide.vercel.app)
 
 ---
 

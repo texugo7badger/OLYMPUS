@@ -1,0 +1,98 @@
+# OLYMPUS — one public host: landing at / and mission at /mission/
+#
+# Runs behind the shared Traefik on the external `edge` network (same one used
+# by 7badger.com and SubAlchemy). No ports are published: only Traefik speaks
+# to this container. The original 7badger.com site is a separate stack.
+#
+# Usage (on the VPS, from the OLYMPUS repository root):
+#   docker network inspect edge
+#   docker compose -f deploy/olympus/docker-compose.yml up -d --build
+#   curl -fsS https://olympus.7badger.com/healthz
+#
+name: olympus
+
+services:
+  olympus:
+    build:
+      context: ../..
+      dockerfile: landing/Dockerfile
+    image: olympus-landing:${IMAGE_TAG:-latest}
+    container_name: olympus-landing
+    restart: unless-stopped
+
+    # Hardening: no rootfs writes, no capabilities, no privilege escalation.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 128m
+    cpus: 0.50
+    init: true
+
+    networks:
+      - edge
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "edge"
+
+      # --- HTTPS router -----------------------------------------------------
+      traefik.http.services.olympus.loadbalancer.server.port: "8080"
+      traefik.http.routers.olympus.rule: 'Host(`olympus.7badger.com`)'
+      traefik.http.routers.olympus.entrypoints: "websecure"
+      traefik.http.routers.olympus.tls.certresolver: "letsencrypt"
+      traefik.http.routers.olympus.priority: "100"
+      traefik.http.routers.olympus.service: "olympus"
+      traefik.http.routers.olympus.middlewares: "olympus-sec,olympus-compress,olympus-ratelimit"
+
+      # --- HTTP → HTTPS ------------------------------------------------------
+      traefik.http.routers.olympus-http.rule: 'Host(`olympus.7badger.com`)'
+      traefik.http.routers.olympus-http.entrypoints: "web"
+      traefik.http.routers.olympus-http.priority: "90"
+      traefik.http.routers.olympus-http.service: "olympus"
+      traefik.http.routers.olympus-http.middlewares: "olympus-https"
+      traefik.http.middlewares.olympus-https.redirectscheme.scheme: "https"
+      traefik.http.middlewares.olympus-https.redirectscheme.permanent: "true"
+
+      # --- Security headers (single source for the host) --------------------
+      # CSP is the union needed by the landing and the guide: inline CSS/JS,
+      # data images, and the guide's single user-initiated BenchLM fetch.
+      traefik.http.middlewares.olympus-sec.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.olympus-sec.headers.stsIncludeSubdomains: "true"
+      traefik.http.middlewares.olympus-sec.headers.forceSTSHeader: "true"
+      traefik.http.middlewares.olympus-sec.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.olympus-sec.headers.customFrameOptionsValue: "DENY"
+      traefik.http.middlewares.olympus-sec.headers.referrerPolicy: "no-referrer"
+      traefik.http.middlewares.olympus-sec.headers.customResponseHeaders.Content-Security-Policy: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://benchlm.ai; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'"
+      traefik.http.middlewares.olympus-sec.headers.customResponseHeaders.Permissions-Policy: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=()"
+      traefik.http.middlewares.olympus-sec.headers.customResponseHeaders.Cross-Origin-Opener-Policy: "same-origin"
+      traefik.http.middlewares.olympus-sec.headers.customResponseHeaders.Cross-Origin-Resource-Policy: "same-origin"
+      traefik.http.middlewares.olympus-sec.headers.customResponseHeaders.X-Permitted-Cross-Domain-Policies: "none"
+
+      # --- Compression + a generous static-page rate limit ------------------
+      traefik.http.middlewares.olympus-compress.compress: "true"
+      traefik.http.middlewares.olympus-ratelimit.ratelimit.average: "120"
+      traefik.http.middlewares.olympus-ratelimit.ratelimit.burst: "60"
+
+networks:
+  edge:
+    external: true

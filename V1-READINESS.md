@@ -1,6 +1,6 @@
 # OLYMPUS — v1.0 readiness
 
-> Release stamp: v0.1.41 · content v0.1.40 · guide 523a43ef · 2026-12-14
+> Release stamp: v0.1.41 · content v0.1.40 · guide 02baacfe · 2026-12-14
 
 ![Readiness](public/diagrams/readiness.svg)
 

@@ -1,6 +1,6 @@
 # OLYMPUS Architecture
 
-> Release stamp: v0.1.41 · content v0.1.41 · guide 523a43ef · 2026-12-14
+> Release stamp: v0.1.41 · content v0.1.41 · guide 02baacfe · 2026-12-14
 
 > OLYMPUS v0.1.41 — multi-agent AI workspace on OpenCode, packaged as a standalone Electron desktop app. 10 gods · 61 demigods · Symphony v1.0 · VaultBrain v3.0 · AGPL-3.0-or-later.
 >
