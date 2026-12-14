@@ -113,13 +113,15 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.41 — F0 canonical hygiene.** `docs/guide.html` is the living corpus:
-the data block, roadmap, cost tables and privacy policy ship in one offline
-HTML file, served by GitHub Pages and Vercel and verified by hash. `VERSION`
-is the single release id; the technical docs carry a release stamp and the
-forward plan is generated from the guide data. The divergence gate
-(D-14..D-19), the menu audit and the lane audit run in CI, and OpenCode v2
-moved to 2.5.1. Runtime 83/83; hygiene 13/13.
+**v0.1.42 — Landing v2 and mission alignment.** The front door now carries the
+full install lane (Linux AppImage; Windows via WSL2; macOS via a Linux VM),
+the latest release with patch notes, an eight-language selector with RTL
+Arabic, a privacy banner and a `/privacy/` page with no analytics. The mission
+guide aligns with the landing (orbit mark, flat active states, no gradient
+text) and its Flow viewer gains a working camera: 100% by default, Fit/1:1,
++/−, percentage and pan/wheel, with the disclosure levels wired. The repo
+dropped ISSUES.md, KNOWN-ISSUES.md and HYGIENE.md; the guide and GitHub are the
+source. Runtime 83/83; hygiene 13/13.
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance

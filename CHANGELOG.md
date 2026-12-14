@@ -2,6 +2,52 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.42] — 2026-12-14
+
+### Added — the public door, in eight languages
+
+- **Landing v2.** A complete install lane for Linux (AppImage), Windows
+  (WSL2 + WSLg) and macOS (a Linux VM, because WSL is Windows-only), an
+  animated install diagram, the latest release card with patch notes, and a
+  source path that names the Node 22 LTS prerequisites.
+- **Eight languages** (en, pt-BR, es, fr, de, ja, zh, ar) with a persisted
+  selector and RTL Arabic. The selector translates the front door, the
+  install steps, the privacy notice and the footer; proper nouns stay.
+- **Privacy by construction.** A dismissible banner and `/privacy/` page state
+  the truth: no analytics, no tracking cookies, no account; only `oly_lang`
+  and `oly_consent` live in localStorage. The policy ships in English and
+  Portuguese.
+- **A single orbit mark** across landing, loader, footer, favicon and mission,
+  with animated rings and orbital dots; the install diagram and loader are
+  self-hosted SVGs.
+- **A shared CSP** that allows only self scripts, self manifests and
+  same-origin fetches; the Vercel header and the page meta agree.
+
+### Fixed — the mission flow and disclosure
+
+- **Flow viewer camera.** The `fit()` routine mixed screen pixels with SVG
+  viewBox units; the viewBox now does the fitting and the group transform is
+  the relative zoom. The default is **100%**, with **Fit**, **1:1**, **+/−**,
+  a live percentage and pan/wheel in graph units.
+- **Disclosure 1/2/3.** The buttons had CSS but no handler; the body classes
+  are now applied, persisted in `oly_ui.disc` and restored on boot.
+- **Mission alignment.** Gradient wordmark and uppercase tracked labels are
+  gone; active navigation is flat, the brand is the shared orbit mark, and
+  the version chip reads the manifest at runtime.
+
+### Changed — repo and release hygiene
+
+- Removed `ISSUES.md`, `KNOWN-ISSUES.md` and `HYGIENE.md`; the living guide
+  and GitHub issues are the source. `docs-check` and `docs-regen` were
+  updated with the new surface list.
+- `docs/guide.html` is the canonical corpus; the landing is generated from
+  `VERSION`, `public/patch-notes.json`, `public/stable.json` and
+  `public/hygiene.json`, so the front door cannot drift.
+- Stale branches `feat/v0.1.40` and `perf/v0.1.39` are removed; the open
+  Dependabot updates are merged after the release checks.
+- Gates: hygiene 13/13, battery 83/83, docs D-1..D-19 green (D-16 remains an
+  open human decision on 8 DESIGN-MATH rows marked verified).
+
 ## [v0.1.41] — 2026-12-14
 
 ### Added — the living guide and the F0 gate

@@ -138,7 +138,7 @@ function expected() {
   // 3. SVGs
   for (const rel of SVGS) {
     const body = read(rel);
-    out.set(rel, body.replace(/v0\.1\.40/g, `v${VERSION}`));
+    out.set(rel, body.replace(/v0\.1\.[0-9]{2}/g, `v${VERSION}`));
   }
 
   // 4. README guide link

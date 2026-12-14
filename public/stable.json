@@ -1,6 +1,6 @@
 {
-  "version": "0.1.41",
-  "tag": "v0.1.41",
+  "version": "0.1.42",
+  "tag": "v0.1.42",
   "stable": true,
   "tests": {
     "pass": 83,

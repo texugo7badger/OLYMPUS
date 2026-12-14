@@ -1,10 +1,10 @@
 # OLYMPUS Architecture
 
-> Release stamp: v0.1.41 · content v0.1.41 · guide 02baacfe · 2026-12-14
+> Release stamp: v0.1.42 · content v0.1.41 · guide 86d55aaa · 2026-12-14
 
-> OLYMPUS v0.1.41 — multi-agent AI workspace on OpenCode, packaged as a standalone Electron desktop app. 10 gods · 61 demigods · Symphony v1.0 · VaultBrain v3.0 · AGPL-3.0-or-later.
+> OLYMPUS v0.1.42 — multi-agent AI workspace on OpenCode, packaged as a standalone Electron desktop app. 10 gods · 61 demigods · Symphony v1.0 · VaultBrain v3.0 · AGPL-3.0-or-later.
 >
-> Counts in this document are the v0.1.41 truth: 71 planned agents (10 gods incl. Atlas + 61 demigods) plus 10 hop executors — 81 entries in `opencode.json` — 332 top-level skills / 378 indexed skill docs, 28 MCP servers, 6 curated / 39 tools by default. The context indicator reads OpenCode's `session_v2` SQLite tables.
+> Counts in this document are the v0.1.42 truth: 71 planned agents (10 gods incl. Atlas + 61 demigods) plus 10 hop executors — 81 entries in `opencode.json` — 332 top-level skills / 378 indexed skill docs, 28 MCP servers, 6 curated / 39 tools by default. The context indicator reads OpenCode's `session_v2` SQLite tables.
 
 ![OLYMPUS architecture](public/diagrams/architecture.svg)
 
