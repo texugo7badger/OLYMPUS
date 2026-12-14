@@ -77,7 +77,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## الاختبارات والأدلة
 
-**88 PASS / 0 FAIL / 0 declared skip across 88 suites**
+**89 PASS / 0 FAIL / 0 declared skip across 89 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

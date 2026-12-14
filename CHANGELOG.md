@@ -18,7 +18,7 @@ All notable changes to OLYMPUS are documented in this file.
 ### Evidence
 
 - `scripts/policy.test.mjs`: 39 assertions covering schema/hash reproducibility, canonical JSON, invalid policy/build rejection, user build validation, missing-subscription refuses, install when complete, `go-plan.json` hash preservation, 3-button surface and aliases, BURN default-off/confirm/clamp/expiry/ceiling/kill switch/reset, legacy migration, budget-guard interplay, cost-caps never bypassed, clean-install contract and packaging wires.
-- Updated suites for the new contract: `budget-guard`, `spend-guard`, `v092-runtime` (3-button picker + ECO/BALANCED/BURN labels); `battery`: **88 PASS / 0 FAIL / 0 SKIP (declared) of 88**.
+- Updated suites for the new contract: `budget-guard`, `spend-guard`, `v092-runtime` (3-button picker + ECO/BALANCED/BURN labels). Merged main's parallel security baseline (`auth-origin-guard`, strict local Host/Origin matching, `PORTFOLIO-SECURITY.md`, `.well-known/security.txt`) into this release; `battery`: **89 PASS / 0 FAIL / 0 SKIP (declared) of 89**.
 - `policy:check`, `clean:check`, `f0:check`, `hygiene` and the packaged runtime clean-install gate (after `build:app`).
 - Kernel paths (`walker.ts`, deterministic gates, P1-2 library, `cost-caps.ts`) are unchanged.
 

@@ -3,10 +3,10 @@
   "tag": "v0.1.48",
   "stable": true,
   "tests": {
-    "pass": 88,
+    "pass": 89,
     "fail": 0,
     "skip": 0,
-    "suites": 88
+    "suites": 89
   },
   "releasedAt": "2026-12-14T20:42:03.000Z",
   "commit": "4ca6ef73",

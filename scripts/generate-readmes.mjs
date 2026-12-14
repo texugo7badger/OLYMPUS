@@ -37,7 +37,7 @@ const STABLE_TESTS = (() => {
     const t = stable.tests || {};
     if (t.suites) return { pass: t.pass, fail: t.fail, skip: t.skip, suites: t.suites };
   } catch { /* fallback below */ }
-  return { pass: 88, fail: 0, skip: 0, suites: 88 };
+  return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
 const LATEST = `v${VERSION} — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).`;
