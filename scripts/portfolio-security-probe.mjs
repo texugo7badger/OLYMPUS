@@ -28,13 +28,17 @@ const HEADER_NAMES = [
   'x-content-type-options',
   'referrer-policy',
   'permissions-policy',
+  'access-control-allow-origin',
+  'cross-origin-opener-policy',
+  'cross-origin-resource-policy',
+  'cross-origin-embedder-policy',
   'server',
   'set-cookie',
   'location',
   'cache-control',
 ];
 
-const DNS_SUBDOMAINS = ['www', 'olympus', 'subalchemy', 'texugo'];
+const DNS_SUBDOMAINS = ['www', 'olympus', 'subalchemy', 'texugo', 'aime', 'mirante', 'ssh'];
 
 async function probeHost(url) {
   const out = { url };
@@ -102,11 +106,13 @@ async function safe(promise) {
 
 async function probeDns() {
   const zone = '7badger.com';
-  const [ns, mx, txt, dmarc, cnameAudit] = await Promise.all([
+  const [ns, mx, txt, dmarc, caa, ds, cnameAudit] = await Promise.all([
     safe(dns.resolveNs(zone)),
     safe(dns.resolveMx(zone)),
     safe(dns.resolveTxt(zone)),
     safe(dns.resolveTxt(`_dmarc.${zone}`)),
+    safe(dns.resolveCaa(zone)),
+    safe(dns.resolveDs(zone)),
     Promise.all(
       DNS_SUBDOMAINS.map(async (name) => {
         const fqdn = `${name}.${zone}`;
@@ -115,7 +121,7 @@ async function probeDns() {
       }),
     ),
   ]);
-  return { zone, ns, mx, txt, dmarc, subdomains: cnameAudit };
+  return { zone, ns, mx, txt, dmarc, caa, ds, subdomains: cnameAudit };
 }
 
 const now = new Date().toISOString();
