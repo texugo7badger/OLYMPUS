@@ -13,7 +13,8 @@
  *
  * The landing is a template: VERSION, battery and hygiene are injected from
  * the release artifacts so the front door never drifts from the repo. The
- * guide is copied verbatim: docs/guide.html stays the single source.
+ * guide is copied verbatim: docs/guide.html stays the single source. SEO
+ * artifacts (OG image, icon, manifest, robots, sitemap) ship with the site.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
@@ -35,6 +36,7 @@ const hygieneGates = Array.isArray(hygiene?.gates) ? hygiene.gates : [];
 const hygieneScore = hygieneGates.length
   ? `${hygieneGates.filter((g) => g.ok).length}/${hygieneGates.length}`
   : '—';
+const today = new Date().toISOString().slice(0, 10);
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'mission'), { recursive: true });
@@ -50,9 +52,21 @@ for (const [from, to] of [
   ['docs/guide.html', 'mission/index.html'],
   ['docs/header.svg', 'mission/header.svg'],
   ['docs/guide.manifest.json', 'mission/guide.manifest.json'],
+  ['landing/og.png', 'og.png'],
+  ['landing/icon.svg', 'icon.svg'],
+  ['landing/site.webmanifest', 'site.webmanifest'],
 ]) {
   cpSync(path.join(root, from), path.join(out, to));
 }
+
+writeFileSync(
+  path.join(out, 'robots.txt'),
+  `User-agent: *\nAllow: /\nSitemap: https://olympus.7badger.com/sitemap.xml\n`,
+);
+writeFileSync(
+  path.join(out, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://olympus.7badger.com/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://olympus.7badger.com/mission/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>\n</urlset>\n`,
+);
 
 const guideBytes = statSync(path.join(root, 'docs/guide.html')).size;
 console.log(`build-site: dist-site ready — landing + ${Math.round(guideBytes / 1024)} KB mission · v${version} · battery ${battery} · hygiene ${hygieneScore}`);

@@ -1,0 +1,18 @@
+{
+  "name": "OLYMPUS — ten gods, one living machine",
+  "short_name": "OLYMPUS",
+  "description": "Declare the intent. OLYMPUS plans, executes and verifies — inside a budget.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080B12",
+  "theme_color": "#080B12",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
