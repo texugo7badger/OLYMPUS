@@ -31,7 +31,7 @@ const SWITCHER = LANGS.map((l) =>
   `<a href="${l.file}"><img src="public/diagrams/lang-${l.code}.svg" alt="${l.native}" height="26"></a>`,
 ).join('\n  ');
 
-const LATEST = `v${VERSION} — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.`;
+const LATEST = `v${VERSION} — the minimal shell, six shared themes, the verified install wizard and the open-data bundle.`;
 
 const T = {
   en: {

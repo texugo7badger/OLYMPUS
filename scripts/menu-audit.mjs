@@ -29,9 +29,11 @@ const manifest = JSON.parse(read('scripts/f0-menu-manifest.json'));
 const unique = (list) => [...new Set(list)];
 const guideNav = unique([...guide.matchAll(/data-act="tab" data-v="([a-z0-9-]+)"/g)].map((m) => m[1]));
 const guideViews = unique([...guide.matchAll(/id="v-([a-z0-9-]+)"/g)].map((m) => m[1]));
+// v0.1.43 — the rail is data-driven (PRIMARY/MORE arrays), so the source of
+// truth is every `id: '<pane>'` entry plus the literal Gods pane.
 const appPanes = unique([
-  ...[...bar.matchAll(/leftPane === '([a-z0-9-]+)'/g)].map((m) => m[1]),
-  ...[...bar.matchAll(/setLeftPane\('([a-z0-9-]+)'\)/g)].map((m) => m[1]),
+  ...[...bar.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]),
+  ...[...bar.matchAll(/data-pane="([a-z0-9-]+)"/g)].map((m) => m[1]),
 ]);
 const appModal = /setSettingsOpen/.test(bar) ? ['settings'] : [];
 
