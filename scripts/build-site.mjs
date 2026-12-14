@@ -47,6 +47,18 @@ const patchNote = Array.isArray(release?.highlights) ? release.highlights[0] : '
 const patchUrl = `https://github.com/texugo7badger/OLYMPUS/releases/tag/v${patchVersion}`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// The direct download is pinned to the tagged release asset, never "latest".
+// public/releases.json is the single source: version, asset, size and SHA-256.
+const releases = readJson('public/releases.json');
+const releaseList = Array.isArray(releases?.releases) ? releases.releases : [];
+const selected = releaseList.find((r) => String(r.version) === String(releases?.latest || patchVersion)) || releaseList[0] || null;
+const dlUrl = selected?.url || `https://github.com/texugo7badger/OLYMPUS/releases/latest`;
+const dlVersion = selected?.version || patchVersion;
+const dlAsset = selected?.asset || `OLYMPUS-${patchVersion}-linux-x86_64.AppImage`;
+const dlSize = selected?.size ? `${Math.round(selected.size / 1e6)} MB` : '—';
+const dlSha = selected?.sha256 || '—';
+const dlOptions = releaseList.map((r) => `<option value="${esc(r.url)}" data-version="${esc(r.version)}" data-asset="${esc(r.asset)}" data-size="${r.size ? Math.round(r.size / 1e6) + ' MB' : '—'}" data-sha="${esc(r.sha256 || '—')}"${r === selected ? ' selected' : ''}>v${esc(r.version)} · ${esc(r.date || '')}</option>`).join('');
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'mission'), { recursive: true });
 mkdirSync(path.join(out, 'privacy'), { recursive: true });
@@ -59,7 +71,13 @@ landing = landing
   .replaceAll('{{PATCH_VERSION}}', patchVersion)
   .replaceAll('{{PATCH_TITLE}}', esc(patchTitle))
   .replaceAll('{{PATCH_NOTE}}', esc(patchNote))
-  .replaceAll('{{PATCH_URL}}', patchUrl);
+  .replaceAll('{{PATCH_URL}}', patchUrl)
+  .replaceAll('{{DOWNLOAD_URL}}', dlUrl)
+  .replaceAll('{{DOWNLOAD_VERSION}}', dlVersion)
+  .replaceAll('{{DOWNLOAD_ASSET}}', dlAsset)
+  .replaceAll('{{DOWNLOAD_SIZE}}', dlSize)
+  .replaceAll('{{DOWNLOAD_SHA256}}', dlSha)
+  .replaceAll('{{DOWNLOAD_OPTIONS}}', dlOptions);
 writeFileSync(path.join(out, 'index.html'), landing);
 
 // The deployed mission always names the release, even if the source guide is
@@ -87,6 +105,7 @@ for (const [from, to] of [
   ['landing/i18n.js', 'i18n.js'],
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
+  ['public/releases.json', 'releases.json'],
 ]) {
   cpSync(path.join(root, from), path.join(out, to));
 }

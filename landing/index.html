@@ -99,6 +99,19 @@ section{position:relative;z-index:1;padding:96px 0;scroll-margin-top:76px}
 .note{font-size:11.5px;color:var(--fa);border-inline-start:1px solid var(--ln2);padding-inline-start:12px;margin-top:16px}
 .install-visual .iv{width:100%;height:auto;display:block;border:1px solid var(--ln);border-radius:12px;background:var(--p)}
 .release{margin-top:16px;border:1px solid var(--ln);border-radius:12px;padding:16px;background:var(--p)}.release h3{font-size:14px;font-weight:600;margin:6px 0}.release p{font-size:12px;color:var(--dim)}.release .rl{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;align-items:center}.release .rl a{font-size:12px;color:var(--gold2);text-decoration:underline;text-underline-offset:3px}
+.wizbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.wizbar span{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;font:500 10.5px var(--mono);color:var(--fa)}
+.wizbar b{color:var(--gold2);font-weight:600}
+.dl-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.dl-size{font:500 11px var(--mono);color:var(--fa)}
+.dl-pick{display:flex;align-items:center;gap:8px;margin-top:10px;font:500 10.5px var(--mono);color:var(--fa)}
+.dl-pick select{background:var(--p);border:1px solid var(--ln);border-radius:7px;color:var(--tx);font:500 10.5px var(--mono);padding:4px 6px;outline:none}
+.sha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font:500 10px var(--mono);color:var(--fa)}
+.sha code{font:500 10px var(--mono);color:var(--gold2);background:var(--p);border:1px solid var(--ln);border-radius:5px;padding:3px 6px;overflow-wrap:anywhere;max-width:100%}
+.connect-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.55fr);gap:34px;align-items:start}
+.auth-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.auth-tabs button{border:1px solid var(--ln);background:transparent;color:var(--dim);border-radius:8px;padding:7px 12px;font:500 11.5px var(--mono)}.auth-tabs button.on{border-color:rgba(212,165,116,.55);color:var(--gold2);background:rgba(212,165,116,.08)}
+.auth-panel{display:none}.auth-panel.on{display:block}.auth-panel h3{font-size:16px;font-weight:600;margin-bottom:5px}.auth-panel p{font-size:12.5px;color:var(--dim)}
+.auth-safe{border:1px solid var(--ln);border-radius:12px;padding:16px;background:var(--p)}.auth-safe b{font-size:13px;color:var(--gold2)}.auth-safe p{font-size:12px;color:var(--dim);margin-top:5px}.auth-safe .cmd{margin-top:10px}
 /* walk */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .card{border-top:1px solid var(--ln);padding:18px 0 0;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:18px;row-gap:7px;align-items:start}
@@ -123,7 +136,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--ln);padding:26px 0
 .js [data-r]{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.3,1);transition-delay:var(--d,0s)}.js [data-r].in{opacity:1;transform:none}
 html[dir="rtl"] .sh > p{text-align:start}html[dir="rtl"] .ar{display:inline-block;transform:scaleX(-1)}
 html[lang="ja"] h1,html[lang="zh"] h1{letter-spacing:0;line-height:1.1}html[lang="ar"] h1{letter-spacing:0;line-height:1.16}
-@media(max-width:960px){.hg{grid-template-columns:1fr;gap:30px}.orbit{min-height:250px;order:-1}.orbit-img{width:min(300px,72vw)}.hd nav{display:none}.steps{grid-template-columns:1fr}.pan{grid-template-columns:1fr}.rc{grid-template-columns:repeat(2,minmax(0,1fr))}.sh{flex-direction:column;align-items:flex-start}.sh > p{text-align:start}.install-grid{grid-template-columns:1fr}.install-visual .iv{max-width:560px}}
+@media(max-width:960px){.hg{grid-template-columns:1fr;gap:30px}.orbit{min-height:250px;order:-1}.orbit-img{width:min(300px,72vw)}.hd nav{display:none}.steps{grid-template-columns:1fr}.pan{grid-template-columns:1fr}.rc{grid-template-columns:repeat(2,minmax(0,1fr))}.sh{flex-direction:column;align-items:flex-start}.sh > p{text-align:start}.install-grid{grid-template-columns:1fr}.install-visual .iv{max-width:560px}.connect-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.rc{grid-template-columns:1fr}.wrap{width:calc(100% - 32px)}.hero{padding-top:92px}.kpi .n{font-size:26px}.hd{gap:8px}.brand span{display:none}.privacy{inset-inline-start:12px;bottom:12px;width:calc(100% - 24px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#loader{display:none}.js [data-r]{opacity:1;transform:none}}
 
@@ -152,7 +165,7 @@ html[dir="rtl"] .hero .hg{direction:rtl}
 <span class="vchip">v{{VERSION}}</span>
 <label class="lang"><span class="vh" data-i18n="language">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ar">العربية</option></select></label>
 <span class="sp"></span>
-<nav aria-label="Primary"><a href="#install" data-i18n="nav_install">Install</a><a href="#walk" data-i18n="nav_walk">The walk</a><a href="#pantheon" data-i18n="nav_pantheon">Pantheon</a><a href="#receipts" data-i18n="nav_receipts">Receipts</a><a class="btn sm" href="https://github.com/texugo7badger/OLYMPUS/releases/latest" rel="noopener" data-i18n="nav_download">Download</a></nav>
+<nav aria-label="Primary"><a href="#install" data-i18n="nav_install">Install</a><a href="#walk" data-i18n="nav_walk">The walk</a><a href="#pantheon" data-i18n="nav_pantheon">Pantheon</a><a href="#receipts" data-i18n="nav_receipts">Receipts</a><a class="btn sm js-dl" href="{{DOWNLOAD_URL}}" rel="noopener" data-i18n="nav_download">Download</a></nav>
 </div></header>
 <main id="main">
 <section class="hero"><div class="wrap hg">
@@ -160,13 +173,14 @@ html[dir="rtl"] .hero .hg{direction:rtl}
 <p class="eyebrow">AGPL-3.0 · local-first · v{{VERSION}}</p>
 <h1><span data-i18n="hero_a">Declare the intent.</span><span data-i18n="hero_b">The machine verifies.</span></h1>
 <p class="lead" data-i18n="hero_lead">OLYMPUS turns human intent into verified execution. Ten gods plan, dispatch and prove the work — with deterministic gates first, expensive judgment only on what survived them, and a budget that never leaves the room.</p>
-<div class="cta"><a class="btn gold" href="https://github.com/texugo7badger/OLYMPUS/releases/latest" rel="noopener"><span data-i18n="hero_download">Download the latest release</span> <span class="ar">↓</span></a><a class="btn" href="/mission/"><span data-i18n="hero_guide">Read the living guide</span> <span class="ar">→</span></a></div>
+<div class="cta"><a class="btn gold js-dl" href="{{DOWNLOAD_URL}}" rel="noopener"><span data-i18n="hero_download">Download the latest release</span> <span class="ar">↓</span></a><a class="btn" href="/mission/"><span data-i18n="hero_guide">Read the living guide</span> <span class="ar">→</span></a></div>
 <div class="meta"><span><b>{{BATTERY}}</b> <span data-i18n="hero_battery">suites green</span></span><span><b>{{HYGIENE}}</b> <span data-i18n="hero_hygiene">release gates</span></span><span><b>OpenCode 2.5.1</b></span><span><b>8</b> <span data-i18n="hero_langs">languages</span></span></div>
 </div>
 <div class="orbit"><img class="orbit-img" src="/orbit.svg" width="512" height="512" alt="The OLYMPUS orbit mark" data-i18n-alt="orbit_alt" loading="eager"></div>
 </div></section>
 <section id="install"><div class="wrap">
 <div class="sh" data-r><div><p class="eyebrow" data-i18n="install_eyebrow">00 — install</p><h2 data-i18n="install_title">From zero to the pantheon.</h2></div><p data-i18n="install_sub">The app ships as a Linux x86_64 AppImage. Windows runs it through WSL2; macOS runs it inside a Linux VM. No account, no telemetry.</p></div>
+<div class="wizbar" aria-hidden="true"><span><b>01</b> <span data-i18n="wiz_platform">Platform</span></span><span><b>02</b> <span data-i18n="wiz_download">Download</span></span><span><b>03</b> <span data-i18n="wiz_install">Install</span></span><span><b>04</b> <span data-i18n="wiz_connect">Connect</span></span></div>
 <div class="install-grid">
 <div data-r>
 <div class="os-tabs" role="tablist" aria-label="Operating system"><button type="button" role="tab" aria-selected="true" class="on" data-os="linux" data-i18n="tab_linux">Linux</button><button type="button" role="tab" aria-selected="false" data-os="win" data-i18n="tab_windows">Windows · WSL2</button><button type="button" role="tab" aria-selected="false" data-os="mac" data-i18n="tab_mac">macOS · Linux VM</button></div>
@@ -194,12 +208,29 @@ html[dir="rtl"] .hero .hg{direction:rtl}
 <div class="install-visual" data-r>
 <img class="iv" src="/install.svg" width="960" height="300" alt="Three install steps: download, prepare, run" loading="lazy">
 <div class="release">
-<div class="eyebrow" data-i18n="rel_latest">Latest release</div>
-<h3>v{{PATCH_VERSION}} — {{PATCH_TITLE}}</h3>
+<div class="eyebrow" data-i18n="dl_direct">Direct download</div>
+<h3><span id="dl-version-label">v{{DOWNLOAD_VERSION}}</span> — {{PATCH_TITLE}}</h3>
 <p>{{PATCH_NOTE}}</p>
-<div class="rl"><a href="https://github.com/texugo7badger/OLYMPUS/releases/latest" rel="noopener" data-i18n="rel_download">Download AppImage</a><a href="{{PATCH_URL}}" rel="noopener" data-i18n="rel_notes">Release notes</a><a href="/mission/" data-i18n="rel_patch">Patch notes in the guide</a></div>
+<div class="dl-line"><a class="btn gold js-dl" id="dl-main" href="{{DOWNLOAD_URL}}" rel="noopener"><span data-i18n="dl_button">Download AppImage</span> <span class="ar">↓</span></a><span class="dl-size" id="dl-size">{{DOWNLOAD_SIZE}}</span></div>
+<label class="dl-pick"><span data-i18n="dl_version">Version</span><select id="dl-version">{{DOWNLOAD_OPTIONS}}</select></label>
+<div class="sha"><span data-i18n="dl_sha">SHA-256</span><code id="dl-sha">{{DOWNLOAD_SHA256}}</code><button class="copy" type="button" data-copy="{{DOWNLOAD_SHA256}}" id="dl-copy" data-i18n="copy">Copy</button></div>
+<div class="cmd"><code id="dl-cmd">sha256sum {{DOWNLOAD_ASSET}}</code><button class="copy" type="button" data-copy="sha256sum {{DOWNLOAD_ASSET}}" id="dl-cmd-copy" data-i18n="copy">Copy</button></div>
+<p class="note" data-i18n="dl_note">Pinned to the tagged release. Verify the SHA-256 before running; this static page never serves the binary itself.</p>
+<div class="rl"><a href="{{PATCH_URL}}" rel="noopener" data-i18n="rel_notes">Release notes</a><a href="/mission/" data-i18n="rel_patch">Patch notes in the guide</a><a href="https://github.com/texugo7badger/OLYMPUS/releases" rel="noopener" data-i18n="dl_all">All releases</a></div>
 </div>
 </div>
+</div>
+</div></section>
+<section id="connect"><div class="wrap">
+<div class="sh" data-r><div><p class="eyebrow" data-i18n="auth_eyebrow">04 — connect</p><h2 data-i18n="auth_title">Connect a subscription.</h2></div><p data-i18n="auth_sub">Auth happens inside OpenCode, on your machine. This static page never asks for a key.</p></div>
+<div class="connect-grid">
+<div data-r>
+<div class="auth-tabs" role="tablist"><button type="button" class="on" role="tab" aria-selected="true" data-auth="go" data-i18n="auth_go">OpenCode Go</button><button type="button" role="tab" aria-selected="false" data-auth="zen" data-i18n="auth_zen">OpenCode Zen</button><button type="button" role="tab" aria-selected="false" data-auth="local" data-i18n="auth_local">Local</button></div>
+<div class="auth-panel on" id="auth-go" role="tabpanel"><h3 data-i18n="auth_go">OpenCode Go</h3><p data-i18n="auth_go_p">Run the app's OpenCode, choose /connect and pick OpenCode Go. Paste the key or finish the device login in your terminal.</p><div class="cmd"><code>olympus opencode</code><button class="copy" type="button" data-copy="olympus opencode" data-i18n="copy">Copy</button></div><div class="cmd"><code>/connect</code><button class="copy" type="button" data-copy="/connect" data-i18n="copy">Copy</button></div></div>
+<div class="auth-panel" id="auth-zen" role="tabpanel"><h3 data-i18n="auth_zen">OpenCode Zen</h3><p data-i18n="auth_zen_p">Same flow with OpenCode Zen: pay-as-you-go credits, explicit caps in Settings.</p><div class="cmd"><code>olympus opencode</code><button class="copy" type="button" data-copy="olympus opencode" data-i18n="copy">Copy</button></div><div class="cmd"><code>/connect</code><button class="copy" type="button" data-copy="/connect" data-i18n="copy">Copy</button></div></div>
+<div class="auth-panel" id="auth-local" role="tabpanel"><h3 data-i18n="auth_local">Local</h3><p data-i18n="auth_local_p">No subscription: point OLYMPUS at Ollama, LM Studio, vLLM or llama.cpp and apply the local strategy.</p><div class="cmd"><code>olympus apply-strategy local</code><button class="copy" type="button" data-copy="olympus apply-strategy local" data-i18n="copy">Copy</button></div></div>
+</div>
+<aside class="auth-safe" data-r><b data-i18n="auth_safe_t">No key on this page</b><p data-i18n="auth_safe">OLYMPUS never receives or stores your provider key. OpenCode keeps it locally in ~/.local/share/opencode/auth.json; model calls go directly to the provider.</p><div class="cmd"><code>~/.local/share/opencode/auth.json</code></div></aside>
 </div>
 </div></section>
 <section id="walk"><div class="wrap">
@@ -257,6 +288,13 @@ const tabs=document.querySelectorAll('[data-os]');const panels={linux:document.g
 function os(name){tabs.forEach(b=>{const on=b.getAttribute('data-os')===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});Object.keys(panels).forEach(k=>panels[k]&&panels[k].classList.toggle('on',k===name))}
 tabs.forEach(b=>b.addEventListener('click',()=>os(b.getAttribute('data-os'))));
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const text=b.getAttribute('data-copy')||'';try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove()}const old=b.textContent;b.textContent=window.OLY_I18N?window.OLY_I18N.t('copied'):'Copied';setTimeout(()=>{b.textContent=old},1400)}));
+const authBtns=document.querySelectorAll('[data-auth]');const authPanels={go:document.getElementById('auth-go'),zen:document.getElementById('auth-zen'),local:document.getElementById('auth-local')};
+function auth(name){authBtns.forEach(b=>{const on=b.getAttribute('data-auth')===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});Object.keys(authPanels).forEach(k=>authPanels[k]&&authPanels[k].classList.toggle('on',k===name))}
+authBtns.forEach(b=>b.addEventListener('click',()=>auth(b.getAttribute('data-auth'))));
+const dlSel=document.getElementById('dl-version');
+if(dlSel){const opts=[...dlSel.options];if(opts.length<2){const l=dlSel.closest('.dl-pick');if(l)l.style.display='none'}
+const applyDl=()=>{const o=dlSel.options[dlSel.selectedIndex];if(!o)return;const url=o.value,ver=o.dataset.version||'',asset=o.dataset.asset||'',size=o.dataset.size||'',sha=o.dataset.sha||'';document.querySelectorAll('.js-dl').forEach(a=>a.setAttribute('href',url));const v=document.getElementById('dl-version-label');if(v)v.textContent='v'+ver;const sz=document.getElementById('dl-size');if(sz)sz.textContent=size;const sh=document.getElementById('dl-sha');if(sh)sh.textContent=sha;const cmd=document.getElementById('dl-cmd');if(cmd)cmd.textContent='sha256sum '+asset;const cp=document.getElementById('dl-copy');if(cp)cp.setAttribute('data-copy',sha);const cc=document.getElementById('dl-cmd-copy');if(cc)cc.setAttribute('data-copy','sha256sum '+asset)};
+dlSel.addEventListener('change',applyDl);applyDl()}
 const p=document.getElementById('privacy');if(p&&localStorage.getItem('oly_consent')!=='1')p.hidden=false;
 document.getElementById('consent')?.addEventListener('click',()=>{try{localStorage.setItem('oly_consent','1')}catch(e){}p.classList.add('hide');setTimeout(()=>{p.hidden=true},300)});
 if(window.OLY_I18N)window.OLY_I18N.init();

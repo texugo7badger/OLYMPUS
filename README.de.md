@@ -49,6 +49,8 @@ OLYMPUS verwandelt menschliche Absicht in verifizierte Ausführung. Zehn Götter
 
 <a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
+<sub>OLYMPUS-Standardtheme: Projekt-Tabs, der Gehirnatlas und der Apollo-Chat.</sub>
+
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
 All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
@@ -88,6 +90,10 @@ Das Repository behält nur die Gate-Docs. Der lebende Guide ist das Handbuch: Fl
 | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 | [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
+
+## Unterstützen
+
+Wenn OLYMPUS dir Zeit spart, unterstütze das Projekt: [Ko-fi](https://ko-fi.com/G4H521S5GK) · [Livepix](https://livepix.gg/texugo7badger).
 
 ## Lizenz
 

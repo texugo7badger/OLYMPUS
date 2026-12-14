@@ -250,7 +250,106 @@
     priv_title: 'الخصوصية بصراحة.', priv_body: 'لا تحليلات، لا كوكيز تتبّع، لا حساب. فقط اللغة وهذا الموافقة في localStorage؛ التطبيق محلي أولًا وAGPL-3.0.', priv_more: 'اقرأ السياسة', priv_accept: 'فهمت',
     copy: 'نسخ', copied: 'تم النسخ'
   };
+  var W = {
+    en: {
+      wiz_platform: 'Platform', wiz_download: 'Download', wiz_install: 'Install', wiz_connect: 'Connect',
+      dl_direct: 'Direct download', dl_button: 'Download AppImage', dl_version: 'Version', dl_sha: 'SHA-256', dl_all: 'All releases',
+      dl_note: 'Pinned to the tagged release. Verify the SHA-256 before running; this static page never serves the binary itself.',
+      auth_eyebrow: '04 — connect', auth_title: 'Connect a subscription.', auth_sub: 'Auth happens inside OpenCode, on your machine. This static page never asks for a key.',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'Local',
+      auth_go_p: "Run the app's OpenCode, choose /connect and pick OpenCode Go. Paste the key or finish the device login in your terminal.",
+      auth_zen_p: 'Same flow with OpenCode Zen: pay-as-you-go credits, explicit caps in Settings.',
+      auth_local_p: 'No subscription: point OLYMPUS at Ollama, LM Studio, vLLM or llama.cpp and apply the local strategy.',
+      auth_safe_t: 'No key on this page',
+      auth_safe: 'OLYMPUS never receives or stores your provider key. OpenCode keeps it locally in ~/.local/share/opencode/auth.json; model calls go directly to the provider.'
+    },
+    pt: {
+      wiz_platform: 'Plataforma', wiz_download: 'Baixar', wiz_install: 'Instalar', wiz_connect: 'Conectar',
+      dl_direct: 'Download direto', dl_button: 'Baixar AppImage', dl_version: 'Versão', dl_sha: 'SHA-256', dl_all: 'Todas as versões',
+      dl_note: 'Fixado na versão tagueada. Verifique o SHA-256 antes de executar; esta página estática nunca serve o binário.',
+      auth_eyebrow: '04 — conectar', auth_title: 'Conecte uma assinatura.', auth_sub: 'A autenticação acontece dentro do OpenCode, na sua máquina. Esta página estática nunca pede uma chave.',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'Local',
+      auth_go_p: 'Abra o OpenCode do app, escolha /connect e selecione OpenCode Go. Cole a chave ou conclua o login no seu terminal.',
+      auth_zen_p: 'Mesmo fluxo com OpenCode Zen: créditos pay-as-you-go, tetos explícitos em Settings.',
+      auth_local_p: 'Sem assinatura: aponte o OLYMPUS para Ollama, LM Studio, vLLM ou llama.cpp e aplique a estratégia local.',
+      auth_safe_t: 'Nenhuma chave nesta página',
+      auth_safe: 'O OLYMPUS nunca recebe nem guarda sua chave de provedor. O OpenCode a mantém localmente em ~/.local/share/opencode/auth.json; as chamadas vão direto ao provedor.'
+    },
+    es: {
+      wiz_platform: 'Plataforma', wiz_download: 'Descargar', wiz_install: 'Instalar', wiz_connect: 'Conectar',
+      dl_direct: 'Descarga directa', dl_button: 'Descargar AppImage', dl_version: 'Versión', dl_sha: 'SHA-256', dl_all: 'Todas las versiones',
+      dl_note: 'Fijado a la versión etiquetada. Verifica el SHA-256 antes de ejecutar; esta página estática nunca sirve el binario.',
+      auth_eyebrow: '04 — conectar', auth_title: 'Conecta una suscripción.', auth_sub: 'La autenticación ocurre dentro de OpenCode, en tu máquina. Esta página estática nunca pide una clave.',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'Local',
+      auth_go_p: 'Abre el OpenCode de la app, elige /connect y selecciona OpenCode Go. Pega la clave o completa el login en tu terminal.',
+      auth_zen_p: 'Mismo flujo con OpenCode Zen: créditos pay-as-you-go, límites explícitos en Settings.',
+      auth_local_p: 'Sin suscripción: apunta OLYMPUS a Ollama, LM Studio, vLLM o llama.cpp y aplica la estrategia local.',
+      auth_safe_t: 'Ninguna clave en esta página',
+      auth_safe: 'OLYMPUS nunca recibe ni guarda tu clave de proveedor. OpenCode la mantiene localmente en ~/.local/share/opencode/auth.json; las llamadas van directas al proveedor.'
+    },
+    fr: {
+      wiz_platform: 'Plateforme', wiz_download: 'Télécharger', wiz_install: 'Installer', wiz_connect: 'Connecter',
+      dl_direct: 'Téléchargement direct', dl_button: "Télécharger l'AppImage", dl_version: 'Version', dl_sha: 'SHA-256', dl_all: 'Toutes les versions',
+      dl_note: 'Épinglé à la version taguée. Vérifiez le SHA-256 avant exécution ; cette page statique ne sert jamais le binaire.',
+      auth_eyebrow: '04 — connecter', auth_title: 'Connectez un abonnement.', auth_sub: "L'authentification se fait dans OpenCode, sur votre machine. Cette page statique ne demande jamais de clé.",
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'Local',
+      auth_go_p: "Ouvrez l'OpenCode de l'app, choisissez /connect et sélectionnez OpenCode Go. Collez la clé ou terminez le login dans votre terminal.",
+      auth_zen_p: 'Même flux avec OpenCode Zen : crédits pay-as-you-go, plafonds explicites dans Settings.',
+      auth_local_p: 'Sans abonnement : pointez OLYMPUS vers Ollama, LM Studio, vLLM ou llama.cpp et appliquez la stratégie locale.',
+      auth_safe_t: 'Aucune clé sur cette page',
+      auth_safe: "OLYMPUS ne reçoit ni ne stocke votre clé de fournisseur. OpenCode la garde localement dans ~/.local/share/opencode/auth.json ; les appels vont directement au fournisseur."
+    },
+    de: {
+      wiz_platform: 'Plattform', wiz_download: 'Herunterladen', wiz_install: 'Installieren', wiz_connect: 'Verbinden',
+      dl_direct: 'Direkter Download', dl_button: 'AppImage herunterladen', dl_version: 'Version', dl_sha: 'SHA-256', dl_all: 'Alle Versionen',
+      dl_note: 'An die getaggte Version gebunden. Prüfe die SHA-256 vor dem Start; diese statische Seite liefert nie die Binärdatei aus.',
+      auth_eyebrow: '04 — verbinden', auth_title: 'Ein Abo verbinden.', auth_sub: 'Die Anmeldung passiert in OpenCode, auf deiner Maschine. Diese statische Seite fragt nie nach einem Schlüssel.',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'Lokal',
+      auth_go_p: 'Öffne das OpenCode der App, wähle /connect und OpenCode Go. Füge den Schlüssel ein oder schließe den Login im Terminal ab.',
+      auth_zen_p: 'Gleicher Ablauf mit OpenCode Zen: Pay-as-you-go-Guthaben, explizite Limits in Settings.',
+      auth_local_p: 'Kein Abo: richte OLYMPUS auf Ollama, LM Studio, vLLM oder llama.cpp und wende die lokale Strategie an.',
+      auth_safe_t: 'Kein Schlüssel auf dieser Seite',
+      auth_safe: 'OLYMPUS empfängt oder speichert deinen Provider-Schlüssel nie. OpenCode hält ihn lokal in ~/.local/share/opencode/auth.json; Modellaufrufe gehen direkt an den Anbieter.'
+    },
+    ja: {
+      wiz_platform: 'プラットフォーム', wiz_download: 'ダウンロード', wiz_install: 'インストール', wiz_connect: '接続',
+      dl_direct: '直接ダウンロード', dl_button: 'AppImage をダウンロード', dl_version: 'バージョン', dl_sha: 'SHA-256', dl_all: 'すべてのリリース',
+      dl_note: 'タグ付きリリースに固定。実行前に SHA-256 を確認してください。この静的ページはバイナリを配信しません。',
+      auth_eyebrow: '04 — 接続', auth_title: 'サブスクリプションを接続。', auth_sub: '認証はあなたのマシン上の OpenCode 内で行われます。この静的ページはキーを求めません。',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'ローカル',
+      auth_go_p: 'アプリの OpenCode を開き、/connect から OpenCode Go を選択。ターミナルでキーを貼り付けるかログインを完了します。',
+      auth_zen_p: 'OpenCode Zen も同じ流れ：pay-as-you-go クレジット、Settings で明示的な上限。',
+      auth_local_p: 'サブスクなし：OLYMPUS を Ollama、LM Studio、vLLM、llama.cpp に向け、ローカル戦略を適用します。',
+      auth_safe_t: 'このページにキーはありません',
+      auth_safe: 'OLYMPUS がプロバイダーキーを受け取ったり保存したりすることはありません。OpenCode が ~/.local/share/opencode/auth.json にローカル保存し、モデル呼び出しは直接プロバイダーへ送られます。'
+    },
+    zh: {
+      wiz_platform: '平台', wiz_download: '下载', wiz_install: '安装', wiz_connect: '连接',
+      dl_direct: '直接下载', dl_button: '下载 AppImage', dl_version: '版本', dl_sha: 'SHA-256', dl_all: '所有版本',
+      dl_note: '固定到带标签的版本。运行前请校验 SHA-256；此静态页面从不托管二进制文件。',
+      auth_eyebrow: '04 — 连接', auth_title: '连接订阅。', auth_sub: '认证在你机器上的 OpenCode 内完成。此静态页面从不索取密钥。',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: '本地',
+      auth_go_p: '打开应用的 OpenCode，选择 /connect，然后选 OpenCode Go。在终端粘贴密钥或完成登录。',
+      auth_zen_p: 'OpenCode Zen 流程相同：按量付费额度，Settings 中有明确上限。',
+      auth_local_p: '无订阅：将 OLYMPUS 指向 Ollama、LM Studio、vLLM 或 llama.cpp，并应用本地策略。',
+      auth_safe_t: '此页面没有密钥',
+      auth_safe: 'OLYMPUS 从不接收或存储你的提供商密钥。OpenCode 将其保存在本机 ~/.local/share/opencode/auth.json；模型调用直接发往提供商。'
+    },
+    ar: {
+      wiz_platform: 'المنصة', wiz_download: 'تنزيل', wiz_install: 'تثبيت', wiz_connect: 'اتصال',
+      dl_direct: 'تنزيل مباشر', dl_button: 'تنزيل AppImage', dl_version: 'الإصدار', dl_sha: 'SHA-256', dl_all: 'كل الإصدارات',
+      dl_note: 'مثبّت على الإصدار الموسوم. تحقّق من SHA-256 قبل التشغيل؛ هذه الصفحة الثابتة لا تقدّم الملف الثنائي أبدًا.',
+      auth_eyebrow: '04 — اتصال', auth_title: 'صِل اشتراكًا.', auth_sub: 'تحدث المصادقة داخل OpenCode على جهازك. هذه الصفحة الثابتة لا تطلب مفتاحًا أبدًا.',
+      auth_go: 'OpenCode Go', auth_zen: 'OpenCode Zen', auth_local: 'محلي',
+      auth_go_p: 'افتح OpenCode في التطبيق، اختر /connect ثم OpenCode Go. الصق المفتاح أو أكمل تسجيل الدخول في الطرفية.',
+      auth_zen_p: 'نفس المسار مع OpenCode Zen: رصيد حسب الاستخدام وحدود صريحة في Settings.',
+      auth_local_p: 'بلا اشتراك: وجّه OLYMPUS إلى Ollama أو LM Studio أو vLLM أو llama.cpp وطبّق الاستراتيجية المحلية.',
+      auth_safe_t: 'لا مفتاح في هذه الصفحة',
+      auth_safe: 'لا يستلم OLYMPUS مفتاح المزوّد أو يخزّنه أبدًا. يحتفظ به OpenCode محليًا في ~/.local/share/opencode/auth.json؛ ونداءات النماذج تذهب مباشرة إلى المزوّد.'
+    }
+  };
   var I = { en: EN, pt: PT, es: ES, fr: FR, de: DE, ja: JA, zh: ZH, ar: AR };
+  Object.keys(W).forEach(function(l){ if(I[l]) Object.keys(W[l]).forEach(function(k){ I[l][k]=W[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
