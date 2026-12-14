@@ -139,7 +139,7 @@ Craft rules that always win:
 ## 13. Portfolio Security Baseline
 
 All `7badger.com` surfaces (including OLYMPUS) follow
-`.opencode/rules/common/portfolio-security.md` and `PORTFOLIO-SECURITY.md`:
+`.opencode/rules/common/portfolio-security.md` and `docs/PORTFOLIO-SECURITY.md`:
 host-only cookies, inbound Host/Origin guard, verifiable downloads
 (SHA-256 + verify command, no moving `:latest`), `security.txt` on apex and
 subdomains, e-mail auth (SPF/DKIM/DMARC), trusted-proxy-only forwarded

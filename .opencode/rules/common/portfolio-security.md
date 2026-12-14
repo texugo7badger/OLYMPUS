@@ -1,7 +1,7 @@
 # Common Rules — Portfolio Security Baseline (7badger.com)
 
 > Applies to every project under the `7badger.com` portfolio and to OLYMPUS
-> itself. Canonical document: `PORTFOLIO-SECURITY.md` at the repo root.
+> itself. Canonical document: `docs/PORTFOLIO-SECURITY.md` at the repo root.
 
 - **Host-only cookies:** never `Domain=7badger.com`; use `HttpOnly; Secure;
   SameSite=Lax` (or stricter) host-only cookies.
