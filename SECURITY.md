@@ -23,7 +23,7 @@ In `local` and `tunnel` modes the Next.js server and both bridges bind to
 companion can reach it; in that mode every mutating request requires the
 bearer token (header or HttpOnly desktop cookie), and local mode still
 enforces the Host/Origin guard below. Policy baseline for the whole
-`7badger.com` portfolio: [`PORTFOLIO-SECURITY.md`](PORTFOLIO-SECURITY.md).
+`7badger.com` portfolio: [`docs/PORTFOLIO-SECURITY.md`](docs/PORTFOLIO-SECURITY.md).
 
 ---
 
