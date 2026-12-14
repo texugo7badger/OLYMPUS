@@ -102,7 +102,7 @@ v0.1.36 — Close/Reload & Simple Settings。X 调用 app.quit（不再有 1.68 
 
 ![Evidence](public/diagrams/testing.svg)
 
-72 个套件中 **72 PASS / 0 FAIL / 0 declared skip** 是 v0.1.17 稳定门（干净克隆中 37 个公开套件；本地套件需要运行中的应用/vault）。上一个 v0.1.2 门是 57/57。`npm run hygiene -- --battery` 运行九个门（typescript、lint、docs、i18n、strategy-sync、privacy、suite-manifest、audit-high、extension-audit）。100-hop 确定性认证通过（100/100，p50/p95 189/225 ms）；8 小时 soak **不予声称**。活动经济由 `npm run cost:audit` 测量（tokens/hop、cache hit、list value、发票未知），文档由 `npm run docs:check` 把关。阅读 [TESTING.md](TESTING.md) 和 [HYGIENE.md](HYGIENE.md)。
+72 个套件中 **72 PASS / 0 FAIL / 0 declared skip** 是 v0.1.17 稳定门（干净克隆中 37 个公开套件；本地套件需要运行中的应用/vault）。上一个 v0.1.2 门是 57/57。`npm run hygiene -- --battery` 运行九个门（typescript、lint、docs、i18n、strategy-sync、privacy、suite-manifest、audit-high、extension-audit）。100-hop 确定性认证通过（100/100，p50/p95 189/225 ms）；8 小时 soak **不予声称**。活动经济由 `npm run cost:audit` 测量（tokens/hop、cache hit、list value、发票未知），文档由 `npm run docs:check` 把关。阅读 [TESTING.md](TESTING.md) 和 [the living guide](https://olympus.7badger.com/mission)。
 
 ## 响应式设计
 
@@ -265,7 +265,7 @@ bash scripts/install/uninstall.sh
 | [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
 | [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
 | [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
+| [the living guide](https://olympus.7badger.com/mission) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
 | [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
 | [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |

@@ -102,7 +102,7 @@ Le contexte est compressé et cité ; le ledger sépare **step cost**, **list va
 
 ![Evidence](public/diagrams/testing.svg)
 
-**72 PASS / 0 FAIL / 0 declared skip** sur 72 suites est la porte stable v0.1.17 (37 publiques dans un clone propre ; les suites locales exigent l'app/vault en marche). La porte précédente v0.1.2 était 57/57. `npm run hygiene -- --battery` exécute les neuf portes (typescript, lint, docs, i18n, strategy-sync, privacy, suite-manifest, audit-high, extension-audit). La certification déterministe de 100 hops a réussi (100/100, p50/p95 189/225 ms) ; le soak de 8 heures n'est **pas revendiqué**. L'économie de la campagne est mesurée par `npm run cost:audit` (tokens/hop, cache hit, list value, facture inconnue) et la documentation est vérifiée par `npm run docs:check`. Lire [TESTING.md](TESTING.md) et [HYGIENE.md](HYGIENE.md).
+**72 PASS / 0 FAIL / 0 declared skip** sur 72 suites est la porte stable v0.1.17 (37 publiques dans un clone propre ; les suites locales exigent l'app/vault en marche). La porte précédente v0.1.2 était 57/57. `npm run hygiene -- --battery` exécute les neuf portes (typescript, lint, docs, i18n, strategy-sync, privacy, suite-manifest, audit-high, extension-audit). La certification déterministe de 100 hops a réussi (100/100, p50/p95 189/225 ms) ; le soak de 8 heures n'est **pas revendiqué**. L'économie de la campagne est mesurée par `npm run cost:audit` (tokens/hop, cache hit, list value, facture inconnue) et la documentation est vérifiée par `npm run docs:check`. Lire [TESTING.md](TESTING.md) et [the living guide](https://olympus.7badger.com/mission).
 
 ## Responsive par conception
 
@@ -265,7 +265,7 @@ bash scripts/install/uninstall.sh
 | [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
 | [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
 | [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [HYGIENE.md](HYGIENE.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
+| [the living guide](https://olympus.7badger.com/mission) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
 | [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
 | [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |

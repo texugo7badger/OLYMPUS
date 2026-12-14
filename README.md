@@ -160,7 +160,7 @@ The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
 `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
 certification passed (100/100); the 8-hour soak is **not claimed**. Economics
 are measured by `npm run cost:audit` and the docs are gated by
-`npm run docs:check`. Read [TESTING.md](TESTING.md) and [HYGIENE.md](HYGIENE.md).
+`npm run docs:check`. Read [TESTING.md](TESTING.md) and [the living guide](https://olympus.7badger.com/mission).
 
 ## Responsive by design
 
@@ -287,11 +287,11 @@ bash scripts/install/uninstall.sh
 | [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — dispatch + the hop runtime |
 | [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | GO/Zen/Local strategies, the Strategy Builder, demigod inheritance |
 | [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — what is measured and what is still design intent |
-| [TESTING.md](TESTING.md) · [HYGIENE.md](HYGIENE.md) | Test strategy, the stable gate, the zero-error gate of record |
+| [TESTING.md](TESTING.md) · [the living guide](https://olympus.7badger.com/mission) | Test strategy, the stable gate, the zero-error gate of record |
 | [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion, pairing, the tunnel, breakpoints |
 | [VOICE.md](VOICE.md) · [LANGUAGES.md](LANGUAGES.md) | Voice ladder and the eight locales |
 | [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
-| [STABILITY.md](STABILITY.md) · [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Stability history and every declared limit |
+| [STABILITY.md](STABILITY.md) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | Stability history and every declared limit |
 | [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | Security policy and how to contribute |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 

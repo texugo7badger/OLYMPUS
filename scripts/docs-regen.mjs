@@ -46,10 +46,7 @@ const STAMP_HASH = (MANIFEST.data_sha256 || 'unknown').slice(0, 8);
 const STAMPS = [
   ['ARCHITECTURE.md', 'v0.1.41'],
   ['SECURITY.md', 'v0.0.81'],
-  ['ISSUES.md', 'v0.1.36'],
-  ['KNOWN-ISSUES.md', 'v0.1.24-hotfix.1'],
   ['MOBILE.md', 'v0.0.71'],
-  ['HYGIENE.md', 'v0.1.17'],
   ['RESPONSIVE.md', 'n/a'],
   ['STABILITY.md', 'v0.1.40'],
   ['V1-READINESS.md', 'v0.1.40'],
