@@ -62,4 +62,14 @@ const results = [
   sync(path.join(ROOT, '.next', 'static'), path.join(STANDALONE, '.next', 'static'), '.next/static'),
   sync(path.join(ROOT, 'public'), path.join(STANDALONE, 'public'), 'public'),
 ];
+// Turbopack's standalone tracer ignores outputFileTracingExcludes in some
+// Next 16 builds and copies previous release artifacts (dist-electron/) into
+// the standalone tree. Never ship the previous package inside the next one.
+for (const stale of ['dist-electron', 'dist-electron-tsc', 'node_modules/@opencode', 'node_modules/opencode-ai']) {
+  const target = path.join(STANDALONE, stale);
+  if (fs.existsSync(target)) {
+    fs.rmSync(target, { recursive: true, force: true });
+    results.push(`removed stale ${stale} from standalone`);
+  }
+}
 for (const line of results) console.log(`[standalone] ${line}`);
