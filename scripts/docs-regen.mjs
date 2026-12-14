@@ -65,7 +65,7 @@ const SVGS = [
   'public/badge-bar.svg',
 ];
 
-const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus-guide.vercel.app)';
+const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus.vercel.app)';
 const ROAD_BEGIN = '<!-- OLYMPUS:FORWARD:BEGIN (generated from docs/guide.html — do not edit by hand) -->';
 const ROAD_END = '<!-- OLYMPUS:FORWARD:END -->';
 

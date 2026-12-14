@@ -52,8 +52,9 @@ for (const [from, to] of [
   ['docs/guide.html', 'mission/index.html'],
   ['docs/header.svg', 'mission/header.svg'],
   ['docs/guide.manifest.json', 'mission/guide.manifest.json'],
-  ['landing/og.png', 'og.png'],
+  ['landing/og-icon.png', 'og-icon.png'],
   ['landing/icon.svg', 'icon.svg'],
+  ['landing/orbit.svg', 'orbit.svg'],
   ['landing/site.webmanifest', 'site.webmanifest'],
 ]) {
   cpSync(path.join(root, from), path.join(out, to));
