@@ -185,7 +185,7 @@
       "tamp": "Compresses MCP tool OUTPUT (what comes back from a tool call). Orthogonal to mcp-compressor. Lossless.",
       "caveman": "Compresses god OUTPUT (natural language → terse caveman). 65% reduction. Per-god level.",
       "strategic_compact": "ECC's compaction timing skill. Manages WHEN to compact (at logical task boundaries). ECC standard, untouched.",
-      "cascading_compression": "5-layer strategy: Layer 1 (User↔Apollo, no compression) → Layer 2 (Apollo↔Gods, caveman) → Layer 3 (Gods↔Demigods, strategic-compact) → Layer 4 (Demigods↔Tools, no LLM) → Layer 5 (Gods↔Demigods latent, Symphony 70-90% transport reduction). See ARCHITECTURE.md."
+      "cascading_compression": "5-layer strategy: Layer 1 (User↔Apollo, no compression) → Layer 2 (Apollo↔Gods, caveman) → Layer 3 (Gods↔Demigods, strategic-compact) → Layer 4 (Demigods↔Tools, no LLM) → Layer 5 (Gods↔Demigods latent, Symphony 70-90% transport reduction). See the living guide."
     },
     "adopted_plugins": {
       "opencode-pty": "In the opencode.json plugin array (9 entries). Embedded terminal for the desktop app.",

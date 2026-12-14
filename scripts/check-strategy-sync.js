@@ -368,7 +368,6 @@ if (missingPrices.size > 0) {
     'src/components/olympus/settings-dialog.tsx',
     'src/components/olympus/provider-settings.tsx',
     'src/lib/model-strategies.ts',
-    'TOKEN-ECONOMY.md',
     '.opencode/rules/common/operating-principles.md',
     '.opencode/rules/common/cost-discipline.md',
     '.opencode/commands/OLYMPUS/cost-report.md',

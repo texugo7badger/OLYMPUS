@@ -73,6 +73,6 @@ protocol: symphony/1.0
 ## The Verification Rationale (one-liner)
 
 > "Semantic degradation is not merely minimized — it is architecturally
-> impossible given the Vault anchor invariant." — ARCHITECTURE.md § "Symphony — Full Specification"
+> impossible given the Vault anchor invariant." — the living guide § "Symphony"
 
 The anchor (A1) + persistence (A5) + Choir-only translation (A3) + mandatory fallback (A4) + structured harmonics (A2) form a closed proof: zero loss is guaranteed by construction, not by hope.

@@ -140,7 +140,7 @@ const fail = (build, kind, ref, detail) => failures.push({ build: build.id, kind
 // v0.0.86 (#341) — a build must carry at least one REACHABLE gate. The
 // audit found 59 verify families for 8 executors; guidance-only checks made
 // a build look verified while nothing could fail. `builds:check` enforces
-// the mapping published in docs/BUILD-VERIFY.md.
+// the mapping published in the living guide.
 const EXECUTABLE_GATE = /^(build|lint|test|typecheck|visual)$|^(file-exists|file-contains|file-omits|mounted|visual|design-score):/;
 
 for (const b of builds) {

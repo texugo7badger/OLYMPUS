@@ -74,12 +74,18 @@ writeFileSync(path.join(out, 'privacy/index.html'), read('landing/privacy.html')
 for (const [from, to] of [
   ['docs/header.svg', 'mission/header.svg'],
   ['docs/guide.manifest.json', 'mission/guide.manifest.json'],
+  ['landing/og.png', 'og.png'],
   ['landing/og-icon.png', 'og-icon.png'],
+  ['landing/icon-512.png', 'icon-512.png'],
+  ['landing/icon-192.png', 'icon-192.png'],
+  ['landing/apple-touch-icon.png', 'apple-touch-icon.png'],
+  ['landing/favicon-32.png', 'favicon-32.png'],
   ['landing/icon.svg', 'icon.svg'],
   ['landing/orbit.svg', 'orbit.svg'],
   ['landing/install.svg', 'install.svg'],
   ['landing/olympus-loader.svg', 'olympus-loader.svg'],
   ['landing/i18n.js', 'i18n.js'],
+  ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
 ]) {
   cpSync(path.join(root, from), path.join(out, to));

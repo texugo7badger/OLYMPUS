@@ -5,7 +5,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · Symphony protocol · Standalone Electron desktop app
 >
-> **v0.1.42 truth notes.** `docs/guide.html` is the canonical corpus: one offline HTML file with a hashed `DTA` data block (sha256 `86d55aaa4822…`, 299,014 bytes), target host `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`, privacy at `/privacy/`) served by **Vercel free** (project `olympus`, build `node scripts/build-site.mjs` → `dist-site`); there is no VPS. The same project is the live mirror at `https://olympus.vercel.app`. `VERSION` is the single release id; D-14..D-19, the menu audit (24 items) and the lane audit (386-id catalogue) are CI gates. The landing is eight languages with RTL Arabic, a full Linux/WSL2/macOS-VM install lane, a /privacy/ page and a dismissible notice; natively it still ships only the Linux x86_64 AppImage. The mission flow camera is 100%/Fit/1:1 with pan/wheel and disclosure 1/2/3 persisted. The repo now keeps 24 root docs (the gate set); 17 superseded docs were pruned and the mission is the manual. OpenCode v2 is **2.5.1** (isolated gate 15/15 APPROVED). Runtime **83/83**; hygiene **13/13**. Known limit: the guide's 8 canonical benchmark rows are still tagged `DESIGN-MATH` while marked `verified` (D-16 warning; human decision pending). The old build trees (21.1 GB) are measured but not deleted without an explicit removal command.
+> **v0.1.42 truth notes.** `docs/guide.html` is the canonical corpus: one offline HTML file with a hashed `DTA` data block (sha256 `c8c9366d5072…`, 300,386 bytes), target host `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`, privacy at `/privacy/`) served by **Vercel free** (project `olympus`, build `node scripts/build-site.mjs` → `dist-site`); there is no VPS. `VERSION` is the single release id; D-14..D-19, the menu audit (24 items) and the lane audit (386-id catalogue) are CI gates. The landing is eight languages with RTL Arabic, a full Linux/WSL2/macOS-VM install lane, a /privacy/ page and a dismissible notice; natively it still ships only the Linux x86_64 AppImage. The mission flow camera is 100%/Fit/1:1 with pan/wheel and disclosure 1/2/3 persisted. The repo now keeps 15 root docs (the minimum set); 26 superseded docs were pruned and the mission is the manual. OpenCode v2 is **2.5.1** (isolated gate 15/15 APPROVED). Runtime **83/83**; hygiene **13/13**. Known limit: the guide's 8 canonical benchmark rows are still tagged `DESIGN-MATH` while marked `verified` (D-16 warning; human decision pending). The old build trees (21.1 GB) are measured but not deleted without an explicit removal command.
 >
 > **v0.1.40 truth notes.** Multi-project isolation: the conversation→session map is PER PROJECT (`session-map.ts`: one file per project, merge-on-save under a cross-process lock, atomic write, mismatch refusal), the terminal runs a one-time duplicate audit, and `reset-session` is project-scoped (the shared warm serve is no longer killed; `hard: true` is the explicit admin reset). Capacity is a mode: `multi-project.json` defaults to manual (4 walks / 4 previews / 8 tabs, quota advisory); the supervisor only enforces the old ceiling in auto mode; the Parthenon card shows real slots and a one-click manual toggle. The preview surface mounts only after the probe answers and a `did-fail-load` is no longer overwritten by `did-stop-loading`; the manager cap is 4 previews at 1.5 GB heap, app scope max 8G. Every hop prompt carries the project brief and points at `project.md`/`.olympus-context.json`/`plan.md`. Evidence: 6 of 40 chat conversations were cross-project before the fix; context-isolation and capacity-unlock probes are green. Fix (2026-12-09): every reader (context bar, phone queue, Sync Map, cost attribution, strategy cleanup) now uses the per-project maps; verified live 7badger 6% and subalchemy 15%. Preview fix (2026-12-10): the manager resolves npm/Bun/Cargo/shell/static contracts before the static shortcut, adopts `.preview.pid`, enriches PATH for bun/cargo and rebuilds build-once previews after frontend artifacts; verified 7badger :3046 and subalchemy :7787, both 200 and port-free after stop. Runtime 74/74; hygiene 9/9.
 
@@ -70,7 +70,7 @@ Demigods are **unprefixed** — a demigod is `build-resolver`, not `hephaestus-b
 
 > **Strategy engine + teams (v0.0.23):** DeepSeek V4.1 Flash (1017) is the preferred lane across the GO strategies — it replaced DeepSeek V4 Pro and GLM-5.3-Flash on the quality roles; BYOK is deleted (every provider, OpenRouter and NVIDIA included, is registered in OpenCode and chosen in the Strategy Builder). A hop's god leads a TEAM: the arsenal directive requires 2–5 independent demigods in one parallel wave, artifact verification, and a synthesis that reports the chain — trivial hops work alone. The MCP arsenal is measured (`scripts/mcp-audit.ts`) and curated to 39 tools by default, measured 2026-11-01 (filesystem, memory, git, context7, sequential-thinking, olympus-craft, github); heavy servers (rea 207 tools, grafana 79, comfyui 41) are opt-in. A campaign's plan declares `hop.mcp`; the run manifest adds the curated baseline, drops known-broken servers, and filters the lane's `opencode.json` before the warm server starts. The old "44 tools" line was the v0.0.30 census; the measured default is 39.
 
-> **Local lane + telemetry (v0.0.22):** the free tier is **retired**. The zero-cost path is **`local`** — the user's own hardware (Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080`, or any OpenAI-compatible endpoint). `scripts/local-llm-probe.js` probes all five; `apply-strategy local` wires the `local/<model>` ids into the full 71-agent config and REFUSES with the probe table when nothing answers (see [the living guide](https://olympus.7badger.com/mission/)). Paid paths: the four plan-aware GO tiers (`go-ultra`, `go-quality`, `go-balanced`; the legacy budget entry is hidden and `go-max-quality` is legacy) and the Zen strategies (`zen-max-quality`, `zen-balanced`, `zen-budget` with explicit USD/token caps). Custom strategies are editable (`custom-*`). **Models are lanes; the cable carries context** — the gods share context through Symphony regardless of which pool each god rides. **Sessions are lanes; the disk carries the campaign** (#109's hop runtime) — an architectural task is a DETERMINISTIC SPINE (a script, zero LLM tokens) walking PLANNER-SIZED LLM HOPS (`src/lib/hop-runtime/`): Apollo emits `dispatch-plan.json` (a DAG of coherent hops, default 16k output, planner ceiling 64k, one god each, artifacts on disk), the walker dispatches per hop on the god's lane, verifies deterministic-first (0 tokens), and PARKS on exhaustion with resume — a burst kills one hop, never a 5-minute run. Every instinct gate evaluation is logged to `~/OLYMPUS-VAULT/05_Auto_Learning/shortcircuit-log.jsonl` for live telemetry (see the Short-Circuit Health panel in the God Intelligence Dashboard). Vault TTL pruning prevents unbounded growth (see [BENCHMARKS.md](BENCHMARKS.md)).
+> **Local lane + telemetry (v0.0.22):** the free tier is **retired**. The zero-cost path is **`local`** — the user's own hardware (Ollama `:11434`, LM Studio `:1234`, vLLM `:8000`, llama.cpp `:8080`, or any OpenAI-compatible endpoint). `scripts/local-llm-probe.js` probes all five; `apply-strategy local` wires the `local/<model>` ids into the full 71-agent config and REFUSES with the probe table when nothing answers (see [the living guide](https://olympus.7badger.com/mission/)). Paid paths: the four plan-aware GO tiers (`go-ultra`, `go-quality`, `go-balanced`; the legacy budget entry is hidden and `go-max-quality` is legacy) and the Zen strategies (`zen-max-quality`, `zen-balanced`, `zen-budget` with explicit USD/token caps). Custom strategies are editable (`custom-*`). **Models are lanes; the cable carries context** — the gods share context through Symphony regardless of which pool each god rides. **Sessions are lanes; the disk carries the campaign** (#109's hop runtime) — an architectural task is a DETERMINISTIC SPINE (a script, zero LLM tokens) walking PLANNER-SIZED LLM HOPS (`src/lib/hop-runtime/`): Apollo emits `dispatch-plan.json` (a DAG of coherent hops, default 16k output, planner ceiling 64k, one god each, artifacts on disk), the walker dispatches per hop on the god's lane, verifies deterministic-first (0 tokens), and PARKS on exhaustion with resume — a burst kills one hop, never a 5-minute run. Every instinct gate evaluation is logged to `~/OLYMPUS-VAULT/05_Auto_Learning/shortcircuit-log.jsonl` for live telemetry (see the Short-Circuit Health panel in the God Intelligence Dashboard). Vault TTL pruning prevents unbounded growth (see [the living guide](https://olympus.7badger.com/mission/)).
 
 ---
 
@@ -152,8 +152,7 @@ A feature that works but stutters is not done.
 
 ## Golden rule — docs and release notes move with the tag (2026-11-01)
 
-Every version ships its documentation in the SAME release: `TOKEN-ECONOMY.md`
-and the living guide are updated in real time as behavior changes, and any other
+Every version ships its documentation in the SAME release: the living guide is updated in real time as behavior changes, and any other
 `.md` the change touched follows. Release notes are published as the **GitHub
 Release body for the tag** — never committed as `release-notes-vX.md` in the
 repository root (`repo:privacy` enforces it). A tag without its release body,
@@ -164,13 +163,37 @@ or a release whose docs contradict the code, is an incomplete release.
 The repository is the code, the gates and the minimum legal/agent surface. The
 living guide (`https://olympus.7badger.com/mission/`) carries the explanation,
 the empirical data, the flows, the costs, the roadmap and the contribution
-entry points. Keep root docs to the gate set: README (+7 localized),
-CHANGELOG, ROADMAP, CONTRIBUTING, SECURITY, LICENSE, CLA, AGENTS, ARCHITECTURE,
-STABILITY, V1-READINESS, BENCHMARKS, TOKEN-ECONOMY, MOBILE, RESPONSIVE,
-CREDITS, BUILD-HUB and BUILD-VERIFY (the last two are consumed by the build
-scripts). A new root document requires an explicit removal; release notes are
-the GitHub Release body, never a `release-notes-vX.md` in the root. Every new
+entry points. Keep root docs to the 15-doc set: README (+7 localized),
+CHANGELOG, ROADMAP, CONTRIBUTING, SECURITY, AGENTS, CREDITS and CLA. Everything
+explanatory — architecture, costs, benchmarks, stability, mobile, responsive,
+build details — lives in the mission. A new root document requires an explicit
+removal; release notes are the GitHub Release body, never a
+`release-notes-vX.md` in the root. Every new
 project after OLYMPUS inherits this rule.
+
+## Golden rule — maximum SEO / social card (effective v0.1.42)
+
+Every public page ships the full social contract, in static HTML or the
+Next.js metadata API:
+
+- **Open Graph:** `og:type`, `og:site_name`, canonical `og:url`, `og:title`,
+  `og:description`, and an absolute `og:image` on a public `https://` URL —
+  **1200×630** (1.91:1), with `og:image:width`, `og:image:height`,
+  `og:image:type`, `og:image:secure_url` and `og:image:alt`.
+- **Twitter/X:** `twitter:card=summary_large_image`, plus
+  `twitter:title`, `twitter:description`, `twitter:image` and
+  `twitter:image:alt`.
+- **Icons:** PNG favicons at 32 and 192, `apple-touch-icon` at 180, the SVG
+  mark as an extra, and manifest icons at 192/512. The square 512 mark is a
+  logo, never the primary card.
+- **Discovery:** `<link rel="canonical">`, `robots`, `sitemap.xml`,
+  `hreflang` for every locale when the page is localized, and JSON-LD
+  (`SoftwareApplication` or `Organization`) carrying `logo` and `image`.
+- **Cache:** image URLs carry a version (`og.png?v=N`); a new image gets a
+  new URL. Validate with the Facebook Sharing Debugger, the Twitter Card
+  Validator and the LinkedIn Post Inspector, then re-scrape.
+- **Per page:** unique title and description; no placeholder image, no
+  relative URL, no auth. The same contract applies to every later project.
 
 ## Release naming (standing rule — effective v0.0.37)
 

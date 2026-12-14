@@ -1,6 +1,4 @@
-<div dir="rtl">
-
-# OLYMPUS — تكلفة منخفضة. جودة ممتازة. محلي عند الحاجة.
+# OLYMPUS — عشرة آلهة، آلة حيّة
 
 <img src="public/header.svg" alt="OLYMPUS" width="100%">
 
@@ -17,290 +15,80 @@
 
 <sub>OLYMPUS v0.1.42 · README.ar.md</sub>
 
-> **v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next زومبي 1.68 GB)، والإقلاع ينظف Next اليتيم قبل الاتصال ويطلب /api/olympus/ping (لا تحميل لا نهائي)، وSettings يضع المصفوفة/التشخيص في أدراج Advanced ويخفي trial/الحد في Simple. OpenCode 2.4.6؛ previews :3046/:3031؛ runtime 77/77.**
+> **v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
+>
+> [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
-## بدء سريع
+## التثبيت
 
-**خمسة أوامر من استنساخ نظيف إلى تطبيق سطح المكتب.**
-
-```bash
-git clone https://github.com/texugo7badger/olympus.git
-cd olympus
-npm install
-npm run build:app
-npm start
-```
-
-<p align="center"><img src="public/diagrams/guide-en.svg" alt="دليل البدء السريع لأوليمبوس" width="100%"></p>
-
-`npm start` يفتح OLYMPUS في نافذة سطح مكتب مستقلة. أول رسالة في الطرفية تبدأ جلسة warm؛ وكل رسالة بعدها تعيد استخدام السياق نفسه.
-
-**تفضل AppImage؟** نزّل أحدث `OLYMPUS-*.AppImage` من [Releases](https://github.com/texugo7badger/olympus/releases)، ثم:
+AppImage لـ Linux x86_64، بلا Node.js. Windows يشغّله عبر WSL2؛ وmacOS داخل جهاز Linux افتراضي — كلاهما موثّق في الدليل.
 
 ```bash
 chmod +x OLYMPUS-*.AppImage
 ./OLYMPUS-*.AppImage
 ```
 
-صرّح بالمزوّدين داخل OpenCode مرة واحدة (لا يوجد في OLYMPUS حقل API key): `olympus opencode` → `/connect` → OpenCode Go (خطة) أو OpenCode Zen (الدفع حسب الاستخدام). مسار التكلفة الصفرية هو **Local** — Ollama أو LM Studio أو vLLM أو llama.cpp أو أي نقطة نهاية متوافقة مع OpenAI ([the living guide](https://olympus.7badger.com/mission/)).
+Or run from source with Node.js 22 LTS:
+
+```bash
+git clone https://github.com/texugo7badger/OLYMPUS.git
+cd OLYMPUS
+node scripts/seed-node-headers.mjs
+npm ci
+npm run build:app
+npm start
+```
+
+<p align="center"><img src="public/diagrams/guide-en.svg" alt="OLYMPUS quick start" width="100%"></p>
+
+## ما هو
+
+يحوّل OLYMPUS الإرادة البشرية إلى تنفيذ مُتحقَّق منه. عشرة آلهة يخطّطون ويرسلون ويثبتون العمل؛ عمود فقري حتمي يسير خطوات بحجم المخطِّط ويكتب المخرجات على القرص. التحقّق يقرّر — لا ادعاء مرويّ.
 
 ## الشاشات
 
-صورة حقيقية لتطبيق OLYMPUS مع ثلاثة مشاريع مفتوحة: تبويبات مستقلة، تكلفة لكل مشروع، ومحادثة Apollo للتبويب النشط.
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
 
-<div align="center">
+<p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — أطلس الدماغ ومحادثة أبولو" /></a>
+All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
-<sub>**OLYMPUS** · تبويبات AIME/7badger/subalchemy، تكلفة لكل مشروع، ومحادثة Apollo للتبويب النشط.</sub>
+## كيف يسير الـ walk
 
-</div>
+عقد أولًا، ثم عمود فقري حتمي من خطوات صغيرة على المسار الصحيح. كل خطوة تكتب على القرص، والبوابات تعمل قبل الحكم، والـ park يستأنف من القرص. كاتب واحد لكل سطح.
 
-<p align="center"><img src="public/diagrams/screens-en.svg" alt="أطلس الدماغ ومحادثة أبولو" width="100%"></p>
+<p align="center"><img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS core flow" width="100%"></p>
 
-## ما هو أوليمبوس؟
+## التكاليف
 
-أوليمبوس مساحة عمل متعددة الوكلاء للذكاء الاصطناعي مبنية على OpenCode، ومُعبّأة كتطبيق Electron مستقل لسطح المكتب. **أبولو** هو الإله الوحيد الذي يتحدث إليك؛ يخطط DAG ويسلّم التنفيذ إلى **أطلس** والآلهة المتخصصة. تعمل الحملة كخطوات hop صغيرة على القرص — الجلسات lanes والقرص يحمل الحملة — لذا فإن إعادة تشغيل التطبيق أو تعثر مزوّد أو إغلاق النافذة لا يمحو العمل.
+<p align="center"><img src="public/diagrams/economy-flow.svg" alt="OLYMPUS token economy" width="100%"></p>
 
-يتعلم الدماغ من الخطوات المكتملة: تكتسب الغرائز التجريبية عينات وثقة، ولا تقصّر البوابة الطريق إلا عندما يتطابق الوسمان المحددان.
-
-## الاقتصاد — إلى أين يذهب المال
-
-<img src="public/diagrams/economy-flow.svg" alt="تدفق الاقتصاد: الطلب → الخطة → hop → النموذج → التخزين المؤقت/الاختصار → التكلفة" width="100%">
-
-قصة 30 يومًا على هذا الجهاز هي ثلاثة أرقام ورفض واحد:
-
-- **$40** — الاشتراك؛
-- **$190** — قيمة AI/النماذج المبلّغ عنها من المستخدم (مرجع السوق/القائمة)؛
-- **~$113–125** — قيمة القائمة في دفتر أوليمبوس للشهر المقاس.
-
-الفرق ليس قسيمة خصم: إنه إصابات التخزين المؤقت، والتوجيه إلى المسار الصحيح، وخيول العمل الرخيصة للحجم، والعمل المجاني/المحلي، وخطوات hop الصغيرة التي لا تعيد إرسال السياق كله. التسميات صارمة: **step cost** هو حقل المزوّد لكل خطوة، **list value** هو سعر الكتالوج العام، و**الفاتورة غير معروفة** — لا تجمعها الواجهة أبدًا في مجموع مزيف.
+الدولار هو المرجع وكل رقم يحمل وسمًا. الدليل يحمل السجل المقيس ولقطات الأسعار وحساب الميزانية؛ والتطبيق يفرض السقف.
 
 ## أحدث إصدار
 
-v0.1.36 — Close/Reload & Simple Settings. X يستدعي app.quit (لا Next زومبي 1.68 GB)، والإقلاع ينظف Next اليتيم قبل الاتصال ويطلب /api/olympus/ping (لا تحميل لا نهائي)، وSettings يضع المصفوفة/التشخيص في أدراج Advanced ويخفي trial/الحد في Simple. OpenCode 2.4.6؛ previews :3046/:3031؛ runtime 77/77.
+**v0.1.42 — landing v2, the mission flow/disclosure fix, SEO/social assets, privacy in eight languages, and the repo unslop.**
 
-## البنية في لمحة
-
-![OLYMPUS architecture](public/diagrams/architecture.svg)
-
-عشرة آلهة يخططون ويرسلون وينفذون عبر **Symphony**؛ عمود فقري حتمي يسير خطوات hop صغيرة مع مخرجات على القرص؛ والخزنة تحمل الدماغ. الخادم نفسه Next يخدم سطح المكتب والهاتف. التعمق: [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## كيف يجري الـ walk
-
-![The hop runtime](public/diagrams/hop-runtime.svg)
-
-تتحول الخطة إلى DAG، ويُوازَن DAG (بحد أقصى 40% لكل إله)، ويشغّل walker ثلاثة hops كحد أقصى، ويفضّل النقل warm ويرتد إلى spawn، و**التحقق هو الذي يقرر** — لا ادعاء النموذج. الميزانيات: حملة 60 دقيقة، hop 30 دقيقة، 14 tool call، 16k رمز إخراج. الـ park يسمّي سببه ويستأنف من القرص.
-
-## OLYMPUS — نداء واحد من البداية إلى النهاية
-
-<img src="public/diagrams/core-flow-en.svg" alt="OLYMPUS — نداء واحد من البداية إلى النهاية" width="100%">
-
-## اقتصاد الرموز
-
-يُضغط السياق ويُستشهد به؛ ويفصل الدفتر بين **step cost** و**list value** و**الفاتورة** (غير معروفة على GO — لا تُختلق أبدًا)؛ إصابة التخزين المؤقت تُقاس لا تُخمّن. اقرأ [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
+السجل الكامل: [CHANGELOG.md](CHANGELOG.md). التفاصيل المقيسة في المهمة.
 
 ## الاختبارات والأدلة
 
-![Evidence](public/diagrams/testing.svg)
+**83 PASS / 0 FAIL / 0 declared skip across 83 suites**
 
-The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
-(43 public in a clean clone; the tracked-local suites need the live app/vault).
-`npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
-certification passed (100/100); the 8-hour soak is **not claimed**. Economics
-are measured by `npm run cost:audit` and the docs are gated by
-`npm run docs:check`. Read [the living guide](https://olympus.7badger.com/mission/).
-
-## متجاوب بالتصميم
-
-الهاتف واللوحي وسطح المكتب والتلفاز آلة واحدة. `/m` واجهة الهاتف المميزة؛ قشرة سطح المكتب قابلة للتحجيم؛ شريط الحالة يُطوى؛ performance mode مفتاح واحد للأجهزة الضعيفة. نقاط الانكسار والقواعد والطابور في [RESPONSIVE.md](RESPONSIVE.md).
-
-## اللغات — أوليمبوس عالمي
-
-![Languages](public/diagrams/languages.svg)
-
-محدد Settings يُطبّق فورًا على واجهة التطبيق والطرفية وطابور البناء والمشاريع وكتالوج المراجع وPattern Studio وردود الآلهة. تحمل المحادثة اللغة إلى النموذج؛ وتُختار الأصوات من اللغة نفسها. العربية RTL من الدرجة الأولى، ونواة سطح المكتب مترجمة 332/332.
-
-| | | | | | | | |
-|---|---|---|---|---|---|---|---|
-| **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
-
-تتوطن أسماء الآلهة ومجالاتها أيضًا — *Apolo, Atena, Hefesto, Perséfone* بالبرتغالية؛ *Apollon, Athéna, Héphaïstos* بالفرنسية؛ *アポロン, アテナ* باليابانية. المفاتيح الناقصة ترتد إلى الإنجليزية، لذا لا يعرض قاموس جزئي فراغًا. الجدول الكامل ولغات الكلام في [the living guide](https://olympus.7badger.com/mission/).
-
-## الرفيق المحمول — الـ walk يغادر المكتب
-
-![Mobile companion](public/diagrams/mobile.svg)
-
-**v0.0.71.** يفتح الهاتف `/m` — شاشة واحدة، الصوت أولًا: حلقة البلازما تملأ العرض، **أمسك الميكروفون في الوسط**، تحدث، أفلت؛ ينسخ STT على الخادم ويذهب الطلب إلى أبولو في lane المشروع النشط. صف الآلهة أسفل الحلقة يختار الصوت/الشخصية؛ وورقة التفاصيل تحمل الحملة والمشروع والمعاينة الحية وgit والتكلفة والسمة واللغة. زر الإبداع يفتح `/m/studio`: واجهة الإبداع على سطح المكتب، متجاوبة من 320 px إلى اللوحي، مع تقدم كل إله وتغذية التطوير وطابور الطلبات والحلقة نفسها. الاقتران رمز QR في شريط الحالة؛ يسافر الرمز في جزء URL، لا في query string. خارج المنزل، **start remote tunnel** يمنح رابط HTTPS Cloudflare للهاتف (أوقفه عند الانتهاء)؛ تتبع السمة الكمبيوتر في الاتجاهين ويسير معها حقل الجسيمات الإبداعي. التبديل إلى LAN mode صريح ويقول إنه يتطلب إعادة تشغيل. تدوير الرمز يلغي كل الهواتف المقترنة.
-
-المعاينة الآن إجابة من **الخادم**، لا تخمين من العميل. `GET /api/olympus/projects/preview?slug=` يفحص المنفذ ويعيد URL القابل للوصول: IPv4 LAN لسطح المكتب على نفس Wi-Fi، أو نفق HTTPS `cloudflared` لكل منفذ عندما تكون خارج المنزل (القديم `http://<location.hostname>:<port>` لم يكن ليعمل عبر النفق — مضيف خاطئ، mixed content). ابدأ/أوقف dev server والنفق من الهاتف. يتحدث الهاتف لغة سطح المكتب (يقرأ الاختيار المشترك ولا يكتب فوقه أبدًا)، و`/m/studio` هو سطح الإبداع: الجسيمات والكرة وصوت كل إله، مكدسة ليد واحدة. يحتفظ كل إله بلقبه ونبرته اليونانية (Phoebus المضيء، Kore ذات العالمين، المتطلع) في اللغات الثماني.
-
-اقرأ [MOBILE.md](MOBILE.md) لنموذج الأمان والحدود الصادقة.
-
-**Talent Studio** مسار من الدرجة الأولى (`/talent`) وزر في شريط الحالة: رمز الإله المتحرك، وعشرة رقائق قطاعية، وخمس نقاط حرارة، والسرعة، وميزانية الإخراج، والجودة — محفوظة وقابلة للتصدير وفي طلب البناء.
-
-## الوضع الإبداعي — تقدم يمكنك مساءلته
-
-![Creative mode](public/diagrams/creative.svg)
-
-شاشة الإبداع (سطح المكتب والهاتف) هي السطح نفسه: تغذية التطوير الحية، شريط التقدم (المكتمل ÷ **الخطة الحالية** — طلب جديد يمكن أن يخفضه لأن الخطة كبرت)، شريط لكل إله، بلورة البناء، طابور الطلبات، وحلقة البلازما. **أمسك الميكروفون داخل الحلقة**، تحدث، أفلت: ينسخ STT على الخادم ويذهب الطلب إلى أبولو في lane المشروع. اضغط شريط إله وسيشرح ذلك الإله رقمه بصوت مسموع بلغتك. يعكس الهاتف مفاتيح الإله والصوت في سطح المكتب.
-
-**المحمّل هو شعار السمة.** كرة من النجوم تنجرف حول القمة؛ ويملؤها الضوء عند إقلاع التطبيق. المكوّن نفسه على الكمبيوتر والهاتف، 60 FPS، ساكن في stable mode.
-
-![The stardrift loader](public/diagrams/loader.svg)
-
-**الإشعارات تتبع لوحتك.** عندما يكون التطبيق ظاهرًا، يكون toast مُطّبعًا (لون النوع + bg/panel/text الخاص بك)؛ وعندما يكون مخفيًا، يملك نظام التشغيل الإشعار ويتبع سمة النظام — يُقال ولا يُخفى.
-
-![Themed notifications](public/diagrams/notifications.svg)
-
-## السمات — ثماني عشرة عائلة ومختبر لوحات
-
-كل سمة تعيد رسم التطبيق والطرفية والدماغ والمحمّل والصينية وأيقونة النظام وأشرطة التمرير. المعرض الكامل في [screenshots/THEMES.md](screenshots/THEMES.md)؛ اضغط بطاقة لفتحها.
-
-| | | |
-|---|---|---|
-| [<img src="screenshots/themes/olympus.svg" width="360" alt="Olympus" />](screenshots/themes/olympus.svg) | [<img src="screenshots/themes/obsidian.svg" width="360" alt="Obsidian" />](screenshots/themes/obsidian.svg) | [<img src="screenshots/themes/ember.svg" width="360" alt="Ember" />](screenshots/themes/ember.svg) |
-| [<img src="screenshots/themes/violet.svg" width="360" alt="Violet" />](screenshots/themes/violet.svg) | [<img src="screenshots/themes/forest.svg" width="360" alt="Forest" />](screenshots/themes/forest.svg) | [<img src="screenshots/themes/ice.svg" width="360" alt="Ice" />](screenshots/themes/ice.svg) |
-| [<img src="screenshots/themes/parchment.svg" width="360" alt="Parchment" />](screenshots/themes/parchment.svg) | [<img src="screenshots/themes/eclipse.svg" width="360" alt="Eclipse" />](screenshots/themes/eclipse.svg) | [<img src="screenshots/themes/mist.svg" width="360" alt="Mist" />](screenshots/themes/mist.svg) |
-| [<img src="screenshots/themes/blossom.svg" width="360" alt="Blossom" />](screenshots/themes/blossom.svg) | [<img src="screenshots/themes/sand.svg" width="360" alt="Sand" />](screenshots/themes/sand.svg) | [<img src="screenshots/themes/mint.svg" width="360" alt="Mint" />](screenshots/themes/mint.svg) |
-| [<img src="screenshots/themes/vampire.svg" width="360" alt="Vampire" />](screenshots/themes/vampire.svg) | [<img src="screenshots/themes/celestial.svg" width="360" alt="Celestial" />](screenshots/themes/celestial.svg) | [<img src="screenshots/themes/abyss.svg" width="360" alt="Abyss" />](screenshots/themes/abyss.svg) |
-| [<img src="screenshots/themes/rosewood.svg" width="360" alt="Rosewood" />](screenshots/themes/rosewood.svg) | [<img src="screenshots/themes/ivory.svg" width="360" alt="Ivory" />](screenshots/themes/ivory.svg) | [<img src="screenshots/themes/paper.svg" width="360" alt="Paper" />](screenshots/themes/paper.svg) |
-
-إلى جانب الإعدادات المسبقة، يولّد **palette lab** الألوان الـ14 لعائلة من درجة لون + تناغم، مع حدود دنيا للتباين (النص ≥ 7:1، الخافت ≥ 4.5:1، اللون المميز ≥ 3:1). طبّقه وستتبع كل الأسطح — بما فيها أيقونة النظام.
-
-## الصوت — الآلهة تتحدث وتسمع
-
-**هم يتحدثون.** مسار [`edge-tts`](https://github.com/rany2/edge-tts) المجاني مفتوح المصدر يمنح كل واحد من الآلهة العشرة صوتًا عصبيًا مميزًا وهادئًا باللغة المختارة — بلا API key. أبولو دافئ ومتزن، هيفايستوس عميق وبطيء، هيرميس سريع وخفيف. كرة Pattern Studio كرة بلازما عضوية تتوسع أثناء حديث الإله وتتلون بالإله النشط؛ والطرفية تقول الرد النهائي مرة واحدة لكل run.
-
-**هم يسمعون.** اختر أي إدخال صوتي على جهازك في studio، اضغط الميكروفون وتحدث. يُنسخ المقطع محليًا بواسطة [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) (Whisper base عبر ffmpeg → 16 kHz PCM)، ويُرسل النص كسؤالك. يجيب الإله بشخصيته ويقول الجواب. **لا يغادر أي صوت الجهاز** من أجل STT.
-
-الصوت يجيب **فقط عما تسأل** — لا يروي الـ walk. إذا غاب المسار العصبي، يرتد التطبيق إلى صوت المتصفح ويقول ذلك؛ `GET /api/olympus/voice/status` يبلّغ الحالة الصادقة لـ TTS وSTT وffmpeg.
-
-**المتطلبات:** `pip install --user --break-system-packages edge-tts faster-whisper` و`ffmpeg` في PATH. أول نسخ ينزّل نموذج Whisper base (~74 MB)؛ ويخزنه faster-whisper مؤقتًا.
-
-## الميزات الأساسية
-
-![Key features](public/diagrams/features.svg)
-
-| الميزة | ماذا تفعل |
-|---------|--------------|
-| **10 Gods** | Apollo (primary) + Atlas (orchestration) + 7 specialists + Callimachus (background vault curator). Each has a fixed domain and model. |
-| **61 Demigods** | Unprefixed live specialists organized under `.opencode/prompts/agents/demigods/<god>/`; 61 never-used ids archived with a one-command restore. |
-| **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a `VibrationalSignature` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
-| **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
-| **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (`npm run cost:audit`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (the living guide). |
-| **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [the living guide](https://olympus.7badger.com/mission/). |
-| **Native Terminal** | Built-in `node-pty`/`xterm.js` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
-| **Warm Session** | One persistent `opencode serve` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
-| **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via `isomorphic-git`. |
-
-## البانثيون
-
-![The pantheon](public/diagrams/pantheon.svg)
-
-| الإله | المجال | النموذج (go-eco، الافتراضي) |
-|-----|--------|---------------------|
-| **Apollo** | Planning & architecture | DeepSeek V4.1 Flash (1M ctx / 384k out) |
-| **Atlas** | Orchestration & execution | Hy4 Flash |
-| **Artemis** | Security / auditing | DeepSeek V4.1 Flash |
-| **Athena** | Frontend / design | GLM-5.3-Flash |
-| **Dionysus** | QA / testing | MiMo-V2.6-Flash |
-| **Hephaestus** | Backend / infrastructure | DeepSeek V4.1 Flash |
-| **Hermes** | Integrations / APIs / MCPs | MiMo-V2.6-Flash |
-| **Persephone** | Database / persistence | DeepSeek V4.1 Flash |
-| **Prometheus** | DevOps / CI-CD / deploy | MiMo-V2.6-Flash |
-| **Callimachus** | Background vault curator | Hy4 Flash |
-
-الجدول أعلاه هو تشكيلة **go-eco** (الافتراضية). DeepSeek V4.1 Flash (خط 1017) هو المسار المفضل في استراتيجيات GO؛ DeepSeek V4 Pro متقاعد؛ والمخطط يعمل على DeepSeek V4.1 Flash في كل استراتيجيات GO؛ وقاعدة مخطط GLM-5.3 القديمة متقاعدة.
-
-## البنية (مختصرة)
-
-![The three layers](public/diagrams/architecture-brief.svg)
-
-## الاستراتيجيات
-
-![Strategies](public/diagrams/strategies.svg)
-
-**خمس فئات GO plan-aware، وEco هي الافتراضية.** **أربع فئات GO واعية بالخطة.** كل فئة تعلن خريطة GO وخريطة **GO Plus** أقوى؛ يقرأ `apply-strategy.js` ملف `~/.olympus/go-plan.json` ويكتب الخريطة الصحيحة. يبقى `go-max-quality` اسمًا مستعارًا قديمًا مخفيًا.
-
-| الفئة | خريطة GO | خريطة GO Plus |
-|------|--------|-------------|
-| `go-eco` (default) | Apollo DeepSeek V4.1 Flash · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek backend/security/DB · MiMo Flash QA/integrations/DevOps · Callimachus Hy4 Flash | the same Eco roster |
-| `go-budget` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · MiMo Flash volume · Callimachus GLM-5.3-Flash | the same budget roster |
-| `go-balanced` | Apollo DeepSeek · Atlas Hy4 Flash · Athena GLM-5.3-Flash · DeepSeek specialists · Dionysus Hy4 Flash · MiMo Flash integrations/DevOps | GPT-6 Luna data/DevOps |
-| `go-quality` | Apollo DeepSeek · Atlas Hy4 · DeepSeek backend/security · GLM-5.3-Flash frontend · Hy4 Preview QA · MiMo Pro integrations · GPT-6 Luna data/DevOps | the same quality roster |
-| `go-ultra` | Apollo DeepSeek V4.1 Flash · Atlas Hy3 · Kimi K3.1 Pro backend/frontend/security · Hy4 Preview QA · MiMo Pro integrations · GPT-5.6 Luna data/DevOps · Callimachus DeepSeek | the same top roster |
-
-**كم مشروعاً في الوقت نفسه (v0.1.32).** يقرأ Capacity Advisor الذاكرة والتكلفة ويحدّد **1 نشط + 1 في الخلفية و1 preview**؛ اليوم **1 walk** (RAM يسمح بـ2، والتكلفة تحدّ عند 85%).
-
-**ZEN دفع حسب الاستخدام بحدود صريحة.** `zen-max-quality` و`zen-balanced` و`zen-budget` تعلن حدود **USD + رموز** لكل 5 ساعات/أسبوع/شهر ($400 / $150 / $50 شهريًا، مع حدود رموز مطابقة). يدمج مكبح الإنفاق حد الاستراتيجية مع `cost-caps.json` وحدود البيئة؛ القيمة الأكثر صرامة تفوز. هذه حدود لا فواتير.
-
-**الاستراتيجيات المخصصة قابلة للتحرير.** أنشئ وحرّر وكرّر واحذف من Settings؛ بلا حد عددي ثابت؛ حدود USD/رموز شهرية اختيارية؛ كل نموذج يُتحقق منه مقابل المزوّدين المسجلين فعليًا في OpenCode. يبدأ Builder بالاستراتيجية **الحالية**، لذا لا يبدّل Start البسيط الإعداد الحي بالخطأ.
-
-**Local يعمل على عتادك.** يفحص OLYMPUS Ollama `:11434` وLM Studio `:1234` وvLLM `:8000` وllama.cpp `:8080` أو أي نقطة نهاية متوافقة مع OpenAI؛ ويرفض التطبيق مع جدول probe عندما لا يستجيب شيء. المتطلبات: tool calling + سياق ≥32k؛ انظر [the living guide](https://olympus.7badger.com/mission/).
-
-**حقيقة المسارات (v0.1.24).** OpenCode **2.4.5** مثبّت بعد البوابة المعزولة. تحقق probe حقيقي برمز واحد من DeepSeek V4.1 Flash وMiMo V2.6 Flash/Pro وHy3 وKimi K3/K3.1 Pro وGLM-5.3-Flash وGPT-6/5.6 Luna وHy4 Preview. **Gemini 4 Argon يعيد HTTP 404 عند المزوّد**؛ qwen3.8-flash/max وqwen3.7-plus وminimax-m3 تجيب “requires an API key” — ولا يُعطى أي منها دورًا. تعرض بطاقة Settings الخطة النشطة والخريطة التي ستعمل؛ ويقرأ جدول Cost النموذج المطبق فعليًا في `opencode.json`.
-
-انظر [the living guide](https://olympus.7badger.com/mission/) للمصفوفة الكاملة لكل إله والحدود وStrategy Builder.
-
-## إلغاء التثبيت
-
-آمن للخزنة — لا يحذف خزنتك أو مجلد مشروعك أبدًا دون تأكيد.
-
-```bash
-bash scripts/install/uninstall.sh
-```
+43 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## الوثائق
 
-| المستند | الوصف |
-|----------|-------------|
-| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
-| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
-| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
-| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
+يحتفظ المستودع بوثائق البوابات فقط. الدليل الحيّ هو الدليل: المسارات والتكاليف والقياسات وخارطة الطريق وتبادل المجتمع.
+
+| Document | Description |
+|---|---|
+| [AGENTS.md](AGENTS.md) | The 10 gods, the 61 demigods and the agent rules |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
-| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
+| [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | Forward plan and full release history |
 | [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
+| [the living guide](https://olympus.7badger.com/mission/) | Flows, costs, benchmarks, roadmap, community exchange |
 
-## الرخصة — AGPL-3.0-or-later
+## الترخيص
 
-أوليمبوس مرخّص بموجب [GNU Affero General Public License v3 أو أحدث](LICENSE). إنها رخصة copyleft قوية تضمن:
-
-- حرية الاستخدام والتعديل والتوزيع والاستضافة (شخصي، تجاري، SaaS — أي غرض).
-- **الاستخدام عبر الشبكة يفعّل الإفصاح عن المصدر** — إذا عدّلت OLYMPUS وعرضته للمستخدمين عبر شبكة، يجب عليك تقديم شفرة المصدر لنسختك المعدلة لهم (AGPL-3.0 §13).
-- **الأعمال المشتقة يجب أن تكون أيضًا AGPL-3.0-or-later.** لا يمكنك إعادة ترخيص OLYMPUS تحت رخصة احتكارية أو متسامحة.
-
-الشيفرة المضمّنة (ECC، OpenDesign، superpowers، caveman، impeccable، context-cache، go-cache recipe) تحتفظ برخصتها الأصلية (MIT أو Apache-2.0 أو CC BY 4.0). انظر [CREDITS.md](CREDITS.md).
-
-### المساهمة
-
-يجب على كل المساهمين قبول [Contributor License Agreement (CLA)](CLA.md) قبل دمج pull request. يدير CLA تلقائيًا [CLA Assistant 2.0](https://cla-assistant.io/) — عند أول PR يعلّق البوت برابط قبول بنقرة واحدة.
-
-## الدعم
-
-- **Issues:** [github.com/texugo7badger/olympus/issues](https://github.com/texugo7badger/olympus/issues)
-- **المناقشات:** [github.com/texugo7badger/olympus/discussions](https://github.com/texugo7badger/olympus/discussions)
-
-<div align="center">
-
-  <h3>ادعم المطوّر</h3>
-
-  <table>
-    <tr>
-      <td><a href="https://ko-fi.com/G4H521S5GK"><img src="public/diagrams/support-kofi.svg" height="64" alt="Buy me a coffee at ko-fi.com/texugo7badger" /></a></td>
-      <td width="16"></td>
-      <td><a href="https://livepix.gg/texugo7badger"><img src="public/diagrams/support-pix.svg" height="64" alt="Doe via PIX at livepix.gg/texugo7badger" /></a></td>
-    </tr>
-  </table>
-
-  <sub>صنع بواسطة <a href="https://github.com/texugo7badger">@texugo7badger</a></sub>
-
-</div>
-
-<sub>OLYMPUS v0.1.42 · هذا README كامل بالعربية؛ README الإنجليزي (`README.md`) هو المرجع المعتمد.</sub>
-
-</div>
+AGPL-3.0-or-later. OLYMPUS is free to use, modify, distribute and host; network use triggers the AGPL source obligation. The future open-core edition is a separate MIT repository, private while in development.

@@ -43,15 +43,7 @@ const GUIDE = (() => {
 const STAMP_DATE = (MANIFEST.generated_at || new Date().toISOString()).slice(0, 10);
 const STAMP_HASH = (MANIFEST.data_sha256 || 'unknown').slice(0, 8);
 
-const STAMPS = [
-  ['ARCHITECTURE.md', 'v0.1.41'],
-  ['SECURITY.md', 'v0.0.81'],
-  ['MOBILE.md', 'v0.0.71'],
-  ['RESPONSIVE.md', 'n/a'],
-  ['STABILITY.md', 'v0.1.40'],
-  ['V1-READINESS.md', 'v0.1.40'],
-  ['BENCHMARKS.md', 'v0.1.40'],
-];
+const STAMPS = [];
 
 const SVGS = [
   'public/header.svg',
@@ -62,7 +54,7 @@ const SVGS = [
   'public/badge-bar.svg',
 ];
 
-const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus.vercel.app)';
+const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission)';
 const ROAD_BEGIN = '<!-- OLYMPUS:FORWARD:BEGIN (generated from docs/guide.html — do not edit by hand) -->';
 const ROAD_END = '<!-- OLYMPUS:FORWARD:END -->';
 

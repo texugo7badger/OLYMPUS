@@ -43,12 +43,13 @@ All notable changes to OLYMPUS are documented in this file.
 - `docs/guide.html` is the canonical corpus; the landing is generated from
   `VERSION`, `public/patch-notes.json`, `public/stable.json` and
   `public/hygiene.json`, so the front door cannot drift.
-- **Repository unslop.** Fourteen deep-dive docs that duplicated the mission
-  were removed (`EDITORS`, `LOCAL-LLM`, `MODEL-STRATEGIES`, `VOICE`,
-  `LANGUAGES`, `MEDIA`, `RETRIEVAL`, `BRAIN-HEALTH`, `MCP`, `TESTING`,
-  `WORKFLOW`, `GATE`, `DISTRIBUTION`, `IMAGE-GEN`); with ISSUES,
-  KNOWN-ISSUES and HYGIENE, the root keeps 24 docs. The README table, the
-  code strings and the tests now point at the living guide.
+- **Repository unslop.** Twenty-six superseded docs were removed (ISSUES,
+  KNOWN-ISSUES, HYGIENE, EDITORS, LOCAL-LLM, MODEL-STRATEGIES, VOICE,
+  LANGUAGES, MEDIA, RETRIEVAL, BRAIN-HEALTH, MCP, TESTING, WORKFLOW, GATE,
+  DISTRIBUTION, IMAGE-GEN, ARCHITECTURE, BENCHMARKS, TOKEN-ECONOMY,
+  STABILITY, V1-READINESS, MOBILE, RESPONSIVE, BUILD-HUB, BUILD-VERIFY).
+  The root keeps 15 docs; the README is a five-minute front door, and the
+  code strings and tests point at the living guide.
 - **The rule is standing law.** `AGENTS.md` and `CONTRIBUTING.md` now require
   repository minimalism: the root is the code, the gates and the minimum
   legal/agent surface; explanation and empirical data live in the mission.
@@ -123,7 +124,7 @@ All notable changes to OLYMPUS are documented in this file.
 - Static deployment: Vercel project `olympus`; canonical host
   `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`) built
   by `node scripts/build-site.mjs` → `dist-site`; the mirror is
-  `https://olympus.vercel.app`.
+  `https://olympus.7badger.com`.
 
 ### Known limits
 
@@ -133,12 +134,12 @@ All notable changes to OLYMPUS are documented in this file.
   (demote to quarantine).
 - The Vercel custom domain needs a DNS-only CNAME: `olympus` →
   `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until it verifies, the
-  site is live at `https://olympus.vercel.app`.
+  site is live at `https://olympus.7badger.com`.
 - The single host is **Vercel free** (no VPS): `olympus.7badger.com` is a
   static build (`node scripts/build-site.mjs` → `dist-site`) with the landing
   at `/` and the mission at `/mission/`. The custom domain needs the Cloudflare
   CNAME to Vercel; until it verifies, the same site is live at
-  `https://olympus.vercel.app`. Enabling GitHub Pages is a repository
+  `https://olympus.7badger.com`. Enabling GitHub Pages is a repository
   setting, not a code change; the workflow is ready as a fallback.
 - The 21.1 GB disk reclaim (five old merged build trees) is measured and
   documented but not executed without an explicit removal command.

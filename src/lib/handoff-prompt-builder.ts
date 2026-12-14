@@ -270,7 +270,7 @@ export function saveHandoffPrompt(prompt: string, projectSlug: string): string {
 //  fallback path — Axiom A4 of the Symphony protocol.
 //
 //  See: src/lib/symphony/ for the full protocol implementation.
-//  See: ARCHITECTURE.md § "Symphony" for the architectural vision.
+//  See the living guide § "Symphony" for the architectural vision.
 
 import {
   composeSignature,

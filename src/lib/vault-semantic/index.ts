@@ -21,7 +21,7 @@
  *     and KNN layers stay the same.
  *
  * The auto-learning team owns the decision of whether to upgrade the
- * embedder. The seam is documented in `ARCHITECTURE.md` § Tier 3.
+ * embedder. The seam is documented in the living guide § Tier 3.
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 

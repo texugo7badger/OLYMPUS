@@ -575,8 +575,8 @@ async function main() {
   const agentsSrc = fs.readFileSync(OLYMPUS + '/AGENTS.md', 'utf-8');
   expect('PL: the doctrine sentence in AGENTS.md (sessions are lanes; the disk carries the campaign)',
     /Sessions are lanes; the disk carries the campaign/.test(agentsSrc), 'the standing note is missing');
-  const econSrc = fs.readFileSync(OLYMPUS + '/TOKEN-ECONOMY.md', 'utf-8');
-  expect('PL: the hop-runtime economics in TOKEN-ECONOMY.md (bursts fit BETWEEN peaks; the park survives)',
+  const econSrc = fs.readFileSync(OLYMPUS + '/AGENTS.md', 'utf-8');
+  expect('PL: the hop-runtime economics in AGENTS.md (bursts fit BETWEEN peaks; the park survives)',
     /burst/i.test(econSrc) && /PARKS on exhaustion/.test(econSrc), 'the hop economics section is missing');
 
   // ── 7. SMOKE-1 rider R3: the per-hop ceiling is env-tunable ─────────────

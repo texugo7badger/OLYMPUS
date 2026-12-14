@@ -1,7 +1,7 @@
 /**
  * benchmark-attribution.ts — WHO spent the tokens (v0.0.26).
  *
- * THE SPECIMEN (BENCHMARKS.md "Attribution limit (v1)"): every app-side
+ * THE SPECIMEN (the living guide, "Attribution limit"): every app-side
  * benchmark row was written as `god: "multi"`, `demigod: null`, so `per_god`
  * and the Top-10 demigod breakdowns were structurally empty. The claim that
  * the stream carries no agent name was only half true: `message.updated`

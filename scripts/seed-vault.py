@@ -36,7 +36,7 @@ NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 #
 # Canonical top-level layout of the OLYMPUS vault. Keep in sync with:
 #   - src/lib/vault/fs-backend.ts  (STANDARD_DIRS)
-#   - ARCHITECTURE.md              (vault structure diagram)
+#   - the living guide              (vault structure diagram)
 #
 # This seeder is create-only / idempotent: existing dirs and files are left
 # untouched, so legacy directories from older OLYMPUS installs (00_System,

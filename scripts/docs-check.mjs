@@ -55,8 +55,6 @@ const pkg = JSON.parse(read('package.json') || '{}');
 const readme = read('README.md') || '';
 const changelog = read('CHANGELOG.md') || '';
 const roadmap = read('ROADMAP.md') || '';
-const stability = read('STABILITY.md') || '';
-const tokenEconomy = read('TOKEN-ECONOMY.md') || '';
 const statusBar = read('src/components/olympus/status-bar.tsx') || '';
 
 check('D-1', 'VERSION matches package.json', version && pkg.version === version, `VERSION=${version} package.json=${pkg.version}`);
@@ -72,15 +70,13 @@ check('D-4', 'CHANGELOG has the current entry', changelog.includes(`## [v${versi
 
 check('D-5', 'ROADMAP names the current version up front', roadmap.slice(0, 4000).includes(`v${version}`), `first 40 lines do not mention v${version}`);
 
-check('D-6', 'STABILITY names the current version', stability.slice(0, 4000).includes(`v${version}`), `header does not mention v${version}`);
-
 const banned = [
   /97%\s*(input\s*)?reduction/i,
   /70[–-]97%/,
   /97%\s*on\s*70%/i,
 ];
-const hits = banned.filter((re) => re.test(tokenEconomy)).map((re) => re.source);
-check('D-7', 'TOKEN-ECONOMY keeps no refuted claim', hits.length === 0, `refuted claim(s) present: ${hits.join(', ')}`);
+const hits = banned.filter((re) => re.test(readme)).map((re) => re.source);
+check('D-7', 'README keeps no refuted claim', hits.length === 0, `refuted claim(s) present: ${hits.join(', ')}`);
 
 const staleCurrent = [...readme.matchAll(/v(\d+)\.(\d+)\.(\d+)[^.\n]{0,40}is the current release/gi)]
   .map((m) => m[0])
@@ -90,8 +86,6 @@ check('D-8', 'no doc calls an older version the current release', staleCurrent.l
 // v0.0.88 — the two pages the v5 audit found outside the gate. V1-READINESS
 // must name the current version; README Testing must carry the stable
 // battery's numbers (derived from public/stable.json, never hand-written).
-const v1Readiness = read('V1-READINESS.md') || '';
-check('D-9', 'V1-READINESS names the current version', v1Readiness.slice(0, 2000).includes(`v${version}`), `V1-READINESS header is not v${version}`);
 let stableManifest = {};
 try { stableManifest = JSON.parse(read('public/stable.json') || '{}'); } catch { stableManifest = {}; }
 const st = stableManifest.tests || {};
@@ -200,15 +194,17 @@ checkWarn(
   `${contaminated.length} verified row(s) tagged D/S: ${contaminated.join(', ')}`,
 );
 
-const STAMPED_DOCS = [
-  'ARCHITECTURE.md', 'SECURITY.md', 'MOBILE.md', 'RESPONSIVE.md', 'STABILITY.md',
-  'V1-READINESS.md', 'BENCHMARKS.md',
-];
-const missingStamps = STAMPED_DOCS.filter((f) => {
-  const body = read(f) || '';
-  return !body.split('\n').slice(0, 8).join('\n').includes(`Release stamp: v${version}`);
-});
-check('D-17', 'every technical doc carries the current release stamp', missingStamps.length === 0, `no v${version} stamp: ${missingStamps.join(', ')}`);
+// v0.1.42 unslop: the root is the code, the gates and the minimum surface.
+// Anything explanatory belongs in the living guide; a new root doc requires
+// an explicit removal of an old one.
+const ROOT_DOCS = new Set([
+  'README.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md',
+  'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md',
+  'CHANGELOG.md', 'ROADMAP.md', 'CONTRIBUTING.md', 'SECURITY.md',
+  'AGENTS.md', 'CREDITS.md', 'CLA.md',
+]);
+const extraDocs = fs.readdirSync(ROOT).filter((f) => f.endsWith('.md') && !ROOT_DOCS.has(f));
+check('D-17', 'the root doc set is the 15-doc minimum', extraDocs.length === 0, `unexpected root docs: ${extraDocs.join(', ')}`);
 
 let stable = {};
 try { stable = JSON.parse(read('public/stable.json') || '{}'); } catch { stable = {}; }

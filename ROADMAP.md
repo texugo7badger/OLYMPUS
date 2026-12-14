@@ -37,7 +37,7 @@ the post-v0.1.0 community work.
 | v0.1.85 | S3 | sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | round-trip verified before any discard · quota failure degrades to memory with a visible badge | E1/E2 | planned |
 | v0.1.88 | S3 | community exchange: encrypted capsules for benchmarks, instinct candidates and knowledge crystals | AES-256-GCM round-trip · tamper and wrong-passphrase rejected · imports land in quarantine, never execute | E2/E3/community | planned |
 | v0.1.90 | S3 | Callimachus + composite score + daily discovery + post-canary quick-circuits + benchmark intake + price ledger | 1 recommendation/week with evidence · privacy gate live · daily price provenance recorded | E3/E4/ports | planned |
-| v0.1.95 | S4 | A/B/C/D experiment on one fixed task set + published baseline | 4 builds on the same tasks · metrics in BENCHMARKS.md format | E1/E2 | planned |
+| v0.1.95 | S4 | A/B/C/D experiment on one fixed task set + published baseline | 4 builds on the same tasks · metrics in the living guide benchmark format | E1/E2 | planned |
 | v0.1.99 | S4 | final calibration, pruning done, feature freeze | acceptance score green · 0 critical items open | E2/hygiene | planned |
 | v0.2.0 | S4 | release: annotated tag, changelog, regenerated docs, builds A–D with tested fallback, self-dev branch policy | all acceptances green · release published with approved push | all | planned |
 

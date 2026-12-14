@@ -379,7 +379,7 @@ run (the fields default to 0 if absent).
 - `~/OLYMPUS-VAULT/04_Knowledge/references/brain/` — deep research notes.
 - `.opencode/rules/common/instinct-lifecycle.md` — hard rules.
 - `.opencode/rules/common/operating-principles.md` — operating principles.
-- `TOKEN-ECONOMY.md` — cost discipline + GO plan budget.
+- `the living guide` — cost discipline + GO plan budget.
 
 ---
 
