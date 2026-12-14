@@ -104,6 +104,19 @@ async function safe(promise) {
   }
 }
 
+async function resolveViaDoh(name, type) {
+  try {
+    const res = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
+      { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(10_000) },
+    );
+    const json = await res.json();
+    return (json.Answer ?? []).map((a) => a.data);
+  } catch (error) {
+    return { error: error?.code || String(error?.message ?? error) };
+  }
+}
+
 async function probeDns() {
   const zone = '7badger.com';
   const [ns, mx, txt, dmarc, caa, ds, cnameAudit] = await Promise.all([
@@ -112,7 +125,7 @@ async function probeDns() {
     safe(dns.resolveTxt(zone)),
     safe(dns.resolveTxt(`_dmarc.${zone}`)),
     safe(dns.resolveCaa(zone)),
-    safe(dns.resolveDs(zone)),
+    resolveViaDoh(zone, 'DS'),
     Promise.all(
       DNS_SUBDOMAINS.map(async (name) => {
         const fqdn = `${name}.${zone}`;
