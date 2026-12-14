@@ -149,7 +149,7 @@ docs/*
 research/
 
 # Maintainer-only test suites — they read the local vault, lanes and credentials.
-# The public method and the measured evidence live in TESTING.md.
+# The public method and the measured evidence live in the living guide.
 scripts/*.test.mjs
 !scripts/eta-model.test.mjs
 !scripts/mcp-run-manifest.test.mjs

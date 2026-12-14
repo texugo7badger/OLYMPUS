@@ -1,13 +1,14 @@
 # OLYMPUS Roadmap
 
-**v0.1.41 is the current release** (2026-12-14) — F0 canonical hygiene:
-`docs/guide.html` is the living corpus published by GitHub Pages; `VERSION`
-is the single release id; the technical docs carry a release stamp and the
-forward plan below is generated from the guide data block; D-14..D-19, the
-menu audit and the lane audit run in CI. OpenCode v2 was updated to 2.5.1.
-Evidence: the guide data hash, the menu counts and the lane catalogue are
-recorded in `docs/guide.manifest.json`; Linux x86_64 remains the only
-shipping lane (Windows and macOS are deferred).
+**v0.1.42 is the current release** (2026-12-14) — landing v2 and mission
+alignment: a complete install lane for Linux, Windows via WSL2 and macOS via a
+Linux VM; the latest release and patch notes on the front door; eight
+languages with RTL Arabic; a privacy page with no analytics; the Flow viewer
+camera and disclosure fixes; the repo pruned to the guide and the gates; and
+the stale branches removed. Evidence: hygiene 13/13, battery 83/83, the guide
+manifest hash and the live probes of `/`, `/mission/` and `/privacy/`. Linux
+x86_64 remains the only shipping lane (Windows and macOS are documented
+routes, not native builds).
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -20,7 +21,7 @@ the post-v0.1.0 community work.
 |---|---|---|---|---|---|
 | v0.1.40 | — | measured baseline: walker 100/100, GO guard, SRI, VaultBrain, Apollo panel | state measured and published | all | measured |
 | v0.1.41 | S1 | F0: canonical VERSION + deterministic doc regenerator + divergence CI + menu and dead-lane audit | 0 divergent docs · 0 assigned lanes 404 · 24/24 menu items declared · 2 strategy-only lanes flagged | E2/hygiene | measured |
-| v0.1.42 | S1 | F0b: dead-code pruning + bare-machine installers + R4 audit report | bare installer green · removals only with approved diff | E2/hygiene | planned |
+| v0.1.42 | S1 | F0b: landing v2 + bare-machine installers + repo prune + mission flow/disclosure | 8-language landing · Linux/WSL2/macOS-VM install · flow 100%/Fit/1:1 · privacy page · hygiene 13/13 | E2/hygiene | measured |
 | v0.1.43 | S1 | Provider Registry + Entitlement Ledger (three states) + GitHub MCP + filesystem MCP + leaderboard ingest | 3 simulated subscriptions with correct states · unknown never unlimited | E1 | planned |
 | v0.1.44 | S1 | Chamber of Limits (P0-4) + per-subscription caps + degradation ladder + live budget panel | 3-subscription campaign: 0 dead hops · auditable degradation | E1/P0-4 | planned |
 | v0.1.45 | S1 | Budget Broker: per-phase reserve + 80% breaker + visible Economy Mode | no campaign exceeds cap · review never left without quota | E1 | planned |

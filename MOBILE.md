@@ -1,6 +1,6 @@
 # Mobile companion
 
-> Release stamp: v0.1.41 · content v0.0.71 · guide 02baacfe · 2026-12-14
+> Release stamp: v0.1.42 · content v0.0.71 · guide 86d55aaa · 2026-12-14
 
 > v0.0.71 · one screen, voice first; the creative mode is the desktop surface, responsive.
 

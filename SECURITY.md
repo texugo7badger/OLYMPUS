@@ -1,6 +1,6 @@
 # OLYMPUS Security
 
-> Release stamp: v0.1.41 · content v0.0.81 · guide 02baacfe · 2026-12-14
+> Release stamp: v0.1.42 · content v0.0.81 · guide 86d55aaa · 2026-12-14
 
 ![Security](public/diagrams/security.svg)
 
@@ -48,7 +48,7 @@ The Terminal Bridge exposes in-app PTY sessions to external IDE extensions (VSCo
 
 ### Protocol
 
-See [EDITORS.md](EDITORS.md) for the full Terminal Bridge protocol reference.
+See [the living guide](https://olympus.7badger.com/mission/) for the full Terminal Bridge protocol reference.
 
 ---
 
@@ -67,7 +67,7 @@ The Editor Bridge launches external editors (Zed, VSCode, VSCodium, Cursor) as c
 - **Does not inject environment variables** into the spawned editor process beyond what OLYMPUS itself received.
 - **Persists preferences** to `~/.olympus/editor-config.json` (local file, no secrets).
 
-See [EDITORS.md](EDITORS.md) for the full Editor Bridge reference.
+See [the living guide](https://olympus.7badger.com/mission/) for the full Editor Bridge reference.
 
 ---
 
@@ -178,7 +178,7 @@ When a custom strategy uses a third-party provider (OpenRouter, NVIDIA Build, et
 
 These are third-party API providers. Your prompts and code context are sent to their servers. Review their privacy policies before use. Free endpoints may have no billing risk, but the privacy tradeoff is the same as any cloud LLM API.
 
-Keys for these providers are authorized inside OpenCode (`olympus opencode` → `/connect` for Go/Zen, Settings → Providers for OpenRouter/NVIDIA) and stored in OpenCode's own `auth.json` (`~/.local/share/opencode/auth.json`). OLYMPUS never injects LLM keys and never stores them — no manual file editing. MCP keys (GitHub, Grafana, Figma, fal) are a separate surface configured in Settings → API Keys. See [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) for the full strategy reference.
+Keys for these providers are authorized inside OpenCode (`olympus opencode` → `/connect` for Go/Zen, Settings → Providers for OpenRouter/NVIDIA) and stored in OpenCode's own `auth.json` (`~/.local/share/opencode/auth.json`). OLYMPUS never injects LLM keys and never stores them — no manual file editing. MCP keys (GitHub, Grafana, Figma, fal) are a separate surface configured in Settings → API Keys. See [the living guide](https://olympus.7badger.com/mission/) for the full strategy reference.
 
 ---
 

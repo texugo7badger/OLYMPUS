@@ -1,6 +1,6 @@
 # OLYMPUS — v1.0 readiness
 
-> Release stamp: v0.1.41 · content v0.1.40 · guide 02baacfe · 2026-12-14
+> Release stamp: v0.1.42 · content v0.1.40 · guide 86d55aaa · 2026-12-14
 
 ![Readiness](public/diagrams/readiness.svg)
 
@@ -47,7 +47,7 @@
 | v0.0.62 | Apollo auth | desktop HttpOnly cookie; terminal reset/prompt pass the LAN gate |
 | v0.0.63 | project routing + mobile P0 | approval/meta never mints a project; explicit name beats conversation memory; phone preview via LAN/HTTPS tunnel; one shared language; `/m/studio`; Greek god personas |
 | v0.0.64 | creative mode + truth | honest 0–100% (current plan) + per-god bars + explain by voice; plasma ring + hold-to-talk → Apollo; build crystal; stardrift loader; themed in-app notifications; live running tokens/duration/files; dead walker = INTERRUPTED/resume |
-| v0.0.71 | truth | **mounted** + **visual** verify gates; source-hop gate warnings in the walk log; the phone's secure-voice card (HTTP LAN cannot use the mic; one tap opens the HTTPS tunnel); **gate go/no-go: 4,754 evaluations, 0 short-circuits — retired** (GATE.md); the measured levers documented |
+| v0.0.71 | truth | **mounted** + **visual** verify gates; source-hop gate warnings in the walk log; the phone's secure-voice card (HTTP LAN cannot use the mic; one tap opens the HTTPS tunnel); **gate go/no-go: 4,754 evaluations, 0 short-circuits — retired** (the living guide); the measured levers documented |
 
 ## Evidence (this machine, 2026-11-03)
 

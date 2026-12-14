@@ -201,8 +201,7 @@ checkWarn(
 );
 
 const STAMPED_DOCS = [
-  'ARCHITECTURE.md', 'SECURITY.md', 'ISSUES.md', 'KNOWN-ISSUES.md',
-  'MOBILE.md', 'HYGIENE.md', 'RESPONSIVE.md', 'STABILITY.md',
+  'ARCHITECTURE.md', 'SECURITY.md', 'MOBILE.md', 'RESPONSIVE.md', 'STABILITY.md',
   'V1-READINESS.md', 'BENCHMARKS.md',
 ];
 const missingStamps = STAMPED_DOCS.filter((f) => {

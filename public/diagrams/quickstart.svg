@@ -33,7 +33,7 @@
   <text x="1016" y="146" fill="#E8E6E1" font-family="'JetBrains Mono',monospace" font-size="13" font-weight="700">5 · ASK</text>
   <text x="1016" y="168" fill="#9A968E" font-family="'JetBrains Mono',monospace" font-size="10.5">type or hold</text>
   <text x="1016" y="186" fill="#9A968E" font-family="'JetBrains Mono',monospace" font-size="10.5">the mic</text>
-  <text x="40" y="270" fill="#9A968E" font-family="'JetBrains Mono',monospace" font-size="10.5">Local lane: no subscription — point OLYMPUS at your own Ollama / LM Studio / vLLM / llama.cpp (LOCAL-LLM.md).</text>
+  <text x="40" y="270" fill="#9A968E" font-family="'JetBrains Mono',monospace" font-size="10.5">Local lane: no subscription — point OLYMPUS at your own Ollama / LM Studio / vLLM / llama.cpp (the living guide).</text>
   <text x="40" y="294" fill="#9A968E" font-family="'JetBrains Mono',monospace" font-size="10.5">From source: git clone → bash scripts/install/install.sh → npm run dev.</text>
   <rect x="40" y="316" width="312" height="20" rx="10" fill="#E8A45C22" stroke="#E8A45C55"/><text x="48" y="330" fill="#E8A45C" font-family="'JetBrains Mono',monospace" font-size="9.5">no API key field: keys live in OpenCode auth.json</text>
   <rect x="420" y="316" width="200" height="20" rx="10" fill="#9CC48E22" stroke="#9CC48E55"/><text x="428" y="330" fill="#9CC48E" font-family="'JetBrains Mono',monospace" font-size="9.5">auto-update via GitHub Releases</text>

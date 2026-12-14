@@ -5,9 +5,19 @@
 
 Thanks for your interest in contributing to OLYMPUS! This guide covers the contribution workflow, code style, and how to add new demigods, skills, and MCPs.
 
+## Repository minimalism (unslop)
+
+The repository is the code and the gates, not the manual. The living guide at
+[olympus.7badger.com/mission](https://olympus.7badger.com/mission/) is the
+canonical explanation: flows, costs, benchmarks, roadmap and the community
+exchange. Before adding a root document, ask whether the mission already
+answers it; if so, link the mission instead. A new root document requires an
+explicit removal of an old one. No duplicated docs, no `release-notes-vX.md`
+in the root, no generated report committed without a gate needing it.
+
 ## Before You Start
 
-1. **Read [AGENTS.md](AGENTS.md)** — understand the 10-god / 118-demigod architecture and the Symphony dispatch protocol.
+1. **Read [AGENTS.md](AGENTS.md)** — understand the 10-god / 61-demigod architecture and the Symphony dispatch protocol.
 2. **Accept the [CLA](CLA.md)** — every contributor must sign the Contributor License Agreement. The first time you open a PR, [CLA Assistant 2.0](https://cla-assistant.io/) posts a one-click acceptance link. Your PR cannot be merged until the CLA is signed.
 3. **Open an issue first** for non-trivial changes — it's faster for everyone to align on scope before you write code.
 

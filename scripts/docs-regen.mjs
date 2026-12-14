@@ -46,10 +46,7 @@ const STAMP_HASH = (MANIFEST.data_sha256 || 'unknown').slice(0, 8);
 const STAMPS = [
   ['ARCHITECTURE.md', 'v0.1.41'],
   ['SECURITY.md', 'v0.0.81'],
-  ['ISSUES.md', 'v0.1.36'],
-  ['KNOWN-ISSUES.md', 'v0.1.24-hotfix.1'],
   ['MOBILE.md', 'v0.0.71'],
-  ['HYGIENE.md', 'v0.1.17'],
   ['RESPONSIVE.md', 'n/a'],
   ['STABILITY.md', 'v0.1.40'],
   ['V1-READINESS.md', 'v0.1.40'],
@@ -65,7 +62,7 @@ const SVGS = [
   'public/badge-bar.svg',
 ];
 
-const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus-guide.vercel.app)';
+const GUIDE_LINK = '> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus.vercel.app)';
 const ROAD_BEGIN = '<!-- OLYMPUS:FORWARD:BEGIN (generated from docs/guide.html — do not edit by hand) -->';
 const ROAD_END = '<!-- OLYMPUS:FORWARD:END -->';
 
@@ -141,7 +138,7 @@ function expected() {
   // 3. SVGs
   for (const rel of SVGS) {
     const body = read(rel);
-    out.set(rel, body.replace(/v0\.1\.40/g, `v${VERSION}`));
+    out.set(rel, body.replace(/v0\.1\.[0-9]{2}/g, `v${VERSION}`));
   }
 
   // 4. README guide link

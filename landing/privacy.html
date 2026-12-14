@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080B12">
+<title>Privacy · OLYMPUS</title>
+<meta name="description" content="OLYMPUS privacy policy: no analytics, no tracking cookies, no account. Local-first by construction, AGPL-3.0.">
+<link rel="canonical" href="https://olympus.7badger.com/privacy/">
+<meta name="robots" content="index,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<style>
+:root{--bg:#080B12;--p:#0D1322;--ln:#1D2740;--ln2:#2C3A5C;--tx:#DDE2E9;--dim:#9BA4B5;--fa:#79818F;--gold:#D4A574;--gold2:#E9CDA6;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--tx);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px}a:hover{color:var(--gold)}
+.wrap{width:min(780px,calc(100% - 40px));margin:0 auto;padding:34px 0 70px}
+.top{display:flex;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--ln);margin-bottom:34px}
+.top svg{width:30px;height:30px}.top b{font:600 14px var(--mono);letter-spacing:.16em;color:var(--gold)}
+.top a{margin-inline-start:auto;font:500 11px var(--mono);color:var(--fa);text-decoration:none}.top a:hover{color:var(--gold2)}
+h1{font-size:clamp(30px,5vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin-bottom:10px}
+.lead{color:var(--dim);font-size:16px}.lead b{color:var(--tx)}
+h2{font-size:17px;font-weight:600;margin:34px 0 8px;padding-top:18px;border-top:1px solid var(--ln)}
+p{color:var(--dim);margin:8px 0}p b{color:var(--tx);font-weight:600}
+ul{margin:8px 0 8px 20px;color:var(--dim)}li{margin:5px 0}li b{color:var(--tx)}
+code{font:500 12px var(--mono);color:var(--gold2);background:var(--p);border:1px solid var(--ln);border-radius:5px;padding:1px 5px}
+.note{border-inline-start:2px solid var(--ln2);padding-inline-start:14px;font-size:13px;color:var(--fa);margin:16px 0}
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--ln);font:500 11px var(--mono);color:var(--fa);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.pt{border-top:1px solid var(--ln);margin-top:46px;padding-top:22px}.pt h2{border:0;padding:0;margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><svg viewBox="0 0 128 128" aria-hidden="true"><g fill="none" stroke="#D4A574"><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="1.6" opacity=".45" transform="rotate(-24 64 64)"/><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="1.3" opacity=".28" transform="rotate(38 64 64)"/><circle cx="64" cy="64" r="34" stroke-width="1.3" opacity=".35"/></g><path d="M64 42 L84 88 L71 88 L64 70 L57 88 L44 88 Z" fill="#D4A574"/></svg><b>OLYMPUS</b><a href="/">← Landing</a></div>
+<h1>Privacy, plainly.</h1>
+<p class="lead">OLYMPUS is <b>local-first by construction</b>. This site is a static page; the app runs on your machine. There is no account, no analytics, no advertising and no telemetry.</p>
+<h2>What this website stores</h2>
+<p>Two values live in your browser's <code>localStorage</code>, and only after you interact with them:</p>
+<ul><li><b><code>oly_lang</code></b> — the language you selected on the landing page.</li><li><b><code>oly_consent</code></b> — that you dismissed the privacy notice.</li></ul>
+<p>There are <b>no cookies</b>, no tracking pixels, no fingerprinting and no third-party scripts. The only network requests are the page, its own assets and the optional link you click (GitHub, Ko-fi, Livepix).</p>
+<h2>Hosting</h2>
+<p>The site is served by <b>Vercel</b> (static hosting) with DNS on <b>Cloudflare</b>. Those providers may keep standard access logs (IP address, user agent, timestamp) for security and operations, under their own policies. OLYMPUS does not receive or process those logs.</p>
+<h2>The app</h2>
+<p>The desktop app is <b>AGPL-3.0-or-later</b>. Project data, prompts, artifacts and the vault stay on your disk. Provider credentials are stored by OpenCode on your machine, never sent to an OLYMPUS server. Model calls go directly from your machine to the provider you connect.</p>
+<div class="note">No OLYMPUS server receives your prompts, projects, keys or telemetry. If you use a hosted provider, that provider's terms and privacy policy apply to the requests you send.</div>
+<h2>Source and verification</h2>
+<p>The source is public: <a href="https://github.com/texugo7badger/OLYMPUS" rel="noopener">github.com/texugo7badger/OLYMPUS</a>. The mission guide is a single offline HTML file with a hashed data block; you can inspect every claim and every byte.</p>
+<h2>Contact</h2>
+<p>Questions or a privacy issue: open an issue at <a href="https://github.com/texugo7badger/OLYMPUS/issues" rel="noopener">github.com/texugo7badger/OLYMPUS/issues</a>. Security reports follow <a href="https://github.com/texugo7badger/OLYMPUS/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a>.</p>
+<div class="pt">
+<h2>Português — resumo</h2>
+<p>O OLYMPUS é <b>local-first</b>. Este site é estático: sem conta, sem analytics, sem cookies de rastreamento e sem telemetria. O navegador guarda apenas <code>oly_lang</code> (idioma escolhido) e <code>oly_consent</code> (aviso dispensado) no <code>localStorage</code>. A hospedagem é Vercel + DNS Cloudflare, com logs padrão de acesso sob as políticas deles. O app é AGPL-3.0 e mantém projetos, prompts, artefatos e o cofre no seu disco; as chaves ficam no OpenCode, na sua máquina.</p>
+</div>
+<div class="foot"><span>OLYMPUS · AGPL-3.0-or-later · last updated 2026-12-14</span><span><a href="/">Landing</a> · <a href="/mission/">Mission</a> · <a href="https://github.com/texugo7badger/OLYMPUS" rel="noopener">GitHub</a></span></div>
+</div>
+</body>
+</html>
