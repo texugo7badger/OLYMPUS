@@ -123,7 +123,7 @@ All notable changes to OLYMPUS are documented in this file.
 - Static deployment: Vercel project `olympus`; canonical host
   `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`) built
   by `node scripts/build-site.mjs` → `dist-site`; the mirror is
-  `https://olympus.vercel.app`.
+  `https://olympus.7badger.com`.
 
 ### Known limits
 
@@ -133,12 +133,12 @@ All notable changes to OLYMPUS are documented in this file.
   (demote to quarantine).
 - The Vercel custom domain needs a DNS-only CNAME: `olympus` →
   `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until it verifies, the
-  site is live at `https://olympus.vercel.app`.
+  site is live at `https://olympus.7badger.com`.
 - The single host is **Vercel free** (no VPS): `olympus.7badger.com` is a
   static build (`node scripts/build-site.mjs` → `dist-site`) with the landing
   at `/` and the mission at `/mission/`. The custom domain needs the Cloudflare
   CNAME to Vercel; until it verifies, the same site is live at
-  `https://olympus.vercel.app`. Enabling GitHub Pages is a repository
+  `https://olympus.7badger.com`. Enabling GitHub Pages is a repository
   setting, not a code change; the workflow is ready as a fallback.
 - The 21.1 GB disk reclaim (five old merged build trees) is measured and
   documented but not executed without an explicit removal command.
