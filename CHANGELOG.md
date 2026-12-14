@@ -48,7 +48,7 @@ All notable changes to OLYMPUS are documented in this file.
 ### Evidence
 
 - `docs-check` PASS with D-14..D-19; guide data sha256 `02baacfede36…`
-  (296,079 bytes) recorded in `docs/guide.manifest.json`.
+  (297,708 bytes) recorded in `docs/guide.manifest.json`.
 - **Battery 83/83 green** (2026-12-14); **hygiene 13/13**; TypeScript and lint
   green.
 - **OpenCode 2.5.1 isolated gate APPROVED** (serve boot, suspend recovery, v2
@@ -60,10 +60,10 @@ All notable changes to OLYMPUS are documented in this file.
 - Guide privacy scan: 0 blocking findings; only `docs/guide.html`,
   `docs/guide.manifest.json`, `docs/header.svg` and `docs/vercel.json` are
   public under `docs/`.
-- Static deployment: Vercel project `olympus-guide`; canonical host
+- Static deployment: Vercel project `olympus`; canonical host
   `https://olympus.7badger.com` (landing at `/`, mission at `/mission/`) built
   by `node scripts/build-site.mjs` → `dist-site`; the mirror is
-  `https://olympus-guide.vercel.app`.
+  `https://olympus.vercel.app`.
 
 ### Known limits
 
@@ -73,12 +73,12 @@ All notable changes to OLYMPUS are documented in this file.
   (demote to quarantine).
 - The Vercel custom domain needs a DNS-only CNAME: `olympus` →
   `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until it verifies, the
-  site is live at `https://olympus-guide.vercel.app`.
+  site is live at `https://olympus.vercel.app`.
 - The single host is **Vercel free** (no VPS): `olympus.7badger.com` is a
   static build (`node scripts/build-site.mjs` → `dist-site`) with the landing
   at `/` and the mission at `/mission/`. The custom domain needs the Cloudflare
   CNAME to Vercel; until it verifies, the same site is live at
-  `https://olympus-guide.vercel.app`. Enabling GitHub Pages is a repository
+  `https://olympus.vercel.app`. Enabling GitHub Pages is a repository
   setting, not a code change; the workflow is ready as a fallback.
 - The 21.1 GB disk reclaim (five old merged build trees) is measured and
   documented but not executed without an explicit removal command.

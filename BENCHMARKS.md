@@ -12,7 +12,7 @@ numbers below are the release gates, not a model benchmark.
 
 | Signal | Measured |
 |---|---|
-| Guide | `docs/guide.html` **296,079 bytes**; data sha256 `02baacfede36…`; 22-line Pages workflow; static Vercel project (`olympus-guide`) |
+| Guide | `docs/guide.html` **297,708 bytes**; data sha256 `02baacfede36…`; 22-line Pages workflow; static Vercel project (`olympus`) |
 | Docs divergence | `docs-check` **PASS**: 19 checks (D-1..D-19), **0 FAIL**, 1 warning (D-16: 8 `verified` rows tagged `DESIGN-MATH`) |
 | Menu | **11** guide views + **12** app panes + **1** modal = **24**; **0 undeclared**; 2 views have no number-key shortcut (Tab still works) |
 | Lanes | **386** ids in the OpenCode **v2.5.1** catalogue; **7** assigned; **0 assigned 404**; 2 strategy-only lanes absent (`hy3`, `hy4-preview`) |
