@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).`;
+const LATEST = `v${VERSION} — Task Router & Disconnect Safety: deterministic entitlement-aware routing with visible downward degradation, mid-campaign disconnect pause/resume without duplicate writes or spend, and locked atomic state writes.`;
 
 const T = {
   en: {

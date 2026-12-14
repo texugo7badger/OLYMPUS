@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { POLICY_MODES, POLICY_STRATEGY_IDS, normalizeStrategyId } from './policy-modes';
 import { checkLlmAuth } from './llm-auth';
+import { atomicWriteJson, withFileLock } from './atomic-json';
 
 export const POLICY_SCHEMA = 'olympus.policy/1';
 export const POLICY_VERSION = 1;
@@ -311,11 +312,6 @@ export function readPolicyGoPlanRecord(home?: string): (PolicyGoPlanRecord & { p
 export function syncPolicyHashToGoPlan(opts: { home?: string; root?: string; now?: number } = {}): PolicyGoPlanRecord {
   const bundle = computePolicyBundle(opts.root);
   const file = goPlanFile(opts.home);
-  let prev: Record<string, unknown> = {};
-  try {
-    const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) prev = raw;
-  } catch { /* first run */ }
   const now = opts.now ?? Date.now();
   const record: PolicyGoPlanRecord = {
     schema: POLICY_SCHEMA,
@@ -326,16 +322,24 @@ export function syncPolicyHashToGoPlan(opts: { home?: string; root?: string; now
     hash: bundle.hash,
     syncedAt: new Date(now).toISOString(),
   };
-  const plan = prev.plan === 'go' || prev.plan === 'go-teams' || prev.plan === 'go-plus' ? prev.plan : 'go-plus';
-  const next = {
-    ...prev,
-    plan,
-    ...(typeof prev.startedAt === 'string' ? { startedAt: prev.startedAt } : {}),
-    updatedAt: new Date(now).toISOString(),
-    policy: record,
-  };
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
+  // v0.1.49 — lock + atomic write: re-read the plan file INSIDE the lock so a
+  // concurrent writeGoPlan() cannot be lost.
+  withFileLock(`${file}.lock`, () => {
+    let prev: Record<string, unknown> = {};
+    try {
+      const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) prev = raw;
+    } catch { /* first run */ }
+    const plan = prev.plan === 'go' || prev.plan === 'go-teams' || prev.plan === 'go-plus' ? prev.plan : 'go-plus';
+    const next = {
+      ...prev,
+      plan,
+      ...(typeof prev.startedAt === 'string' ? { startedAt: prev.startedAt } : {}),
+      updatedAt: new Date(now).toISOString(),
+      policy: record,
+    };
+    atomicWriteJson(file, next, { mode: 0o600 });
+  });
   return record;
 }
 
@@ -367,7 +371,7 @@ export function saveUserBuild(input: unknown, opts: { home?: string } = {}): { o
   const dir = userBuildsDir(opts.home);
   try {
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, `${build.id}.json`), JSON.stringify(build, null, 2) + '\n', { mode: 0o600 });
+    atomicWriteJson(path.join(dir, `${build.id}.json`), build, { mode: 0o600 });
     return { ok: true, build, hash: buildHash(build) };
   } catch (e: any) {
     return { ok: false, error: `could not save build: ${e?.message || e}` };
@@ -451,7 +455,7 @@ export function installPolicyBuild(
   try {
     const dir = userBuildsDir(opts.home);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'installed.json'), JSON.stringify(installed, null, 2) + '\n', { mode: 0o600 });
+    atomicWriteJson(path.join(dir, 'installed.json'), installed, { mode: 0o600 });
   } catch (e: any) {
     return { ok: false, code: 'WRITE_FAILED', id, error: `could not record install: ${e?.message || e}` };
   }

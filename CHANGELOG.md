@@ -2,6 +2,28 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.49] — 2026-12-14
+
+### Added — Task Router, disconnect safety and atomic locked state
+
+- **Entitlement-aware Task Router.** `src/lib/task-router.ts` (schema `olympus-task-router/1`) is pure and deterministic: explicit inputs, injected `now`, no `node:fs`, no `Date.now()`, no `Math.random()`. Inputs: god, phase (`plan|write|review|judge`), requested lane, fallback candidates, normalized policy strategy, lane-health, Entitlement Ledger summary, GO plan, BURN guard status, Budget Broker and cost-caps.
+- **Pre-lane order.** Budget Broker → cost-caps → BURN guard → entitlement → lane choice. A blocked broker/cap/BURN returns `chosen: null` before any candidate is evaluated.
+- **BURN can never be a fallback or upgrade.** BURN-only lanes (`kimi-k3.1-pro`, `hy3`, `hy4-preview`, `mimo-v2.6-pro`, `gpt-5.6-luna`) are rejected unless the active strategy is `go-ultra` AND an explicit allowed BURN session is active — even when they are the only healthy lane. `go-ultra` with BURN off blocks with `burn-guard:<reason>`.
+- **Unknown quota blocks judgment (D2).** `judge`/`review` phases with no confirmed entitlement block with a named reason (`judgment-blocked:<reason>`); write/plan phases may proceed with unknown but keep limits/remaining null and tag the decision `SEED` — never unlimited. Windows with known remaining ≤ 0 are skipped (`entitlement-exhausted`). The only judgment exception is a `local/` lane explicitly requested by the user (tagged `LOCAL`, still subject to broker/caps); automatic local fallback is forbidden.
+- **Visible degradation.** Degrading from the requested lane to a fallback returns `{ from, to, reason, avoidedCostUsd, tag }`; `avoidedCostUsd` is `null` and tagged `DESIGN-MATH` until measured; USD is canonical.
+- **Integration without touching the kernel.** `guardedModelForGod` (`src/lib/agent-model.ts`, already called by the walker) now routes GO lanes through the pure router; `routeGodModel` exposes the full decision. `walker.ts`, deterministic gates, P1-2 and `cost-caps.ts` are unchanged. Read-only `GET /api/olympus/router/preview` returns the decision + entitlement/lane-health/burn summaries behind `requireReadAuth` (Host/Origin guard), no writes, no credentials/source URLs.
+- **Disconnection harness.** `scripts/disconnect-resume.test.mjs` uses public walker APIs + fixtures only: hop A completes once, simulated provider disconnect before hop B parks B with named state, lane-health marks the lane dead, router degrades B to a live non-BURN fallback, resume completes B without re-running/rewriting A, without duplicate ledger charge, within the cap, and releases the walk lock cleanly.
+- **MED-01 hardening — atomic writes AND lock/CAS.** `src/lib/atomic-json.ts`: `atomicWriteJson` (temp in same dir → fsync file → rename → fsync dir, mode 0600, no temp leftover) and `withFileLock` (exclusive `O_EXCL` lock, stale-lock stealing only when owner pid is dead, timeout). Applied to `burn-guard.ts` (activate/deactivate/kill/reset/migrate), `policy.ts` (go-plan sync, user build save, installed record), `go-usage.ts` (`writeGoPlan`) and `strategy-state.ts` (`writeStrategyState`). Burn mutations re-read state **inside** the lock; a concurrent `burn-kill` and `burn-confirm` can never resurrect BURN (final state killed, locked re-read refuses confirm after kill).
+- **Tests + CI.** New suites `task-router.test.mjs` (22 assertions), `disconnect-resume.test.mjs` (12), `atomic-write.test.mjs` (9, cross-process races via child processes). `core.yml` runs them and adds a frozen-kernel diff gate against `v0.1.48`.
+- **Docs.** `docs/guide.html` `DTA.v0149`, `ver`, `road` v0.1.49 measured, anchors, 8 READMEs, AGENTS, patch notes, stable manifest.
+
+### Evidence
+
+- Battery: **92 PASS / 0 FAIL / 0 SKIP (declared) of 92**; hygiene **13/13 PASS**; `f0:check` green; `policy:check` unchanged (`olympus.policy/1`, 5 builds, 0 MCP / 0 skills) and `clean:check` green.
+- `git diff v0.1.48..HEAD --name-only` has no `walker.ts`, deterministic gates, P1-2 or `cost-caps.ts`.
+- New files: `src/lib/atomic-json.ts`, `src/lib/task-router.ts`, `src/app/api/olympus/router/preview/route.ts`, `scripts/task-router.test.mjs`, `scripts/disconnect-resume.test.mjs`, `scripts/atomic-write.test.mjs`.
+- Honest limits: disconnection is a deterministic harness (simulated outage, not a live provider incident); provider quota unknown remains unknown and is not treated as unlimited; `avoidedCostUsd` is null (`DESIGN-MATH`) until measured; the router's unknown-entitlement write path does not claim limits or headroom.
+
 ## [v0.1.48] — 2026-12-14
 
 ### Added — Policy layer, BURN guard and real clean install

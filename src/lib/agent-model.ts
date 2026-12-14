@@ -19,6 +19,14 @@ import path from 'node:path';
 import { findOlympusRoot } from './opencode-spawn';
 import { GO_SAFE_FALLBACKS } from './model-strategies';
 import { isLaneAvailable, readLaneHealth } from './lane-health';
+import { routeTask, type RouteDecision, type RouterPhase } from './task-router';
+import { readStrategyState } from './strategy-state';
+import { effectivePolicyStrategy, burnGuardStatus } from './burn-guard';
+import { readGoPlan } from './go-usage';
+import { loadProviderRegistry } from './provider-registry';
+import { evaluateEntitlements } from './entitlement-ledger';
+import { evaluateCurrentBudgetBroker } from './budget-broker';
+import { checkCostCaps } from './cost-caps';
 
 export const VERIFIED_GO_FALLBACK = 'opencode-go/deepseek-v4.1-flash';
 
@@ -39,33 +47,104 @@ export function isUnverifiedQwenLane(model: string | null | undefined): boolean 
 }
 
 /**
- * Resolve the model for a turn. A burn override wins; a lane the provider has
- * measured dead (auth/no-route/rate-limit) falls back to a verified live GO
- * lane; the older exact qwen3.7-plus guard stays as a belt-and-braces check.
- *
- * v0.1.0 — the fallback is LOUD. The user reported "GO auth disconnects" with
- * no cause: a chat turn silently kept a dead model on the session and every
- * later prompt failed. Now the cause is logged once per turn and the selected
- * live lane is what the session receives.
+ * v0.1.49 — server-side routing context for the pure task router. Reads the
+ * Entitlement Ledger, lane-health, policy/BURN state, Budget Broker and
+ * cost-caps read-only; every failure degrades to the conservative value
+ * (unknown entitlement / inactive BURN / no cap).
  */
-export function guardedModelForGod(god: string, requested?: string | null): string | null {
+function routerContext(god: string, requested: string | null, phase: RouterPhase, now: number): RouteDecision | null {
+  let strategy = 'go-balanced';
+  try { strategy = effectivePolicyStrategy(readStrategyState().strategy).strategy; } catch { /* default */ }
+  let entitlements: ReturnType<typeof evaluateEntitlements> | null = null;
+  try {
+    const registry = loadProviderRegistry();
+    entitlements = evaluateEntitlements({ registry, now });
+  } catch { /* registry unavailable → unknown entitlement */ }
+  let burn: { allowed: boolean; blockedReason: string | null; killSwitch: boolean } = { allowed: false, blockedReason: 'not-confirmed', killSwitch: false };
+  try {
+    const status = burnGuardStatus(now);
+    burn = { allowed: status.allowed, blockedReason: status.blockedReason, killSwitch: status.killSwitch };
+  } catch { /* keep conservative */ }
+  const brokerPhase: 'plan' | 'write' | 'review' = phase === 'plan' ? 'plan' : (phase === 'review' || phase === 'judge') ? 'review' : 'write';
+  let broker: ReturnType<typeof evaluateCurrentBudgetBroker> | null = null;
+  try { broker = evaluateCurrentBudgetBroker({ strategy, phase: brokerPhase, now }); } catch { /* no broker verdict */ }
+  let costCaps: { ok: boolean; enabled?: boolean; reason?: string | null } | null = null;
+  try {
+    const verdict = checkCostCaps(undefined, now);
+    costCaps = verdict.ok ? { ok: true, enabled: verdict.enabled } : { ok: false, reason: verdict.reason };
+  } catch { /* no caps verdict */ }
+  let goPlan: 'go' | 'go-plus' | 'go-teams' = 'go-plus';
+  try { goPlan = readGoPlan(); } catch { /* default */ }
+  const health = readLaneHealth().lanes;
+  const candidates = [requested, ...GO_SAFE_FALLBACKS].filter((x): x is string => typeof x === 'string' && x.length > 0);
+  return routeTask({
+    god,
+    phase,
+    requested,
+    candidates,
+    strategy,
+    laneHealth: health,
+    entitlements,
+    goPlan,
+    burn,
+    broker,
+    costCaps,
+    knownRejectedLanes: requested && isUnverifiedQwenLane(requested) ? [requested] : [],
+    now,
+  });
+}
+
+/** Full routing decision for a god/lane (used by guardedModelForGod + tests). */
+export function routeGodModel(
+  god: string,
+  requested?: string | null,
+  opts: { phase?: RouterPhase; now?: number } = {},
+): RouteDecision | null {
   const model = (requested && String(requested).trim()) || configuredModelForGod(god);
   if (!model) return null;
-  const health = readLaneHealth().lanes;
-  if (isUnverifiedQwenLane(model)) {
-    const fallback = firstAvailableGoLane(health);
-    console.warn(`[agent-model] ${model} is a known-rejected GO qwen lane — using ${fallback} for '${god}'`);
-    return fallback;
+  // Non-GO lanes keep their explicit configuration (Zen/local/custom).
+  if (!model.startsWith('opencode-go/')) {
+    return {
+      schema: 'olympus-task-router/1',
+      god,
+      phase: opts.phase ?? 'write',
+      strategy: 'custom',
+      decidedAt: new Date(opts.now ?? Date.now()).toISOString(),
+      chosen: model,
+      blocked: false,
+      reason: 'non-go-lane-explicit',
+      prechecks: [],
+      candidates: [],
+      degradation: null,
+      evidenceTags: [],
+      entitlementUnknown: false,
+      explicitLocal: model.startsWith('local/'),
+    };
   }
-  if (model.startsWith('opencode-go/') && !isLaneAvailable(model, health)) {
-    const entry = health[model];
-    const fallback = firstAvailableGoLane(health);
-    if (fallback !== model) {
-      console.warn(`[agent-model] lane '${model}' is unavailable (${entry?.status ?? 'unknown'}${entry?.error ? ` — ${entry.error.slice(0, 160)}` : ''}) — using ${fallback} for '${god}'`);
-      return fallback;
-    }
+  return routerContext(god, model, opts.phase ?? 'write', opts.now ?? Date.now());
+}
+
+/**
+ * Resolve the model for a turn. v0.1.49: the Entitlement-aware Task Router
+ * chooses the lane. A dead/rejected GO lane falls back only to an eligible
+ * live GO lane inside the same policy; BURN-only lanes are never selected
+ * without an explicit allowed BURN session; Broker/cost-caps/BURN guard are
+ * evaluated before any lane choice. Degradation is logged loudly with the
+ * router reason.
+ */
+export function guardedModelForGod(god: string, requested?: string | null): string | null {
+  const decision = routeGodModel(god, requested);
+  if (!decision) return null;
+  if (decision.blocked || !decision.chosen) {
+    console.warn(`[agent-model] no eligible lane for '${god}': ${decision.reason}`);
+    return null;
   }
-  return model;
+  if (decision.degradation) {
+    console.warn(
+      `[agent-model] lane degradation for '${god}': ${decision.degradation.from ?? '(none)'} → ${decision.degradation.to} (${decision.degradation.reason})`,
+    );
+  }
+  return decision.chosen;
 }
 
 /** The first GO lane the provider has not rejected, in roster order. */

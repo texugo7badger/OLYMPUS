@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.48 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.49 · README.ar.md</sub>
 
-> **v0.1.48 — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).**
+> **v0.1.49 — Task Router & Disconnect Safety: deterministic entitlement-aware routing with visible downward degradation, mid-campaign disconnect pause/resume without duplicate writes or spend, and locked atomic state writes.**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.48 — Policy Layer & Clean Install: three modes ECO / BALANCED / BURN, an explicit session-scoped BURN guard, and a real clean install (0 MCP / 0 skills).**
+**v0.1.49 — Task Router & Disconnect Safety: deterministic entitlement-aware routing with visible downward degradation, mid-campaign disconnect pause/resume without duplicate writes or spend, and locked atomic state writes.**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 
@@ -77,7 +77,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## الاختبارات والأدلة
 
-**89 PASS / 0 FAIL / 0 declared skip across 89 suites**
+**92 PASS / 0 FAIL / 0 declared skip across 92 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

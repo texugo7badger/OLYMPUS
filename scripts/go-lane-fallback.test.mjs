@@ -53,8 +53,12 @@ async function main() {
   expect('G3: a dead qwen lane resolves to a live GO lane', picked === 'opencode-go/deepseek-v4.1-flash', picked);
   const pickedQwen37 = model.guardedModelForGod('athena', 'opencode-go/qwen3.7-plus');
   expect('G4: the known qwen3.7-plus lane resolves to a live GO lane', pickedQwen37 === 'opencode-go/deepseek-v4.1-flash', pickedQwen37);
-  const kept = model.guardedModelForGod('atlas', 'opencode-go/hy3');
-  expect('G5: a healthy lane is left alone (the strategy wins)', kept === 'opencode-go/hy3', kept);
+  const kept = model.guardedModelForGod('atlas', 'opencode-go/hy4-flash');
+  expect('G5: a healthy balanced lane is left alone (the strategy wins)', kept === 'opencode-go/hy4-flash', kept);
+  // v0.1.49 — BURN-only lanes (hy3, kimi-k3.1-pro, hy4-preview, mimo-pro,
+  // gpt-5.6-luna) are never selected without an explicit allowed BURN session.
+  const burnOnly = model.guardedModelForGod('atlas', 'opencode-go/hy3');
+  expect('G5a: a BURN-only lane is blocked without a confirmed BURN session (router degrades to a balanced fallback)', burnOnly === 'opencode-go/deepseek-v4.1-flash', burnOnly);
   const active = model.activeLaneIds();
   expect('G5b: retired qwen/minimax lanes are not "in use"', !active.has('opencode-go/qwen3.8-flash') && !active.has('opencode-go/minimax-m3'), [...active].join(','));
   expect('G5c: no dead lane is reported when the configured roster is healthy', model.blockedLanesInUse().length === 0, JSON.stringify(model.blockedLanesInUse()));

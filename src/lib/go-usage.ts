@@ -20,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { accountWindows, goCycleStart, nextWeeklyReset, readGoConsoleAnchor } from './go-console';
 import { readLedgerUsage } from './go-ledger-cache';
+import { atomicWriteJson, withFileLock } from './atomic-json';
 
 export type GoPlan = 'go' | 'go-plus' | 'go-teams';
 export type GoWindow = 'h5' | 'd7' | 'month';
@@ -553,10 +554,15 @@ export function readGoPlanStart(now = Date.now()): number {
 export function writeGoPlan(plan: GoPlan, startedAt?: number): void {
   try {
     fs.mkdirSync(home(), { recursive: true });
-    const prev = (() => { try { return JSON.parse(fs.readFileSync(path.join(home(), 'go-plan.json'), 'utf-8')); } catch { return {}; } })();
-    const start = startedAt ?? (Date.parse(prev?.startedAt) || todayStart(Date.now()));
-    // v0.1.48 — preserve the policy/builds hash record written by policy.ts.
-    fs.writeFileSync(path.join(home(), 'go-plan.json'), JSON.stringify({ ...prev, plan, startedAt: new Date(start).toISOString(), updatedAt: new Date().toISOString() }, null, 2) + '\n', { mode: 0o600 });
+    const file = path.join(home(), 'go-plan.json');
+    // v0.1.49 — same lock as policy.ts syncPolicyHashToGoPlan + atomic write;
+    // re-read prev INSIDE the lock so plan/startedAt/policy do not clobber.
+    withFileLock(`${file}.lock`, () => {
+      const prev = (() => { try { return JSON.parse(fs.readFileSync(file, 'utf-8')); } catch { return {}; } })();
+      const start = startedAt ?? (Date.parse(prev?.startedAt) || todayStart(Date.now()));
+      // v0.1.48 — preserve the policy/builds hash record written by policy.ts.
+      atomicWriteJson(file, { ...prev, plan, startedAt: new Date(start).toISOString(), updatedAt: new Date().toISOString() }, { mode: 0o600 });
+    });
   } catch { /* best effort */ }
 }
 

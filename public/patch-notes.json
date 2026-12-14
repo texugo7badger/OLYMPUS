@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T20:09:34Z",
-  "current": "0.1.48",
+  "updatedAt": "2026-12-14T22:38:47Z",
+  "current": "0.1.49",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.49",
+      "date": "2026-12-14",
+      "title": "Task Router & Disconnect Safety",
+      "highlights": [
+        "Pure, deterministic Entitlement-aware Task Router (injected clock, no fs/network/random): dead lane fallback, explicit tagged degradation, BURN-only lanes never selected as fallback/upgrade.",
+        "Pre-lane order: Budget Broker \u2192 cost-caps \u2192 BURN guard; judgment/review phases block unknown quota with a named reason (D2); unknown never becomes unlimited; explicit local lane is the only judgment exception.",
+        "Mid-campaign provider disconnection harness: pause with named state, resume without re-running completed hops, duplicate artifact writes or duplicate ledger spend.",
+        "Atomic state writes (temp + fsync + rename + dir fsync, 0600) and exclusive advisory locks with CAS re-read for burn-guard/go-plan/strategy: concurrent kill/confirm never resurrects BURN.",
+        "Read-only GET /api/olympus/router/preview behind the same requireReadAuth Host/Origin guard; kernel frozen (walker/gates/P1-2/cost-caps untouched)."
+      ]
+    },
     {
       "version": "0.1.48",
       "date": "2026-12-14",

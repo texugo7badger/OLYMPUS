@@ -23,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { atomicWriteJson, withFileLock } from './atomic-json';
 
 // v0.1.48 — honor OLYMPUS_HOME so tests/lanes stay isolated from the operator home.
 export const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
@@ -71,8 +72,8 @@ function readJson<T>(file: string): T | null {
 }
 
 function writeJson(file: string, value: unknown): void {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(value, null, 2), 'utf-8');
+  // v0.1.49 — atomic write (temp + fsync + rename), mode 0600.
+  atomicWriteJson(file, value, { mode: 0o600 });
 }
 
 /**
@@ -133,15 +134,19 @@ export function readStrategyState(): StrategyState {
 
 /** Persist the applied strategy — the ONE writer. */
 export function writeStrategyState(patch: Partial<StrategyState>): StrategyState {
-  const next: StrategyState = {
-    ...readStrategyState(),
-    ...patch,
-    appliedAt: patch.appliedAt ?? new Date().toISOString(),
-    version: 1,
-  };
-  writeJson(STRATEGY_STATE_FILE, next);
-  mirrorLegacy(next);
-  return next;
+  // v0.1.49 — lock + re-read inside the lock so concurrent applies cannot
+  // overwrite each other's fields.
+  return withFileLock(`${STRATEGY_STATE_FILE}.lock`, () => {
+    const next: StrategyState = {
+      ...readStrategyState(),
+      ...patch,
+      appliedAt: patch.appliedAt ?? new Date().toISOString(),
+      version: 1,
+    };
+    writeJson(STRATEGY_STATE_FILE, next);
+    mirrorLegacy(next);
+    return next;
+  });
 }
 
 /**

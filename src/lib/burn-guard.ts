@@ -18,6 +18,7 @@ import path from 'node:path';
 import { readPolicy, policyHome, type BurnPolicyConfig } from './policy';
 import { normalizeStrategyId, isBurnStrategy } from './policy-modes';
 import { readLedgerRows } from './cost-caps';
+import { atomicWriteJson, withFileLock } from './atomic-json';
 
 export const BURN_STRATEGY_ID = 'go-ultra';
 export const BURN_FALLBACK_STRATEGY = 'go-balanced';
@@ -110,9 +111,12 @@ function stateFromFile(opts: BurnGuardOptions, policy: BurnPolicyConfig): BurnGu
 }
 
 function writeState(state: BurnGuardState, opts: BurnGuardOptions): void {
-  const file = burnGuardFile(opts.home);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
+  // v0.1.49 — atomic (temp + fsync + rename + dir fsync), never a torn file.
+  atomicWriteJson(burnGuardFile(opts.home), state, { mode: 0o600 });
+}
+
+function burnLockFile(opts: BurnGuardOptions): string {
+  return `${burnGuardFile(opts.home)}.lock`;
 }
 
 function sessionSpend(home: string | undefined, confirmedAt: string | null): number {
@@ -201,84 +205,98 @@ export function activateBurn(
   if (policy.requireConfirmation !== false && input.confirm !== true) {
     return { ok: false, error: 'BURN requires explicit confirmation (confirm: true).' };
   }
-  const current = stateFromFile(opts, policy);
-  if (policy.killSwitch === true || current.killSwitch === true) {
-    return { ok: false, error: 'BURN kill switch is active — reset it explicitly before activating BURN.' };
-  }
-  const requestedMinutes = finitePositive(input.minutes) ?? policy.sessionMinutes;
-  const requestedCeiling = finitePositive(input.ceilingUsd) ?? policy.sessionCeilingUsd;
-  const minutes = Math.max(1, Math.min(policy.maxSessionMinutes, Math.floor(requestedMinutes)));
-  const ceilingUsd = Math.max(0.01, Math.min(policy.maxSessionCeilingUsd, requestedCeiling));
-  const state: BurnGuardState = {
-    version: 1,
-    active: true,
-    confirmed: true,
-    confirmedAt: new Date(now).toISOString(),
-    expiresAt: new Date(now + minutes * 60_000).toISOString(),
-    minutes,
-    sessionCeilingUsd: ceilingUsd,
-    killSwitch: false,
-    confirmedBy: typeof input.confirmedBy === 'string' && input.confirmedBy.trim() ? input.confirmedBy.trim().slice(0, 80) : 'user',
-    updatedAt: new Date(now).toISOString(),
-  };
-  try { writeState(state, opts); } catch (e: any) {
+  try {
+    // v0.1.49 — LOCK + CAS re-read. The kill-switch check and the write happen
+    // under the same exclusive lock: a concurrent burn-kill either lands
+    // first (this confirm sees killSwitch=true and refuses) or lands after
+    // (final state is killed). A confirm can never overwrite a kill.
+    return withFileLock(burnLockFile(opts), () => {
+      const current = stateFromFile(opts, policy);
+      if (policy.killSwitch === true || current.killSwitch === true) {
+        return { ok: false, error: 'BURN kill switch is active — reset it explicitly before activating BURN.' };
+      }
+      const requestedMinutes = finitePositive(input.minutes) ?? policy.sessionMinutes;
+      const requestedCeiling = finitePositive(input.ceilingUsd) ?? policy.sessionCeilingUsd;
+      const minutes = Math.max(1, Math.min(policy.maxSessionMinutes, Math.floor(requestedMinutes)));
+      const ceilingUsd = Math.max(0.01, Math.min(policy.maxSessionCeilingUsd, requestedCeiling));
+      const state: BurnGuardState = {
+        version: 1,
+        active: true,
+        confirmed: true,
+        confirmedAt: new Date(now).toISOString(),
+        expiresAt: new Date(now + minutes * 60_000).toISOString(),
+        minutes,
+        sessionCeilingUsd: ceilingUsd,
+        killSwitch: false,
+        confirmedBy: typeof input.confirmedBy === 'string' && input.confirmedBy.trim() ? input.confirmedBy.trim().slice(0, 80) : 'user',
+        updatedAt: new Date(now).toISOString(),
+      };
+      writeState(state, opts);
+      return { ok: true, status: burnGuardStatus(now, opts) };
+    });
+  } catch (e: any) {
     return { ok: false, error: `could not persist BURN session: ${e?.message || e}` };
   }
-  return { ok: true, status: burnGuardStatus(now, opts) };
 }
 
 /** End the BURN session (switch away, manual stop). */
 export function deactivateBurn(opts: BurnGuardOptions = {}): BurnGuardStatus {
   const now = opts.now ?? Date.now();
   const policy = burnPolicy(opts);
-  const current = stateFromFile(opts, policy);
-  const next: BurnGuardState = {
-    ...current,
-    active: false,
-    confirmed: false,
-    confirmedAt: null,
-    expiresAt: null,
-    killSwitch: current.killSwitch || policy.killSwitch === true,
-    updatedAt: new Date(now).toISOString(),
-  };
-  try { writeState(next, opts); } catch { /* best effort */ }
-  return burnGuardStatus(now, opts);
+  return withFileLock(burnLockFile(opts), () => {
+    const current = stateFromFile(opts, policy);
+    const next: BurnGuardState = {
+      ...current,
+      active: false,
+      confirmed: false,
+      confirmedAt: null,
+      expiresAt: null,
+      killSwitch: current.killSwitch || policy.killSwitch === true,
+      updatedAt: new Date(now).toISOString(),
+    };
+    writeState(next, opts);
+    return burnGuardStatus(now, opts);
+  });
 }
 
 /** Kill switch: end any active session and refuse new activations. */
 export function killBurn(opts: BurnGuardOptions = {}): BurnGuardStatus {
   const now = opts.now ?? Date.now();
   const policy = burnPolicy(opts);
-  const current = stateFromFile(opts, policy);
-  const next: BurnGuardState = {
-    ...current,
-    active: false,
-    confirmed: false,
-    confirmedAt: null,
-    expiresAt: null,
-    killSwitch: true,
-    updatedAt: new Date(now).toISOString(),
-  };
-  writeState(next, opts);
-  return burnGuardStatus(now, opts);
+  return withFileLock(burnLockFile(opts), () => {
+    const current = stateFromFile(opts, policy);
+    const next: BurnGuardState = {
+      ...current,
+      active: false,
+      confirmed: false,
+      confirmedAt: null,
+      expiresAt: null,
+      killSwitch: true,
+      updatedAt: new Date(now).toISOString(),
+    };
+    writeState(next, opts);
+    return burnGuardStatus(now, opts);
+  });
 }
 
 /** Explicit reset of the kill switch (does not activate BURN). */
 export function resetBurnKillSwitch(opts: BurnGuardOptions = {}): BurnGuardStatus {
   const now = opts.now ?? Date.now();
   const policy = burnPolicy(opts);
-  const current = stateFromFile(opts, policy);
-  const next: BurnGuardState = {
-    ...current,
-    active: false,
-    confirmed: false,
-    confirmedAt: null,
-    expiresAt: null,
-    killSwitch: policy.killSwitch === true,
-    updatedAt: new Date(now).toISOString(),
-  };
-  writeState(next, opts);
-  return burnGuardStatus(now, opts);
+  return withFileLock(burnLockFile(opts), () => {
+    const current = stateFromFile(opts, policy);
+    const next: BurnGuardState = {
+      ...current,
+      active: false,
+      confirmed: false,
+      confirmedAt: null,
+      expiresAt: null,
+      killSwitch: policy.killSwitch === true,
+      updatedAt: new Date(now).toISOString(),
+    };
+    writeState(next, opts);
+    return burnGuardStatus(now, opts);
+  });
 }
 
 /** Resolve the effective strategy for display/runtime: aliases normalize; a
@@ -300,27 +318,28 @@ export function effectivePolicyStrategy(
  *  BALANCED unless an allowed BURN session is already active. */
 export function migrateLegacyStrategyState(opts: BurnGuardOptions = {}): { migrated: boolean; from: string | null; to: string | null } {
   const file = path.join(policyHome(opts.home), 'strategy.json');
-  let raw: any;
-  try { raw = JSON.parse(fs.readFileSync(file, 'utf-8')); } catch { return { migrated: false, from: null, to: null }; }
-  if (!raw || typeof raw !== 'object' || typeof raw.strategy !== 'string' || !raw.strategy) {
-    return { migrated: false, from: null, to: null };
-  }
-  const from = raw.strategy;
-  const canonical = normalizeStrategyId(from);
-  let to = canonical;
-  if (canonical === BURN_STRATEGY_ID) {
-    const status = burnGuardStatus(opts.now ?? Date.now(), opts);
-    if (!status.allowed) to = BURN_FALLBACK_STRATEGY;
-  }
-  // Normalize named aliases (eco/balanced/burn) even when already canonical-
-  // looking; legacy quality/ultra only migrate when BURN is not allowed.
-  if (from === to) return { migrated: false, from, to };
-  const next = { ...raw, strategy: to, migratedFrom: from, migratedAt: new Date(opts.now ?? Date.now()).toISOString() };
   try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 });
-    return { migrated: true, from, to };
+    return withFileLock(`${file}.lock`, () => {
+      let raw: any;
+      try { raw = JSON.parse(fs.readFileSync(file, 'utf-8')); } catch { return { migrated: false, from: null, to: null }; }
+      if (!raw || typeof raw !== 'object' || typeof raw.strategy !== 'string' || !raw.strategy) {
+        return { migrated: false, from: null, to: null };
+      }
+      const from = raw.strategy;
+      const canonical = normalizeStrategyId(from);
+      let to = canonical;
+      if (canonical === BURN_STRATEGY_ID) {
+        const status = burnGuardStatus(opts.now ?? Date.now(), opts);
+        if (!status.allowed) to = BURN_FALLBACK_STRATEGY;
+      }
+      // Normalize named aliases (eco/balanced/burn) even when already canonical-
+      // looking; legacy quality/ultra only migrate when BURN is not allowed.
+      if (from === to) return { migrated: false, from, to };
+      const next = { ...raw, strategy: to, migratedFrom: from, migratedAt: new Date(opts.now ?? Date.now()).toISOString() };
+      atomicWriteJson(file, next, { mode: 0o600 });
+      return { migrated: true, from, to };
+    });
   } catch {
-    return { migrated: false, from, to };
+    return { migrated: false, from: null, to: null };
   }
 }
