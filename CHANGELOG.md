@@ -2,6 +2,26 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.46] — 2026-12-14
+
+### Added — provider foundation
+
+- **Provider Registry.** `src/lib/provider-registry.ts` and `prices/providers.json` keep subscriptions, plans and quota windows in versioned data: 14 providers seeded from `DTA.subs` and the verified GO limits, content hash verified on load, seven-day staleness degraded to `unknown`, and unknown is never unlimited.
+- **Three-state Entitlement Ledger.** `src/lib/entitlement-ledger.ts` projects the registry into `confirmed` / `estimated` / `unknown` rows with explicit reasons; missing or stale limits keep limits and remaining null, and judgment requires a confirmed month limit. `GET /api/olympus/entitlements` is read-only and never exposes credentials.
+- **Leaderboard ingest.** `scripts/leaderboard-ingest.mjs` validates the CSV schema, records the raw `sha256`, preserves `supported`/`estimated`, keeps aliases and unmatched names, tags every row `SOURCE`, and fails closed without partial output.
+- **MCP guards.** `scripts/mcp-security.test.mjs` locks the GitHub token to its environment placeholder, roots the filesystem MCP at the project sandbox, keeps GitHub planner-scoped and filesystem baseline-scoped, and preserves the clean-install contract of zero MCP.
+
+### Fixed
+
+- **Clean chat clear.** The eraser now leaves a genuinely empty transcript (the intent empty state only); the stored transcript and model context stay untouched.
+- **Mission mobile header.** The redundant left rail-collapse button is hidden below 900px; the mobile menu stays in the header and desktop collapse remains.
+
+### Evidence
+
+- New suites: `provider-entitlement`, `leaderboard-ingest`, `mcp-security`; context-handoff `T-2` updated for the clean clear.
+- `npx tsc --noEmit`, lint, `f0:check`, `docs:check`, `guide:check`, `menu:audit`, `lane:audit`, `assets:check`, `clean-install-check` and `repo:privacy` pass.
+- Kernel paths (walker, deterministic gates, P1-2 library and `cost-caps.ts`) are unchanged.
+
 ## [v0.1.45] — 2026-12-14
 
 ### Added — Shell 2.0

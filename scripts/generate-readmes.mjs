@@ -31,7 +31,7 @@ const SWITCHER = LANGS.map((l) =>
   `<a href="${l.file}"><img src="public/diagrams/lang-${l.code}.svg" alt="${l.native}" height="26"></a>`,
 ).join('\n  ');
 
-const LATEST = `v${VERSION} — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.`;
+const LATEST = `v${VERSION} — Provider Foundation: versioned Provider Registry, three-state Entitlement Ledger, guarded GitHub/filesystem MCPs, deterministic leaderboard ingest, clean chat clear and mobile mission header fix.`;
 
 const T = {
   en: {
@@ -213,9 +213,9 @@ ${t.latestNote}
 
 ## ${t.testing}
 
-**83 PASS / 0 FAIL / 0 declared skip across 83 suites**
+**86 PASS / 0 FAIL / 0 declared skip across 86 suites**
 
-43 public in a clean clone; the tracked-local suites need the live app/vault. \`npm run hygiene -- --battery\` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+51 public in a clean clone; the tracked-local suites need the live app/vault. \`npm run hygiene -- --battery\` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## ${t.docs}
 

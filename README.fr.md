@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.45 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.46 · README.fr.md</sub>
 
-> **v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
+> **v0.1.46 — Provider Foundation: versioned Provider Registry, three-state Entitlement Ledger, guarded GitHub/filesystem MCPs, deterministic leaderboard ingest, clean chat clear and mobile mission header fix.**
 >
 > [Ouvrir le guide vivant →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,15 +69,15 @@ USD est canonique et chaque nombre porte une étiquette. Le guide contient le le
 
 ## Dernière version
 
-**v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
+**v0.1.46 — Provider Foundation: versioned Provider Registry, three-state Entitlement Ledger, guarded GitHub/filesystem MCPs, deterministic leaderboard ingest, clean chat clear and mobile mission header fix.**
 
 Historique complet : [CHANGELOG.md](CHANGELOG.md). La mission porte le détail mesuré.
 
 ## Tests et preuves
 
-**83 PASS / 0 FAIL / 0 declared skip across 83 suites**
+**86 PASS / 0 FAIL / 0 declared skip across 86 suites**
 
-43 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+51 public in a clean clone; the tracked-local suites need the live app/vault. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## Documentation
 

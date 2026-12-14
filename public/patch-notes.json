@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T06:57:32Z",
-  "current": "0.1.45",
+  "updatedAt": "2026-12-14T17:12:47Z",
+  "current": "0.1.46",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.46",
+      "date": "2026-12-14",
+      "title": "Provider Foundation",
+      "highlights": [
+        "Versioned Provider Registry with content hash; 14 providers seeded from the mission data and GO limits; stale sources degrade to unknown.",
+        "Three-state Entitlement Ledger (confirmed / estimated / unknown): unknown never becomes unlimited and blocks judgment routing.",
+        "Read-only /api/olympus/entitlements exposes the ledger with null limits, reasons and source tags.",
+        "GitHub and filesystem MCP guards: env-only token, project-sandbox root, planner/baseline scopes and clean-install 0 MCP preserved.",
+        "Deterministic leaderboard ingest: sha256, supported/estimated preserved, aliases/unmatched and fail-closed schema drift.",
+        "Chat eraser leaves a clean empty view; mobile mission header drops the redundant left rail-collapse button."
+      ]
+    },
     {
       "version": "0.1.45",
       "date": "2026-12-14",

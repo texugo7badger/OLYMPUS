@@ -1,11 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.45 is the current release** (2026-12-14) — Shell 2.0: one fullscreen
-stage, a quiet dock, the brain in a box, a separate command box, the Market
-and the community reference link. F0 is closed and the clean-install contract
-holds. Evidence: F0 0 warnings · 24/24 menus at 3 levels · 390/768/1440/1920
-captured · clean install 10/61/0 · assets hash current · battery 83/83. The
-v0.1.46 provider foundation is in progress on `olympus/self/v0.1.46`.
+**v0.1.46 is the current release** (2026-12-14) — Provider Registry, three-state Entitlement Ledger, guarded GitHub/filesystem MCPs and deterministic leaderboard ingest; plus the clean chat clear and the mobile mission header fix. Evidence: registry hash verified · unknown blocks judgment · zero-secret MCP guards · deterministic ingest · f0:check clean.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -22,7 +17,7 @@ the post-v0.1.0 community work.
 | v0.1.43 | S1 | minimal shell: 4 primary nav + Gods/More flyouts, quiet status bar, 6 themes, flat mark, open data | 4 primary nav · 6 themes · /data br 31.8 KB · hygiene 13/13 | E2/hygiene | measured |
 | v0.1.44 | — | Electron launch reliability: show the window on boot, packaged icon root, force-show fallback | window opens on Wayland/X11 · packaged icon loaded · hygiene 13/13 | E2/hygiene | measured |
 | v0.1.45 | S1 | Shell 2.0: one fullscreen stage, a quiet dock, the brain in a box, a separate command box, the Market and the community reference link | F0 0 warnings · 24/24 menus at 3 levels · 390/768/1440/1920 captured · clean install 10/61/0 · assets hash current · battery 83/83 | E2/E4 | measured |
-| v0.1.46 | S1 | Chamber of Limits (P0-4) + per-subscription caps + degradation ladder + live budget panel | 3-subscription campaign: 0 dead hops · auditable degradation | E1/P0-4 | planned |
+| v0.1.46 | S1 | Provider Registry + three-state Entitlement Ledger + guarded GitHub/filesystem MCPs + deterministic leaderboard ingest + clean chat + mobile mission header | registry hash-verified · unknown blocks judgment · zero-secret MCP guards · deterministic ingest · clean chat clear · mobile header fixed | E1/E2 | measured |
 | v0.1.47 | S1 | Budget Broker: per-phase reserve + 80% breaker + visible Economy Mode | no campaign exceeds cap · review never left without quota | E1 | planned |
 | v0.1.48 | S1 | olympus.json + builds/*.json as full policy + hash in go-plan.json | build reproducible by hash · preset requiring a missing subscription does not install | E1/E3 | planned |
 | v0.1.49 | S1 | provider disconnection test mid-campaign | pause with state · resume without duplicate writes or budget excess | E1/E2 | planned |
