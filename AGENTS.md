@@ -213,6 +213,15 @@ Next.js metadata API:
 - **Per page:** unique title and description; no placeholder image, no
   relative URL, no auth. The same contract applies to every later project.
 
+## Golden rule — assets move with the release (2026-12-14)
+
+Every release refreshes the README screen, `public/header.svg` (animated
+mark), and the SVG/flowchart affected by the change. Screens and diagrams are
+version-stamped; a stale screen/diagram is an incomplete release. Before
+deleting a public asset or an export, search every reference; the same release
+removes the dead file. The periodic sweep is part of the release checklist,
+not an optional cleanup.
+
 ## Release naming (standing rule — effective v0.0.37)
 
 The GitHub Release **title** is exactly `OLYMPUS vX.Y.Z` — no tagline, no

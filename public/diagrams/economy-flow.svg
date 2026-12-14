@@ -1,33 +1,33 @@
 <svg width="1200" height="540" viewBox="0 0 1200 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where the OLYMPUS economy comes from">
-  <rect width="1200" height="540" fill="#0B0E14"/>
+  <rect width="1200" height="540" fill="#080B12"/>
   <text x="60" y="58" font-family="ui-monospace, Menlo, monospace" font-size="22" fill="#D4A574" letter-spacing="3">WHERE THE ECONOMY COMES FROM</text>
-  <text x="60" y="84" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#8A93A6">prompt → plan → hop → model → cache / short-circuit → cost · step / list / invoice unknown</text>
+  <text x="60" y="84" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#9BA4B5">prompt → plan → hop → model → cache / short-circuit → cost · step / list / invoice unknown</text>
 
   <g font-family="ui-monospace, Menlo, monospace">
-    <rect x="60" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#D4A574" stroke-opacity="0.35"/>
-    <text x="155" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">PROMPT</text>
-    <text x="155" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">user intent + attachments</text>
-    <text x="155" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">interview: budget + mode</text>
+    <rect x="60" y="130" width="190" height="110" rx="10" fill="#0D1322" stroke="#D4A574" stroke-opacity="0.35"/>
+    <text x="155" y="165" text-anchor="middle" font-size="13" fill="#DDE2E9">PROMPT</text>
+    <text x="155" y="190" text-anchor="middle" font-size="9" fill="#9BA4B5">user intent + attachments</text>
+    <text x="155" y="210" text-anchor="middle" font-size="9" fill="#9BA4B5">interview: budget + mode</text>
 
-    <rect x="290" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.35"/>
-    <text x="385" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">APOLLO PLAN</text>
-    <text x="385" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">DAG · per-hop budget</text>
-    <text x="385" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">forecast before the walk</text>
+    <rect x="290" y="130" width="190" height="110" rx="10" fill="#0D1322" stroke="#6BAEB5" stroke-opacity="0.35"/>
+    <text x="385" y="165" text-anchor="middle" font-size="13" fill="#DDE2E9">APOLLO PLAN</text>
+    <text x="385" y="190" text-anchor="middle" font-size="9" fill="#9BA4B5">DAG · per-hop budget</text>
+    <text x="385" y="210" text-anchor="middle" font-size="9" fill="#9BA4B5">forecast before the walk</text>
 
-    <rect x="520" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#7BAE8E" stroke-opacity="0.35"/>
-    <text x="615" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">HOP</text>
-    <text x="615" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">god + model lane</text>
-    <text x="615" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">tokens, tools, wall clock</text>
+    <rect x="520" y="130" width="190" height="110" rx="10" fill="#0D1322" stroke="#7BAE8E" stroke-opacity="0.35"/>
+    <text x="615" y="165" text-anchor="middle" font-size="13" fill="#DDE2E9">HOP</text>
+    <text x="615" y="190" text-anchor="middle" font-size="9" fill="#9BA4B5">god + model lane</text>
+    <text x="615" y="210" text-anchor="middle" font-size="9" fill="#9BA4B5">tokens, tools, wall clock</text>
 
-    <rect x="750" y="130" width="190" height="110" rx="10" fill="#111722" stroke="#B79BE0" stroke-opacity="0.35"/>
-    <text x="845" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">CACHE / SHORT-CIRCUIT</text>
-    <text x="845" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">same work, fewer tokens</text>
-    <text x="845" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">proven instinct, no re-plan</text>
+    <rect x="750" y="130" width="190" height="110" rx="10" fill="#0D1322" stroke="#B79BE0" stroke-opacity="0.35"/>
+    <text x="845" y="165" text-anchor="middle" font-size="13" fill="#DDE2E9">CACHE / SHORT-CIRCUIT</text>
+    <text x="845" y="190" text-anchor="middle" font-size="9" fill="#9BA4B5">same work, fewer tokens</text>
+    <text x="845" y="210" text-anchor="middle" font-size="9" fill="#9BA4B5">proven instinct, no re-plan</text>
 
-    <rect x="980" y="130" width="160" height="110" rx="10" fill="#111722" stroke="#D4A574" stroke-opacity="0.35"/>
-    <text x="1060" y="165" text-anchor="middle" font-size="13" fill="#E8E4DC">COST</text>
-    <text x="1060" y="190" text-anchor="middle" font-size="9" fill="#8A93A6">step cost</text>
-    <text x="1060" y="210" text-anchor="middle" font-size="9" fill="#8A93A6">list value</text>
+    <rect x="980" y="130" width="160" height="110" rx="10" fill="#0D1322" stroke="#D4A574" stroke-opacity="0.35"/>
+    <text x="1060" y="165" text-anchor="middle" font-size="13" fill="#DDE2E9">COST</text>
+    <text x="1060" y="190" text-anchor="middle" font-size="9" fill="#9BA4B5">step cost</text>
+    <text x="1060" y="210" text-anchor="middle" font-size="9" fill="#9BA4B5">list value</text>
   </g>
 
   <g stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2" fill="none">
@@ -37,17 +37,17 @@
 
   <line x1="60" y1="300" x2="1140" y2="300" stroke="#D4A574" stroke-opacity="0.12"/>
   <g font-family="ui-monospace, Menlo, monospace">
-    <text x="60" y="338" font-size="11" fill="#8A93A6">30 DAYS ON THIS MACHINE</text>
+    <text x="60" y="338" font-size="11" fill="#9BA4B5">30 DAYS ON THIS MACHINE</text>
     <text x="60" y="382" font-size="26" fill="#D4A574">$40</text>
-    <text x="60" y="404" font-size="10" fill="#8A93A6">subscription</text>
+    <text x="60" y="404" font-size="10" fill="#9BA4B5">subscription</text>
     <text x="300" y="382" font-size="26" fill="#6BAEB5">$190</text>
-    <text x="300" y="404" font-size="10" fill="#8A93A6">reported AI/model value</text>
+    <text x="300" y="404" font-size="10" fill="#9BA4B5">reported AI/model value</text>
     <text x="600" y="382" font-size="26" fill="#7BAE8E">~$113–125</text>
-    <text x="600" y="404" font-size="10" fill="#8A93A6">OLYMPUS ledger list value</text>
-    <text x="900" y="382" font-size="26" fill="#E8E4DC">~$65–85</text>
-    <text x="900" y="404" font-size="10" fill="#8A93A6">explained by cache, routing,</text>
-    <text x="900" y="418" font-size="10" fill="#8A93A6">cheap lanes, local work, small hops</text>
+    <text x="600" y="404" font-size="10" fill="#9BA4B5">OLYMPUS ledger list value</text>
+    <text x="900" y="382" font-size="26" fill="#DDE2E9">~$65–85</text>
+    <text x="900" y="404" font-size="10" fill="#9BA4B5">explained by cache, routing,</text>
+    <text x="900" y="418" font-size="10" fill="#9BA4B5">cheap lanes, local work, small hops</text>
   </g>
-  <rect x="60" y="455" width="1080" height="48" rx="8" fill="#111722" stroke="#D4A574" stroke-opacity="0.2"/>
-  <text x="600" y="484" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#8A93A6">STEP COST is the provider's own per-step field · LIST VALUE is the public catalogue price · INVOICE IS UNKNOWN — never a silent sum</text>
+  <rect x="60" y="455" width="1080" height="48" rx="8" fill="#0D1322" stroke="#D4A574" stroke-opacity="0.2"/>
+  <text x="600" y="484" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#9BA4B5">STEP COST is the provider's own per-step field · LIST VALUE is the public catalogue price · INVOICE IS UNKNOWN — never a silent sum</text>
 </svg>
