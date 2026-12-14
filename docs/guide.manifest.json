@@ -1,0 +1,18 @@
+{
+  "version": "v0.1.41",
+  "source": "OLYMPUS-mission.html",
+  "source_sha256": "11d22ab26537b037109076b8377add91d8dbfcad54573133db8f3070e75a8818",
+  "file_sha256": "8d79959b7e633ea0a387ad6616882fa384c9a8365323bf265cbf08693cc4c9e6",
+  "data_sha256": "02baacfede365b0f264175a66be7d8149699502a9484bb40044ccd82d9ea483a",
+  "bytes": 296079,
+  "data_bytes": 94395,
+  "generated_at": "2026-12-14T00:59:25Z",
+  "checks": {
+    "docs": "pass",
+    "privacy": "pass",
+    "menu": "pass",
+    "lanes": "pass",
+    "regen": "pass",
+    "bench": "open"
+  }
+}

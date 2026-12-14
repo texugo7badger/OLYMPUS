@@ -1,5 +1,7 @@
 # Open issues — v0.1.36
 
+> Release stamp: v0.1.41 · content v0.1.36 · guide 02baacfe · 2026-12-14
+
 GitHub is the source of truth: [github.com/texugo7badger/OLYMPUS/issues](https://github.com/texugo7badger/OLYMPUS/issues).
 This page is a snapshot for the release notes; it is not a second backlog.
 

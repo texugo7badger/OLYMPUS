@@ -1,5 +1,7 @@
 # OLYMPUS — Known issues and post-0.1.0 backlog
 
+> Release stamp: v0.1.41 · content v0.1.24-hotfix.1 · guide 02baacfe · 2026-12-14
+
 > v0.1.24-hotfix.1 · 2026-12-05 · **Nothing here is hidden.** These are the limits the
 > release does not claim, with the reason and the next step. The deterministic
 > gates are green (hygiene 9/9, runtime 52/52); the last full stable battery is

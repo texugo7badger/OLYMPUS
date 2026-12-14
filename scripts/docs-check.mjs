@@ -27,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGuide } from './guide-data.mjs';
 
 const ARGS = process.argv.slice(2);
 const rootArg = ARGS.indexOf('--root');
@@ -38,10 +39,15 @@ const read = (rel) => {
 };
 
 const failures = [];
+const warnings = [];
 const checks = [];
 function check(id, name, cond, detail) {
   checks.push({ id, name, ok: Boolean(cond), detail: cond ? null : detail });
   if (!cond) failures.push(`${id} ${name} — ${detail}`);
+}
+function checkWarn(id, name, cond, detail) {
+  checks.push({ id, name, ok: true, warn: !cond, detail: cond ? null : detail });
+  if (!cond) warnings.push(`${id} ${name} — ${detail}`);
 }
 
 const version = (read('VERSION') || '').trim();
@@ -157,11 +163,68 @@ const latestOnly = (() => {
 check('D-13', 'README Latest carries only the newest release', latestOnly, 'Latest still lists more than one release headline');
 
 
+// ── v0.1.41 (F0): the living guide is the canonical corpus ─────────────────
+let guide = null;
+let guideError = null;
+try {
+  guide = readGuide(path.join(ROOT, 'docs', 'guide.html'));
+} catch (error) {
+  guideError = error.message;
+}
+check(
+  'D-14',
+  'the living guide exists and names VERSION',
+  Boolean(guide) && guide.data.ver.a === `v${version}`,
+  guideError || `DTA.ver.a=${guide?.data.ver.a} VERSION=v${version}`,
+);
+
+let guideManifest = null;
+try { guideManifest = JSON.parse(read('docs/guide.manifest.json') || 'null'); } catch { guideManifest = null; }
+check(
+  'D-15',
+  'the guide manifest hash matches the data block',
+  Boolean(guide && guideManifest) && guideManifest.data_sha256 === guide.dataSha256,
+  !guideManifest ? 'docs/guide.manifest.json is missing or invalid' : `manifest=${guideManifest.data_sha256} data=${guide?.dataSha256}`,
+);
+
+// A verified benchmark must never be a DESIGN-MATH/SEED row. The row schema
+// is [id, date, group, status, ..., tag] with the tag at index 24.
+const benchRows = Array.isArray(guide?.data?.bench) ? guide.data.bench : [];
+const contaminated = benchRows
+  .filter((r) => Array.isArray(r) && r[3] === 'verified' && ['D', 'S'].includes(r[24]))
+  .map((r) => r[0]);
+checkWarn(
+  'D-16',
+  'verified benchmarks never carry DESIGN-MATH/SEED',
+  contaminated.length === 0,
+  `${contaminated.length} verified row(s) tagged D/S: ${contaminated.join(', ')}`,
+);
+
+const STAMPED_DOCS = [
+  'ARCHITECTURE.md', 'SECURITY.md', 'ISSUES.md', 'KNOWN-ISSUES.md',
+  'MOBILE.md', 'HYGIENE.md', 'RESPONSIVE.md', 'STABILITY.md',
+  'V1-READINESS.md', 'BENCHMARKS.md',
+];
+const missingStamps = STAMPED_DOCS.filter((f) => {
+  const body = read(f) || '';
+  return !body.split('\n').slice(0, 8).join('\n').includes(`Release stamp: v${version}`);
+});
+check('D-17', 'every technical doc carries the current release stamp', missingStamps.length === 0, `no v${version} stamp: ${missingStamps.join(', ')}`);
+
+let stable = {};
+try { stable = JSON.parse(read('public/stable.json') || '{}'); } catch { stable = {}; }
+check('D-18', 'public/stable.json names VERSION', stable.version === version, `stable.json=${stable.version || 'missing'} VERSION=${version}`);
+
+const requiredKeys = ['ver', 'road', 'bench', 'det', 'policy', 'crypto', 'pages'];
+const missingKeys = requiredKeys.filter((k) => guide?.data?.[k] === undefined);
+const cryptoOk = guide?.data?.crypto?.alg === 'AES-256-GCM';
+check('D-19', 'the guide data block carries the required sections', missingKeys.length === 0 && cryptoOk, `missing=${missingKeys.join(',') || 'none'} crypto=${guide?.data?.crypto?.alg || 'none'}`);
+
 if (ARGS.includes('--json')) {
-  console.log(JSON.stringify({ version, checks, failures }, null, 2));
+  console.log(JSON.stringify({ version, checks, failures, warnings }, null, 2));
 } else {
-  for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.id} ${c.name}${c.ok ? '' : ' — ' + c.detail}`);
-  console.log(`\ndocs-check: ${failures.length === 0 ? 'PASS' : failures.length + ' FAIL'} (v${version})`);
+  for (const c of checks) console.log(`${c.ok ? (c.warn ? 'WARN' : 'PASS') : 'FAIL'}  ${c.id} ${c.name}${c.ok ? (c.warn ? ' — ' + c.detail : '') : ' — ' + c.detail}`);
+  console.log(`\ndocs-check: ${failures.length === 0 ? 'PASS' : failures.length + ' FAIL'} (v${version})${warnings.length ? ` · ${warnings.length} warning(s)` : ''}`);
 }
 
 process.exit(failures.length === 0 ? 0 : 1);

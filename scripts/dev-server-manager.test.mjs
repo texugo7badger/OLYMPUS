@@ -13,7 +13,7 @@
  *             livePreviewPort (parity with the panel)
  *       (A2)  the state file contract: ~/.local/share/olympus/dev-servers/
  *             <slug>.json exists with EXACTLY {pid,port,host,projectPath,
- *             startedAt,logFile,lastProbe}
+ *             startedAt,logFile,lastProbe,source,command,rebuild}
  *       (A3)  status(slug) polled green — running comes from the PROBE
  *             (probeDevServer), host surfaced, url reachable-shaped
  *       (A4)  status(port) — the by-port lookup finds the same slug
@@ -324,7 +324,7 @@ if (process.argv[2] === 'child') {
       out.steps.stateContract = {
         exists: existsSync(stateFile),
         keys,
-        exact: JSON.stringify(keys) === JSON.stringify(['host', 'lastProbe', 'logFile', 'pid', 'port', 'projectPath', 'startedAt']),
+        exact: JSON.stringify(keys) === JSON.stringify(['command', 'host', 'lastProbe', 'logFile', 'pid', 'port', 'projectPath', 'rebuild', 'source', 'startedAt']),
         portIsNotePort: rawState.port === notePort,
         pidMatches: rawState.pid === started.pid,
         projectPathIsLane: rawState.projectPath === projectDir,
@@ -438,7 +438,7 @@ if (process.argv[2] !== 'child') {
     const s = lifecycle.steps;
     check('A1 start → ok, not alreadyRunning, pid > 0', s.started?.ok === true && s.started?.alreadyRunning !== true && typeof s.started?.pid === 'number' && s.started.pid > 0, JSON.stringify(s.started));
     check('A1 start → port === the note livePreviewPort (panel parity)', s.started?.port === s.notePort && s.stateContract?.portIsNotePort === true, `started.port=${s.started?.port} notePort=${s.notePort}`);
-    check('A2 the state file exists with EXACTLY {pid,port,host,projectPath,startedAt,logFile,lastProbe}', s.stateContract?.exists === true && s.stateContract?.exact === true, `keys: ${s.stateContract?.keys}`);
+    check('A2 the state file exists with EXACTLY {pid,port,host,projectPath,startedAt,logFile,lastProbe,source,command,rebuild}', s.stateContract?.exists === true && s.stateContract?.exact === true, `keys: ${s.stateContract?.keys}`);
     check('A2 the state pid + projectPath are the spawn truth', s.stateContract?.pidMatches === true && s.stateContract?.projectPathIsLane === true, JSON.stringify(s.stateContract));
     check('A3 status(slug) polled green — running via the probe', s.green?.running === true, JSON.stringify(s.green));
     check('A3 status carries host + the reachable url', s.green?.host === 'ipv4' && typeof s.green?.url === 'string' && s.green.url.startsWith('http://127.0.0.1:'), JSON.stringify({ host: s.green?.host, url: s.green?.url }));

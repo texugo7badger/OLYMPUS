@@ -1,5 +1,7 @@
 # OLYMPUS — stability protocol
 
+> Release stamp: v0.1.41 · content v0.1.40 · guide 02baacfe · 2026-12-14
+
 ![Stability](public/diagrams/stability.svg)
 
 > **v0.1.40 · 2026-12-09 · Multi-project isolation.** The conversation→session

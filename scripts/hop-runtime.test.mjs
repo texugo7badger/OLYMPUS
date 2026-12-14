@@ -701,7 +701,10 @@ async function main() {
       expect('B6/#120: ABORT withholds the walk honestly (walked false, reason plan-aborted)',
         C.c2?.walked === false && C.c2?.reason === 'plan-aborted', JSON.stringify(C.c2).slice(0, 200));
       expect('B6/#120: the hop narration carries the POOL (the god model lanes from the config)',
-        Array.isArray(C.pools) && C.pools.some((p) => p === 'hephaestus=nvidia-deepseek/deepseek-v4.1-flash'),
+        Array.isArray(C.pools) && C.pools.length > 0
+          && C.pools.every((p) => /^[a-z][a-z0-9-]*=[a-z0-9-]+\/[A-Za-z0-9._-]+$/.test(p))
+          && C.pools.some((p) => p.startsWith('hephaestus='))
+          && C.pools.some((p) => p.startsWith('athena=')),
         JSON.stringify(C.pools));
       expect('B7/#121: the walk BOOTSTRAPS the lane config (checked MID-WALK — before the D3 residue cleanup removes it)',
         C.laneConfigMidWalk === true, `laneConfigMidWalk=${C.laneConfigMidWalk}`);

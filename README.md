@@ -21,6 +21,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
+
+> **Living guide — benchmarks, costs, roadmap and community exchange:** [olympus.7badger.com/mission](https://olympus.7badger.com/mission) · [live mirror](https://olympus-guide.vercel.app/mission/)
+
 ---
 
 > **Preview · December 2026.** The supported artifact is the **Linux x86_64
@@ -110,15 +113,14 @@ and **the invoice is unknown** — the UI never adds them into a fake total.
 
 ## Latest
 
-**v0.1.40 — Multi-projet isolado.** Cada projeto tem agora seu próprio mapa
-de sessão, seu próprio reset de contexto e seu próprio preview; um projeto não
-herda mais a conversa de outro. O guard local foi substituído pelo modo
-`multi-project` (4 walks / 4 previews / 8 abas, quota como aviso), o Parthenon
-mostra a capacidade real em vez de “0 projetos”, e o preview só monta a
-superfície quando o servidor responde. A sonda de contexto prova o isolamento
-por projeto; a sonda de capacidade prova 4 slots com guard desligado e GO em
-93%/97%. Runtime 74/74; hygiene 9/9. Full history:
-[CHANGELOG.md](CHANGELOG.md).
+**v0.1.41 — F0 canonical hygiene.** `docs/guide.html` is the living corpus:
+the data block, roadmap, cost tables and privacy policy ship in one offline
+HTML file, served by GitHub Pages and Vercel and verified by hash. `VERSION`
+is the single release id; the technical docs carry a release stamp and the
+forward plan is generated from the guide data. The divergence gate
+(D-14..D-19), the menu audit and the lane audit run in CI, and OpenCode v2
+moved to 2.5.1. Runtime 83/83; hygiene 13/13.
+Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Architecture at a glance
 
@@ -153,9 +155,9 @@ measured, not guessed. Read [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md).
 
 ![Evidence](public/diagrams/testing.svg)
 
-The stable gate is **74 PASS / 0 FAIL / 0 declared skip across 74 suites**
+The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
 (43 public in a clean clone; the tracked-local suites need the live app/vault).
-`npm run hygiene -- --battery` runs the nine gates. The 100-hop
+`npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
 certification passed (100/100); the 8-hour soak is **not claimed**. Economics
 are measured by `npm run cost:audit` and the docs are gated by
 `npm run docs:check`. Read [TESTING.md](TESTING.md) and [HYGIENE.md](HYGIENE.md).

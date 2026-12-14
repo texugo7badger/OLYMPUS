@@ -1,18 +1,46 @@
 # OLYMPUS Roadmap
 
-**v0.1.40 is the current release** (2026-12-09) — Multi-project isolation:
-one session map per project with merge-on-save and mismatch refusal; a
-one-time duplicate-conversation audit; project-scoped reset that keeps the
-shared serve alive; `multi-project.json` (manual: 4 walks / 4 previews / 8
-tabs, quota advisory) replacing the hardcoded 2/1/1 ceiling; a Parthenon card
-with real slots; preview mount gated on the probe and failure events that are
-no longer overwritten; hop prompts carrying the project brief. Evidence: 6 of
-40 conversations were cross-project before the fix; both new probes are green.
-Linux x86_64 is the only shipping lane; Windows and macOS are deferred.
+**v0.1.41 is the current release** (2026-12-14) — F0 canonical hygiene:
+`docs/guide.html` is the living corpus published by GitHub Pages; `VERSION`
+is the single release id; the technical docs carry a release stamp and the
+forward plan below is generated from the guide data block; D-14..D-19, the
+menu audit and the lane audit run in CI. OpenCode v2 was updated to 2.5.1.
+Evidence: the guide data hash, the menu counts and the lane catalogue are
+recorded in `docs/guide.manifest.json`; Linux x86_64 remains the only
+shipping lane (Windows and macOS are deferred).
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
 the post-v0.1.0 community work.
+
+<!-- OLYMPUS:FORWARD:BEGIN (generated from docs/guide.html — do not edit by hand) -->
+## Forward plan (from the guide data block)
+
+| Version | Sprint | Theme | Evidence | Gate | Status |
+|---|---|---|---|---|---|
+| v0.1.40 | — | measured baseline: walker 100/100, GO guard, SRI, VaultBrain, Apollo panel | state measured and published | all | measured |
+| v0.1.41 | S1 | F0: canonical VERSION + deterministic doc regenerator + divergence CI + menu and dead-lane audit | 0 divergent docs · 0 assigned lanes 404 · 24/24 menu items declared · 2 strategy-only lanes flagged | E2/hygiene | measured |
+| v0.1.42 | S1 | F0b: dead-code pruning + bare-machine installers + R4 audit report | bare installer green · removals only with approved diff | E2/hygiene | planned |
+| v0.1.43 | S1 | Provider Registry + Entitlement Ledger (three states) + GitHub MCP + filesystem MCP + leaderboard ingest | 3 simulated subscriptions with correct states · unknown never unlimited | E1 | planned |
+| v0.1.44 | S1 | Chamber of Limits (P0-4) + per-subscription caps + degradation ladder + live budget panel | 3-subscription campaign: 0 dead hops · auditable degradation | E1/P0-4 | planned |
+| v0.1.45 | S1 | Budget Broker: per-phase reserve + 80% breaker + visible Economy Mode | no campaign exceeds cap · review never left without quota | E1 | planned |
+| v0.1.46 | S1 | olympus.json + builds/*.json as full policy + hash in go-plan.json | build reproducible by hash · preset requiring a missing subscription does not install | E1/E3 | planned |
+| v0.1.47 | S1 | provider disconnection test mid-campaign | pause with state · resume without duplicate writes or budget excess | E1/E2 | planned |
+| v0.1.48 | S1 | verification/budget library (P1-2) with per-lap odometer | per-cycle cost report · E2 proven under the new policy | E2/E1 | planned |
+| v0.1.49 | S1 | visible-thinking protocol: per-stage events + 7 blocks + 3 disclosure levels | every stage emits a readable plan paragraph | E4 | planned |
+| v0.1.50 | S1 | C6 narrative router + critical checkpoints — closes Sprint 1 | ≤2 interruptions per typical walk | E3/E4 | planned |
+| v0.1.55 | S2 | P0-2 deterministic AGENTS.md generator with hash and timestamp | external agent executes a real task with only the generated file | E2/port | planned |
+| v0.1.60 | S2 | P0-1 SKILL.md adapter on all skills + P0-3 VaultBrain as MCP + document skills | external MCP client reads/writes without breaking E1/E2 | E1/E3/ports | planned |
+| v0.1.70 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |
+| v0.1.80 | S3 | artifact dispatch + routed previews + Blender/Godot/Playwright MCPs in canary — closes Sprint 3 | preview opens the delta on 5 surfaces · escape hatch and file fallback | E4/E3 | planned |
+| v0.1.85 | S3 | sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | round-trip verified before any discard · quota failure degrades to memory with a visible badge | E1/E2 | planned |
+| v0.1.88 | S3 | community exchange: encrypted capsules for benchmarks, instinct candidates and knowledge crystals | AES-256-GCM round-trip · tamper and wrong-passphrase rejected · imports land in quarantine, never execute | E2/E3/community | planned |
+| v0.1.90 | S3 | Callimachus + composite score + daily discovery + post-canary quick-circuits + benchmark intake + price ledger | 1 recommendation/week with evidence · privacy gate live · daily price provenance recorded | E3/E4/ports | planned |
+| v0.1.95 | S4 | A/B/C/D experiment on one fixed task set + published baseline | 4 builds on the same tasks · metrics in BENCHMARKS.md format | E1/E2 | planned |
+| v0.1.99 | S4 | final calibration, pruning done, feature freeze | acceptance score green · 0 critical items open | E2/hygiene | planned |
+| v0.2.0 | S4 | release: annotated tag, changelog, regenerated docs, builds A–D with tested fallback, self-dev branch policy | all acceptances green · release published with approved push | all | planned |
+
+<!-- OLYMPUS:FORWARD:END -->
 
 ## Where the score stands
 

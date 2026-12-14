@@ -1,7 +1,24 @@
 # OLYMPUS Benchmarks + Eval Harness
 
+> Release stamp: v0.1.41 · content v0.1.40 · guide 02baacfe · 2026-12-14
+
 ![Benchmarks](public/diagrams/benchmarks.svg)
 
+
+## F0 canonical hygiene — v0.1.41, 2026-12-14
+
+**Measured on this host, this release.** The guide is the canonical corpus; the
+numbers below are the release gates, not a model benchmark.
+
+| Signal | Measured |
+|---|---|
+| Guide | `docs/guide.html` **296,079 bytes**; data sha256 `02baacfede36…`; 22-line Pages workflow; static Vercel project (`olympus-guide`) |
+| Docs divergence | `docs-check` **PASS**: 19 checks (D-1..D-19), **0 FAIL**, 1 warning (D-16: 8 `verified` rows tagged `DESIGN-MATH`) |
+| Menu | **11** guide views + **12** app panes + **1** modal = **24**; **0 undeclared**; 2 views have no number-key shortcut (Tab still works) |
+| Lanes | **386** ids in the OpenCode **v2.5.1** catalogue; **7** assigned; **0 assigned 404**; 2 strategy-only lanes absent (`hy3`, `hy4-preview`) |
+| Privacy | `repo:privacy` clean; exactly **4** public files under `docs/`; guide content scan **0 blocking** |
+| Runtime | **83/83 suites green** (battery, 2026-12-14); **hygiene 13/13** |
+| Host | **7.6 GB free** (97% used); **21.1 GB** of old build trees measured for reclaim, not deleted without an explicit command |
 
 ## Multi-project isolation — v0.1.40, 2026-12-09
 

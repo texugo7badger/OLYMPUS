@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "note": "F0 menu contract. Every guide view and every app pane/modal declares exactly one pillar (E1..E5) or port (P0-1..P0-4). The audit derives the UI ids from docs/guide.html and src/components/olympus/activity-bar.tsx; this file never invents an item.",
+  "pillars": ["E1", "E2", "E3", "E4", "E5"],
+  "ports": ["P0-1", "P0-2", "P0-3", "P0-4"],
+  "items": [
+    { "id": "launch", "surface": "guide", "kind": "view", "declares": { "pillar": "E3" } },
+    { "id": "vault", "surface": "guide", "kind": "view", "declares": { "pillar": "E2" } },
+    { "id": "library", "surface": "guide", "kind": "view", "declares": { "pillar": "E1" } },
+    { "id": "costs", "surface": "guide", "kind": "view", "declares": { "pillar": "E1" } },
+    { "id": "bench", "surface": "guide", "kind": "view", "declares": { "pillar": "E2" } },
+    { "id": "share", "surface": "guide", "kind": "view", "declares": { "pillar": "E3" } },
+    { "id": "roadmap", "surface": "guide", "kind": "view", "declares": { "pillar": "E4" } },
+    { "id": "flows", "surface": "guide", "kind": "view", "declares": { "pillar": "E4" } },
+    { "id": "sims", "surface": "guide", "kind": "view", "declares": { "pillar": "E1" } },
+    { "id": "studio", "surface": "guide", "kind": "view", "declares": { "pillar": "E1" } },
+    { "id": "audit", "surface": "guide", "kind": "view", "declares": { "pillar": "E2" } },
+    { "id": "brain", "surface": "app", "kind": "pane", "declares": { "pillar": "E3" } },
+    { "id": "god-detail", "surface": "app", "kind": "pane", "declares": { "pillar": "E4" } },
+    { "id": "live-preview", "surface": "app", "kind": "pane", "declares": { "pillar": "E3" } },
+    { "id": "god-intelligence", "surface": "app", "kind": "pane", "declares": { "pillar": "E4" } },
+    { "id": "timeline", "surface": "app", "kind": "pane", "declares": { "pillar": "E4" } },
+    { "id": "logs", "surface": "app", "kind": "pane", "declares": { "pillar": "E4" } },
+    { "id": "cost", "surface": "app", "kind": "pane", "declares": { "pillar": "E1" } },
+    { "id": "benchmarks", "surface": "app", "kind": "pane", "declares": { "pillar": "E2" } },
+    { "id": "craft-apps", "surface": "app", "kind": "pane", "declares": { "pillar": "E3" } },
+    { "id": "references", "surface": "app", "kind": "pane", "declares": { "pillar": "E4" } },
+    { "id": "provider-settings", "surface": "app", "kind": "pane", "declares": { "pillar": "E1" } },
+    { "id": "mcp-config", "surface": "app", "kind": "pane", "declares": { "port": "P0-3" } },
+    { "id": "settings", "surface": "app", "kind": "modal", "declares": { "pillar": "E3" } }
+  ]
+}

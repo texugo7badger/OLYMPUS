@@ -1,5 +1,7 @@
 # OLYMPUS Security
 
+> Release stamp: v0.1.41 · content v0.0.81 · guide 02baacfe · 2026-12-14
+
 ![Security](public/diagrams/security.svg)
 
 
