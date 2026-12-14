@@ -2,6 +2,70 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.45] — 2026-12-14
+
+### Added — Shell 2.0
+
+- **One fullscreen stage.** The split dashboard is reserved for secondary
+  panes. Apollo, the command box, the brain, the preview, the gods, the cost
+  and the Market are full screens behind a quiet seven-item dock; one primary
+  action per surface and three disclosure levels (dock, box, full stage).
+- **The brain in a box.** The atlas is framed as a level-2 box with the node
+  and edge truth in its header; filters open as a drawer. `Cmd/Ctrl+B` flips
+  between Apollo and the brain, and a compact node-count box in the Apollo
+  header opens the map.
+- **A command box separate from Apollo.** The terminal screen runs one
+  allowlisted binary in the active project through `/api/olympus/terminal/exec`
+  — no shell metacharacters, a minimal environment, a 20s ceiling and a 64KB
+  cap. Apollo's chat stays on its own surface and is never unmounted by it.
+- **The Market.** MCP plugins (the existing verified market), Skills (a new
+  read-only catalog of the shipped SKILL.md files), Builds (the Build Hub) and
+  References live in one quiet hub. Installs stay local; the catalog is never
+  the main screen.
+- **Crystal builds with Callimachus.** `crystal-reference` and `crystal-skill`
+  seed the curation lane: provenance, expiry, a scan and a restore gate.
+- **Community reference links.** A saved reference can be shared as a
+  text-only `#ref=` fragment that the static mission renders; no account, no
+  server, no execution.
+- **The landing brain atlas.** Four decorative states — Pure, Medium, Wise,
+  Addicted — with the Compact Brain maintenance rule. It is an animated SVG,
+  not a live data surface.
+- **Clean install contract.** `builds/clean.json`: 10 gods, 61 demigods, five
+  protocol instincts, zero MCP and zero skills by default; catalogs are lazy.
+- **Assets move with the release.** `screenshots/assets.manifest.json` records
+  the version, build id and sha256 of the hero screen and the stamped SVGs;
+  `npm run assets:check` fails a stale image.
+
+### Changed — less chrome, the same machine
+
+- The Apollo header is named Apollo; the Parthenon column is hidden on the
+  full-stage terminal and remains available on the Gods screen.
+- The project tab bar only appears with a second project; the status bar no
+  longer carries the focus-mode toggle.
+- The mobile companion's Details sheet opens **the full shell** on the same
+  origin: the `#t=` token is exchanged once for the desktop's httpOnly cookie.
+- The mission's mobile header is a fixed, compact stack: the rail is fixed at
+  the top, the top bar sits directly below it, the body scroll is locked and
+  the main view owns the scroll. The static version chip is a registered
+  docs-regen surface and reads v0.1.45.
+
+### Fixed — F0 closure
+
+- D-16: the eight canonical benchmark rows are tagged DESIGN-MATH and marked
+  `design`, not promoted to verified.
+- The menu audit now checks disclosure levels and the dynamic pane entries;
+  the guide's Studio/Audit views have keyboard shortcuts.
+- `hy3` and `hy4-preview` are recorded as strategy-only lanes with their
+  probe source instead of warning on every run.
+- The published README screen is recaptured from the Shell 2.0 build.
+
+### Evidence
+
+- `npm run f0:check`: docs, guide hash, menu 24/24, lane 386 ids, assets hash,
+  clean install, privacy.
+- `npm run assets:check`: the hero screen and the stamped SVGs are current.
+- The full battery and hygiene gates are recorded in the release body.
+
 ## [v0.1.44] — 2026-12-14
 
 ### Fixed — the Electron window actually opens

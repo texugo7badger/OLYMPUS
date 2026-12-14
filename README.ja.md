@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.44 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.45 · README.ja.md</sub>
 
-> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+> **v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -47,9 +47,9 @@ OLYMPUS は人間の意図を検証済みの実行に変えます。十柱の神
 
 ## 画面
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — the fullscreen Apollo stage, the quiet dock and the brain box" /></a>
 
-<sub>OLYMPUS 標準テーマ：プロジェクトタブ、脳アトラス、Apollo チャット。</sub>
+<sub>Shell 2.0：全画面ステージ、静かなドック、箱の中の脳。</sub>
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
@@ -69,7 +69,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+**v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 
 完全な履歴: [CHANGELOG.md](CHANGELOG.md)。測定の詳細はミッションにあります。
 

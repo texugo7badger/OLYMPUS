@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Bell, Check, Download, ExternalLink, Loader2, Lock, Mic, Orbit, Palette, Play,
-  MousePointerClick, Radio, RefreshCw, Settings2, Smartphone, Sparkles, Square, SquareTerminal, Volume2, X,
+  MousePointerClick, Radio, RefreshCw, Settings2, Smartphone, Sparkles, Square, SquareTerminal, Volume2, X, MonitorUp,
 } from 'lucide-react';
 import PlasmaRing from '@/components/olympus/plasma-ring';
 import TaskSheetModal from '@/components/olympus/task-sheet-modal';
@@ -842,6 +842,19 @@ export default function MobileCompanion() {
               <span className="text-[12px] font-semibold tracking-wide">{t('m.details', language)}</span>
               <button onClick={() => setDetailsOpen(false)} aria-label={t('m.close', language)} className="p-2 text-olympus-text-dim"><X size={16} /></button>
             </div>
+            {token && (
+              <a
+                href={`/?s=apollo&mobile=1#t=${encodeURIComponent(token)}`}
+                className="mb-2 flex items-center gap-2 rounded-xl border border-olympus-cyan/30 bg-olympus-cyan/5 px-3 py-2.5 text-[12px] text-olympus-cyan transition-colors hover:bg-olympus-cyan/10"
+              >
+                <MonitorUp size={14} />
+                <span className="flex-1">
+                  <span className="block">{t('m.identical', language)}</span>
+                  <span className="block text-[9px] text-olympus-text-dim">{t('m.identicalHint', language)}</span>
+                </span>
+                <ExternalLink size={12} />
+              </a>
+            )}
             {/* v0.0.84 — the phone's spend window carries the same measured GO
                 bar as the creative and the PC Cost panel; the old line printed
                 the $0.00 invoice as if the subscription were free. */}

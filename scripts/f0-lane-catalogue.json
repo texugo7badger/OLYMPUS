@@ -389,5 +389,17 @@
     "openrouter/~z-ai/glm-flash-latest",
     "openrouter/~z-ai/glm-flash-latest:tee",
     "openrouter/~z-ai/glm-latest"
+  ],
+  "strategy_only": [
+    {
+      "id": "opencode-go/hy3",
+      "reason": "GO-only top lane; the local opencode models catalogue does not list it",
+      "source": "AGENTS.md lane truth, 1-token probe 2026-12-04"
+    },
+    {
+      "id": "opencode-go/hy4-preview",
+      "reason": "plan tier; probe-verified, not listed by the local catalogue snapshot",
+      "source": "AGENTS.md lane truth, 1-token probe 2026-12-04"
+    }
   ]
 }

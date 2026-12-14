@@ -18,7 +18,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import OlympusLoader from './olympus-loader';
-import { Boxes, ExternalLink, RefreshCw, X, ChevronLeft, LayoutGrid, Lightbulb, Download, MonitorUp, Play, HardDriveDownload, Maximize2, Bookmark, BookmarkCheck, Copy, MessageSquare, Trash2 } from 'lucide-react';
+import { Boxes, ExternalLink, RefreshCw, X, ChevronLeft, LayoutGrid, Lightbulb, Download, MonitorUp, Play, HardDriveDownload, Maximize2, Bookmark, BookmarkCheck, Copy, MessageSquare, Trash2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
@@ -378,6 +378,23 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
       else toast.error(d?.error || 'could not save');
     } catch { toast.error('could not save'); }
   };
+  /**
+   * v0.1.45 — the community reference: a portable link that opens the same
+   * reference card in the static mission. No account, no server round-trip;
+   * the payload rides the URL fragment so it never reaches a request line.
+   */
+  const shareReference = async (r: UiRef) => {
+    const payload = {
+      v: 1, id: r.id, name: r.name, library: r.library, category: r.category,
+      what: r.what, demoUrl: r.demoUrl, fetchLane: r.fetchLane,
+    };
+    try {
+      const json = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      await navigator.clipboard.writeText(`https://olympus.7badger.com/mission/#ref=${b64}`);
+      toast.success('share link copied — it opens the reference in the mission');
+    } catch { toast.error('clipboard blocked'); }
+  };
   const critiqueReference = async (r: UiRef) => {
     try {
       const res = await fetch('/api/olympus/artcraft/queue', {
@@ -540,6 +557,12 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                     className="text-olympus-text-dim hover:text-olympus-gold p-1 shrink-0"
                     aria-label={t('menu.copyPrompt', language)}
                   ><Copy size={11} /></button>
+                  <button
+                    onClick={() => void shareReference(refView)}
+                    data-tip="Share a portable reference link (opens in the mission)"
+                    className="text-olympus-text-dim hover:text-olympus-cyan p-1 shrink-0"
+                    aria-label="Share reference link"
+                  ><Share2 size={11} /></button>
                   <button
                     onClick={() => { try { navigator.clipboard.writeText(refView.fetchLane); } catch { /* best-effort */ } }}
                     data-tip="Copy the fetch/install lane"

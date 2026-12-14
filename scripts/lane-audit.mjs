@@ -108,8 +108,16 @@ function main() {
     }
   }
 
-  const strategyOnlyMissing = refs.filter((id) => !catalogue.has(id) && !assigned.includes(id));
+  // Documented strategy-only lanes (GO-only probes missing from the local
+  // catalogue snapshot) are not a warning. A documented id that disappears
+  // from the strategies is stale and DOES warn.
+  const documented = new Map((snapshot.strategy_only || []).map((x) => [x.id, x]));
+  const strategyOnlyMissing = refs.filter((id) => !catalogue.has(id) && !assigned.includes(id) && !documented.has(id));
   for (const id of strategyOnlyMissing) warnings.push(`strategy-only lane not in the catalogue: ${id}`);
+  for (const id of documented.keys()) {
+    if (!refs.includes(id)) warnings.push(`documented strategy-only lane is no longer referenced: ${id}`);
+    if (catalogue.has(id)) warnings.push(`documented strategy-only lane is now in the catalogue — remove the note: ${id}`);
+  }
 
   const ageDays = (now - Date.parse(snapshot.fetched_at || 0)) / 86_400_000;
   if (Number.isFinite(ageDays) && ageDays > 30) warnings.push(`catalogue snapshot is ${ageDays.toFixed(0)} days old — refresh it`);
@@ -119,7 +127,7 @@ function main() {
     opencode_version: snapshot.opencode_version || 'unknown',
     catalogue: { fetched_at: snapshot.fetched_at, ids: catalogue.size },
     assigned: { total: assigned.length, missing: assignedMissing.length, dead: assignedDead.length },
-    strategy_refs: { total: refs.length, missing: strategyOnlyMissing.length, ids: strategyOnlyMissing },
+    strategy_refs: { total: refs.length, missing: strategyOnlyMissing.length, documented: documented.size, ids: strategyOnlyMissing },
     problems,
     warnings,
   };

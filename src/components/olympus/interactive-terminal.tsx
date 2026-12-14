@@ -9,7 +9,7 @@ import {
   Send, Loader2, CornerDownLeft, ChevronRight,
   Zap, CheckCircle2, AlertCircle, Users, Sun, Hammer, Bird,
   Compass, Target, Wine, Flower2, Flame, Square, RefreshCw, Paperclip, Sparkles, type LucideIcon,
-  Landmark, Terminal as TerminalIcon, ImageIcon, Globe, X, Pencil, GitFork, Copy, Check, Eraser,
+  Landmark, Terminal as TerminalIcon, ImageIcon, Globe, X, Pencil, GitFork, Copy, Check, Eraser, Orbit,
 } from 'lucide-react';
 import { marked } from 'marked';
 import { marksPrompt, type PreviewMark } from '@/lib/marks-format';
@@ -417,12 +417,14 @@ const PHASE_TO_STATUS: Record<GodPhase, GodState['status']> = {
 };
 // Issue #43: todos are plan items — `{ content, status }`, not a done flag.
 
-export default function InteractiveTerminal({ project = null, active = true }: { project?: ProjectNote | null; active?: boolean }) {
+export default function InteractiveTerminal({ project = null, active = true, compact = false }: { project?: ProjectNote | null; active?: boolean; compact?: boolean }) {
   const language = useLanguage();
   // v0.1.25 — the tab's project is an explicit prop; the store is only the
   // fallback for the single-terminal build. A background tab never reads the
   // active project of another tab.
   const storeProject = useOlympus((s) => s.activeProject);
+  const graphData = useOlympus((s) => s.graphData);
+  const setSurface = useOlympus((s) => s.setSurface);
   const activeProject = project ?? storeProject;
   const projectSlug = activeProject?.slug ?? null;
   // v0.1.30 — per-hop model truth: the delegation line names the project model.
@@ -2535,15 +2537,27 @@ export default function InteractiveTerminal({ project = null, active = true }: {
       <div className="min-h-8 shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-3 py-1 border-b border-olympus-gold/10 bg-olympus-panel">
         <div className="flex min-w-0 items-center gap-1.5 text-[10px] font-mono">
           <Landmark size={11} style={{ color: GOD_COLOR }} className="shrink-0" />
-          <span style={{ color: GOD_COLOR }} className="truncate font-semibold">Olympus Terminal</span>
-          <span className="text-olympus-text-dim">-</span>
+          <span style={{ color: GOD_COLOR }} className="truncate font-semibold">{t('nav.apollo', language)}</span>
+          <button
+            type="button"
+            onClick={() => setSurface('brain')}
+            aria-label="Open the brain box"
+            title="Open the brain box"
+            className="ml-1 flex h-6 items-center gap-1 rounded border border-olympus-gold/15 px-1.5 text-[9px] text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
+          >
+            <Orbit size={10} />
+            <span className="tabular-nums">{graphData?.nodes?.length ?? 0}</span>
+          </button>
+          <span className="hidden text-olympus-text-dim sm:inline">-</span>
           {/* Only one mode now. Always "Interactive Mode" (green). */}
-          <span className="text-[9px] text-olympus-green">
+          <span className="hidden text-[9px] text-olympus-green sm:inline">
             Interactive Mode
           </span>
-          <ProjectStrategyBadge projectSlug={projectSlug} god={focusedGod ?? 'apollo'} className="ml-1" />
+          <span className="hidden sm:inline-flex">
+            <ProjectStrategyBadge projectSlug={projectSlug} god={focusedGod ?? 'apollo'} className="ml-1" />
+          </span>
           {unattended && (
-            <span className="text-[8px] font-mono uppercase tracking-wide px-1 py-0.5 rounded bg-olympus-purple/15 text-olympus-purple ring-1 ring-olympus-purple/30" data-tip="No human at the keyboard: gates auto-approve and parks resume within the budget">
+            <span className="hidden text-[8px] font-mono uppercase tracking-wide px-1 py-0.5 rounded bg-olympus-purple/15 text-olympus-purple ring-1 ring-olympus-purple/30 sm:inline" data-tip="No human at the keyboard: gates auto-approve and parks resume within the budget">
               unattended
             </span>
           )}
@@ -2553,7 +2567,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
               "new session" button only renders when quality is warning
               or critical, so this slot is normally just the percentage
               + bar (subtle, no clutter). */}
-          <div className="ml-2 flex items-center">
+          <div className="ml-2 hidden items-center sm:flex">
             <ContextIndicator
               project={projectSlug}
               getSummary={buildConversationSummary}
@@ -2564,14 +2578,16 @@ export default function InteractiveTerminal({ project = null, active = true }: {
             />
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1 text-[9px] font-mono text-olympus-text-dim">
+        <div className="hidden shrink-0 items-center gap-1 text-[9px] font-mono text-olympus-text-dim sm:flex">
           {/* Active CLI badge */}
           <span className="hidden xl:flex items-center gap-1 px-1.5 py-0.5 rounded bg-olympus-gold/10 ring-1 ring-olympus-gold/20 mr-1">
             <span style={{ color: GOD_COLOR }}>CLI:</span>
             <span style={{ color: GOD_COLOR }} className="font-semibold">{activeCli}</span>
           </span>
-          <UsageMeter />
-          <OpencodeUpdateBadge />
+          <div className="hidden items-center gap-1 sm:flex">
+            <UsageMeter />
+            <OpencodeUpdateBadge />
+          </div>
           {/* Removed the 2-way mode toggle (Apollo | OpenCode).
               Only the Interactive (Apollo) chat remains. The OpenCode Chat pane
               and the TUI are gone from this surface. */}
@@ -2579,8 +2595,8 @@ export default function InteractiveTerminal({ project = null, active = true }: {
           <span className="hidden xl:inline">{godStateList.filter(s => s.status !== 'idle').length} gods</span>
           {todos.length > 0 && (
             <>
-              <span className="text-olympus-text-dim">-</span>
-              <span>{todos.filter(t => t.status !== 'done').length}/{todos.length} todos</span>
+              <span className="hidden text-olympus-text-dim sm:inline">-</span>
+              <span className="hidden sm:inline">{todos.filter(t => t.status !== 'done').length}/{todos.length} todos</span>
             </>
           )}
           <OlympusTooltip content={worklogCopied ? 'Worklog copied' : 'Copy the chat worklog (turns, tools, system lines)'} side="bottom">
@@ -2709,6 +2725,32 @@ export default function InteractiveTerminal({ project = null, active = true }: {
           </div>
         )}
         <div ref={scrollRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll px-3 py-2 font-mono text-[11px] leading-relaxed space-y-2">
+            {!messages.some(m => m.type === 'user') && !submitting && (
+              <div data-apollo-empty className="flex min-h-[36vh] flex-col items-center justify-center gap-4 px-4 py-8 text-center">
+                <Orbit size={22} className="text-olympus-gold/70" />
+                <div className="max-w-md">
+                  <h2 className="text-[16px] font-medium text-olympus-text">{t('apollo.emptyTitle', language)}</h2>
+                  <p className="mt-1 text-[11px] leading-relaxed text-olympus-text-dim">{t('apollo.emptySub', language)}</p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setInput(t('apollo.planPrompt', language)); inputRef.current?.focus(); }}
+                    className="rounded-md border border-olympus-gold/20 bg-olympus-card/30 px-2.5 py-1.5 text-[10px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
+                  >{t('apollo.plan', language)}</button>
+                  <button
+                    type="button"
+                    onClick={() => { setInput(t('apollo.fixPrompt', language)); inputRef.current?.focus(); }}
+                    className="rounded-md border border-olympus-gold/20 bg-olympus-card/30 px-2.5 py-1.5 text-[10px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
+                  >{t('apollo.fix', language)}</button>
+                  <button
+                    type="button"
+                    onClick={() => setSurface('brain')}
+                    className="rounded-md border border-olympus-cyan/20 bg-olympus-cyan/5 px-2.5 py-1.5 text-[10px] font-mono text-olympus-cyan transition-colors hover:border-olympus-cyan/40"
+                  >{t('apollo.brain', language)}</button>
+                </div>
+              </div>
+            )}
             {messages.map(m => (
               <VisibleMessage
                 key={m.id}
@@ -3018,7 +3060,7 @@ export default function InteractiveTerminal({ project = null, active = true }: {
           </div>
         </div>
 
-        {(godStateList.length > 0 || todos.length > 0) && (
+        {!compact && (godStateList.length > 0 || todos.length > 0) && (
           parthenonCollapsed ? (
             <ParthenonRailCollapsed states={godStateList} focusedGod={focusedGod} onFocus={setFocusedGod} onExpand={() => setParthenonCollapsed(false)} />
           ) : (

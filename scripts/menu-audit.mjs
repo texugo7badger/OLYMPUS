@@ -33,6 +33,7 @@ const guideViews = unique([...guide.matchAll(/id="v-([a-z0-9-]+)"/g)].map((m) =>
 // truth is every `id: '<pane>'` entry plus the literal Gods pane.
 const appPanes = unique([
   ...[...bar.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]),
+  ...[...bar.matchAll(/pane: '([a-z0-9-]+)'/g)].map((m) => m[1]),
   ...[...bar.matchAll(/data-pane="([a-z0-9-]+)"/g)].map((m) => m[1]),
 ]);
 const appModal = /setSettingsOpen/.test(bar) ? ['settings'] : [];
@@ -59,6 +60,11 @@ for (const [key, item] of declared) {
   if (kind === 'pillar' && !(manifest.pillars || []).includes(value)) problems.push(`${key} has unknown pillar ${value}`);
   if (kind === 'port' && !(manifest.ports || []).includes(value)) problems.push(`${key} has unknown port ${value}`);
   if (kind && kind !== 'pillar' && kind !== 'port') problems.push(`${key} declares unknown class ${kind}`);
+  const levels = item.disclosure?.levels;
+  if (!Array.isArray(levels) || levels.join(',') !== '1,2,3') {
+    problems.push(`${key} must declare disclosure levels 1,2,3`);
+  }
+  if (item.disclosure?.default !== 1) problems.push(`${key} must open at disclosure level 1`);
 }
 
 // The nav and the rendered sections must be the same set.

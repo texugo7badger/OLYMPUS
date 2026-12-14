@@ -164,3 +164,280 @@ export const SHELL_GAPS: Record<string, Record<string, string>> = {
     'status.mobilePair': '配对移动端',
   },
 };
+
+/* v0.1.45 — Shell 2.0 dock and stage chrome. Kept as an overlay so the
+   older dictionaries stay readable; every lookup still falls back to English. */
+const SHELL_V0145: Record<string, Record<string, string>> = {
+  en: {
+    'nav.more': 'More',
+    'nav.apollo': 'Apollo',
+    'nav.terminal': 'Terminal',
+    'surface.filters': 'Filters',
+    'surface.closeFilters': 'Close filters',
+    'surface.allGods': 'All gods',
+    'surface.moreTitle': 'More tools',
+    'surface.moreHint': 'Secondary surfaces',
+  },
+  'pt-BR': {
+    'nav.more': 'Mais',
+    'nav.apollo': 'Apollo',
+    'nav.terminal': 'Terminal',
+    'surface.filters': 'Filtros',
+    'surface.closeFilters': 'Fechar filtros',
+    'surface.allGods': 'Todos os deuses',
+    'surface.moreTitle': 'Mais ferramentas',
+    'surface.moreHint': 'Telas secundárias',
+  },
+  es: {
+    'nav.more': 'Más',
+    'nav.apollo': 'Apollo',
+    'nav.terminal': 'Terminal',
+    'surface.filters': 'Filtros',
+    'surface.closeFilters': 'Cerrar filtros',
+    'surface.allGods': 'Todos los dioses',
+    'surface.moreTitle': 'Más herramientas',
+    'surface.moreHint': 'Pantallas secundarias',
+  },
+  fr: {
+    'nav.more': 'Plus',
+    'nav.apollo': 'Apollo',
+    'nav.terminal': 'Terminal',
+    'surface.filters': 'Filtres',
+    'surface.closeFilters': 'Fermer les filtres',
+    'surface.allGods': 'Tous les dieux',
+    'surface.moreTitle': "Plus d'outils",
+    'surface.moreHint': 'Surfaces secondaires',
+  },
+  de: {
+    'nav.more': 'Mehr',
+    'nav.apollo': 'Apollo',
+    'nav.terminal': 'Terminal',
+    'surface.filters': 'Filter',
+    'surface.closeFilters': 'Filter schließen',
+    'surface.allGods': 'Alle Götter',
+    'surface.moreTitle': 'Weitere Werkzeuge',
+    'surface.moreHint': 'Weitere Oberflächen',
+  },
+  ja: {
+    'nav.more': 'その他',
+    'nav.apollo': 'アポロ',
+    'nav.terminal': 'ターミナル',
+    'surface.filters': 'フィルター',
+    'surface.closeFilters': 'フィルターを閉じる',
+    'surface.allGods': 'すべての神々',
+    'surface.moreTitle': 'その他のツール',
+    'surface.moreHint': 'セカンダリ画面',
+  },
+  zh: {
+    'nav.more': '更多',
+    'nav.apollo': '阿波罗',
+    'nav.terminal': '终端',
+    'surface.filters': '过滤器',
+    'surface.closeFilters': '关闭过滤器',
+    'surface.allGods': '所有神祇',
+    'surface.moreTitle': '更多工具',
+    'surface.moreHint': '次级界面',
+  },
+  ar: {
+    'nav.more': 'المزيد',
+    'nav.apollo': 'أبولو',
+    'nav.terminal': 'الطرفية',
+    'surface.filters': 'عوامل التصفية',
+    'surface.closeFilters': 'إغلاق عوامل التصفية',
+    'surface.allGods': 'كل الآلهة',
+    'surface.moreTitle': 'المزيد من الأدوات',
+    'surface.moreHint': 'أسطح ثانوية',
+  },
+};
+for (const [lang, dict] of Object.entries(SHELL_V0145)) {
+  SHELL_GAPS[lang] = { ...(SHELL_GAPS[lang] ?? {}), ...dict };
+}
+
+/* v0.1.45 — the command box (separate from Apollo). */
+const TERM_V0145: Record<string, Record<string, string>> = {
+  en: {
+    'term.title': 'Command box', 'term.hint': 'one process · 20s cap', 'term.welcome': 'OLYMPUS command box — allowlisted binaries, one process at a time, 20s cap.',
+    'term.placeholder': 'git status, npm test, ls…', 'term.run': 'run',
+    'term.clear': 'clear', 'term.empty': '(empty)', 'term.busy': 'running…', 'term.noProject': 'no project',
+  },
+  'pt-BR': {
+    'term.title': 'Caixa de comando', 'term.hint': 'um processo · limite 20s', 'term.welcome': 'Caixa de comando do OLYMPUS — binários permitidos, um processo por vez, limite de 20s.',
+    'term.placeholder': 'git status, npm test, ls…', 'term.run': 'executar',
+    'term.clear': 'limpar', 'term.empty': '(vazio)', 'term.busy': 'executando…', 'term.noProject': 'sem projeto',
+  },
+  es: {
+    'term.title': 'Caja de comandos', 'term.hint': 'un proceso · límite 20s', 'term.welcome': 'Caja de comandos de OLYMPUS — binarios permitidos, un proceso a la vez, límite de 20s.',
+    'term.placeholder': 'git status, npm test, ls…', 'term.run': 'ejecutar',
+    'term.clear': 'limpiar', 'term.empty': '(vacío)', 'term.busy': 'ejecutando…', 'term.noProject': 'sin proyecto',
+  },
+  fr: {
+    'term.title': 'Boîte de commandes', 'term.hint': 'un processus · limite 20s', 'term.welcome': 'Boîte de commandes OLYMPUS — binaires autorisés, un processus à la fois, limite de 20 s.',
+    'term.placeholder': 'git status, npm test, ls…', 'term.run': 'exécuter',
+    'term.clear': 'effacer', 'term.empty': '(vide)', 'term.busy': 'exécution…', 'term.noProject': 'aucun projet',
+  },
+  de: {
+    'term.title': 'Befehlsbox', 'term.hint': 'ein Prozess · 20s-Limit', 'term.welcome': 'OLYMPUS-Befehlsbox — erlaubte Binaries, ein Prozess gleichzeitig, 20s-Limit.',
+    'term.placeholder': 'git status, npm test, ls…', 'term.run': 'ausführen',
+    'term.clear': 'leeren', 'term.empty': '(leer)', 'term.busy': 'läuft…', 'term.noProject': 'kein Projekt',
+  },
+  ja: {
+    'term.title': 'コマンドボックス', 'term.hint': '1 プロセス · 20 秒上限', 'term.welcome': 'OLYMPUS コマンドボックス — 許可されたバイナリ、1 プロセス、20 秒上限。',
+    'term.placeholder': 'git status、npm test、ls…', 'term.run': '実行',
+    'term.clear': 'クリア', 'term.empty': '(空)', 'term.busy': '実行中…', 'term.noProject': 'プロジェクトなし',
+  },
+  zh: {
+    'term.title': '命令框', 'term.hint': '单进程 · 20 秒上限', 'term.welcome': 'OLYMPUS 命令框 — 允许的二进制、单进程、20 秒上限。',
+    'term.placeholder': 'git status、npm test、ls…', 'term.run': '运行',
+    'term.clear': '清空', 'term.empty': '(空)', 'term.busy': '运行中…', 'term.noProject': '无项目',
+  },
+  ar: {
+    'term.title': 'صندوق الأوامر', 'term.hint': 'عملية واحدة · حد 20 ثانية', 'term.welcome': 'صندوق أوامر OLYMPUS — ثنائيات مسموحة، عملية واحدة، حد 20 ثانية.',
+    'term.placeholder': 'git status، npm test، ls…', 'term.run': 'تشغيل',
+    'term.clear': 'مسح', 'term.empty': '(فارغ)', 'term.busy': 'جارٍ التنفيذ…', 'term.noProject': 'لا مشروع',
+  },
+};
+for (const [lang, dict] of Object.entries(TERM_V0145)) {
+  SHELL_GAPS[lang] = { ...(SHELL_GAPS[lang] ?? {}), ...dict };
+}
+
+/* v0.1.45 — the Market, Skills and Builds catalog screens. */
+const MARKET_V0145: Record<string, Record<string, string>> = {
+  en: {
+    'market.title': 'Market', 'market.hint': 'Catalogs; installs stay local', 'market.mcp': 'MCP plugins',
+    'market.skills': 'Skills', 'market.builds': 'Builds',
+    'skills.title': 'Skills', 'skills.search': 'Search skills', 'skills.empty': 'No skills found',
+    'skills.preview': 'Select a skill to preview its SKILL.md',
+    'builds.hint': 'Loadouts and crystals',
+  },
+  'pt-BR': {
+    'market.title': 'Mercado', 'market.hint': 'Catálogos; instalações locais', 'market.mcp': 'Plugins MCP',
+    'market.skills': 'Skills', 'market.builds': 'Builds',
+    'skills.title': 'Skills', 'skills.search': 'Buscar skills', 'skills.empty': 'Nenhuma skill encontrada',
+    'skills.preview': 'Selecione uma skill para ver o SKILL.md',
+    'builds.hint': 'Loadouts e cristais',
+  },
+  es: {
+    'market.title': 'Mercado', 'market.hint': 'Catálogos; instalaciones locales', 'market.mcp': 'Plugins MCP',
+    'market.skills': 'Habilidades', 'market.builds': 'Builds',
+    'skills.title': 'Habilidades', 'skills.search': 'Buscar habilidades', 'skills.empty': 'No se encontraron habilidades',
+    'skills.preview': 'Selecciona una habilidad para ver su SKILL.md',
+    'builds.hint': 'Loadouts y cristales',
+  },
+  fr: {
+    'market.title': 'Marché', 'market.hint': 'Catalogues ; installations locales', 'market.mcp': 'Plugins MCP',
+    'market.skills': 'Compétences', 'market.builds': 'Builds',
+    'skills.title': 'Compétences', 'skills.search': 'Rechercher des compétences', 'skills.empty': 'Aucune compétence trouvée',
+    'skills.preview': 'Sélectionnez une compétence pour voir son SKILL.md',
+    'builds.hint': 'Loadouts et cristaux',
+  },
+  de: {
+    'market.title': 'Markt', 'market.hint': 'Kataloge; Installationen bleiben lokal', 'market.mcp': 'MCP-Plugins',
+    'market.skills': 'Fähigkeiten', 'market.builds': 'Builds',
+    'skills.title': 'Fähigkeiten', 'skills.search': 'Fähigkeiten suchen', 'skills.empty': 'Keine Fähigkeiten gefunden',
+    'skills.preview': 'Wähle eine Fähigkeit, um ihre SKILL.md zu sehen',
+    'builds.hint': 'Loadouts und Kristalle',
+  },
+  ja: {
+    'market.title': 'マーケット', 'market.hint': 'カタログ · インストールはローカル', 'market.mcp': 'MCP プラグイン',
+    'market.skills': 'スキル', 'market.builds': 'ビルド',
+    'skills.title': 'スキル', 'skills.search': 'スキルを検索', 'skills.empty': 'スキルが見つかりません',
+    'skills.preview': 'スキルを選んで SKILL.md を表示',
+    'builds.hint': 'ロードアウトとクリスタル',
+  },
+  zh: {
+    'market.title': '市场', 'market.hint': '目录 · 安装保持在本地', 'market.mcp': 'MCP 插件',
+    'market.skills': '技能', 'market.builds': '构建',
+    'skills.title': '技能', 'skills.search': '搜索技能', 'skills.empty': '未找到技能',
+    'skills.preview': '选择技能以查看 SKILL.md',
+    'builds.hint': '加载配置与晶体',
+  },
+  ar: {
+    'market.title': 'السوق', 'market.hint': 'كتالوجات · التثبيت محلي', 'market.mcp': 'إضافات MCP',
+    'market.skills': 'المهارات', 'market.builds': 'البناء',
+    'skills.title': 'المهارات', 'skills.search': 'بحث المهارات', 'skills.empty': 'لم يتم العثور على مهارات',
+    'skills.preview': 'اختر مهارة لعرض SKILL.md',
+    'builds.hint': 'حزم التشغيل والبلورات',
+  },
+};
+for (const [lang, dict] of Object.entries(MARKET_V0145)) {
+  SHELL_GAPS[lang] = { ...(SHELL_GAPS[lang] ?? {}), ...dict };
+}
+
+/* v0.1.45 — the Apollo empty state: declare the intent, then learn. */
+const APOLLO_V0145: Record<string, Record<string, string>> = {
+  en: {
+    'apollo.emptyTitle': 'Declare the intent.',
+    'apollo.emptySub': 'A contract first, then small hops. Verification decides — not a narrated claim.',
+    'apollo.plan': 'Plan a feature',
+    'apollo.planPrompt': 'Plan a feature: describe the outcome, the hard constraints and the acceptance criteria.',
+    'apollo.fix': 'Fix a bug',
+    'apollo.fixPrompt': 'Fix a bug: describe the symptom, how to reproduce it and what must not change.',
+    'apollo.brain': 'Open the brain',
+  },
+  'pt-BR': {
+    'apollo.emptyTitle': 'Declare a intenção.',
+    'apollo.emptySub': 'Um contrato primeiro, depois hops pequenos. A verificação decide — não uma alegação narrada.',
+    'apollo.plan': 'Planejar uma feature',
+    'apollo.planPrompt': 'Planeje uma feature: descreva o resultado, as restrições rígidas e os critérios de aceite.',
+    'apollo.fix': 'Corrigir um bug',
+    'apollo.fixPrompt': 'Corrija um bug: descreva o sintoma, como reproduzir e o que não pode mudar.',
+    'apollo.brain': 'Abrir o cérebro',
+  },
+  es: {
+    'apollo.emptyTitle': 'Declara la intención.',
+    'apollo.emptySub': 'Primero un contrato, luego hops pequeños. La verificación decide, no una afirmación narrada.',
+    'apollo.plan': 'Planificar una función',
+    'apollo.planPrompt': 'Planifica una función: describe el resultado, las restricciones duras y los criterios de aceptación.',
+    'apollo.fix': 'Corregir un bug',
+    'apollo.fixPrompt': 'Corrige un bug: describe el síntoma, cómo reproducirlo y qué no debe cambiar.',
+    'apollo.brain': 'Abrir el cerebro',
+  },
+  fr: {
+    'apollo.emptyTitle': "Déclarez l'intention.",
+    'apollo.emptySub': "Un contrat d'abord, puis de petits hops. La vérification décide — pas une affirmation narrée.",
+    'apollo.plan': 'Planifier une fonctionnalité',
+    'apollo.planPrompt': 'Planifie une fonctionnalité : décris le résultat, les contraintes dures et les critères d’acceptation.',
+    'apollo.fix': 'Corriger un bug',
+    'apollo.fixPrompt': 'Corrige un bug : décris le symptôme, la reproduction et ce qui ne doit pas changer.',
+    'apollo.brain': 'Ouvrir le cerveau',
+  },
+  de: {
+    'apollo.emptyTitle': 'Absicht erklären.',
+    'apollo.emptySub': 'Zuerst ein Vertrag, dann kleine Hops. Die Verifikation entscheidet — keine erzählte Behauptung.',
+    'apollo.plan': 'Feature planen',
+    'apollo.planPrompt': 'Plane ein Feature: beschreibe das Ergebnis, die harten Randbedingungen und die Abnahmekriterien.',
+    'apollo.fix': 'Bug beheben',
+    'apollo.fixPrompt': 'Behebe einen Bug: beschreibe das Symptom, die Reproduktion und was sich nicht ändern darf.',
+    'apollo.brain': 'Gehirn öffnen',
+  },
+  ja: {
+    'apollo.emptyTitle': '意図を宣言する。',
+    'apollo.emptySub': 'まず契約、次に小さなホップ。ナラティブではなく検証が決める。',
+    'apollo.plan': '機能を計画',
+    'apollo.planPrompt': '機能を計画してください：成果、ハード制約、受け入れ基準を記述してください。',
+    'apollo.fix': 'バグを修正',
+    'apollo.fixPrompt': 'バグを修正してください：症状、再現方法、変更してはいけないことを記述してください。',
+    'apollo.brain': '脳を開く',
+  },
+  zh: {
+    'apollo.emptyTitle': '声明意图。',
+    'apollo.emptySub': '先有契约，再走小步。由验证决定，而不是叙述。',
+    'apollo.plan': '规划功能',
+    'apollo.planPrompt': '规划一个功能：描述结果、硬约束和验收标准。',
+    'apollo.fix': '修复缺陷',
+    'apollo.fixPrompt': '修复一个缺陷：描述症状、复现步骤以及不能改变的部分。',
+    'apollo.brain': '打开大脑',
+  },
+  ar: {
+    'apollo.emptyTitle': 'أعلن النية.',
+    'apollo.emptySub': 'عقد أولًا، ثم خطوات صغيرة. التحقق يقرر — لا رواية.',
+    'apollo.plan': 'خطط لميزة',
+    'apollo.planPrompt': 'خطط لميزة: صف النتيجة والقيود الصارمة ومعايير القبول.',
+    'apollo.fix': 'أصلح خطأ',
+    'apollo.fixPrompt': 'أصلح خطأ: صف العَرَض وطريقة إعادة الإنتاج وما يجب ألا يتغير.',
+    'apollo.brain': 'افتح الدماغ',
+  },
+};
+for (const [lang, dict] of Object.entries(APOLLO_V0145)) {
+  SHELL_GAPS[lang] = { ...(SHELL_GAPS[lang] ?? {}), ...dict };
+}

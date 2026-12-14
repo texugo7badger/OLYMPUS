@@ -5,11 +5,12 @@ import dynamic from 'next/dynamic';
 import { ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 // Use raw Panel for imperative collapse/expand (shadcn wrapper doesn't forward refs).
 import { Panel as RawPanel, Group as RawGroup, type GroupImperativeHandle } from 'react-resizable-panels';
-import { useOlympus, type ActivityEvent } from '@/lib/olympus-store';
+import { useOlympus, type ActivityEvent, type SurfaceId } from '@/lib/olympus-store';
 import { Terminal as TerminalIcon, Library, LayoutGrid, AlertCircle, RefreshCw, Code2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import OlympusLoader from '@/components/olympus/olympus-loader';
+import SurfaceStage from '@/components/olympus/surface-stage';
 import { PatchNotesOverlay } from '@/components/olympus/patch-notes';
 import NotificationToast from '@/components/olympus/notification-toast';
 import ProjectRestoreNotice from '@/components/olympus/project-restore-notice';
@@ -234,7 +235,6 @@ const InteractiveTerminal = dynamic(() => import('@/components/olympus/interacti
 const LivePreview = dynamic(() => import('@/components/olympus/live-preview'), { ssr: false, loading: () => <PanelLoading label="LivePreview" /> });
 const CustomFrames = dynamic(() => import('@/components/olympus/custom-frames'), { ssr: false, loading: () => <PanelLoading label="CustomFrames" /> });
 const LogsDashboard = dynamic(() => import('@/components/olympus/logs-dashboard'), { ssr: false, loading: () => <PanelLoading label="Logs" /> });
-const SSEStreamPanel = dynamic(() => import('@/components/olympus/sse-stream-panel'), { ssr: false, loading: () => null });
 const ShortcutsOverlay = dynamic(() => import('@/components/olympus/shortcuts-overlay'), { ssr: false, loading: () => null });
 const TimeSlider = dynamic(() => import('@/components/olympus/time-slider'), { ssr: false, loading: () => null });
 const ProviderSettings = dynamic(() => import('@/components/olympus/provider-settings'), { ssr: false, loading: () => <PanelLoading label="ProviderSettings" /> });
@@ -266,7 +266,7 @@ function useDocVisible(): boolean {
 /* component type, causing React to unmount/remount the entire right    */
 /* pane tree (killing terminal PTYs, losing Monaco state, etc.).       */
 /* ------------------------------------------------------------------ */
-function RightPane({ rightTab, setRightTab }: { rightTab: string; setRightTab: (t: any) => void }) {
+function RightPane({ rightTab, setRightTab, compact = false }: { rightTab: string; setRightTab: (t: any) => void; compact?: boolean }) {
   const language = useLanguage();
   // #197: hidden panes keep xterm dimensions but must not poll — each
   // pane gets `active` (its tab is showing AND the window is visible)
@@ -283,7 +283,8 @@ function RightPane({ rightTab, setRightTab }: { rightTab: string; setRightTab: (
     : (activeProject ? [{ id: activeProject.slug, project: activeProject }] : []);
   const visibleTabId = activeProjectTabId ?? terminalTabs[0]?.id ?? null;
   return (
-    <div className="h-full flex flex-col bg-olympus-bg">
+      <div className="h-full flex flex-col bg-olympus-bg">
+      {!compact && (
       <div className="h-9 shrink-0 flex items-center border-b border-olympus-gold/10 bg-olympus-panel px-1">
         <Tab id="terminal" icon={TerminalIcon} label={t('terminal.tab.terminal', language)} active={rightTab === 'terminal'} onClick={() => setRightTab('terminal')} />
         <Tab id="ide" icon={Code2} label={t('terminal.tab.editor', language)} active={rightTab === 'ide'} onClick={() => setRightTab('ide')} />
@@ -291,6 +292,7 @@ function RightPane({ rightTab, setRightTab }: { rightTab: string; setRightTab: (
         <Tab id="frames" icon={LayoutGrid} label={t('terminal.tab.frames', language)} active={rightTab === 'frames'} onClick={() => setRightTab('frames')} />
         <div className="flex-1" />
       </div>
+      )}
       <div className="flex-1 min-h-0 relative overflow-hidden">
          {/* visibility:hidden instead of display:none for inactive tabs —
 	    display:none gives the container 0 dimensions, preventing xterm.js
@@ -299,13 +301,13 @@ function RightPane({ rightTab, setRightTab }: { rightTab: string; setRightTab: (
 	    visibility:hidden keeps layout dimensions so term.open() works. */}
         {terminalTabs.length === 0 ? (
           <div className="absolute inset-0" style={{ visibility: rightTab === 'terminal' ? 'visible' : 'hidden', zIndex: rightTab === 'terminal' ? 1 : 0 }}>
-            <ChunkErrorBoundary><InteractiveTerminal active={rightTab === 'terminal'} /></ChunkErrorBoundary>
+            <ChunkErrorBoundary><InteractiveTerminal active={rightTab === 'terminal'} compact={compact} /></ChunkErrorBoundary>
           </div>
         ) : terminalTabs.map((tab) => {
           const visible = rightTab === 'terminal' && tab.id === visibleTabId;
           return (
             <div key={tab.id} className="absolute inset-0" style={{ visibility: visible ? 'visible' : 'hidden', zIndex: visible ? 1 : 0 }}>
-              <ChunkErrorBoundary><InteractiveTerminal project={tab.project} active={visible} /></ChunkErrorBoundary>
+              <ChunkErrorBoundary><InteractiveTerminal project={tab.project} active={visible} compact={compact} /></ChunkErrorBoundary>
             </div>
           );
         })}
@@ -503,7 +505,9 @@ export default function OlympusWorkspace() {
   const setSseConnected = useOlympus(s => s.setSseConnected);
   const activeProject = useOlympus(s => s.activeProject);
   const refreshProjects = useOlympus(s => s.refreshProjects);
-  const focusMode = useOlympus(s => s.focusMode);
+  const surface = useOlympus(s => s.surface);
+  const setSurface = useOlympus(s => s.setSurface);
+  const projectTabs = useOlympus(s => s.projectTabs);
   const quickOpenOpen = useOlympus(s => s.quickOpenOpen);
   const setQuickOpenOpen = useOlympus(s => s.setQuickOpenOpen);
   const [health, setHealth] = useState<any>(null);
@@ -518,18 +522,40 @@ export default function OlympusWorkspace() {
   // in a collapsed state where the drag handle can no longer reopen it.
   const groupRef = useRef<GroupImperativeHandle>(null);
 
-  // Set the group layout when focus mode changes. Keeps RightPane mounted
-  // in the same React subtree position, preventing remounts that would kill
-  // PTYs and lose state.
+  // v0.1.45 — Shell 2.0: the split is only used for the secondary panes.
+  // Primary surfaces are one fullscreen stage over the always-mounted
+  // terminal, so a background stream, transcript or queue never unmounts.
   useEffect(() => {
     const group = groupRef.current;
     if (!group) return;
-    if (focusMode) {
-      group.setLayout({ left: 0, right: 100 });
-    } else {
-      group.setLayout({ left: 50, right: 50 });
-    }
-  }, [focusMode]);
+    if (surface === 'legacy') group.setLayout({ left: 50, right: 50 });
+    else group.setLayout({ left: 0, right: 100 });
+  }, [surface]);
+
+  // Deep links: ?s=brain|terminal|preview|gods|cost|more keeps a surface
+  // shareable (and is the mobile identical-mode entry). A `#t=` fragment is
+  // the mobile capability token: exchange it for the httpOnly cookie, then
+  // strip it from the address bar. The token never enters a request line.
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const wanted = q.get('s') as SurfaceId | null;
+      if (wanted && ['apollo', 'terminal', 'brain', 'preview', 'gods', 'cost', 'more', 'market', 'skills', 'builds', 'legacy'].includes(wanted)) {
+        setSurface(wanted);
+      }
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const token = hash.get('t');
+      if (token) {
+        fetch('/api/olympus/mobile/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        }).then((r) => {
+          if (r.ok) window.history.replaceState({}, '', window.location.pathname + window.location.search);
+        }).catch(() => {});
+      }
+    } catch { /* non-DOM */ }
+  }, [setSurface]);
 
   // The global RAF patch (GLOBAL_TICK_PATCH) was removed per #232: it masked
   // resizable-panels layout errors instead of fixing them. The panel loading
@@ -736,16 +762,17 @@ export default function OlympusWorkspace() {
         const searchInput = document.querySelector('input[placeholder*="fuzzy"]') as HTMLInputElement;
         searchInput?.focus();
       }
-      // Focus Mode toggle — works even when a field is focused (it's a window
-      // control, not a typing shortcut).
+      // Cmd/Ctrl+B — flip between the terminal stage and the brain box. Keeps
+      // the old muscle memory without a focus-mode concept.
       if (cmd && e.key.toLowerCase() === 'b') {
         e.preventDefault();
-        useOlympus.getState().toggleFocusMode();
+        const s = useOlympus.getState();
+        s.setSurface(s.surface === 'apollo' ? 'brain' : 'apollo');
       }
       // Quick-switch to Terminal tab.
       if (cmd && e.key === '`') {
         e.preventDefault();
-        useOlympus.getState().setRightTab('terminal');
+        useOlympus.getState().setSurface('terminal');
       }
       // Cmd/Ctrl+Shift+E switches to the Editor Bridge tab.
       if (cmd && e.shiftKey && e.key.toLowerCase() === 'e') {
@@ -821,7 +848,7 @@ export default function OlympusWorkspace() {
 
   return (
     <ChunkErrorBoundary>
-    <div suppressHydrationWarning className="h-screen w-screen flex flex-col bg-olympus-bg text-olympus-text overflow-hidden">
+    <div suppressHydrationWarning className="h-dvh w-screen flex flex-col bg-olympus-bg text-olympus-text overflow-hidden">
       <NotificationToast />
       {!booting && <PatchNotesOverlay />}
       {booting && (
@@ -835,101 +862,69 @@ export default function OlympusWorkspace() {
       <ProjectTabs />
       <ProjectRestoreNotice />
 
-      <div suppressHydrationWarning className="flex-1 flex min-h-0">
-        {/* Focus Mode: hide the entire left dashboard so the right pane
-            takes full width. RightPane is always mounted in the same React
-            position to prevent remount-side effects (PTY death, state loss).
-            The split is controlled via the group ref (group.setLayout) so
-            the left panel reliably returns to 50% when focus mode is off.
-            The ActivityBar and ResizableHandle are hidden via CSS
-            (display:none). No remounts = no state loss. */}
+      <div suppressHydrationWarning className="flex flex-1 min-h-0 flex-col md:flex-row">
+        {/* v0.1.45 — the dock: six fullscreen surfaces + Settings. On a phone
+            it is the bottom bar; on the desk it is the quiet left rail. */}
+        <ActivityBar />
 
-        {/* ActivityBar — conditionally rendered. Focus Mode hides it.
-            State lives in Zustand, so remounting is harmless. */}
-        {!focusMode && <ActivityBar />}
+        {/* The stage. Primary surfaces are a fullscreen overlay above an
+            always-mounted terminal, so a live stream, transcript or queue is
+            never killed by navigation. The split is reserved for `legacy`. */}
+        <div className="relative order-1 flex min-h-0 flex-1 flex-col md:order-none">
+          <RawGroup groupRef={groupRef} orientation="horizontal" className="flex flex-1 h-full w-full" suppressHydrationWarning>
+            <RawPanel
+              id="left"
+              defaultSize={50}
+              minSize={surface === 'legacy' ? 20 : 0}
+              collapsible
+              collapsedSize={0}
+              style={{ overflow: 'hidden' }}
+            >
+              {surface === 'legacy' && (
+                <div className="h-full flex relative">
+                  {/* v0.0.32 — the FILTERS rail belongs to the brain atlas only. */}
+                  {leftPane === 'brain' && <FilterSidebar />}
+                  <div className="flex-1 relative min-w-0">
+                    {leftPane === 'brain' && <ChunkErrorBoundary><BrainGraph3D /></ChunkErrorBoundary>}
+                    {leftPane === 'live-preview' && <ChunkErrorBoundary><LivePreview /></ChunkErrorBoundary>}
+                    {leftPane === 'god-intelligence' && <ChunkErrorBoundary><GodIntelligenceDashboard health={brainHealth ?? health} /></ChunkErrorBoundary>}
+                    {leftPane === 'cost' && <ChunkErrorBoundary><CostDashboard active={docVisible} project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
+                    {leftPane === 'atelier' && <ChunkErrorBoundary><AtelierPanel /></ChunkErrorBoundary>}
+                    {leftPane === 'craft-apps' && <ChunkErrorBoundary><CraftAppsPanel key="craft-surface" initialApp={craftAppFocus} initialTab="apps" /></ChunkErrorBoundary>}
+                    {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
+                    {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
+                    {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
+                    {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
+                    {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}
+                    {leftPane === 'provider-settings' && <ChunkErrorBoundary><ProviderSettings /></ChunkErrorBoundary>}
+                    {leftPane === 'mcp-config' && <ChunkErrorBoundary><MCPConfigPanel /></ChunkErrorBoundary>}
+                    {leftPane === 'brain' && <TimeSlider />}
+                  </div>
+                </div>
+              )}
+            </RawPanel>
 
-        {/* ResizablePanelGroup — always mounted.
-            Left panel is collapsible (via imperative API) for focus mode.
-            Right panel contains RightPane (always mounted). */}
-        <RawGroup groupRef={groupRef} orientation="horizontal" className="flex flex-1 h-full w-full" suppressHydrationWarning>
-          {/* Left dashboard panel.
-              When focusMode is on, the useEffect above calls group.setLayout()
-              which sets its size to 0. Content is hidden via display:none. */}
-          <RawPanel
-            id="left"
-            defaultSize={50}
-            /* W0-C: focus mode sets the layout to 0/100, but minSize=20
-               CLAMPED the imperative setLayout back to 20% — the dead
-               empty strip at the left the user reported. While focus
-               mode is on the floor drops to 0 so the chat expands
-               FULL-WIDTH; back to 20 when the dashboard returns. */
-            minSize={focusMode ? 0 : 20}
-            collapsible
-            collapsedSize={0}
-            // Hide the panel content via CSS when focus mode is on (size 0).
-            // The panel itself has width:0, but its content might still be
-            // visible briefly during the resize animation. This wrapper ensures
-            // it's hidden immediately.
-            style={{ display: focusMode ? 'none' : undefined, overflow: 'hidden' }}
-          >
-            <div className="h-full flex relative">
-              {/* v0.0.32 — the FILTERS rail belongs to the brain atlas only. */}
-              {leftPane === 'brain' && <FilterSidebar />}
-              <div className="flex-1 relative min-w-0">
-                {leftPane === 'brain' && <ChunkErrorBoundary><BrainGraph3D /></ChunkErrorBoundary>}
-                {leftPane === 'live-preview' && <ChunkErrorBoundary><LivePreview /></ChunkErrorBoundary>}
-                {leftPane === 'god-intelligence' && <ChunkErrorBoundary><GodIntelligenceDashboard health={brainHealth ?? health} /></ChunkErrorBoundary>}
-                {/* #197: CostDashboard is mounted whenever the cost pane is
-                    selected — but focus mode hides the left dashboard via
-                    CSS, so `active` also accounts for that + window
-                    visibility. Inactive = no cost/dispatch/hop polling. */}
-                {leftPane === 'cost' && <ChunkErrorBoundary><CostDashboard active={!focusMode && docVisible} project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                {leftPane === 'atelier' && <ChunkErrorBoundary><AtelierPanel /></ChunkErrorBoundary>}
-                {leftPane === 'craft-apps' && <ChunkErrorBoundary><CraftAppsPanel key="craft-surface" initialApp={craftAppFocus} initialTab="apps" /></ChunkErrorBoundary>}
-                {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
-                {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}
-                {leftPane === 'provider-settings' && <ChunkErrorBoundary><ProviderSettings /></ChunkErrorBoundary>}
-                {leftPane === 'mcp-config' && <ChunkErrorBoundary><MCPConfigPanel /></ChunkErrorBoundary>}
-                {leftPane === 'brain' && <TimeSlider />}
-                {/* Symphony visual overlay REMOVED — the brain stays minimalist.
-                    Symphony remains as the always-on background communication
-                    protocol between Gods and Demigods (see src/lib/symphony/),
-                    but the vibrational ring overlay is no longer rendered on
-                    top of the brain atlas. */}
-                {/* NodeDetailPanel REMOVED (v0.0.6 premium pass — the file
-                    retired with the other dead surfaces) — clicking a skill /
-                    instinct / knowledge node now opens the DocumentViewerModal
-                    (rendered inside BrainGraph3D) which shows the actual
-                    source document. God nodes switch leftPane to 'god-detail'
-                    via setSelectedNode. */}
-              </div>
+            <ResizableHandle
+              withHandle
+              disabled={surface !== 'legacy'}
+              className={cn(
+                'bg-olympus-gold/10 hover:bg-olympus-gold/30 transition-colors',
+                surface !== 'legacy' && 'pointer-events-none opacity-0',
+              )}
+            />
+
+            <ResizablePanel id="right" defaultSize={50} minSize={surface === 'legacy' ? 25 : 0}>
+              <RightPane rightTab={rightTab} setRightTab={setRightTab} compact={surface === 'apollo'} />
+            </ResizablePanel>
+          </RawGroup>
+
+          {surface !== 'legacy' && surface !== 'apollo' && (
+            <div className="absolute inset-0 z-20 bg-olympus-bg" data-stage={surface}>
+              <SurfaceStage surface={surface} health={health} brainHealth={brainHealth} active={docVisible} />
             </div>
-          </RawPanel>
-
-          {/* Resizable handle — hidden via CSS when focusMode is on.
-              `disabled` prevents drag interaction while hidden. */}
-          <ResizableHandle
-            withHandle
-            disabled={focusMode}
-            className={cn(
-              'bg-olympus-gold/10 hover:bg-olympus-gold/30 transition-colors',
-              focusMode && 'pointer-events-none opacity-0',
-            )}
-          />
-
-          {/* Right panel — RightPane is ALWAYS MOUNTED here.
-              This is the key fix: RightPane never unmounts, so PTYs,
-              Monaco state, terminal chat history, and frames state
-              are all preserved across focus mode toggles. */}
-          <ResizablePanel id="right" defaultSize={50} minSize={25}>
-            <RightPane rightTab={rightTab} setRightTab={setRightTab} />
-          </ResizablePanel>
-        </RawGroup>
+          )}
+        </div>
       </div>
-      {!booting && <SSEStreamPanel />}
 
       {/* Global overlays — not mounted during boot (their chunks are not
           part of the shell; mounting them stacked a loader per dialog). */}

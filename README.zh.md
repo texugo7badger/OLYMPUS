@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.44 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.45 · README.zh.md</sub>
 
-> **v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+> **v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 >
 > [打开活的指南 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -47,9 +47,9 @@ OLYMPUS 将人类意图转化为经过验证的执行。十位神祇规划、调
 
 ## 界面
 
-<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — project tabs, the brain atlas and the Apollo chat" /></a>
+<a href="screenshots/olympus.png"><img src="screenshots/olympus.png" width="100%" alt="OLYMPUS — the fullscreen Apollo stage, the quiet dock and the brain box" /></a>
 
-<sub>OLYMPUS 默认主题：项目标签页、大脑图谱和 Apollo 聊天。</sub>
+<sub>Shell 2.0：全屏舞台、安静的停靠栏，以及盒中的大脑。</sub>
 
 <p align="center"><img src="public/diagrams/screens-en.svg" alt="OLYMPUS screens" width="100%"></p>
 
@@ -69,7 +69,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 最新版本
 
-**v0.1.44 — Electron launch reliability on top of the minimal shell, six shared themes and the verified open-data bundle.**
+**v0.1.45 — Shell 2.0: one fullscreen stage, the brain in a box, a command box separate from Apollo, the Market and community reference links. F0 closure and the clean-install contract.**
 
 完整历史：[CHANGELOG.md](CHANGELOG.md)。实测细节在任务指南中。
 

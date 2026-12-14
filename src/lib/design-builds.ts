@@ -210,6 +210,22 @@ export const SEED_DESIGN_BUILDS: DesignBuild[] = [
     source: 'seed', note: 'Every claim sourced; the docs move with the tag.',
   },
   {
+    // v0.1.45 — the community crystal: a saved reference pack with provenance,
+    // expiry and a restore gate. It is a candidate until the human promotes it.
+    id: 'crystal-reference', name: 'Crystal · reference pack', signature: 'crystal reference pack save share restore ui community design',
+    god: 'callimachus', demigods: ['instinct-curator', 'technical-writer'], skills: ['knowledge-ops', 'writing-guidelines'],
+    mcps: ['memory', 'filesystem'], verify: ['schema:valid', 'privacy:scan', 'roundtrip:restore', 'test'], tier: 'cold',
+    category: 'curation', source: 'seed', note: 'Provenance, expiry and a restore gate; a shared reference is a crystal, not a link dump.',
+  },
+  {
+    // v0.1.45 — a skill pack as a crystal. Imports are candidates; the scan
+    // decides before anything reaches the arsenal.
+    id: 'crystal-skill', name: 'Crystal · skill pack', signature: 'crystal skill pack author publish share community scan index',
+    god: 'callimachus', demigods: ['skill-indexer', 'docs-verifier'], skills: ['writing-skills', 'skill-scout'],
+    mcps: ['filesystem'], verify: ['scan:pass', 'index:rebuilt', 'file-exists:SKILL.md', 'test'], tier: 'cold',
+    category: 'curation', source: 'seed', note: 'Community skills enter as candidates; the scan is the gate.',
+  },
+  {
     id: 'incident-drill', name: 'Incident drill', signature: 'incident outage rollback recovery chaos failover drill',
     god: 'prometheus', demigods: ['incident-responder', 'sre'], skills: ['deployment-patterns', 'error-handling'],
     mcps: ['docker'], verify: ['drill:recovered', 'report', 'test'], tier: 'cold',

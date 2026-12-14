@@ -215,6 +215,17 @@ const missingKeys = requiredKeys.filter((k) => guide?.data?.[k] === undefined);
 const cryptoOk = guide?.data?.crypto?.alg === 'AES-256-GCM';
 check('D-19', 'the guide data block carries the required sections', missingKeys.length === 0 && cryptoOk, `missing=${missingKeys.join(',') || 'none'} crypto=${guide?.data?.crypto?.alg || 'none'}`);
 
+// D-20 — the README screen belongs to this release. The hash gate lives in
+// scripts/assets-check.mjs; this check catches a version mismatch early.
+let assetsManifest = {};
+try { assetsManifest = JSON.parse(read('screenshots/assets.manifest.json') || '{}'); } catch { assetsManifest = {}; }
+check(
+  'D-20',
+  'the README screen is the current release',
+  assetsManifest.version === `v${version}` && typeof assetsManifest.screen_sha256 === 'string',
+  `assets.manifest version=${assetsManifest.version || 'missing'} VERSION=v${version} — run npm run shots`,
+);
+
 if (ARGS.includes('--json')) {
   console.log(JSON.stringify({ version, checks, failures, warnings }, null, 2));
 } else {
