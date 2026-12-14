@@ -13,7 +13,7 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.41 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.42 · README.ja.md</sub>
 
 > **v0.1.36 — Close/Reload & Simple Settings。X は app.quit を呼び（1.68 GB のゾンビ Next なし）、起動時に孤立 Next を掃除してから接続し /api/olympus/ping を要求（無限ロードなし）。Settings は matrix/診断を Advanced の折りたたみに、Simple は trial/上限を非表示。OpenCode 2.4.6、previews :3046/:3031、runtime 77/77。**
 
@@ -40,7 +40,7 @@ chmod +x OLYMPUS-*.AppImage
 ./OLYMPUS-*.AppImage
 ```
 
-プロバイダーは OpenCode 内で一度だけ認証します（OLYMPUS に API key 欄はありません）: `olympus opencode` → `/connect` → OpenCode Go（プラン）または OpenCode Zen（従量課金）。ゼロコストの道は **Local** — Ollama、LM Studio、vLLM、llama.cpp、または OpenAI 互換エンドポイント（[LOCAL-LLM.md](LOCAL-LLM.md)）。
+プロバイダーは OpenCode 内で一度だけ認証します（OLYMPUS に API key 欄はありません）: `olympus opencode` → `/connect` → OpenCode Go（プラン）または OpenCode Zen（従量課金）。ゼロコストの道は **Local** — Ollama、LM Studio、vLLM、llama.cpp、または OpenAI 互換エンドポイント（[the living guide](https://olympus.7badger.com/mission/)）。
 
 ## スクリーン
 
@@ -102,7 +102,12 @@ v0.1.36 — Close/Reload & Simple Settings。X は app.quit を呼び（1.68 GB 
 
 ![Evidence](public/diagrams/testing.svg)
 
-72 スイートで **72 PASS / 0 FAIL / 0 declared skip** が v0.1.17 の安定ゲートです（クリーンな clone では 37 公開、ローカルスイートはライブのアプリ/Vault が必要）。前回の v0.1.2 ゲートは 57/57。`npm run hygiene -- --battery` は 9 つのゲート（typescript、lint、docs、i18n、strategy-sync、privacy、suite-manifest、audit-high、extension-audit）を実行します。100-hop の決定論的認定は合格（100/100、p50/p95 189/225 ms）。8 時間 soak は**主張しません**。キャンペーンの経済は `npm run cost:audit`（tokens/hop、cache hit、list value、請求書不明）で測定され、ドキュメントは `npm run docs:check` でゲートされます。[TESTING.md](TESTING.md) と [the living guide](https://olympus.7badger.com/mission) を読んでください。
+The stable gate is **83 PASS / 0 FAIL / 0 declared skip across 83 suites**
+(43 public in a clean clone; the tracked-local suites need the live app/vault).
+`npm run hygiene -- --battery` runs the thirteen gates. The 100-hop
+certification passed (100/100); the 8-hour soak is **not claimed**. Economics
+are measured by `npm run cost:audit` and the docs are gated by
+`npm run docs:check`. Read [the living guide](https://olympus.7badger.com/mission/).
 
 ## レスポンシブ設計
 
@@ -118,7 +123,7 @@ Settings のセレクターはアプリのクローム、ターミナル、ビ�
 |---|---|---|---|---|---|---|---|
 | **English** | **Português** | **Español** | **Français** | **Deutsch** | **日本語** | **中文** | **العربية** |
 
-神の名前と領域もローカライズされます — Português では *Apolo, Atena, Hefesto, Perséfone*、Français では *Apollon, Athéna, Héphaïstos*、日本語では *アポロン, アテナ*。欠けたキーは英語にフォールバックするので、部分辞書が空白を描くことはありません。完全な表と音声ロケールは [LANGUAGES.md](LANGUAGES.md) にあります。
+神の名前と領域もローカライズされます — Português では *Apolo, Atena, Hefesto, Perséfone*、Français では *Apollon, Athéna, Héphaïstos*、日本語では *アポロン, アテナ*。欠けたキーは英語にフォールバックするので、部分辞書が空白を描くことはありません。完全な表と音声ロケールは [the living guide](https://olympus.7badger.com/mission/) にあります。
 
 ## モバイルコンパニオン — walk は机を離れる
 
@@ -182,9 +187,9 @@ Settings のセレクターはアプリのクローム、ターミナル、ビ�
 | **Symphony v1.0** | Latent God↔Demigod protocol. Every dispatch is a `VibrationalSignature` — no textual dispatch path. The old 70–90% transport claim was **refuted in CAL-1**; the protocol is real, the saving is measured per campaign. |
 | **VaultBrain v3.0** | Self-curating brain at `~/OLYMPUS-VAULT/05_Auto_Learning/`. Seed + empirical + archive instincts, cross-god patterns, 7-stage maintenance loop. |
 | **Cascading Compression** | 5 layers, wired. The percentages were **design math**, not measured; the measured economy today is the hop shape + an 89.7% cache hit (`npm run cost:audit`). |
-| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (`GATE.md`). |
+| **Hot/Warm/Cold Tiers** | Loads mastered + stack-relevant skills. `[DESIGN]` — no A/B measurement yet; the instinct gate measured **0 short-circuits in 4,754 evaluations** and is retired (the living guide). |
 | **3D Brain Atlas** | Three.js / Canvas2D visualization of gods, instincts, knowledge, and Symphony vibrations. Brain view shows only Gods / Instincts / Knowledge (Skills, Evolved, and Projects removed for focus). Scope filters (Global / Stack / Project / Cross-stack) narrow the view. |
-| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [EDITORS.md](EDITORS.md). |
+| **Editor Bridge** | No built-in code editor — OLYMPUS launches your preferred IDE (Zed, VSCode, VSCodium, Cursor) on the active project and shares the live terminal via a token-gated WebSocket bridge. Use `olympus terminal` in any editor to attach. See [the living guide](https://olympus.7badger.com/mission/). |
 | **Native Terminal** | Built-in `node-pty`/`xterm.js` terminal — shared live with your IDE via the Terminal Bridge (port 3740). |
 | **Warm Session** | One persistent `opencode serve` per app run — the first terminal message cold-starts it, every following message reuses the running server + session (no cold start, context retained). Applies to all strategies. |
 | **Vault Backup** | Auto-commit (every 5 min) + manual push to a private GitHub repo via `isomorphic-git`. |
@@ -232,11 +237,11 @@ Settings のセレクターはアプリのクローム、ターミナル、ビ�
 
 **カスタム戦略は編集可能。** Settings から作成、編集、複製、削除。固定数制限なし。任意の月次 USD/トークン上限。各モデルは OpenCode に実際に登録されたプロバイダーに対して検証されます。Builder は**現在の**戦略から始まるので、単純な Start がライブ設定を誤って切り替えることはありません。
 
-**Local はあなたのハードウェアで動きます。** OLYMPUS は Ollama `:11434`、LM Studio `:1234`、vLLM `:8000`、llama.cpp `:8080`、または OpenAI 互換エンドポイントを検査し、何も応答しなければ probe テーブルとともに適用を拒否します。要件: tool calling + 32k 以上のコンテキスト。[LOCAL-LLM.md](LOCAL-LLM.md) を参照。
+**Local はあなたのハードウェアで動きます。** OLYMPUS は Ollama `:11434`、LM Studio `:1234`、vLLM `:8000`、llama.cpp `:8080`、または OpenAI 互換エンドポイントを検査し、何も応答しなければ probe テーブルとともに適用を拒否します。要件: tool calling + 32k 以上のコンテキスト。[the living guide](https://olympus.7badger.com/mission/) を参照。
 
 **レーンの真実（v0.1.24）。** OpenCode **2.4.5** は分離ゲート後に固定。実際の 1 トークン probe で DeepSeek V4.1 Flash、MiMo V2.6 Flash/Pro、Hy3、Kimi K3/K3.1 Pro、GLM-5.3-Flash、GPT-6/5.6 Luna、Hy4 Preview を確認。**Gemini 4 Argon はプロバイダーで HTTP 404**、qwen3.8-flash/max、qwen3.7-plus、minimax-m3 は「requires an API key」を返し、どれも役割を与えられません。Settings カードはアクティブなプランと実行されるマップを示し、Cost テーブルは `opencode.json` に実際に適用されたモデルを読みます。
 
-神ごとの完全なマトリクス、caps、Strategy Builder は [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) を参照。
+神ごとの完全なマトリクス、caps、Strategy Builder は [the living guide](https://olympus.7badger.com/mission/) を参照。
 
 ## アンインストール
 
@@ -250,28 +255,14 @@ bash scripts/install/uninstall.sh
 
 | ドキュメント | 説明 |
 |----------|-------------|
-| [AGENTS.md](AGENTS.md) | The 10 gods, 61 demigods, dispatch protocol, instinct system, Symphony |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Layered architecture, plugin/MCP stacks, cache instrumentation, Symphony |
-| [EDITORS.md](EDITORS.md) | Supported external editors (Zed, VSCode, VSCodium, Cursor), per-OS install commands, Terminal Bridge protocol |
-| [MODEL-STRATEGIES.md](MODEL-STRATEGIES.md) | LLM strategy reference — GO plan strategies, Zen (private models), Local (your hardware), the Strategy Builder, demigod inheritance, switching strategies |
-| [BENCHMARKS.md](BENCHMARKS.md) | Eval harness (CI golden tasks) + always-on opt-in benchmark recording (real-world metrics), vault pruning policy |
-| [BRAIN-HEALTH.md](BRAIN-HEALTH.md) | The four brain pools, what Compact Brain vs the recycler does, the health score and the before/after benchmark |
-| [VOICE.md](VOICE.md) | The voice ladder (Chatterbox / Kokoro / edge-tts), licenses, per-god profiles and setup |
-| [LANGUAGES.md](LANGUAGES.md) | The eight locales, Arabic RTL coverage, speech locales and the honest mobile fallback |
-| [MOBILE.md](MOBILE.md) | The phone companion (/m), pairing, the tunnel and the security model |
-| [RESPONSIVE.md](RESPONSIVE.md) | Breakpoints, the phone/tablet/desktop/TV rules and performance mode |
-| [MEDIA.md](MEDIA.md) | The honest media & growth matrix — image lanes, hardware tiers, Craft app maturity, games/marketing pilot, guardrails |
-| [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Token cost flow — how OLYMPUS achieves quality at low cost |
-| [TESTING.md](TESTING.md) | Test strategy, the stable gate numbers and the evidence trail |
-| [LOCAL-LLM.md](LOCAL-LLM.md) | The local strategy and the honest hardware table |
-| [STABILITY.md](STABILITY.md) | Stability history and the release truth |
-| [the living guide](https://olympus.7badger.com/mission) · [GitHub issues](https://github.com/texugo7badger/OLYMPUS/issues) | The zero-error gate of record and every declared limit / post-0.1.0 backlog |
-| [WORKFLOW.md](WORKFLOW.md) | How a task flows end-to-end — standard dispatch + Symphony latent path |
-| [SECURITY.md](SECURITY.md) | Security policy + vulnerability reporting |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (setup, demigods, skills, MCPs, code style) · [good first issues](https://github.com/texugo7badger/olympus/labels/good%20first%20issue) |
-| [Discussions](https://github.com/texugo7badger/olympus/discussions) | Ideas and Q&A — the feedback channel after a launch post |
-| [CREDITS.md](CREDITS.md) | Open-source projects that make OLYMPUS possible |
-| [CLA.md](CLA.md) | Contributor License Agreement (required for all PRs) |
+| [AGENTS.md](AGENTS.md) | The 10 gods, demigods, dispatch protocol and the agent rules |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The layered architecture and the frozen kernel |
+| [STABILITY.md](STABILITY.md) · [V1-READINESS.md](V1-READINESS.md) | Stability protocol and the v1.0 readiness ledger |
+| [BENCHMARKS.md](BENCHMARKS.md) · [TOKEN-ECONOMY.md](TOKEN-ECONOMY.md) | Measured gates and the token-cost truth |
+| [MOBILE.md](MOBILE.md) · [RESPONSIVE.md](RESPONSIVE.md) | Phone companion and responsive rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | How to contribute and how to report a vulnerability |
+| [the living guide](https://olympus.7badger.com/mission) | The full explanation: flows, costs, roadmap, benchmarks and community exchange |
+| [CREDITS.md](CREDITS.md) · [CLA.md](CLA.md) | Upstream projects and the Contributor License Agreement |
 
 ## ライセンス — AGPL-3.0-or-later
 
@@ -308,4 +299,4 @@ OLYMPUS は [GNU Affero General Public License v3 以降](LICENSE) の下でラ�
 
 </div>
 
-<sub>OLYMPUS v0.1.41 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>
+<sub>OLYMPUS v0.1.42 · この README は日本語で完全です。正式な完全リファレンスは英語 README（`README.md`）です。</sub>

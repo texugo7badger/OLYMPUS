@@ -86,8 +86,6 @@ files:
   - CONTRIBUTING.md
   - SECURITY.md
   - CLA.md
-  - EDITORS.md
-  - MODEL-STRATEGIES.md
   - BENCHMARKS.md
   - LICENSE
   - "!**/*.map"
