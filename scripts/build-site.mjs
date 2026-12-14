@@ -20,6 +20,7 @@
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { buildDataBundle } from './data-bundle.mjs';
 
 const root = process.cwd();
 const out = path.join(root, 'dist-site');
@@ -120,4 +121,5 @@ writeFileSync(
 );
 
 const guideBytes = statSync(path.join(root, 'docs/guide.html')).size;
-console.log(`build-site: dist-site ready — landing + ${Math.round(guideBytes / 1024)} KB mission · v${version} · battery ${battery} · hygiene ${hygieneScore}`);
+const bundle = buildDataBundle({ root, out: path.join(out, 'data') });
+console.log(`build-site: dist-site ready — landing + ${Math.round(guideBytes / 1024)} KB mission · data ${bundle.json.bytes} B / gzip ${bundle.gzip.bytes} B / br ${bundle.brotli.bytes} B · v${version} · battery ${battery} · hygiene ${hygieneScore}`);

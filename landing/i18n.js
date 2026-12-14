@@ -348,6 +348,7 @@
       auth_safe: 'لا يستلم OLYMPUS مفتاح المزوّد أو يخزّنه أبدًا. يحتفظ به OpenCode محليًا في ~/.local/share/opencode/auth.json؛ ونداءات النماذج تذهب مباشرة إلى المزوّد.'
     }
   };
+  W.en.foot_data='Data'; W.pt.foot_data='Dados'; W.es.foot_data='Datos'; W.fr.foot_data='Données'; W.de.foot_data='Daten'; W.ja.foot_data='データ'; W.zh.foot_data='数据'; W.ar.foot_data='البيانات';
   var I = { en: EN, pt: PT, es: ES, fr: FR, de: DE, ja: JA, zh: ZH, ar: AR };
   Object.keys(W).forEach(function(l){ if(I[l]) Object.keys(W[l]).forEach(function(k){ I[l][k]=W[l][k]; }); });
   var current = 'en';
