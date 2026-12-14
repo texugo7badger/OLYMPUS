@@ -69,11 +69,12 @@ All notable changes to OLYMPUS are documented in this file.
 - The Vercel custom domain needs a DNS-only CNAME: `olympus.mission` →
   `7c808d6eb1e1cdb9.vercel-dns-017.com` (proxy off). Until then the live
   deployment is `https://olympus-guide.vercel.app`.
-- The single-host deployment is prepared but not live: the VPS origin
-  `187.127.13.103` had **22/80/443 filtered** (measured 2026-12-14), so
-  Traefik could not serve `olympus.7badger.com`. The Vercel mirror
-  `https://olympus-guide.vercel.app` remains live. Enabling GitHub Pages is a
-  repository setting, not a code change; the workflow is ready.
+- The single host is **Vercel free** (no VPS): `olympus.7badger.com` is a
+  static build (`node scripts/build-site.mjs` → `dist-site`) with the landing
+  at `/` and the mission at `/mission/`. The custom domain needs the Cloudflare
+  CNAME to Vercel; until it verifies, the same site is live at
+  `https://olympus-guide.vercel.app`. Enabling GitHub Pages is a repository
+  setting, not a code change; the workflow is ready as a fallback.
 - The 21.1 GB disk reclaim (five old merged build trees) is measured and
   documented but not executed without an explicit removal command.
 
