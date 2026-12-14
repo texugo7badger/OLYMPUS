@@ -32,6 +32,9 @@ const PUBLIC_DOCS = new Set([
   'docs/guide.manifest.json',
   'docs/header.svg',
   'docs/vercel.json',
+  // v0.1.48 — the portfolio security baseline is a public gate doc (moved
+  // here from the root by the merged security baseline).
+  'docs/PORTFOLIO-SECURITY.md',
 ]);
 
 const GUIDE_CONTENT_RULES = [
@@ -52,7 +55,7 @@ const files = execFileSync('git', ['ls-files'], { encoding: 'utf-8' })
 const hits = [];
 for (const f of files) {
   if (f.startsWith('docs/')) {
-    if (!PUBLIC_DOCS.has(f)) hits.push(`${f} (only guide.html, guide.manifest.json, header.svg and vercel.json may be public)`);
+    if (!PUBLIC_DOCS.has(f)) hits.push(`${f} (only guide.html, guide.manifest.json, header.svg, vercel.json and PORTFOLIO-SECURITY.md may be public)`);
     continue;
   }
   for (const [re, label] of PRIVATE) {
