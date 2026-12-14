@@ -33,7 +33,7 @@
 
 import { app, BrowserWindow, ipcMain, shell, session, dialog, clipboard, nativeImage, Tray, Menu, powerMonitor, Notification, screen } from 'electron';
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import { existsSync, statSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, unlinkSync, cpSync, renameSync } from 'node:fs';
+import { existsSync, statSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, unlinkSync, cpSync, renameSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as nodeOs from 'node:os';
 import http from 'node:http';
@@ -661,21 +661,37 @@ function ensureLinuxDesktopEntry(): void {
     // needs the app root as its argument. `isDev` was false for `olympus
     // start` (NODE_ENV=production in the packaged main), so the icon ran
     // `electron ... %F` with no app and opened the default Electron window.
+    const wayland = process.env.XDG_SESSION_TYPE === 'wayland' || Boolean(process.env.WAYLAND_DISPLAY);
+    const ozone = wayland ? '--ozone-platform=wayland --enable-features=UseOzonePlatform' : '--ozone-platform=x11';
     const execPath = useLauncher
       ? launcher
       : app.isPackaged
-        ? `${process.execPath} --no-sandbox --ozone-platform=x11 --class=olympus %F`
-        : `${process.execPath} --no-sandbox --ozone-platform=x11 --class=olympus ${appRoot}`;
+        ? `${process.execPath} --no-sandbox ${ozone} --class=olympus %F`
+        : `${process.execPath} --no-sandbox ${ozone} --class=olympus ${appRoot}`;
 
+    // v0.1.45 hotfix — the desktop entry must outlive the AppImage mount.
+    // The old entry wrote Path=<mount> and Icon=<mount>/public/logo.png; after
+    // the app closed those paths disappeared and the next click could hang or
+    // show a generic icon. Path is the stable home; the icon is the themed PNG
+    // in ~/.olympus (refreshed by themedWindowIcon on every boot).
+    const stableIcon = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
+    if (!existsSync(stableIcon)) {
+      try {
+        mkdirSync(dirname(stableIcon), { recursive: true });
+        copyFileSync(iconPath, stableIcon);
+      } catch { /* the mount icon is a fallback for this session */ }
+    }
+    const desktopIcon = existsSync(stableIcon) ? stableIcon : iconPath;
+    const desktopPath = app.isPackaged ? nodeOs.homedir() : appRoot;
     const desktopFile = join(appsDir, 'olympus.desktop');
     const content = [
       '[Desktop Entry]',
       'Type=Application',
       'Name=OLYMPUS',
       `Exec=${execPath}`,
-      `Path=${appRoot}`,
+      `Path=${desktopPath}`,
       'StartupWMClass=olympus',
-      `Icon=${iconPath}`,
+      `Icon=${desktopIcon}`,
       'Terminal=false',
       'Categories=Development;Utility;',
       'StartupNotify=true',
