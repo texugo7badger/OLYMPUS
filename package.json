@@ -145,7 +145,8 @@
     "test:preview": "npx tsx scripts/preview-contract.test.mjs",
     "data:bundle": "node scripts/data-bundle.mjs",
     "assets:check": "node scripts/assets-check.mjs",
-    "clean:check": "node scripts/clean-install-check.mjs"
+    "clean:check": "node scripts/clean-install-check.mjs",
+    "icons:build": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@alloc/quick-lru": "^5.2.0",

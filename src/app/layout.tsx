@@ -102,12 +102,12 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: '/logo.ico', sizes: 'any' },
-      { url: '/logo.png', sizes: '256x256', type: 'image/png' },
+      { url: '/logo.png', sizes: '512x512', type: 'image/png' },
       { url: '/logo.svg', sizes: 'any', type: 'image/svg+xml' },
     ],
     shortcut: ['/logo.ico'],
     apple: [
-      { url: '/logo.png', sizes: '256x256', type: 'image/png' },
+      { url: '/logo.png', sizes: '512x512', type: 'image/png' },
     ],
   },
 };

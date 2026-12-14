@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="OLYMPUS">
-  <rect width="128" height="128" rx="28" fill="#080B12"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OLYMPUS canonical mark — flat gold peak, two crossed rings, three orbital dots.
+     One source for the landing, the mission, the Electron window, tray, dock and
+     the packaged AppImage icons. No gradient, no glow. -->
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS">
+  <rect width="512" height="512" rx="112" fill="#080B12"/>
   <g fill="none" stroke="#D4A574">
-    <ellipse cx="64" cy="64" rx="52" ry="20" stroke-width="2.4" opacity=".45" transform="rotate(-24 64 64)"/>
-    <ellipse cx="64" cy="64" rx="52" ry="20" stroke-width="2" opacity=".28" transform="rotate(38 64 64)"/>
-    <circle cx="64" cy="64" r="34" stroke-width="1.8" opacity=".35"/>
+    <ellipse cx="256" cy="256" rx="224" ry="86" stroke-width="3" opacity=".38" transform="rotate(-24 256 256)"/>
+    <ellipse cx="256" cy="256" rx="224" ry="86" stroke-width="2.4" opacity=".22" transform="rotate(38 256 256)"/>
+    <circle cx="256" cy="256" r="150" stroke-width="2.2" opacity=".22"/>
   </g>
-  <path d="M64 42 L84 88 L71 88 L64 70 L57 88 L44 88 Z" fill="#D4A574"/>
-  <circle cx="64" cy="34" r="2.6" fill="#9B7BAE"/>
-  <circle cx="112" cy="48" r="3" fill="#6BAEB5"/>
-  <circle cx="20" cy="86" r="2.6" fill="#7BAE8E"/>
+  <path d="M256 150 L352 362 L300 362 L256 278 L212 362 L160 362 Z" fill="#D4A574"/>
+  <circle cx="256" cy="112" r="9" fill="#9B7BAE"/>
+  <circle cx="448" cy="210" r="10" fill="#6BAEB5"/>
+  <circle cx="64" cy="330" r="9" fill="#7BAE8E"/>
+  <title>OLYMPUS</title>
+  <desc>The flat gold peak: two crossed rings and three orbital dots on a midnight tile.</desc>
 </svg>
