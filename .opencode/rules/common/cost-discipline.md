@@ -1,7 +1,7 @@
 # Common Rules — Cost Discipline (GO Plan)
 
 > Detailed cost rules. See `operating-principles.md` for the summary.
-> Zen and free-tier strategies are covered in [MODEL-STRATEGIES.md](../../../MODEL-STRATEGIES.md) and [TOKEN-ECONOMY.md](../../../TOKEN-ECONOMY.md).
+> Zen and free-tier strategies are covered in [the living guide](https://olympus.7badger.com/mission/) and [TOKEN-ECONOMY.md](../../../TOKEN-ECONOMY.md).
 
 ## GO Plan Limits
 

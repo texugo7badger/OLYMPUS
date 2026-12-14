@@ -1,7 +1,7 @@
 {
   "name": "olympus",
-  "version": "0.1.41",
-  "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
+  "version": "0.1.42",
+  "description": "Olympus \u2014 a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
   "license": "AGPL-3.0-or-later",
@@ -24,10 +24,7 @@
     "CREDITS.md",
     "README.md",
     "TOKEN-ECONOMY.md",
-    "EDITORS.md",
-    "MODEL-STRATEGIES.md",
     "BENCHMARKS.md",
-    "BUILD-AND-PUBLISH.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "LICENSE",
@@ -162,7 +159,7 @@
     "fflate": "^0.8.3",
     "gray-matter": "^4.0.3",
     "handlebars": "^4.7.10",
-    "isomorphic-git": "^1.44.19",
+    "isomorphic-git": "^1.45.7",
     "node-pty": "^1.1.0",
     "qrcode": "^1.5.4",
     "sqlite-vec": "^0.1.9",
@@ -202,7 +199,7 @@
     "eslint-config-next": "^16.4.6",
     "htmlparser2": "^12.0.0",
     "lucide-react": "^1.61.0",
-    "marked": "^18.4.0",
+    "marked": "^18.4.1",
     "next": "^16.4.6",
     "opencode-ai": "^1.18.10",
     "postcss": "^8.5.33",
@@ -274,7 +271,7 @@
     "@opencode/cli": true
   },
   "optionalDependencies": {
-    "openai": "^7.47.0",
+    "openai": "^7.72.0",
     "opencode-pty": "^0.4.0",
     "opencode-token-monitor": "^0.5.0",
     "opencode-vibeguard": "^0.1.0"
