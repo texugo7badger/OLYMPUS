@@ -5,6 +5,15 @@
 
 Thanks for your interest in contributing to OLYMPUS! This guide covers the contribution workflow, code style, and how to add new demigods, skills, and MCPs.
 
+## Brand and icons
+
+The canonical mark is `public/logo.svg` (flat gold peak, two rings, three
+dots). Reuse it for the site, mission, README header, Electron window/tray/dock
+and installers; do not introduce a gradient wordmark, extra orbit dots or a
+second palette. The default theme is `olympus` (`#080B12` / `#D4A574`). When
+the mark changes, regenerate `public/logo.ico`, `public/favicon.ico`, the PNG
+icons and the social card in the same change.
+
 ## SEO and social preview
 
 Every page ships Open Graph + Twitter Card tags, a canonical URL, `hreflang`
