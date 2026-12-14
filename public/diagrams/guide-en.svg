@@ -1,28 +1,32 @@
-<svg width="1200" height="300" viewBox="0 0 1200 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QUICK START">
-  <rect width="1200" height="300" fill="#0B0E14"/>
+<svg width="1200" height="300" viewBox="0 0 1200 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QUICK START — verified download, install, connect, open">
+  <rect width="1200" height="300" fill="#080B12"/>
   <text x="50" y="52" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#D4A574" letter-spacing="3">QUICK START</text>
-  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">from a clean clone to the first walk</text>
-    <rect x="50" y="120" width="182" height="86" rx="10" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.4"/>
-    <text x="141" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC">1 CLONE</text>
-    <text x="141" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6">git clone · npm install</text>
-    <path d="M236 163 H266" stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2"/><path d="M262 159 l6 4 -6 4z" fill="#D4A574"/>
-    <rect x="272" y="120" width="182" height="86" rx="10" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.4"/>
-    <text x="363" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC">2 BUILD</text>
-    <text x="363" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6">build:app · verify</text>
-    <path d="M458 163 H488" stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2"/><path d="M484 159 l6 4 -6 4z" fill="#D4A574"/>
-    <rect x="494" y="120" width="182" height="86" rx="10" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.4"/>
-    <text x="585" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC">3 CONNECT</text>
-    <text x="585" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6">opencode /connect</text>
-    <path d="M680 163 H710" stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2"/><path d="M706 159 l6 4 -6 4z" fill="#D4A574"/>
-    <rect x="716" y="120" width="182" height="86" rx="10" fill="#111722" stroke="#6BAEB5" stroke-opacity="0.4"/>
-    <text x="807" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC">4 STRATEGY</text>
-    <text x="807" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6">GO · ZEN · local</text>
-    <path d="M902 163 H932" stroke="#D4A574" stroke-opacity="0.35" stroke-width="1.2"/><path d="M928 159 l6 4 -6 4z" fill="#D4A574"/>
-    <rect x="938" y="120" width="182" height="86" rx="10" fill="#111722" stroke="#D4A574" stroke-opacity="0.4"/>
-    <text x="1029" y="158" text-anchor="middle" font-size="13" fill="#E8E4DC">5 ASK APOLLO</text>
-    <text x="1029" y="180" text-anchor="middle" font-size="8.5" fill="#8A93A6">plan · walk · report</text>
-    
-  <line x1="50" y1="240" x2="1150" y2="240" stroke="#D4A574" stroke-opacity="0.12"/>
-  <text x="50" y="270" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#8A93A6">OLYMPUS v0.1.43 · README · quick start</text>
-  <text x="1150" y="270" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.43</text>
+  <text x="50" y="76" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#9BA4B5">from a verified download to the first walk</text>
+
+  <rect x="50" y="112" width="230" height="100" rx="12" fill="#0D1322" stroke="#1D2740"/>
+  <text x="66" y="146" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#D4A574" letter-spacing="1.5">01</text>
+  <text x="66" y="174" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#DDE2E9">Download</text>
+  <text x="66" y="194" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#9BA4B5">AppImage · SHA-256</text>
+  <path d="M288 162 H316" stroke="#D4A574" stroke-opacity=".35" stroke-width="1.2"/><path d="M312 158 l6 4 -6 4z" fill="#D4A574"/>
+
+  <rect x="324" y="112" width="230" height="100" rx="12" fill="#0D1322" stroke="#1D2740"/>
+  <text x="340" y="146" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#D4A574" letter-spacing="1.5">02</text>
+  <text x="340" y="174" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#DDE2E9">Install</text>
+  <text x="340" y="194" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#9BA4B5">chmod +x · run</text>
+  <path d="M562 162 H590" stroke="#D4A574" stroke-opacity=".35" stroke-width="1.2"/><path d="M586 158 l6 4 -6 4z" fill="#D4A574"/>
+
+  <rect x="598" y="112" width="230" height="100" rx="12" fill="#0D1322" stroke="#6BAEB5" stroke-opacity=".55"/>
+  <text x="614" y="146" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#6BAEB5" letter-spacing="1.5">03</text>
+  <text x="614" y="174" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#DDE2E9">Connect</text>
+  <text x="614" y="194" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#9BA4B5">olympus opencode · /connect</text>
+  <path d="M836 162 H864" stroke="#D4A574" stroke-opacity=".35" stroke-width="1.2"/><path d="M860 158 l6 4 -6 4z" fill="#D4A574"/>
+
+  <rect x="872" y="112" width="230" height="100" rx="12" fill="#0D1322" stroke="#D4A574" stroke-opacity=".55"/>
+  <text x="888" y="146" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#D4A574" letter-spacing="1.5">04</text>
+  <text x="888" y="174" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#DDE2E9">Open OLYMPUS</text>
+  <text x="888" y="194" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#9BA4B5">close OpenCode · plan</text>
+
+  <line x1="50" y1="246" x2="1150" y2="246" stroke="#D4A574" stroke-opacity=".14"/>
+  <text x="50" y="274" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#9BA4B5">OLYMPUS v0.1.43 · README · quick start</text>
+  <text x="1150" y="274" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#D4A574">v0.1.43</text>
 </svg>

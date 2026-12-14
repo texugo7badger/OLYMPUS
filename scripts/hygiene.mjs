@@ -47,7 +47,11 @@ let failed = 0;
 const results = [];
 for (const c of checks) {
   const started = Date.now();
-  const r = spawnSync(c.cmd, c.args, { cwd: c.cwd || ROOT, encoding: 'utf-8', timeout: c.name === 'battery' ? 3_600_000 : 600_000 });
+  // npm run exports npm_config_* vars; a user-level allow-scripts value makes
+  // `npm audit` exit 1 with no output in npm 12. Audit gates need a clean env.
+  const env = { ...process.env };
+  delete env.npm_config_allow_scripts;
+  const r = spawnSync(c.cmd, c.args, { cwd: c.cwd || ROOT, encoding: 'utf-8', env, timeout: c.name === 'battery' ? 3_600_000 : 600_000 });
   const ok = r.status === 0;
   const secs = ((Date.now() - started) / 1000).toFixed(1);
   results.push({ name: c.name, ok, ms: Date.now() - started });

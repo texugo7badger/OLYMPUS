@@ -5,6 +5,14 @@
 
 Thanks for your interest in contributing to OLYMPUS! This guide covers the contribution workflow, code style, and how to add new demigods, skills, and MCPs.
 
+## Assets and dead code
+
+Screens, SVGs and flowcharts carry the current version and the current shell.
+A behavior/UI change updates the affected asset in the same PR. Before
+deleting an asset or export, `git grep` every reference; the same change
+removes the dead file. `npm run docs:regen` and `npm run docs:check` keep the
+version stamps honest.
+
 ## Brand and icons
 
 The canonical mark is `public/logo.svg` (flat gold peak, two rings, three
