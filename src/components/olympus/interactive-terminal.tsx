@@ -2524,12 +2524,10 @@ export default function InteractiveTerminal({ project = null, active = true, com
       localStorage.setItem(`olympus-chat-cleared:${conversationIdRef.current}`, JSON.stringify(messages.slice(-200).map(durableMessage)));
     } catch { /* the clear still works */ }
     suppressPersistRef.current = true;
-    setMessages([{
-      id: `clear-${Date.now()}`,
-      type: 'system' as const,
-      text: 'Chat view cleared — the conversation and model context are preserved. Reload restores the stored transcript.',
-      ts: new Date().toISOString(),
-    }]);
+    // Cosmetic clear: keep the view genuinely empty (no stray notice line).
+    // The empty state with the intent prompt is the only thing left on screen;
+    // the stored transcript and the model context stay untouched on disk.
+    setMessages([]);
   }, [messages]);
 
   return (

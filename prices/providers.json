@@ -1,0 +1,371 @@
+{
+  "schema": "olympus-provider-registry/1",
+  "updatedAt": "2026-12-14T23:30:00.000Z",
+  "providers": [
+    {
+      "id": "go",
+      "label": "OpenCode Go (OpenCode)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "go",
+          "label": "OpenCode Go",
+          "priceUsd": 10,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://opencode.ai/docs/console/go/",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {},
+          "limits": {
+            "glm-5.3-flash": 60,
+            "glm-5.3": 200,
+            "glm-5.4": 15,
+            "kimi-k3.1-pro": 60,
+            "kimi-k3": 15,
+            "longcat-2.5": 60,
+            "step-5": 15,
+            "mimo-v2.6-flash": 60,
+            "mimo-v2.6-pro": 15,
+            "minimax-m3.1-flash": 20,
+            "minimax-m3": 60,
+            "qwen4-max": 15,
+            "qwen3.8-max": 15,
+            "qwen3.8-flash": 30,
+            "qwen3.7-plus": 60,
+            "deepseek-v4.1-flash": 100,
+            "deepseek-v4-pro": 15,
+            "hy4": 60,
+            "hy4-flash": 100,
+            "hy4-preview": 30,
+            "hy3": 60,
+            "grok-4.7": 15,
+            "gpt-6-luna": 15,
+            "gpt-5.6-luna": 15,
+            "claude-haiku-5-5": 15,
+            "gemini-4-argon": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "go_plus",
+      "label": "OpenCode Go Plus (OpenCode)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "go_plus",
+          "label": "OpenCode Go Plus",
+          "priceUsd": 40,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://opencode.ai/docs/console/go/",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {},
+          "limits": {
+            "glm-5.3-flash": 180,
+            "glm-5.3": 400,
+            "glm-5.4": 60,
+            "kimi-k3.1-pro": 120,
+            "kimi-k3": 60,
+            "longcat-2.5": 240,
+            "step-5": 60,
+            "mimo-v2.6-flash": 120,
+            "mimo-v2.6-pro": 60,
+            "minimax-m3.1-flash": 80,
+            "minimax-m3": 180,
+            "qwen4-max": 60,
+            "qwen3.8-max": 60,
+            "qwen3.8-flash": 90,
+            "qwen3.7-plus": 180,
+            "deepseek-v4.1-flash": 200,
+            "deepseek-v4-pro": 60,
+            "hy4": 240,
+            "hy4-flash": 200,
+            "hy4-preview": 120,
+            "hy3": 240,
+            "grok-4.7": 60,
+            "gpt-6-luna": 60,
+            "gpt-5.6-luna": 60,
+            "claude-haiku-5-5": 60,
+            "gemini-4-argon": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "go_teams",
+      "label": "OpenCode Go Teams (OpenCode)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "go_teams",
+          "label": "OpenCode Go Teams",
+          "priceUsd": 20,
+          "billingPeriod": "member",
+          "state": "estimated",
+          "source": {
+            "url": "https://opencode.ai/docs/console/go/",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {},
+          "limits": {
+            "glm-5.3-flash": 65,
+            "glm-5.3": 205,
+            "glm-5.4": 20,
+            "kimi-k3.1-pro": 65,
+            "kimi-k3": 20,
+            "longcat-2.5": 65,
+            "step-5": 20,
+            "mimo-v2.6-flash": 65,
+            "mimo-v2.6-pro": 20,
+            "minimax-m3.1-flash": 25,
+            "minimax-m3": 65,
+            "qwen4-max": 20,
+            "qwen3.8-max": 20,
+            "qwen3.8-flash": 35,
+            "qwen3.7-plus": 65,
+            "deepseek-v4.1-flash": 105,
+            "deepseek-v4-pro": 20,
+            "hy4": 65,
+            "hy4-flash": 105,
+            "hy4-preview": 35,
+            "hy3": 65,
+            "grok-4.7": 20,
+            "gpt-6-luna": 20,
+            "gpt-5.6-luna": 20,
+            "claude-haiku-5-5": 20,
+            "gemini-4-argon": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "zen",
+      "label": "OpenCode Zen / Console (OpenCode)",
+      "kind": "api",
+      "plans": [
+        {
+          "id": "zen",
+          "label": "OpenCode Zen / Console",
+          "priceUsd": 0,
+          "billingPeriod": "payg",
+          "state": "estimated",
+          "source": {
+            "url": "https://opencode.ai/docs/console/models/",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "chatgpt_plus",
+      "label": "ChatGPT Plus (OpenAI)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "chatgpt_plus",
+          "label": "ChatGPT Plus",
+          "priceUsd": 20,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://opencode.ai/docs/providers/",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "copilot_pro",
+      "label": "GitHub Copilot Pro (GitHub)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "copilot_pro",
+          "label": "GitHub Copilot Pro",
+          "priceUsd": 10,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://docs.github.com/en/copilot/get-started/plans",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "copilot_proplus",
+      "label": "GitHub Copilot Pro+ (GitHub)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "copilot_proplus",
+          "label": "GitHub Copilot Pro+",
+          "priceUsd": 39,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://docs.github.com/en/copilot/get-started/plans",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "glm",
+      "label": "GLM Coding Plan (Z.AI)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "glm",
+          "label": "GLM Coding Plan",
+          "priceUsd": 18,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://benchlm.ai/coding-plans",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "kimi",
+      "label": "Kimi Code (Moonshot AI)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "kimi",
+          "label": "Kimi Code",
+          "priceUsd": 19,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://benchlm.ai/coding-plans",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "minimax",
+      "label": "MiniMax M Plan (MiniMax)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "minimax",
+          "label": "MiniMax M Plan",
+          "priceUsd": 22,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://benchlm.ai/coding-plans",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "qwen",
+      "label": "Alibaba Coding Plan Pro (Alibaba)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "qwen",
+          "label": "Alibaba Coding Plan Pro",
+          "priceUsd": 50,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://benchlm.ai/coding-plans",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "claude_pro",
+      "label": "Claude Pro (Anthropic)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "claude_pro",
+          "label": "Claude Pro",
+          "priceUsd": 20,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://claude.com/pricing",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "claude_max",
+      "label": "Claude Max (Anthropic)",
+      "kind": "subscription",
+      "plans": [
+        {
+          "id": "claude_max",
+          "label": "Claude Max",
+          "priceUsd": 100,
+          "billingPeriod": "month",
+          "state": "estimated",
+          "source": {
+            "url": "https://claude.com/pricing",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "label": "Local runtime (Ollama / LM Studio / vLLM / llama.cpp)",
+      "kind": "local",
+      "plans": [
+        {
+          "id": "local",
+          "label": "Local runtime",
+          "priceUsd": 0,
+          "billingPeriod": "free",
+          "state": "estimated",
+          "source": {
+            "url": "https://opencode.ai/docs/providers/",
+            "fetchedAt": "2026-12-14T23:30:00.000Z",
+            "tag": "SOURCE"
+          },
+          "windows": {}
+        }
+      ]
+    }
+  ],
+  "hash": "sha256:ae47cec9c3647453f3ed485a381ccbfc441a21554a5cc56266e768e9f5cfe1f4"
+}

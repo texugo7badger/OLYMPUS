@@ -1,0 +1,4 @@
+rank,model,creator,license,score,state,input_price,output_price
+1,Claude Fable 5.2,Anthropic,Proprietary,93.3,supported,8,40
+2,GPT-6.3 Astra,OpenAI,Proprietary,93.1,estimated,8,40
+3,Mystery Model,Acme,Open,88.0,supported,1,2

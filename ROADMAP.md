@@ -1,11 +1,11 @@
 # OLYMPUS Roadmap
 
-**v0.1.44 is the current release** (2026-12-14) — Electron launch
-reliability: the window shows on boot, a 6-second watchdog forces show/center,
-and packaged icons resolve from `resources/next-standalone/public`. The
-minimal shell, six shared themes, pinned SHA-256 download and verified open
-data remain. Provider Registry moved to v0.1.45. Evidence: hygiene 13/13,
-battery 83/83, and a real window check on the release host.
+**v0.1.45 is the current release** (2026-12-14) — Shell 2.0: one fullscreen
+stage, a quiet dock, the brain in a box, a separate command box, the Market
+and the community reference link. F0 is closed and the clean-install contract
+holds. Evidence: F0 0 warnings · 24/24 menus at 3 levels · 390/768/1440/1920
+captured · clean install 10/61/0 · assets hash current · battery 83/83. The
+v0.1.46 provider foundation is in progress on `olympus/self/v0.1.46`.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and

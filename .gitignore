@@ -153,6 +153,9 @@ research/
 scripts/*.test.mjs
 !scripts/eta-model.test.mjs
 !scripts/mcp-run-manifest.test.mjs
+!scripts/provider-entitlement.test.mjs
+!scripts/leaderboard-ingest.test.mjs
+!scripts/mcp-security.test.mjs
 !scripts/night-shift.test.mjs
 !scripts/quick-edit.test.mjs
 !scripts/plan-balance.test.mjs
