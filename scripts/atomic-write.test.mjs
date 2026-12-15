@@ -142,5 +142,15 @@ let planState = null; try { planState = JSON.parse(fs.readFileSync(path.join(pla
 const planLeftovers = fs.readdirSync(planHome).filter((f) => f.includes('.tmp') || f.endsWith('.lock'));
 expect('A-9: concurrent writeGoPlan + syncPolicyHashToGoPlan keep valid JSON, policy hash and startedAt', planW.code === 0 && planS.code === 0 && Boolean(planState?.policy?.hash) && planState?.startedAt === '2026-12-01T00:00:00.000Z' && planLeftovers.length === 0, JSON.stringify({ exits: [planW.code, planS.code], planState, planLeftovers }));
 
+// A-10: lock timeout is fail-closed for BURN confirm (no state written)
+const { activateBurn, burnGuardFile } = await import('../src/lib/burn-guard.ts');
+const lockHome = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-atomic-lock-'));
+const burnLock = `${burnGuardFile(lockHome)}.lock`;
+fs.writeFileSync(burnLock, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }), { mode: 0o600 });
+const timedOutConfirm = activateBurn({ confirm: true }, { home: lockHome, root: ROOT, now: Date.now(), lockTimeoutMs: 80, lockRetryMs: 5 });
+const stateWritten = fs.existsSync(burnGuardFile(lockHome));
+fs.unlinkSync(burnLock);
+expect('A-10: busy lock → activateBurn fails closed (ok:false, no burn-guard.json written)', timedOutConfirm.ok === false && /could not persist BURN session/.test(String(timedOutConfirm.error)) && stateWritten === false, JSON.stringify({ result: timedOutConfirm, stateWritten }));
+
 console.log(failures === 0 ? '\natomic-write: all checks passed' : `\natomic-write: ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

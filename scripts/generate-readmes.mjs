@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Mission 3.0: a clean, landing-aligned mission with a Simple / Advanced toggle (Simple default), the three-level disclosure control removed, and the canonical animated brand mark.`;
+const LATEST = `v${VERSION} — Audit Closure + Decision Ledger & P1-2 Odometer: menu count fixed (11+12+1=24), append-only hash-chained decision ledger, read-only per-lap/per-hop odometer, shortcut/mode/lock hardening.`;
 
 const T = {
   en: {

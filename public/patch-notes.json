@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T23:10:46Z",
-  "current": "0.1.50",
+  "updatedAt": "2026-12-14T23:58:36Z",
+  "current": "0.1.51",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.51",
+      "date": "2026-12-15",
+      "title": "Audit Closure + Decision Ledger + P1-2 Odometer",
+      "highlights": [
+        "Audit closure: menu-audit now counts from the deduped map (11 guide + 12 panes + 1 modal = 24) and fails on mismatch; m shortcut ignores contenteditable/modifiers; invalid oly_mode falls back to Simple; explicit win32 dir-fsync guard; busy lock fails closed for BURN confirm.",
+        "Hash-chained Decision Ledger (olympus.decision-ledger/1): append-only JSONL 0600 under lock, canonical SHA-256 chain, tamper/order detection, safe fields only; guardedModelForGod and policy/BURN actions record decisions; read-only GET /api/olympus/ledger/decisions.",
+        "P1-2 per-lap odometer (olympus-odometer/1): pure cycle window from hop telemetry, MEASURED total spend from ledger in window, per-hop allocation by token share tagged DESIGN-MATH, no-token hops null, no telemetry = null spend; read-only GET /api/olympus/odometer?slug= with safe slug and auth.",
+        "Kernel frozen (walker/gates/P1-2/cost-caps untouched); mission roadmap: v0.1.52 visible-thinking in Simple/Advanced modes, v0.1.53 C6 narrative/checkpoints."
+      ]
+    },
     {
       "version": "0.1.50",
       "date": "2026-12-14",

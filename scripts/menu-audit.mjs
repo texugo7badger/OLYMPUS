@@ -78,14 +78,23 @@ if (shortcutBlock) {
   for (const id of guideViews) if (!ord.includes(id)) warnings.push(`guide view ${id} has no number-key shortcut`);
 }
 
+// v0.1.51 — count from the deduped actual map. `settings` is matched by the
+// pane regex and also declared as the modal, so summing raw regex arrays
+// reported 13 panes + 1 modal while the manifest had 12 panes + 1 modal.
+const countBy = (surface, kind) => [...actual.values()].filter((x) => x.surface === surface && x.kind === kind).length;
+const counts = {
+  guide_views: countBy('guide', 'view'),
+  app_panes: countBy('app', 'pane'),
+  app_modals: countBy('app', 'modal'),
+  manifest_items: declared.size,
+};
+if (counts.guide_views + counts.app_panes + counts.app_modals !== counts.manifest_items) {
+  problems.push(`count mismatch: ${counts.guide_views}+${counts.app_panes}+${counts.app_modals} != manifest ${counts.manifest_items}`);
+}
+
 const summary = {
   ok: problems.length === 0,
-  counts: {
-    guide_views: guideViews.length,
-    app_panes: appPanes.length,
-    app_modals: appModal.length,
-    manifest_items: declared.size,
-  },
+  counts,
   problems,
   warnings,
 };

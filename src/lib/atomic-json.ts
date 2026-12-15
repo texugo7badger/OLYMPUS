@@ -32,12 +32,14 @@ export interface AtomicWriteOptions {
 let tmpSeq = 0;
 
 function fsyncDirectory(dir: string): void {
+  // v0.1.51 — directory fsync is POSIX-only; skip explicitly on Windows.
+  if (process.platform === 'win32') return;
   let fd: number | null = null;
   try {
     fd = fs.openSync(dir, 'r');
     fs.fsyncSync(fd);
   } catch {
-    /* Windows / filesystems that do not support dir fsync */
+    /* filesystems that do not support dir fsync */
   } finally {
     if (fd !== null) {
       try { fs.closeSync(fd); } catch { /* ignore */ }

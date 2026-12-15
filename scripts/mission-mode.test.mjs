@@ -75,5 +75,9 @@ expect('M-9: mission view count/nav preserved (11 views)', guide.data.road.lengt
 const badItems = (manifest.items || []).filter((it) => it.defaultMode !== 'simple' || !Array.isArray(it.modes) || it.modes.join(',') !== 'simple,advanced' || 'disclosure' in it);
 expect('M-10: menu manifest declares modes simple/advanced (no disclosure field)', badItems.length === 0 && !('disclosure' in manifest) && /modes simple,advanced/.test(audit) && /must open in simple mode/.test(audit), JSON.stringify(badItems.slice(0, 2)));
 
+// M-11/M-12 (v0.1.51 audit closure): shortcut guards + invalid storage fallback
+expect('M-11: keyboard shortcut ignores contenteditable and modifier combos (m)', /e\.target\.isContentEditable/.test(shell) && /if\(\(e\.key==="m"\|\|e\.key==="M"\)&&!e\.ctrlKey&&!e\.metaKey&&!e\.altKey\)/.test(shell), 'shortcut guard missing');
+expect('M-12: invalid oly_mode storage falls back to Simple and setMode normalizes', /m=\(sm==="advanced"\|\|sm==="simple"\)\?sm:\(U\.mode==="advanced"\?"advanced":"simple"\)/.test(shell) && /function setMode\(m\)\{m=m==="advanced"\?"advanced":"simple"/.test(shell), 'mode fallback missing');
+
 console.log(failures === 0 ? '\nmission-mode: all checks passed' : `\nmission-mode: ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

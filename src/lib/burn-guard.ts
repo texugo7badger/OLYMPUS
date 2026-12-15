@@ -58,6 +58,16 @@ export interface BurnGuardOptions {
   root?: string;
   now?: number;
   policy?: BurnPolicyConfig;
+  /** v0.1.51 — lock patience override (tests use a short fail-closed probe). */
+  lockTimeoutMs?: number;
+  lockRetryMs?: number;
+}
+
+function lockOptions(opts: BurnGuardOptions): { timeoutMs?: number; retryMs?: number } {
+  return {
+    ...(typeof opts.lockTimeoutMs === 'number' ? { timeoutMs: opts.lockTimeoutMs } : {}),
+    ...(typeof opts.lockRetryMs === 'number' ? { retryMs: opts.lockRetryMs } : {}),
+  };
 }
 
 export function burnGuardFile(home?: string): string {
@@ -233,7 +243,7 @@ export function activateBurn(
       };
       writeState(state, opts);
       return { ok: true, status: burnGuardStatus(now, opts) };
-    });
+    }, lockOptions(opts));
   } catch (e: any) {
     return { ok: false, error: `could not persist BURN session: ${e?.message || e}` };
   }
@@ -256,7 +266,7 @@ export function deactivateBurn(opts: BurnGuardOptions = {}): BurnGuardStatus {
     };
     writeState(next, opts);
     return burnGuardStatus(now, opts);
-  });
+  }, lockOptions(opts));
 }
 
 /** Kill switch: end any active session and refuse new activations. */
@@ -276,7 +286,7 @@ export function killBurn(opts: BurnGuardOptions = {}): BurnGuardStatus {
     };
     writeState(next, opts);
     return burnGuardStatus(now, opts);
-  });
+  }, lockOptions(opts));
 }
 
 /** Explicit reset of the kill switch (does not activate BURN). */
@@ -296,7 +306,7 @@ export function resetBurnKillSwitch(opts: BurnGuardOptions = {}): BurnGuardStatu
     };
     writeState(next, opts);
     return burnGuardStatus(now, opts);
-  });
+  }, lockOptions(opts));
 }
 
 /** Resolve the effective strategy for display/runtime: aliases normalize; a

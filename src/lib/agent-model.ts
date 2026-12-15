@@ -27,6 +27,7 @@ import { loadProviderRegistry } from './provider-registry';
 import { evaluateEntitlements } from './entitlement-ledger';
 import { evaluateCurrentBudgetBroker } from './budget-broker';
 import { checkCostCaps } from './cost-caps';
+import { appendDecision, routerDecisionLedgerInput } from './decision-ledger';
 
 export const VERIFIED_GO_FALLBACK = 'opencode-go/deepseek-v4.1-flash';
 
@@ -135,6 +136,14 @@ export function routeGodModel(
 export function guardedModelForGod(god: string, requested?: string | null): string | null {
   const decision = routeGodModel(god, requested);
   if (!decision) return null;
+  // v0.1.51 — every routing decision is recorded in the hash-chained ledger
+  // (safe fields only; failures are non-fatal). Disable with OLYMPUS_DECISION_LEDGER=0.
+  if (process.env.OLYMPUS_DECISION_LEDGER !== '0') {
+    try {
+      const decidedAt = Date.parse(decision.decidedAt);
+      appendDecision(routerDecisionLedgerInput(decision), { now: Number.isFinite(decidedAt) ? decidedAt : Date.now() });
+    } catch { /* ledger is evidence, never a blocker */ }
+  }
   if (decision.blocked || !decision.chosen) {
     console.warn(`[agent-model] no eligible lane for '${god}': ${decision.reason}`);
     return null;

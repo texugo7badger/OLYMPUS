@@ -2,6 +2,26 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.51] — 2026-12-15
+
+### Added — Audit closure, Decision Ledger and P1-2 per-lap odometer
+
+- **Audit closure (LOW-01 + hypotheses from v0.1.49/v0.1.50).**
+  - `scripts/menu-audit.mjs` now derives counts from the deduped `actual` map (`guide 11 views · app 12 panes + 1 modal · manifest 24`) and adds a failing integrity check `guide_views + app_panes + app_modals === manifest_items`. The old raw-array sum counted `settings` twice (13+1=25).
+  - Mission shortcut `m` ignores `contenteditable` targets and Ctrl/Meta/Alt combos; invalid `oly_mode` storage falls back to Simple; no disclosure control residue in the shell (tested in `mission-mode` M-11/M-12).
+  - `atomic-json.ts` has an explicit `win32` early return for directory fsync; `BurnGuardOptions` accepts a lock timeout override and a busy lock makes `activateBurn` fail closed (`ok:false`, no `burn-guard.json` written) — tested as `atomic-write` A-10.
+  - Source-verified: burn-guard has zero direct `writeFileSync` and all four mutators plus legacy migration lock; policy/go-usage/strategy-state use lock + atomic writes; preview/odometer/decisions routes use `requireReadAuth`; Electron local/tunnel bind is `127.0.0.1`, only explicit `lan` binds `0.0.0.0` (with token).
+- **Decision Ledger (`src/lib/decision-ledger.ts`).** Schema `olympus.decision-ledger/1`: append-only JSONL at `~/.olympus/decision-ledger.jsonl`, mode 0600, written under `withFileLock`, canonical sorted-key SHA-256 hash chain (`seq`, `prevHash`, `hash`). Editing, reordering, seq gaps and malformed lines are detected at a named seq. Only safe decision fields are stored (no prompts/keys/tokens). `guardedModelForGod` records router decisions (disable with `OLYMPUS_DECISION_LEDGER=0`); `/api/olympus/policy` records BURN confirm/refusal/stop/kill/reset. Read-only `GET /api/olympus/ledger/decisions` behind `requireReadAuth` returns verified chain metadata + latest entries (limit capped 500), no writes/secrets.
+- **P1-2 per-lap odometer (`src/lib/lap-odometer.ts`).** Schema `olympus-odometer/1`, pure core (`computeLapOdometer`, no fs/network/clock/random): cycle window = first hop start → last hop settle; total cycle spend = MEASURED sum of ledger `spend_estimated_usd` rows inside the window (USD canonical); per-hop allocation = token-share share of measured spend, tagged `DESIGN-MATH`; hops without tokens keep `allocatedSpendUsd=null`; no telemetry returns no cycle and `spendUsd=null` (never fake $0). Read-only `GET /api/olympus/odometer?slug=` uses safe slug resolution under `<vault>/02_Projects/<slug>` (rejects `..`/traversal) + `requireReadAuth`; reader strips prompts/reasoning/outputTail/session. No new UI/menu.
+- **Roadmap/docs.** `DTA.v0151`, `road v0.1.51` measured; visible-thinking moved to `v0.1.52` (Simple/Advanced modes), C6 narrative/checkpoints to `v0.1.53`; P1-2 odometer is delivered in v0.1.51. READMEs (8), AGENTS, patch notes, stable manifest, guide manifest, assets manifest updated.
+
+### Evidence
+
+- New suites: `decision-ledger.test.mjs` (10 checks: chain, tamper, order/gap, normalization, `guardedModelForGod` integration, route read-only/guard, absent ledger), `lap-odometer.test.mjs` (9 checks: cycle, measured totals, DESIGN-MATH allocation, no-token/unallocated, grace, order independence, privacy strip, route guard), `audit-closure.test.mjs` (6 checks: menu count, atomic win32/timeout, writers locked, route/bind guards, mission shortcut/mode/no-residue).
+- Extended: `atomic-write` A-10 (busy lock fail-closed), `mission-mode` M-11/M-12.
+- `menu-audit`: `guide 11 views · app 12 panes + 1 modal · manifest 24` PASS. Battery: **96 PASS / 0 FAIL / 0 SKIP (declared) of 96**; `hygiene` 13/13; `f0:check` green; kernel (`walker.ts`, gates, P1-2 library, `cost-caps.ts`) untouched.
+- Honest limits: per-hop odometer cost is an allocation (`DESIGN-MATH`), only cycle totals are `MEASURED`; odometer reads the local ledger/telemetry, not provider invoices; Decision Ledger read API returns the latest 1000 for chain checks (huge ledgers beyond that are truncated for verification).
+
 ## [v0.1.50] — 2026-12-14
 
 ### Added — Mission 3.0: Simple/Advanced and clean redesign

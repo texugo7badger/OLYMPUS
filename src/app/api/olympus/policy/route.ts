@@ -32,9 +32,23 @@ import {
   resetBurnKillSwitch,
 } from '@/lib/burn-guard';
 import { readStrategyState, writeStrategyState } from '@/lib/strategy-state';
+import { appendDecision } from '@/lib/decision-ledger';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+function recordBurn(action: string, status: { allowed: boolean; blockedReason: string | null } | null): void {
+  try {
+    appendDecision({
+      kind: 'burn',
+      strategy: 'go-ultra',
+      chosen: status?.allowed ? 'go-ultra' : null,
+      blocked: !status?.allowed,
+      reason: status?.blockedReason ? `${action}:${status.blockedReason}` : action,
+      evidenceTags: ['MEASURED'],
+    });
+  } catch { /* ledger is evidence, never a blocker */ }
+}
 
 function fallbackStrategyStateFromBurn(): void {
   try {
@@ -100,27 +114,33 @@ export async function POST(req: NextRequest) {
         confirmedBy: body?.confirmedBy,
       });
       if (!result.ok) {
+        const status = burnGuardStatus();
+        recordBurn('burn-confirm-refused', status);
         return NextResponse.json({
           ok: false,
           code: 'BURN_CONFIRM_REQUIRED',
           error: result.error,
-          burn: burnGuardStatus(),
+          burn: status,
         }, { status: body?.confirm === true ? 409 : 403, headers: NO_CACHE_HEADERS });
       }
+      recordBurn('burn-confirm', result.status ?? null);
       return NextResponse.json({ ok: true, burn: result.status }, { headers: NO_CACHE_HEADERS });
     }
     if (action === 'burn-stop') {
       const burn = deactivateBurn();
       fallbackStrategyStateFromBurn();
+      recordBurn('burn-stop', burn);
       return NextResponse.json({ ok: true, burn }, { headers: NO_CACHE_HEADERS });
     }
     if (action === 'burn-kill') {
       const burn = killBurn();
       fallbackStrategyStateFromBurn();
+      recordBurn('burn-kill', burn);
       return NextResponse.json({ ok: true, burn }, { headers: NO_CACHE_HEADERS });
     }
     if (action === 'burn-reset-kill') {
       const burn = resetBurnKillSwitch();
+      recordBurn('burn-reset-kill', burn);
       return NextResponse.json({ ok: true, burn }, { headers: NO_CACHE_HEADERS });
     }
     if (action === 'hash-sync') {
