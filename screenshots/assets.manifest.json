@@ -1,11 +1,11 @@
 {
   "version": "v0.1.53",
-  "build_id": "e__AaXcLNnx1APaKeh4fm",
-  "captured_at": "2026-12-15T23:06:03.877Z",
+  "build_id": "Rs2Y08ZZxt4fzIHGZ-Uls",
+  "captured_at": "2026-12-15T23:17:07.407Z",
   "surface": "apollo",
   "width": 1920,
   "height": 1080,
-  "screen_sha256": "fead39ac34861ca509ad5a4957ad6d22c2ed9038f93ef5b7bfcd4b5eaf32c780",
+  "screen_sha256": "357826db553c1682fca64a617866bd95aca4d2160060192b8333084072361b6f",
   "files": {
     "public/header.svg": "f25f268b0a63bfac05d93faa9be250b603a6e1ce83e1b3f71caa6431d038fbf6",
     "public/diagrams/screens-en.svg": "538c016d6746f50d60103d4536f41671b70c72c22a84578964815cb949a1841e",
