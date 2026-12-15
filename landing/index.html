@@ -191,6 +191,13 @@ html[dir="rtl"] .hero .hg{direction:rtl}
 @media(max-width:1080px){.hd nav a:not(.btn){display:none}}@media(max-width:520px){.cmd code{white-space:pre-wrap;overflow-wrap:anywhere}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OLYMPUS","url":"https://olympus.7badger.com/","logo":"https://olympus.7badger.com/icon-512.png?v=4","image":"https://olympus.7badger.com/og.png?v=4","description":"OLYMPUS turns human intent into verified execution — inside a budget. Ten gods plan, dispatch and prove the work.","applicationCategory":"DeveloperApplication","operatingSystem":"Linux x86_64","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","sameAs":["https://github.com/texugo7badger/OLYMPUS"]}</script>
+<style>
+/* texugo — assinatura ASCII v1 (mesmo modelo e tamanho do 7badger) */
+.texugo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease-out, cubic-bezier(.2,.7,.2,1)); }
+.texugo-canvas.is-ready { opacity: 1; }
+html.chat-open .texugo-canvas { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .texugo-canvas { transition: none; } }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="peak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4A574"/><stop offset=".34" stop-color="#C4756A"/><stop offset=".68" stop-color="#9B7BAE"/><stop offset="1" stop-color="#6BAEB5"/></linearGradient></defs></svg>
@@ -394,5 +401,7 @@ buttons.forEach(b=>b.addEventListener('click',()=>setState(b.dataset.brainState)
 const compact=document.getElementById('brain-compact');if(compact)compact.addEventListener('click',()=>{setState('wise');if(note){note.dataset.i18n='brain_note_compact';const v=tr('brain_note_compact');if(v)note.textContent=v;setTimeout(()=>{if(note.dataset.i18n==='brain_note_compact'){note.dataset.i18n='brain_note_wise';const w=tr('brain_note_wise');if(w)note.textContent=w}},2600)}});
 })();
 </script>
+<canvas class="texugo-canvas" data-texugo-canvas aria-hidden="true"></canvas>
+<script src="/texugo.js" defer></script>
 </body>
 </html>

@@ -104,6 +104,7 @@ for (const [from, to] of [
   ['landing/orbit.svg', 'orbit.svg'],
   ['landing/install.svg', 'install.svg'],
   ['landing/olympus-loader.svg', 'olympus-loader.svg'],
+  ['landing/texugo.js', 'texugo.js'],
   ['landing/i18n.js', 'i18n.js'],
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],

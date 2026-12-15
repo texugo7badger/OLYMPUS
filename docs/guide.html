@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080B12">
 <script>try{var t=localStorage.getItem("oly_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://benchlm.ai; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://benchlm.ai; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>OLYMPUS · Mission Control</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4">
@@ -368,6 +368,13 @@ body.mode-simple footer h4:first-of-type,body.mode-simple footer h4:first-of-typ
   .hero-copy .word{font-size:26px}
   .tagline,.hero-copy .ht2{font-size:9.5px;letter-spacing:.04em;line-height:1.5}
 }
+</style>
+<style>
+/* texugo — assinatura ASCII v1 (mesmo modelo e tamanho do 7badger) */
+.texugo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease-out, cubic-bezier(.2,.7,.2,1)); }
+.texugo-canvas.is-ready { opacity: 1; }
+html.chat-open .texugo-canvas { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .texugo-canvas { transition: none; } }
 </style>
 </head>
 <body class="mode-simple">
@@ -1382,5 +1389,7 @@ setTimeout(function(){runAudit()},150)});
   document.body.appendChild(card);
 })();
 </script>
+<canvas class="texugo-canvas" data-texugo-canvas aria-hidden="true"></canvas>
+<script src="/texugo.js" defer></script>
 </body>
 </html>
