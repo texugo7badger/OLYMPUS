@@ -44,13 +44,6 @@ code{font:500 12px var(--mono);color:var(--gold2);background:var(--p);border:1px
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--ln);font:500 11px var(--mono);color:var(--fa);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 html[dir="rtl"] .top > a{transform:scaleX(-1);display:inline-block}
 </style>
-<style>
-/* texugo — assinatura ASCII v1 (mesmo modelo e tamanho do 7badger) */
-.texugo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease-out, cubic-bezier(.2,.7,.2,1)); }
-.texugo-canvas.is-ready { opacity: 1; }
-html.chat-open .texugo-canvas { opacity: 0 !important; }
-@media (prefers-reduced-motion: reduce) { .texugo-canvas { transition: none; } }
-</style>
 </head>
 <body>
 <div class="wrap">
@@ -73,7 +66,5 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <div class="foot"><span data-i18n="pv_updated">Last updated 2026-12-14</span><span><a href="/" data-i18n="pv_landing">Landing</a> · <a href="/mission/" data-i18n="pv_mission">Mission</a> · <a href="https://github.com/texugo7badger/OLYMPUS" rel="noopener" data-i18n="pv_github">GitHub</a></span></div>
 </div>
 <script src="/privacy-i18n.js"></script>
-<canvas class="texugo-canvas" data-texugo-canvas aria-hidden="true"></canvas>
-<script src="/texugo.js" defer></script>
 </body>
 </html>
