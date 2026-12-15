@@ -1,5 +1,7 @@
 # OLYMPUS Agents
 
+> **v0.1.52.** Visible Thinking is operational evidence only: intent, plan, budget, route, work, verify, outcome. `GET /api/olympus/visible-thinking?slug=…` uses read auth; optional `olympus-craft` tool `olympus_progress` takes `{slug,mode?}`. Scope by project, turn and campaign. Legacy plans provide declarations only. `npx tsx scripts/bench-history.mjs` reproduces the anonymized event baseline in Mission, not a campaign success rate. No matching ledger costs means unknown USD. Ledger verification covers the full chain; response caps are 500 via HTTP and 1,000 internally. Next: v0.1.53 checkpoints, v0.1.54 GPT-first Build B.
+
 ![The pantheon](public/diagrams/pantheon.svg)
 
 

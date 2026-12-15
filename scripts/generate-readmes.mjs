@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Audit Closure + Decision Ledger & P1-2 Odometer: menu count fixed (11+12+1=24), append-only hash-chained decision ledger, read-only per-lap/per-hop odometer, shortcut/mode/lock hardening.`;
+const LATEST = `v${VERSION} — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.`;
 
 const T = {
   en: {

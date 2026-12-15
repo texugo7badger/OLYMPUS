@@ -77,7 +77,7 @@ expect('P-11: the terminal drains high-priority mark items and focuses on demand
 expect('P-12: the action turn ceiling defaults to 30 min (was 15)', /n > 0 \? n : 30 \* 60_000/.test(action) && /OLYMPUS_MAX_RUNTIME_MS/.test(action), 'action default unchanged');
 expect('P-13: the session ceiling shares the 30-min default', /export const DEFAULT_MAX_RUNTIME_MS = 30 \* 60_000/.test(session) && !/opts\.maxRuntimeMs \?\? 10 \* 60_000/.test(session), 'session still 10 min');
 expect('P-14: the hop hard cap is 40 min and env-tunable', /OLYMPUS_HOP_HARD_CAP_MS/.test(hopProgress) && /n > 0 \? n : 40 \* 60_000/.test(hopProgress), 'hop cap unchanged');
-expect('P-15: reasoning is capped at 48 KB, not 8 KB, and the box is taller', /PRE_STEP_REASONING_MAX = 48 \* 1024/.test(session) && /max-h-\[26rem\]/.test(terminal) && !/max-h-48 overflow-y-auto custom-scroll/.test(terminal), 'thinking still cut');
+expect('P-15: internal buffer capped at 48 KB; terminal shows scoped progress instead of raw reasoning', /PRE_STEP_REASONING_MAX = 48 \* 1024/.test(session) && /<WalkProgress/.test(terminal) && !/message\.reasoning|appendReasoning/.test(terminal), 'terminal progress/privacy regression');
 
 // ── P-16..P-19: lane health is actionable ────────────────────────────────────
 expect('P-16: run-state names the blocked lanes', /blockedLanes: blocked\.slice\(0, 8\)/.test(runState) && /status: l\.status/.test(runState), 'count-only payload');

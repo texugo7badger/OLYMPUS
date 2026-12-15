@@ -2,6 +2,12 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.52] — 2026-12-15
+
+- Visible Thinking: seven operational stages, scoped by project, turn and campaign. Simple shows a summary; Advanced adds evidence. Legacy plans supply declarations only.
+- `olympus-craft` adds optional `olympus_progress` via the read-auth GET route. No dispatch. `npx tsx scripts/bench-history.mjs` reproduces the anonymous historical event aggregate for Mission.
+- The decision ledger recovers an incomplete last write under lock and refuses corrupt records. Project readers reject symlinks. Odometer allocations conserve micro-USD; no matching cost evidence means unknown. The time window can include other concurrent work.
+
 ## [v0.1.51] — 2026-12-15
 
 ### Added — Audit closure, Decision Ledger and P1-2 per-lap odometer
@@ -20,7 +26,7 @@ All notable changes to OLYMPUS are documented in this file.
 - New suites: `decision-ledger.test.mjs` (10 checks: chain, tamper, order/gap, normalization, `guardedModelForGod` integration, route read-only/guard, absent ledger), `lap-odometer.test.mjs` (9 checks: cycle, measured totals, DESIGN-MATH allocation, no-token/unallocated, grace, order independence, privacy strip, route guard), `audit-closure.test.mjs` (6 checks: menu count, atomic win32/timeout, writers locked, route/bind guards, mission shortcut/mode/no-residue).
 - Extended: `atomic-write` A-10 (busy lock fail-closed), `mission-mode` M-11/M-12.
 - `menu-audit`: `guide 11 views · app 12 panes + 1 modal · manifest 24` PASS. Battery: **96 PASS / 0 FAIL / 0 SKIP (declared) of 96**; `hygiene` 13/13; `f0:check` green; kernel (`walker.ts`, gates, P1-2 library, `cost-caps.ts`) untouched.
-- Honest limits: per-hop odometer cost is an allocation (`DESIGN-MATH`), only cycle totals are `MEASURED`; odometer reads the local ledger/telemetry, not provider invoices; Decision Ledger read API returns the latest 1000 for chain checks (huge ledgers beyond that are truncated for verification).
+- Honest limits: per-hop odometer cost is an allocation (`DESIGN-MATH`), only cycle totals are `MEASURED`; odometer reads the local ledger/telemetry, not provider invoices. The ledger verifies the full chain; returned entries are capped at 1,000 internally (including odometer decision counts) and 500 via HTTP.
 
 ## [v0.1.50] — 2026-12-14
 

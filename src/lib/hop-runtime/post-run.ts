@@ -174,6 +174,7 @@ import { appendGodInbox } from '@/lib/god-inbox';
 import { decideRecovery, applyRecovery, readRecoveries as readRecoveryRows } from './recovery';
 import { applyNextPlan, readNextPlan, stagePlanRewriteIfWalking } from './plan-generation';
 import { publishHopEvent } from './hop-events';
+import { planStages, publishVisibleStage } from '../visible-thinking-store';
 
 export const DISPATCH_PLAN_FILENAME = 'dispatch-plan.json';
 
@@ -202,7 +203,7 @@ function fmt(n: number | null | undefined): string {
   return typeof n === 'number' && Number.isFinite(n) ? String(n) : '?';
 }
 
-function bridgeEvent(ev: HopWalkEvent, laneRoot: string, send?: WalkSend, publishActivity?: boolean): void {
+function bridgeEvent(ev: HopWalkEvent, laneRoot: string, send?: WalkSend, publishActivity?: boolean, turnId?: string): void {
   // #120 (B6b): the POOL — the god's live model lane from the repo config.
   // WHO the god + WHERE the lane + WHICH pool: the three-part narration.
   const pool = resolveGodModelLane(ev.god);
@@ -256,6 +257,66 @@ function bridgeEvent(ev: HopWalkEvent, laneRoot: string, send?: WalkSend, publis
     error: ev.type === 'hop_parked' ? (ev.error ?? null) : null,
     errorClass: ev.type === 'hop_parked' ? (ev.errorClass ?? null) : null,
   });
+
+  // v0.1.52 — the visible-thinking lane. One safe event per stage boundary;
+  // never the prompt or the model's reasoning. The UI's Simple/Advanced modes
+  // render the same seven blocks.
+  if (publishActivity && campaignId) {
+    const base = {
+      project,
+      turnId,
+      campaignId,
+      ts,
+    } as const;
+    if (ev.type === 'hop_start') {
+      publishVisibleStage({
+        ...base,
+        stage: 'work',
+        status: 'active',
+        summary: 'A hop started.',
+        detail: [`Declared artifacts: ${ev.artifacts?.length ?? 0}`],
+        tags: ['SOURCE'],
+        ts,
+      });
+    } else if (ev.type === 'hop_done') {
+      const seconds = Math.round(ev.durationMs / 1000);
+      publishVisibleStage({
+        ...base,
+        stage: 'work',
+        status: 'done',
+        summary: `A hop completed in ${seconds}s.`,
+        detail: [`tokens: ${fmt(ev.tokensIn)} in / ${fmt(ev.tokensOut)} out`],
+        tags: ['MEASURED'],
+        ts,
+      });
+      publishVisibleStage({
+        ...base,
+        stage: 'verify',
+        status: 'done',
+        summary: 'The walker accepted the latest completed hop.',
+        detail: ['Source: hop_done after verifyHopDeterministic.'],
+        tags: ['MEASURED'],
+        ts,
+      });
+    } else if (ev.type === 'hop_parked') {
+      publishVisibleStage({
+        ...base,
+        stage: 'work',
+        status: 'blocked',
+        summary: 'A hop was parked.',
+        tags: ['MEASURED'],
+        ts,
+      });
+      publishVisibleStage({
+        ...base,
+        stage: 'verify',
+        status: ev.reason === 'verify-failed' ? 'blocked' : 'pending',
+        summary: ev.reason === 'verify-failed' ? 'Hop verification failed.' : 'No verification result for the parked hop.',
+        tags: ['MEASURED'],
+        ts,
+      });
+    }
+  }
 
   // #120 (B6d): the OPT-IN durable publish — the product flow opts in so
   // the hop states reach the activity feed (ANY terminal + the auditor can
@@ -368,6 +429,7 @@ export function recoverBlockedDependencies(laneRoot: string, plan: any): { ids: 
 }
 
 export async function maybeWalkThePlan(opts: {
+  turnId?: string;
   slug: string;
   laneRoot: string;
   /** The SSE bridge (the route's send). Omitted in fixtures that assert the return only. */
@@ -740,6 +802,13 @@ export async function maybeWalkThePlan(opts: {
     lane: opts.laneRoot,
     total: planHopCount(plan),
   });
+  // v0.1.52 — plan + budget blocks are emitted once at campaign start, from
+  // the declared plan (SOURCE: a ceiling, never an invoice).
+  const scope = {project: opts.slug, campaignId, turnId: opts.turnId};
+  if (opts.publishActivity && campaignId) {
+    for (const event of planStages(plan)) publishVisibleStage({...scope, ...event});
+    publishVisibleStage({...scope, stage:'outcome', status:'pending', summary:'Walk started. Awaiting results.', tags:['SOURCE']});
+  }
   let result: Awaited<ReturnType<typeof walkPlan>>;
   try {
     result = await walkPlan({
@@ -751,11 +820,12 @@ export async function maybeWalkThePlan(opts: {
       ...(opts.retryHopIds?.length ? { retryHopIds: opts.retryHopIds } : {}),
       campaignId: lock.ok ? lock.holder.campaignId : undefined,
       unattended: Boolean(opts.unattended || isHibernating()),
-      onEvent: (ev) => bridgeEvent(ev, opts.laneRoot, opts.send, opts.publishActivity),
+      onEvent: (ev) => bridgeEvent(ev, opts.laneRoot, opts.send, opts.publishActivity, opts.turnId),
     });
   } catch (e) {
     if (lockBeat) clearInterval(lockBeat);
     if (lock.ok) lock.release();
+    if (opts.publishActivity && campaignId) publishVisibleStage({...scope, stage:'outcome', status:'blocked', summary:'Walk refused.', tags:['SOURCE']});
     const msg = `the plan in '${opts.slug}' is invalid — the walk is refused: ${e instanceof Error ? e.message : String(e)}`;
     opts.send?.({ type: 'walk_summary', completed: 0, total: 0, parked: null, msg, ts: new Date().toISOString() });
     return { walked: false, reason: 'plan-invalid', completed: 0, total: 0, parked: null, summaryLine: msg };
@@ -778,6 +848,17 @@ export async function maybeWalkThePlan(opts: {
     completed,
     reason: parked?.reason ?? null,
   });
+  // v0.1.52 — the outcome block. Honest: a parked campaign never reads "done".
+  if (opts.publishActivity && campaignId) {
+    const done = completed === totalHops && totalHops > 0 && !parked;
+    publishVisibleStage({
+      ...scope,
+      stage: 'outcome',
+      status: done ? 'done' : 'blocked',
+      summary: `Walk ${done ? 'complete' : parked ? 'parked' : 'incomplete'}: ${completed}/${totalHops} hops completed.`,
+      tags: ['MEASURED', 'SOURCE'],
+    });
+  }
   // W-D3: the parked summary carries the projected remaining time — the
   // tasks sheet's critical-path model over the same lane artifacts.
   let projectedRemainingMs: number | undefined;

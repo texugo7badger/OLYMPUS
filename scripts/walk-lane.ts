@@ -52,6 +52,7 @@ async function main() {
   log(`start slug=${slug} lane=${laneRoot} pid=${process.pid}`);
   try {
     const walkOpts = {
+      turnId: process.env.OLYMPUS_VISIBLE_TURN,
       slug: slug!,
       laneRoot,
       unattended: true,

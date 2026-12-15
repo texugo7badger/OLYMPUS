@@ -153,6 +153,7 @@ export interface StartResult {
  * would refuse the second walk anyway — this fails earlier and cheaper).
  */
 export function startDetachedWalk(opts: {
+  turnId?: string;
   slug: string;
   laneRoot: string;
   autoResume?: boolean;
@@ -228,7 +229,7 @@ export function startDetachedWalk(opts: {
       cwd: root,
       detached: true,
       stdio: ['ignore', fd, fd],
-      env: { ...process.env, OLYMPUS_DETACHED_WALK: '1' },
+      env: { ...process.env, OLYMPUS_DETACHED_WALK: '1', OLYMPUS_VISIBLE_TURN: opts.turnId },
     });
   } catch (e: any) {
     try { fs.closeSync(fd); } catch { /* gone */ }

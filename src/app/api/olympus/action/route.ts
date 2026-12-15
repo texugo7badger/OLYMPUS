@@ -31,6 +31,7 @@ import { appendDesktopNotify, notifyText, readLanguage } from '@/lib/desktop-not
 import { isHibernating } from '@/lib/hibernation';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { guardedModelForGod } from '@/lib/agent-model';
+import { publishVisibleStage } from '@/lib/visible-thinking-store';
 import { projectModelForGod } from '@/lib/project-strategies';
 import { spendGuardBlockForProject } from '@/lib/spend-guard';
 // Warm OpenCode session manager — one persistent `opencode serve` per app
@@ -1050,14 +1051,20 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
       let progressTimer: ReturnType<typeof setInterval> | null = null;
       // W-U: the planner's turn text buffer (harvested when the write never lands).
       let turnTextBuf = '';
+      const scope = {project: opts.project ?? opts.intent?.slug, turnId: crypto.randomUUID()};
+      let walkOwnsOutcome = false;
 
       const send = (obj: any) => {
-        if (closed) return;
+        if (closed || obj?.type === 'reasoning') return;
         try { controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`)); } catch { closed = true; }
       };
 
       const finish = (code: number) => {
         if (closed) return;
+        if (opts.classification && !walkOwnsOutcome) publishVisibleStage({
+          ...scope, stage:'outcome', status:code === 0 ? 'done' : 'blocked', tags:['SOURCE'],
+          summary:code === 0 ? 'Turn ended. No walk result recorded.' : 'Turn stopped before a walk result.',
+        });
         clearTimeout(startupTimer);
         clearTimeout(maxRuntimeTimer);
         if (warmStallTimer) clearInterval(warmStallTimer);
@@ -1133,7 +1140,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
       // is ADVISORY. A raw probe refusal never aborts a turn whose guarded
       // model is a different, live lane (the false "GO auth disconnect").
       const probeAgent = opts.agent ?? 'apollo';
-      const probeModel = guardedModelForGod(probeAgent, resolveBurnModelForGod(probeAgent)) ?? undefined;
+      const probeModel = guardedModelForGod(probeAgent, costModel ?? resolveBurnModelForGod(probeAgent)) ?? undefined;
       void probeLane({ agent: probeAgent, model: probeModel }).then((r) => {
         if (closed || !r) return;
         if (!r.ok) {
@@ -1356,8 +1363,15 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // user sees in the 66s window (R-A).
         if (opts.classification) {
           const c = opts.classification;
+          publishVisibleStage({
+            ...scope, stage:'intent', status:'done', tags:['SOURCE'],
+            summary:`Classified as ${c.domain} · ${c.complexity}.`,
+            detail:[c.needsPlanning ? 'Planning requested.' : 'Direct response requested.'],
+          });
           send({
             type: 'classification',
+            turnId: scope.turnId,
+            project: scope.project,
             classification: c,
             ts: new Date().toISOString(),
           });
@@ -1427,7 +1441,16 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // for legacy callers with no project at all.
         const turnProject = opts.project ?? opts.intent?.slug ?? getActiveProjectSlug();
         const projectModel = turnProject ? projectModelForGod(turnProject, turnAgent) : null;
-        const turnModel = guardedModelForGod(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent));
+        const turnModel = guardedModelForGod(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent), decision => {
+          if (!opts.classification) return;
+          const blocked = decision.blocked || !decision.chosen;
+          const model = /^[\w.-]+\/[\w.-]+$/.test(decision.chosen ?? '') ? decision.chosen : 'configured lane';
+          publishVisibleStage({
+            ...scope, stage:'route', status:blocked ? 'blocked' : 'done', tags:['SOURCE'],
+            summary:blocked ? 'Router found no eligible lane.' : `Router selected ${model}${decision.degradation ? ' (fallback)' : ''}.`,
+            detail:[`Phase: ${decision.phase}`, `Decision: ${decision.reason.split(':')[0]}`],
+          });
+        });
         const result = await runWarmMessage({
           sessionId,
           text: opts.text,
@@ -1535,13 +1558,15 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
               // escape hatch while the soak proves the supervisor).
               const detached = process.env.OLYMPUS_WALK_INLINE === '1'
                 ? null
-                : startDetachedWalk({ slug: opts.intent.slug, laneRoot });
+                : startDetachedWalk({ slug: opts.intent.slug, laneRoot, turnId: scope.turnId });
               if (detached?.ok) {
+                walkOwnsOutcome = true;
                 send({ type: 'log', msg: `Walk detached (pid ${detached.pid}) — it survives this window; follow the hops in God Intelligence.`, ts: new Date().toISOString() });
               } else if (detached && !detached.ok) {
                 send({ type: 'log', msg: `Detached start failed (${detached.reason}) — walking inline.`, ts: new Date().toISOString() });
               }
               const walk = detached?.ok ? null : await maybeWalkThePlan({
+                turnId: scope.turnId,
                 slug: opts.intent.slug, laneRoot, send, sessionId: opts.conversationId, publishActivity: true,
                 unattended: opts.unattended === true,
                 expectPlan: opts.classification?.needsPlanning === true,
@@ -1578,6 +1603,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
               // preview so the panel goes green on the SAME run, never
               // only on the second prompt.
               if (walk?.walked) {
+                walkOwnsOutcome = true;
                 try {
                   const t2 = await maybeStartDevServer(opts.intent.slug, laneRoot);
                   if (t2.triggered) {

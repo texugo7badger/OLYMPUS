@@ -23,6 +23,15 @@ import { withFileLock } from './atomic-json';
 export const DECISION_LEDGER_SCHEMA = 'olympus.decision-ledger/1';
 export type DecisionKind = 'router' | 'broker' | 'burn' | 'policy' | 'odometer' | 'gate';
 
+/** Fail closed when the stored ledger is corrupt in the MIDDLE of the chain. */
+export class DecisionLedgerCorruptError extends Error {
+  readonly code = 'DECISION_LEDGER_CORRUPT';
+  constructor(message: string) {
+    super(message);
+    this.name = 'DecisionLedgerCorruptError';
+  }
+}
+
 export interface DecisionDegradation {
   from: string | null;
   to: string;
@@ -161,7 +170,8 @@ export function normalizeDecisionInput(input: DecisionInput): DecisionInput {
 
 function normalizeEntryForVerify(raw: any): { entry: Omit<DecisionEntry, 'hash'>; hash: string; ok: boolean } | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const seq = Number(raw.seq);
+  const seq = raw.seq;
+  if (raw.schema !== DECISION_LEDGER_SCHEMA) return null;
   const ts = raw.ts;
   const kind = raw.kind;
   const hash = raw.hash;
@@ -185,6 +195,7 @@ function normalizeEntryForVerify(raw: any): { entry: Omit<DecisionEntry, 'hash'>
     evidenceTags: Array.isArray(raw.evidenceTags) ? raw.evidenceTags.map(String) : [],
     prevHash: raw.prevHash,
   };
+  if (canonicalDecisionJson(raw) !== canonicalDecisionJson({ ...decisionBody(entry), hash })) return null;
   return { entry, hash, ok: true };
 }
 
@@ -214,12 +225,18 @@ export function verifyDecisionChain(entries: DecisionEntry[]): { valid: boolean;
   return { valid: true, brokenSeq: null, reason: null, tailHash: prevHash };
 }
 
+function readLedgerText(file: string): string {
+  try { return fs.readFileSync(file, 'utf8'); } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return '';
+    throw e;
+  }
+}
+
 function readValidLines(file: string): { entries: DecisionEntry[]; invalidLines: number; totalLines: number } {
   const entries: DecisionEntry[] = [];
   let invalidLines = 0;
   let totalLines = 0;
-  let raw = '';
-  try { raw = fs.readFileSync(file, 'utf-8'); } catch { return { entries, invalidLines, totalLines }; }
+  const raw = readLedgerText(file);
   for (const line of raw.split('\n')) {
     if (!line.trim()) continue;
     totalLines++;
@@ -235,6 +252,60 @@ function readValidLines(file: string): { entries: DecisionEntry[]; invalidLines:
   return { entries, invalidLines, totalLines };
 }
 
+interface LedgerAppendScan {
+  prev: DecisionEntry | null;
+  /** Byte offset to truncate a torn/invalid TAIL, or null when healthy. */
+  truncateAt: number | null;
+  /** True when the last valid line is missing its newline terminator. */
+  needsSeparator: boolean;
+}
+
+/**
+ * Scan the stored lines for append. A crash can leave a torn final line; that
+ * tail is removed before the next append (the audit's residual MED). A bad
+ * line BEFORE a later valid line is real corruption and fails closed — never
+ * silently re-chain a ledger that an editor or attacker broke.
+ */
+function scanForAppend(raw: string): LedgerAppendScan {
+  if (!raw) return { prev: null, truncateAt: null, needsSeparator: false };
+  let offset = 0;
+  let prev: DecisionEntry | null = null;
+  const segments = raw.split(/(?<=\n)/);
+  for (const segment of segments) {
+    const start = offset;
+    offset += segment.length;
+    const hasNewline = segment.endsWith('\n');
+    const line = hasNewline ? segment.slice(0, -1) : segment;
+    if (!line.trim()) continue;
+    let valid: { entry: DecisionEntry } | null = null;
+    try {
+      const parsed = JSON.parse(line);
+      const normalized = normalizeEntryForVerify(parsed);
+      if (normalized) valid = { entry: { ...normalized.entry, hash: normalized.hash } };
+    } catch {
+      // The writer emits JSON objects. Never discard a complete record,
+      // terminated garbage, or any part of a broken prefix.
+      if (!hasNewline && line.startsWith('{') && !line.trimEnd().endsWith('}')) {
+        return { prev, truncateAt: Buffer.byteLength(raw.slice(0, start)), needsSeparator: false };
+      }
+    }
+    if (!valid) {
+      throw new DecisionLedgerCorruptError(`invalid decision ledger record at offset ${start}`);
+    }
+    const entry = valid.entry;
+    const expectedSeq = (prev?.seq ?? 0) + 1;
+    const prevHash = prev?.hash ?? '';
+    if (entry.seq !== expectedSeq || entry.prevHash !== prevHash) {
+      throw new DecisionLedgerCorruptError(`decision ledger chain is broken at seq ${entry.seq}`);
+    }
+    if (hashDecisionEntry(entry, prevHash) !== entry.hash) {
+      throw new DecisionLedgerCorruptError(`decision ledger hash mismatch at seq ${entry.seq}`);
+    }
+    prev = entry;
+  }
+  return { prev, truncateAt: null, needsSeparator: !raw.endsWith('\n') };
+}
+
 /** Append one entry under lock; hash chains to the last valid stored line. */
 export function appendDecision(input: DecisionInput, opts: DecisionAppendOptions = {}): DecisionEntry {
   const file = opts.file || decisionLedgerFile(opts.home);
@@ -243,17 +314,20 @@ export function appendDecision(input: DecisionInput, opts: DecisionAppendOptions
   fs.mkdirSync(path.dirname(file), { recursive: true });
   return withFileLock(`${file}.lock`, () => {
     let prevEntry: DecisionEntry | null = null;
-    try {
-      const raw = fs.readFileSync(file, 'utf-8');
-      const lines = raw.split('\n').filter((l) => l.trim());
-      for (let i = lines.length - 1; i >= 0; i--) {
+    let needsSeparator = false;
+    const raw = readLedgerText(file);
+    if (raw) {
+      const scan = scanForAppend(raw);
+      prevEntry = scan.prev;
+      needsSeparator = scan.needsSeparator;
+      if (scan.truncateAt !== null) {
+        fs.truncateSync(file, scan.truncateAt);
         try {
-          const parsed = JSON.parse(lines[i]);
-          const n = normalizeEntryForVerify(parsed);
-          if (n) { prevEntry = { ...n.entry, hash: n.hash }; break; }
-        } catch { /* skip torn/corrupt tail line */ }
+          const fd = fs.openSync(file, 'r+');
+          try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+        } catch { /* best effort */ }
       }
-    } catch { /* first entry */ }
+    }
     const prevHash = prevEntry?.hash ?? '';
     const seq = (prevEntry?.seq ?? 0) + 1;
     const body = decisionBody({
@@ -273,7 +347,7 @@ export function appendDecision(input: DecisionInput, opts: DecisionAppendOptions
     });
     const hash = hashDecisionEntry(body, prevHash);
     const entry: DecisionEntry = { ...body, hash };
-    fs.appendFileSync(file, JSON.stringify(entry) + '\n', { encoding: 'utf8', mode: 0o600 });
+    fs.appendFileSync(file, `${needsSeparator ? '\n' : ''}${JSON.stringify(entry)}\n`, { encoding: 'utf8', mode: 0o600 });
     try { fs.chmodSync(file, 0o600); } catch { /* Windows */ }
     return entry;
   });
@@ -285,7 +359,7 @@ export function readDecisionLedger(opts: { home?: string; file?: string; limit?:
   const { entries, invalidLines } = readValidLines(file);
   const chain = verifyDecisionChain(entries);
   const limitRaw = Number(opts.limit);
-  const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(1000, Math.floor(limitRaw)) : 100;
+  const limit = Number.isFinite(limitRaw) && limitRaw >= 1 ? Math.min(1000, Math.floor(limitRaw)) : 100;
   return {
     schema: DECISION_LEDGER_SCHEMA,
     count: entries.length,

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.51 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.52 · README.zh.md</sub>
 
-> **v0.1.51 — Audit Closure + Decision Ledger & P1-2 Odometer: menu count fixed (11+12+1=24), append-only hash-chained decision ledger, read-only per-lap/per-hop odometer, shortcut/mode/lock hardening.**
+> **v0.1.52 — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.**
 >
 > [打开活的指南 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 最新版本
 
-**v0.1.51 — Audit Closure + Decision Ledger & P1-2 Odometer: menu count fixed (11+12+1=24), append-only hash-chained decision ledger, read-only per-lap/per-hop odometer, shortcut/mode/lock hardening.**
+**v0.1.52 — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.**
 
 **模式：** ECO（默认）· BALANCED · BURN。BURN 需明确确认、按会话启用，由 `olympus.json` 守护且绝不绕过支出上限。干净安装包含 0 个 MCP 和 0 个技能，工具从 Market 延迟按需安装。
 
@@ -77,7 +77,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 测试与证据
 
-**96 PASS / 0 FAIL / 0 declared skip across 96 suites**
+**97 PASS / 0 FAIL / 0 declared skip across 97 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

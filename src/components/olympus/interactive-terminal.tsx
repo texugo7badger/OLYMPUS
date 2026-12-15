@@ -15,6 +15,7 @@ import { marked } from 'marked';
 import { marksPrompt, type PreviewMark } from '@/lib/marks-format';
 import { useOlympus, type ProjectNote } from '@/lib/olympus-store';
 import { useLanguage, t, getLanguage } from '@/lib/i18n';
+import { WalkProgress } from './walk-progress';
 import { speakAs, voiceEnabled } from '@/lib/voice';
 import { unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
 import { cn } from '@/lib/utils';
@@ -53,10 +54,6 @@ import { ToolFrame } from './tool-frame';
 
 const GOD_COLOR = 'var(--olympus-gold)';
 
-// #195: reasoning deltas are buffered in a ref and flushed to the open
-// thinking line at most every REASONING_FLUSH_MS — a reasoning-heavy
-// stream never re-renders the messages array per token anymore.
-const REASONING_FLUSH_MS = 150;
 // #195: auto-scroll is throttled to ~250ms and only fires while the
 // user is near the bottom (within NEAR_BOTTOM_PX of the end).
 const AUTO_SCROLL_MS = 250;
@@ -373,10 +370,6 @@ interface ChatMessage {
    *  one-liner, to derive an M/A badge and a change preview. */
   toolName?: string;
   toolInput?: any;
-  /** Accumulated reasoning tokens (4.1.2) — streamed into the open thinking
-   *  message by the `reasoning` SSE event; rendered by ThinkingMessage's
-   *  expandable block. Ephemeral: gone when the turn ends. */
-  reasoning?: string;
   /** #185: a demigod's own stream block (child-session text/tools). */
   demigod?: string;
   streaming?: boolean;
@@ -427,6 +420,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
   const setSurface = useOlympus((s) => s.setSurface);
   const activeProject = project ?? storeProject;
   const projectSlug = activeProject?.slug ?? null;
+  const [trace, setTrace] = useState<{project:string; turnId:string} | null>(null);
   // v0.1.30 — per-hop model truth: the delegation line names the project model.
   const [projectModels, setProjectModels] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -715,39 +709,8 @@ export default function InteractiveTerminal({ project = null, active = true, com
   // semantic we want — it means "the run has not finished yet".
   const thinkingOpenRef = useRef(false);
 
-  // #195: the live reasoning accumulator — deltas land here (zero render),
-  // and flushReasoning folds them into the open thinking line on a timer.
-  const reasoningBufRef = useRef('');
-  const reasoningFlushTRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // #195: flush the buffered reasoning into the open thinking line. Only the
-  // LAST row is touched (slice + replace), so old rows keep referential
-  // identity and their memoized renderers skip.
-  const flushReasoning = useCallback(() => {
-    reasoningFlushTRef.current = null;
-    const text = reasoningBufRef.current;
-    if (!text) return;
-    reasoningBufRef.current = '';
-    setMessages(prev => {
-      const last = prev[prev.length - 1];
-      if (last && last.type === 'thinking') {
-        const next = prev.slice();
-        next[next.length - 1] = { ...last, reasoning: (last.reasoning || '') + text };
-        return next;
-      }
-      return [...prev, { id: `th-${Date.now()}-${Math.random()}`, type: 'thinking' as MessageType, text: 'thinking', ts: new Date().toISOString(), reasoning: text }];
-    });
-  }, []);
-
   const removeThinking = useCallback(() => {
     thinkingOpenRef.current = false;
-    // #195: the thinking line is going away — its unflushed reasoning goes
-    // with it, and no pending flush may resurrect a line after removal.
-    if (reasoningFlushTRef.current) {
-      clearTimeout(reasoningFlushTRef.current);
-      reasoningFlushTRef.current = null;
-    }
-    reasoningBufRef.current = '';
     setMessages(prev => (prev.some(m => m.type === 'thinking') ? prev.filter(m => m.type !== 'thinking') : prev));
   }, []);
 
@@ -759,16 +722,6 @@ export default function InteractiveTerminal({ project = null, active = true, com
       return [...prev, { id: `th-${Date.now()}-${Math.random()}`, type: 'thinking' as MessageType, text: 'thinking', ts: new Date().toISOString() }];
     });
   }, []);
-
-  // Append reasoning tokens to the OPEN thinking message (4.1.2). Opens one
-  // if none is open (reasoning can arrive before step_start on some models).
-  // #195: buffered — the delta only writes to a ref; a single trailing
-  // timer flushes at most every REASONING_FLUSH_MS.
-  const appendReasoning = useCallback((text: string) => {
-    reasoningBufRef.current += text;
-    if (reasoningFlushTRef.current) return;
-    reasoningFlushTRef.current = setTimeout(flushReasoning, REASONING_FLUSH_MS);
-  }, [flushReasoning]);
 
   const updateGodActivity = useCallback((
     god: string,
@@ -974,13 +927,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
         : m));
       return;
     }
-    if (ev.type === 'reasoning') {
-      // 4.1.2 — accumulate the model's reasoning stream into the open
-      // thinking message (rendered by the expandable ThinkingMessage).
-      const text = ev.part?.text || ev.text || '';
-      if (text) appendReasoning(text);
-      return;
-    }
+    if (ev.type === 'reasoning') return;
     if (ev.type === 'context_request') {
       addMessage({ type: 'context_request', text: ev.msg || 'Anything else?', god: ev.god || 'apollo' });
       setAwaitingContext(true);
@@ -1250,6 +1197,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
     // (same class as 'log' events). Must NOT touch message flow, permission
     // cards, or feed panel logic.
     if (ev.type === 'classification' && ev.classification) {
+      if (ev.project && ev.turnId) setTrace({project:ev.project, turnId:ev.turnId});
       const c = ev.classification;
       // v0.0.28 — HONEST BUDGET. estimatedTokens is the CLASS CEILING from
       // estimateComplexity() (150k for any architectural prompt, regardless
@@ -1462,9 +1410,6 @@ export default function InteractiveTerminal({ project = null, active = true, com
   useEffect(() => () => {
     for (const t of Object.values(permissionTimersRef.current)) clearTimeout(t);
     permissionTimersRef.current = {};
-    // #195: the buffered-reasoning flush and the trailing auto-scroll must
-    // not fire after unmount either.
-    if (reasoningFlushTRef.current) { clearTimeout(reasoningFlushTRef.current); reasoningFlushTRef.current = null; }
     if (autoScrollTimerRef.current) { clearTimeout(autoScrollTimerRef.current); autoScrollTimerRef.current = null; }
   }, []);
   useEffect(() => { inputRef.current?.focus(); }, []);
@@ -1568,6 +1513,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
     };
 
     // SSE-only — always POST, no WS check.
+    setTrace(null);
     setInput(''); setContext(''); setShowContext(false); setSubmitting(true);
     // Fix A: reset the census here too, not only on action_start. If the run
     // dies before action_start (abort, 502, provider error) the previous run's
@@ -2081,11 +2027,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
     // thinking line — keep the mirror honest or the next step_finish would
     // see a stale "still working" and never report done again.
     thinkingOpenRef.current = false;
-    // #195: a reset drops the open thinking line — its buffered reasoning
-    // and any pending flush go with it; the fresh transcript re-pins to
-    // the bottom.
-    if (reasoningFlushTRef.current) { clearTimeout(reasoningFlushTRef.current); reasoningFlushTRef.current = null; }
-    reasoningBufRef.current = '';
+    setTrace(null);
     atBottomRef.current = true;
     setMessages([
       { id: 'sys-1', type: 'system' as const, text: t('terminal.welcome1', getLanguage()), ts: new Date().toISOString() },
@@ -2528,6 +2470,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
     // The empty state with the intent prompt is the only thing left on screen;
     // the stored transcript and the model context stay untouched on disk.
     setMessages([]);
+    setTrace(null);
   }, [messages]);
 
   return (
@@ -2758,6 +2701,9 @@ export default function InteractiveTerminal({ project = null, active = true, com
                 onPermissionReply={handlePermissionReply}
               />
             ))}
+            {messages.length > 0 && trace && trace.project === projectSlug && active !== false && (
+              <WalkProgress key={trace.turnId} {...trace} submitting={submitting} />
+            )}
             {/* v0.0.24 — Athena's IN-CHAT design choice. Renders inline after
                 the current turn when the olympus-design-review tool writes a
                 design-choice-requested event. The user picks one option or
@@ -3519,22 +3465,6 @@ function ThinkingMessage({
   const [secs, setSecs] = useState(() =>
     Math.max(0, Math.round((Date.now() - new Date(message.ts).getTime()) / 1000)),
   );
-  const [expanded, setExpanded] = useState(false);
-  const reasoningRef = useRef<HTMLDivElement>(null);
-  const hasReasoning = (message.reasoning || '').length > 0;
-  // AUTO-EXPAND (2026-10-24): the user asked for the chat to behave like
-  // this conversation — reasoning visible while it streams, not hidden behind
-  // a click. We auto-expand on the FIRST reasoning delta and keep it open
-  // through the turn. A manual collapse (the onClick below) is remembered so
-  // the next delta does not fight the user.
-  const userCollapsedRef = useRef(false);
-  const autoExpandedRef = useRef(false);
-  useEffect(() => {
-    if (hasReasoning && !autoExpandedRef.current && !userCollapsedRef.current) {
-      setExpanded(true);
-      autoExpandedRef.current = true;
-    }
-  }, [hasReasoning]);
   useEffect(() => {
     const t = setInterval(() => {
       // #195: no per-second state churn while the document is hidden.
@@ -3543,54 +3473,12 @@ function ThinkingMessage({
     }, 1000);
     return () => clearInterval(t);
   }, [message.ts]);
-  // Auto-scroll the reasoning box while streaming (only when expanded).
-  // v0.0.86 — never yank the viewport if the user scrolled up to read: stick
-  // to the bottom only when they are already near it.
-  useEffect(() => {
-    const el = reasoningRef.current;
-    if (!expanded || !el) return;
-    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-    if (nearBottom) el.scrollTop = el.scrollHeight;
-  }, [expanded, message.reasoning]);
 
   return (
     <div className="flex items-start gap-2 mt-2">
       <span className="text-[9px] text-olympus-text-dim shrink-0 tabular-nums w-16 pt-0.5 leading-none">{time}</span>
       <div className="flex-1 min-w-0 olympus-think-shade">
-        <div
-          className="flex items-center gap-1.5 min-w-0 cursor-pointer select-none"
-          onClick={() => {
-            setExpanded((x) => {
-              const next = !x;
-              if (!next) userCollapsedRef.current = true;
-              else userCollapsedRef.current = false;
-              return next;
-            });
-          }}
-          data-tip={expanded ? 'Collapse reasoning' : 'Expand reasoning'}
-        >
-          <span className="text-[10px] font-mono text-olympus-text-dim animate-pulse">thinking…</span>
-          <span className="text-[9px] font-mono text-olympus-text-dim tabular-nums">({secs}s)</span>
-          <span className="text-[9px] font-mono text-olympus-text-dim ml-auto shrink-0">
-            {hasReasoning ? (expanded ? '▾' : '▸') : ''}
-          </span>
-        </div>
-        {expanded && (
-          <div
-            ref={reasoningRef}
-            className="mt-1 ml-3 max-h-[26rem] overflow-y-auto custom-scroll border-l border-[#5A5A5A]/30 pl-2"
-          >
-            {hasReasoning ? (
-              <div className="text-[13px] italic text-olympus-text-dim whitespace-pre-wrap break-words leading-snug">
-                {message.reasoning}
-              </div>
-            ) : (
-              <div className="text-[13px] italic text-olympus-text-dim">
-                No reasoning stream received — this model may not emit thinking tokens (see LLM Strategy to switch).
-              </div>
-            )}
-          </div>
-        )}
+        <span className="text-[11px] font-mono text-olympus-text-dim tabular-nums">Working · {secs}s</span>
       </div>
     </div>
   );

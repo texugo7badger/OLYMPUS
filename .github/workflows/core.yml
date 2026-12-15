@@ -19,13 +19,11 @@ jobs:
           cache: npm
       - name: Kernel frozen gate (v0.1.48 baseline)
         run: |
-          if git rev-parse -q --verify "refs/tags/v0.1.48" >/dev/null; then
-            CHANGED=$(git diff v0.1.48..HEAD --name-only | grep -Ei 'walker\.ts|cost-caps\.ts|hop-runtime/(gates|verify|budget)|p1-2' || true)
-            if [ -n "$CHANGED" ]; then echo "KERNEL TOUCHED:"; echo "$CHANGED"; exit 1; fi
-            echo "kernel frozen: no protected file changed since v0.1.48"
-          else
-            echo "v0.1.48 tag unavailable — skipping kernel baseline diff"
-          fi
+          git diff --exit-code v0.1.48..HEAD -- \
+            src/lib/hop-runtime/{walker,verify,verification-hop}.ts \
+            src/lib/hitl-gates.ts src/lib/cost-caps.ts 'src/lib/*budget*' \
+            '.opencode/olympus/lib/*budget*' '.opencode/olympus/lib/*verification*' \
+            'src/lib/hop-runtime/gates*' 'src/lib/hop-runtime/budget*' ':(glob)**/*p1-2*'
       - name: Seed node-gyp headers (tar@8 keeps node-gyp's download broken)
         run: node scripts/seed-node-headers.mjs
       - run: npm ci
@@ -33,7 +31,7 @@ jobs:
       - run: npm run lint
       - name: Pure core suites
         run: |
-          for t in design-slop cost-caps docs-check terminal-paste preview-share alignment-preview i18n-audit theme-gallery brain-live cost-window context-handoff plan-recovery atlas-patrol cost-speed apollo-narrative parthenon-live hop-failure-class builds-check build-execution bench-hops instinct-curation learning-core retrieval-bus retrieval-hibernate resonance-index build-compiler rlm-envelope embedding-cache instinct-quarantine mobile-companion companion-apps campaign-smoke concurrency build-packs demigod-archive v099-preview-mobile v0112-runtime v0113-runtime v0114-stability v0115-opencode v0116-cost v0117-share context-isolation capacity-unlock preview-contract lane-lock host-guard perf-process-tree provider-entitlement leaderboard-ingest mcp-security budget-broker policy auth-origin-guard task-router disconnect-resume atomic-write mission-mode decision-ledger lap-odometer audit-closure; do
+          for t in design-slop cost-caps docs-check terminal-paste preview-share alignment-preview i18n-audit theme-gallery brain-live cost-window context-handoff plan-recovery atlas-patrol cost-speed apollo-narrative parthenon-live hop-failure-class builds-check build-execution bench-hops instinct-curation learning-core retrieval-bus retrieval-hibernate resonance-index build-compiler rlm-envelope embedding-cache instinct-quarantine mobile-companion companion-apps campaign-smoke concurrency build-packs demigod-archive v099-preview-mobile v0112-runtime v0113-runtime v0114-stability v0115-opencode v0116-cost v0117-share context-isolation capacity-unlock preview-contract lane-lock host-guard perf-process-tree provider-entitlement leaderboard-ingest mcp-security budget-broker policy auth-origin-guard task-router disconnect-resume atomic-write mission-mode decision-ledger lap-odometer audit-closure visible-thinking; do
             echo "== $t"
             npx tsx "scripts/$t.test.mjs"
           done

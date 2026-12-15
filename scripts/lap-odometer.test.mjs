@@ -62,9 +62,9 @@ expect('O-3: hop B keeps the named errorClass (no payload fields)', hb?.kind ===
 const empty = computeLapOdometer({ telemetry: [], costRows, decisions, now: T0 });
 expect('O-4: no telemetry → cycle null, spendUsd null, zero hops, honest tags', empty.cycle === null && empty.totals.spendUsd === null && empty.totals.costTag === 'NONE' && empty.totals.hops === 0 && empty.hops.length === 0 && empty.unallocatedSpendUsd === null && empty.evidenceTags.length === 0, JSON.stringify(empty.totals));
 
-// O-5: cost rows outside the window are ignored → measured 0 in-window
+// O-5: no evidence in the window is distinct from a measured zero.
 const outside = computeLapOdometer({ ...base, costRows: [costRows[2], costRows[3]], decisions: [] });
-expect('O-5: out-of-window cost rows ignored (spend 0, rows 0 in-window)', outside.totals.spendUsd === 0 && outside.totals.costWindowRows === 0 && outside.totals.costTag === 'MEASURED' && outside.hops.every((h) => h.allocatedSpendUsd === 0 || h.allocatedSpendUsd === null), JSON.stringify(outside.totals));
+expect('O-5: out-of-window cost rows ignored', outside.totals.spendUsd === null && outside.totals.costWindowRows === 0 && outside.totals.costTag === 'NONE' && outside.hops.every((h) => h.allocatedSpendUsd === null), JSON.stringify(outside.totals));
 
 // O-6: all hops without tokens → spend stays unallocated (DESIGN-MATH)
 const noTok = computeLapOdometer({ ...base, telemetry: telemetry.map((r) => ({ ...r, tokensIn: null, tokensOut: null })) });
@@ -96,7 +96,11 @@ expect('O-8: readLapOdometer reads generation/telemetry/ledger and strips prompt
 const routeSrc = fs.readFileSync(path.join(ROOT, 'src', 'app', 'api', 'olympus', 'odometer', 'route.ts'), 'utf-8');
 const libSrc = fs.readFileSync(path.join(ROOT, 'src', 'lib', 'lap-odometer.ts'), 'utf-8');
 const pure = libSrc.slice(libSrc.indexOf('export function computeLapOdometer'), libSrc.indexOf('export interface ReadLapOdometerOptions'));
-expect('O-9: route GET-only + requireReadAuth + safe slug; compute core has no fs/network/clock/random', /export async function GET/.test(routeSrc) && !/export async function POST|PUT|DELETE/.test(routeSrc) && /requireReadAuth\(req\)/.test(routeSrc) && !/writeFile|appendFile|atomicWrite|withFileLock/.test(routeSrc) && /includes\('\.\.'\)/.test(routeSrc) && /startsWith\(base \+ path\.sep\)/.test(routeSrc) && !/sourceUrl|apiKey|api_key|token\b/.test(routeSrc) && !/node:fs|from 'fs'|Date\.now\(|Math\.random\(/.test(pure), 'route/pure guard violation');
+expect('O-9: route GET-only + requireReadAuth + safe slug; compute core has no fs/network/clock/random', /export async function GET/.test(routeSrc) && !/export async function POST|PUT|DELETE/.test(routeSrc) && /requireReadAuth\(req\)/.test(routeSrc) && !/writeFile|appendFile|atomicWrite|withFileLock/.test(routeSrc) && /resolveProjectLane\(getVaultRoot\(\)/.test(routeSrc) && !/sourceUrl|apiKey|api_key|token\b/.test(routeSrc) && !/node:fs|from 'fs'|Date\.now\(|Math\.random\(/.test(pure), 'route/pure guard violation');
+for (const micros of [0, 1, 2, 1000000]) {
+  const r = computeLapOdometer({ ...base, telemetry: Array(3).fill(telemetry[0]), costRows: [{ ...costRows[0], spend_estimated_usd: micros / 1e6 }] });
+  expect(`O-10: conserve ${micros} micro-USD`, r.unallocatedSpendUsd === 0 && r.hops.every(h => h.allocatedSpendUsd !== null && h.allocatedSpendUsd >= 0) && r.hops.reduce((s,h) => s + Math.round(h.allocatedSpendUsd * 1e6),0) === micros, r.unallocatedSpendUsd);
+}
 
 console.log(failures === 0 ? '\nlap-odometer: all checks passed' : `\nlap-odometer: ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

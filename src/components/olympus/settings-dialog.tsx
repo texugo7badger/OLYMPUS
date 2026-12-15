@@ -1090,6 +1090,7 @@ export default function SettingsDialog() {
                         const v = m === 'simple';
                         setSimpleMode(v);
                         try { localStorage.setItem('olympus:simple-mode', v ? '1' : '0'); } catch { /* private */ }
+                        window.dispatchEvent(new Event('olympus:simple-mode'));
                       }}
                       className={`rounded px-2 py-0.5 text-[9px] font-mono transition-colors ${simpleMode === (m === 'simple') ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-text'}`}
                     >

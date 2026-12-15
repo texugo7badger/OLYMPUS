@@ -133,9 +133,10 @@ export function routeGodModel(
  * evaluated before any lane choice. Degradation is logged loudly with the
  * router reason.
  */
-export function guardedModelForGod(god: string, requested?: string | null): string | null {
+export function guardedModelForGod(god: string, requested?: string | null, observe?: (decision: RouteDecision) => void): string | null {
   const decision = routeGodModel(god, requested);
   if (!decision) return null;
+  try { observe?.(decision); } catch { /* evidence must not affect routing */ }
   // v0.1.51 — every routing decision is recorded in the hash-chained ledger
   // (safe fields only; failures are non-fatal). Disable with OLYMPUS_DECISION_LEDGER=0.
   if (process.env.OLYMPUS_DECISION_LEDGER !== '0') {

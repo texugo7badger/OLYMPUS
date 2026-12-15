@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T23:58:36Z",
-  "current": "0.1.51",
+  "updatedAt": "2026-12-15T21:19:35Z",
+  "current": "0.1.52",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.52",
+      "date": "2026-12-15",
+      "title": "Visible Thinking + Workflow MCP preview",
+      "highlights": [
+        "Follow a turn in seven operational stages. Simple shows the latest status; Advanced adds timestamps and evidence.",
+        "The optional olympus-craft MCP reads local progress with olympus_progress. Historical hop events are shown separately in Mission.",
+        "Ledger recovery, project containment and micro-USD allocation checks. Missing cost evidence stays unknown."
+      ]
+    },
     {
       "version": "0.1.51",
       "date": "2026-12-15",

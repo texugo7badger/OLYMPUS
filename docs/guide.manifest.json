@@ -1,12 +1,12 @@
 {
-  "version": "v0.1.51",
+  "version": "v0.1.52",
   "source": "OLYMPUS-mission.html",
   "source_sha256": "11d22ab26537b037109076b8377add91d8dbfcad54573133db8f3070e75a8818",
-  "file_sha256": "a7cec802006c7d55971f6eeffc8ddfb7fb028668fc83c4c8c126944535f06f2f",
-  "data_sha256": "49b77110729a5ebb9ab5ef64787b0b9818970ed2bf248a5d08c6ff89b223a123",
-  "bytes": 325480,
-  "data_bytes": 99498,
-  "generated_at": "2026-12-14T23:58:36Z",
+  "file_sha256": "8460de4c976f350b1cd7e2bb3939a2a82a6cfadd6d0000eb74f4443dc7a96487",
+  "data_sha256": "315e5a243352913abcb93ad700b50d4e10e55079974a596b808aace5a3e639e8",
+  "bytes": 328100,
+  "data_bytes": 101195,
+  "generated_at": "2026-12-15T21:35:17Z",
   "checks": {
     "docs": "pass",
     "privacy": "pass",

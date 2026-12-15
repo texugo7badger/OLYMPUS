@@ -19,7 +19,7 @@
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
-import fs from 'node:fs';
+import { readLaneFile } from './project-lane';
 import path from 'node:path';
 import { readLedgerRows } from './cost-caps';
 import { readDecisionLedger } from './decision-ledger';
@@ -241,18 +241,24 @@ export function computeLapOdometer(input: LapOdometerInput): LapOdometer {
     hopsWithTokens.push({ hop, tokens });
   }
 
-  let allocatedSum = 0;
+  // Round cumulative boundaries, never individual shares. The final
+  // boundary is exactly the measured integer micro-USD total.
+  const micros = Math.round(spendUsd * 1e6);
+  let allocated = 0;
+  let cumulative = 0;
   for (const { hop, tokens } of hopsWithTokens) {
     if (tokens !== null && totalTokens > 0) {
       const share = tokens / totalTokens;
       hop.sharePct = roundPct(share * 100);
-      hop.allocatedSpendUsd = roundUsd(spendUsd * share);
+      if (!costWindowRows) continue;
+      cumulative += tokens;
+      const boundary = Math.round(micros * (cumulative / totalTokens));
+      hop.allocatedSpendUsd = (boundary - allocated) / 1e6;
       hop.allocatedSpendTag = 'DESIGN-MATH';
-      allocatedSum += hop.allocatedSpendUsd;
+      allocated = boundary;
     }
   }
-  let unallocated = roundUsd(spendUsd - allocatedSum);
-  if (Math.abs(unallocated) < 1e-9) unallocated = 0;
+  const unallocated = costWindowRows ? (micros - allocated) / 1e6 : null;
 
   const decisionTimes = decisionList(input.decisions).filter((d) => d.ts >= windowStart && d.ts <= windowEnd);
   const blockedDecisions = decisionTimes.filter((d) => d.blocked).length;
@@ -282,15 +288,15 @@ export function computeLapOdometer(input: LapOdometerInput): LapOdometer {
       tokensOut,
       totalTokens,
       tokensTag: anyTokens ? 'MEASURED' : 'NONE',
-      spendUsd,
-      costTag: 'MEASURED',
+      spendUsd: costWindowRows ? spendUsd : null,
+      costTag: costWindowRows ? 'MEASURED' : 'NONE',
       costWindowRows,
       decisions: decisionTimes.length,
       blockedDecisions,
     },
     hops: hopsWithTokens.map((x) => x.hop),
     unallocatedSpendUsd: unallocated,
-    unallocatedSpendTag: 'DESIGN-MATH',
+    unallocatedSpendTag: costWindowRows ? 'DESIGN-MATH' : null,
     decisions: { count: decisionTimes.length, blocked: blockedDecisions },
     evidenceTags,
   };
@@ -306,7 +312,7 @@ export interface ReadLapOdometerOptions {
 export function readLapOdometer(laneRoot: string, opts: ReadLapOdometerOptions = {}): LapOdometer {
   const telemetry: OdometerTelemetryRow[] = [];
   try {
-    const raw = fs.readFileSync(path.join(laneRoot, '.olympus-hop-telemetry.jsonl'), 'utf-8');
+    const raw = readLaneFile(laneRoot, '.olympus-hop-telemetry.jsonl');
     for (const line of raw.split('\n')) {
       if (!line.trim()) continue;
       try {
@@ -330,7 +336,7 @@ export function readLapOdometer(laneRoot: string, opts: ReadLapOdometerOptions =
 
   let generation: number | null = null;
   try {
-    const state = JSON.parse(fs.readFileSync(path.join(laneRoot, '.olympus-hop-state.json'), 'utf-8'));
+    const state = JSON.parse(readLaneFile(laneRoot, '.olympus-hop-state.json'));
     if (typeof state?.generation === 'number' && Number.isFinite(state.generation)) generation = state.generation;
   } catch { /* no state */ }
 

@@ -23,9 +23,14 @@ the post-v0.1.0 community work.
 | v0.1.49 | S1 | Entitlement-aware Task Router + fallback/degradation + disconnection test + atomic locked writes | router pure deterministic · unknown blocks judgment · BURN never fallback · disconnect parks/resumes without duplicate writes · kill/confirm lock · kernel untouched | E1/E2 | measured |
 | v0.1.50 | S1 | Mission 3.0: clean redesign aligned to app and landing + Simple/Advanced modes + canonical animated brand mark | Simple default · Advanced reveals full detail · three-level control removed · 11 views intact · reduced-motion honored · mission-mode 10/10 | E3/E4 | measured |
 | v0.1.51 | S1 | Audit closure (menu count, shortcut/mode guards, win32 fsync guard, fail-closed lock) + hash-chained Decision Ledger + P1-2 per-lap odometer | menu 11+12+1=24 · tamper-evident ledger · cycle spend MEASURED · hop allocation DESIGN-MATH · kernel frozen · audit-closure 6/6 | E2/E3 | measured |
-| v0.1.52 | S1 | visible-thinking protocol: per-stage events + 7 blocks in Simple/Advanced modes | every stage emits a readable plan paragraph · Simple default · Advanced reveals detail | E4 | planned |
+| v0.1.52 | S1 | Visible Thinking: seven operational stages, read-only MCP progress and historical event baseline | Simple by default · Advanced evidence · project/turn/campaign isolation · read-auth GET + stdio test | E4 | measured |
 | v0.1.53 | S1 | C6 narrative router + critical checkpoints — closes Sprint 1 | ≤2 interruptions per typical walk | E3/E4 | planned |
+| v0.1.54 | S2 | GPT-first Build B + quota recovery | Verify subscription login and real model availability; no implicit GO or BURN | E2/E3 | planned |
 | v0.1.55 | S2 | P0-2 deterministic AGENTS.md generator with hash and timestamp | external agent executes a real task with only the generated file | E2/port | planned |
+| v0.1.56 | S2 | Workflow MCP reads via olympus-craft + Mission guide | Read status, plans, decisions and USD evidence from an external client | E2/E3 | planned |
+| v0.1.57 | S2 | Controlled dispatch and resume via MCP | Authenticated explicit execution; idempotent resume under existing guards | E2/E3 | planned |
+| v0.1.58 | S2 | Benchmark engine + history import | Source fingerprints, token coverage and separate event vs campaign metrics | E2/E3 | planned |
+| v0.1.59 | S2 | Instrumented OLYMPUS self-development | Reproducible record of one development task with verified artifacts | E2/E3 | planned |
 | v0.1.60 | S2 | P0-1 SKILL.md adapter on all skills + P0-3 VaultBrain as MCP + document skills | external MCP client reads/writes without breaking E1/E2 | E1/E3/ports | planned |
 | v0.1.70 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |
 | v0.1.80 | S3 | artifact dispatch + routed previews + Blender/Godot/Playwright MCPs in canary — closes Sprint 3 | preview opens the delta on 5 surfaces · escape hatch and file fallback | E4/E3 | planned |

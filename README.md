@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.51 · README.md</sub>
+<sub>OLYMPUS v0.1.52 · README.md</sub>
 
-> **v0.1.51 — Audit Closure + Decision Ledger & P1-2 Odometer: menu count fixed (11+12+1=24), append-only hash-chained decision ledger, read-only per-lap/per-hop odometer, shortcut/mode/lock hardening.**
+> **v0.1.52 — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.51 — Audit Closure + Decision Ledger & P1-2 Odometer: menu count fixed (11+12+1=24), append-only hash-chained decision ledger, read-only per-lap/per-hop odometer, shortcut/mode/lock hardening.**
+**v0.1.52 — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 
@@ -77,7 +77,7 @@ Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured det
 
 ## Testing & evidence
 
-**96 PASS / 0 FAIL / 0 declared skip across 96 suites**
+**97 PASS / 0 FAIL / 0 declared skip across 97 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

@@ -9,7 +9,7 @@
  * of truth — the manager lib + manifest behind /api/olympus/craft-apps).
  *
  *   Tools: craft_catalog, craft_status, craft_install, craft_update,
- *          craft_launch, craft_exec
+ *          craft_launch, craft_exec, olympus_progress (read only)
  *
  *   Transport: stdio JSON-RPC 2.0 (newline-delimited — the MCP stdio shape).
  *   The app port: OLYMPUS_APP_PORT (default 3737 — the canonical OLYMPUS
@@ -25,7 +25,7 @@ import path from 'node:path';
 
 const PORT = Number(process.env.OLYMPUS_APP_PORT || 3737);
 const BASE = `http://localhost:${PORT}/api/olympus/craft-apps`;
-const SERVER_INFO = { name: 'olympus-craft', version: '0.0.23' };
+const SERVER_INFO = { name: 'olympus-craft', version: '0.1.52' };
 const PROTOCOL_VERSION = '2025-06-18';
 
 /**
@@ -99,6 +99,18 @@ async function awaitJob(jobId, maxMs = 300000) {
 
 const TOOLS = [
   {
+    name: 'olympus_progress',
+    description: 'Read the seven operational stages for one local OLYMPUS project. Does not start a walk or contact a model.',
+    inputSchema: {
+      type: 'object', additionalProperties: false, required: ['slug'],
+      properties: {
+        slug: {type:'string', maxLength:128, pattern:'^[a-zA-Z0-9._-]+$'},
+        mode: {type:'string', enum:['simple','advanced']},
+      },
+    },
+    annotations: {readOnlyHint:true, openWorldHint:false},
+  },
+  {
     name: 'craft_catalog',
     description: 'The 13 vendored Craft Apps (ArtCraft suite — image/video/vector/PDF/word/audio/CAD/spreadsheets). Lists what is vendored, the installed + latest versions, the native lane state, and the serve URL each embedded app runs on. No login anywhere — the web builds are self-hosted inside OLYMPUS.',
     inputSchema: { type: 'object', properties: {} },
@@ -165,6 +177,25 @@ function fmtCatalog(d) {
 }
 
 async function callTool(name, args) {
+  if (name === 'olympus_progress') {
+    const {slug,mode='simple'} = args;
+    if (typeof slug !== 'string' || !/^[a-zA-Z0-9._-]{1,128}$/.test(slug) || slug === '.' || slug.includes('..')
+        || !['simple','advanced'].includes(mode) || Object.keys(args).some(k=>!['slug','mode'].includes(k))) {
+      throw new Error('invalid project or mode');
+    }
+    const query = new URLSearchParams({slug,mode});
+    const token = process.env.OLYMPUS_SESSION_TOKEN;
+    const response = await fetch(`http://127.0.0.1:${PORT}/api/olympus/visible-thinking?${query}`, {
+      redirect:'error', signal:AbortSignal.timeout(5000),
+      headers: token ? {Authorization:`Bearer ${token}`} : {},
+    });
+    if (!response.ok) throw new Error(`progress unavailable (HTTP ${response.status})`);
+    const data = await response.json();
+    if (!data.ok || !data.readOnly || data.schema !== 'olympus.visible-thinking/1' || data.blocks?.length !== 7) {
+      throw new Error('unexpected progress response');
+    }
+    return JSON.stringify(data);
+  }
   if (name === 'craft_catalog') {
     const d = await getCatalog();
     return `The Craft Apps inside OLYMPUS (vendored = downloaded, served from our origin, no login):\n${fmtCatalog(d)}`;
@@ -240,4 +271,4 @@ function writeJson(obj) {
   process.stdout.write(JSON.stringify(obj) + '\n');
 }
 
-rl.on('close', () => process.exit(0));
+// Let pending HTTP calls and stdout drain naturally after stdin EOF.
