@@ -493,6 +493,12 @@ export default function SettingsDialog() {
   // ~/OLYMPUS-VAULT/07_Reviews/benchmarks/dispatches.jsonl.
   const [benchRecording, setBenchRecording] = useState(false);
   const [benchSessionLabel, setBenchSessionLabel] = useState('');
+  // v0.1.53 — private Mission controls (auto benchmarks, encryption, approval).
+  const [mission, setMission] = useState<any>(null);
+  const [missionBusy, setMissionBusy] = useState<string | null>(null);
+  const [missionPassphrase, setMissionPassphrase] = useState('');
+  const [missionResult, setMissionResult] = useState<any>(null);
+  const [missionContextView, setMissionContextView] = useState<any>(null);
   // v0.0.32 — a new benchmark session (name optional; the project fills it).
   const [showNewSession, setShowNewSession] = useState(false);
   const [newSessionName, setNewSessionName] = useState('');
@@ -644,6 +650,10 @@ export default function SettingsDialog() {
           }
         }
       } catch {}
+      try {
+        const mr = await fetch('/api/olympus/mission', { cache: 'no-store' });
+        if (mr.ok) setMission(await mr.json());
+      } catch { /* settings still render */ }
     })();
 
     return () => { cancelled = true; };
@@ -938,6 +948,29 @@ export default function SettingsDialog() {
   // Called immediately when the toggle changes (no need to click Save).
   // v0.0.32 — start a new benchmark session: name optional, project fills
   // the rest, costs count from `startedAt`, and recording follows the toggle.
+  const missionAction = async (action: string, extra: Record<string, unknown> = {}) => {
+    setMissionBusy(action);
+    setMissionResult(null);
+    try {
+      const r = await fetch('/api/olympus/mission', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...extra }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      if (action === 'save' || action === 'refresh') setMission(d);
+      if (action === 'capsule' || action === 'approve-benchmark') {
+        setMissionResult(d);
+        toast.success(action === 'capsule' ? 'Cápsula criptografada criada' : 'Benchmark aprovado para curadoria');
+      }
+      if (action === 'context') setMissionContextView(d?.context ?? null);
+      return d;
+    } catch (e: any) {
+      toast.error('Mission action failed', { description: e?.message || String(e) });
+      return null;
+    } finally { setMissionBusy(null); }
+  };
+
   const startNewSession = async () => {
     setNewSessionBusy(true);
     try {
@@ -1101,6 +1134,92 @@ export default function SettingsDialog() {
               </div>
               <p className="mt-1 px-1 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">{t('settings.modeHint', language)}</p>
             </div>
+
+            {/* v0.1.53 — Mission & privacy: simple local controls, encrypted at rest. */}
+            <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3" data-mission-settings>
+              <div className="flex items-center gap-2">
+                <Lock size={12} className="text-olympus-gold" />
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Mission &amp; privacidade</h3>
+                <span className={cn('ml-auto text-[9px] font-mono', mission?.kit?.enabled ? 'text-olympus-green' : 'text-olympus-text-dim')}>
+                  {mission?.kit?.enabled ? 'olympus-guide ativo' : 'olympus-guide opt-in'}
+                </span>
+              </div>
+              <p className="mt-1 text-[9px] leading-relaxed font-mono text-olympus-text-dim">
+                Benchmarks ficam criptografados no seu cofre (AES-256-GCM). Nada é publicado no Mission sem você clicar em aprovar.
+              </p>
+              {mission ? (
+                <div className="mt-2 space-y-2">
+                  <div className="flex items-center gap-2 text-[10px] font-mono">
+                    <span className="flex-1">Benchmark automático por projeto</span>
+                    <Switch
+                      checked={mission.preferences?.autoBenchmark !== false}
+                      onCheckedChange={(v) => void missionAction('save', { autoBenchmark: v, autoSession: mission.preferences?.autoSession !== false })}
+                      aria-label="Benchmark automático por projeto"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] font-mono">
+                    <span className="flex-1">Incluir sessão global</span>
+                    <Switch
+                      checked={mission.preferences?.autoSession !== false}
+                      onCheckedChange={(v) => void missionAction('save', { autoSession: v, autoBenchmark: mission.preferences?.autoBenchmark !== false })}
+                      aria-label="Incluir sessão global"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[9px] font-mono text-olympus-text-dim">
+                    <span>{mission.projects?.length ?? 0} projeto(s) com telemetria</span>
+                    <span>·</span>
+                    <span>{mission.global?.events ?? 0} eventos</span>
+                    <span>·</span>
+                    <span>{mission.contexts?.length ?? 0} contexto(s) privado(s)</span>
+                  </div>
+                  {mission.contexts?.length > 0 && (
+                    <div className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-2 text-[9px] font-mono text-olympus-text-dim">
+                      {mission.contexts.slice(0, 5).map((c: any) => (
+                        <div key={c.id} className="flex items-center gap-2">
+                          <span className="min-w-0 flex-1 truncate">↳ {c.slug}{c.title ? ` · ${c.title}` : ''} · {c.createdAt?.slice(0, 10)}</span>
+                          <button type="button" onClick={() => void missionAction('context', { id: c.id })} className="shrink-0 rounded border border-olympus-gold/20 px-1.5 py-0.5 text-[8px] text-olympus-gold hover:bg-olympus-gold/10">ver</button>
+                        </div>
+                      ))}
+                      {missionContextView && (
+                        <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded border border-olympus-gold/10 bg-olympus-bg p-1.5 text-[8px] leading-relaxed text-olympus-text-dim">{JSON.stringify(missionContextView.content ?? missionContextView, null, 2).slice(0, 4000)}</pre>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('refresh')}
+                      className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
+                      {missionBusy === 'refresh' ? <Loader2 size={10} className="mr-1 animate-spin" /> : <RefreshCw size={10} className="mr-1" />} Atualizar agora
+                    </Button>
+                    <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('approve-benchmark')}
+                      className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
+                      <Check size={10} className="mr-1" /> Aprovar publicação do benchmark
+                    </Button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      type="password" value={missionPassphrase} onChange={(e) => setMissionPassphrase(e.target.value)}
+                      placeholder="senha da cápsula (mín. 8)" aria-label="Senha da cápsula"
+                      className="h-7 bg-olympus-bg border-olympus-gold/20 text-[10px] font-mono"
+                    />
+                    <Button size="sm" disabled={missionPassphrase.length < 8 || missionBusy !== null}
+                      onClick={async () => { const r = await missionAction('capsule', { passphrase: missionPassphrase }); if (r?.ok) setMissionPassphrase(''); }}
+                      className="h-7 bg-olympus-gold/15 text-olympus-gold border border-olympus-gold/30 text-[9px] font-mono hover:bg-olympus-gold/25">
+                      <Lock size={10} className="mr-1" /> Cápsula criptografada
+                    </Button>
+                  </div>
+                  {missionResult?.path && (
+                    <div className="break-all rounded border border-olympus-green/20 bg-olympus-green/5 p-2 text-[9px] font-mono text-olympus-green">
+                      {missionResult.path} · digest {String(missionResult.digest || missionResult.approved?.candidate?.id || '').slice(0, 16)}
+                    </div>
+                  )}
+                  <p className="text-[8.5px] leading-relaxed font-mono text-olympus-text-dim">
+                    Cápsula: apenas agregado anônimo, cifrado com AES-256-GCM + PBKDF2 150k; a senha nunca é salva. A aprovação grava apenas uma candidata anônima na fila local de curadoria.
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-2 text-[9px] font-mono text-olympus-text-dim">Carregando status privado…</p>
+              )}
+            </section>
 
             {/* v0.0.32 — Appearance: mode, 12 presets, accent, icon, stable. */}
             <section>

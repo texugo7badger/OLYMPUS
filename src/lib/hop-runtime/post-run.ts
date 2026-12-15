@@ -175,6 +175,7 @@ import { decideRecovery, applyRecovery, readRecoveries as readRecoveryRows } fro
 import { applyNextPlan, readNextPlan, stagePlanRewriteIfWalking } from './plan-generation';
 import { publishHopEvent } from './hop-events';
 import { planStages, publishVisibleStage } from '../visible-thinking-store';
+import { refreshMissionBenchmarks } from '../mission-benchmarks';
 
 export const DISPATCH_PLAN_FILENAME = 'dispatch-plan.json';
 
@@ -859,6 +860,7 @@ export async function maybeWalkThePlan(opts: {
       tags: ['MEASURED', 'SOURCE'],
     });
   }
+  try { refreshMissionBenchmarks(); } catch { /* private benchmark snapshots never block a walk */ }
   // W-D3: the parked summary carries the projected remaining time — the
   // tasks sheet's critical-path model over the same lane artifacts.
   let projectedRemainingMs: number | undefined;

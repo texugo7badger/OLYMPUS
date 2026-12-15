@@ -9,7 +9,8 @@
  * of truth — the manager lib + manifest behind /api/olympus/craft-apps).
  *
  *   Tools: craft_catalog, craft_status, craft_install, craft_update,
- *          craft_launch, craft_exec, olympus_progress (read only)
+ *          craft_launch, craft_exec, olympus_progress (read only),
+ *          olympus_context (private local context import)
  *
  *   Transport: stdio JSON-RPC 2.0 (newline-delimited — the MCP stdio shape).
  *   The app port: OLYMPUS_APP_PORT (default 3737 — the canonical OLYMPUS
@@ -99,6 +100,21 @@ async function awaitJob(jobId, maxMs = 300000) {
 
 const TOOLS = [
   {
+    name: 'olympus_context',
+    description: 'Send a project context from an external CLI to the local OLYMPUS Mission inbox. Encrypted at rest; never published or sent over the network.',
+    inputSchema: {
+      type: 'object', additionalProperties: false, required: ['slug', 'content'],
+      properties: {
+        slug: {type:'string', maxLength:128, pattern:'^[a-zA-Z0-9._-]+$'},
+        title: {type:'string', maxLength:200},
+        content: {},
+        files: {type:'array', maxItems:200},
+        source: {type:'string', maxLength:80},
+      },
+    },
+    annotations: {readOnlyHint:false, openWorldHint:false},
+  },
+  {
     name: 'olympus_progress',
     description: 'Read the seven operational stages for one local OLYMPUS project. Does not start a walk or contact a model.',
     inputSchema: {
@@ -177,6 +193,29 @@ function fmtCatalog(d) {
 }
 
 async function callTool(name, args) {
+  if (name === 'olympus_context') {
+    const {slug, title, content, files, source} = args ?? {};
+    if (typeof slug !== 'string' || !/^[a-zA-Z0-9._-]{1,128}$/.test(slug) || slug.includes('..')
+        || content === undefined || content === null
+        || (title !== undefined && (typeof title !== 'string' || title.length > 200))
+        || (source !== undefined && (typeof source !== 'string' || source.length > 80))
+        || (files !== undefined && (!Array.isArray(files) || files.length > 200))
+        || Object.keys(args ?? {}).some(k => !['slug','title','content','files','source'].includes(k))) {
+      throw new Error('invalid context request');
+    }
+    let token = process.env.OLYMPUS_SESSION_TOKEN;
+    if (!token) {
+      try { token = fs.readFileSync(path.join(os.homedir(), '.olympus', 'session-token'), 'utf8').trim(); } catch { /* local mode */ }
+    }
+    const response = await fetch(`http://127.0.0.1:${PORT}/api/olympus/mission/context`, {
+      method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),
+      headers:{'Content-Type':'application/json', ...(token ? {Authorization:`Bearer ${token}`} : {})},
+      body:JSON.stringify({slug, title, content, files, source: source || 'external-cli'}),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok || data.private !== true) throw new Error(data.error || `context import failed (HTTP ${response.status})`);
+    return JSON.stringify(data);
+  }
   if (name === 'olympus_progress') {
     const {slug,mode='simple'} = args;
     if (typeof slug !== 'string' || !/^[a-zA-Z0-9._-]{1,128}$/.test(slug) || slug === '.' || slug.includes('..')

@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.1.52",
+  "version": "0.1.53",
   "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -147,7 +147,9 @@
     "assets:check": "node scripts/assets-check.mjs",
     "clean:check": "node scripts/clean-install-check.mjs",
     "policy:check": "node scripts/policy-check.mjs",
-    "icons:build": "node scripts/generate-icons.mjs"
+    "icons:build": "node scripts/generate-icons.mjs",
+    "guide:install": "node scripts/install-olympus-guide.mjs",
+    "guide:mcp": "node scripts/mcp-guide-server.mjs"
   },
   "dependencies": {
     "@alloc/quick-lru": "^5.2.0",

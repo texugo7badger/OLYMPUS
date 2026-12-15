@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import OlympusLoader from '@/components/olympus/olympus-loader';
 import SurfaceStage from '@/components/olympus/surface-stage';
+import ScreenStage from '@/components/olympus/screen-stage';
 import { PatchNotesOverlay } from '@/components/olympus/patch-notes';
 import NotificationToast from '@/components/olympus/notification-toast';
 import ProjectRestoreNotice from '@/components/olympus/project-restore-notice';
@@ -347,6 +348,31 @@ function Tab({ id, icon: Icon, label, active, onClick }: { id: string; icon: any
   );
 }
 
+/* v0.1.53 — secondary panes are fullscreen stages, never a split pane. */
+function SecondaryStage({ leftPane, craftAppFocus, health, active, projectSlug }: {
+  leftPane: string; craftAppFocus: string | null; health: any; active: boolean; projectSlug: string | null;
+}) {
+  return (
+    <div className="h-full w-full overflow-y-auto p-2 md:p-4" data-secondary-stage={leftPane}>
+      <div className="flex h-full min-h-[70vh] w-full flex-col overflow-hidden rounded-xl border border-olympus-gold/10 bg-olympus-panel/20">
+        {leftPane === 'atelier' && <ChunkErrorBoundary><AtelierPanel /></ChunkErrorBoundary>}
+        {leftPane === 'craft-apps' && <ChunkErrorBoundary><CraftAppsPanel key="craft-surface" initialApp={craftAppFocus} initialTab="apps" /></ChunkErrorBoundary>}
+        {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
+        {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={projectSlug} /></ChunkErrorBoundary>}
+        {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={projectSlug} /></ChunkErrorBoundary>}
+        {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={projectSlug} /></ChunkErrorBoundary>}
+        {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}
+        {leftPane === 'provider-settings' && <ChunkErrorBoundary><ProviderSettings /></ChunkErrorBoundary>}
+        {leftPane === 'mcp-config' && <ChunkErrorBoundary><MCPConfigPanel /></ChunkErrorBoundary>}
+        {leftPane === 'god-intelligence' && <ChunkErrorBoundary><GodIntelligenceDashboard health={health} /></ChunkErrorBoundary>}
+        {leftPane === 'brain' && <ChunkErrorBoundary><BrainGraph3D /></ChunkErrorBoundary>}
+        {leftPane === 'live-preview' && <ChunkErrorBoundary><LivePreview /></ChunkErrorBoundary>}
+        {leftPane === 'cost' && <ChunkErrorBoundary><CostDashboard active={active} project={projectSlug} /></ChunkErrorBoundary>}
+      </div>
+    </div>
+  );
+}
+
 export default function OlympusWorkspace() {
   // v0.0.32 — the cold-boot animation, once per Electron session. It covers
   // the Turbopack compile + the first dynamic chunks, so the user never sees
@@ -528,8 +554,9 @@ export default function OlympusWorkspace() {
   useEffect(() => {
     const group = groupRef.current;
     if (!group) return;
-    if (surface === 'legacy') group.setLayout({ left: 50, right: 50 });
-    else group.setLayout({ left: 0, right: 100 });
+    // v0.1.53 — every surface is full width; secondary panes render as a
+    // fullscreen stage overlay, never as a half-screen split.
+    group.setLayout({ left: 0, right: 100 });
   }, [surface]);
 
   // Deep links: ?s=brain|terminal|preview|gods|cost|more keeps a surface
@@ -872,53 +899,34 @@ export default function OlympusWorkspace() {
             never killed by navigation. The split is reserved for `legacy`. */}
         <div className="relative order-1 flex min-h-0 flex-1 flex-col md:order-none">
           <RawGroup groupRef={groupRef} orientation="horizontal" className="flex flex-1 h-full w-full" suppressHydrationWarning>
-            <RawPanel
-              id="left"
-              defaultSize={50}
-              minSize={surface === 'legacy' ? 20 : 0}
-              collapsible
-              collapsedSize={0}
-              style={{ overflow: 'hidden' }}
-            >
-              {surface === 'legacy' && (
-                <div className="h-full flex relative">
-                  {/* v0.0.32 — the FILTERS rail belongs to the brain atlas only. */}
-                  {leftPane === 'brain' && <FilterSidebar />}
-                  <div className="flex-1 relative min-w-0">
-                    {leftPane === 'brain' && <ChunkErrorBoundary><BrainGraph3D /></ChunkErrorBoundary>}
-                    {leftPane === 'live-preview' && <ChunkErrorBoundary><LivePreview /></ChunkErrorBoundary>}
-                    {leftPane === 'god-intelligence' && <ChunkErrorBoundary><GodIntelligenceDashboard health={brainHealth ?? health} /></ChunkErrorBoundary>}
-                    {leftPane === 'cost' && <ChunkErrorBoundary><CostDashboard active={docVisible} project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                    {leftPane === 'atelier' && <ChunkErrorBoundary><AtelierPanel /></ChunkErrorBoundary>}
-                    {leftPane === 'craft-apps' && <ChunkErrorBoundary><CraftAppsPanel key="craft-surface" initialApp={craftAppFocus} initialTab="apps" /></ChunkErrorBoundary>}
-                    {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
-                    {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                    {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                    {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={activeProject?.slug ?? null} /></ChunkErrorBoundary>}
-                    {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}
-                    {leftPane === 'provider-settings' && <ChunkErrorBoundary><ProviderSettings /></ChunkErrorBoundary>}
-                    {leftPane === 'mcp-config' && <ChunkErrorBoundary><MCPConfigPanel /></ChunkErrorBoundary>}
-                    {leftPane === 'brain' && <TimeSlider />}
-                  </div>
-                </div>
-              )}
+            <RawPanel id="left" defaultSize={0} minSize={0} collapsible collapsedSize={0} style={{ overflow: 'hidden' }}>
+              {null}
             </RawPanel>
 
-            <ResizableHandle
-              withHandle
-              disabled={surface !== 'legacy'}
-              className={cn(
-                'bg-olympus-gold/10 hover:bg-olympus-gold/30 transition-colors',
-                surface !== 'legacy' && 'pointer-events-none opacity-0',
-              )}
-            />
+            <ResizableHandle withHandle disabled className="pointer-events-none opacity-0" />
 
-            <ResizablePanel id="right" defaultSize={50} minSize={surface === 'legacy' ? 25 : 0}>
+            <ResizablePanel id="right" defaultSize={100} minSize={0}>
               <RightPane rightTab={rightTab} setRightTab={setRightTab} compact={surface === 'apollo'} />
             </ResizablePanel>
           </RawGroup>
 
-          {surface !== 'legacy' && surface !== 'apollo' && (
+          {surface === 'legacy' && (
+            <div className="absolute inset-0 z-20 bg-olympus-bg" data-stage="legacy">
+              <SecondaryStage
+                leftPane={leftPane}
+                craftAppFocus={craftAppFocus}
+                health={brainHealth ?? health}
+                active={docVisible}
+                projectSlug={activeProject?.slug ?? null}
+              />
+            </div>
+          )}
+          {surface === 'screen' && (
+            <div className="absolute inset-0 z-20 bg-olympus-bg" data-stage="screen">
+              <ChunkErrorBoundary><ScreenStage /></ChunkErrorBoundary>
+            </div>
+          )}
+          {surface !== 'legacy' && surface !== 'screen' && surface !== 'apollo' && (
             <div className="absolute inset-0 z-20 bg-olympus-bg" data-stage={surface}>
               <SurfaceStage surface={surface} health={health} brainHealth={brainHealth} active={docVisible} />
             </div>

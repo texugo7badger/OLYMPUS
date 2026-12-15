@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.53] — 2026-12-15
+
+- **olympus-guide kit (opt-in):** real stdio MCP server with 12 tools, local skill, installer (`npm run guide:install`), private Mission workspace under the vault, kill switch via `kit.enabled=false` or local opt-in marker. Guide data patches are validated and never touch the kernel; capsules are AES-256-GCM + PBKDF2-SHA256 150k and imports land in quarantine only. The installer is opt-in; clean install keeps 0 MCP and 0 skills.
+- **Private automatic benchmarks:** every project with hop telemetry plus a global session snapshot refresh automatically at campaign end and turn finish. Snapshots are encrypted at rest with AES-256-GCM (`~/.olympus/mission.key`, 0600) and never include prompts/reasoning or invented spend; spend is null unless measured evidence exists.
+- **Contexts from any CLI:** `olympus-craft` adds `olympus_context` → authenticated local `/api/olympus/mission/context`; contexts are encrypted in the vault and never sent anywhere.
+- **Mission & privacy in Settings:** automatic benchmark toggles, refresh, encrypted capsule export with passphrase (never stored), explicit-only benchmark publication approval. Nothing is published without the button.
+- **Full-width clean UI + custom screens:** secondary panes render fullscreen instead of a half-screen split; a + button above Settings creates extra Terminal, Preview, Dashboard or split screens; split panes expand/collapse and join/divide with the Tab control.
+- **Live combined subscription limits:** Cost dashboard reads OpenCode Go live usage (`/zen/go/v1/usage` via local auth) and ChatGPT/Codex usage (OpenCode/Codex OAuth credentials) side by side, showing used/remaining/reset with theme-token design; keys never leave the server; missing auth or network shows unknown, never 0%.
+- **Landing expanded** with the Mission-for-humans-and-agents, privacy and optional recommended ai-jail-inspired isolation plan (v0.1.61). Prompt packs ready for self-development and projects.
+
 ## [v0.1.52] — 2026-12-15
 
 - Visible Thinking: seven operational stages, scoped by project, turn and campaign. Simple shows a summary; Advanced adds evidence. Legacy plans supply declarations only.

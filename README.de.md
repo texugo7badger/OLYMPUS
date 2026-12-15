@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.52 · README.de.md</sub>
+<sub>OLYMPUS v0.1.53 · README.de.md</sub>
 
-> **v0.1.52 — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.**
+> **v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
 >
 > [Den lebenden Guide öffnen →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemes
 
 ## Neueste Version
 
-**v0.1.52 — Visible Thinking: seven operational stages in the terminal, read-only olympus_progress via olympus-craft, anonymous historical hop benchmarks and ledger recovery.**
+**v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
 
 **Modi:** ECO (Standard) · BALANCED · BURN. BURN ist explizit, sitzungsgebunden, durch `olympus.json` geschützt und umgeht nie die Ausgabengrenzen. Die saubere Installation liefert 0 MCPs und 0 Skills; Tools sind lazy opt-in aus dem Market.
 
@@ -77,7 +77,7 @@ Vollständige Historie: [CHANGELOG.md](CHANGELOG.md). Die Mission trägt das gem
 
 ## Tests und Belege
 
-**97 PASS / 0 FAIL / 0 declared skip across 97 suites**
+**99 PASS / 0 FAIL / 0 declared skip across 99 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

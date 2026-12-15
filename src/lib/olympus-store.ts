@@ -115,7 +115,28 @@ export interface CompactPhase {
 type CompactState = 'idle' | 'cooldown' | 'in-progress' | 'undo-window';
 
 /** v0.1.45 — the primary fullscreen surfaces of the Shell 2.0 stage. */
-export type SurfaceId = 'apollo' | 'terminal' | 'brain' | 'preview' | 'gods' | 'cost' | 'more' | 'market' | 'skills' | 'builds' | 'legacy';
+export type SurfaceId = 'apollo' | 'terminal' | 'brain' | 'preview' | 'gods' | 'cost' | 'more' | 'market' | 'skills' | 'builds' | 'legacy' | 'screen';
+
+export type CustomScreenKind = 'terminal' | 'preview' | 'dashboard' | 'split-terminal-preview' | 'split-terminal-dashboard';
+export interface CustomScreen {
+  id: string;
+  kind: CustomScreenKind;
+  title: string;
+  createdAt: string;
+}
+const SCREENS_KEY = 'olympus-custom-screens-v1';
+function readPersistedScreens(): CustomScreen[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const raw = JSON.parse(window.localStorage.getItem(SCREENS_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    const valid = new Set<CustomScreenKind>(['terminal', 'preview', 'dashboard', 'split-terminal-preview', 'split-terminal-dashboard']);
+    return raw.filter((s: any) => s && typeof s.id === 'string' && typeof s.title === 'string' && valid.has(s.kind)).slice(-20);
+  } catch { return []; }
+}
+function persistScreens(screens: CustomScreen[]): void {
+  try { if (typeof window !== 'undefined') window.localStorage.setItem(SCREENS_KEY, JSON.stringify(screens.slice(-20))); } catch { /* private */ }
+}
 
 /* ------------------------------------------------------------------ */
 /* Project context types (mirrors src/lib/project-context.ts).         */
@@ -246,6 +267,12 @@ interface OlympusStore {
    */
   surface: SurfaceId;
   setSurface: (s: SurfaceId) => void;
+  /** v0.1.53 — user-created screens (extra terminal, preview, dashboard, split). */
+  customScreens: CustomScreen[];
+  activeScreenId: string | null;
+  addCustomScreen: (kind: CustomScreenKind) => void;
+  removeCustomScreen: (id: string) => void;
+  setActiveScreen: (id: string) => void;
   /**
    * v0.1.27 — per-tab pane memory. Switching projects restores the pane and
    * right tab that tab was last using; a background tab's Cost/Logs/Activity
@@ -449,9 +476,40 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
     if (s === 'gods') return { surface: s, leftPane: 'god-detail' };
     if (s === 'cost') return { surface: s, leftPane: 'cost' };
     if (s === 'more') return { surface: s };
-    if (s === 'market' || s === 'skills' || s === 'builds') return { surface: s };
+    if (s === 'market' || s === 'skills' || s === 'builds' || s === 'screen') return { surface: s };
     return { surface: s, leftPane: state.leftPane };
   }),
+  customScreens: [],
+  activeScreenId: null,
+  addCustomScreen: (kind) => set((state) => {
+    const titles: Record<CustomScreenKind, string> = {
+      terminal: 'Terminal', preview: 'Preview',
+      dashboard: 'Dashboard', 'split-terminal-preview': 'Terminal + Preview',
+      'split-terminal-dashboard': 'Terminal + Dashboard',
+    };
+    const same = state.customScreens.filter((s) => s.kind === kind).length;
+    const screen: CustomScreen = {
+      id: `scr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      kind, title: `${titles[kind]}${same ? ` ${same + 1}` : ''}`, createdAt: new Date().toISOString(),
+    };
+    const customScreens = [...state.customScreens, screen].slice(-20);
+    persistScreens(customScreens);
+    return { customScreens, activeScreenId: screen.id, surface: 'screen' as SurfaceId };
+  }),
+  removeCustomScreen: (id) => set((state) => {
+    const customScreens = state.customScreens.filter((s) => s.id !== id);
+    persistScreens(customScreens);
+    const activeScreenId = state.activeScreenId === id
+      ? (customScreens[customScreens.length - 1]?.id ?? null)
+      : state.activeScreenId;
+    return {
+      customScreens, activeScreenId,
+      ...(state.surface === 'screen' && !activeScreenId ? { surface: 'apollo' as SurfaceId } : {}),
+    };
+  }),
+  setActiveScreen: (id) => set((state) => (
+    state.customScreens.some((s) => s.id === id) ? { activeScreenId: id, surface: 'screen' as SurfaceId } : {}
+  )),
   leftPane: 'god-intelligence',
   setLeftPane: (p) => set({
     leftPane: p,

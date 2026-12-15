@@ -32,6 +32,7 @@ import { isHibernating } from '@/lib/hibernation';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { guardedModelForGod } from '@/lib/agent-model';
 import { publishVisibleStage } from '@/lib/visible-thinking-store';
+import { refreshMissionBenchmarks } from '@/lib/mission-benchmarks';
 import { projectModelForGod } from '@/lib/project-strategies';
 import { spendGuardBlockForProject } from '@/lib/spend-guard';
 // Warm OpenCode session manager — one persistent `opencode serve` per app
@@ -1065,6 +1066,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           ...scope, stage:'outcome', status:code === 0 ? 'done' : 'blocked', tags:['SOURCE'],
           summary:code === 0 ? 'Turn ended. No walk result recorded.' : 'Turn stopped before a walk result.',
         });
+        try { refreshMissionBenchmarks(); } catch { /* private benchmarks never block a turn */ }
         clearTimeout(startupTimer);
         clearTimeout(maxRuntimeTimer);
         if (warmStallTimer) clearInterval(warmStallTimer);

@@ -12,11 +12,13 @@
 
 'use client';
 
-import { useOlympus, type SurfaceId } from '@/lib/olympus-store';
+import { useEffect, useState } from 'react';
+import { useOlympus, type SurfaceId, type CustomScreenKind } from '@/lib/olympus-store';
 import { useLanguage, t } from '@/lib/i18n';
 import {
   BarChart3, Brain, DollarSign, Eye, History, ScrollText, Boxes,
   Lightbulb, SlidersHorizontal, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
+  Plus, Columns2, LayoutDashboard, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -42,11 +44,40 @@ const PRIMARY: Array<{ surface: SurfaceId; icon: any; key: string; pane?: string
   { surface: 'more', icon: LayoutGrid, key: 'nav.more' },
 ];
 
+const SCREEN_ICONS: Record<CustomScreenKind, any> = {
+  terminal: Terminal, preview: Eye, dashboard: LayoutDashboard,
+  'split-terminal-preview': Columns2, 'split-terminal-dashboard': Columns2,
+};
+const SCREEN_CREATE: Array<{ kind: CustomScreenKind; label: string }> = [
+  { kind: 'terminal', label: 'Terminal' },
+  { kind: 'preview', label: 'Preview do projeto' },
+  { kind: 'dashboard', label: 'Dashboard' },
+  { kind: 'split-terminal-preview', label: 'Split: Terminal + Preview' },
+  { kind: 'split-terminal-dashboard', label: 'Split: Terminal + Dashboard' },
+];
+
 export default function ActivityBar() {
   const language = useLanguage();
   const surface = useOlympus(s => s.surface);
   const setSurface = useOlympus(s => s.setSurface);
   const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
+  const customScreens = useOlympus(s => s.customScreens);
+  const activeScreenId = useOlympus(s => s.activeScreenId);
+  const addCustomScreen = useOlympus(s => s.addCustomScreen);
+  const removeCustomScreen = useOlympus(s => s.removeCustomScreen);
+  const setActiveScreen = useOlympus(s => s.setActiveScreen);
+  const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('olympus-custom-screens-v1') || '[]');
+      if (Array.isArray(raw) && useOlympus.getState().customScreens.length === 0) {
+        const valid = new Set(SCREEN_CREATE.map((x) => x.kind));
+        const stored = raw.filter((s: any) => s && typeof s.id === 'string' && typeof s.title === 'string' && valid.has(s.kind)).slice(-20);
+        if (stored.length) useOlympus.setState({ customScreens: stored });
+      }
+    } catch { /* private mode */ }
+  }, []);
 
   return (
     <nav
@@ -87,16 +118,98 @@ export default function ActivityBar() {
 
       <div className="hidden h-px w-6 bg-olympus-gold/15 md:my-1 md:block" />
 
-      <button
-        type="button"
-        aria-label={t('nav.settings', language)}
-        title={t('nav.settings', language)}
-        data-pane="settings"
-        onClick={() => setSettingsOpen(true)}
-        className="hidden h-10 w-10 items-center justify-center rounded-lg text-olympus-text-dim transition-colors hover:bg-olympus-gold/5 hover:text-olympus-gold md:mt-auto md:flex md:w-11"
-      >
-        <Settings size={18} strokeWidth={1.75} />
-      </button>
+      <div className="flex flex-row items-center gap-1 md:mt-auto md:flex-col">
+        {customScreens.map((screen) => {
+          const Icon = SCREEN_ICONS[screen.kind] || LayoutGrid;
+          const active = surface === 'screen' && activeScreenId === screen.id;
+          return (
+            <button
+              key={screen.id}
+              type="button"
+              aria-label={screen.title}
+              title={screen.title}
+              aria-current={active ? 'page' : undefined}
+              data-custom-screen={screen.id}
+              onClick={() => setActiveScreen(screen.id)}
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:w-11',
+                active ? 'bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/40' : 'text-olympus-text-dim hover:bg-olympus-gold/5 hover:text-olympus-gold',
+              )}
+            >
+              <Icon size={17} strokeWidth={1.75} />
+            </button>
+          );
+        })}
+
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Criar tela"
+            title="Criar tela"
+            aria-expanded={createOpen}
+            data-action="create-screen"
+            onClick={() => setCreateOpen((o) => !o)}
+            className={cn(
+              'flex h-9 w-9 items-center justify-center rounded-lg transition-colors md:w-11',
+              createOpen ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:bg-olympus-gold/5 hover:text-olympus-gold',
+            )}
+          >
+            <Plus size={18} strokeWidth={1.77} />
+          </button>
+          {createOpen && (
+            <div className="absolute bottom-12 left-0 z-50 w-64 rounded-xl border border-olympus-gold/20 bg-olympus-panel p-2 shadow-xl md:bottom-2 md:left-14">
+              <div className="mb-1 flex items-center justify-between px-1 text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">
+                <span>Criar tela</span>
+                <button type="button" aria-label="Fechar" onClick={() => setCreateOpen(false)} className="hover:text-olympus-gold"><X size={11} /></button>
+              </div>
+              {SCREEN_CREATE.map((item) => {
+                const Icon = SCREEN_ICONS[item.kind];
+                return (
+                  <button
+                    key={item.kind}
+                    type="button"
+                    onClick={() => { addCustomScreen(item.kind); setCreateOpen(false); }}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[10px] font-mono text-olympus-text transition-colors hover:bg-olympus-gold/10 hover:text-olympus-gold"
+                  >
+                    <Icon size={12} className="shrink-0 text-olympus-gold" /> {item.label}
+                  </button>
+                );
+              })}
+              {customScreens.length > 0 && (
+                <div className="mt-2 border-t border-olympus-gold/10 pt-1.5">
+                  <div className="px-1 pb-1 text-[8.5px] font-mono uppercase text-olympus-text-dim">Telas abertas</div>
+                  {customScreens.map((screen) => (
+                    <div key={screen.id} className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => { setActiveScreen(screen.id); setCreateOpen(false); }}
+                        className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-[10px] font-mono text-olympus-text hover:bg-olympus-gold/10"
+                      >{screen.title}</button>
+                      <button
+                        type="button"
+                        aria-label={`Fechar ${screen.title}`}
+                        onClick={() => removeCustomScreen(screen.id)}
+                        className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"
+                      ><X size={10} /></button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          aria-label={t('nav.settings', language)}
+          title={t('nav.settings', language)}
+          data-pane="settings"
+          onClick={() => setSettingsOpen(true)}
+          className="hidden h-10 w-10 items-center justify-center rounded-lg text-olympus-text-dim transition-colors hover:bg-olympus-gold/5 hover:text-olympus-gold md:flex md:w-11"
+        >
+          <Settings size={18} strokeWidth={1.75} />
+        </button>
+      </div>
     </nav>
   );
 }
