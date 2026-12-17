@@ -133,6 +133,25 @@ check(
     && /app nativo/.test(craft),
 );
 
+const releaseDry = source('scripts/push-release-dry.mjs');
+const readmeCodes = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const referencedDiagrams = new Set();
+for (const code of readmeCodes) {
+  const file = code === 'en' ? 'README.md' : `README.${code}.md`;
+  const readme = source(file);
+  for (const match of readme.matchAll(/public\/diagrams\/((?:screens|guide|core-flow)-[A-Za-z-]+\.svg)/g)) {
+    referencedDiagrams.add(match[1]);
+  }
+}
+check(
+  'push dry validates current diagrams referenced by every localized README',
+  referencedDiagrams.size === 3
+    && ['screens-en.svg', 'guide-en.svg', 'core-flow-en.svg'].every((name) => referencedDiagrams.has(name))
+    && [...referencedDiagrams].every((name) => fs.readFileSync(path.join(ROOT, 'public/diagrams', name), 'utf8').includes('v0.1.54'))
+    && /referencedDiagrams/.test(releaseDry)
+    && !/for \(const code of \['en', 'pt-BR'/.test(releaseDry),
+);
+
 if (failures.length) {
   console.error(`\nv0.1.54 feature checks: ${failures.length} failure(s)`);
   process.exit(1);

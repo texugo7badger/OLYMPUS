@@ -10,7 +10,7 @@ All notable changes to OLYMPUS are documented in this file.
 - **Per-god activity:** authenticated read-only project/global activity; summaries omit prompts and free-form log messages, artifact labels are basenames, and measured token counts remain distinct from unknown counts.
 - **Sandboxed BrowserBox:** dedicated Electron session, sandboxed guest, denied web permissions, external popups, and a bounded known-tracker blocklist. BrowserBox is not OS isolation; embed mode depends on site framing policy.
 - **Craft install choice:** users can explicitly select the in-OLYMPUS web build or native application.
-- **Docs generation:** roadmap extraction now parses the DTA data object rather than scanning source text for an unquoted `road` key.
+- **Docs and release-gate accuracy:** roadmap extraction parses the DTA data object; push dry checks version stamps for diagrams actually referenced by the localized READMEs, not locale diagrams removed in v0.1.30. README testing text now reflects all 14 hygiene gates.
 
 ## [v0.1.53] — 2026-12-15
 

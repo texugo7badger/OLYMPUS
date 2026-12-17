@@ -79,7 +79,7 @@ Vollständige Historie: [CHANGELOG.md](CHANGELOG.md). Die Mission trägt das gem
 
 **100 PASS / 0 FAIL / 0 declared skip across 100 suites**
 
-The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## Dokumentation
 

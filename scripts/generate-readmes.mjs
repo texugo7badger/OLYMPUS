@@ -234,7 +234,7 @@ ${t.latestNote}
 
 **${STABLE_TESTS.pass} PASS / ${STABLE_TESTS.fail} FAIL / ${STABLE_TESTS.skip} declared skip across ${STABLE_TESTS.suites} suites**
 
-The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. \`npm run hygiene -- --battery\` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. \`npm run hygiene -- --battery\` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## ${t.docs}
 
