@@ -18,6 +18,8 @@
  * scripts/verify-standalone.mjs fails the build if the package is incomplete.
  */
 
+import { isLocalBridgeRequest } from './lib/auth';
+
 export async function registerNode() {
   // A literal dynamic import is TRACEABLE (unlike the old eval) and only
   // runs in the Node runtime — the Edge pass never loads it.
@@ -178,7 +180,12 @@ export async function registerNode() {
         res.writeHead(426, { 'Content-Type': 'text/plain' });
         res.end('WebSocket connection required.');
       });
-      const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+      const appPort = process.env.PORT || process.env.OLYMPUS_PORT || '3737';
+      const wss = new WebSocketServer({
+        server: httpServer,
+        path: '/ws',
+        verifyClient: ({ req }) => isLocalBridgeRequest(req.headers.host, req.headers.origin, appPort),
+      });
       wss.on('connection', handleConnection);
       (globalThis as any).__olympusWsBridge = { server: wss, httpServer, ready: false, sessions: new Map(), host: WS_BRIDGE_HOST, port: WS_BRIDGE_PORT };
       httpServer.listen(WS_BRIDGE_PORT, WS_BRIDGE_HOST, () => {

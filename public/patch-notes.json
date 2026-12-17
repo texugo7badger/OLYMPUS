@@ -19,7 +19,8 @@
         "Pattern Studio closes with Escape and no longer makes its fullscreen surface draggable; packaged detached walkers recover through the bundled tsx CLI.",
         "The optional olympus_context_read tool requires an explicit disclosure signal, project scope and local authentication; returned plaintext may reach the requesting CLI's model provider.",
         "Per-god activity is authenticated and read-only. BrowserBox uses a dedicated sandboxed Electron session with denied permissions and external popups; it is not OS isolation.",
-        "Craft now presents an explicit web or native install choice."
+        "Craft now presents an explicit web or native install choice.",
+        "App APIs enforce authentication at the boundary, and releases ship the verified Linux installers and updater metadata."
       ]
     },
     {

@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { getSessionToken } from './auth';
 import { curateInstincts, type CurationResult } from './instinct-curation';
 import { getVaultRoot } from './vault-root';
 import { recalibrateFromOutcomes, type RecalibrateResult } from './learning/recalibrate';
@@ -230,14 +231,18 @@ export function startCallimachusLoop(): { started: boolean; reason?: string } {
   if (g.__olympusCallimachusLoop) return { started: false, reason: 'already running' };
   g.__olympusCallimachusLoop = true;
 
-  const apiBase = process.env.OLYMPUS_URL
-    || `http://127.0.0.1:${process.env.PORT || process.env.OLYMPUS_PORT || 3737}`;
+  const port = Number(process.env.PORT || process.env.OLYMPUS_PORT || 3737);
+  const heartbeat = `http://127.0.0.1:${port}/api/olympus/callimachus/heartbeat`;
 
   const tick = async () => {
     try {
-      const res = await fetch(`${apiBase}/api/olympus/callimachus/heartbeat`, {
+      const headers = new Headers({ 'Content-Type': 'application/json' });
+      const token = getSessionToken();
+      if (token) headers.set('x-olympus-token', token);
+      const res = await fetch(heartbeat, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
+        redirect: 'error',
         body: JSON.stringify({ loop: true }),
         signal: AbortSignal.timeout(15_000),
       });

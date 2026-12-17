@@ -10,6 +10,8 @@ All notable changes to OLYMPUS are documented in this file.
 - **Per-god activity:** authenticated read-only project/global activity; summaries omit prompts and free-form log messages, artifact labels are basenames, and measured token counts remain distinct from unknown counts.
 - **Sandboxed BrowserBox:** dedicated Electron session, sandboxed guest, denied web permissions, external popups, and a bounded known-tracker blocklist. BrowserBox is not OS isolation; embed mode depends on site framing policy.
 - **Craft install choice:** users can explicitly select the in-OLYMPUS web build or native application.
+- **API access:** the app applies the existing authentication policy at the API boundary. Remote modes require a valid credential, and cross-origin browser requests are rejected. The boot ping remains public and mobile session exchange checks its own credential.
+- **Verified downloads:** release CI validates the candidate without publishing installers. The website catalogue pins the audited AppImage and the Linux release includes matching updater metadata.
 - **Docs and release-gate accuracy:** roadmap extraction parses the DTA data object; push dry checks version stamps for diagrams actually referenced by the localized READMEs, not locale diagrams removed in v0.1.30. README testing text now reflects all 14 hygiene gates.
 
 ## [v0.1.53] — 2026-12-15

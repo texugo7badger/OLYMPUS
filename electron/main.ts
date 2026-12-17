@@ -769,22 +769,7 @@ function writePowerMarker(phase: 'suspend' | 'resume'): void {
 }
 
 function postPower(action: 'suspend' | 'resume'): Promise<any> {
-  return new Promise((resolve) => {
-    const payload = JSON.stringify({ action });
-    const req = http.request(`${BASE_URL}/api/olympus/power`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
-      timeout: 5_000,
-    }, (res) => {
-      let text = '';
-      res.on('data', (d) => { text += String(d); });
-      res.on('end', () => { try { resolve(JSON.parse(text)); } catch { resolve(null); } });
-    });
-    req.on('timeout', () => { req.destroy(); resolve(null); });
-    req.on('error', () => resolve(null));
-    req.write(payload);
-    req.end();
-  });
+  return postJson('/api/olympus/power', { action });
 }
 
 const TRAY_RESET_MS = 20_000;
@@ -1007,9 +992,19 @@ async function restoreHibernatedDevServers(): Promise<void> {
   }
 }
 
+function localApiHeaders(): Record<string, string> {
+  const home = process.env.OLYMPUS_HOME || join(nodeOs.homedir(), '.olympus');
+  try {
+    const token = readFileSync(join(home, 'session-token'), 'utf-8').trim();
+    return token ? { 'x-olympus-token': token } : {};
+  } catch {
+    return {}; // Local mode can run before the first pairing.
+  }
+}
+
 function getJson(pathname: string): Promise<any> {
   return new Promise((resolve) => {
-    const req = http.get(`${BASE_URL}${pathname}`, { timeout: 5_000 }, (res) => {
+    const req = http.get(`${BASE_URL}${pathname}`, { timeout: 5_000, headers: localApiHeaders() }, (res) => {
       let text = '';
       res.on('data', (d) => { text += String(d); });
       res.on('end', () => { try { resolve(JSON.parse(text)); } catch { resolve(null); } });
@@ -1019,12 +1014,12 @@ function getJson(pathname: string): Promise<any> {
   });
 }
 
-function postJson(pathname: string, body: unknown, timeoutMs = 5_000, extraHeaders: Record<string, string> = {}): Promise<any> {
+function postJson(pathname: string, body: unknown, timeoutMs = 5_000): Promise<any> {
   return new Promise((resolve) => {
     const payload = JSON.stringify(body ?? {});
     const req = http.request(`${BASE_URL}${pathname}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), ...extraHeaders },
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), ...localApiHeaders() },
       timeout: timeoutMs,
     }, (res) => {
       let text = '';
@@ -1786,10 +1781,7 @@ ipcMain.handle('olympus:open-go-console', (_e, url: string, hidden?: boolean) =>
 
 ipcMain.on('olympus:go-console-text', (_e, text: unknown) => {
   if (typeof text !== 'string' || !text.trim()) return;
-  let token = '';
-  try { token = readFileSync(join(nodeOs.homedir(), '.olympus', 'session-token'), 'utf-8').trim(); } catch { /* local mode */ }
-  const headers: Record<string, string> = token ? { 'x-olympus-token': token } : {};
-  void postJson('/api/olympus/go-usage/console/raw', { text: text.slice(0, 500_000) }, 15_000, headers)
+  void postJson('/api/olympus/go-usage/console/raw', { text: text.slice(0, 500_000) }, 15_000)
     .then((res) => {
       if (!res?.ok) { console.warn(`[olympus:go-console] sync skipped: ${res?.error || 'no anchor'}`); return; }
       // v0.1.16 — the main renderer must learn about the anchor immediately.

@@ -1,7 +1,7 @@
 /**
  * GET /api/olympus/boot-health — v0.0.98-11.
  *
- * One read for the Boot Health screen: the app's own health latency, the
+ * One read for the Boot Health screen: the app's liveness latency, the
  * Electron-written boot record (Next PID, watchdog respawns), the OpenCode
  * port, and the MCP git children that used to survive shutdown.
  *
@@ -31,7 +31,7 @@ export async function GET() {
   const port = Number(process.env.PORT || process.env.OLYMPUS_PORT || 3737);
   const opencodePort = Number(process.env.OLYMPUS_OPENCODE_PORT || 3777);
   const boot = readJson<any>(path.join(home(), 'boot-health.json'), null);
-  const health = await probeHttp(`http://127.0.0.1:${port}/api/olympus/health`, 1_800);
+  const health = await probeHttp(`http://127.0.0.1:${port}/api/olympus/ping`, 1_800);
   const portAlive = await isPortListening('127.0.0.1', port, 750);
   const opencodeAlive = await isPortListening('127.0.0.1', opencodePort, 500);
   let mcpGit: Array<{ pid: number; ppid: number; etimes: number }> = [];

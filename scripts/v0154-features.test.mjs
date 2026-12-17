@@ -134,6 +134,7 @@ check(
 );
 
 const releaseDry = source('scripts/push-release-dry.mjs');
+const version = source('VERSION').trim();
 const readmeCodes = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
 const referencedDiagrams = new Set();
 for (const code of readmeCodes) {
@@ -147,9 +148,27 @@ check(
   'push dry validates current diagrams referenced by every localized README',
   referencedDiagrams.size === 3
     && ['screens-en.svg', 'guide-en.svg', 'core-flow-en.svg'].every((name) => referencedDiagrams.has(name))
-    && [...referencedDiagrams].every((name) => fs.readFileSync(path.join(ROOT, 'public/diagrams', name), 'utf8').includes('v0.1.54'))
+    && [...referencedDiagrams].every((name) => fs.readFileSync(path.join(ROOT, 'public/diagrams', name), 'utf8').includes(`v${version}`))
     && /referencedDiagrams/.test(releaseDry)
     && !/for \(const code of \['en', 'pt-BR'/.test(releaseDry),
+);
+
+const releaseWorkflow = source('.github/workflows/release.yml');
+check(
+  'release CI validates candidate branches and cannot create or overwrite a release',
+  releaseWorkflow.includes('olympus/release/v*')
+    && releaseWorkflow.includes('contents: read')
+    && !/gh release (create|edit|upload)|--clobber/.test(releaseWorkflow)
+    && releaseWorkflow.includes('latest-linux.yml'),
+);
+check(
+  'the public installer catalogue is excluded from both packaged copies',
+  source('electron-builder.yml').includes('!public/releases.json')
+    && source('scripts/after-pack.cjs').includes("'public', 'releases.json'"),
+);
+check(
+  'the standalone smoke guard runs before background modules load',
+  /if \(process\.env\.OLYMPUS_VERIFY_BOOT === '1'\) return;[\s\S]*import\('\.\/instrumentation-node'\)/.test(source('src/instrumentation.ts')),
 );
 
 if (failures.length) {

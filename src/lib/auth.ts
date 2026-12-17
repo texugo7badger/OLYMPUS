@@ -19,6 +19,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -137,8 +138,8 @@ export function isLocalIp(req: NextRequest): boolean {
  * carries the rebinding domain. Requiring a loopback Host closes that hole for
  * both reads and writes, and is independent of issue #33's bind.
  */
-export function isLocalHost(req: NextRequest): boolean {
-  const host = (req.headers.get('host') || '').trim().toLowerCase();
+function isLocalHostHeader(value: string | undefined | null): boolean {
+  const host = (value || '').trim().toLowerCase();
   if (!host) return false;
   // Strip the port, keeping bracketed IPv6 literals intact; isLocalHostname
   // drops the brackets so "::1" and "[::1]" compare equal.
@@ -146,6 +147,22 @@ export function isLocalHost(req: NextRequest): boolean {
     ? host.slice(0, host.indexOf(']') + 1)
     : host.split(':')[0];
   return isLocalHostname(raw);
+}
+
+export function isLocalHost(req: NextRequest): boolean {
+  return isLocalHostHeader(req.headers.get('host'));
+}
+
+/** Browser sockets must come from the local OLYMPUS UI, not another page. */
+export function isLocalBridgeRequest(host: string | undefined, origin: string | undefined, appPort: string): boolean {
+  if (!isLocalHostHeader(host)) return false;
+  if (origin === undefined) return true; // Non-browser loopback clients.
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'http:' && isLocalHostname(url.hostname) && url.port === appPort;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -195,7 +212,9 @@ export function requireAuth(req: NextRequest): NextResponse | null {
   const providedToken =
     authHeader.startsWith('Bearer ') ? authHeader.slice(7) : (xOlympusToken || cookieToken);
 
-  if (!providedToken || providedToken !== expectedToken) {
+  const provided = Buffer.from(providedToken);
+  const expected = Buffer.from(expectedToken);
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
     return NextResponse.json(
       { error: 'Unauthorized: invalid or missing bearer token' },
       { status: 401 },

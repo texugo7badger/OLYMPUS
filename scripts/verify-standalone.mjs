@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
+import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -173,17 +174,32 @@ async function freePort() {
 
 async function bootSmoke() {
   const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-standalone-'));
+  const appHome = path.join(home, '.olympus');
+  fs.mkdirSync(appHome);
+  const inherited = Object.fromEntries(
+    ['PATH', 'Path', 'SystemRoot', 'WINDIR', 'ComSpec', 'PATHEXT', 'LANG']
+      .filter((key) => typeof process.env[key] === 'string')
+      .map((key) => [key, process.env[key]]),
+  );
   const log = [];
   const child = spawn(process.execPath, [path.join(STANDALONE, 'server.js')], {
     cwd: STANDALONE,
     env: {
-      ...process.env,
+      ...inherited,
       NODE_ENV: 'production',
+      HOME: home,
+      USERPROFILE: home,
+      XDG_CONFIG_HOME: path.join(home, '.config'),
+      XDG_CACHE_HOME: path.join(home, '.cache'),
+      XDG_DATA_HOME: path.join(home, '.local', 'share'),
+      OLYMPUS_HOME: appHome,
+      OLYMPUS_VAULT: path.join(home, 'vault'),
+      OLYMPUS_WORKSPACE: path.join(home, 'workspace'),
       PORT: String(port),
       HOSTNAME: '127.0.0.1',
-      OLYMPUS_ROOT: ROOT,
-      // The WS bridge would fight a running dev app on 3738; the probe checks
-      // the HTTP server, and the require above already proved the module.
+      OLYMPUS_ROOT: STANDALONE,
       OLYMPUS_VERIFY_BOOT: '1',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -193,10 +209,12 @@ async function bootSmoke() {
 
   const deadline = Date.now() + 60_000;
   let answered = false;
+  const closed = new Promise((resolve) => child.once('close', resolve));
+  child.on('error', (error) => log.push(String(error)));
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`http://127.0.0.1:${port}/api/olympus/build-info`, { signal: AbortSignal.timeout(3000) });
-      if (res.status > 0) { answered = true; break; }
+      const res = await fetch(`${base}/api/olympus/build-info`, { signal: AbortSignal.timeout(3000) });
+      if (res.ok) { answered = true; break; }
     } catch { /* not ready */ }
     if (child.exitCode !== null) break;
     await new Promise((r) => setTimeout(r, 500));
@@ -207,17 +225,13 @@ async function bootSmoke() {
   let chunkCheck = { ok: false, detail: 'no HTML' };
   if (answered) {
     try {
-      // CI/fresh clone has no ~/.olympus/session-token. The page HTML is
-      // public; the token only matters for API calls. Never fail the chunk
-      // gate on a missing local secret.
-      let token = '';
-      try { token = fs.readFileSync(`${os.homedir()}/.olympus/session-token`, 'utf-8').trim(); } catch { /* no local secret */ }
-      const res = await fetch(`http://127.0.0.1:${port}/`, { headers: token ? { 'x-olympus-token': token } : {}, signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${base}/`, { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) throw new Error(`shell HTTP ${res.status}`);
       const html = await res.text();
       const srcs = [...html.matchAll(/src=["'](\/_next\/static\/[^"']+\.js)["']/g)].map((m) => m[1]);
       const unique = [...new Set(srcs)];
       const results = await Promise.all(unique.slice(0, 24).map(async (src) => {
-        try { const r = await fetch(`http://127.0.0.1:${port}${src}`, { signal: AbortSignal.timeout(5000) }); return { src, status: r.status }; }
+        try { const r = await fetch(`${base}${src}`, { signal: AbortSignal.timeout(5000) }); return { src, status: r.status }; }
         catch { return { src, status: 0 }; }
       }));
       const bad = results.filter((r) => r.status !== 200);
@@ -225,9 +239,34 @@ async function bootSmoke() {
     } catch (e) {
       chunkCheck = { ok: false, detail: e?.message || 'HTML fetch failed' };
     }
+
+    // The server stays bound to loopback while exercising both remote modes.
+    const token = randomBytes(32).toString('base64url');
+    fs.writeFileSync(path.join(appHome, 'session-token'), token, { mode: 0o600 });
+    for (const mode of ['lan', 'tunnel']) {
+      fs.writeFileSync(path.join(appHome, 'network-mode'), mode);
+      try {
+        const status = async (route, headers) => {
+          const res = await fetch(`${base}/api/olympus/${route}`, { headers, signal: AbortSignal.timeout(3000) });
+          await res.arrayBuffer();
+          return res.status;
+        };
+        const [publicStatus, deniedStatus, authorizedStatus] = await Promise.all([
+          status('ping'),
+          status('build-info'),
+          status('build-info', { 'x-olympus-token': token }),
+        ]);
+        check(`${mode}: readiness remains public and private API requires auth`,
+          publicStatus === 200 && deniedStatus === 401 && authorizedStatus === 200,
+          `ping=${publicStatus} anonymous=${deniedStatus} authenticated=${authorizedStatus}`);
+      } catch (error) {
+        fail(`${mode}: API auth smoke`, String(error?.message || error));
+      }
+    }
   }
   try { child.kill('SIGKILL'); } catch { /* gone */ }
-  await new Promise((r) => setTimeout(r, 300));
+  await closed;
+  fs.rmSync(home, { recursive: true, force: true });
 
   const text = log.join('');
   check('standalone server.js answers HTTP', answered, answered ? '' : text.slice(-400));

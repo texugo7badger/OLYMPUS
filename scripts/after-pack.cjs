@@ -45,7 +45,14 @@ module.exports = async function afterPack(context) {
 
   console.log(`[after-pack] copying the complete standalone tree → ${dst}`);
   fs.rmSync(dst, { recursive: true, force: true });
-  fs.cpSync(src, dst, { recursive: true, dereference: false, verbatimSymlinks: true });
+  const catalogue = path.join(src, 'public', 'releases.json');
+  fs.cpSync(src, dst, {
+    recursive: true,
+    dereference: false,
+    verbatimSymlinks: true,
+    // The website records the finished installer's hash outside the installer.
+    filter: (file) => file !== catalogue,
+  });
 
   // The exact crash we are preventing: no node_modules, no next/ws.
   const required = [
