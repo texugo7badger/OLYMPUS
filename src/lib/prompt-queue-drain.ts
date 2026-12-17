@@ -56,9 +56,8 @@ function activeSlug(): string {
   } catch { return ''; }
 }
 
-/** The most recently used conversation — across ALL per-project maps
- *  (v0.1.40.1: the phone queue must find 7badger/AIME, not only the legacy
- *  subalchemy entry). */
+/** The most recently used conversation across all per-project maps, not
+ *  merely the one in the legacy global entry. */
 function latestConversationId(): string | null {
   try {
     const rows = allSessionRecords()

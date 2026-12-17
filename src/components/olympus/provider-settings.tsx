@@ -14,6 +14,7 @@ import { costTierLabel } from '@/lib/i18n-cost';
 
 interface AuthStatus {
   configured: boolean;
+  openai?: boolean;
   recommended_strategy: string;
   go_plan: { configured: boolean; source: string | null; providers: string[]; detail: string };
   zen_plan: { configured: boolean; source: string | null; detail: string };
@@ -652,6 +653,7 @@ export default function ProviderSettings() {
           {[
             { label: 'OpenCode GO', ok: hasGoPlan, src: authStatus?.go_plan?.source },
             { label: 'OpenCode ZEN', ok: hasZen, src: authStatus?.zen_plan?.source },
+            { label: 'OpenAI / GPT', ok: authStatus?.openai ?? false, src: null },
             { label: 'OpenRouter', ok: authStatus?.free_tier?.openrouter_key ?? false, src: authStatus?.free_tier?.sources?.openrouter },
             { label: 'NVIDIA Build', ok: authStatus?.free_tier?.nvidia_key ?? false, src: authStatus?.free_tier?.sources?.nvidia },
           ].map((p) => (

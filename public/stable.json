@@ -1,14 +1,13 @@
 {
-  "version": "0.1.54",
-  "tag": "v0.1.54",
-  "stable": true,
+  "version": "0.1.55",
+  "tag": "v0.1.55",
+  "stable": false,
   "tests": {
-    "pass": 100,
+    "pass": 105,
     "fail": 0,
     "skip": 0,
-    "suites": 100
+    "suites": 105
   },
-  "releasedAt": "2026-12-17T21:19:32.932Z",
-  "commit": "51ae9dd0",
-  "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
+  "releasedAt": null,
+  "note": "Release candidate. Publication requires a successful live GPT acceptance check with verified subscription quota."
 }

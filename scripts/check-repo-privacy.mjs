@@ -10,7 +10,8 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readlinkSync } from 'node:fs';
+import { privacyContentLabels, stripDetectorBlock } from './lib/privacy-scan.mjs';
 
 const PRIVATE = [
   [/^reports\//, 'reports/'],
@@ -40,19 +41,53 @@ const PUBLIC_DOCS = new Set([
 const GUIDE_CONTENT_RULES = [
   [/texugo(?!7badger)/i, 'maintainer username'],
   [/OLYMPUS-VAULT/, 'private vault path'],
-  [/\/home\/texugo\b/, 'maintainer host path'],
   [/api-configs\.json/, 'private API config'],
-  [/\b(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{12,}|AIza[0-9A-Za-z_-]{20,})\b/, 'credential-shaped string'],
-  [/\b(subalchemy|mirante)\b/i, 'private project name'],
 ];
 
+const PUBLIC_CONTENT_FILES = new Set([
+  'AGENTS.md',
+  'CHANGELOG.md',
+  'ROADMAP.md',
+  'README.md',
+  'README.ar.md',
+  'README.de.md',
+  'README.es.md',
+  'README.fr.md',
+  'README.ja.md',
+  'README.pt-BR.md',
+  'README.zh.md',
+  'public/patch-notes.json',
+  'public/releases.json',
+  'public/stable.json',
+]);
 
-const files = execFileSync('git', ['ls-files'], { encoding: 'utf-8' })
-  .split('\n')
-  .map((f) => f.trim())
-  .filter(Boolean);
+// Personal denylist terms live only in an ignored local file, never in public
+// scanner source. An explicitly configured but unreadable file fails closed.
+const termsFile = process.env.OLYMPUS_PRIVACY_TERMS_FILE || '.olympus/sessions/privacy-terms.json';
+let privateTerms = [];
+if (existsSync(termsFile)) {
+  try {
+    privateTerms = JSON.parse(readFileSync(termsFile, 'utf-8'));
+    if (!Array.isArray(privateTerms) || privateTerms.length > 1000 ||
+        privateTerms.some((term) => typeof term !== 'string' || !term.trim() || term.length > 200)) {
+      throw new Error('invalid');
+    }
+  } catch {
+    console.error('repo-privacy: invalid local private terms file');
+    process.exit(1);
+  }
+} else if (process.env.OLYMPUS_PRIVACY_TERMS_FILE) {
+  console.error('repo-privacy: configured local private terms file is unavailable');
+  process.exit(1);
+}
+
+// Include untracked, non-ignored candidates: the scanner runs before staging.
+const candidates = [...new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { encoding: 'utf-8' })
+  .split('\0').filter(Boolean))];
+const files = candidates.filter((file) => !privateTerms.some((term) => file.toLowerCase().includes(term.toLowerCase())));
 
 const hits = [];
+if (files.length !== candidates.length) hits.push('private project name in a candidate path (path omitted)');
 for (const f of files) {
   if (f.startsWith('docs/')) {
     if (!PUBLIC_DOCS.has(f)) hits.push(`${f} (only guide.html, guide.manifest.json, header.svg, vercel.json and PORTFOLIO-SECURITY.md may be public)`);
@@ -63,45 +98,50 @@ for (const f of files) {
   }
 }
 
-// The published guide carries no private corpus. Scan its bytes, not just its
-// path: a pasted path, username or credential would be a release defect. The
-// detector catalogue is intentionally full of illustrative patterns/examples
-// (it is the scanner's own regex list), so mask `det:[...]` before scanning.
-function stripDetectorBlock(html) {
-  // DTA is serialized JSON-like data, so its property is `"det":[`, not
-  // `det:[`. Match both forms and whitespace without scanning prose above it.
-  const dataStart = html.indexOf('var DTA=');
-  if (dataStart < 0) return html;
-  const key = /(?:"det"|det)\s*:\s*\[/g;
-  key.lastIndex = dataStart;
-  const match = key.exec(html);
-  if (!match) return html;
-  const open = key.lastIndex - 1;
-  let depth = 0;
-  let quote = null;
-  let escaped = false;
-  for (let i = open; i < html.length; i++) {
-    const ch = html[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (ch === '\\') escaped = true;
-      else if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
-    if (ch === '[') depth++;
-    else if (ch === ']') {
-      depth--;
-      if (depth === 0) return html.slice(0, open) + '[]' + html.slice(i + 1);
-    }
-  }
-  return html;
-}
-
 if (PUBLIC_DOCS.has('docs/guide.html') && existsSync('docs/guide.html')) {
   const guide = stripDetectorBlock(readFileSync('docs/guide.html', 'utf-8'));
+  for (const label of privacyContentLabels(guide, privateTerms)) {
+    hits.push(`docs/guide.html (content: ${label})`);
+  }
   for (const [re, label] of GUIDE_CONTENT_RULES) {
     if (re.test(guide)) hits.push(`docs/guide.html (content: ${label})`);
+  }
+}
+
+for (const file of PUBLIC_CONTENT_FILES) {
+  if (!files.includes(file) || !existsSync(file)) continue;
+  const text = readFileSync(file, 'utf-8');
+  for (const label of privacyContentLabels(text, privateTerms)) {
+    hits.push(`${file} (content: ${label})`);
+  }
+}
+
+// Scan public source as well as documentation for user-supplied private
+// terms. Do not print the matched terms or scan ignored private workspaces.
+if (privateTerms.length > 0) {
+  const textFile = /\.(?:[cm]?js|jsx|ts|tsx|md|jsonc?|html?|svg|ya?ml|txt|sh|py|css|toml|xml)$/i;
+  for (const file of files) {
+    if (!textFile.test(file)) continue;
+    try {
+      const stat = lstatSync(file);
+      if (stat.isSymbolicLink()) {
+        if (privacyContentLabels(readlinkSync(file), privateTerms).includes('private project name')) {
+          hits.push(`${file} (content: private project name)`);
+        }
+        continue;
+      }
+      if (!stat.isFile()) continue;
+      if (stat.size > 32 * 1024 * 1024) {
+        hits.push(`${file} (content: too large for private-term scan)`);
+        continue;
+      }
+      if (privacyContentLabels(readFileSync(file, 'utf-8'), privateTerms).includes('private project name')) {
+        hits.push(`${file} (content: private project name)`);
+      }
+    } catch (error) {
+      if (error.code === 'ENOENT') continue;
+      hits.push(`${file} (content: could not scan)`);
+    }
   }
 }
 
@@ -112,7 +152,7 @@ const missing = ['docs/', 'reports/', 'research/'].filter((d) => {
 });
 
 if (hits.length) {
-  console.error('repo-privacy: private paths are tracked — remove them with `git rm -r --cached <path>`:');
+  console.error('repo-privacy: private paths or content were detected in public candidates:');
   for (const h of hits) console.error('  -', h);
   process.exit(1);
 }
@@ -120,4 +160,4 @@ if (missing.length) {
   console.error(`repo-privacy: .gitignore is missing: ${missing.join(', ')}`);
   process.exit(1);
 }
-console.log(`repo-privacy: clean (${files.length} tracked files, private roots ignored)`);
+console.log(`repo-privacy: clean (${files.length} tracked or untracked candidates, private roots ignored)`);

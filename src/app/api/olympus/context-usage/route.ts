@@ -389,7 +389,7 @@ function sessionIdForConversation(conversationId: string | undefined, project?: 
   // v0.1.40.1 fix — read the per-project map first; the legacy global file is
   // only a compatibility fallback. The v0.1.40 writer moved to
   // ~/.olympus/sessions/<slug>.json and this reader was still global, which
-  // is why only the first project (subalchemy) showed a context percentage.
+  // is why only the first project showed a context percentage.
   try {
     return lookupConversation(project || null, conversationId)?.sessionId || null;
   } catch {
@@ -610,7 +610,7 @@ export async function GET(req: NextRequest) {
   // otherwise we fall back to the most-recently-updated session.
   const conversationId = req.nextUrl.searchParams.get('conversationId') || undefined;
   // v0.1.40.1 — the tab's project selects its own session map. Without this
-  // the endpoint can only see the legacy global file (subalchemy).
+  // the endpoint can only see the legacy global file.
   const project = req.nextUrl.searchParams.get('project') || undefined;
 
   // A conversationId with NO mapping means a fresh chat (terminal reset or

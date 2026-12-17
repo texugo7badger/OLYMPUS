@@ -11,15 +11,9 @@
 
 import dns from 'node:dns/promises';
 import tls from 'node:tls';
+import { loadPortfolioProbeConfig } from './lib/portfolio-probe-config.mjs';
 
-const HOSTS = [
-  'https://7badger.com',
-  'https://www.7badger.com',
-  'https://texugo.7badger.com',
-  'https://subalchemy.7badger.com/en',
-  'https://subalchemy.7badger.com/healthz',
-  'https://olympus.7badger.com',
-];
+const { hosts: HOSTS, subdomains: DNS_SUBDOMAINS } = loadPortfolioProbeConfig();
 
 const HEADER_NAMES = [
   'strict-transport-security',
@@ -37,8 +31,6 @@ const HEADER_NAMES = [
   'location',
   'cache-control',
 ];
-
-const DNS_SUBDOMAINS = ['www', 'olympus', 'subalchemy', 'texugo', 'aime', 'mirante', 'ssh'];
 
 async function probeHost(url) {
   const out = { url };

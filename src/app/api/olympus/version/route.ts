@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     current: currentVersion(),
-    stable: stable ?? null,
+    stable: stable?.stable === true ? stable : null,
     versions: Array.isArray(versions?.versions) ? versions.versions : [],
     channel: channel(),
   }, { headers: NO_CACHE_HEADERS });

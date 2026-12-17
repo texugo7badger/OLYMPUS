@@ -20,6 +20,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import { opencodeAuthProviders } from './opencode-providers';
 
 const OLYMPUS_HOME = join(homedir(), '.olympus');
 
@@ -310,6 +311,7 @@ export interface LlmAuth {
   groq: boolean;
   openrouter: boolean;
   nvidia: boolean;
+  openai: boolean;
 }
 
 export function checkLlmAuth(): LlmAuth {
@@ -322,5 +324,15 @@ export function checkLlmAuth(): LlmAuth {
     groq: free.groq_key,
     openrouter: free.openrouter_key,
     nvidia: free.nvidia_key,
+    // The synchronous legacy checks intentionally fail closed for OpenAI.
+    // Routes that need the OpenCode V2 OAuth state call checkLlmAuthAsync().
+    openai: false,
   };
+}
+
+/** Async auth map including OpenCode V2 OAuth connections, without reading its credential database. */
+export async function checkLlmAuthAsync(): Promise<LlmAuth> {
+  const auth = checkLlmAuth();
+  const providers = await opencodeAuthProviders();
+  return { ...auth, openai: providers.has('openai') };
 }

@@ -37,6 +37,7 @@ import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { buildStandaloneSmokeEnv } from './lib/standalone-verify-env.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STANDALONE = path.join(ROOT, '.next', 'standalone');
@@ -173,6 +174,20 @@ for (const f of ['websocket.js', 'websocket-server.js', 'stream.js', 'receiver.j
 }
 
 // ── 6. boot smoke ─────────────────────────────────────────────────────────
+function builtInstrumentationHasSmokeGuard() {
+  const server = path.join(STANDALONE, '.next', 'server');
+  const candidates = [path.join(server, 'instrumentation.js')];
+  try {
+    const chunks = path.join(server, 'chunks');
+    for (const name of fs.readdirSync(chunks)) {
+      if (/instrumentation[-_]node.*\.js$/i.test(name)) candidates.push(path.join(chunks, name));
+    }
+  } catch { /* the standalone can put its hook in the entry point */ }
+  return candidates.some((file) => {
+    try { return fs.readFileSync(file, 'utf8').includes('OLYMPUS_VERIFY_BOOT'); } catch { return false; }
+  });
+}
+
 async function freePort() {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -185,51 +200,31 @@ async function freePort() {
   });
 }
 
-async function bootSmoke() {
-  const port = await freePort();
-  const base = `http://127.0.0.1:${port}`;
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-standalone-'));
-  const appHome = path.join(home, '.olympus');
-  fs.mkdirSync(appHome);
-  const inherited = Object.fromEntries(
-    ['PATH', 'Path', 'SystemRoot', 'WINDIR', 'ComSpec', 'PATHEXT', 'LANG']
-      .filter((key) => typeof process.env[key] === 'string')
-      .map((key) => [key, process.env[key]]),
-  );
-  const log = [];
-  const child = spawn(process.execPath, [path.join(STANDALONE, 'server.js')], {
-    cwd: STANDALONE,
-    env: {
-      ...inherited,
-      NODE_ENV: 'production',
-      HOME: home,
-      USERPROFILE: home,
-      XDG_CONFIG_HOME: path.join(home, '.config'),
-      XDG_CACHE_HOME: path.join(home, '.cache'),
-      XDG_DATA_HOME: path.join(home, '.local', 'share'),
-      OLYMPUS_HOME: appHome,
-      OLYMPUS_VAULT: path.join(home, 'vault'),
-      OLYMPUS_WORKSPACE: path.join(home, 'workspace'),
-      PORT: String(port),
-      HOSTNAME: '127.0.0.1',
-      OLYMPUS_ROOT: STANDALONE,
-      OLYMPUS_VERIFY_BOOT: '1',
-    },
-    stdio: ['ignore', 'pipe', 'pipe'],
+function stopSmokeChild(child) {
+  if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), 3_000);
+    child.once('close', () => {
+      clearTimeout(timer);
+      resolve(true);
+    });
+    child.kill('SIGKILL');
   });
-  child.stdout.on('data', (d) => log.push(String(d)));
-  child.stderr.on('data', (d) => log.push(String(d)));
+}
 
+async function probeSmokeChild(child, base, appHome) {
   const deadline = Date.now() + 60_000;
   let answered = false;
-  const closed = new Promise((resolve) => child.once('close', resolve));
-  child.on('error', (error) => log.push(String(error)));
+  let bootStatus = null;
   while (Date.now() < deadline) {
     try {
       const res = await fetch(`${base}/api/olympus/build-info`, { signal: AbortSignal.timeout(3000) });
-      if (res.ok) { answered = true; break; }
+      await res.arrayBuffer();
+      bootStatus = res.status;
+      answered = res.ok;
+      break;
     } catch { /* not ready */ }
-    if (child.exitCode !== null) break;
+    if (!child.pid || child.exitCode !== null || child.signalCode !== null) break;
     await new Promise((r) => setTimeout(r, 500));
   }
   // v0.0.84 edit — the HTML must reference chunks that EXIST. The mixed
@@ -277,22 +272,49 @@ async function bootSmoke() {
       }
     }
   }
-  try { child.kill('SIGKILL'); } catch { /* gone */ }
-  await closed;
-  fs.rmSync(home, { recursive: true, force: true });
+  return { answered, bootStatus, chunkCheck };
+}
 
+async function bootSmoke() {
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const tmpBase = fs.existsSync('/tmp/opencode') ? '/tmp/opencode' : os.tmpdir();
+  const home = fs.mkdtempSync(path.join(tmpBase, 'olympus-standalone-smoke-'));
+  const env = buildStandaloneSmokeEnv({ home, root: STANDALONE, port });
+  const log = [];
+  let child;
+  let probe;
+  try {
+    fs.mkdirSync(env.OLYMPUS_HOME);
+    child = spawn(process.execPath, [path.join(STANDALONE, 'server.js')], {
+      cwd: STANDALONE, env, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    child.stdout.on('data', (d) => log.push(String(d)));
+    child.stderr.on('data', (d) => log.push(String(d)));
+    child.on('error', (error) => log.push(error.message));
+    probe = await probeSmokeChild(child, base, env.OLYMPUS_HOME);
+  } finally {
+    const stopped = await stopSmokeChild(child);
+    check('smoke process stopped', stopped, stopped ? '' : 'temporary profile retained');
+    if (stopped) fs.rmSync(home, { recursive: true, force: true });
+  }
   const text = log.join('');
-  check('standalone server.js answers HTTP', answered, answered ? '' : text.slice(-400));
+  const { answered, bootStatus, chunkCheck } = probe;
+  check('standalone server.js answers HTTP', answered, answered ? '' : bootStatus ? `HTTP ${bootStatus}` : text.slice(-400));
   check('HTML chunk scripts resolve (no stale build)', chunkCheck.ok, chunkCheck.detail);
   check('no MODULE_NOT_FOUND in the boot log', !/MODULE_NOT_FOUND|Cannot find module/.test(text), text.match(/Cannot find module[^\n]*/)?.[0] ?? 'clean');
   check('no instrumentation error in the boot log', !/loading instrumentation hook/i.test(text));
 }
 
-if (BOOT) await bootSmoke();
-else ok('boot smoke skipped (--no-boot)');
+if (BOOT) {
+  check('compiled instrumentation contains the smoke guard', builtInstrumentationHasSmokeGuard());
+  if (failures === 0) await bootSmoke();
+} else ok('boot smoke skipped (--no-boot)');
 
 if (failures > 0) {
   console.error(`\nverify-standalone: ${failures} check(s) FAILED — the packaged app would crash.`);
   process.exit(1);
 }
-console.log('\nverify-standalone: the standalone output is complete and boots.');
+console.log(BOOT
+  ? '\nverify-standalone: the standalone output is complete and boots in an isolated smoke profile.'
+  : '\nverify-standalone: static checks passed; boot smoke was skipped.');

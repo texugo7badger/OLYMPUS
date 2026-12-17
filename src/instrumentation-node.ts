@@ -18,11 +18,13 @@
  * scripts/verify-standalone.mjs fails the build if the package is incomplete.
  */
 
-import { isLocalBridgeRequest } from './lib/auth';
-
 export async function registerNode() {
+  // Return before importing any service that can touch the active profile.
+  if (process.env.OLYMPUS_VERIFY_BOOT === '1') return;
+
   // A literal dynamic import is TRACEABLE (unlike the old eval) and only
   // runs in the Node runtime — the Edge pass never loads it.
+  const { isLocalBridgeRequest } = await import('./lib/auth');
   const { WebSocketServer } = await import('ws');
   const http = eval('require("http")');
   const path = eval('require("path")');

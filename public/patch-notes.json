@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-17T15:42:32.907Z",
-  "current": "0.1.54",
+  "current": "0.1.55",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.55",
+      "date": "2026-12-17",
+      "title": "OpenAI connection status, Linux icons and release privacy",
+      "highlights": [
+        "OpenAI connection status uses OpenCode CLI metadata and does not reveal credentials or report quota.",
+        "Theme changes refresh Linux launcher icon paths with bounded generated-icon storage.",
+        "Hop manifests respect the owner's enabled and disabled MCP settings in both configuration formats.",
+        "Public privacy checks and a standalone smoke test in an isolated profile verify the candidate."
+      ]
+    },
     {
       "version": "0.1.54",
       "date": "2026-12-17",
@@ -208,7 +219,7 @@
         "X now calls app.quit(); the main/Next cannot remain as a 1.68 GB closed app.",
         "Boot reaps a stale standalone Next before attach and requires /api/olympus/ping — no infinite loading.",
         "Settings: Advanced drawers for the model matrix and diagnostics; Simple hides trial/ceiling/diagnostic cards; guard off stays.",
-        "OpenCode 2.4.6; 7badger :3046 and subalchemy :3031 previews fixed; runtime 77/77."
+        "OpenCode 2.4.6; runtime 77/77."
       ]
     },
     {
@@ -216,7 +227,7 @@
       "date": "2026-12-08",
       "title": "Preview Fix, Add Project & OpenCode 2.4.6",
       "highlights": [
-        "7badger preview fixed: Eleventy/static lanes serve on the lane port :3046 instead of 11ty's internal :8080; the 7badger log no longer appears under subalchemy.",
+        "Static previews use their configured port. Preview errors and logs stay scoped to the project.",
         "Visible + Add in the tab bar (new or existing project).",
         "OpenCode CLI + plugin updated to 2.4.6 (gate passed).",
         "New exploded-view skill: 2D → interactive 3D teardown with a measurement gate, staged explosion, offline HTML and credited references."
@@ -313,7 +324,7 @@
         "Budget-only is the default: Quality, Ultra and Zen require an explicit unlock in Settings or ~/.olympus/budget-guard.json; GO Budget, GO Balanced and local remain allowed. apply-strategy and project strategies enforce the same guard.",
         "Smart project ceiling = MIN(hardware, GO quota). It weighs cores, total/free RAM and load against the 5h/weekly/monthly GO windows; only NEW campaigns are refused, and running campaigns always resume.",
         "Idle lanes sleep and wake on demand: a per-lane opencode serve sleeps after 2 min background (10 min active, max 2 warm) and respawns on the next hop. A running turn or live walk is never cut, and an app restart adopts a lane owned by a live supervisor instead of killing it.",
-        "Creative mode has project tabs; the phone lists every open project with status and hops and its studio has a project selector. The generic dev-server argv now leaves Bun scripts to PORT (subalchemy's live -p failure) instead of inventing a flag.",
+        "Creative mode has project tabs; the phone lists open projects and their status. Bun preview commands receive PORT without an added CLI flag.",
         "Honest boundary: v0.1.27 isolates data and UI; a separate OS process/cwd per interactive project is the v0.1.28 slice. OpenCode remains 2.4.5; runtime 75/75."
       ]
     },

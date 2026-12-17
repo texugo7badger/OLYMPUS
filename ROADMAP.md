@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**Current version: v0.1.54** (2026-12-17) — Pattern Studio exit fix, packaged detached walker recovery, opt-in private Mission context read, per-god activity, sandboxed BrowserBox, explicit web/native Craft choice, and API access hardening. Verification and Linux downloads are recorded on the [release page](https://github.com/texugo7badger/OLYMPUS/releases/tag/v0.1.54).
+**Current candidate: v0.1.55** — OpenAI connection metadata, theme-aware Linux launcher icons, public privacy checks, MCP owner preferences and isolated standalone verification. The latest published version is [v0.1.54](https://github.com/texugo7badger/OLYMPUS/releases/tag/v0.1.54).
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -26,7 +26,7 @@ the post-v0.1.0 community work.
 | v0.1.52 | S1 | Visible Thinking: seven operational stages, read-only MCP progress and historical event baseline | Simple by default · Advanced evidence · project/turn/campaign isolation · read-auth GET + stdio test | E4 | measured |
 | v0.1.53 | S1 | Private Mission kit: olympus-guide MCP (12 tools), encrypted automatic per-project/global benchmarks, explicit approval, full-width custom screens | opt-in kit + 12 tools · AES-256-GCM local snapshots · explicit approval · live Go+ChatGPT limits · battery 99/99 | E1/E3/E4 | measured |
 | v0.1.54 | S2 | Pattern Studio exit fix; detached walker recovery; opt-in Mission context read; per-god activity; sandboxed BrowserBox; web/native Craft choice; API authentication boundary | Battery 100/100 PASS · 0 FAIL · 0 SKIP; hygiene 14/14 PASS; clean standalone and three Linux installers verified; isolated AppImage root and health HTTP 200 | E2/E3/privacy | measured |
-| v0.1.55 | S2 | OpenAI/GPT auth metadata without credential exposure; content-addressed desktop icons; public privacy, MCP-settings and standalone hardening | Provider/auth, privacy, manifest and isolated package gates | E2/F0/privacy | planned |
+| v0.1.55 | S2 | OpenAI/GPT auth metadata without credential exposure; content-addressed desktop icons; public privacy, MCP-settings and standalone hardening | Candidate: metadata, icon, privacy, MCP and isolated boot checks; live GPT acceptance pending verified quota. | E2/F0/privacy | candidate |
 | v0.1.56 | S2 | Apollo Global in the paired mobile PWA; project isolation; sanitized resume and scoped approvals; quota gate; secure voice | PWA-only; no APK. Full tests, package and persistent health evidence required before stable release | E1/E2/E3/security | planned |
 | v0.1.57 | S2 | Signed Android APK using the shared mobile web surface and the user’s own OLYMPUS host | Verified signing, install and update; HTTPS pairing, profile isolation, and Android Keystore-backed credentials | E1/E2/E3/security | planned |
 | v0.1.58 | S2 | Benchmark engine + history import | Source fingerprints, token coverage and separate event vs campaign metrics | E2/E3 | planned |

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.54 · README.md</sub>
+<sub>OLYMPUS v0.1.55 · README.md</sub>
 
-> **v0.1.54 — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.**
+> **v0.1.55 candidate — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.54 — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.**
+**v0.1.55 candidate — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 
@@ -77,7 +77,7 @@ Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured det
 
 ## Testing & evidence
 
-**100 PASS / 0 FAIL / 0 declared skip across 100 suites**
+**105 PASS / 0 FAIL / 0 declared skip across 105 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

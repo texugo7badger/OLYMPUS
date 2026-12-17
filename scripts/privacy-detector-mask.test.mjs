@@ -15,12 +15,15 @@ try {
   const shapedCredential = ['sk', 'a'.repeat(15)].join('-');
   fs.writeFileSync(path.join(temp, 'docs', 'guide.html'),
     `var DTA={"det":[["maintainer","${username}"],["credential","${shapedCredential}"]],"ver":{"a":"v0.1.54"}};`);
-  fs.copyFileSync(path.join(ROOT, 'scripts/check-repo-privacy.mjs'), path.join(temp, 'check-repo-privacy.mjs'));
-  for (const args of [['init', '-q'], ['add', '.gitignore', 'check-repo-privacy.mjs'], ['add', '-f', 'docs/guide.html']]) {
+  for (const args of [['init', '-q'], ['add', '.gitignore'], ['add', '-f', 'docs/guide.html']]) {
     const result = spawnSync('git', args, { cwd: temp, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
   }
-  const result = spawnSync(process.execPath, ['check-repo-privacy.mjs'], { cwd: temp, encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-repo-privacy.mjs')], {
+    cwd: temp,
+    encoding: 'utf8',
+    env: { ...process.env, OLYMPUS_PRIVACY_TERMS_FILE: '' },
+  });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /repo-privacy: clean/);
 } finally {

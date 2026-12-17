@@ -5,8 +5,8 @@
  * Proves the runtime resolver that replaced the always-`npm run dev` path:
  *   1. a project with `scripts.preview` (7badger) uses the preview, NOT static,
  *      and is marked rebuild;
- *   2. a Bun project (subalchemy) resolves the actual bun binary;
- *   3. a Cargo project (the 7badger Rust target) resolves cargo;
+ *   2. a Bun project resolves the actual bun binary;
+ *   3. a Cargo project resolves cargo;
  *   4. a plain HTML lane stays static;
  *   5. an explicit project-note previewCommand wins.
  *

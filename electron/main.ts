@@ -45,6 +45,7 @@ import { isPortListening } from './port-probe.js';
 import { decideWatchdog } from './watchdog-policy.js';
 import { BROWSER_SESSION_PARTITION, installBrowserBoxSecurity } from './browser-security.js';
 import { NOTIFY_COLORS, NOTIFY_LABELS, isNotifyType, themeMarkPng, trayPng, decideNotification, initialNotifyOffset, EMPTY_NOTIFY_STATE, type NotifyType, type NotifyPolicyState } from './desktop-notify.js';
+import { writeContentAddressedDesktopIcon } from './desktop-icon.js';
 
 // __dirname / __filename are available natively in CommonJS (electron/tsconfig.json
 // compiles with module: CommonJS). No need for the import.meta.url shim.
@@ -670,11 +671,8 @@ function ensureLinuxDesktopEntry(): void {
         ? `${process.execPath} --no-sandbox ${ozone} --class=olympus %F`
         : `${process.execPath} --no-sandbox ${ozone} --class=olympus ${appRoot}`;
 
-    // v0.1.45 hotfix — the desktop entry must outlive the AppImage mount.
-    // The old entry wrote Path=<mount> and Icon=<mount>/public/logo.png; after
-    // the app closed those paths disappeared and the next click could hang or
-    // show a generic icon. Path is the stable home; the icon is the themed PNG
-    // in ~/.olympus (refreshed by themedWindowIcon on every boot).
+    // Use a stable fallback before the window sets its content-addressed
+    // icon. Both paths must outlive the AppImage mount.
     const stableIcon = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
     if (!existsSync(stableIcon)) {
       try {
@@ -1299,6 +1297,14 @@ ${opts.button ? `<button onclick="location.reload()">${opts.button}</button>` : 
 </div></body></html>`;
 }
 
+function syncLinuxDesktopIcon(png: Buffer): void {
+  if (process.platform !== 'linux') return;
+  try {
+    const home = nodeOs.homedir();
+    writeContentAddressedDesktopIcon(png, home, join(home, '.local', 'share', 'applications', 'olympus.desktop'));
+  } catch { /* icon caching is optional */ }
+}
+
 /** The window/taskbar icon, generated in the user's palette (cached). */
 function themedWindowIcon(): Electron.NativeImage | null {
   try {
@@ -1308,7 +1314,7 @@ function themedWindowIcon(): Electron.NativeImage | null {
       const staticIcon = resolveIcon();
       if (!staticIcon.isEmpty()) {
         themedIcon = staticIcon;
-        try { writeFileSync(join(nodeOs.homedir(), '.olympus', 'theme-icon.png'), staticIcon.toPNG()); } catch { /* diagnostics only */ }
+        syncLinuxDesktopIcon(staticIcon.toPNG());
         return staticIcon;
       }
     }
@@ -1319,26 +1325,11 @@ function themedWindowIcon(): Electron.NativeImage | null {
       amber: palette.amber, blue: palette.blue, teal: palette.teal,
     }, 256, readThemeIconId());
     themedIcon = nativeImage.createFromBuffer(png);
-    try {
-      writeFileSync(join(nodeOs.homedir(), '.olympus', 'theme-icon.png'), png);
-    } catch { /* diagnostics only */ }
+    syncLinuxDesktopIcon(png);
     return themedIcon;
   } catch {
     return null;
   }
-}
-
-/** The Linux dock reads the .desktop Icon — point it at the themed PNG. */
-function syncDesktopIcon(): void {
-  try {
-    const entry = join(nodeOs.homedir(), '.local', 'share', 'applications', 'olympus.desktop');
-    if (!existsSync(entry)) return;
-    const themed = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
-    if (!existsSync(themed)) return;
-    const raw = readFileSync(entry, 'utf-8');
-    const next = raw.replace(/^Icon=.*$/m, `Icon=${themed}`);
-    if (next !== raw) writeFileSync(entry, next, 'utf-8');
-  } catch { /* no desktop entry */ }
 }
 
 /** Re-read theme.json; repaint the window/tray when the user changed it. */
@@ -1351,7 +1342,6 @@ function refreshThemeIfChanged(): void {
     if (icon && mainWindow) {
       try { mainWindow.setIcon(icon); } catch { /* platform */ }
     }
-    syncDesktopIcon();
     if (tray) {
       trayIcons = null; // the dots ring in the new accent
       if (!trayNotificationActive) setTrayIndicator(null);
@@ -2546,7 +2536,7 @@ if (!gotLock) {
       }
     } catch { /* local mode without a token */ }
     startNotifyTail();
-    try { themedWindowIcon(); syncDesktopIcon(); } catch { /* optional */ }
+    try { themedWindowIcon(); } catch { /* optional */ }
     // #V0.0.20: Auto-heal on boot — reconcile llm-providers.json with
     // active-strategy.json, repair opencode DB, prune stale lane-health.
     try {

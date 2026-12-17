@@ -3,6 +3,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth, requireReadAuth} from '@/lib/auth';
 import { liveWalkLocks } from '@/lib/hop-runtime/walk-lock';
 import { getVaultRoot } from '@/lib/vault-root';
 import fs from 'fs';
@@ -26,7 +27,7 @@ import { readGoPlan } from '@/lib/go-usage';
 // Server-only auth detection — which APIs are authorized inside OpenCode.
 // The strategy-activation gate blocks switching to a strategy whose required
 // API is not configured.
-import { checkLlmAuth } from '@/lib/llm-auth';
+import { checkLlmAuthAsync } from '@/lib/llm-auth';
 // Shared no-cache headers for live API routes.
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { findOlympusRoot } from '@/lib/opencode-spawn';
@@ -195,6 +196,8 @@ function listCustomStrategies() {
  * Also returns `strategy`, `availableStrategies`, and `availableProviders` (full list).
  */
 export async function GET(req: NextRequest) {
+  const authError = requireReadAuth(req);
+  if (authError) return authError;
   const cfg = loadProviders();
   migrateLegacyStrategyState();
   const eff = getEffectiveModels();
@@ -277,7 +280,7 @@ export async function GET(req: NextRequest) {
     // Which APIs are authorized right now (server-side check). Client
     // components use this to BLOCK strategy activation until the required
     // API is configured — a strategy you can't call can't be activated.
-    auth: checkLlmAuth(),
+    auth: await checkLlmAuthAsync(),
   }, {
     // Cache-Control: no-store so the Settings dialog shows
     // the latest per-god overrides + strategy after the user changes them.
@@ -303,6 +306,8 @@ export async function GET(req: NextRequest) {
  * should be configured in the user's OpenCode config.
  */
 export async function POST(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const { god, override, strategy: rawStrategy, defaultProvider, customStrategy, clearOverrides, resetToDefaults } = body;
@@ -381,7 +386,7 @@ export async function POST(req: NextRequest) {
         }
       }
       // Validate models against authorized APIs
-      const auth = checkLlmAuth();
+      const auth = await checkLlmAuthAsync();
       for (const model of Object.values<string>(cs.gods)) {
         if (model.startsWith('opencode-go/') && !auth.go) {
           return NextResponse.json({ ok: false, error: `GO plan model ${model} requires GO plan authorization` }, { status: 403 });
@@ -394,6 +399,9 @@ export async function POST(req: NextRequest) {
         }
         if (model.startsWith('nvidia/') && !auth.nvidia) {
           return NextResponse.json({ ok: false, error: `NVIDIA model ${model} requires NVIDIA API key` }, { status: 403 });
+        }
+        if (model.startsWith('openai/') && !auth.openai) {
+          return NextResponse.json({ ok: false, error: `OpenAI model ${model} requires an OpenAI connection in OpenCode` }, { status: 403 });
         }
       }
       // Load existing custom strategies
@@ -458,7 +466,7 @@ export async function POST(req: NextRequest) {
         // strategies have no static requirement (depends on their models).
         const req = strategyApiRequirement(strategy);
         if (req) {
-          const auth = checkLlmAuth();
+          const auth = await checkLlmAuthAsync();
           if (!auth[req.kind]) {
             return NextResponse.json(
               {
@@ -654,6 +662,8 @@ export async function POST(req: NextRequest) {
  * Clears the override for a single god.
  */
 export async function DELETE(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const god = req.nextUrl.searchParams.get('god');
     const customStrategyId = req.nextUrl.searchParams.get('customStrategy');

@@ -16,6 +16,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -83,6 +84,8 @@ function applyStrategy(slug: string, root: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json().catch(() => ({}));
     const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -117,7 +120,7 @@ export async function POST(req: NextRequest) {
     // v0.0.24: a model can exist in OpenCode's catalogue while its provider
     // is NOT authorized on this machine. That lane would die on the first
     // dispatch — refuse it BEFORE the apply, naming the provider.
-    const registered = registeredProviders();
+    const registered = await registeredProviders();
     const unregistered = Object.entries(gods)
       .filter(([, m]) => !isProviderRegistered(m, registered))
       .map(([g, m]) => `${g}=${m}`);
@@ -184,6 +187,8 @@ export async function POST(req: NextRequest) {
  * editing a parked strategy must not switch the user's live config.
  */
 export async function PUT(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json().catch(() => ({}));
     const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
@@ -208,7 +213,7 @@ export async function PUT(req: NextRequest) {
     if (unknown.length) {
       return NextResponse.json({ ok: false, error: `Model(s) not registered in OpenCode: ${unknown.join(', ')}` }, { status: 400 });
     }
-    const registered = registeredProviders();
+    const registered = await registeredProviders();
     const unregistered = Object.entries(gods)
       .filter(([, m]) => !isProviderRegistered(String(m), registered))
       .map(([g, m]) => `${g}=${m}`);
@@ -254,6 +259,8 @@ export async function PUT(req: NextRequest) {
  * Body: { slug }. If it was active, the config falls back to go-balanced.
  */
 export async function DELETE(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json().catch(() => ({}));
     const slug = typeof body?.slug === 'string' ? body.slug.trim() : '';

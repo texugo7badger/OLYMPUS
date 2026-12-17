@@ -161,7 +161,7 @@ export function buildProjectBrief(root: string | undefined): ProjectBrief {
     try { process.kill(Number(supervisor.pid), 0); supervisorAlive = true; } catch { supervisorAlive = false; }
   }
   // A completed plan is FINISHED even when its supervisor recorded a failed
-  // exit (mirante: 27/27 GREEN, supervisor "no-walk"). A paused/failed walk
+  // exit when all contracted work is complete. A paused/failed walk
   // before completion is PARKED. Running with a live pid wins over stale
   // inFlight entries.
   const status: BriefStatus = supervisor?.status === 'running' && supervisorAlive
