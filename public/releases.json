@@ -1,6 +1,15 @@
 {
-  "latest": "0.1.53",
+  "latest": "0.1.54",
   "releases": [
+    {
+      "version": "0.1.54",
+      "tag": "v0.1.54",
+      "date": "2026-12-17",
+      "asset": "OLYMPUS-0.1.54-linux-x86_64.AppImage",
+      "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.54/OLYMPUS-0.1.54-linux-x86_64.AppImage",
+      "size": 525743597,
+      "sha256": "51f5047dbae0c3b41c292dc4661cea7589d1854779cd1b52d5a0524119023851"
+    },
     {
       "version": "0.1.53",
       "tag": "v0.1.53",
@@ -90,15 +99,6 @@
       "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.44/OLYMPUS-0.1.44-linux-x86_64.AppImage",
       "size": 519148017,
       "sha256": "a28434ebd99d106ac7b05ab06d13ae40153276d24b002df7c177c6fa560727bf"
-    },
-    {
-      "version": "0.1.43",
-      "tag": "v0.1.43",
-      "date": "2026-12-14",
-      "asset": "OLYMPUS-0.1.43-linux-x86_64.AppImage",
-      "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.43/OLYMPUS-0.1.43-linux-x86_64.AppImage",
-      "size": 519196297,
-      "sha256": "836d38cb1067acfe2f4b06071e441f258ba3410c409c81252188182d475ef2bf"
     }
   ]
 }
