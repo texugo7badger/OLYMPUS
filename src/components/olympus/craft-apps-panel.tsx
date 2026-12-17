@@ -789,9 +789,17 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                             </span>
                           )
                         ) : (
-                          <button onClick={() => openApp(a)} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 shrink-0">
-                            get v{v?.latestVersion ?? ''}
-                          </button>
+                          <>
+                            <button onClick={() => install(a, 'web')} title="Baixar a build web e rodar dentro do OLYMPUS (self-hosted, sem login)" className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 shrink-0">
+                              web no OLYMPUS
+                            </button>
+                            <button onClick={() => install(a, 'native')} title="Baixar o app nativo para rodar na máquina" className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-purple/10 text-olympus-purple ring-olympus-purple/25 hover:bg-olympus-purple/20 shrink-0">
+                              app nativo
+                            </button>
+                            <button onClick={() => openApp(a)} aria-label={`Detalhes de ${a.name}`} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-gold/10 text-olympus-gold ring-olympus-gold/25 hover:bg-olympus-gold/20 shrink-0">
+                              detalhes
+                            </button>
+                          </>
                         )}
                         {v?.nativeInstalled && (
                           <button onClick={() => launchNative(a)} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-purple/10 text-olympus-purple ring-olympus-purple/25 hover:bg-olympus-purple/20 shrink-0">

@@ -15,7 +15,7 @@ import { useMemo, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Brain, Filter, Users, X, ChevronRight,
-  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem,
+  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2,
 } from 'lucide-react';
 import { useOlympus, GOD_ICONS, GOD_IDS, type SurfaceId } from '@/lib/olympus-store';
 import { useLanguage, t, godName, godDomain } from '@/lib/i18n';
@@ -276,7 +276,9 @@ function MarketStage() {
   const setSurface = useOlympus(s => s.setSurface);
   const setLeftPane = useOlympus(s => s.setLeftPane);
   const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
+  const addCustomScreen = useOlympus(s => s.addCustomScreen);
   const cards = [
+    { id: 'browser', icon: Globe2, label: 'Navegador OLYMPUS', action: () => addCustomScreen('browser') },
     { id: 'mcp-config', icon: Plug, label: t('market.mcp', language), action: () => setLeftPane('mcp-config') },
     { id: 'skills', icon: BookOpen, label: t('market.skills', language), action: () => setSurface('skills') },
     { id: 'builds', icon: Gem, label: t('market.builds', language), action: () => setSurface('builds') },
@@ -304,10 +306,19 @@ function MarketStage() {
             );
           })}
         </div>
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center gap-2 text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">
+            <Globe2 size={11} className="text-olympus-gold" /> Box do navegador · DuckDuckGo AI · Mission · AdBlock ON
+          </div>
+          <MarketBrowser />
+        </div>
       </div>
     </StageBox>
   );
 }
+
+const MarketBrowser = dynamic(() => import('./browser-box'), { ssr: false, loading: () => <div className="h-[420px]" /> });
+
 
 type SkillRow = { name: string; description: string; dir: string; nested?: string };
 

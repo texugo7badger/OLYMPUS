@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T22:41:05.015Z",
+  "generatedAt": "2026-12-17T14:32:05.658Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -11,6 +11,7 @@
     "auth-origin-guard.test.mjs",
     "bench-hops.test.mjs",
     "brain-live.test.mjs",
+    "browser-security.test.mjs",
     "budget-broker.test.mjs",
     "build-compiler.test.mjs",
     "build-execution.test.mjs",
@@ -30,6 +31,7 @@
     "design-slop.test.mjs",
     "disconnect-resume.test.mjs",
     "docs-check.test.mjs",
+    "docs-regen.test.mjs",
     "embedding-cache.test.mjs",
     "hop-failure-class.test.mjs",
     "host-guard.test.mjs",
@@ -40,6 +42,7 @@
     "lap-odometer.test.mjs",
     "leaderboard-ingest.test.mjs",
     "learning-core.test.mjs",
+    "mcp-context-read.test.mjs",
     "mcp-security.test.mjs",
     "mission-mode.test.mjs",
     "mission.test.mjs",
@@ -51,6 +54,7 @@
     "policy.test.mjs",
     "preview-contract.test.mjs",
     "preview-share.test.mjs",
+    "privacy-detector-mask.test.mjs",
     "provider-entitlement.test.mjs",
     "resonance-index.test.mjs",
     "retrieval-bus.test.mjs",
@@ -65,6 +69,7 @@
     "v0115-opencode.test.mjs",
     "v0116-cost.test.mjs",
     "v0117-share.test.mjs",
+    "v0154-features.test.mjs",
     "v099-preview-mobile.test.mjs",
     "visible-thinking.test.mjs"
   ],
@@ -213,8 +218,8 @@
     }
   ],
   "count": {
-    "total": 99,
-    "public": 64,
+    "total": 104,
+    "public": 69,
     "trackedLocal": 31,
     "local": 4
   }

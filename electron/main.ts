@@ -43,6 +43,7 @@ import { registerTerminalBridge, shutdownTerminalBridge } from './terminal-bridg
 import { ensureLinuxSandboxReady } from './linux-sandbox.js';
 import { isPortListening } from './port-probe.js';
 import { decideWatchdog } from './watchdog-policy.js';
+import { BROWSER_SESSION_PARTITION, installBrowserBoxSecurity } from './browser-security.js';
 import { NOTIFY_COLORS, NOTIFY_LABELS, isNotifyType, themeMarkPng, trayPng, decideNotification, initialNotifyOffset, EMPTY_NOTIFY_STATE, type NotifyType, type NotifyPolicyState } from './desktop-notify.js';
 
 // __dirname / __filename are available natively in CommonJS (electron/tsconfig.json
@@ -2527,6 +2528,12 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     try { unlinkSync(join(nodeOs.homedir(), '.olympus', 'stopping.json')); } catch { /* no stale quit marker */ }
+    try {
+      const browserBoxSession = session.fromPartition(BROWSER_SESSION_PARTITION);
+      installBrowserBoxSecurity(app, browserBoxSession, BASE_URL, (url) => { void shell.openExternal(url); });
+    } catch (error) {
+      console.error('[olympus:browser-box] security policy setup failed:', error);
+    }
     // v0.0.34 — the microphone is a first-class input: allow the studio's
     // getUserMedia/MediaRecorder lane (permission prompts still appear where
     // the platform requires them).

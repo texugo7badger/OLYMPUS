@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-15T22:40:02.753Z",
-  "current": "0.1.53",
+  "updatedAt": "2026-12-17T15:42:32.907Z",
+  "current": "0.1.54",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.54",
+      "date": "2026-12-17",
+      "title": "Private Mission controls, activity and BrowserBox",
+      "highlights": [
+        "Pattern Studio closes with Escape and no longer makes its fullscreen surface draggable; packaged detached walkers recover through the bundled tsx CLI.",
+        "The optional olympus_context_read tool requires an explicit disclosure signal, project scope and local authentication; returned plaintext may reach the requesting CLI's model provider.",
+        "Per-god activity is authenticated and read-only. BrowserBox uses a dedicated sandboxed Electron session with denied permissions and external popups; it is not OS isolation.",
+        "Craft now presents an explicit web or native install choice."
+      ]
+    },
     {
       "version": "0.1.53",
       "date": "2026-12-15",

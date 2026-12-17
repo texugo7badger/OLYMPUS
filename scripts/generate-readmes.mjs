@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.`;
+const LATEST = `v${VERSION} — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.`;
 
 const T = {
   en: {

@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 // removed. Added KnowledgeDetailModal so clicking a knowledge row opens a
 // markdown-box overlay (like the instinct modal) instead of the IDE panel.
 import KnowledgeDetailModal from './knowledge-detail-modal';
+import GodLiveActivity from './god-live-activity';
 
 /* ------------------------------------------------------------------ */
 /* God Detail — minimalist refactor. */
@@ -76,6 +77,7 @@ export default function GodDetail() {
  // the persistent god selection and the live god are the honest fallbacks.
  const selectedGod = useOlympus(s => s.selectedGod);
  const activeGod = useOlympus(s => s.activeGod);
+ const activeProject = useOlympus(s => s.activeProject);
  const god = node?.god ?? selectedGod ?? activeGod ?? null;
  const GodIcon = god ? GOD_ICONS[god] : null;
  const domain = god ? GOD_DOMAINS[god] : null;
@@ -341,6 +343,8 @@ export default function GodDetail() {
  />
  </div>
  )}
+
+ {god && <GodLiveActivity god={god} projectSlug={activeProject?.slug ?? null} />}
 
  {/* Callimachus info panel — kept as a brief description, but he
  now dispatches to demigods like any other god. The demigods

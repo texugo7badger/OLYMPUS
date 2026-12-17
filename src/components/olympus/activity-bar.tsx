@@ -18,7 +18,7 @@ import { useLanguage, t } from '@/lib/i18n';
 import {
   BarChart3, Brain, DollarSign, Eye, History, ScrollText, Boxes,
   Lightbulb, SlidersHorizontal, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
-  Plus, Columns2, LayoutDashboard, X,
+  Plus, Columns2, LayoutDashboard, X, Globe2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -45,13 +45,14 @@ const PRIMARY: Array<{ surface: SurfaceId; icon: any; key: string; pane?: string
 ];
 
 const SCREEN_ICONS: Record<CustomScreenKind, any> = {
-  terminal: Terminal, preview: Eye, dashboard: LayoutDashboard,
+  terminal: Terminal, preview: Eye, dashboard: LayoutDashboard, browser: Globe2,
   'split-terminal-preview': Columns2, 'split-terminal-dashboard': Columns2,
 };
 const SCREEN_CREATE: Array<{ kind: CustomScreenKind; label: string }> = [
   { kind: 'terminal', label: 'Terminal' },
   { kind: 'preview', label: 'Preview do projeto' },
   { kind: 'dashboard', label: 'Dashboard' },
+  { kind: 'browser', label: 'Navegador OLYMPUS' },
   { kind: 'split-terminal-preview', label: 'Split: Terminal + Preview' },
   { kind: 'split-terminal-dashboard', label: 'Split: Terminal + Dashboard' },
 ];

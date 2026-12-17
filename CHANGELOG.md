@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.54] — 2026-12-17
+
+- **Pattern Studio exit fix:** the fullscreen overlay opts out of the window drag region and closes with Escape or its accessible close button.
+- **Packaged detached walker recovery:** launch the bundled `tsx` CLI through Node when the `.bin/tsx` shim is absent.
+- **Opt-in private Mission context read:** `olympus_context_read` is disabled by default, requires explicit disclosure confirmation, validates project scope, uses local auth, and caps the response at 600 KiB. Returned plaintext is disclosed to the requesting CLI and may be sent to its model provider.
+- **Per-god activity:** authenticated read-only project/global activity; summaries omit prompts and free-form log messages, artifact labels are basenames, and measured token counts remain distinct from unknown counts.
+- **Sandboxed BrowserBox:** dedicated Electron session, sandboxed guest, denied web permissions, external popups, and a bounded known-tracker blocklist. BrowserBox is not OS isolation; embed mode depends on site framing policy.
+- **Craft install choice:** users can explicitly select the in-OLYMPUS web build or native application.
+- **Docs generation:** roadmap extraction now parses the DTA data object rather than scanning source text for an unquoted `road` key.
+
 ## [v0.1.53] — 2026-12-15
 
 - **olympus-guide kit (opt-in):** real stdio MCP server with 12 tools, local skill, installer (`npm run guide:install`), private Mission workspace under the vault, kill switch via `kit.enabled=false` or local opt-in marker. Guide data patches are validated and never touch the kernel; capsules are AES-256-GCM + PBKDF2-SHA256 150k and imports land in quarantine only. The installer is opt-in; clean install keeps 0 MCP and 0 skills.

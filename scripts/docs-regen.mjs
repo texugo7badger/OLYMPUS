@@ -23,6 +23,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGuide } from './guide-data.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -33,12 +34,7 @@ const MANIFEST = (() => {
   try { return JSON.parse(read('docs/guide.manifest.json')); } catch { return {}; }
 })();
 const GUIDE = (() => {
-  try {
-    const html = read('docs/guide.html');
-    const start = html.indexOf('var DTA=');
-    const data = start >= 0 ? html.slice(start) : '';
-    return data;
-  } catch { return ''; }
+  try { return readGuide().data; } catch { return null; }
 })();
 const STAMP_DATE = (MANIFEST.generated_at || new Date().toISOString()).slice(0, 10);
 const STAMP_HASH = (MANIFEST.data_sha256 || 'unknown').slice(0, 8);
@@ -75,31 +71,10 @@ function withStamp(rel, review, body) {
 }
 
 function roadmapTable() {
-  // Read the road rows from the data block without evaluating the shell.
-  const start = GUIDE.indexOf('road:[');
-  if (start < 0) throw new Error('guide has no road[] data');
-  const open = GUIDE.indexOf('[', start);
-  let depth = 0;
-  let quote = null;
-  let escaped = false;
-  let end = -1;
-  for (let i = open; i < GUIDE.length; i++) {
-    const ch = GUIDE[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (ch === '\\') escaped = true;
-      else if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
-    if (ch === '[') depth++;
-    else if (ch === ']') {
-      depth--;
-      if (depth === 0) { end = i + 1; break; }
-    }
-  }
-  if (end < 0) throw new Error('unterminated road[] data');
-  const rows = JSON.parse(GUIDE.slice(open, end).replace(/([{,]\s*)([A-Za-z_][\w]*)\s*:/g, '$1"$2":'));
+  // readGuide parses the DTA object as data, so quoted keys and text containing
+  // "road:[" cannot confuse roadmap extraction.
+  const rows = GUIDE?.road;
+  if (!Array.isArray(rows)) throw new Error('guide has no valid road[] data');
   const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
   const lines = [
     ROAD_BEGIN,
@@ -198,4 +173,6 @@ function main() {
   console.log(changed ? `docs:regen wrote ${changed} file(s)` : 'docs:regen — no changes');
 }
 
-try { main(); } catch (error) { console.error(`docs:regen FAIL — ${error.message}`); process.exit(1); }
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { main(); } catch (error) { console.error(`docs:regen FAIL — ${error.message}`); process.exit(1); }
+}

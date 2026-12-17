@@ -68,10 +68,15 @@ for (const f of files) {
 // detector catalogue is intentionally full of illustrative patterns/examples
 // (it is the scanner's own regex list), so mask `det:[...]` before scanning.
 function stripDetectorBlock(html) {
-  const marker = 'det:[';
-  const at = html.indexOf(marker);
-  if (at < 0) return html;
-  const open = html.indexOf('[', at);
+  // DTA is serialized JSON-like data, so its property is `"det":[`, not
+  // `det:[`. Match both forms and whitespace without scanning prose above it.
+  const dataStart = html.indexOf('var DTA=');
+  if (dataStart < 0) return html;
+  const key = /(?:"det"|det)\s*:\s*\[/g;
+  key.lastIndex = dataStart;
+  const match = key.exec(html);
+  if (!match) return html;
+  const open = key.lastIndex - 1;
   let depth = 0;
   let quote = null;
   let escaped = false;

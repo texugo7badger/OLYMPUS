@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VAULT = process.env.OLYMPUS_VAULT || path.join(os.homedir(), 'OLYMPUS-VAULT');
-const OUT_DIR = path.join(ROOT, 'reports');
+const OUT_DIR = process.env.OLYMPUS_REPORTS_DIR || path.join(ROOT, 'reports');
 
 function walk(dir, out = []) {
   let entries = [];
@@ -184,4 +184,4 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'brain-v2.json'), JSON.stringify(report, null, 2) + '\n');
 fs.writeFileSync(path.join(OUT_DIR, 'brain-v2.md'), markdown(report));
 console.log(`brain-v2: ${report.counts.active} active · ${report.counts.projectMemory} project · ${report.counts.quickCircuits} quick · ~${report.context.totalTokens} tokens`);
-console.log(`wrote reports/brain-v2.json and reports/brain-v2.md`);
+console.log('wrote brain-v2.json and brain-v2.md');

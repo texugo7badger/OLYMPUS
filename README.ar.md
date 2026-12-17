@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.53 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.54 · README.ar.md</sub>
 
-> **v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
+> **v0.1.54 — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
+**v0.1.54 — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 
@@ -77,7 +77,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## الاختبارات والأدلة
 
-**99 PASS / 0 FAIL / 0 declared skip across 99 suites**
+**100 PASS / 0 FAIL / 0 declared skip across 100 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

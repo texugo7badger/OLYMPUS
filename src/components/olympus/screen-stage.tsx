@@ -17,6 +17,7 @@ const InteractiveTerminal = dynamic(() => import('./interactive-terminal'), { ss
 const LivePreview = dynamic(() => import('./live-preview'), { ssr: false, loading: () => <Loading label="Preview" /> });
 const CostDashboard = dynamic(() => import('./cost-dashboard'), { ssr: false, loading: () => <Loading label="Cost" /> });
 const BenchmarksPanel = dynamic(() => import('./benchmarks-panel'), { ssr: false, loading: () => <Loading label="Benchmarks" /> });
+const BrowserBox = dynamic(() => import('./browser-box'), { ssr: false, loading: () => <Loading label="Navegador" /> });
 
 function Loading({ label }: { label: string }) {
   return <div className="flex h-full w-full items-center justify-center bg-olympus-bg"><OlympusLoader size={36} label={label} /></div>;
@@ -114,6 +115,7 @@ export default function ScreenStage() {
   if (screen.kind === 'terminal') return <div className="h-full w-full p-1 md:p-2"><div className="h-full overflow-hidden rounded-xl border border-olympus-gold/10"><TerminalPane /></div></div>;
   if (screen.kind === 'preview') return <div className="h-full w-full p-1 md:p-2"><div className="h-full overflow-hidden rounded-xl border border-olympus-gold/10"><PreviewPane /></div></div>;
   if (screen.kind === 'dashboard') return <div className="h-full w-full"><DashboardPane /></div>;
+  if (screen.kind === 'browser') return <div className="h-full w-full p-1 md:p-2"><BrowserBox /></div>;
   if (screen.kind === 'split-terminal-preview') {
     return <SplitScreen left={<TerminalPane />} right={<PreviewPane />} leftTitle="Terminal" rightTitle="Preview do projeto" leftIcon={TerminalIcon} rightIcon={Eye} />;
   }
