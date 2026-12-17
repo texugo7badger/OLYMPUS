@@ -9,8 +9,8 @@
       "skip": 0,
       "suites": 100
     },
-    "releasedAt": "2026-12-17T17:52:37.270Z",
-    "commit": "fb948744",
+    "releasedAt": "2026-12-17T19:03:10.351Z",
+    "commit": "502c040b",
     "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
   },
   "versions": [
