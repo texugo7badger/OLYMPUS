@@ -149,6 +149,19 @@ for (const f of ['websocket.js', 'websocket-server.js', 'stream.js', 'receiver.j
   check('clean install: 0 skill files in standalone .opencode', skills === 0, `SKILL.md=${skills}`);
   check('clean install: .mcp.json absent from standalone', !fs.existsSync(path.join(STANDALONE, '.mcp.json')));
   check('clean install: olympus.json + builds/clean.json shipped', fs.existsSync(path.join(STANDALONE, 'olympus.json')) && fs.existsSync(path.join(STANDALONE, 'builds', 'clean.json')));
+  const privatePaths = ['.olympus', 'reports', 'research', '.env', '.env.local', '.env.production', '.env.production.local'];
+  const included = privatePaths.filter((name) => fs.existsSync(path.join(STANDALONE, name)));
+  check('clean install: no private workspace roots', included.length === 0, included.join(', '));
+  const scriptsDir = path.join(STANDALONE, 'scripts');
+  const suites = fs.existsSync(scriptsDir) ? fs.readdirSync(scriptsDir).filter((name) => name.endsWith('.test.mjs')) : [];
+  check('clean install: no traced test fixtures', suites.length === 0, `${suites.length} suites`);
+  for (const file of ['server.js', '.next/required-server-files.json']) {
+    const filename = path.join(STANDALONE, file);
+    if (fs.existsSync(filename)) {
+      const relative = !fs.readFileSync(filename, 'utf-8').includes(JSON.stringify(ROOT).slice(1, -1));
+      check(`clean install: ${file} omits the build path`, relative);
+    }
+  }
 }
 
 // ── 5. static assets ──────────────────────────────────────────────────────

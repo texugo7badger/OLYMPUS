@@ -5,7 +5,7 @@
  * THE SPECIMEN (2026-11-06 18:54): the compaction handoff wrote
  * `~/.olympus/handoffs/.../olympus-handoff-context-window.md` and sent the
  * brief path as a normal prompt. The intake derived a project name from that
- * path and created `olympus-handoff-context-window` while AIME was active.
+ * path and created `olympus-handoff-context-window` while another project was active.
  *
  * The contract: a handoff is a CONTINUATION. The explicit
  * `[OLYMPUS-PROJECT <slug>]` pin wins; the `[OLYMPUS HANDOFF]` marker inherits
@@ -38,7 +38,7 @@ process.env.OLYMPUS_VAULT = tmpVault;
 const intent = await import(OLYMPUS + '/src/lib/project-intent.ts');
 
 const handoff = `[OLYMPUS HANDOFF] The context window was reset before it could degrade. Read your continuation brief first:
-/home/texugo/.olympus/handoffs/2026-11-06T21-12-13Z/olympus-handoff-context-window.md
+${path.join(tmpHome, 'handoffs', 'fixture', 'olympus-handoff-context-window.md')}
 
 Then CONTINUE the same task from where it stopped.`;
 
@@ -63,7 +63,7 @@ expect('H-8: a parked-hop question stays in the active project', parkedQuestion.
 const campaignQuestion = await intent.resolveAndRegisterIntent('Why did the campaign fail with a provider rate limit?', []);
 expect('H-9: a campaign question does not mint a project', campaignQuestion.kind === 'existing' && campaignQuestion.slug === 'aime', campaignQuestion);
 
-const designFollowup = await intent.resolveAndRegisterIntent('O background escolhido para padrão em tudo foi o errado - agora a home está com o background feio - cade aquele com nuvens parecidas com a logo?', []);
+const designFollowup = await intent.resolveAndRegisterIntent('A tela inicial precisa de um fundo mais legível e alinhado à marca.', []);
 expect('H-10: a short design follow-up stays in the active project', designFollowup.kind === 'existing' && designFollowup.slug === 'aime', designFollowup);
 
 const explicitNew = await intent.resolveAndRegisterIntent('Create a new project called Aurora with a dashboard', []);

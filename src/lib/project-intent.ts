@@ -29,11 +29,9 @@ export const INTENT_MATCH_THRESHOLD = 0.42;
 /**
  * v0.0.85 — A HANDOFF IS A CONTINUATION, NEVER A NEW PROJECT.
  *
- * The specimen (2026-11-06 18:54): the context-window reset wrote a handoff
- * brief and sent `[OLYMPUS HANDOFF] … Read your continuation brief first:
- * /home/texugo/.olympus/handoffs/…/olympus-handoff-context-window.md …`.
- * The intake saw no known project in that text, derived the brief's name and
- * created `olympus-handoff-context-window` while AIME was the active project.
+ * A context-window reset can send a handoff marker with a local brief path.
+ * Deriving a project name from that path would fork the work even when the
+ * original project is still active.
  *
  * Two explicit markers solve it without guessing:
  *   - `[OLYMPUS-PROJECT <slug>]` — the client pins the project it is in;
@@ -65,13 +63,9 @@ const DIAGNOSTIC_RE = /(\?|^(por que|porque|why|o que|what|como|how|investigue|i
 /**
  * v0.0.85 — a SHORT instruction is a follow-up, not a new project.
  *
- * The second specimen (`background-escolhido-para-padr`): a design critique
- * ("O background escolhido… a home está com o background feio…") was pasted
- * into the terminal; the intake derived a project from the first sentence and
- * stole the active pointer from AIME. The companion follows the user's active
- * project; forking must be explicit ("create", "build", "new project", "crie",
- * "novo projeto", "do zero"). Short instructions, questions and fragment-like
- * briefs inherit the active lane instead.
+ * A short design critique belongs to the active project. Forking must be
+ * explicit ("create", "build", "new project", "crie", "novo projeto", "do zero").
+ * Short instructions, questions and fragment-like briefs inherit the active lane.
  *
  * The cap is deliberately generous (600 chars): the specimen was ~300. A real
  * new-project brief is normally explicit or longer; the New Project button is

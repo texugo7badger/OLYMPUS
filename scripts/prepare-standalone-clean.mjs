@@ -12,7 +12,7 @@
  *   - rewrites .next/standalone/opencode.json with `mcp: {}` (0 MCP);
  *   - removes .mcp.json and .opencode/skills (0 skills);
  *   - ships olympus.json + builds/*.json (policy data, not installed tools);
- *   - prunes dev-only trees that tracing copied into the standalone;
+ *   - removes traced test fixtures and makes build metadata relocatable;
  *   - writes .next/clean-install-report.json used by verify-standalone.
  *
  * Usage: node scripts/prepare-standalone-clean.mjs
@@ -80,7 +80,16 @@ function rm(rel) {
 rm('.mcp.json');
 rm('.opencode/skills');
 fs.mkdirSync(path.join(STANDALONE, '.opencode', 'skills'), { recursive: true }); // empty = 0 skills
-for (const devOnly of ['.git', '.github', 'dist-site', 'landing', 'extensions', 'screenshots', 'tests', 'deploy']) rm(devOnly);
+for (const devOnly of ['.git', '.github', '.olympus', 'dist-site', 'landing', 'extensions', 'screenshots', 'tests', 'deploy', 'reports', 'research']) rm(devOnly);
+const scriptsDir = path.join(STANDALONE, 'scripts');
+if (fs.existsSync(scriptsDir)) {
+  for (const file of fs.readdirSync(scriptsDir)) {
+    if (file.endsWith('.test.mjs')) rm(path.join('scripts', file));
+  }
+}
+for (const file of fs.readdirSync(STANDALONE)) {
+  if (file === '.env' || file.startsWith('.env.')) rm(file);
+}
 // Any stray SKILL.md that tracer copied elsewhere under the runtime root.
 for (const stray of ['.opencode']) {
   const walk = (d) => {
@@ -93,6 +102,31 @@ for (const stray of ['.opencode']) {
     }
   };
   walk(path.join(STANDALONE, stray));
+}
+
+// Next's production server already runs from its own directory. The tracing
+// and bundler roots describe the build machine and are unnecessary at runtime.
+function removeBuildRoots(config) {
+  delete config.outputFileTracingRoot;
+  delete config.repoRoot;
+  if (config.turbopack) delete config.turbopack.root;
+}
+
+const serverPath = path.join(STANDALONE, 'server.js');
+const server = fs.readFileSync(serverPath, 'utf-8');
+const configLine = /^const nextConfig = (\{[^\r\n]*\});?$/m;
+if (!configLine.test(server)) fail('standalone entry point does not contain a recognizable Next config');
+fs.writeFileSync(serverPath, server.replace(configLine, (_line, json) => {
+  const config = JSON.parse(json);
+  removeBuildRoots(config);
+  return `const nextConfig = ${JSON.stringify(config)};`;
+}));
+const requiredFilesPath = path.join(STANDALONE, '.next', 'required-server-files.json');
+if (fs.existsSync(requiredFilesPath)) {
+  const requiredFiles = JSON.parse(fs.readFileSync(requiredFilesPath, 'utf-8'));
+  removeBuildRoots(requiredFiles.config);
+  requiredFiles.appDir = '.';
+  fs.writeFileSync(requiredFilesPath, `${JSON.stringify(requiredFiles, null, 2)}\n`);
 }
 
 // 3. Ship the policy data (olympus.json + builds/*.json) in the runtime root.

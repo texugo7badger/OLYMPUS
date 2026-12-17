@@ -46,7 +46,7 @@ for (const [label, fn, re] of [
   ['secret', () => lib.patchData({ hon: 'sk-abcdefghijklmnop' }, CURRENT), /refused/],
   ['version', () => lib.patchData({ road: [] }, '9.9.9'), /mismatch/],
   ['unknown key', () => lib.patchData({ nope: 1 }, CURRENT), /unknown data key/],
-  ['private host path', () => lib.patchData({ hon: '/home/texugo/private' }, CURRENT), /refused/],
+  ['private host path', () => lib.patchData({ hon: '/home/fixture-user/private' }, CURRENT), /refused/],
 ]) {
   let threw = null;
   try { fn(); } catch (e) { threw = e; }
@@ -78,7 +78,7 @@ const tampered = { ...capsule.capsule, ciphertext: Buffer.from('tampered').toStr
 let tamper = null;
 try { lib.openCapsule(tampered, 'correct horse battery'); } catch (e) { tamper = e; }
 expect('G-9: wrong passphrase and tampering fail authentication', Boolean(wrong && tamper), `${wrong?.message} / ${tamper?.message}`);
-for (const [label, bad] of [['email', { note: 'dev@example.com' }], ['path', { note: '/home/texugo/project' }], ['url', { note: 'https://example.com/x' }], ['prompt', { note: 'system: you are' }]]) {
+for (const [label, bad] of [['email', { note: 'dev@example.com' }], ['path', { note: '/home/fixture-user/project' }], ['url', { note: 'https://example.com/x' }], ['prompt', { note: 'system: you are' }]]) {
   let blocked = null;
   try { lib.sealCapsule(bad, 'correct horse battery'); } catch (e) { blocked = e; }
   expect(`G-10: capsule scan blocks ${label}`, Boolean(blocked && /privacy scan/.test(blocked.message)), blocked?.message);
