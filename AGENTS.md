@@ -1,6 +1,6 @@
 # OLYMPUS Agents
 
-> **v0.1.55 candidate.** OpenAI connection status uses CLI metadata and carries no credentials or quota claims. Linux launcher icons are content-addressed and bounded. The hop manifest respects owner MCP flags in legacy and native OpenCode V2 configs. The standalone verifier boots with an isolated profile and no background services. Kernel frozen.
+> **v0.1.55.** OpenAI connection status uses CLI metadata and carries no credentials or quota claims. Linux launcher icons are content-addressed and bounded. The hop manifest respects owner MCP flags in legacy and native OpenCode V2 configs. The standalone verifier boots with an isolated profile and no background services. Kernel frozen.
 >
 > **v0.1.54.** Pattern Studio exits on Escape and is no-drag; detached walkers fall back to the packaged `tsx` CLI. `olympus_context_read` is opt-in (`OLYMPUS_CONTEXT_READ_ENABLED=1` + `confirmDisclosure:true`), project-scoped, locally authenticated and capped at 600 KiB; plaintext is disclosed to the requesting CLI and may reach its model provider. Per-god activity is read-only and project/global scoped; summaries omit prompts/free-form logs and artifact labels are basenames. BrowserBox uses a dedicated sandboxed Electron session with denied permissions, external popups and bounded tracker blocking; it is not OS isolation, and embed mode depends on site policy. Craft offers an explicit web/native install choice. Kernel frozen.
 >

@@ -15,7 +15,7 @@
 
 <sub>OLYMPUS v0.1.55 · README.ar.md</sub>
 
-> **v0.1.55 candidate — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
+> **v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.55 candidate — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
+**v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 

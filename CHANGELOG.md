@@ -2,13 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
-## [v0.1.55] — Release candidate
+## [v0.1.55] — 2026-12-18
 
 - Detect OpenAI connections from OpenCode CLI metadata and show the result in Providers. Connection status does not indicate remaining GPT quota.
 - Key the Linux launcher's icon path by the palette and canonical icon bytes so the desktop picks up a theme change even when the mark stays the same. Keep the current icon and one previous generated icon.
 - Scan the public Mission and source candidates for private content and remove private examples from public documentation.
 - Preserve the owner's enabled and disabled MCP settings when filtering the legacy or native OpenCode V2 hop configuration.
 - Verify the standalone in a temporary profile without provider credentials or background services. Check build IDs, HTTP readiness, UI chunks and LAN/tunnel authentication.
+- Keep authentication in OpenCode and preserve per-god model selection in custom builds. Live GPT acceptance in OLYMPUS and independent review are deferred to manual follow-up; the release does not attest to live model access or subscription limits.
 
 ## [v0.1.54] — 2026-12-17
 

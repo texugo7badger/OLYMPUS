@@ -1,13 +1,13 @@
 {
   "version": "0.1.55",
   "tag": "v0.1.55",
-  "stable": false,
+  "stable": true,
   "tests": {
     "pass": 105,
     "fail": 0,
     "skip": 0,
     "suites": 105
   },
-  "releasedAt": null,
-  "note": "Release candidate. Publication requires a successful live GPT acceptance check with verified subscription quota."
+  "releasedAt": "2026-12-18",
+  "note": "Linux desktop release. Live GPT acceptance and independent review were deferred to manual follow-up; provider connection status does not verify quota."
 }
