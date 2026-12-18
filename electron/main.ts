@@ -1297,35 +1297,37 @@ ${opts.button ? `<button onclick="location.reload()">${opts.button}</button>` : 
 </div></body></html>`;
 }
 
-function syncLinuxDesktopIcon(png: Buffer): void {
+function syncLinuxDesktopIcon(png: Buffer, palette: typeof DEFAULT_PALETTE): void {
   if (process.platform !== 'linux') return;
   try {
     const home = nodeOs.homedir();
-    writeContentAddressedDesktopIcon(png, home, join(home, '.local', 'share', 'applications', 'olympus.desktop'));
+    writeContentAddressedDesktopIcon(
+      png, home, join(home, '.local', 'share', 'applications', 'olympus.desktop'), JSON.stringify(palette),
+    );
   } catch { /* icon caching is optional */ }
 }
 
 /** The window/taskbar icon, generated in the user's palette (cached). */
 function themedWindowIcon(): Electron.NativeImage | null {
   try {
+    const palette = readThemePalette();
     // Classic is the canonical flat gold mark: use the packaged ICO/PNG
     // verbatim instead of re-rasterizing the retired chameleon geometry.
     if (readThemeIconId() === 'classic') {
       const staticIcon = resolveIcon();
       if (!staticIcon.isEmpty()) {
         themedIcon = staticIcon;
-        syncLinuxDesktopIcon(staticIcon.toPNG());
+        syncLinuxDesktopIcon(staticIcon.toPNG(), palette);
         return staticIcon;
       }
     }
-    const palette = readThemePalette();
     const png = themeMarkPng({
       accent: palette.accent, purple: palette.purple, bg: palette.bg,
       cyan: palette.cyan, green: palette.green, red: palette.red,
       amber: palette.amber, blue: palette.blue, teal: palette.teal,
     }, 256, readThemeIconId());
     themedIcon = nativeImage.createFromBuffer(png);
-    syncLinuxDesktopIcon(png);
+    syncLinuxDesktopIcon(png, palette);
     return themedIcon;
   } catch {
     return null;

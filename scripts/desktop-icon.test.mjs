@@ -34,6 +34,13 @@ try {
   assert.equal(readFileSync(desktopFile, 'utf8').includes(`Icon=${second}`), true);
   assert.equal(readFileSync(second, 'utf8'), 'theme-b');
 
+  const canonical = Buffer.from('unchanged canonical mark');
+  const dark = writeContentAddressedDesktopIcon(canonical, home, desktopFile, 'dark-palette');
+  const light = writeContentAddressedDesktopIcon(canonical, home, desktopFile, 'light-palette');
+  assert.notEqual(light, dark, 'GTK must see a new icon path even when the mark is unchanged');
+  assert.deepEqual(readFileSync(light), canonical);
+  assert.equal(writeContentAddressedDesktopIcon(canonical, home, desktopFile, 'light-palette'), light);
+
   for (let i = 0; i < 8; i += 1) {
     writeContentAddressedDesktopIcon(Buffer.from(`theme-${i}`), home, desktopFile);
   }

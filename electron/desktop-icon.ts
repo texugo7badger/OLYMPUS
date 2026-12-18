@@ -63,8 +63,10 @@ export function writeContentAddressedDesktopIcon(
   png: Buffer,
   home: string,
   desktopFile: string,
+  paletteKey = '',
 ): string {
-  const digest = createHash('sha256').update(png).digest('hex').slice(0, 16);
+  // Keep the canonical PNG unchanged while giving each palette its own cache key.
+  const digest = createHash('sha256').update(paletteKey).update('\0').update(png).digest('hex').slice(0, 16);
   const iconDir = path.join(home, '.olympus');
   const filename = `theme-icon-${digest}.png`;
   const iconPath = path.join(iconDir, filename);
