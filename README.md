@@ -71,6 +71,8 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 **v0.1.55 candidate — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 
+**Provider setup:** Manage subscription connections in OpenCode. In OLYMPUS, the custom Strategy Builder in Settings remains available for choosing a model per god. A connection or catalog entry does not establish remaining quota or prove that a model has run inside OLYMPUS. Verified subscription limits are tracked in [#417](https://github.com/texugo7badger/OLYMPUS/issues/417).
+
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 
 Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured detail.
