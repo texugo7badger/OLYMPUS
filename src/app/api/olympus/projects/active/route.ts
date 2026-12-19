@@ -3,12 +3,15 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { setActiveProject, getActiveProject, getActiveProjectSlug } from '@/lib/project-context';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const authError = requireReadAuth(req);
+  if (authError) return authError;
   try {
     const slug = getActiveProjectSlug();
     const project = slug ? getActiveProject() : null;
@@ -17,6 +20,8 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     const slug = body.slug === null ? null : String(body.slug || '').trim();
@@ -28,6 +33,8 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = requireAuth(req);
+  if (authError) return authError;
   try {
     const body = await req.json();
     let slug: string | null = null;

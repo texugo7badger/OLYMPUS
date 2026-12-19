@@ -1,13 +1,18 @@
 /**
- * POST /api/olympus/mobile/session — v0.1.45.
+ * POST /api/olympus/mobile/session — v0.1.45 / v0.1.57.
  *
- * Identical mode: the phone exchanges the `#t=` capability token for the
- * desktop's httpOnly cookie once, then the full Shell 2.0 loads on the same
- * origin with the same read/write auth as the Electron renderer. The token
- * never enters a query string or the address bar after this call.
+ * Two exchanges share this endpoint:
  *
- * Body: { token: string }
- * Response: { ok: true } + Set-Cookie olympus_token (HttpOnly, SameSite=Strict)
+ *  1. Secure device pairing (v0.1.57): body `{ code, deviceName }` redeems a
+ *     one-use HTTPS pairing code for a scoped, revocable device credential.
+ *     The credential is returned exactly once and is not written to a cookie;
+ *     only its verifier is persisted by the locked mobile device store.
+ *
+ *  2. Legacy identical mode (v0.1.45): body `{ token }` exchanges the `#t=`
+ *     capability token for the desktop's httpOnly cookie once, then the full
+ *     Shell 2.0 loads on the same origin with the same read/write auth as the
+ *     Electron renderer. The token never enters a query string or the address
+ *     bar after this call.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
@@ -16,9 +21,15 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { tokenPath } from '@/lib/mobile-pairing';
+import { getNetworkMode, resolveMobileRequestOrigin } from '@/lib/auth';
+import { createMobileDeviceStore } from '@/lib/mobile-device-store';
+import { olympusHome } from '@/lib/mobile-pairing';
+import { createMobilePairingRateLimiter } from '@/lib/mobile-pairing-rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const redemptionLimiter = createMobilePairingRateLimiter();
 
 function expectedToken(): string | null {
   try {
@@ -36,7 +47,66 @@ function sameSecret(a: string, b: string): boolean {
   return crypto.timingSafeEqual(aa, bb);
 }
 
-export async function POST(req: NextRequest) {
+async function readJsonBody(req: NextRequest): Promise<{ ok: true; body: any } | { ok: false; response: NextResponse }> {
+  try {
+    const raw = await req.text();
+    if (Buffer.byteLength(raw, 'utf8') > 4096) {
+      return { ok: false, response: NextResponse.json({ ok: false, error: 'request body too large' }, { status: 413, headers: NO_CACHE_HEADERS }) };
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, response: NextResponse.json({ ok: false, error: 'Invalid pairing request.' }, { status: 400, headers: NO_CACHE_HEADERS }) };
+    }
+    return { ok: true, body: parsed };
+  } catch {
+    return { ok: false, response: NextResponse.json({ ok: false, error: 'Invalid pairing request.' }, { status: 400, headers: NO_CACHE_HEADERS }) };
+  }
+}
+
+async function redeemPairingCode(req: NextRequest, body: any): Promise<NextResponse> {
+  const origin = resolveMobileRequestOrigin(req, getNetworkMode());
+  if (!origin || req.headers.get('origin') !== origin) {
+    return NextResponse.json({ ok: false, error: 'Secure same-origin pairing is required.' }, { status: 403, headers: NO_CACHE_HEADERS });
+  }
+  if (!redemptionLimiter.allow(origin, Date.now())) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many pairing attempts. Try again shortly.' },
+      { status: 429, headers: { ...NO_CACHE_HEADERS, 'Retry-After': '60' } },
+    );
+  }
+  const code = typeof body?.code === 'string' ? body.code : '';
+  const deviceName = typeof body?.deviceName === 'string' ? body.deviceName : 'Mobile device';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(code) || deviceName.length > 256) {
+    return NextResponse.json({ ok: false, error: 'Invalid pairing request.' }, { status: 400, headers: NO_CACHE_HEADERS });
+  }
+  try {
+    const result = createMobileDeviceStore(olympusHome()).redeem({
+      code,
+      origin,
+      deviceName,
+      now: Date.now(),
+    });
+    if (!result.ok) {
+      const status = result.reason === 'device-limit' ? 409 : 401;
+      return NextResponse.json(
+        { ok: false, error: result.reason === 'device-limit' ? 'This server has reached its paired-device limit.' : 'Pairing code is invalid, expired, or already used.' },
+        { status, headers: NO_CACHE_HEADERS },
+      );
+    }
+    return NextResponse.json({
+      ok: true,
+      credential: result.credential,
+      device: result.device,
+    }, { headers: NO_CACHE_HEADERS });
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'Pairing is temporarily unavailable.' },
+      { status: 503, headers: NO_CACHE_HEADERS },
+    );
+  }
+}
+
+async function exchangeLegacyToken(req: NextRequest, body: any): Promise<NextResponse> {
   const expected = expectedToken();
   if (!expected) {
     return NextResponse.json(
@@ -44,8 +114,6 @@ export async function POST(req: NextRequest) {
       { status: 500, headers: NO_CACHE_HEADERS },
     );
   }
-  let body: { token?: unknown } = {};
-  try { body = await req.json(); } catch { body = {}; }
   const provided = typeof body?.token === 'string' ? body.token.trim() : '';
   if (!provided || !sameSecret(provided, expected)) {
     return NextResponse.json({ ok: false, error: 'Invalid pairing token' }, { status: 401, headers: NO_CACHE_HEADERS });
@@ -62,4 +130,14 @@ export async function POST(req: NextRequest) {
     maxAge: 60 * 60 * 24 * 30,
   });
   return res;
+}
+
+export async function POST(req: NextRequest) {
+  const parsed = await readJsonBody(req);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.body;
+  if (Object.prototype.hasOwnProperty.call(body, 'code') && !Object.prototype.hasOwnProperty.call(body, 'token')) {
+    return redeemPairingCode(req, body);
+  }
+  return exchangeLegacyToken(req, body);
 }

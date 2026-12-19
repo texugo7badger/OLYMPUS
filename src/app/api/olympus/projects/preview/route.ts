@@ -19,7 +19,8 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth, requireReadAuth } from '@/lib/auth';
+import { requireAuth, requireReadAuth, isMobileDeviceCredentialRequest } from '@/lib/auth';
+import { isMobileDeviceActionAllowed } from '@/lib/mobile-device-access';
 import { getProject } from '@/lib/project-context';
 import { probeDevServer } from '@/lib/dev-server-probe';
 import { status as managerStatus, start as startDevServer, stop as stopDevServer } from '@/lib/dev-server-manager';
@@ -54,7 +55,7 @@ type PreviewState = {
   error?: string;
 };
 
-async function describe(slug: string, host: string | null): Promise<PreviewState> {
+async function describe(slug: string, host: string | null, allowAutoTunnel = true): Promise<PreviewState> {
   const project = getProject(slug);
   const lan = lanAddress();
   const remote = isRemoteRequestHost(host, lan);
@@ -85,7 +86,9 @@ async function describe(slug: string, host: string | null): Promise<PreviewState
   // v0.1.17 — the phone's first preview GET opens the HTTPS door in the
   // background; the old UI required a second tap and often landed on a null
   // recommendedUrl. The next poll returns the published URL.
-  const tunnelStarting = Boolean(remote && running && port && !tunnelUrl && tunnel?.binary);
+  // v0.1.57 — authorized desktop reads may open the HTTPS door; paired-device
+  // reads are observation-only and may not publish a tunnel.
+  const tunnelStarting = Boolean(allowAutoTunnel && remote && running && port && !tunnelUrl && tunnel?.binary);
   if (tunnelStarting && port) void startPreviewTunnel(port, 90_000).catch(() => { /* next poll retries */ });
 
   // Remote pages are HTTPS: only an HTTPS tunnel URL is usable there. LAN
@@ -98,8 +101,10 @@ async function describe(slug: string, host: string | null): Promise<PreviewState
   const where = port ? `:${port}` : 'no port assigned yet';
   const note = !running
     ? `the preview server is not running (${where}) — start it from this screen`
-    : remote && !tunnelUrl
+    : remote && !tunnelUrl && allowAutoTunnel
       ? `running on ${where} — opening the HTTPS tunnel…`
+      : remote && !tunnelUrl
+        ? `running on ${where} — public preview tunnel is off; enable it from the desktop`
       : remote
         ? `running on ${where} — HTTPS tunnel (public but unguessable; stop it when done)`
         : `running on ${where} — same Wi-Fi, direct LAN`;
@@ -125,11 +130,12 @@ async function describe(slug: string, host: string | null): Promise<PreviewState
 export async function GET(req: NextRequest) {
   const authError = requireReadAuth(req);
   if (authError) return authError;
+  const mobileDevice = isMobileDeviceCredentialRequest(req);
   const slug = req.nextUrl.searchParams.get('project') || req.nextUrl.searchParams.get('slug') || '';
   if (!slug) return NextResponse.json({ ok: false, error: 'slug is required' }, { status: 400, headers: NO_CACHE_HEADERS });
   if (!getProject(slug)) return NextResponse.json({ ok: false, error: `project '${slug}' not found` }, { status: 404, headers: NO_CACHE_HEADERS });
   try {
-    const state = await describe(slug, req.headers.get('host'));
+    const state = await describe(slug, req.headers.get('host'), !mobileDevice);
     return NextResponse.json(state, { headers: NO_CACHE_HEADERS });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e?.message || 'preview probe failed' }, { status: 500, headers: NO_CACHE_HEADERS });
@@ -139,11 +145,18 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const authError = requireAuth(req);
   if (authError) return authError;
+  const mobileDevice = isMobileDeviceCredentialRequest(req);
 
   let body: any = {};
   try { body = await req.json(); } catch { /* invalid */ }
   const slug = String(body?.slug || body?.project || '');
   const action = String(body?.action || '');
+  if (mobileDevice && !isMobileDeviceActionAllowed(req.method, req.nextUrl.pathname, action)) {
+    return NextResponse.json(
+      { ok: false, error: 'This preview action is outside the paired device scope.' },
+      { status: 403, headers: NO_CACHE_HEADERS },
+    );
+  }
   if (!slug) return NextResponse.json({ ok: false, error: 'slug is required' }, { status: 400, headers: NO_CACHE_HEADERS });
   if (!getProject(slug)) return NextResponse.json({ ok: false, error: `project '${slug}' not found` }, { status: 404, headers: NO_CACHE_HEADERS });
 

@@ -45,6 +45,7 @@ import CompanionBriefing from '@/components/olympus/companion-briefing';
 import { CompanionNotificationsSheet, CompanionToast } from '@/components/olympus/companion-notifications';
 import type { ProjectBriefing } from '@/lib/project-briefing';
 import { briefingSpeech, isBriefingIntent } from '@/lib/companion-text';
+import { readMobileCredential, redeemMobilePairingCode, writeMobileCredential } from '@/lib/mobile-session';
 
 const GOD_IDS = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus'];
 
@@ -153,18 +154,48 @@ export default function MobileCompanion() {
   const [notifyOpen, setNotifyOpen] = useState(false);
   const notifications = useCompanionNotifications({ token, language });
 
-  // Boot: token from the QR fragment, then localStorage.
+  // Boot: redeem a one-use `#pair=` code into a scoped device credential
+  // (v0.1.57), or fall back to the legacy `#t=` capability fragment/localStorage.
   useEffect(() => {
+    let pairingCode = '';
     try {
       const hash = window.location.hash || '';
-      const fromHash = new URLSearchParams(hash.replace(/^#/, '')).get('t');
-      if (fromHash) {
-        localStorage.setItem(TOKEN_KEY, fromHash);
+      const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+      pairingCode = hashParams.get('pair') || '';
+      const fromHash = hashParams.get('t');
+      if (pairingCode || fromHash) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
-      const stored = fromHash || localStorage.getItem(TOKEN_KEY) || '';
-      if (stored) setToken(stored);
+      const scoped = readMobileCredential(window.sessionStorage, window.localStorage);
+      if (scoped) {
+        setToken(scoped);
+      } else if (fromHash) {
+        // Legacy capability fragment (the desktop QR still emits #t=).
+        try { localStorage.setItem(TOKEN_KEY, fromHash); } catch { /* private */ }
+        setToken(fromHash);
+      } else {
+        const stored = localStorage.getItem(TOKEN_KEY) || '';
+        if (stored) setToken(stored);
+      }
     } catch { /* no storage */ }
+    if (pairingCode) {
+      if (!window.isSecureContext) {
+        setError('Secure HTTPS is required to pair this device.');
+      } else {
+        void redeemMobilePairingCode({
+          code: pairingCode,
+          origin: window.location.origin,
+          deviceName: 'Mobile browser',
+          fetcher: (url, init) => fetch(url, init),
+        }).then((credential) => {
+          writeMobileCredential(window.sessionStorage, credential);
+          setToken(credential);
+          setError(null);
+        }).catch((cause: unknown) => {
+          setError(cause instanceof Error ? cause.message : 'Secure pairing failed. Scan a current QR code.');
+        });
+      }
+    }
     try {
       const cached = localStorage.getItem(THEME_KEY);
       if (cached) {

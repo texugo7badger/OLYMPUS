@@ -23,6 +23,8 @@ import { timingSafeEqual } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { createMobileDeviceStore } from './mobile-device-store';
+import { isMobileDeviceRouteAllowed } from './mobile-device-access';
 
 // v0.0.85 — the dev lane sets OLYMPUS_HOME; the stable app keeps the default.
 const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
@@ -71,6 +73,98 @@ export function getSessionToken(): string | null {
   } catch {
     return null;
   }
+}
+
+function authHome(): string {
+  return process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
+}
+
+/**
+ * v0.1.57 — resolve the exact HTTPS origin for a paired-device request.
+ *
+ * Direct HTTPS is taken from NextRequest's URL. The only forwarded-HTTPS
+ * exception is tunnel mode, where the desktop listener is loopback-only and
+ * cloudflared is the configured TLS terminator. Forwarded headers are never
+ * accepted in LAN mode.
+ */
+export function resolveMobileRequestOrigin(req: NextRequest, mode = getNetworkMode()): string | null {
+  try {
+    const direct = new URL(String(req.nextUrl || req.url));
+    let origin: string;
+    let expectedHost: string;
+    const forwardedProto = req.headers.get('x-forwarded-proto');
+    const forwardedHost = (req.headers.get('x-forwarded-host') || '').trim().toLowerCase();
+    const hostHeader = (req.headers.get('host') || '').trim().toLowerCase();
+    if (mode === 'tunnel' && forwardedProto === 'https' && forwardedHost) {
+      if (forwardedHost.includes(',') || /[\s/@\\]/.test(forwardedHost)) return null;
+      const parsedForwarded = new URL(`https://${forwardedHost}`);
+      if (parsedForwarded.host.toLowerCase() !== forwardedHost || parsedForwarded.username || parsedForwarded.password) return null;
+      const hostUrl = new URL(`http://${hostHeader}`);
+      const hostIsLoopback = isLocalHostname(hostUrl.hostname);
+      if (hostHeader !== forwardedHost && !hostIsLoopback) return null;
+      origin = parsedForwarded.origin;
+      expectedHost = forwardedHost;
+    } else if (direct.protocol === 'https:') {
+      origin = direct.origin;
+      expectedHost = hostHeader;
+    } else {
+      return null;
+    }
+    const parsedOrigin = new URL(origin);
+    if (parsedOrigin.protocol !== 'https:' || parsedOrigin.origin !== origin || !expectedHost) return null;
+    if (expectedHost !== parsedOrigin.host.toLowerCase()) return null;
+
+    const requestOrigin = req.headers.get('origin');
+    if (requestOrigin !== null && requestOrigin !== origin) return null;
+    const referer = req.headers.get('referer');
+    if (requestOrigin === null && referer) {
+      if (new URL(referer).origin !== origin) return null;
+    }
+    return origin;
+  } catch {
+    return null;
+  }
+}
+
+function presentedToken(req: NextRequest): string {
+  const authHeader = req.headers.get('authorization') || '';
+  const xOlympusToken = req.headers.get('x-olympus-token') || '';
+  // v0.0.61 — the DESKTOP renderer authenticates with an HttpOnly cookie set
+  // by the Electron main. The phone still uses the header.
+  const cookieToken = (() => { try { return req.cookies?.get?.('olympus_token')?.value || ''; } catch { return ''; } })();
+  return authHeader.startsWith('Bearer ') ? authHeader.slice(7) : (xOlympusToken || cookieToken);
+}
+
+/** True when the request presents a scoped mobile device credential. */
+export function isMobileDeviceCredentialRequest(req: NextRequest): boolean {
+  return presentedToken(req).startsWith('oly_device_');
+}
+
+/**
+ * Device credentials stay scoped even in local mode, whose normal browser
+ * requests are otherwise allowed by loopback Host/Origin checks.
+ * `undefined` means this is not a device credential and normal auth continues.
+ */
+function authenticateMobileDevice(req: NextRequest, mode: string): NextResponse | null | undefined {
+  const credential = presentedToken(req);
+  if (!credential.startsWith('oly_device_')) return undefined;
+  const origin = resolveMobileRequestOrigin(req, mode);
+  const device = origin
+    ? createMobileDeviceStore(authHome()).verify(credential, origin)
+    : null;
+  if (!device) {
+    return NextResponse.json(
+      { error: 'Unauthorized: invalid or missing device credential' },
+      { status: 401 },
+    );
+  }
+  if (!isMobileDeviceRouteAllowed(req.method || '', req.nextUrl.pathname)) {
+    return NextResponse.json(
+      { error: 'Forbidden: this route is outside the mobile device scope' },
+      { status: 403 },
+    );
+  }
+  return null;
 }
 
 /**
@@ -178,6 +272,8 @@ export function isLocalBridgeRequest(host: string | undefined, origin: string | 
  */
 export function requireAuth(req: NextRequest): NextResponse | null {
   const mode = getNetworkMode();
+  const deviceAuth = authenticateMobileDevice(req, mode);
+  if (deviceAuth !== undefined) return deviceAuth;
 
   // Local mode → localhost Host only, then localhost origin (issue #34).
   if (mode === 'local') {
@@ -203,14 +299,7 @@ export function requireAuth(req: NextRequest): NextResponse | null {
     );
   }
 
-  const authHeader = req.headers.get('authorization') || '';
-  const xOlympusToken = req.headers.get('x-olympus-token') || '';
-  // v0.0.61 — the DESKTOP renderer authenticates with an HttpOnly cookie set
-  // by the Electron main. The phone still uses the header. Without this, every
-  // desktop fetch in LAN mode (session reset, prompts, theme) returned 401.
-  const cookieToken = (() => { try { return req.cookies?.get?.('olympus_token')?.value || ''; } catch { return ''; } })();
-  const providedToken =
-    authHeader.startsWith('Bearer ') ? authHeader.slice(7) : (xOlympusToken || cookieToken);
+  const providedToken = presentedToken(req);
 
   const provided = Buffer.from(providedToken);
   const expected = Buffer.from(expectedToken);
@@ -232,6 +321,8 @@ export function requireAuth(req: NextRequest): NextResponse | null {
  */
 export function requireReadAuth(req: NextRequest): NextResponse | null {
   const mode = getNetworkMode();
+  const deviceAuth = authenticateMobileDevice(req, mode);
+  if (deviceAuth !== undefined) return deviceAuth;
 
   // Local mode → allow all GET from localhost (issue #34).
   if (mode === 'local') {

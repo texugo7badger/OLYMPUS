@@ -27,6 +27,7 @@ import CompanionBriefing from '@/components/olympus/companion-briefing';
 import { CompanionNotificationsSheet, CompanionToast } from '@/components/olympus/companion-notifications';
 import type { ProjectBriefing } from '@/lib/project-briefing';
 import { briefingSpeech, isBriefingIntent } from '@/lib/companion-text';
+import { readMobileCredential, redeemMobilePairingCode, writeMobileCredential } from '@/lib/mobile-session';
 
 const TOKEN_KEY = 'olympus:mobile-token';
 const THEME_KEY = 'olympus:mobile-theme';
@@ -94,25 +95,54 @@ export default function LiveWidgetPage() {
   const notifications = useCompanionNotifications({ token, language });
 
   useEffect(() => {
+    let pairingCode = '';
     try {
       const hash = window.location.hash || '';
       const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+      pairingCode = hashParams.get('pair') || '';
       const fromHash = hashParams.get('t') || '';
       const hud = hashParams.get('hud') === '1';
       setHudMode(hud);
+      if (pairingCode || fromHash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + (hud ? '#hud=1' : ''));
+      }
       if (hud) {
         const stored = localStorage.getItem('olympus:hud-compact') === '1';
         setCompact(stored);
         if (stored) setTimeout(() => { try { (window as any).olympusHud?.setCompact(true); } catch { /* browser */ } }, 50);
       }
-      const stored = localStorage.getItem(TOKEN_KEY) || '';
-      // The PWA start_url is /m/widget (no hash); persist the QR token so the
-      // installed widget keeps its session without the fragment.
-      if (fromHash) { try { localStorage.setItem(TOKEN_KEY, fromHash); } catch { /* private */ } }
-      setToken(fromHash || stored || null);
+      const scoped = readMobileCredential(window.sessionStorage, window.localStorage);
+      if (scoped) {
+        setToken(scoped);
+      } else if (fromHash) {
+        // Legacy capability fragment (the desktop QR still emits #t=).
+        try { localStorage.setItem(TOKEN_KEY, fromHash); } catch { /* private */ }
+        setToken(fromHash);
+      } else {
+        const stored = localStorage.getItem(TOKEN_KEY) || '';
+        setToken(stored || null);
+      }
       const raw = localStorage.getItem(THEME_KEY);
       if (raw) setTheme(normalizeThemeState(JSON.parse(raw)));
     } catch { /* private mode */ }
+    if (pairingCode) {
+      if (!window.isSecureContext) {
+        setError('Secure HTTPS is required to pair this device.');
+      } else {
+        void redeemMobilePairingCode({
+          code: pairingCode,
+          origin: window.location.origin,
+          deviceName: 'Mobile browser',
+          fetcher: (url, init) => fetch(url, init),
+        }).then((credential) => {
+          writeMobileCredential(window.sessionStorage, credential);
+          setToken(credential);
+          setError(null);
+        }).catch((cause: unknown) => {
+          setError(cause instanceof Error ? cause.message : 'Secure pairing failed. Scan a current QR code.');
+        });
+      }
+    }
   }, []);
 
   const palette = useMemo(() => resolvePalette(normalizeThemeState(theme)), [theme]);
