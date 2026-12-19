@@ -76,3 +76,9 @@ jobs:
           set -euo pipefail
           test -s "dist-electron/OLYMPUS-$(cat VERSION)-linux-x86_64.AppImage"
           test -s dist-electron/latest-linux.yml
+
+      # v0.1.57 — the published latest-linux.yml must describe THIS AppImage
+      # (version, path, size, sha512). Release operators upload both assets
+      # together; the updater rejects anything else.
+      - name: Verify updater metadata matches the AppImage
+        run: node scripts/verify-updater-metadata.mjs --dir dist-electron

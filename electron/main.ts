@@ -2198,6 +2198,26 @@ ipcMain.handle('olympus:build-issue-url', (_e, userDescription: string) => {
 let autoUpdater: any = null;
 let updateInfo: any = null;
 
+/** v0.1.57 — normalize updater failures (404 metadata, network) for the UI/log. */
+function updateErrorMessage(err: any): string {
+  const raw = err?.message || String(err || 'update failed');
+  if (/\b404\b|latest-linux\.yml|HttpError/i.test(raw)) {
+    return 'Update metadata (latest-linux.yml) is not available for the published release yet.';
+  }
+  return raw;
+}
+
+/** v0.1.57 — electron-updater async calls reject; always settle them. */
+function settleUpdatePromise(context: string, result: any): void {
+  if (!result || typeof result.then !== 'function') return;
+  Promise.resolve(result).catch((err: any) => {
+    const message = updateErrorMessage(err);
+    console.error(`[olympus:auto-update] ${context}:`, message);
+    try { logError(context, err); } catch { /* logging must not throw */ }
+    try { mainWindow?.webContents.send('olympus:update-error', { message }); } catch { /* window gone */ }
+  });
+}
+
 function initAutoUpdater(): void {
   // electron-updater is a devDependency — require it lazily so the dev
   // build (npm run dev) doesn't crash if it's not installed.
@@ -2246,9 +2266,10 @@ function initAutoUpdater(): void {
   });
 
   autoUpdater.on('error', (err: Error) => {
-    console.error('[olympus:auto-update] Error:', err.message);
-    logError('auto-update', err);
-    mainWindow?.webContents.send('olympus:update-error', { message: err.message });
+    const message = updateErrorMessage(err);
+    console.error('[olympus:auto-update] Error:', message);
+    try { logError('auto-update', err); } catch { /* logging must not throw */ }
+    mainWindow?.webContents.send('olympus:update-error', { message });
   });
 }
 
@@ -2273,7 +2294,10 @@ function checkForUpdates(): void {
     return;
   }
   try {
-    autoUpdater.checkForUpdates();
+    // v0.1.57 — checkForUpdates() returns a Promise that rejects on missing
+    // metadata (404 latest-linux.yml) or network errors. Settle it here so it
+    // never becomes an unhandledRejection.
+    settleUpdatePromise('auto-update-check', autoUpdater.checkForUpdates());
   } catch (err: any) {
     logError('auto-update-check', err);
   }
@@ -2291,11 +2315,11 @@ ipcMain.handle('olympus:download-update', () => {
     return { ok: false, error: 'No update available. Call check-for-updates first.' };
   }
   try {
-    autoUpdater.downloadUpdate();
+    settleUpdatePromise('auto-update-download', autoUpdater.downloadUpdate());
     return { ok: true };
   } catch (err: any) {
     logError('auto-update-download', err);
-    return { ok: false, error: err.message };
+    return { ok: false, error: updateErrorMessage(err) };
   }
 });
 
@@ -2303,11 +2327,11 @@ ipcMain.handle('olympus:download-update', () => {
 ipcMain.handle('olympus:quit-and-install', () => {
   if (!autoUpdater) return { ok: false, error: 'No update downloaded.' };
   try {
-    autoUpdater.quitAndInstall();
+    settleUpdatePromise('auto-update-install', autoUpdater.quitAndInstall());
     return { ok: true };
   } catch (err: any) {
     logError('auto-update-install', err);
-    return { ok: false, error: err.message };
+    return { ok: false, error: updateErrorMessage(err) };
   }
 });
 
