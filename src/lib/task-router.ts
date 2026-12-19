@@ -41,6 +41,24 @@ export const BURN_ONLY_LANES: readonly string[] = [
 ];
 
 const JUDGMENT_PHASES: ReadonlySet<RouterPhase> = new Set(['review', 'judge']);
+export const GO_QUOTA_MAX_AGE_MS = 30_000;
+
+function goQuotaBlockReason(
+  evidence: RouteTaskInput['goQuota'],
+  now: number,
+): string | null {
+  // Optional/back-compat: callers that do not supply quota evidence keep the
+  // v0.1.49 semantics. Runtime callers always supply fresh evidence.
+  if (evidence === undefined) return null;
+  if (!evidence) return 'quota-evidence-missing';
+  if (evidence.state === 'exhausted') return `quota-exhausted:${evidence.reason || 'provider-reports-exhausted'}`;
+  if (evidence.state !== 'available') return `quota-evidence-unknown:${evidence.reason || 'usage-unavailable'}`;
+  const checkedAt = typeof evidence.checkedAt === 'string' ? Date.parse(evidence.checkedAt) : NaN;
+  if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > GO_QUOTA_MAX_AGE_MS) {
+    return 'quota-evidence-stale';
+  }
+  return null;
+}
 
 export interface RouterLaneHealth {
   status: string;
@@ -57,6 +75,7 @@ export interface RouterEntitlement {
   remainingUsd: number | null;
   remainingTokens: number | null;
   exhausted: boolean;
+  exhaustedWindow: 'h5' | 'd7' | 'month' | null;
 }
 
 export interface CandidateDecision {
@@ -94,6 +113,8 @@ export interface RouteTaskInput {
   costCaps?: { ok: boolean; enabled?: boolean; reason?: string | null } | null;
   /** Lanes known to be rejected by the provider independent of lane-health. */
   knownRejectedLanes?: string[];
+  /** Fresh live account-wide OpenCode Go quota evidence (optional for legacy callers). */
+  goQuota?: { state: 'available' | 'exhausted' | 'unknown'; reason: string; checkedAt: string | null } | null;
   /** Injected clock — required for determinism. */
   now: number;
 }
@@ -116,6 +137,8 @@ export interface RouteDecision {
   entitlementUnknown: boolean;
   /** True when the chosen lane was an explicitly requested local/ lane. */
   explicitLocal: boolean;
+  /** Visible data-training warning for a fresh free radar lane. */
+  trainingWarning?: string | null;
 }
 
 function normalizedPhase(phase: unknown): RouterPhase {
@@ -139,26 +162,28 @@ function findEntitlement(
 ): RouterEntitlement {
   const mapping = planForModel(model, goPlan);
   if (!mapping || !summary || !Array.isArray(summary.rows)) {
-    return { state: 'unknown', planId: mapping?.planId ?? null, tag: null, remainingUsd: null, remainingTokens: null, exhausted: false };
+    return { state: 'unknown', planId: mapping?.planId ?? null, tag: null, remainingUsd: null, remainingTokens: null, exhausted: false, exhaustedWindow: null };
   }
-  const rows = summary.rows.filter((row: EntitlementRow) => row.planId === mapping.planId);
+  const rows = summary.rows.filter((row: EntitlementRow) => row.providerId === mapping.providerId && row.planId === mapping.planId);
   const month = rows.find((row) => row.window === 'month') ?? rows[0] ?? null;
   if (!month) {
-    return { state: 'unknown', planId: mapping.planId, tag: null, remainingUsd: null, remainingTokens: null, exhausted: false };
+    return { state: 'unknown', planId: mapping.planId, tag: null, remainingUsd: null, remainingTokens: null, exhausted: false, exhaustedWindow: null };
   }
-  const remainingUsd = month.remainingUsd ?? null;
-  const remainingTokens = month.remainingTokens ?? null;
-  const exhausted = month.state !== 'unknown' && (
-    (remainingUsd !== null && remainingUsd <= 0) ||
-    (remainingTokens !== null && remainingTokens <= 0)
-  );
+  const exhaustedRow = (['h5', 'd7', 'month'] as const)
+    .map((window) => rows.find((row) => row.window === window && row.state !== 'unknown' && (
+      (row.remainingUsd !== null && row.remainingUsd <= 0) ||
+      (row.remainingTokens !== null && row.remainingTokens <= 0)
+    )))
+    .find((row): row is EntitlementRow => Boolean(row)) ?? null;
+  const binding = exhaustedRow ?? month;
   return {
-    state: month.state,
+    state: binding.state,
     planId: mapping.planId,
-    tag: (month.tag as RouterNumberTag | null) ?? null,
-    remainingUsd,
-    remainingTokens,
-    exhausted,
+    tag: (binding.tag as RouterNumberTag | null) ?? null,
+    remainingUsd: binding.remainingUsd ?? null,
+    remainingTokens: binding.remainingTokens ?? null,
+    exhausted: Boolean(exhaustedRow),
+    exhaustedWindow: exhaustedRow?.window ?? null,
   };
 }
 
@@ -214,6 +239,7 @@ export function routeTask(input: RouteTaskInput): RouteDecision {
     evidenceTags: [],
     entitlementUnknown: false,
     explicitLocal: false,
+    trainingWarning: null,
     ...partial,
   });
 
@@ -263,7 +289,7 @@ export function routeTask(input: RouteTaskInput): RouteDecision {
       const health = isRouterLaneAvailable(localModel, input.laneHealth, now);
       if (health.available && !knownRejected.has(localModel)) {
         const ent: RouterEntitlement = {
-          state: 'unknown', planId: 'local', tag: 'LOCAL', remainingUsd: null, remainingTokens: null, exhausted: false,
+          state: 'unknown', planId: 'local', tag: 'LOCAL', remainingUsd: null, remainingTokens: null, exhausted: false, exhaustedWindow: null,
         };
         return baseDecision({
           chosen: localModel,
@@ -286,6 +312,8 @@ export function routeTask(input: RouteTaskInput): RouteDecision {
 
   const decisions: CandidateDecision[] = [];
   let chosen: CandidateDecision | null = null;
+  const goQuotaReason = goQuotaBlockReason(input.goQuota, now);
+  if (input.goQuota !== undefined) prechecks.push('go-quota');
   for (const model of order) {
     const burnOnly = BURN_ONLY_LANES.includes(model);
     const entitlement = findEntitlement(model, goPlan, input.entitlements);
@@ -295,7 +323,8 @@ export function routeTask(input: RouteTaskInput): RouteDecision {
     if (entitlement.state === 'unknown' && !tags.length) tags.push('SEED');
     let reason: string | null = null;
 
-    if (burnOnly && !burnActive) reason = 'burn-not-active';
+    if (model.startsWith('opencode-go/') && goQuotaReason) reason = goQuotaReason;
+    else if (burnOnly && !burnActive) reason = 'burn-not-active';
     else if (knownRejected.has(model)) reason = 'known-rejected';
     else if (!health.available) reason = health.reason;
     else if (entitlement.exhausted) reason = 'entitlement-exhausted';

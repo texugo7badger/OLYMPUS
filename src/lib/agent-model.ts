@@ -28,6 +28,11 @@ import { evaluateEntitlements } from './entitlement-ledger';
 import { evaluateCurrentBudgetBroker } from './budget-broker';
 import { checkCostCaps } from './cost-caps';
 import { appendDecision, routerDecisionLedgerInput } from './decision-ledger';
+import { readGoQuotaAssessment, type GoQuotaAssessment, GO_QUOTA_MAX_AGE_MS } from './go-quota';
+import { readChatGptQuotaAssessment, type ChatGptQuotaAssessment, CHATGPT_QUOTA_MAX_AGE_MS } from './chatgpt-quota';
+import { pinnedModelForGod } from './model-pins';
+import { readFreeRadar } from './free-api-radar-store';
+import { assessFreeRadarLane, type FreeRadarEntry } from './free-api-radar';
 
 export const VERIFIED_GO_FALLBACK = 'opencode-go/deepseek-v4.1-flash';
 
@@ -53,7 +58,13 @@ export function isUnverifiedQwenLane(model: string | null | undefined): boolean 
  * cost-caps read-only; every failure degrades to the conservative value
  * (unknown entitlement / inactive BURN / no cap).
  */
-function routerContext(god: string, requested: string | null, phase: RouterPhase, now: number): RouteDecision | null {
+function routerContext(
+  god: string,
+  requested: string | null,
+  phase: RouterPhase,
+  now: number,
+  goQuota?: GoQuotaAssessment,
+): RouteDecision | null {
   let strategy = 'go-balanced';
   try { strategy = effectivePolicyStrategy(readStrategyState().strategy).strategy; } catch { /* default */ }
   let entitlements: ReturnType<typeof evaluateEntitlements> | null = null;
@@ -91,51 +102,127 @@ function routerContext(god: string, requested: string | null, phase: RouterPhase
     broker,
     costCaps,
     knownRejectedLanes: requested && isUnverifiedQwenLane(requested) ? [requested] : [],
+    ...(goQuota !== undefined ? { goQuota } : {}),
     now,
   });
+}
+
+function modelResolution(god: string, requested?: string | null): string | null {
+  const explicit = typeof requested === 'string' && requested.trim() ? requested.trim() : null;
+  return explicit || pinnedModelForGod(god) || configuredModelForGod(god);
+}
+
+function blockedCustomDecision(
+  god: string,
+  model: string,
+  phase: RouterPhase,
+  now: number,
+  reason: string,
+  prechecks: string[],
+): RouteDecision {
+  return {
+    schema: 'olympus-task-router/1',
+    god,
+    phase,
+    strategy: 'custom',
+    decidedAt: new Date(now).toISOString(),
+    chosen: null,
+    blocked: true,
+    reason,
+    prechecks,
+    candidates: [],
+    degradation: null,
+    evidenceTags: [],
+    entitlementUnknown: true,
+    explicitLocal: false,
+    trainingWarning: null,
+  };
+}
+
+function quotaBlockReason(quota: { state: string; reason: string; checkedAt: string | null } | null | undefined, maxAgeMs: number, now: number): string | null {
+  if (quota === undefined || quota === null) return 'quota-evidence-missing';
+  if (quota.state === 'exhausted') return `quota-exhausted:${quota.reason || 'provider-reports-exhausted'}`;
+  if (quota.state !== 'available') return `quota-evidence-unknown:${quota.reason || 'usage-unavailable'}`;
+  const checkedAt = typeof quota.checkedAt === 'string' ? Date.parse(quota.checkedAt) : NaN;
+  if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > maxAgeMs) return 'quota-evidence-stale';
+  return null;
+}
+
+function customAllowedDecision(
+  god: string,
+  model: string,
+  phase: RouterPhase,
+  now: number,
+  reason: string,
+  opts: { explicitLocal?: boolean; trainingWarning?: string | null; prechecks?: string[]; evidenceTags?: RouteDecision['evidenceTags'] } = {},
+): RouteDecision {
+  return {
+    schema: 'olympus-task-router/1',
+    god,
+    phase,
+    strategy: 'custom',
+    decidedAt: new Date(now).toISOString(),
+    chosen: model,
+    blocked: false,
+    reason,
+    prechecks: opts.prechecks ?? [],
+    candidates: [],
+    degradation: null,
+    evidenceTags: opts.evidenceTags ?? [],
+    entitlementUnknown: false,
+    explicitLocal: opts.explicitLocal === true,
+    trainingWarning: opts.trainingWarning ?? null,
+  };
 }
 
 /** Full routing decision for a god/lane (used by guardedModelForGod + tests). */
 export function routeGodModel(
   god: string,
   requested?: string | null,
-  opts: { phase?: RouterPhase; now?: number } = {},
+  opts: {
+    phase?: RouterPhase;
+    now?: number;
+    goQuota?: GoQuotaAssessment;
+    chatgptQuota?: ChatGptQuotaAssessment;
+    freeRadar?: readonly FreeRadarEntry[];
+  } = {},
 ): RouteDecision | null {
-  const model = (requested && String(requested).trim()) || configuredModelForGod(god);
+  const model = modelResolution(god, requested);
   if (!model) return null;
-  // Non-GO lanes keep their explicit configuration (Zen/local/custom).
-  if (!model.startsWith('opencode-go/')) {
-    return {
-      schema: 'olympus-task-router/1',
-      god,
-      phase: opts.phase ?? 'write',
-      strategy: 'custom',
-      decidedAt: new Date(opts.now ?? Date.now()).toISOString(),
-      chosen: model,
-      blocked: false,
-      reason: 'non-go-lane-explicit',
-      prechecks: [],
-      candidates: [],
-      degradation: null,
-      evidenceTags: [],
-      entitlementUnknown: false,
-      explicitLocal: model.startsWith('local/'),
-    };
+  const phase = opts.phase ?? 'write';
+  const now = opts.now ?? Date.now();
+  // Local is the only remote-cost-free lane and is allowed only when explicitly
+  // configured/requested.
+  if (model.startsWith('local/')) {
+    return customAllowedDecision(god, model, phase, now, 'explicit-local-lane', { explicitLocal: true, evidenceTags: ['LOCAL'] });
   }
-  return routerContext(god, model, opts.phase ?? 'write', opts.now ?? Date.now());
+  if (!model.startsWith('opencode-go/')) {
+    // ChatGPT Plus (Codex OAuth) is a subscription lane: gate it with fresh
+    // quota evidence, otherwise park with a named cause.
+    if (model.startsWith('openai/')) {
+      const reason = quotaBlockReason(opts.chatgptQuota, CHATGPT_QUOTA_MAX_AGE_MS, now);
+      if (reason) return blockedCustomDecision(god, model, phase, now, reason, ['quota-evidence']);
+      return customAllowedDecision(god, model, phase, now, 'chatgpt-plus-pinned', { evidenceTags: ['SOURCE'], prechecks: ['quota-evidence'] });
+    }
+    // Free lanes are allowed only while fresh in the radar and with a visible
+    // training/data warning; other remote providers (Zen PAYG, custom) fail
+    // closed instead of silently running without quota evidence.
+    if (/:free$/.test(model) || /^free\//.test(model)) {
+      const radar = opts.freeRadar ?? readFreeRadar().doc?.entries ?? [];
+      const assessment = assessFreeRadarLane(radar, model, now);
+      if (!assessment.usable) return blockedCustomDecision(god, model, phase, now, assessment.reason, ['free-radar']);
+      return customAllowedDecision(god, model, phase, now, assessment.reason, {
+        trainingWarning: assessment.trainingWarning,
+        evidenceTags: [assessment.confidence ?? 'SEED'],
+        prechecks: ['free-radar'],
+      });
+    }
+    return blockedCustomDecision(god, model, phase, now, 'quota-evidence-unsupported-provider', ['quota-evidence']);
+  }
+  return routerContext(god, model, phase, now, opts.goQuota);
 }
 
-/**
- * Resolve the model for a turn. v0.1.49: the Entitlement-aware Task Router
- * chooses the lane. A dead/rejected GO lane falls back only to an eligible
- * live GO lane inside the same policy; BURN-only lanes are never selected
- * without an explicit allowed BURN session; Broker/cost-caps/BURN guard are
- * evaluated before any lane choice. Degradation is logged loudly with the
- * router reason.
- */
-export function guardedModelForGod(god: string, requested?: string | null, observe?: (decision: RouteDecision) => void): string | null {
-  const decision = routeGodModel(god, requested);
-  if (!decision) return null;
+function recordDecision(decision: RouteDecision, observe?: (decision: RouteDecision) => void): void {
   try { observe?.(decision); } catch { /* evidence must not affect routing */ }
   // v0.1.51 — every routing decision is recorded in the hash-chained ledger
   // (safe fields only; failures are non-fatal). Disable with OLYMPUS_DECISION_LEDGER=0.
@@ -146,14 +233,78 @@ export function guardedModelForGod(god: string, requested?: string | null, obser
     } catch { /* ledger is evidence, never a blocker */ }
   }
   if (decision.blocked || !decision.chosen) {
-    console.warn(`[agent-model] no eligible lane for '${god}': ${decision.reason}`);
-    return null;
+    console.warn(`[agent-model] no eligible lane for '${decision.god}': ${decision.reason}`);
+    return;
   }
+  if (decision.trainingWarning) console.warn(`[agent-model] ${decision.trainingWarning}`);
   if (decision.degradation) {
     console.warn(
-      `[agent-model] lane degradation for '${god}': ${decision.degradation.from ?? '(none)'} → ${decision.degradation.to} (${decision.degradation.reason})`,
+      `[agent-model] lane degradation for '${decision.god}': ${decision.degradation.from ?? '(none)'} → ${decision.degradation.to} (${decision.degradation.reason})`,
     );
   }
+}
+
+/**
+ * Resolve the model with fresh live quota evidence before any dispatch. This
+ * is the async runtime path; unknown/stale/exhausted quota returns a blocked
+ * decision with a named cause and the caller must not call a model.
+ */
+export async function resolveGuardedModelRoute(
+  god: string,
+  requested?: string | null,
+  opts: {
+    phase?: RouterPhase;
+    now?: number;
+    goQuota?: GoQuotaAssessment;
+    chatgptQuota?: ChatGptQuotaAssessment;
+    fetchImpl?: typeof fetch;
+    observe?: (decision: RouteDecision) => void;
+  } = {},
+): Promise<RouteDecision | null> {
+  const now = opts.now ?? Date.now();
+  const model = modelResolution(god, requested);
+  if (!model) return null;
+  let goQuota = opts.goQuota;
+  let chatgptQuota = opts.chatgptQuota;
+  if (model.startsWith('opencode-go/') && goQuota === undefined) {
+    goQuota = await readGoQuotaAssessment(opts.fetchImpl, now);
+  }
+  if (model.startsWith('openai/') && chatgptQuota === undefined) {
+    chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, now);
+  }
+  const decision = routeGodModel(god, model, { phase: opts.phase, now, goQuota, chatgptQuota });
+  if (decision) recordDecision(decision, opts.observe);
+  return decision;
+}
+
+/** Async runtime helper: fresh quota gate, same ledger/observe semantics. */
+export async function guardedModelForGodWithQuota(
+  god: string,
+  requested?: string | null,
+  observe?: (decision: RouteDecision) => void,
+  opts: {
+    phase?: RouterPhase;
+    now?: number;
+    goQuota?: GoQuotaAssessment;
+    chatgptQuota?: ChatGptQuotaAssessment;
+    fetchImpl?: typeof fetch;
+  } = {},
+): Promise<string | null> {
+  const decision = await resolveGuardedModelRoute(god, requested, { ...opts, observe });
+  if (!decision || decision.blocked || !decision.chosen) return null;
+  return decision.chosen;
+}
+
+/**
+ * Resolve the model for a turn synchronously (legacy callers/tests; no live
+ * quota read). New runtime dispatch paths use guardedModelForGodWithQuota so
+ * unknown/stale/exhausted quota parks before any model call.
+ */
+export function guardedModelForGod(god: string, requested?: string | null, observe?: (decision: RouteDecision) => void): string | null {
+  const decision = routeGodModel(god, requested);
+  if (!decision) return null;
+  recordDecision(decision, observe);
+  if (decision.blocked || !decision.chosen) return null;
   return decision.chosen;
 }
 

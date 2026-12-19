@@ -1,0 +1,78 @@
+{
+  "schema": "olympus.free-radar/1",
+  "version": 1,
+  "updatedAt": "2026-12-19T00:00:00.000Z",
+  "notice": "Models, free tiers, CLIs and data-training terms change frequently. Entries are hints with provenance and freshness limits, never permanent promises. A free lane may run only while its entry is fresh, unexpired, and its training-on-data warning is shown. Paid pay-as-you-go lanes are never an automatic fallback.",
+  "entries": [
+    {
+      "id": "openrouter-inkling-free",
+      "provider": "openrouter",
+      "lane": "openrouter/thinkingmachines/inkling:free",
+      "kind": "api",
+      "priceStatus": "free",
+      "trainingOnData": true,
+      "dataPolicy": "Free OpenRouter endpoints may log or train on prompts; keep private vault content, credentials and customer code out of free lanes.",
+      "provenanceUrl": "https://openrouter.ai/thinkingmachines/inkling",
+      "checkedAt": "2026-12-19T00:00:00.000Z",
+      "confidence": "SOURCE",
+      "maxAgeDays": 14,
+      "expiresAt": "2027-01-31T00:00:00.000Z"
+    },
+    {
+      "id": "openrouter-north-mini-code-free",
+      "provider": "openrouter",
+      "lane": "openrouter/cohere/north-mini-code:free",
+      "kind": "api",
+      "priceStatus": "free",
+      "trainingOnData": true,
+      "dataPolicy": "Free-tier inputs and outputs may be recorded or used for provider improvement; do not send private data.",
+      "provenanceUrl": "https://openrouter.ai/cohere/north-mini-code",
+      "checkedAt": "2026-12-19T00:00:00.000Z",
+      "confidence": "SOURCE",
+      "maxAgeDays": 14,
+      "expiresAt": "2027-01-31T00:00:00.000Z"
+    },
+    {
+      "id": "openrouter-flint-free",
+      "provider": "openrouter",
+      "lane": "openrouter/recursive/flint-v1.0:free",
+      "kind": "api",
+      "priceStatus": "free",
+      "trainingOnData": true,
+      "dataPolicy": "Free OpenRouter variants can train on submitted prompts; treat every prompt as public.",
+      "provenanceUrl": "https://openrouter.ai/recursive/flint-v1.0",
+      "checkedAt": "2026-12-19T00:00:00.000Z",
+      "confidence": "SOURCE",
+      "maxAgeDays": 14,
+      "expiresAt": "2027-01-31T00:00:00.000Z"
+    },
+    {
+      "id": "openrouter-deepseek-candidate",
+      "provider": "openrouter",
+      "lane": "openrouter/deepseek/deepseek-v4.1:free",
+      "kind": "api",
+      "priceStatus": "free",
+      "trainingOnData": true,
+      "dataPolicy": "Owner-cited candidate lane; verify the live free tier and training terms on the provenance page before enabling.",
+      "provenanceUrl": "https://openrouter.ai/deepseek",
+      "checkedAt": "2026-12-19T00:00:00.000Z",
+      "confidence": "SEED",
+      "maxAgeDays": 7,
+      "expiresAt": "2027-01-19T00:00:00.000Z"
+    },
+    {
+      "id": "openrouter-glm-candidate",
+      "provider": "openrouter",
+      "lane": "openrouter/z-ai/glm-5.3:free",
+      "kind": "api",
+      "priceStatus": "free",
+      "trainingOnData": true,
+      "dataPolicy": "Owner-cited candidate lane; verify the live free tier and training terms on the provenance page before enabling.",
+      "provenanceUrl": "https://openrouter.ai/z-ai",
+      "checkedAt": "2026-12-19T00:00:00.000Z",
+      "confidence": "SEED",
+      "maxAgeDays": 7,
+      "expiresAt": "2027-01-19T00:00:00.000Z"
+    }
+  ]
+}
