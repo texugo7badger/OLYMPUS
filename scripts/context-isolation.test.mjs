@@ -55,9 +55,9 @@ async function main() {
     'conv-unknown': { ...rec('ses_legacy_unknown', null), project: null },
   };
   fs.writeFileSync(legacyMapFile(), JSON.stringify(legacy, null, 2));
-  fs.rmSync(projectMapFile('subalchemy'), { force: true });
-  const sub = loadProjectSessions('subalchemy');
-  expect('subalchemy does not adopt unowned legacy records', Object.keys(sub).length === 0, JSON.stringify(sub));
+  fs.rmSync(projectMapFile('gamma'), { force: true });
+  const third = loadProjectSessions('gamma');
+  expect('gamma does not adopt unowned legacy records', Object.keys(third).length === 0, JSON.stringify(third));
 
   // 4. mismatch detection
   expect('a mismatched project is refused', conversationProjectMismatch(rec('ses_aime', 'aime'), '7badger') === true);

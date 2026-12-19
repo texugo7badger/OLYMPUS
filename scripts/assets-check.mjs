@@ -48,6 +48,23 @@ if (manifest) {
 const readme = fs.existsSync(path.join(ROOT, 'README.md')) ? fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8') : '';
 if (readme && !readme.includes('screenshots/olympus.png')) problems.push('README.md does not reference screenshots/olympus.png');
 if (readme && !readme.includes('public/diagrams/screens-en.svg')) problems.push('README.md does not reference the screens SVG');
+if (readme && !readme.includes(`OLYMPUS v${VERSION} · README.md`)) {
+  problems.push('README.md version does not match VERSION');
+}
+
+const badgePath = path.join(ROOT, 'public', 'badge-bar.svg');
+if (!fs.existsSync(badgePath)) {
+  problems.push('public/badge-bar.svg is missing');
+} else {
+  const badge = fs.readFileSync(badgePath, 'utf8');
+  const displayed = badge.match(/data-field="version">([^<]+)</)?.[1];
+  if (displayed !== VERSION) problems.push(`badge version ${displayed ?? 'missing'} != ${VERSION}`);
+  if (!badge.includes(`aria-label="OLYMPUS v${VERSION} `)) problems.push('badge accessible version does not match VERSION');
+}
+const headerPath = path.join(ROOT, 'public', 'header.svg');
+if (fs.existsSync(headerPath) && !fs.readFileSync(headerPath, 'utf8').includes(`>v${VERSION}</text>`)) {
+  problems.push('header visible version does not match VERSION');
+}
 
 if (json) {
   console.log(JSON.stringify({ ok: problems.length === 0, version: `v${VERSION}`, problems }, null, 2));

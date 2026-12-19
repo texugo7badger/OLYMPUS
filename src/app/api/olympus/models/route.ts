@@ -16,7 +16,8 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-import { NextResponse } from 'next/server';
+import { NextResponse, NextRequest} from 'next/server';
+import { requireReadAuth } from '@/lib/auth';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -136,9 +137,12 @@ function readCli(registered: Set<string>): Promise<ModelEntry[]> {
 }
 
 let CACHE: { at: number; models: ModelEntry[]; providers: ProviderSummary[] } | null = null;
-const TTL_MS = 5 * 60_000;
+// Refresh registration as often as OpenCode's connection metadata.
+const TTL_MS = 30_000;
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
+  const authError = requireReadAuth(req);
+  if (authError) return authError;
   const fresh = new URL(req.url).searchParams.get('fresh') === '1';
   if (!fresh && CACHE && Date.now() - CACHE.at < TTL_MS) {
     return NextResponse.json({
@@ -152,7 +156,7 @@ export async function GET(req: Request) {
     }, { headers: NO_CACHE_HEADERS });
   }
 
-  const registered = registeredProviders();
+  const registered = await registeredProviders();
   const models = readCache(registered) ?? await readCli(registered);
 
   const byProvider = new Map<string, ProviderSummary>();

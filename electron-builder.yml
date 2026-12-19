@@ -44,6 +44,8 @@ files:
   - dist-electron-tsc/**
   - electron/**
   - public/**
+  # The website catalogue pins the installer hash after packaging.
+  - "!public/releases.json"
   - bin/**
   - scripts/olympus-doctor.js
   - scripts/install-opencode.js
@@ -170,12 +172,9 @@ deb:
 # The repo must be public. electron-builder writes app-update.yml into the
 # packaged AppImage — electron-updater reads it at runtime.
 #
-# To publish a release:
-#   1. Tag the commit: git tag v0.0.1 && git push origin v0.0.1
-#   2. CI builds and uploads via the release.yml workflow (no local build
-#      needed). For a manual build:
-#      GH_TOKEN=ghp_xxx npm run build:linux
-#   3. Users on older builds see the update notification within 30s of launch.
+# Build with --publish never. Release CI verifies the candidate branch.
+# Upload the audited installers and their latest-linux.yml to a draft on
+# the verified tag, then publish after the uploaded digests are checked.
 publish:
   provider: github
   owner: texugo7badger

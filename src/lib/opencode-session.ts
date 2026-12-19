@@ -1404,7 +1404,7 @@ async function sessionExists(server: ServerInfo, sessionId: string): Promise<boo
 /**
  * Forget a conversation's session mapping (issue #21), scoped to its project.
  * The old global map could only forget one project's entry; with one file per
- * project a reset in AIME cannot touch 7badger or subalchemy.
+ * project a reset in one project cannot touch another.
  */
 export function forgetConversation(conversationId: string, project?: string | null): boolean {
   if (!conversationId) return false;

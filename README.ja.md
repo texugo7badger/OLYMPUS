@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.53 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.55 · README.ja.md</sub>
 
-> **v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
+> **v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
+**v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 
@@ -77,9 +77,9 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## テストと証拠
 
-**99 PASS / 0 FAIL / 0 declared skip across 99 suites**
+**105 PASS / 0 FAIL / 0 declared skip across 105 suites**
 
-The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## ドキュメント
 

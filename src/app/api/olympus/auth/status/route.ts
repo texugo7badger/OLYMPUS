@@ -23,12 +23,14 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import { requireReadAuth } from '@/lib/auth';
 import { readStrategyState } from '@/lib/strategy-state';
 import {
   checkGoPlanAuth, checkZenPlanAuth, checkFreeTierKeys,
   type GoPlanAuth, type ZenPlanAuth, type FreeTierAuth,
 } from '@/lib/llm-auth';
+import { opencodeAuthProviders } from '@/lib/opencode-providers';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,6 +38,7 @@ export const dynamic = 'force-dynamic';
 interface AuthStatus {
   // Top-level summary
   configured: boolean;        // At least one auth path is configured
+  openai: boolean;            // OpenAI connection reported by OpenCode CLI metadata
   recommended_strategy: string;  // What we think the user should use
   recommended_reason: string;    // Why
 
@@ -93,10 +96,13 @@ function readActiveStrategy(): AuthStatus['active_strategy'] {
     detail: `Strategy "${state.strategy}" applied at ${state.appliedAt ?? 'an unknown time'} (${state.agentCount ?? '?'} agents, ${state.demigodsLoaded ? 'with' : 'without'} demigods).`,
   };
 }
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const authError = requireReadAuth(req);
+  if (authError) return authError;
   const goPlan = checkGoPlanAuth();
   const zenPlan = checkZenPlanAuth();
   const freeTier = checkFreeTierKeys();
+  const openai = (await opencodeAuthProviders()).has('openai');
   const activeStrategy = readActiveStrategy();
 
   // Determine recommended strategy
@@ -120,7 +126,8 @@ export async function GET() {
   // Build recommendations
   const recommendations: AuthStatus['recommendations'] = [];
 
-  if (!goPlan.configured && !zenPlan.configured && !freeTier.openrouter_key && !freeTier.nvidia_key) {
+  const configured = goPlan.configured || zenPlan.configured || freeTier.groq_key || freeTier.openrouter_key || freeTier.nvidia_key || openai;
+  if (!configured) {
     recommendations.push({
       severity: 'crit',
       action: 'No LLM auth configured. OLYMPUS cannot dispatch tasks.',
@@ -129,7 +136,9 @@ export async function GET() {
   } else if (!goPlan.configured && !zenPlan.configured) {
     recommendations.push({
       severity: 'info',
-      action: 'No GO or ZEN plan detected. The zero-cost path is the Local strategy (your own hardware). A custom strategy may also use any provider registered in OpenCode — free endpoints are allowed but are slow and rate-limited.',
+      action: openai
+        ? 'OpenAI is connected in OpenCode and can be selected in a custom strategy. Connection status does not indicate remaining quota.'
+        : 'No GO or ZEN plan detected. The zero-cost path is the Local strategy (your own hardware). A custom strategy may also use any provider registered in OpenCode — free endpoints are allowed but are slow and rate-limited.',
       command: 'https://opencode.ai/docs/go/ · https://opencode.ai/docs/zen/',
     });
   }
@@ -144,7 +153,7 @@ export async function GET() {
   }
 
   // Check if active strategy is stale (no state file but auth is configured)
-  if (!activeStrategy?.strategy && (goPlan.configured || zenPlan.configured || freeTier.groq_key || freeTier.openrouter_key || freeTier.nvidia_key)) {
+  if (!activeStrategy?.strategy && configured) {
     recommendations.push({
       severity: 'warn',
       action: 'Auth is configured but no strategy has been applied. OLYMPUS may not be using the optimal model map.',
@@ -152,10 +161,9 @@ export async function GET() {
     });
   }
 
-  const configured = goPlan.configured || zenPlan.configured || freeTier.groq_key || freeTier.openrouter_key || freeTier.nvidia_key;
-
   const status: AuthStatus = {
     configured,
+    openai,
     recommended_strategy: recommendedStrategy,
     recommended_reason: recommendedReason,
     go_plan: goPlan,

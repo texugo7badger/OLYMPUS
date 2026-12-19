@@ -4,8 +4,8 @@
  * The v0.1.39 map was ONE global file (`~/.olympus/opencode-sessions.json`)
  * keyed only by conversationId. Two failures followed:
  *   - two project tabs sharing a conversationId (the legacy migration copied
- *     it) wrote into whichever session the map pointed at last — the AIME /
- *     7badger / subalchemy cross-talk;
+ *     it) wrote into whichever session the map pointed at last — cross-talk
+ *     between unrelated projects;
  *   - the app chat serve and every lane warm serve wrote the SAME file with
  *     load→save and no lock, so the last writer erased the others. The live
  *     map held 3 of 40 chat conversations, and a missing entry made the next

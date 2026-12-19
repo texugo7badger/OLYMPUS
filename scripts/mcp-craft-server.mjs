@@ -10,7 +10,8 @@
  *
  *   Tools: craft_catalog, craft_status, craft_install, craft_update,
  *          craft_launch, craft_exec, olympus_progress (read only),
- *          olympus_context (private local context import)
+ *          olympus_context (private local context import),
+ *          olympus_context_read (opt-in disclosure to the requesting CLI)
  *
  *   Transport: stdio JSON-RPC 2.0 (newline-delimited — the MCP stdio shape).
  *   The app port: OLYMPUS_APP_PORT (default 3737 — the canonical OLYMPUS
@@ -99,6 +100,18 @@ async function awaitJob(jobId, maxMs = 300000) {
 }
 
 const TOOLS = [
+  {
+    name: 'olympus_context_read',
+    description: 'Read the latest private Mission context for one project from local OLYMPUS. Disabled unless OLYMPUS_CONTEXT_READ_ENABLED=1. The returned plaintext is disclosed to the requesting CLI and may be sent to its model provider; call only with the owner’s permission.',
+    inputSchema: {
+      type: 'object', additionalProperties: false, required: ['slug', 'confirmDisclosure'],
+      properties: {
+        slug: { type: 'string', maxLength: 128, pattern: '^[a-zA-Z0-9._-]+$' },
+        confirmDisclosure: { type: 'boolean', const: true, description: 'Caller confirms that disclosure to its CLI/model has been authorized.' },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
   {
     name: 'olympus_context',
     description: 'Send a project context from an external CLI to the local OLYMPUS Mission inbox. Encrypted at rest; never published or sent over the network.',
@@ -193,6 +206,44 @@ function fmtCatalog(d) {
 }
 
 async function callTool(name, args) {
+  if (name === 'olympus_context_read') {
+    if (process.env.OLYMPUS_CONTEXT_READ_ENABLED !== '1') throw new Error('private context reading is disabled');
+    const { slug, confirmDisclosure } = args ?? {};
+    if (typeof slug !== 'string' || !/^[a-zA-Z0-9._-]{1,128}$/.test(slug) || slug === '.' || slug.includes('..')
+        || confirmDisclosure !== true || Object.keys(args ?? {}).some((key) => !['slug', 'confirmDisclosure'].includes(key))) {
+      throw new Error('invalid context read request or disclosure not confirmed');
+    }
+    let token = process.env.OLYMPUS_SESSION_TOKEN;
+    if (!token) {
+      try { token = fs.readFileSync(path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'session-token'), 'utf8').trim(); } catch { /* local mode */ }
+    }
+    const query = new URLSearchParams({ slug });
+    const response = await fetch(`http://127.0.0.1:${PORT}/api/olympus/mission/context?${query}`, {
+      redirect: 'error', signal: AbortSignal.timeout(15000),
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok || !response.body) throw new Error(`context read unavailable (HTTP ${response.status})`);
+    const reader = response.body.getReader();
+    const chunks = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 600 * 1024) {
+        await reader.cancel();
+        throw new Error('context response exceeds the disclosure limit');
+      }
+      chunks.push(Buffer.from(value));
+    }
+    let data;
+    try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new Error('invalid context response'); }
+    if (!data?.ok || data.readOnly !== true ||
+        (data.context !== null && (data.meta?.slug !== slug || data.context?.slug !== slug || data.context?.schema !== 'olympus.project-context/1'))) {
+      throw new Error('unexpected or cross-project context response');
+    }
+    return JSON.stringify({ ok: true, context: data.context });
+  }
   if (name === 'olympus_context') {
     const {slug, title, content, files, source} = args ?? {};
     if (typeof slug !== 'string' || !/^[a-zA-Z0-9._-]{1,128}$/.test(slug) || slug.includes('..')

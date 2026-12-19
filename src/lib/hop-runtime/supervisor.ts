@@ -217,15 +217,26 @@ export function startDetachedWalk(opts: {
   const root = findOlympusRoot();
   const runner = path.join(root, 'scripts', 'walk-lane.ts');
   const tsx = path.join(root, 'node_modules', '.bin', 'tsx');
+  const tsxCli = path.join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+  const hasTsxBin = fs.existsSync(tsx);
+  const hasTsxCli = fs.existsSync(tsxCli);
   if (!fs.existsSync(runner)) return { ok: false, reason: `runner not found: ${runner}` };
-  if (!fs.existsSync(tsx)) return { ok: false, reason: `tsx not found: ${tsx}` };
+  if (!hasTsxBin && !hasTsxCli) return { ok: false, reason: `tsx not found: ${tsx}` };
 
   fs.mkdirSync(supervisorDir(), { recursive: true });
   const logFile = supervisorLogPath(opts.slug);
   const fd = fs.openSync(logFile, 'a');
   let child;
   try {
-    child = spawn(tsx, [runner, '--lane', opts.laneRoot, '--slug', opts.slug, ...(opts.keepQuarantine ? ['--keep-quarantine'] : []), ...(opts.retryParkedHop ? ['--retry-parked'] : []), ...(opts.retryHopIds?.length ? ['--retry-hops', opts.retryHopIds.join(',')] : [])], {
+    const command = hasTsxBin ? tsx : process.execPath;
+    const args = [
+      ...(hasTsxBin ? [] : [tsxCli]),
+      runner, '--lane', opts.laneRoot, '--slug', opts.slug,
+      ...(opts.keepQuarantine ? ['--keep-quarantine'] : []),
+      ...(opts.retryParkedHop ? ['--retry-parked'] : []),
+      ...(opts.retryHopIds?.length ? ['--retry-hops', opts.retryHopIds.join(',')] : []),
+    ];
+    child = spawn(command, args, {
       cwd: root,
       detached: true,
       stdio: ['ignore', fd, fd],

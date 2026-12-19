@@ -2,6 +2,27 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.55] — 2026-12-18
+
+- Detect OpenAI connections from OpenCode CLI metadata and show the result in Providers. Connection status does not indicate remaining GPT quota.
+- Key the Linux launcher's icon path by the palette and canonical icon bytes so the desktop picks up a theme change even when the mark stays the same. Keep the current icon and one previous generated icon.
+- Scan the public Mission and source candidates for private content and remove private examples from public documentation.
+- Preserve the owner's enabled and disabled MCP settings when filtering the legacy or native OpenCode V2 hop configuration.
+- Verify the standalone in a temporary profile without provider credentials or background services. Check build IDs, HTTP readiness, UI chunks and LAN/tunnel authentication.
+- Keep authentication in OpenCode and preserve per-god model selection in custom builds. Live GPT acceptance in OLYMPUS and independent review are deferred to manual follow-up; the release does not attest to live model access or subscription limits.
+
+## [v0.1.54] — 2026-12-17
+
+- **Pattern Studio exit fix:** the fullscreen overlay opts out of the window drag region and closes with Escape or its accessible close button.
+- **Packaged detached walker recovery:** launch the bundled `tsx` CLI through Node when the `.bin/tsx` shim is absent.
+- **Opt-in private Mission context read:** `olympus_context_read` is disabled by default, requires explicit disclosure confirmation, validates project scope, uses local auth, and caps the response at 600 KiB. Returned plaintext is disclosed to the requesting CLI and may be sent to its model provider.
+- **Per-god activity:** authenticated read-only project/global activity; summaries omit prompts and free-form log messages, artifact labels are basenames, and measured token counts remain distinct from unknown counts.
+- **Sandboxed BrowserBox:** dedicated Electron session, sandboxed guest, denied web permissions, external popups, and a bounded known-tracker blocklist. BrowserBox is not OS isolation; embed mode depends on site framing policy.
+- **Craft install choice:** users can explicitly select the in-OLYMPUS web build or native application.
+- **API access:** the app applies the existing authentication policy at the API boundary. Remote modes require a valid credential, and cross-origin browser requests are rejected. The boot ping remains public and mobile session exchange checks its own credential.
+- **Verified downloads:** release CI validates the candidate without publishing installers. The website catalogue pins the audited AppImage and the Linux release includes matching updater metadata.
+- **Docs and release-gate accuracy:** roadmap extraction parses the DTA data object; push dry checks version stamps for diagrams actually referenced by the localized READMEs, not locale diagrams removed in v0.1.30. README testing text now reflects all 14 hygiene gates.
+
 ## [v0.1.53] — 2026-12-15
 
 - **olympus-guide kit (opt-in):** real stdio MCP server with 12 tools, local skill, installer (`npm run guide:install`), private Mission workspace under the vault, kill switch via `kit.enabled=false` or local opt-in marker. Guide data patches are validated and never touch the kernel; capsules are AES-256-GCM + PBKDF2-SHA256 150k and imports land in quarantine only. The installer is opt-in; clean install keeps 0 MCP and 0 skills.
@@ -332,8 +353,7 @@ All notable changes to OLYMPUS are documented in this file.
   required sections (including AES-256-GCM metadata).
 - **Editorial landing page.** The front door carries a branded loader, an
   animated orbit, the walk/pantheon/receipts sections and measured release
-  numbers injected by `scripts/build-site.mjs`. No SubAlchemy or 7badger
-  brand links: the page is OLYMPUS only.
+  numbers injected by `scripts/build-site.mjs`. The page is branded for OLYMPUS.
 - **Menu audit.** `scripts/menu-audit.mjs` derives 11 guide views and 12 app
   panes + the settings modal from the UI and requires exactly one pillar
   (E1..E5) or port (P0-1..P0-4) per item in `scripts/f0-menu-manifest.json`.
@@ -398,17 +418,7 @@ All notable changes to OLYMPUS are documented in this file.
 
 ### Fix — preview runtimes and stable ownership (2026-12-10)
 
-The manager always spawned `npm run dev`; two real projects failed differently.
-
-- **7badger is Eleventy + Node, not Rust.** It owns `scripts/preview` (build
-  then serve on :3046), but `isStaticPreviewLane` saw `index.html` first and
-  started a stale static server that fought the project daemon. The resolver
-  now prefers `scripts.preview`, adopts a live `.preview.pid`, and restarts a
-  rebuild-once preview after a frontend artifact.
-- **subalchemy is Bun.** `npm run dev` executed `bun --watch` with a PATH that
-  had no `~/.bun/bin` (`sh: 1: bun: not found`). The resolver now uses the
-  project's package manager and an enriched PATH (bun/cargo/npm); an isolated
-  preview command serves :7787 without fighting the tray app on :7777.
+The manager always spawned `npm run dev`, which could miss a custom preview command or a runtime binary. The resolver now prefers `scripts.preview`, adopts a live `.preview.pid` and restarts a build-once preview after a frontend artifact. It respects the project package manager and includes the usual Bun and Cargo binary directories in its PATH.
 - **Any runtime.** `previewCommand` in `project.md`, Cargo projects
   (`cargo run`), npm preview/dev, Bun dev, shell commands and static HTML are
   resolved before the static shortcut. `ensureProjectDeps` skips Cargo and
@@ -416,21 +426,18 @@ The manager always spawned `npm run dev`; two real projects failed differently.
 - **Manager port truth.** `/api/olympus/live-preview` probes the manager's
   proved port when it differs from the note, so adopted/daemon previews open
   on the real URL. Stop removes the matching `.preview.pid` and frees the port.
-- **Verified live:** 7badger stop → `npm run preview` → build → :3046 200;
-  subalchemy start → :7787 200 → stop port-free; preview-contract 8/8.
+- **Verification:** the preview contract suite passed all eight checks.
 
 ### Fix — per-project session readers (2026-12-09)
 
 The v0.1.40 writer moved the conversation→session map to
 `~/.olympus/sessions/<slug>.json`, but the context bar, phone queue, Sync Map
-and cost attribution still read the legacy global file. Only subalchemy (the
-one project left in the legacy map) showed a percentage.
+and cost attribution still read the legacy global file.
 
 - `session-map.ts` now exposes `lookupConversation`, `allSessionRecords` and
   `sessionProjectIndex`; a named project never adopts an unowned legacy record.
 - `/api/olympus/context-usage` accepts `project`; `ContextIndicator` sends the
-  tab's slug. Verified live: 7badger 6% (58,618/1M), subalchemy 15%
-  (149,207/1M); a new conversation returns `unknown`, never a fake 0%.
+  tab's slug. A new conversation returns `unknown` until usage is available.
 - Phone queue, `atlas-sync` app-session set, cost project attribution and
   `apply-strategy` clean-up all read/clear every per-project map.
 - The context-isolation probe now covers lookup, mismatch, all-records and
@@ -467,12 +474,7 @@ one project left in the legacy map) showed a percentage.
   `.olympus-context.json` and `plan.md`; a hop never imports another project's
   chat or decisions.
 
-**Measured evidence:** 40 chat conversations scanned, 6 duplicated across
-projects; `8a06aa1f` (AIME + subalchemy), `686845c5` (AIME + subalchemy +
-7badger), `37241db4` (7badger + subalchemy), `95e738df` (AIME + 7badger). The
-session map held 3 entries. After the fix, the context-isolation probe proves
-one file per project, merge-on-save and mismatch refusal; the capacity probe
-proves guard-off + 93% monthly + 97% weekly still yields 4 slots and 8 tabs.
+**Verification:** the context-isolation probe covers per-project files, merge-on-save and mismatch refusal. The capacity probe covers the configured walk and tab limits.
 
 ## [v0.1.39] — 2026-12-08
 
@@ -575,7 +577,7 @@ Windows/macOS deferred.
 - **X quits for real.** The close handler now calls `app.quit()` explicitly. Before, it only set `app.isQuitting`; a hidden HUD/tray window could suppress `window-all-closed`, leaving the Electron main + Next server alive as the 1.68 GB "closed" process.
 - **No more infinite loading.** The boot now runs the cleanup **before** the existing-server check (the script's parent guard protects a live external server), and `isNextAlreadyRunning` requires `/api/olympus/ping`. A stale Next that served the static shell but not the API is reaped instead of attached.
 - **Settings simplified.** In Advanced, the per-god model matrix and the benchmark/diagnostics/brain/resource cards are **collapsed drawers**; Simple hides the trial/ceiling and all diagnostic cards. The spend guard off/on control stays visible, with the new labels localized.
-- **AIME/subalchemy leftovers cleaned:** the app close left the AIME lane/preview and the orphan Next; the reaper removed 36 processes / 4.3 GB. The walks themselves had finished/parked (AIME 4/6 at design-review, subalchemy 3/3).
+- **App shutdown:** the reaper cleans app-managed server and preview processes left by a closed session.
 - **Release truth restored in v0.1.37.** The `tar@8` security override broke node-gyp 13's header download, so v0.1.17 → v0.1.35 tagged without an installer. v0.1.37 seeds node-gyp's header cache before `npm ci`, keeps `tar@8` and ships the Linux AppImage; see the v0.1.37 entry above.
 - **Repository front door.** README reduced to the download, the five-command source path, the evidence and the docs index; Windows/macOS marked deferred (Linux x86_64 is the only shipping lane); `ISSUES.md` now points at the four open issues.
 - OpenCode 2.4.6; runtime 77/77; hygiene 9/9.
@@ -584,12 +586,10 @@ Windows/macOS deferred.
 
 ### Preview Fix, Add Project & OpenCode 2.4.6
 
-- **7badger preview fixed.** The manager now detects a static/Eleventy lane (root `index.html` + `@11ty/eleventy` or `preview:static`) and serves it with the manager's static server on the lane port **:3046**; `npm run dev` was healthy on 11ty's internal **:8080**, so the probe on :3046 failed even when the site was up. Eleventy is also in the trigger markers.
-- **The failure card belongs to its project.** A failed start on 7badger no longer shows its log under subalchemy; the error resets on project switch.
+- **Preview ownership.** Static/Eleventy lanes serve on the configured lane port. Preview failures and logs belong to the requesting project, and the error resets on project switch.
 - **Visible + Add in the tab bar** (new project or an existing project), localized.
 - **OpenCode 2.4.6** — CLI and plugin updated (`opencode v2.4.6`), isolated gate passed (schema v2, tokens, abort, clean exit).
 - **New arsenal skill `exploded-view`** — 2D image/drawing → interactive 3D teardown. It fuses the measurement gate (`mechanism`), staged explosion/x-ray/clip/labels (`exploded-view`), self-contained offline HTML (`blueprint-3d-sheet`), one-image → 3D film (`cutaway`) and gltf-exploder. Original OLYMPUS text; references credited in `CREDITS.md` and `NOTICE.md`.
-- AIME was resumed/finished (10/10 GREEN) and is replanned for the card teardown with the new skill.
 - Next 16.5.1; OpenCode 2.4.6; runtime 77/77; hygiene 9/9.
 
 ## [v0.1.34] — 2026-12-08
@@ -671,8 +671,8 @@ Windows/macOS deferred.
 - **Chat is braked too.** The interactive terminal now checks the same guard the walker uses; a blocked turn gets a clear SSE error and no provider call. Local/free strategies bypass the GO windows.
 - **Campaigns stop before the line.** `startDetachedWalk` refuses a GO campaign at the hard line; the walker checks the provider window + forward allowance + USD caps before every hop and parks with `budget-guard`. Existing campaigns are paused at the next hop boundary, never cut mid-hop.
 - **Gradual strategy trials.** Quality/Ultra/Zen are no longer a permanent unlock. A trial is time-boxed (15/30/60 min), scoped to one project, and never raises the caps. It auto-reverts to Eco; the project model falls back to the global/burn map when the trial expires. The old permanent “unlock” button is replaced by **Start a trial**.
-- **Preview reliability.** Desktop start/stop/restart now send the tab's explicit `slug` (no global active-project fallback); the Bun dialect gets `PORT` (not `-p`); the start card has a real **Start preview** button; idle previews sleep and wake explicitly. The 7badger/subalchemy failures were reproduced and verified (`:3031` HTTP 200, 23 ms).
-- **Campaign reports are project-scoped.** The Apollo inbox is one thread; the terminal now filters `campaign-report`/`campaign-hop` entries by the tab's `meta.slug` (or `laneRoot` basename). A 7badger terminal no longer shows subalchemy/aime reports or hop updates; only its own project. The cross-tab specimen is the v0.1.28 screenshot subject.
+- **Preview reliability.** Desktop actions send the tab’s project slug. Bun reads `PORT`, the preview card has a Start control, and idle previews sleep and wake explicitly.
+- **Campaign reports are project-scoped.** The terminal shows only entries for its tab’s project, determined by `meta.slug` or the lane directory name.
 - **Creative mode safety.** The studio falls back to the server/first project when the store has no active project, filters malformed persisted tabs, and is wrapped in an error boundary so a panel failure cannot take the app down.
 - **Honest limits.** No local LLM is installed on the current machine, so 8h/day on GO is not compatible with the remaining budget; the guard will block after the forward allowance. Install a local Ollama/LM Studio model for the bulk of the day, or use GO only for final checks. Process/cwd isolation remains v0.1.29. Runtime: 76/76.
 
@@ -4225,7 +4225,7 @@ full reports under `reports/m3r2-p1/`, `reports/m3r2-p2/`, `reports/bench-in-1/`
 
 ### Fixed (MADRUGA-PREVIEW-1 — Batch B, the preview truth night)
 
-- **#103 — the stale project note vs the workspace lane, reconciled:** the vault project note still carried the pre-#99 bench path (`path: /home/texugo/olympus-bench/uat-gate/projects/…`) after #99's disposition moved the project to `~/.local/share/olympus/workspace/`, and nothing reconciled it — the Live Preview offline tip told the user to `cd` into the fossil (his own UAT transcript). Cure: the pure `workspaceLaneDir()` extracted from `resolveWorkspaceLane()` (no mkdir/symlink side effects — the GET probe path never creates anything; one root of truth) + `reconcileProjectPath(slug)` in `project-context.ts`: self-heal ONLY when the note path is dead on disk and a lane copy exists (the note repointed, `noteUpdated: true`); an ALIVE fossil is SURFACED (`source: 'note-stale'` — the lane path returned, the note never clobbered); never resolves into the OLYMPUS root (the #99 incident shape: an inside-root note self-heals to the lane when a copy exists, else the lane dir itself); null-safe. The status route now carries `path` + `pathSource`; the panel tip renders the RESOLVED path, and `note-stale` adds one dim line (`note path is stale — the project lives at <lane path>` — a line, not a modal). Battery suite #25 `scripts/project-context.test.mjs` (child-gate hermetic env): the reconciliation contract ×4 + the guard/inroot shapes + the content pins (RED 7/7 — both exports missing + the pins; GREEN 17/17; battery now 25, 26 at the night's close). Evidence: issue #103 close comment; `reports/preview-1/`.
+- **#103 — the stale project note vs the workspace lane, reconciled:** the vault project note still carried the previous benchmark workspace path after #99 moved the project to `~/.local/share/olympus/workspace/`, and the Live Preview offline tip pointed at the old path. The pure `workspaceLaneDir()` resolves the lane without creating files; `reconcileProjectPath(slug)` repairs the note only when its path no longer exists and a lane copy is available. An existing old path is surfaced as `note-stale`, without modifying the note. The panel uses the resolved path. The hermetic `scripts/project-context.test.mjs` suite passed 17/17; see the #103 closing evidence.
 
 ### Fixed (MADRUGA-PREVIEW-1 — Batch A, the preview truth night)
 
@@ -4270,7 +4270,7 @@ full reports under `reports/m3r2-p1/`, `reports/m3r2-p2/`, `reports/bench-in-1/`
 
 ### Fixed (MADRUGA-GAP-1 S1 — the reset night)
 
-- **#70 closed — harness portability**: `scripts/opencode-session.test.mjs` no longer hardcodes `/home/texugo/Projects/olympus`; the repo root is derived from `import.meta.url` (the checkpoint.test.mjs pattern). The suite now runs on any box — 33 PASS / 0 FAIL verbatim. Evidence: commit `8f822fa`; issue #70 closed post-merge.
+- **#70 closed — harness portability**: `scripts/opencode-session.test.mjs` derives the repository root from `import.meta.url` instead of using a machine-specific path. The suite passed 33 checks with zero failures. Evidence: commit `8f822fa`.
 - **AN13a — the N37 no-op regression test persisted** (battery 19 → 20): `scripts/apply-noop.test.mjs` guards the no-op marker — apply-1 (changes > 0) → state WITHOUT the marker; apply-2 (no-op) → `noOp: true` + the budget-guard pointer note verbatim. Hermetic (temp `OLYMPUS_ROOT`/`OLYMPUS_HOME`/`HOME`; the real state never touched) + offline-deterministic (`--force` escapes key validation and the catalogue preflight; no fresh refresh file → the curated table). Red-first: against the pre-N37 mutant the two N37 assertions FAIL (exit 1, verbatim); against the real script 12/12. Evidence: commit `e284dc2`.
 - **N38 — the load-bearing dead id marked**: the free-lane-generator fixture's `z-ai/glm-5.2` datum now carries the deliberate-dead-id comment + the swap rule (the day the catalogue retires glm-5.3, swap in a fresh dead id). Datum unchanged; suite 22/22. Evidence: commit `e8743f2`.
 - **AN10 — the auditor's residue-lane claim REFUTED, no removal**: `openrouter/nvidia/nemotron-3.5-lightning:free` is ALIVE on all three probe surfaces (the live OpenRouter list — free, 1M context; the strategy's cached top-10, ranked #2; the opencode binary's provider catalogue) and is pinned by 6 gods in the tracked config. The card's ALIVE branch taken: tracked stays 10 lanes, guard green on both surfaces.

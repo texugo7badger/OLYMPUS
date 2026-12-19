@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T22:41:05.015Z",
+  "generatedAt": "2026-12-17T23:06:42.670Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -11,6 +11,7 @@
     "auth-origin-guard.test.mjs",
     "bench-hops.test.mjs",
     "brain-live.test.mjs",
+    "browser-security.test.mjs",
     "budget-broker.test.mjs",
     "build-compiler.test.mjs",
     "build-execution.test.mjs",
@@ -28,8 +29,10 @@
     "decision-ledger.test.mjs",
     "demigod-archive.test.mjs",
     "design-slop.test.mjs",
+    "desktop-icon.test.mjs",
     "disconnect-resume.test.mjs",
     "docs-check.test.mjs",
+    "docs-regen.test.mjs",
     "embedding-cache.test.mjs",
     "hop-failure-class.test.mjs",
     "host-guard.test.mjs",
@@ -40,22 +43,29 @@
     "lap-odometer.test.mjs",
     "leaderboard-ingest.test.mjs",
     "learning-core.test.mjs",
+    "mcp-context-read.test.mjs",
+    "mcp-run-manifest.test.mjs",
     "mcp-security.test.mjs",
     "mission-mode.test.mjs",
     "mission.test.mjs",
     "mobile-companion.test.mjs",
     "olympus-guide.test.mjs",
+    "opencode-providers.test.mjs",
     "parthenon-live.test.mjs",
     "perf-process-tree.test.mjs",
     "plan-recovery.test.mjs",
     "policy.test.mjs",
+    "portfolio-probe-config.test.mjs",
     "preview-contract.test.mjs",
     "preview-share.test.mjs",
+    "privacy-detector-mask.test.mjs",
     "provider-entitlement.test.mjs",
+    "repo-privacy.test.mjs",
     "resonance-index.test.mjs",
     "retrieval-bus.test.mjs",
     "retrieval-hibernate.test.mjs",
     "rlm-envelope.test.mjs",
+    "standalone-verify-isolation.test.mjs",
     "task-router.test.mjs",
     "terminal-paste.test.mjs",
     "theme-gallery.test.mjs",
@@ -65,6 +75,7 @@
     "v0115-opencode.test.mjs",
     "v0116-cost.test.mjs",
     "v0117-share.test.mjs",
+    "v0154-features.test.mjs",
     "v099-preview-mobile.test.mjs",
     "visible-thinking.test.mjs"
   ],
@@ -142,10 +153,6 @@
       "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
     },
     {
-      "suite": "mcp-run-manifest.test.mjs",
-      "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
-    },
-    {
       "suite": "night-shift.test.mjs",
       "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
     },
@@ -194,28 +201,11 @@
       "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
     }
   ],
-  "local": [
-    {
-      "suite": "budget-guard.test.mjs",
-      "reason": "reads the local app home (~/.olympus)"
-    },
-    {
-      "suite": "lane-lifecycle.test.mjs",
-      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
-    },
-    {
-      "suite": "project-limit.test.mjs",
-      "reason": "development-only suite; hermetic core does not include it"
-    },
-    {
-      "suite": "spend-guard.test.mjs",
-      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
-    }
-  ],
+  "local": [],
   "count": {
-    "total": 99,
-    "public": 64,
-    "trackedLocal": 31,
-    "local": 4
+    "total": 105,
+    "public": 75,
+    "trackedLocal": 30,
+    "local": 0
   }
 }

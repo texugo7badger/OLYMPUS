@@ -45,6 +45,7 @@ const checks = [
 
 let failed = 0;
 const results = [];
+let battery = null;
 for (const c of checks) {
   const started = Date.now();
   // npm run exports npm_config_* vars; a user-level allow-scripts value makes
@@ -52,10 +53,19 @@ for (const c of checks) {
   const env = { ...process.env };
   delete env.npm_config_allow_scripts;
   const r = spawnSync(c.cmd, c.args, { cwd: c.cwd || ROOT, encoding: 'utf-8', env, timeout: c.name === 'battery' ? 3_600_000 : 600_000 });
-  const ok = r.status === 0;
+  const summary = c.name === 'battery'
+    ? String(r.stdout || '').match(/^battery: (\d+) PASS \/ (\d+) FAIL \/ (\d+) SKIP \(declared\) of (\d+)$/m)
+    : null;
+  if (summary) {
+    const [, pass, fail, skip, suites] = summary.map(Number);
+    battery = { pass, fail, skip, suites };
+  }
+  const ok = r.status === 0 && (c.name !== 'battery'
+    || (battery?.fail === 0 && battery.pass + battery.skip === suiteCount && battery.suites === suiteCount));
   const secs = ((Date.now() - started) / 1000).toFixed(1);
   results.push({ name: c.name, ok, ms: Date.now() - started });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.name} (${secs}s)`);
+  if (summary && ok) console.log(summary[0]);
   if (!ok) {
     failed++;
     const tail = String(r.stdout || '').trim().split('\n').slice(-12).join('\n');
@@ -72,7 +82,7 @@ try {
     generatedAt: new Date().toISOString(),
     ok: failed === 0,
     gates: results,
-    battery: withBattery ? { pass: failed === 0 ? suiteCount : null, fail: failed === 0 ? 0 : null, suites: suiteCount } : null,
+    battery,
   }, null, 2) + '\n');
 } catch { /* the report is evidence, never a gate blocker */ }
 console.log('');

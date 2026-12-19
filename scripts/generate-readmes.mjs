@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.`;
+const LATEST = `v${VERSION} — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.`;
 
 const T = {
   en: {
@@ -234,7 +234,7 @@ ${t.latestNote}
 
 **${STABLE_TESTS.pass} PASS / ${STABLE_TESTS.fail} FAIL / ${STABLE_TESTS.skip} declared skip across ${STABLE_TESTS.suites} suites**
 
-The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. \`npm run hygiene -- --battery\` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. \`npm run hygiene -- --battery\` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## ${t.docs}
 

@@ -10,7 +10,7 @@
  * Run: npx tsx scripts/mcp-run-manifest.test.mjs
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -39,6 +39,20 @@ ok('manifest = baseline + declared, broken excluded', () => {
   assert.ok(m.includes('context7'));
   assert.ok(!m.includes('tamp'));
   assert.ok(!m.includes('git'));
+});
+
+ok('campaign fallback preserves every explicitly declared MCP array entry', () => {
+  const manifest = buildRunMcpManifest({
+    hops: [
+      { mcp: 'github', mcps: ['olympus-guide', 'postgres', 'github'] },
+      { mcps: ['tamp', 'playwright'] },
+    ],
+  });
+  assert.ok(manifest.includes('olympus-guide'));
+  assert.ok(manifest.includes('postgres'));
+  assert.ok(manifest.includes('playwright'));
+  assert.ok(!manifest.includes('tamp'));
+  assert.equal(manifest.filter((name) => name === 'github').length, 1);
 });
 
 ok('git joins only when the lane is a git repo', () => {
@@ -108,7 +122,64 @@ ok('v0.0.91: the hop manifest still honors an explicit mcp', () => {
   assert.ok(!m.includes('nakkas'));
 });
 
-ok('apply toggles only existing entries', () => {
+ok('a manifest cannot enable a server disabled by its owner', () => {
+  const cfg = { mcp: {
+    filesystem: { enabled: true },
+    playwright: { enabled: false },
+  } };
+  const r = applyRunManifestToConfig(cfg, ['filesystem', 'playwright']);
+  assert.deepEqual(r.enabled, ['filesystem']);
+  assert.equal(cfg.mcp.playwright.enabled, false);
+});
+
+ok('a server filtered from one hop can return in the next when approved', () => {
+  const policy = { mcp: {
+    filesystem: { enabled: true },
+    playwright: { enabled: true },
+    privateServer: { enabled: false },
+  } };
+  const cfg = JSON.parse(JSON.stringify(policy));
+  applyRunManifestToConfig(cfg, ['filesystem'], policy);
+  assert.equal(cfg.mcp.playwright.enabled, false);
+  applyRunManifestToConfig(cfg, ['filesystem', 'playwright', 'privateServer'], policy);
+  assert.equal(cfg.mcp.playwright.enabled, true);
+  assert.equal(cfg.mcp.privateServer.enabled, false);
+});
+
+ok('native OpenCode v2 server map honors disabled and retains timeout settings', () => {
+  const policy = { mcp: {
+    timeout: { startup: 12345 },
+    servers: {
+      filesystem: { type: 'local', command: ['fixture'], disabled: false },
+      playwright: { type: 'local', command: ['fixture'], disabled: true },
+      github: { type: 'remote', url: 'https://example.test/mcp' },
+    },
+  } };
+  const cfg = JSON.parse(JSON.stringify(policy));
+  applyRunManifestToConfig(cfg, ['filesystem'], policy);
+  assert.equal(cfg.mcp.servers.github.disabled, true);
+  const r = applyRunManifestToConfig(cfg, ['filesystem', 'playwright', 'github'], policy);
+  assert.deepEqual(r.enabled.sort(), ['filesystem', 'github']);
+  assert.equal(cfg.mcp.servers.playwright.disabled, true);
+  assert.equal(cfg.mcp.servers.github.disabled, false);
+  assert.equal(cfg.mcp.servers.filesystem.enabled, undefined);
+  assert.deepEqual(cfg.mcp.timeout, { startup: 12345 });
+});
+
+ok('a manually supplied manifest cannot enable a known-broken server', () => {
+  const cfg = { mcp: { tamp: { enabled: true }, filesystem: { enabled: true } } };
+  const r = applyRunManifestToConfig(cfg, ['tamp', 'filesystem']);
+  assert.equal(cfg.mcp.tamp.enabled, false);
+  assert.deepEqual(r.enabled, ['filesystem']);
+});
+
+ok('special property names cannot evade manifest filtering', () => {
+  const cfg = JSON.parse('{"mcp":{"__proto__":{"enabled":true},"filesystem":{"enabled":true}}}');
+  applyRunManifestToConfig(cfg, ['filesystem']);
+  assert.equal(cfg.mcp.__proto__.enabled, false);
+});
+
+ok('apply toggles only existing entries authorized by the owner', () => {
   const cfg = { mcp: {
     filesystem: { enabled: false },
     playwright: { enabled: false },
@@ -116,7 +187,14 @@ ok('apply toggles only existing entries', () => {
     serena: { enabled: true },
     postgres: { enabled: true },
   } };
-  const r = applyRunManifestToConfig(cfg, ['filesystem', 'playwright', 'context7']);
+  const policy = { mcp: {
+    filesystem: { enabled: true },
+    playwright: { enabled: true },
+    tamp: { enabled: true },
+    serena: { enabled: true },
+    postgres: { enabled: true },
+  } };
+  const r = applyRunManifestToConfig(cfg, ['filesystem', 'playwright', 'context7'], policy);
   assert.deepEqual(r.enabled.sort(), ['filesystem', 'playwright']);
   assert.equal(cfg.mcp.filesystem.enabled, true);
   assert.equal(cfg.mcp.playwright.enabled, true);
@@ -128,6 +206,12 @@ ok('apply toggles only existing entries', () => {
 
 const lane = mkdtempSync(join(tmpdir(), 'olympus-manifest-'));
 try {
+  const policyPath = join(lane, 'owner-policy.json');
+  writeFileSync(policyPath, JSON.stringify({ mcp: {
+    filesystem: { enabled: true },
+    playwright: { enabled: true },
+    tamp: { enabled: true },
+  } }));
   writeFileSync(join(lane, 'opencode.json'), JSON.stringify({ mcp: {
     filesystem: { enabled: true },
     playwright: { enabled: false },
@@ -135,13 +219,58 @@ try {
   } }, null, 2), 'utf-8');
 
   ok('applyRunManifestFile writes the filtered lane config', () => {
-    const r = applyRunManifestFile(lane, ['filesystem', 'playwright']);
+    const r = applyRunManifestFile(lane, ['filesystem', 'playwright'], { policyPath });
     assert.equal(r.ok, true);
     assert.equal(r.changed, 2);
     const after = JSON.parse(readFileSync(join(lane, 'opencode.json'), 'utf-8'));
     assert.equal(after.mcp.filesystem.enabled, true);
     assert.equal(after.mcp.playwright.enabled, true);
     assert.equal(after.mcp.tamp.enabled, false);
+  });
+
+  ok('a change in the owner policy is enforced on the next hop', () => {
+    writeFileSync(policyPath, JSON.stringify({ mcp: {
+      filesystem: { enabled: true },
+      playwright: { enabled: false },
+      tamp: { enabled: true },
+    } }));
+    const r = applyRunManifestFile(lane, ['filesystem', 'playwright'], { policyPath });
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.enabled, ['filesystem']);
+    assert.equal(JSON.parse(readFileSync(join(lane, 'opencode.json'), 'utf-8')).mcp.playwright.enabled, false);
+  });
+
+  ok('the owner configuration itself is never filtered as a lane', () => {
+    const before = readFileSync(join(lane, 'opencode.json'), 'utf-8');
+    const r = applyRunManifestFile(lane, ['playwright'], { policyPath: join(lane, 'opencode.json') });
+    assert.equal(r.ok, false);
+    assert.equal(readFileSync(join(lane, 'opencode.json'), 'utf-8'), before);
+  });
+
+  ok('a symlinked lane config cannot overwrite another file', () => {
+    const linkDir = join(lane, 'symlink-lane');
+    const target = join(lane, 'unrelated.json');
+    mkdirSync(linkDir);
+    const before = JSON.stringify({ mcp: { filesystem: { enabled: true } } });
+    writeFileSync(target, before);
+    symlinkSync(target, join(linkDir, 'opencode.json'));
+    const r = applyRunManifestFile(linkDir, [], { policyPath });
+    assert.equal(r.ok, false);
+    assert.equal(readFileSync(target, 'utf-8'), before);
+  });
+
+  ok('missing owner policy disables the lane rather than enabling anything', () => {
+    const r = applyRunManifestFile(lane, ['filesystem', 'playwright'], { policyPath: join(lane, 'missing.json') });
+    assert.equal(r.ok, false);
+    const after = JSON.parse(readFileSync(join(lane, 'opencode.json'), 'utf-8'));
+    assert.ok(Object.values(after.mcp).every((entry) => entry.enabled === false));
+  });
+
+  ok('malformed owner policy fails closed', () => {
+    writeFileSync(policyPath, '{invalid json');
+    const r = applyRunManifestFile(lane, ['filesystem'], { policyPath });
+    assert.equal(r.ok, false);
+    assert.equal(JSON.parse(readFileSync(join(lane, 'opencode.json'), 'utf-8')).mcp.filesystem.enabled, false);
   });
 } finally {
   rmSync(lane, { recursive: true, force: true });

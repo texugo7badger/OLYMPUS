@@ -285,8 +285,7 @@ export function devServerPortArgs(devScript: string, port: number): string[] {
   // (`-p`) — unproven flag dialects are not invented here (the PORT env is
   // also threaded at spawn as the vendor-neutral channel).
   if (/\bvite\b/.test(devScript)) return ['--port', String(port), '--strictPort'];
-  // v0.1.27 — the Bun class rejects `-p` (subalchemy: "Opção desconhecida:
-  // -p" → the spawned server died before binding :3031). Bun apps read the
+  // v0.1.27 — the Bun class rejects `-p` and exits before binding. Bun apps read the
   // PORT env, which the manager already threads at spawn, so the honest argv
   // is NO invented flag. This is a LIVE specimen, not a guess.
   if (/\bbun\b/.test(devScript)) return [];
@@ -378,12 +377,10 @@ function isStaticPreviewLane(root: string): boolean {
  * v0.1.40 fix — ONE resolver for every preview runtime.
  *
  * The v0.1.39 manager always spawned `npm run dev`. That broke the two real
- * projects on this host:
- *   - 7badger is Eleventy + Node and owns `scripts/preview` (build then serve
- *     on :3046). `isStaticPreviewLane` saw `index.html` first, started the
- *     static server (stale build) and fought the project's daemon.
- *   - subalchemy is Bun; `npm run dev` executed `bun --watch`, but the Next
- *     process PATH has no ~/.bun/bin -> `sh: 1: bun: not found`.
+ * projects with distinct runtimes:
+ *   - A project with `scripts/preview` could be served from a stale static
+ *     directory instead of running its own build and server.
+ *   - A Bun project could fail when the Next process PATH lacks ~/.bun/bin.
  *
  * Precedence: note.previewCommand > scripts.preview > scripts.dev (with the
  * project's package manager) > Cargo.toml > static HTML. The contract also
@@ -695,7 +692,7 @@ export async function start(projectSlug: string, port?: number, rootOverride?: s
 
   // v0.1.40 fix — spawn the RESOLVED contract with an enriched PATH.
   // Bun lives in ~/.bun/bin and Cargo in ~/.cargo/bin; the Next process PATH
-  // lacks both (the subalchemy `sh: 1: bun: not found` specimen).
+  // can lack both, causing Bun or Cargo previews to fail.
   const spawnDev = (fd: number) => {
     const args = previewArgs(contract, resolvedPort);
     return spawn(contract.bin, args, {

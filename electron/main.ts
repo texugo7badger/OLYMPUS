@@ -43,7 +43,9 @@ import { registerTerminalBridge, shutdownTerminalBridge } from './terminal-bridg
 import { ensureLinuxSandboxReady } from './linux-sandbox.js';
 import { isPortListening } from './port-probe.js';
 import { decideWatchdog } from './watchdog-policy.js';
+import { BROWSER_SESSION_PARTITION, installBrowserBoxSecurity } from './browser-security.js';
 import { NOTIFY_COLORS, NOTIFY_LABELS, isNotifyType, themeMarkPng, trayPng, decideNotification, initialNotifyOffset, EMPTY_NOTIFY_STATE, type NotifyType, type NotifyPolicyState } from './desktop-notify.js';
+import { writeContentAddressedDesktopIcon } from './desktop-icon.js';
 
 // __dirname / __filename are available natively in CommonJS (electron/tsconfig.json
 // compiles with module: CommonJS). No need for the import.meta.url shim.
@@ -669,11 +671,8 @@ function ensureLinuxDesktopEntry(): void {
         ? `${process.execPath} --no-sandbox ${ozone} --class=olympus %F`
         : `${process.execPath} --no-sandbox ${ozone} --class=olympus ${appRoot}`;
 
-    // v0.1.45 hotfix — the desktop entry must outlive the AppImage mount.
-    // The old entry wrote Path=<mount> and Icon=<mount>/public/logo.png; after
-    // the app closed those paths disappeared and the next click could hang or
-    // show a generic icon. Path is the stable home; the icon is the themed PNG
-    // in ~/.olympus (refreshed by themedWindowIcon on every boot).
+    // Use a stable fallback before the window sets its content-addressed
+    // icon. Both paths must outlive the AppImage mount.
     const stableIcon = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
     if (!existsSync(stableIcon)) {
       try {
@@ -768,22 +767,7 @@ function writePowerMarker(phase: 'suspend' | 'resume'): void {
 }
 
 function postPower(action: 'suspend' | 'resume'): Promise<any> {
-  return new Promise((resolve) => {
-    const payload = JSON.stringify({ action });
-    const req = http.request(`${BASE_URL}/api/olympus/power`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
-      timeout: 5_000,
-    }, (res) => {
-      let text = '';
-      res.on('data', (d) => { text += String(d); });
-      res.on('end', () => { try { resolve(JSON.parse(text)); } catch { resolve(null); } });
-    });
-    req.on('timeout', () => { req.destroy(); resolve(null); });
-    req.on('error', () => resolve(null));
-    req.write(payload);
-    req.end();
-  });
+  return postJson('/api/olympus/power', { action });
 }
 
 const TRAY_RESET_MS = 20_000;
@@ -1006,9 +990,19 @@ async function restoreHibernatedDevServers(): Promise<void> {
   }
 }
 
+function localApiHeaders(): Record<string, string> {
+  const home = process.env.OLYMPUS_HOME || join(nodeOs.homedir(), '.olympus');
+  try {
+    const token = readFileSync(join(home, 'session-token'), 'utf-8').trim();
+    return token ? { 'x-olympus-token': token } : {};
+  } catch {
+    return {}; // Local mode can run before the first pairing.
+  }
+}
+
 function getJson(pathname: string): Promise<any> {
   return new Promise((resolve) => {
-    const req = http.get(`${BASE_URL}${pathname}`, { timeout: 5_000 }, (res) => {
+    const req = http.get(`${BASE_URL}${pathname}`, { timeout: 5_000, headers: localApiHeaders() }, (res) => {
       let text = '';
       res.on('data', (d) => { text += String(d); });
       res.on('end', () => { try { resolve(JSON.parse(text)); } catch { resolve(null); } });
@@ -1018,12 +1012,12 @@ function getJson(pathname: string): Promise<any> {
   });
 }
 
-function postJson(pathname: string, body: unknown, timeoutMs = 5_000, extraHeaders: Record<string, string> = {}): Promise<any> {
+function postJson(pathname: string, body: unknown, timeoutMs = 5_000): Promise<any> {
   return new Promise((resolve) => {
     const payload = JSON.stringify(body ?? {});
     const req = http.request(`${BASE_URL}${pathname}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), ...extraHeaders },
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), ...localApiHeaders() },
       timeout: timeoutMs,
     }, (res) => {
       let text = '';
@@ -1303,46 +1297,41 @@ ${opts.button ? `<button onclick="location.reload()">${opts.button}</button>` : 
 </div></body></html>`;
 }
 
+function syncLinuxDesktopIcon(png: Buffer, palette: typeof DEFAULT_PALETTE): void {
+  if (process.platform !== 'linux') return;
+  try {
+    const home = nodeOs.homedir();
+    writeContentAddressedDesktopIcon(
+      png, home, join(home, '.local', 'share', 'applications', 'olympus.desktop'), JSON.stringify(palette),
+    );
+  } catch { /* icon caching is optional */ }
+}
+
 /** The window/taskbar icon, generated in the user's palette (cached). */
 function themedWindowIcon(): Electron.NativeImage | null {
   try {
+    const palette = readThemePalette();
     // Classic is the canonical flat gold mark: use the packaged ICO/PNG
     // verbatim instead of re-rasterizing the retired chameleon geometry.
     if (readThemeIconId() === 'classic') {
       const staticIcon = resolveIcon();
       if (!staticIcon.isEmpty()) {
         themedIcon = staticIcon;
-        try { writeFileSync(join(nodeOs.homedir(), '.olympus', 'theme-icon.png'), staticIcon.toPNG()); } catch { /* diagnostics only */ }
+        syncLinuxDesktopIcon(staticIcon.toPNG(), palette);
         return staticIcon;
       }
     }
-    const palette = readThemePalette();
     const png = themeMarkPng({
       accent: palette.accent, purple: palette.purple, bg: palette.bg,
       cyan: palette.cyan, green: palette.green, red: palette.red,
       amber: palette.amber, blue: palette.blue, teal: palette.teal,
     }, 256, readThemeIconId());
     themedIcon = nativeImage.createFromBuffer(png);
-    try {
-      writeFileSync(join(nodeOs.homedir(), '.olympus', 'theme-icon.png'), png);
-    } catch { /* diagnostics only */ }
+    syncLinuxDesktopIcon(png, palette);
     return themedIcon;
   } catch {
     return null;
   }
-}
-
-/** The Linux dock reads the .desktop Icon — point it at the themed PNG. */
-function syncDesktopIcon(): void {
-  try {
-    const entry = join(nodeOs.homedir(), '.local', 'share', 'applications', 'olympus.desktop');
-    if (!existsSync(entry)) return;
-    const themed = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
-    if (!existsSync(themed)) return;
-    const raw = readFileSync(entry, 'utf-8');
-    const next = raw.replace(/^Icon=.*$/m, `Icon=${themed}`);
-    if (next !== raw) writeFileSync(entry, next, 'utf-8');
-  } catch { /* no desktop entry */ }
 }
 
 /** Re-read theme.json; repaint the window/tray when the user changed it. */
@@ -1355,7 +1344,6 @@ function refreshThemeIfChanged(): void {
     if (icon && mainWindow) {
       try { mainWindow.setIcon(icon); } catch { /* platform */ }
     }
-    syncDesktopIcon();
     if (tray) {
       trayIcons = null; // the dots ring in the new accent
       if (!trayNotificationActive) setTrayIndicator(null);
@@ -1785,10 +1773,7 @@ ipcMain.handle('olympus:open-go-console', (_e, url: string, hidden?: boolean) =>
 
 ipcMain.on('olympus:go-console-text', (_e, text: unknown) => {
   if (typeof text !== 'string' || !text.trim()) return;
-  let token = '';
-  try { token = readFileSync(join(nodeOs.homedir(), '.olympus', 'session-token'), 'utf-8').trim(); } catch { /* local mode */ }
-  const headers: Record<string, string> = token ? { 'x-olympus-token': token } : {};
-  void postJson('/api/olympus/go-usage/console/raw', { text: text.slice(0, 500_000) }, 15_000, headers)
+  void postJson('/api/olympus/go-usage/console/raw', { text: text.slice(0, 500_000) }, 15_000)
     .then((res) => {
       if (!res?.ok) { console.warn(`[olympus:go-console] sync skipped: ${res?.error || 'no anchor'}`); return; }
       // v0.1.16 — the main renderer must learn about the anchor immediately.
@@ -2527,6 +2512,12 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     try { unlinkSync(join(nodeOs.homedir(), '.olympus', 'stopping.json')); } catch { /* no stale quit marker */ }
+    try {
+      const browserBoxSession = session.fromPartition(BROWSER_SESSION_PARTITION);
+      installBrowserBoxSecurity(app, browserBoxSession, BASE_URL, (url) => { void shell.openExternal(url); });
+    } catch (error) {
+      console.error('[olympus:browser-box] security policy setup failed:', error);
+    }
     // v0.0.34 — the microphone is a first-class input: allow the studio's
     // getUserMedia/MediaRecorder lane (permission prompts still appear where
     // the platform requires them).
@@ -2547,7 +2538,7 @@ if (!gotLock) {
       }
     } catch { /* local mode without a token */ }
     startNotifyTail();
-    try { themedWindowIcon(); syncDesktopIcon(); } catch { /* optional */ }
+    try { themedWindowIcon(); } catch { /* optional */ }
     // #V0.0.20: Auto-heal on boot — reconcile llm-providers.json with
     // active-strategy.json, repair opencode DB, prune stale lane-health.
     try {

@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1044,15 +1044,30 @@ ok('PN33: the Optimization hop variant persists and the env still wins', () => {
 });
 
 ok('PN34: Brain v2 is a measured, model-free scorecard with evidence', () => {
-  const report = JSON.parse(src('reports/brain-v2.json'));
+  const brainScript = src('scripts/brain-v2.mjs');
+  assert.match(brainScript, /OLYMPUS_REPORTS_DIR/, 'reports can be isolated from maintainer data');
+  const fixtureVault = path.join(HOME, 'brain-v2-fixture');
+  const reportsDir = path.join(HOME, 'brain-v2-output');
+  const seedDir = path.join(fixtureVault, '05_Auto_Learning/instincts/apollo/seed');
+  const knowledgeDir = path.join(fixtureVault, '04_Knowledge/references');
+  fs.mkdirSync(seedDir, { recursive: true });
+  fs.mkdirSync(knowledgeDir, { recursive: true });
+  fs.writeFileSync(path.join(seedDir, 'fixture.md'), '---\nconfidence: 0.9\nquick_circuit: true\n---\nA safe fixture.\n');
+  fs.writeFileSync(path.join(knowledgeDir, 'fixture.md'), 'A safe reference fixture.\n');
+  execFileSync(process.execPath, [path.join(ROOT, 'scripts/brain-v2.mjs')], {
+    cwd: ROOT,
+    env: { ...process.env, OLYMPUS_VAULT: fixtureVault, OLYMPUS_REPORTS_DIR: reportsDir },
+    stdio: 'pipe',
+  });
+  const report = JSON.parse(fs.readFileSync(path.join(reportsDir, 'brain-v2.json'), 'utf8'));
   assert.equal(report.version, '2.0');
-  assert.ok(report.counts?.active >= 0, 'active count');
-  assert.ok(report.counts?.projectMemory >= 0, 'project count');
-  assert.ok(report.counts?.quickCircuits >= 0, 'quick count');
+  assert.equal(report.counts?.active, 1, 'fixture active count');
+  assert.equal(report.counts?.projectMemory, 0, 'fixture project count');
+  assert.equal(report.counts?.quickCircuits, 1, 'fixture quick count');
   assert.ok(report.context?.totalTokens > 0, 'context weight');
-  assert.ok('average' in (report.confidence ?? {}), 'confidence');
+  assert.equal(report.confidence?.average, 0.9, 'confidence');
   assert.ok(report.retrieval && 'ok' in report.retrieval, 'retrieval');
-  assert.ok(fs.existsSync(path.join(ROOT, 'reports/brain-v2.md')), 'markdown report');
+  assert.ok(fs.existsSync(path.join(reportsDir, 'brain-v2.md')), 'markdown report');
   const pkg = JSON.parse(src('package.json'));
   assert.equal(pkg.scripts['brain:v2'], 'node scripts/brain-v2.mjs');
   assert.match(src('src/app/api/olympus/brain/v2/route.ts'), /reports.*brain-v2\.json/);

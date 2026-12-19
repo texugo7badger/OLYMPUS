@@ -167,8 +167,8 @@ function persistedActiveTab(): string | null {
 
 // v0.1.40 — THE DUPLICATE AUDIT. The pre-tabs migration copied one
 // conversationId into several per-project keys; the old repair only checked
-// the legacy global key, so AIME/7badger/subalchemy kept sharing a context
-// (six of forty live conversations, measured 2026-12-09). This one-time pass
+// the legacy global key, so unrelated projects kept sharing a context.
+// This one-time pass
 // finds EVERY duplicate across project keys, keeps it for the active tab and
 // rotates the others to a fresh id. Clean context beats contaminated context.
 const CONVERSATION_REPAIR_KEY = 'olympus-conversation-repair-v2';
@@ -1659,7 +1659,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
   const campaignInboxPrimed = useRef(false);
   // v0.1.28 — campaign reports/hop updates are PROJECT-SCOPED. The inbox is
   // one Apollo thread; without this filter every open tab rendered every
-  // campaign (the 7badger tab showed subalchemy/aime reports). A tab only
+  // campaign. A tab only
   // sees entries whose meta.slug (or laneRoot basename) is its own project.
   useEffect(() => {
     campaignInboxPrimed.current = false;

@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.53 · README.es.md</sub>
+<sub>OLYMPUS v0.1.55 · README.es.md</sub>
 
-> **v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
+> **v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 >
 > [Abrir la guía viva →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger med
 
 ## Última versión
 
-**v0.1.53 — Private Mission kit: optional olympus-guide MCP, encrypted automatic per-project and global benchmarks, explicit-only publication approval, and full-width custom screens in Settings.**
+**v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
 
 **Modos:** ECO (predeterminado) · BALANCED · BURN. BURN es explícito, por sesión, protegido por `olympus.json` y nunca omite los límites de gasto. La instalación limpia trae 0 MCP y 0 skills; las herramientas son opt-in lazy del Market.
 
@@ -77,9 +77,9 @@ Historial completo: [CHANGELOG.md](CHANGELOG.md). La misión lleva el detalle me
 
 ## Pruebas y evidencia
 
-**99 PASS / 0 FAIL / 0 declared skip across 99 suites**
+**105 PASS / 0 FAIL / 0 declared skip across 105 suites**
 
-The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the thirteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
+The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
 ## Documentación
 

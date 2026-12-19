@@ -54,12 +54,19 @@ for (const code of ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
   check(`README.${code}.md exists`, fs.existsSync(path.join(ROOT, `README.${code}.md`)));
   check(`lang-${code}.svg exists`, fs.existsSync(path.join(ROOT, 'public', 'diagrams', `lang-${code}.svg`)));
 }
-for (const code of ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
-  for (const kind of ['screens', 'guide', 'core-flow']) {
-    const file = path.join(ROOT, 'public', 'diagrams', `${kind}-${code}.svg`);
-    const body = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '';
-    check(`${kind}-${code}.svg is stamped v${version}`, body.includes(`v${version}`), 'missing or stale version stamp');
+const readmeCodes = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const referencedDiagrams = new Set();
+for (const code of readmeCodes) {
+  const readmeFile = code === 'en' ? 'README.md' : `README.${code}.md`;
+  const markdown = fs.readFileSync(path.join(ROOT, readmeFile), 'utf-8');
+  for (const match of markdown.matchAll(/public\/diagrams\/((?:screens|guide|core-flow)-[A-Za-z-]+\.svg)/g)) {
+    referencedDiagrams.add(match[1]);
   }
+}
+for (const name of [...referencedDiagrams].sort()) {
+  const file = path.join(ROOT, 'public', 'diagrams', name);
+  const body = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '';
+  check(`${name} is stamped v${version}`, body.includes(`v${version}`), 'missing or stale referenced diagram');
 }
 check('economy-flow.svg exists', fs.existsSync(path.join(ROOT, 'public', 'diagrams', 'economy-flow.svg')));
 if (notes) check('release notes file exists', fs.existsSync(notes), notes);

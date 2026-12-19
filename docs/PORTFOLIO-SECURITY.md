@@ -1,10 +1,9 @@
 # 7badger Portfolio Security Baseline
 
-Canonical rule set for every surface under `7badger.com` — apex, `www`,
-`texugo`, `subalchemy`, `olympus`, and the dynamic VPS lane. Derived from the
-2026-12-14 portfolio audit (SA-1…SA-9, BD-1…BD-5, TX-1…TX-3, APEX-1…APEX-6).
-Every claim carries a tag: `[MEASURED]`, `[MEASURED-STATIC]`, `[TO-MEASURE]`,
-`[DESIGN]`.
+Security rules for OLYMPUS and independently hosted portfolio surfaces.
+Private host inventories and local measurements are kept outside the public
+repository. Evidence is labeled `[MEASURED]`, `[MEASURED-STATIC]`,
+`[TO-MEASURE]`, or `[DESIGN]`.
 
 ## Rules
 
@@ -17,10 +16,8 @@ Every claim carries a tag: `[MEASURED]`, `[MEASURED-STATIC]`, `[TO-MEASURE]`,
    extras, edge deployment hosts) → `421` otherwise. On `/api/*` reject
    foreign `Origin` (`403`), require same-origin `Origin` on state-changing
    methods, reject `Sec-Fetch-Site: cross-site`, and confine CORS `*` to
-   public read-only routes (Stremio: `/manifest.json`, `/subtitles/*`,
-   `/srt/*`). Escape hatch must be an explicit env flag (`SA_HOST_GUARD=0`).
-   Reference implementations: `subalchemy` `src/security/inbound.ts` (v0.1.11)
-   and this repo's `src/lib/auth.ts` (`isLocalHost` / `isLocalOrigin`).
+   intentionally public read-only routes. Refer to this repo's
+   `src/lib/auth.ts` (`isLocalHost` / `isLocalOrigin`).
 3. **Downloads are verifiable.** Every download page and README shows the
    per-asset SHA-256 and a copy-paste verify command (`sha256sum -c`,
    `shasum -a 256 -c`, PowerShell `Get-FileHash`). No moving `:latest`; pin
@@ -36,8 +33,7 @@ Every claim carries a tag: `[MEASURED]`, `[MEASURED-STATIC]`, `[TO-MEASURE]`,
    From domain aligned. Until a mailbox/provider is chosen, the measured state
    stays declared `[TO-MEASURE]` — never implied.
 6. **Trusted proxy only.** `X-Forwarded-For/Proto/Host` are honoured only when
-   the deployment edge is trusted (Vercel `VERCEL=1`, or `SA_TRUST_PROXY=1` /
-   `TRUST_PROXY=1` + `TRUSTED_PROXIES` on VPS). The edge must overwrite, not
+   the deployment edge is trusted. The edge must overwrite, not
    append, client-supplied forwarded headers; app ports are never published.
 7. **HSTS in sequence.** Per-host HSTS first; `includeSubDomains` on the apex
    only after a CNAME audit proves every subdomain is HTTPS-only; `preload`
@@ -53,15 +49,9 @@ Every claim carries a tag: `[MEASURED]`, `[MEASURED-STATIC]`, `[TO-MEASURE]`,
     test output. Benchmarks carry a timestamp and command. Residual risks are
     documented honestly in each repo's security doc and never deleted.
 
-## Surface status — 2026-12-14 `[MEASURED]`
+## Surface status
 
-| Surface | Headers/CSP | security.txt | Inbound guard | Notes |
-| --- | --- | --- | --- | --- |
-| `7badger.com` (Vercel) | CSP live after 2026-12-14 deploy `[MEASURED]` | 200 | n/a (static) | DMARC/SPF/MX absent; runbook + `deploy/email-dns.mjs` ready |
-| `texugo.7badger.com` (Vercel) | CSP live after 2026-12-14 deploy `[MEASURED]` | 200 | n/a (static) | versions of private stacks removed from copy |
-| `subalchemy.7badger.com` (Vercel) | CSP live `[MEASURED]` | 200 after v0.1.11 deploy | Host/Origin guard live in v0.1.11 (tests 437/0; foreign Origin 403 / absent Origin 403 / same-origin 200 measured) | `subalchemy.vercel.app` alias 200 via `SA_ALLOWED_HOSTS` |
-| `olympus.7badger.com` (Vercel) | CSP + `frame-ancestors 'none'` live | 200 after deploy (`build-site.mjs` copies `public/.well-known/security.txt`) | local server guard fixed in `src/lib/auth.ts` (21 checks) | — |
-| VPS dynamic lane / Traefik | `[TO-MEASURE]` | n/a | app trusts proxy only with `TRUST_PROXY=1` + CIDR | dashboard/socket/80-443 checklist in `7badger/docs/security.md` |
-
-Full probe output (local, gitignored `reports/`): `reports/portfolio-security-2026-12-14/benchmarks-live.json` (pre-deploy) and `benchmarks-live-after.json` (post-deploy)
-and the narrative `reports/portfolio-security-2026-12-14/REPORT.md`.
+Live state is `[TO-MEASURE]` until checked. Authorized users can configure
+additional targets locally for `scripts/portfolio-security-probe.mjs`; its
+results and per-project inventories remain private unless explicitly reviewed
+for publication.

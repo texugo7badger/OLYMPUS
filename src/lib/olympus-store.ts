@@ -117,7 +117,7 @@ type CompactState = 'idle' | 'cooldown' | 'in-progress' | 'undo-window';
 /** v0.1.45 — the primary fullscreen surfaces of the Shell 2.0 stage. */
 export type SurfaceId = 'apollo' | 'terminal' | 'brain' | 'preview' | 'gods' | 'cost' | 'more' | 'market' | 'skills' | 'builds' | 'legacy' | 'screen';
 
-export type CustomScreenKind = 'terminal' | 'preview' | 'dashboard' | 'split-terminal-preview' | 'split-terminal-dashboard';
+export type CustomScreenKind = 'terminal' | 'preview' | 'dashboard' | 'browser' | 'split-terminal-preview' | 'split-terminal-dashboard';
 export interface CustomScreen {
   id: string;
   kind: CustomScreenKind;
@@ -130,7 +130,7 @@ function readPersistedScreens(): CustomScreen[] {
     if (typeof window === 'undefined') return [];
     const raw = JSON.parse(window.localStorage.getItem(SCREENS_KEY) || '[]');
     if (!Array.isArray(raw)) return [];
-    const valid = new Set<CustomScreenKind>(['terminal', 'preview', 'dashboard', 'split-terminal-preview', 'split-terminal-dashboard']);
+    const valid = new Set<CustomScreenKind>(['terminal', 'preview', 'dashboard', 'browser', 'split-terminal-preview', 'split-terminal-dashboard']);
     return raw.filter((s: any) => s && typeof s.id === 'string' && typeof s.title === 'string' && valid.has(s.kind)).slice(-20);
   } catch { return []; }
 }
@@ -484,7 +484,8 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   addCustomScreen: (kind) => set((state) => {
     const titles: Record<CustomScreenKind, string> = {
       terminal: 'Terminal', preview: 'Preview',
-      dashboard: 'Dashboard', 'split-terminal-preview': 'Terminal + Preview',
+      dashboard: 'Dashboard', browser: 'Navegador',
+      'split-terminal-preview': 'Terminal + Preview',
       'split-terminal-dashboard': 'Terminal + Dashboard',
     };
     const same = state.customScreens.filter((s) => s.kind === kind).length;

@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.53 is the current release** (2026-12-15) — Private Mission kit: optional olympus-guide MCP (12 tools), encrypted automatic per-project/global benchmarks, explicit-only publication approval, full-width custom screens, live combined subscription limits and expanded landing.
+**v0.1.55** — OpenAI connection metadata, theme-aware Linux launcher icons, public privacy checks, MCP owner preferences and isolated standalone verification. Live GPT acceptance and independent review are deferred to manual follow-up.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -25,15 +25,16 @@ the post-v0.1.0 community work.
 | v0.1.51 | S1 | Audit closure (menu count, shortcut/mode guards, win32 fsync guard, fail-closed lock) + hash-chained Decision Ledger + P1-2 per-lap odometer | menu 11+12+1=24 · tamper-evident ledger · cycle spend MEASURED · hop allocation DESIGN-MATH · kernel frozen · audit-closure 6/6 | E2/E3 | measured |
 | v0.1.52 | S1 | Visible Thinking: seven operational stages, read-only MCP progress and historical event baseline | Simple by default · Advanced evidence · project/turn/campaign isolation · read-auth GET + stdio test | E4 | measured |
 | v0.1.53 | S1 | Private Mission kit: olympus-guide MCP (12 tools), encrypted automatic per-project/global benchmarks, explicit approval, full-width custom screens | opt-in kit + 12 tools · AES-256-GCM local snapshots · explicit approval · live Go+ChatGPT limits · battery 99/99 | E1/E3/E4 | measured |
-| v0.1.54 | S2 | GPT-first Build B + quota recovery | Verify subscription login and real model availability; no implicit GO or BURN | E2/E3 | planned |
-| v0.1.55 | S2 | P0-2 deterministic AGENTS.md generator with hash and timestamp | external agent executes a real task with only the generated file | E2/port | planned |
-| v0.1.56 | S2 | Workflow MCP reads via olympus-craft + Mission guide | Read status, plans, decisions and USD evidence from an external client | E2/E3 | planned |
-| v0.1.57 | S2 | Controlled dispatch and resume via MCP | Authenticated explicit execution; idempotent resume under existing guards | E2/E3 | planned |
+| v0.1.54 | S2 | Pattern Studio exit fix; detached walker recovery; opt-in Mission context read; per-god activity; sandboxed BrowserBox; web/native Craft choice; API authentication boundary | Battery 100/100 PASS · 0 FAIL · 0 SKIP; hygiene 14/14 PASS; clean standalone and three Linux installers verified; isolated AppImage root and health HTTP 200 | E2/E3/privacy | measured |
+| v0.1.55 | S2 | OpenAI/GPT connection metadata; palette-aware Linux launcher cache with the canonical mark; public privacy, MCP settings and isolated standalone verification | 105 suites passed with no failures or skips. Linux AppImage, Debian package and tarball audited; packaged standalone root and health returned HTTP 200. Provider authentication stays in OpenCode; Settings retains per-god model selection. Live GPT acceptance and independent review are deferred to manual follow-up; no quota claim. Provider quota follow-up: GitHub issue #417. | E2/F0/privacy | measured |
+| v0.1.56 | S2 | Apollo Global in the paired mobile PWA; project isolation; sanitized resume and scoped approvals; quota gate; secure voice | PWA-only; no APK. Full tests, package and persistent health evidence required before stable release | E1/E2/E3/security | planned |
+| v0.1.57 | S2 | Signed Android APK using the shared mobile web surface and the user’s own OLYMPUS host | Verified signing, install and update; HTTPS pairing, profile isolation, and Android Keystore-backed credentials | E1/E2/E3/security | planned |
 | v0.1.58 | S2 | Benchmark engine + history import | Source fingerprints, token coverage and separate event vs campaign metrics | E2/E3 | planned |
 | v0.1.59 | S2 | Instrumented OLYMPUS self-development | Reproducible record of one development task with verified artifacts | E2/E3 | planned |
 | v0.1.60 | S2 | P0-1 SKILL.md adapter on all skills + P0-3 VaultBrain as MCP + document skills | external MCP client reads/writes without breaking E1/E2 | E1/E3/ports | planned |
 | v0.1.61 | S2 | Optional recommended ai-jail-inspired isolation: user-defined desktop/VPS permission profiles, default-deny sensitive paths/commands, no secret access | optional install · permission policy visible in Settings · kill switch tested · limitations documented | E2/E4 | planned |
 | v0.1.62 | S2 | Landing + Mission expanded for humans and agents: weekly curation, simulations and discoveries flow | public pages carry provenance · private workspace separated · contribution prompts verified | E3/E4 | planned |
+| v0.1.63 | S2 | Controlled dispatch and resume via MCP | Authenticated explicit execution; idempotent resume under existing guards | E2/E3 | planned |
 | v0.1.70 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |
 | v0.1.80 | S3 | artifact dispatch + routed previews + Blender/Godot/Playwright MCPs in canary — closes Sprint 3 | preview opens the delta on 5 surfaces · escape hatch and file fallback | E4/E3 | planned |
 | v0.1.85 | S3 | sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | round-trip verified before any discard · quota failure degrades to memory with a visible badge | E1/E2 | planned |

@@ -63,6 +63,13 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('olympus:close-tutorial'));
   }, []);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const iconId = theme.iconId;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [inflight, setInflight] = useState<InFlight[]>([]);
@@ -668,7 +675,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-[150] overflow-hidden"
-      style={{ background: palette.bg, color: palette.text }}
+      style={{ background: palette.bg, color: palette.text, WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       role="dialog"
       aria-modal="true"
       aria-label="OLYMPUS pattern studio"
