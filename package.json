@@ -149,7 +149,8 @@
     "policy:check": "node scripts/policy-check.mjs",
     "icons:build": "node scripts/generate-icons.mjs",
     "guide:install": "node scripts/install-olympus-guide.mjs",
-    "guide:mcp": "node scripts/mcp-guide-server.mjs"
+    "guide:mcp": "node scripts/mcp-guide-server.mjs",
+    "janitor": "node scripts/olympus-janitor.mjs"
   },
   "dependencies": {
     "@alloc/quick-lru": "^5.2.0",
