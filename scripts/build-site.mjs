@@ -60,6 +60,45 @@ const dlSize = selected?.size ? `${Math.round(selected.size / 1e6)} MB` : '—';
 const dlSha = selected?.sha256 || '—';
 const dlOptions = releaseList.map((r) => `<option value="${esc(r.url)}" data-version="${esc(r.version)}" data-asset="${esc(r.asset)}" data-size="${r.size ? Math.round(r.size / 1e6) + ' MB' : '—'}" data-sha="${esc(r.sha256 || '—')}"${r === selected ? ' selected' : ''}>v${esc(r.version)} · ${esc(r.date || '')}</option>`).join('');
 
+// v0.1.58 — Android APK card (single source: public/android.json).
+const android = readJson('public/android.json') || {};
+const androidUrl = android.url || 'https://github.com/texugo7badger/OLYMPUS/releases';
+const androidAsset = android.asset || `OLYMPUS-${version}-android.apk`;
+const androidVersion = android.version || version;
+const androidSize = android.size ? `${Math.max(1, Math.round(android.size / 1024))} KB` : '—';
+const androidSha = android.sha256 || '—';
+const androidMinSdk = android.minSdk || 26;
+
+// v0.1.58 — next-version roadmap list for the unfolded landing (from guide DTA.road).
+const nextVersions = (() => {
+  try {
+    const guideHtml = read('docs/guide.html');
+    const start = guideHtml.indexOf('var DTA=');
+    const open = guideHtml.indexOf('{', start);
+    let depth = 0, quote = null, escaped = false, end = -1;
+    for (let i = open; i < guideHtml.length; i++) {
+      const ch = guideHtml[i];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+      if (ch === '{') depth++;
+      else if (ch === '}') { depth--; if (depth === 0) { end = i; break; } }
+    }
+    if (end < 0) return '';
+    const data = JSON.parse(guideHtml.slice(open, end + 1));
+    const order = ['v0.1.58', 'v0.1.59', 'v0.1.60', 'v0.1.61', 'v0.1.62', 'v0.1.63', 'v0.1.64', 'v0.1.70', 'v0.1.80', 'v0.1.95', 'v0.1.99', 'v0.2.0'];
+    const rows = (Array.isArray(data.road) ? data.road : [])
+      .filter((r) => Array.isArray(r) && r[0] && (r[5] === 'planned' || r[5] === 'candidate') && order.includes(r[0]))
+      .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+      .slice(0, 8);
+    return rows.map((r) => `<li><b>${esc(r[0])}</b> — ${esc(r[2])}</li>`).join('');
+  } catch { return ''; }
+})();
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'mission'), { recursive: true });
 mkdirSync(path.join(out, 'privacy'), { recursive: true });
@@ -79,7 +118,14 @@ landing = landing
   .replaceAll('{{DOWNLOAD_ASSET}}', dlAsset)
   .replaceAll('{{DOWNLOAD_SIZE}}', dlSize)
   .replaceAll('{{DOWNLOAD_SHA256}}', dlSha)
-  .replaceAll('{{DOWNLOAD_OPTIONS}}', dlOptions);
+  .replaceAll('{{DOWNLOAD_OPTIONS}}', dlOptions)
+  .replaceAll('{{ANDROID_URL}}', androidUrl)
+  .replaceAll('{{ANDROID_ASSET}}', androidAsset)
+  .replaceAll('{{ANDROID_VERSION}}', androidVersion)
+  .replaceAll('{{ANDROID_SIZE}}', androidSize)
+  .replaceAll('{{ANDROID_SHA256}}', androidSha)
+  .replaceAll('{{ANDROID_MIN_SDK}}', String(androidMinSdk))
+  .replaceAll('{{NEXT_VERSIONS}}', nextVersions);
 writeFileSync(path.join(out, 'index.html'), landing);
 
 // The deployed mission always names the release, even if the source guide is
@@ -107,6 +153,7 @@ for (const [from, to] of [
   ['landing/texugo.js', 'texugo.js'],
   ['landing/texugo-icon.svg', 'texugo-icon.svg'],
   ['landing/i18n.js', 'i18n.js'],
+  ['landing/qr.js', 'qr.js'],
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
   ['public/releases.json', 'releases.json'],

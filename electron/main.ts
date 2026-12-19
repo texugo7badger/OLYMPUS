@@ -33,11 +33,13 @@
 
 import { app, BrowserWindow, ipcMain, shell, session, dialog, clipboard, nativeImage, Tray, Menu, powerMonitor, Notification, screen } from 'electron';
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import { existsSync, statSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, unlinkSync, cpSync, renameSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, statSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, unlinkSync, cpSync, renameSync, copyFileSync, chmodSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as nodeOs from 'node:os';
 import http from 'node:http';
 import { registerNativeTerminal } from './native-terminal.js';
+import { updateAppImageLinks, repairLinksFromEnv } from './appimage-links.js';
 import { resolveBootMode } from './boot-mode.js';
 import { registerTerminalBridge, shutdownTerminalBridge } from './terminal-bridge.js';
 import { ensureLinuxSandboxReady } from './linux-sandbox.js';
@@ -2218,6 +2220,111 @@ function settleUpdatePromise(context: string, result: any): void {
   });
 }
 
+function updaterPendingDir(): string {
+  try {
+    const fromHelper = autoUpdater?.downloadedUpdateHelper?.cacheDirForPendingUpdate;
+    if (typeof fromHelper === 'string' && fromHelper) return fromHelper;
+  } catch { /* fall through */ }
+  const cacheHome = process.env.XDG_CACHE_HOME || join(nodeOs.homedir(), '.cache');
+  return join(cacheHome, 'olympus-updater', 'pending');
+}
+
+/** v0.1.58 — locate the verified pending AppImage downloaded by electron-updater. */
+function pendingUpdateInfo(): { file: string; expectedSha512: string | null } | null {
+  try {
+    const pendingDir = updaterPendingDir();
+    let fileName: string | null = null;
+    let expectedSha512: string | null = null;
+    try {
+      const info = JSON.parse(readFileSync(join(pendingDir, 'update-info.json'), 'utf-8'));
+      if (typeof info?.fileName === 'string' && info.fileName && !/[\\/]/.test(info.fileName)) fileName = info.fileName;
+      if (typeof info?.sha512 === 'string' && info.sha512) expectedSha512 = info.sha512;
+    } catch { /* helper file fallback below */ }
+    const helperFile = autoUpdater?.downloadedUpdateHelper?.file;
+    const file = typeof helperFile === 'string' && existsSync(helperFile)
+      ? helperFile
+      : fileName ? join(pendingDir, fileName) : null;
+    if (!file || !existsSync(file)) return null;
+    return { file, expectedSha512 };
+  } catch {
+    return null;
+  }
+}
+
+function sha512Of(file: string): string {
+  return createHash('sha512').update(readFileSync(file)).digest('base64');
+}
+
+function shellQuote(value: string): string {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
+/**
+ * Relaunch through the desktop launcher so flags/env stay identical to the
+ * icon. The helper waits for THIS process to exit first: OLYMPUS holds a
+ * single-instance lock, and spawning the new AppImage while the old one is
+ * still alive makes the new instance forward show-window to the dying process
+ * and exit (the "update closed and never reopened" bug).
+ */
+function relaunchAfterInstall(appImageFile: string): void {
+  let command = appImageFile;
+  let args: string[] = ['--no-sandbox'];
+  try {
+    const launcher = join(nodeOs.homedir(), '.local', 'bin', 'olympus-desktop');
+    if (existsSync(launcher)) {
+      command = launcher;
+      args = [];
+    }
+  } catch { /* fall through to direct spawn */ }
+  const script = `while kill -0 ${process.pid} 2>/dev/null; do sleep 0.2; done; exec ${shellQuote(command)}${args.length ? ' ' + args.map(shellQuote).join(' ') : ''}`;
+  const child = spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore', env: process.env });
+  child.unref();
+}
+
+/**
+ * v0.1.58 — Linux AppImage install without the stale-symlink trap:
+ * verify SHA-512 → move to the versioned filename → repair
+ * OLYMPUS-current.AppImage / OLYMPUS-<version>.AppImage → relaunch.
+ */
+function installDownloadedAppImage(): { ok: boolean; error?: string; target?: string } {
+  if (process.platform !== 'linux' || !process.env.APPIMAGE) return { ok: false, error: 'not-appimage' };
+  try {
+    const pending = pendingUpdateInfo();
+    if (!pending) return { ok: false, error: 'No downloaded update file found. Check for updates again.' };
+    if (pending.expectedSha512 && sha512Of(pending.file) !== pending.expectedSha512) {
+      return { ok: false, error: 'Downloaded update failed SHA-512 verification; it was not installed.' };
+    }
+    const current = process.env.APPIMAGE;
+    const realCurrent = existsSync(current) ? realpathSync(current) : current;
+    const dir = dirname(realCurrent);
+    const existingBase = realCurrent.split('/').pop() || realCurrent;
+    const target = /\d+\.\d+\.\d+/.test(existingBase)
+      ? join(dir, pending.file.split('/').pop() || existingBase)
+      : realCurrent;
+    if (pending.file !== target) {
+      try {
+        renameSync(pending.file, target);
+      } catch (err: any) {
+        if (err?.code !== 'EXDEV') throw err;
+        copyFileSync(pending.file, target);
+        if (pending.expectedSha512 && sha512Of(target) !== pending.expectedSha512) {
+          try { unlinkSync(target); } catch { /* best effort */ }
+          return { ok: false, error: 'Update copy verification failed; it was not installed.' };
+        }
+        unlinkSync(pending.file);
+      }
+    }
+    chmodSync(target, 0o755);
+    const links = updateAppImageLinks(target);
+    if (!links.ok) return { ok: false, error: 'Update installed but the launcher symlink could not be repaired.' };
+    try { rmSync(updaterPendingDir(), { recursive: true, force: true }); } catch { /* cache cleanup */ }
+    relaunchAfterInstall(target);
+    return { ok: true, target };
+  } catch (err: any) {
+    return { ok: false, error: updateErrorMessage(err) };
+  }
+}
+
 function initAutoUpdater(): void {
   // electron-updater is a devDependency — require it lazily so the dev
   // build (npm run dev) doesn't crash if it's not installed.
@@ -2229,9 +2336,11 @@ function initAutoUpdater(): void {
     return;
   }
 
-  // Configure: don't auto-download, do auto-install on quit.
+  // Configure: don't auto-download. Install only through the explicit
+  // "Restart and install" path so the AppImage aliases are repaired and the
+  // relaunch waits for this process to release the single-instance lock.
   autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = false;
 
   autoUpdater.on('update-available', (info: any) => {
     updateInfo = info;
@@ -2270,6 +2379,14 @@ function initAutoUpdater(): void {
     console.error('[olympus:auto-update] Error:', message);
     try { logError('auto-update', err); } catch { /* logging must not throw */ }
     mainWindow?.webContents.send('olympus:update-error', { message });
+  });
+
+  // v0.1.58 — electron-updater moves the new AppImage to a versioned filename
+  // before relaunching; keep OLYMPUS-current.AppImage pointing at it.
+  autoUpdater.on('appimage-filename-updated', (newPath: string) => {
+    try {
+      updateAppImageLinks(newPath);
+    } catch { /* launcher alias repair is best-effort here */ }
   });
 }
 
@@ -2327,7 +2444,16 @@ ipcMain.handle('olympus:download-update', () => {
 ipcMain.handle('olympus:quit-and-install', () => {
   if (!autoUpdater) return { ok: false, error: 'No update downloaded.' };
   try {
-    settleUpdatePromise('auto-update-install', autoUpdater.quitAndInstall());
+    const custom = installDownloadedAppImage();
+    if (custom.ok) {
+      // Let the IPC response reach the renderer, then quit; the relaunched
+      // app (via olympus-desktop / fixed current symlink) takes over.
+      setTimeout(() => { try { app.quit(); } catch { app.exit(0); } }, 400);
+      return { ok: true };
+    }
+    if (custom.error !== 'not-appimage') return { ok: false, error: custom.error };
+    // Non-AppImage targets keep electron-updater's installer; force relaunch.
+    settleUpdatePromise('auto-update-install', autoUpdater.quitAndInstall(false, true));
     return { ok: true };
   } catch (err: any) {
     logError('auto-update-install', err);
@@ -2502,6 +2628,13 @@ if (gpuExplicitlyOff || (gpuMarkerPersisted && !resetGpu)) {
 // OLYMPUS_OZONE=wayland.
 if (process.platform === 'linux' && !process.env.OLYMPUS_OZONE) {
   app.commandLine.appendSwitch('ozone-platform', 'x11');
+}
+
+// v0.1.58 — heal the launcher aliases BEFORE the single-instance check: the
+// updater may spawn this new AppImage while the old process is still alive,
+// so even a short-lived second instance must repair OLYMPUS-current.AppImage.
+if (app.isPackaged) {
+  try { repairLinksFromEnv(); } catch { /* launcher alias repair is best-effort */ }
 }
 
 const gotLock = app.requestSingleInstanceLock();

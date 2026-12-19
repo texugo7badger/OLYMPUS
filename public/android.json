@@ -1,0 +1,14 @@
+{
+  "version": "0.1.58",
+  "tag": "v0.1.58",
+  "date": "2026-12-19",
+  "package": "ai.olympus.mobile",
+  "asset": "OLYMPUS-0.1.58-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.58/OLYMPUS-0.1.58-android.apk",
+  "size": 37402,
+  "sha256": "4a6d5a1e5cfb2f9ca516832a91cbf526fbcbc76913b0e30deb75895abd096171",
+  "minSdk": 26,
+  "targetSdk": 34,
+  "signing": "APK Signature Scheme v2/v3",
+  "deviceTest": "pending"
+}

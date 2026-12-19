@@ -1,6 +1,6 @@
 {
-  "version": "0.1.57",
-  "tag": "v0.1.57",
+  "version": "0.1.58",
+  "tag": "v0.1.58",
   "stable": true,
   "tests": {
     "pass": 105,
@@ -9,5 +9,5 @@
     "suites": 105
   },
   "releasedAt": "2026-12-19",
-  "note": "Linux desktop and Android companion release (signed APK; physical-device install/update pending). Live model acceptance remains pending positive authenticated subscription quota; no quota claim."
+  "note": "Linux desktop and Android companion release: Mission & Landing v3 (APK + Web Connect QR + Continue), free-lanes@1 radar seed, benchmark engine/history import, updater v2 (alias repair + safe relaunch). Physical-device APK test and real model E2E remain pending; no quota claim."
 }

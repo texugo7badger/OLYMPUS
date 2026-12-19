@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.57 · README.md</sub>
+<sub>OLYMPUS v0.1.58 · README.md</sub>
 
-> **v0.1.57 — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.**
+> **v0.1.58 — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.57 — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.**
+**v0.1.58 — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 

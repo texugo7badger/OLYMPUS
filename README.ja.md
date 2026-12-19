@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.57 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.58 · README.ja.md</sub>
 
-> **v0.1.57 — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.**
+> **v0.1.58 — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.57 — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.**
+**v0.1.58 — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 

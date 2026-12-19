@@ -100,16 +100,20 @@ export default function AppUpdateBox() {
 
   const install = useCallback(async () => {
     setBusy(true);
+    setMessage(null);
     try {
       const api = (window as any).olympus;
       if (api?.autoUpdate) {
         const r = await api.autoUpdate.quitAndInstall();
         if (!r?.ok) throw new Error(r?.error || 'install refused');
+        setMessage('Installing update — OLYMPUS will reopen automatically.');
+        // The main process quits after this response; keep the button busy
+        // until the window closes so a second click cannot race the install.
+        return;
       }
     } catch (e: any) {
       setStage('error');
       setMessage(e?.message || String(e));
-    } finally {
       setBusy(false);
     }
   }, []);

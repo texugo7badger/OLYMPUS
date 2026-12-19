@@ -189,6 +189,46 @@ html[lang="ja"] h1,html[lang="zh"] h1{letter-spacing:0;line-height:1.1}html[lang
 .privacy.hide{display:none}
 html[dir="rtl"] .hero .hg{direction:rtl}
 @media(max-width:1080px){.hd nav a:not(.btn){display:none}}@media(max-width:520px){.cmd code{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+/* v0.1.58 — mobile (APK + web connect QR) + unfolded landing */
+.mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mcard{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:20px;display:flex;flex-direction:column;gap:10px}
+.mcard h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.mcard p{font-size:12.5px;color:var(--dim);line-height:1.6}
+.mcard .cmd code{white-space:normal;word-break:break-all}
+.mcard .sha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 10px var(--mono);color:var(--fa);margin-top:2px}
+.mcard .sha code{color:var(--dim);word-break:break-all}
+.qr-box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:4px}
+#web-qr{width:168px;height:168px;border:1px solid var(--ln);border-radius:12px;background:#fff;display:block}
+.qr-side{display:flex;flex-direction:column;gap:8px}
+.qr-side label{font:500 10.5px var(--mono);color:var(--fa)}
+#pair-link{width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);padding:9px 10px;font:500 11px var(--mono);outline:none}
+#pair-link:focus-visible{border-color:var(--gold)}
+.qr-actions{display:flex;gap:8px;flex-wrap:wrap}
+#qr-note{min-height:2.8em}
+#qr-note.err{color:var(--cor);border-inline-start-color:var(--cor)}
+#qr-note.ok{color:var(--grn);border-inline-start-color:var(--grn)}
+.more-cta{padding:72px 0 24px;text-align:center}
+.more-cta .eyebrow{margin-bottom:10px}
+.more-cta h2{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.02em;margin-bottom:12px}
+.more-cta p{max-width:62ch;margin:0 auto 22px;color:var(--dim);font-size:13.5px;line-height:1.65}
+#explore{padding-top:48px;padding-bottom:72px}
+#explore[hidden]{display:none}
+#explore .ex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ex-card{border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:18px;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+#explore.open .ex-card{opacity:1;transform:none}
+.ex-card .n{font:600 10px var(--mono);color:var(--gold2);letter-spacing:.08em;margin-bottom:8px;display:block}
+.ex-card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.ex-card p{font-size:12px;color:var(--dim);line-height:1.6}
+.ex-road{margin-top:26px;border:1px solid var(--ln);border-radius:14px;background:var(--p);padding:18px 20px}
+.ex-road h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.ex-road ul{list-style:none;display:grid;gap:8px}
+.ex-road li{font-size:12px;color:var(--dim);line-height:1.55;border-inline-start:1px solid var(--ln2);padding-inline-start:10px}
+.ex-road li b{color:var(--gold2);font-family:var(--mono);font-weight:600;margin-inline-end:6px}
+.ex-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+@media (max-width:900px){.mobile-grid{grid-template-columns:1fr}#explore .ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.qr-box{grid-template-columns:1fr}#web-qr{width:200px;height:200px}#explore .ex-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ex-card{transition:none;opacity:1;transform:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OLYMPUS","url":"https://olympus.7badger.com/","logo":"https://olympus.7badger.com/icon-512.png?v=4","image":"https://olympus.7badger.com/og.png?v=4","description":"OLYMPUS turns human intent into verified execution — inside a budget. Ten gods plan, dispatch and prove the work.","applicationCategory":"DeveloperApplication","operatingSystem":"Linux x86_64","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","sameAs":["https://github.com/texugo7badger/OLYMPUS"]}</script>
 <style>
@@ -215,7 +255,7 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <label class="lang"><span class="vh" data-i18n="language">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ar">العربية</option></select></label>
 <label class="theme"><span class="vh">Theme</span><select id="theme" aria-label="Theme"><option value="olympus">OLYMPUS</option><option value="vampire">Vampire</option><option value="celestial">Celestial</option><option value="paper">Paper</option><option value="bloom">Bloom</option><option value="mint">Mint</option></select></label>
 <span class="sp"></span>
-<nav aria-label="Primary"><a href="#install" data-i18n="nav_install">Install</a><a href="#walk" data-i18n="nav_walk">The walk</a><a href="#brain" data-i18n="nav_brain">Brain</a><a href="#pantheon" data-i18n="nav_pantheon">Pantheon</a><a href="#receipts" data-i18n="nav_receipts">Receipts</a><a class="btn sm js-dl" href="{{DOWNLOAD_URL}}" rel="noopener" data-i18n="nav_download">Download</a></nav>
+<nav aria-label="Primary"><a href="#install" data-i18n="nav_install">Install</a><a href="#mobile" data-i18n="nav_mobile">Mobile</a><a href="#walk" data-i18n="nav_walk">The walk</a><a href="#brain" data-i18n="nav_brain">Brain</a><a href="#pantheon" data-i18n="nav_pantheon">Pantheon</a><a href="#receipts" data-i18n="nav_receipts">Receipts</a><a class="btn sm js-dl" href="{{DOWNLOAD_URL}}" rel="noopener" data-i18n="nav_download">Download</a></nav>
 </div></header>
 <main id="main">
 <section class="hero"><div class="wrap hg">
@@ -269,6 +309,38 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <div class="rl"><a href="{{PATCH_URL}}" rel="noopener" data-i18n="rel_notes">Release notes</a><a href="/mission/" data-i18n="rel_patch">Patch notes in the guide</a><a href="https://github.com/texugo7badger/OLYMPUS/releases" rel="noopener" data-i18n="dl_all">All releases</a></div>
 </div>
 </div>
+</div>
+</div></section>
+<section id="mobile"><div class="wrap">
+<div class="sh" data-r><div><p class="eyebrow" data-i18n="mob_eyebrow">05 — mobile</p><h2 data-i18n="mob_title">OLYMPUS in your pocket. Two doors.</h2></div><p data-i18n="mob_sub">Install the signed Android companion or open the web companion in any phone browser — no app store, no account, same host.</p></div>
+<div class="mobile-grid">
+<article class="mcard" data-r>
+<div class="eyebrow" data-i18n="mob_apk_eyebrow">Android · signed APK</div>
+<h3 data-i18n="mob_apk_title">Install the companion app</h3>
+<p data-i18n="mob_apk_body">A minimal isolated WebView around your own OLYMPUS host: HTTPS-only one-use pairing, scoped device credential stored in Android Keystore, no cleartext, no desktop session token.</p>
+<div class="dl-line"><a class="btn gold" href="{{ANDROID_URL}}" rel="noopener"><span data-i18n="mob_apk_download">Download APK</span> <span class="ar">↓</span></a><span class="dl-size">v{{ANDROID_VERSION}} · {{ANDROID_SIZE}} · Android {{ANDROID_MIN_SDK}}+</span></div>
+<div class="sha"><span data-i18n="dl_sha">SHA-256</span><code>{{ANDROID_SHA256}}</code><button class="copy" type="button" data-copy="{{ANDROID_SHA256}}" data-i18n="copy">Copy</button></div>
+<div class="cmd"><code>sha256sum {{ANDROID_ASSET}}</code><button class="copy" type="button" data-copy="sha256sum {{ANDROID_ASSET}}" data-i18n="copy">Copy</button></div>
+<p class="note" data-i18n="mob_apk_note">Pair by pasting the HTTPS pairing link from OLYMPUS desktop → Mobile companion. The APK is signed (v2/v3); physical-device install test is pending.</p>
+</article>
+<article class="mcard" data-r>
+<div class="eyebrow" data-i18n="mob_web_eyebrow">Web connect · no install</div>
+<h3 data-i18n="mob_web_title">Open OLYMPUS in any phone browser</h3>
+<p data-i18n="mob_web_body">No Android? Don't want an app? In OLYMPUS desktop open Mobile companion and start the HTTPS tunnel, then scan its QR code with the phone camera. The web companion opens at /m as a PWA — same pairing, same scoped credential, revocable from the desktop.</p>
+<div class="qr-box">
+<canvas id="web-qr" width="220" height="220" role="img" aria-label="Web connect QR code"></canvas>
+<div class="qr-side">
+<label for="pair-link" data-i18n="mob_web_paste">Or paste a pairing link to generate a QR for another device</label>
+<input id="pair-link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://your-olympus-host/m#pair=…" />
+<div class="qr-actions">
+<button class="btn sm" type="button" id="qr-make" data-i18n="mob_web_make">Generate QR</button>
+<button class="btn sm" type="button" id="qr-clear" data-i18n="mob_web_clear">Clear</button>
+</div>
+<p id="qr-note" class="note" aria-live="polite" data-i18n="mob_web_hint">The QR is generated locally in this page — the link never leaves your browser. One-use #pair= links expire in five minutes.</p>
+</div>
+</div>
+<div class="cmd"><code>OLYMPUS desktop → Mobile companion → start HTTPS tunnel</code></div>
+</article>
 </div>
 </div></section>
 <section id="connect"><div class="wrap">
@@ -357,6 +429,33 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <div class="kpi" data-r><div class="n">0</div><p data-i18n="rec_4">assigned lanes outside the catalogue</p><div class="t" data-i18n="rec_tag">MEASURED</div></div>
 </div>
 </div></section>
+<section id="more" class="more-cta"><div class="wrap" data-r>
+<p class="eyebrow" data-i18n="more_eyebrow">keep going</p>
+<h2 data-i18n="more_title">Want the whole machine?</h2>
+<p data-i18n="more_body">Unfold the full landing right here: every god, the walk, the wallet, Mission, mobile, gates and the roadmap — in plain language.</p>
+<button type="button" class="btn gold" id="continue-btn" aria-expanded="false" aria-controls="explore"><span data-i18n="more_continue">Continue</span> <span class="ar" aria-hidden="true">↓</span></button>
+</div></section>
+<section id="explore" hidden aria-labelledby="explore-title">
+<div class="wrap">
+<div class="sh"><div><p class="eyebrow" data-i18n="explore_eyebrow">everything OLYMPUS has</p><h2 id="explore-title" data-i18n="explore_title">The whole machine, unfolded.</h2></div><p data-i18n="explore_sub">Same design, simple words. Nothing hidden; every claim carries a tag and a link to the living guide.</p></div>
+<div class="ex-grid">
+<article class="ex-card"><span class="n">01</span><h3 data-i18n="ex_1t">What OLYMPUS is</h3><p data-i18n="ex_1p">Declare the intent; the machine verifies. A local-first desktop app (AGPL-3.0) with a deterministic walker, gates before judgment, and a budget that never leaves the room.</p></article>
+<article class="ex-card"><span class="n">02</span><h3 data-i18n="ex_2t">Ten gods, 61 demigods</h3><p data-i18n="ex_2p">Apollo plans, Atlas dispatches, Artemis audits security, Athena designs, Hephaestus builds backend, Dionysus tests, Hermes wires integrations, Persephone owns data, Prometheus runs DevOps, Callimachus curates the vault.</p></article>
+<article class="ex-card"><span class="n">03</span><h3 data-i18n="ex_3t">The walk</h3><p data-i18n="ex_3p">A contract first, then small hops on the right lane. Every hop writes artifacts to disk; deterministic gates run first; expensive judgment only on what survived; a park resumes from disk.</p></article>
+<article class="ex-card"><span class="n">04</span><h3 data-i18n="ex_4t">The brain</h3><p data-i18n="ex_4p">Memory, instincts and knowledge crystals that learn and forget on purpose: proven links stay, noise is archived, curation is explicit and reversible.</p></article>
+<article class="ex-card"><span class="n">05</span><h3 data-i18n="ex_5t">Wallet & builds</h3><p data-i18n="ex_5p">ECO / BALANCED / BURN (BURN explicit and session-only), 15/55/30 reserve, 80% breaker and cost caps. Builds A–G cover Go, ChatGPT Plus, Go Plus-only, Go Plus + ChatGPT Plus, Zen consultant and clean install; no automatic pay-as-you-go.</p></article>
+<article class="ex-card"><span class="n">06</span><h3 data-i18n="ex_6t">Subscription-first & quota gate</h3><p data-i18n="ex_6p">Fresh live quota evidence (≤30s) before any model call. Unknown, stale, expired, zero or exhausted quota parks with a named cause and no model call. Per-god pins; BURN blocked without confirmation.</p></article>
+<article class="ex-card"><span class="n">07</span><h3 data-i18n="ex_7t">Free-API radar</h3><p data-i18n="ex_7p">Dynamic free lanes with provider, model, free/paid, training-on-data warning, provenance URL, checkedAt, confidence and expiry: Cloudflare Workers AI, Zen free, Z.ai Flash, Groq, Cerebras, Gemini, OpenRouter, NVIDIA, ModelScope. Judgment is never free; opt-in continuation is planned.</p></article>
+<article class="ex-card"><span class="n">08</span><h3 data-i18n="ex_8t">Mission & privacy</h3><p data-i18n="ex_8p">A private encrypted workspace for contexts, benchmarks, plans and capsules (AES-256-GCM), plus the public living guide. Nothing is published without your explicit approval.</p></article>
+<article class="ex-card"><span class="n">09</span><h3 data-i18n="ex_9t">Mobile: APK + Web Connect</h3><p data-i18n="ex_9p">Use your own OLYMPUS host from the phone: install the signed Android APK or scan the desktop HTTPS QR to open /m in any browser as a PWA. Scoped revocable device credentials, Android Keystore vault, no desktop session token.</p></article>
+<article class="ex-card"><span class="n">10</span><h3 data-i18n="ex_10t">Quality & evidence</h3><p data-i18n="ex_10p">Deterministic gates, visible thinking stages, hash-chained decision ledger, updater metadata verified against the AppImage, reversible Janitor, and suites that prove the claims. Numbers carry tags.</p></article>
+<article class="ex-card"><span class="n">11</span><h3 data-i18n="ex_11t">Providers & models</h3><p data-i18n="ex_11p">OpenCode is the runtime: connect OpenCode Go/Go Plus, ChatGPT Plus (Codex OAuth), Zen or local models. Per-god pins pick the lane; a rejected model never silently falls back to a default.</p></article>
+<article class="ex-card"><span class="n">12</span><h3 data-i18n="ex_12t">Roadmap & next</h3><p data-i18n="ex_12p">v0.1.58 brings this Mission/Landing v3, the free-lanes radar seed and the benchmark engine; v0.1.59 instruments self-development and free-lane telemetry behind a flag; v0.1.64 brings free-lane canary, Build F (free) and opt-in continuation; v0.1.95 runs A/B/C/D+F.</p></article>
+</div>
+<div class="ex-road"><h3 data-i18n="explore_road_title">Next versions</h3><ul id="next-versions">{{NEXT_VERSIONS}}</ul></div>
+<div class="ex-foot"><button type="button" class="btn" id="collapse-btn" aria-controls="explore" data-i18n="more_collapse">Collapse</button><a class="btn gold" href="/mission/"><span data-i18n="fin_cta">Enter the mission</span> <span class="ar">→</span></a></div>
+</div>
+</section>
 <section class="fin"><div class="wrap" data-r>
 <p class="eyebrow">v{{VERSION}} · <span data-i18n="fin_eyebrow">the living machine</span></p>
 <h2><span data-i18n="fin_title">Declare the intent.</span></h2>
@@ -371,6 +470,7 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <div class="pa"><a href="/privacy/" data-i18n="priv_more">Read the policy</a><button type="button" id="consent" data-i18n="priv_accept">Got it</button></div>
 </div>
 <noscript><style>#loader,#privacy{display:none}</style></noscript>
+<script src="/qr.js"></script>
 <script src="/i18n.js"></script>
 <script>
 (()=>{const l=document.getElementById('loader');const done=()=>{if(!l||l.classList.contains('done'))return;l.classList.add('done');setTimeout(()=>l.remove(),700)};if(document.readyState==='complete')done();else addEventListener('load',done,{once:true});setTimeout(done,2800);
@@ -408,6 +508,27 @@ const tr=(k)=>{try{return window.OLY_I18N?window.OLY_I18N.t(k):''}catch(e){retur
 function setState(s){stage.dataset.state=s;buttons.forEach(b=>{const on=b.dataset.brainState===s;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});if(note){const k='brain_note_'+s;note.dataset.i18n=k;const v=tr(k);if(v)note.textContent=v}}
 buttons.forEach(b=>b.addEventListener('click',()=>setState(b.dataset.brainState)));
 const compact=document.getElementById('brain-compact');if(compact)compact.addEventListener('click',()=>{setState('wise');if(note){note.dataset.i18n='brain_note_compact';const v=tr('brain_note_compact');if(v)note.textContent=v;setTimeout(()=>{if(note.dataset.i18n==='brain_note_compact'){note.dataset.i18n='brain_note_wise';const w=tr('brain_note_wise');if(w)note.textContent=w}},2600)}});
+})();
+</script>
+<script>
+(()=>{const explore=document.getElementById('explore'),cont=document.getElementById('continue-btn'),collapse=document.getElementById('collapse-btn');
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setExplore(open,scroll){if(!explore)return;explore.hidden=!open;if(cont)cont.setAttribute('aria-expanded',open?'true':'false');if(open){requestAnimationFrame(()=>explore.classList.add('open'));if(scroll)explore.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});}else{explore.classList.remove('open');}}
+cont?.addEventListener('click',()=>{setExplore(true,true);try{history.replaceState(null,'','#explore')}catch(e){}});
+collapse?.addEventListener('click',()=>{setExplore(false);document.getElementById('more')?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
+try{if(location.hash==='#explore'||new URLSearchParams(location.search).get('full')==='1')setExplore(true,false)}catch(e){}
+
+const qrCanvas=document.getElementById('web-qr'),qrInput=document.getElementById('pair-link'),qrMake=document.getElementById('qr-make'),qrClear=document.getElementById('qr-clear'),qrNote=document.getElementById('qr-note');
+const tr=k=>{try{return window.OLY_I18N?window.OLY_I18N.t(k):k}catch(e){return k}};
+function qrMessage(kind,key){if(!qrNote)return;qrNote.removeAttribute('data-i18n');qrNote.className='note'+(kind?' '+kind:'');qrNote.textContent=tr(key);}
+function drawPlaceholder(){if(!qrCanvas||!qrCanvas.getContext)return;const ctx=qrCanvas.getContext('2d');if(!ctx)return;const w=qrCanvas.width,h=qrCanvas.height;ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#D4A574';ctx.lineWidth=6;ctx.setLineDash([14,10]);ctx.strokeRect(12,12,w-24,h-24);ctx.setLineDash([]);ctx.fillStyle='#080B12';ctx.textAlign='center';ctx.font='600 20px ui-monospace,Menlo,monospace';ctx.fillText('OLYMPUS',w/2,h/2-6);ctx.font='500 11px ui-monospace,Menlo,monospace';ctx.fillStyle='#6B7280';ctx.fillText('WEB CONNECT QR',w/2,h/2+18);}
+function drawQR(text){if(!qrCanvas||!window.OLY_QR)return false;try{window.OLY_QR.renderToCanvas(qrCanvas,text,{size:220,margin:3,dark:'#080B12',light:'#FFFFFF'});return true}catch(e){return false}}
+function validPairLink(value){try{const u=new URL(value);if(!/^https?:$/.test(u.protocol))return false;if(!/(^|\/)m\/?$/.test(u.pathname)&&u.pathname!=='/m/widget')return false;const h=u.hash.replace(/^#/,'');if(!h)return false;const params=new URLSearchParams(h);const code=params.get('pair')||params.get('t')||'';return code.length>=24}catch(e){return false}}
+function generate(){const value=(qrInput?.value||'').trim();if(!value){drawPlaceholder();qrMessage('','mob_web_hint');return}if(!validPairLink(value)){qrMessage('err','mob_web_invalid');return}if(!drawQR(value)){qrMessage('err','mob_web_toolong');return}qrMessage('ok','mob_web_ready')}
+qrMake?.addEventListener('click',generate);
+qrInput?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate()}});
+qrClear?.addEventListener('click',()=>{if(qrInput)qrInput.value='';drawPlaceholder();qrMessage('','mob_web_hint')});
+drawPlaceholder();
 })();
 </script>
 <canvas class="texugo-canvas" data-texugo-canvas aria-hidden="true"></canvas>

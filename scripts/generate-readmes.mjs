@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.`;
+const LATEST = `v${VERSION} — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.`;
 
 const T = {
   en: {

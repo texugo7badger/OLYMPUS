@@ -1,0 +1,1021 @@
+{
+  "schema": "free-lanes@1",
+  "checkedAtGlobal": "2026-12-20T00:00:00Z",
+  "notice": "Volatile free-lane seed from Study S10 (2026-12-20). Free lanes are write/QA/eco writers only; judgment is never allowed on a free lane. Training unknown is treated as YES. Expired or stale entries are not selectable. Read-only seed in v0.1.58: no routing change until canary/consent in v0.1.59/v0.1.64. Cloudflare Workers AI is Tier A (owner reports it works very well).",
+  "lanes": [
+    {
+      "id": "cloudflare-deepseek-v4.1-flash",
+      "provider": "cloudflare",
+      "lane": "cloudflare/deepseek-v4.1-flash-1214",
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "neurons",
+        "day": 10000,
+        "reset": "00:00Z",
+        "state": "estimated",
+        "source": "odometer"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Cloudflare Workers AI free tier: 10,000 neurons/day, no card, hard ceiling (never bills), cache-aware (cached input 5-20x fewer neurons). Owner reports the Cloudflare Workers AI subscription works very well. No training on API inputs per current CF policy (verify terms)."
+    },
+    {
+      "id": "cloudflare-glm-5.3-flash",
+      "provider": "cloudflare",
+      "lane": "cloudflare/glm-5.3-flash",
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "neurons",
+        "day": 10000,
+        "reset": "00:00Z",
+        "state": "estimated",
+        "source": "odometer"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Cache-aware Cloudflare lane (~153 neurons/hop with cache); hard ceiling, never bills."
+    },
+    {
+      "id": "cloudflare-kimi-k2.7-code",
+      "provider": "cloudflare",
+      "lane": "cloudflare/kimi-k2.7-code",
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "neurons",
+        "day": 10000,
+        "reset": "00:00Z",
+        "state": "estimated",
+        "source": "odometer"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Coding-class Cloudflare catalog model; probe /models to confirm the exact id."
+    },
+    {
+      "id": "cloudflare-gpt-oss-120b",
+      "provider": "cloudflare",
+      "lane": "cloudflare/gpt-oss-120b",
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "neurons",
+        "day": 10000,
+        "reset": "00:00Z",
+        "state": "estimated",
+        "source": "odometer"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Cloudflare gpt-oss-120b; ~391 neurons/hop."
+    },
+    {
+      "id": "cloudflare-qwen3.8-27b",
+      "provider": "cloudflare",
+      "lane": "cloudflare/qwen3.8-27b",
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "neurons",
+        "day": 10000,
+        "reset": "00:00Z",
+        "state": "estimated",
+        "source": "odometer"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Cloudflare qwen3.8-27b; hard ceiling, no card."
+    },
+    {
+      "id": "opencode-zen-glm-5.3-flash-free",
+      "provider": "opencode-zen",
+      "lane": "opencode/glm-5.3-flash-free",
+      "baseURL": "https://opencode.ai/zen/v1",
+      "auth": "oauth",
+      "env": [
+        "OPENCODE_AUTH"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "unknown",
+        "state": "estimated",
+        "source": "docs (unpublished limits)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://opencode.ai/docs/console/models",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Zen free rows are client-locked to OpenCode since 2026-09-17; glm-5.3-flash-free since 2026-10-16 (limited-time, no end date). Stealth/open-weight rows may train — unknown treated as YES."
+    },
+    {
+      "id": "opencode-zen-grok-code-fast-free",
+      "provider": "opencode-zen",
+      "lane": "opencode/grok-code-fast-1-free",
+      "baseURL": "https://opencode.ai/zen/v1",
+      "auth": "oauth",
+      "env": [
+        "OPENCODE_AUTH"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "unknown",
+        "state": "estimated",
+        "source": "docs (xAI feedback period)"
+      },
+      "training": "yes",
+      "dataClassMax": "public",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://opencode.ai/docs/console/models",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Grok Code Fast 1 free during the xAI feedback period: prompts may be used for training."
+    },
+    {
+      "id": "zai-glm-4.7-flash",
+      "provider": "zai",
+      "lane": "zai/glm-4.7-flash",
+      "baseURL": "https://api.z.ai/api/paas/v4",
+      "auth": "api_key",
+      "env": [
+        "ZAI_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "unknown",
+        "source": "docs (rate limits unpublished)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "CN/global",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.z.ai/guides/overview/pricing",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Official permanent Free row on all columns (docs lastModified 2026-12-02). Rate limits unpublished -> probe; training unknown treated as YES."
+    },
+    {
+      "id": "zai-glm-4.5-flash",
+      "provider": "zai",
+      "lane": "zai/glm-4.5-flash",
+      "baseURL": "https://api.z.ai/api/paas/v4",
+      "auth": "api_key",
+      "env": [
+        "ZAI_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "unknown",
+        "source": "docs (rate limits unpublished)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "CN/global",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.z.ai/guides/overview/pricing",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Official permanent Free row; GLM-5.3-Flash is paid at Z.ai (free path is Zen)."
+    },
+    {
+      "id": "zai-glm-4.6v-flash",
+      "provider": "zai",
+      "lane": "zai/glm-4.6v-flash",
+      "baseURL": "https://api.z.ai/api/paas/v4",
+      "auth": "api_key",
+      "env": [
+        "ZAI_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa",
+        "vision"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "unknown",
+        "source": "docs (rate limits unpublished)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "CN/global",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.z.ai/guides/overview/pricing",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Free vision row; rate limits unpublished -> probe."
+    },
+    {
+      "id": "groq-gpt-oss-120b",
+      "provider": "groq",
+      "lane": "groq/gpt-oss-120b",
+      "baseURL": "https://api.groq.com/openai/v1",
+      "auth": "api_key",
+      "env": [
+        "GROQ_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "tokens",
+        "day": 200000,
+        "reset": "UTC day",
+        "state": "confirmed",
+        "source": "x-ratelimit-* headers"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://console.groq.com/docs/rate-limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "VOLATILE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Official table: 8K TPM / 200K TPD; RPM/RPD 10/100 official vs 30/1000 secondary guides -> headers are ground truth. Cached tokens do not count. Fast LPU."
+    },
+    {
+      "id": "groq-qwen3.8-27b",
+      "provider": "groq",
+      "lane": "groq/qwen3.8-27b",
+      "baseURL": "https://api.groq.com/openai/v1",
+      "auth": "api_key",
+      "env": [
+        "GROQ_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "tokens",
+        "day": 200000,
+        "reset": "UTC day",
+        "state": "confirmed",
+        "source": "x-ratelimit-* headers"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://console.groq.com/docs/rate-limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "VOLATILE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Quota from x-ratelimit-* headers (confirmed ledger); RPM/RPD VOLATILE."
+    },
+    {
+      "id": "cerebras-gpt-oss-120b",
+      "provider": "cerebras",
+      "lane": "cerebras/gpt-oss-120b",
+      "baseURL": "https://api.cerebras.ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CEREBRAS_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "tokens",
+        "day": 1000000,
+        "reset": "UTC day",
+        "state": "estimated",
+        "source": "docs"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://inference-docs.cerebras.ai/support/rate-limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Free trial 1M tokens/day, 5 RPM, 30K uncached/90K total TPM. Mandatory max_completion_tokens=2048 (unset reserves ~16K output and burns quota)."
+    },
+    {
+      "id": "cerebras-qwen3.8-27b",
+      "provider": "cerebras",
+      "lane": "cerebras/qwen3.8-27b",
+      "baseURL": "https://api.cerebras.ai/v1",
+      "auth": "api_key",
+      "env": [
+        "CEREBRAS_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "estimated",
+        "source": "docs (50 RPM, 200K TPM)"
+      },
+      "training": "no",
+      "dataClassMax": "internal",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://inference-docs.cerebras.ai/support/rate-limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "A",
+      "notes": "Fast lane; set max_completion_tokens."
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "google-gemini",
+      "lane": "google/gemini-3.8-flash",
+      "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "auth": "api_key",
+      "env": [
+        "GEMINI_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "day": 250,
+        "reset": "midnight Pacific",
+        "state": "estimated",
+        "source": "docs (per model, secondary)"
+      },
+      "training": "yes",
+      "dataClassMax": "public",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://ai.google.dev/gemini-api/docs/rate-limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "B",
+      "notes": "Free tier (no billing) uses Unpaid Services Terms: Google logs prompts/code/responses incl. human review. Hard warning; public data only. Pro models show limit 0 on free."
+    },
+    {
+      "id": "mistral-experiment",
+      "provider": "mistral",
+      "lane": "mistral/mistral-experiment",
+      "baseURL": "https://api.mistral.ai/v1",
+      "auth": "api_key",
+      "env": [
+        "MISTRAL_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "unknown",
+        "source": "docs (low limits, unpublished)"
+      },
+      "training": "yes",
+      "dataClassMax": "public",
+      "jurisdiction": "EU",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.mistral.ai/deployment/laplateforme/tier/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "B",
+      "notes": "Free Experiment plan uses inputs/outputs for training (paid API does not). Phone verification required; resolve model via /models."
+    },
+    {
+      "id": "openrouter-free",
+      "provider": "openrouter",
+      "lane": "openrouter/free",
+      "baseURL": "https://openrouter.ai/api/v1",
+      "auth": "api_key",
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "day": 50,
+        "dayWithCredits": 1000,
+        "reset": "UTC day",
+        "state": "estimated",
+        "source": "docs"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "US/global",
+      "tos": "clean-api-key",
+      "provenance": "https://openrouter.ai/docs/api-reference/limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "VOLATILE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "B",
+      "notes": "20 RPM; 50 req/day (<$10 lifetime credits) -> 1000/day (>= $10 once, user decision proposal only, never auto-buy). Per-endpoint training toggle; providers that train only routed when toggle ON. Free variants congested."
+    },
+    {
+      "id": "nvidia-kimi-k3.1-pro",
+      "provider": "nvidia",
+      "lane": "nvidia/moonshotai/kimi-k3.1-pro",
+      "baseURL": "https://integrate.api.nvidia.com/v1",
+      "auth": "api_key",
+      "env": [
+        "NVIDIA_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "unknown",
+        "source": "rate-limit free eval (~40 RPM up to, hidden daily caps)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.api.nvidia.com/nim/reference/",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "VOLATILE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "B",
+      "notes": "Slow/queued; big-model free eval. kimi-k3 deprecated 2026-08-27; kimi-k3.1-pro is the current row. headerTimeout 600000 recommended."
+    },
+    {
+      "id": "modelscope-qwen",
+      "provider": "modelscope",
+      "lane": "modelscope/qwen3.8-max",
+      "baseURL": "https://api-inference.modelscope.cn/v1",
+      "auth": "api_key",
+      "env": [
+        "MODELSCOPE_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "calls",
+        "day": 2000,
+        "reset": "daily",
+        "state": "estimated",
+        "source": "docs (2000/day aggregate, 200/model/day)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "CN",
+      "tos": "clean-api-key",
+      "provenance": "https://modelscope.cn/docs/model-service/API-Inference/intro",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "B",
+      "notes": "Alibaba Cloud account link required; CN jurisdiction; training unknown treated as YES. Roster via /models."
+    },
+    {
+      "id": "longcat-free",
+      "provider": "longcat",
+      "lane": "longcat/longcat-2.5",
+      "baseURL": "https://api.longcat.chat/openai/v1",
+      "auth": "api_key",
+      "env": [
+        "LONGCAT_API_KEY"
+      ],
+      "roles": [
+        "write",
+        "qa"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "tokens",
+        "day": 500000,
+        "reset": "daily",
+        "state": "unknown",
+        "source": "watchlist (probe roster/pricing)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "CN",
+      "tos": "clean-api-key",
+      "provenance": "https://longcat.chat/platform/docs",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "VOLATILE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "watchlist",
+      "notes": "Watchlist: 500K tokens/day free reported (extendable to 5M for Meituan users); roster/pricing shifted since 2025 -> probe."
+    },
+    {
+      "id": "sambanova-free",
+      "provider": "sambanova",
+      "lane": "sambanova/deepseek-v4",
+      "baseURL": "https://api.sambanova.ai/v1",
+      "auth": "api_key",
+      "env": [
+        "SAMBANOVA_API_KEY"
+      ],
+      "roles": [
+        "write"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "tokens",
+        "state": "unknown",
+        "source": "watchlist (tight free developer tier)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.sambanova.ai/cloud/docs/get-started/rate-limits",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "VOLATILE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "watchlist",
+      "notes": "Watchlist: free developer tier very tight (community reports rate-limited after a few messages); Developer tier 20M TPD. Probe first."
+    },
+    {
+      "id": "github-copilot-free",
+      "provider": "github-copilot",
+      "lane": "github-copilot/copilot-free",
+      "baseURL": "https://api.githubcopilot.com",
+      "auth": "oauth",
+      "env": [
+        "COPILOT_AUTH"
+      ],
+      "roles": [
+        "assist"
+      ],
+      "judgmentAllowed": false,
+      "quota": {
+        "unit": "requests",
+        "state": "estimated",
+        "source": "docs (~2000 completions + 50 chat/month)"
+      },
+      "training": "unknown",
+      "dataClassMax": "public",
+      "jurisdiction": "US",
+      "tos": "clean-api-key",
+      "provenance": "https://docs.github.com/en/copilot/get-started/plans",
+      "checkedAt": "2026-12-20T00:00:00Z",
+      "expiresAt": "2026-12-27T00:00:00Z",
+      "confidence": "FONTE",
+      "probe": {
+        "models": true,
+        "completion1tok": true,
+        "lastGreen": null
+      },
+      "breaker": {
+        "failStreak": 0,
+        "cooldownUntil": null
+      },
+      "canary": {
+        "status": "pending",
+        "gateGreenRate": null,
+        "baselineDelta": null
+      },
+      "escapeHatch": "R5-flag",
+      "tier": "watchlist",
+      "notes": "Watchlist: occasional assist, never a walk lane. Free/Student auto-model selection only; agent-initiated requests count as user and drain premium quota."
+    }
+  ]
+}

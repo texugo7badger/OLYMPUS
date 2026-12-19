@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-19T18:40:00.000Z",
-  "current": "0.1.57",
+  "updatedAt": "2026-12-19T23:40:00.000Z",
+  "current": "0.1.58",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.58",
+      "date": "2026-12-19",
+      "title": "Mission & Landing v3, free-lanes radar seed, benchmark engine and updater v2",
+      "highlights": [
+        "Landing v3: mobile section with the signed Android APK card and Web Connect QR (local QR encoder, link never leaves the browser), plus a Continue button that unfolds the full landing in place in 8 languages.",
+        "Study S10 intake: free-lanes@1 radar seed (22 lanes; Cloudflare Workers AI Tier A; training unknown treated as YES; dataClass gate; judgment never free; no routing change yet). Build F renamed to G so F is reserved for the free build (v0.1.64).",
+        "Benchmark engine + history import: source fingerprints, token coverage and separate event vs campaign denominators.",
+        "Updater v2: AppImage launcher aliases repaired on update and at startup, SHA-512 verified custom install, relaunch waits for the old process to release the single-instance lock, autoInstallOnAppQuit disabled, launcher fallback to the newest AppImage.",
+        "Mission & guide refreshed with v0.1.57/v0.1.58 evidence and the S10 roadmap."
+      ]
+    },
     {
       "version": "0.1.57",
       "date": "2026-12-19",
