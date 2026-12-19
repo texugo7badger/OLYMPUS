@@ -24,6 +24,8 @@ assert.equal(html.includes('/qr.js'), false, 'no public QR script');
 assert.equal(fs.existsSync(path.join(ROOT, 'landing/qr.js')), false, 'landing/qr.js removed');
 assert.ok(html.includes('id="continue-btn"') && html.includes('aria-expanded="false"') && html.includes('aria-controls="explore"'), 'continue button a11y');
 assert.ok(html.includes('id="explore" hidden') && html.includes('id="collapse-btn"'), 'explore section hidden until continue');
+assert.equal(/id="collapse-btn"[\s\S]{0,400}href="\/mission\/"/.test(html), false, 'no duplicate mission CTA beside Collapse');
+assert.equal((html.match(/href="\/mission\/"/g) || []).length, 4, 'mission links stay in hero/install/final CTA/footer');
 assert.equal((html.match(/class="ex-card"/g) || []).length, 12, '12 feature cards in the unfolded landing');
 assert.ok(html.includes('id="next-versions"') && html.includes('{{NEXT_VERSIONS}}'), 'dynamic next versions list');
 assert.ok(html.includes('Content-Security-Policy') && /script-src 'self' 'unsafe-inline'/.test(html) && /img-src 'self' data:/.test(html));
