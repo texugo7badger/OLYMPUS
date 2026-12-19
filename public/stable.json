@@ -1,13 +1,13 @@
 {
   "version": "0.1.57",
   "tag": "v0.1.57",
-  "stable": false,
+  "stable": true,
   "tests": {
     "pass": 105,
     "fail": 0,
     "skip": 0,
     "suites": 105
   },
-  "releasedAt": null,
-  "note": "v0.1.57 candidate merged to main: signed Android APK verified (APK Signature Scheme v2/v3), subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata gate and reversible Janitor. Physical-device APK install/update test pending; no public release published yet."
+  "releasedAt": "2026-12-19",
+  "note": "Linux desktop and Android companion release (signed APK; physical-device install/update pending). Live model acceptance remains pending positive authenticated subscription quota; no quota claim."
 }
