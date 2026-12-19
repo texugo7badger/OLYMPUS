@@ -1,0 +1,23 @@
+{
+  "schema": "olympus.build/1",
+  "version": 1,
+  "id": "e",
+  "name": "E — GO Plus only",
+  "base": "A",
+  "strategy": "go-balanced",
+  "requires": ["go_plus"],
+  "clean": true,
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": { "install": "lazy", "market": "not-in-core" },
+  "note": "Build E: OpenCode Go Plus alone for volume and writing, with the 15/55/30 reserve and no automatic BURN or pay-as-you-go fallback. Unknown, stale, expired, zero or exhausted quota parks with a named cause and no model call. Requires the go_plus subscription; a missing subscription refuses the install."
+}

@@ -57,7 +57,13 @@ expect('P-4: invalid policy is rejected (BURN default on, reserve drift, >3 mode
 
 // ── P-5..P-7: builds are valid policy data, strict whitelist ────────────────
 const records = policy.readBuildRecords(ROOT);
-expect('P-5: every shipped build validates (clean + A/B/C/D = 5)', records.length === 5 && records.every((r) => r.valid && r.hash), JSON.stringify(records.map((r) => ({ f: r.file, ok: r.valid, p: r.problems }))));
+const expectedBuilds = ['clean.json', 'a.json', 'b.json', 'c.json', 'd.json', 'e.json', 'f.json'];
+expect('P-5: every shipped build validates (clean + A/B/C/D + E/F = 7)', records.length === 7 && expectedBuilds.every((f) => records.some((r) => r.file === f)) && records.every((r) => r.valid && r.hash), JSON.stringify(records.map((r) => ({ f: r.file, ok: r.valid, p: r.problems }))));
+const buildE = records.find((r) => r.file === 'e.json')?.build;
+const buildF = records.find((r) => r.file === 'f.json')?.build;
+expect('P-5b: Go Plus-only (E) and Go Plus + ChatGPT Plus (F) builds carry the subscription-first wallet', buildE?.requires?.join(',') === 'go_plus' && modes.normalizeStrategyId(buildE?.strategy) === 'go-balanced' && buildE?.clean === true && ['A', 'B', 'C', 'D'].includes(buildE?.base)
+  && buildF?.requires?.join(',') === 'go_plus,chatgpt_plus' && modes.normalizeStrategyId(buildF?.strategy) === 'go-balanced' && buildF?.clean === true && ['A', 'B', 'C', 'D'].includes(buildF?.base)
+  && buildE?.mcp?.enabled?.length === 0 && buildF?.skills?.enabled?.length === 0, JSON.stringify({ e: buildE, f: buildF }));
 const cleanRec = records.find((r) => r.file === 'clean.json');
 expect('P-6: clean build is 10 gods / 61 demigods / 0 MCP / 0 skills / no subscription', cleanRec?.build?.agents?.gods === 10 && cleanRec?.build?.agents?.demigods === 61 && cleanRec.build.mcp.enabled.length === 0 && cleanRec.build.skills.enabled.length === 0 && cleanRec.build.requires.length === 0 && cleanRec.build.clean === true, JSON.stringify(cleanRec?.build));
 const allBuildStrategies = records.map((r) => modes.normalizeStrategyId(r.build?.strategy));
