@@ -185,6 +185,8 @@ export function routeGodModel(
     goQuota?: GoQuotaAssessment;
     chatgptQuota?: ChatGptQuotaAssessment;
     freeRadar?: readonly FreeRadarEntry[];
+    /** Explicit, user-approved pay-as-you-go purchase (never automatic). */
+    paygApproved?: boolean;
   } = {},
 ): RouteDecision | null {
   const model = modelResolution(god, requested);
@@ -216,6 +218,14 @@ export function routeGodModel(
         evidenceTags: [assessment.confidence ?? 'SEED'],
         prechecks: ['free-radar'],
       });
+    }
+    // OpenCode Zen / PAYG lanes are never an automatic fallback: they require
+    // an explicit, approved purchase (own budget) or the turn parks.
+    if (model.startsWith('opencode/')) {
+      if (opts.paygApproved === true) {
+        return customAllowedDecision(god, model, phase, now, 'explicit-payg-approved', { evidenceTags: ['SOURCE'], prechecks: ['payg-approval'] });
+      }
+      return blockedCustomDecision(god, model, phase, now, 'payg-not-authorized', ['payg-approval']);
     }
     return blockedCustomDecision(god, model, phase, now, 'quota-evidence-unsupported-provider', ['quota-evidence']);
   }
@@ -257,6 +267,8 @@ export async function resolveGuardedModelRoute(
     now?: number;
     goQuota?: GoQuotaAssessment;
     chatgptQuota?: ChatGptQuotaAssessment;
+    freeRadar?: readonly FreeRadarEntry[];
+    paygApproved?: boolean;
     fetchImpl?: typeof fetch;
     observe?: (decision: RouteDecision) => void;
   } = {},
@@ -272,7 +284,10 @@ export async function resolveGuardedModelRoute(
   if (model.startsWith('openai/') && chatgptQuota === undefined) {
     chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, now);
   }
-  const decision = routeGodModel(god, model, { phase: opts.phase, now, goQuota, chatgptQuota });
+  const decision = routeGodModel(god, model, {
+    phase: opts.phase, now, goQuota, chatgptQuota,
+    freeRadar: opts.freeRadar, paygApproved: opts.paygApproved,
+  });
   if (decision) recordDecision(decision, opts.observe);
   return decision;
 }
@@ -287,6 +302,8 @@ export async function guardedModelForGodWithQuota(
     now?: number;
     goQuota?: GoQuotaAssessment;
     chatgptQuota?: ChatGptQuotaAssessment;
+    freeRadar?: readonly FreeRadarEntry[];
+    paygApproved?: boolean;
     fetchImpl?: typeof fetch;
   } = {},
 ): Promise<string | null> {

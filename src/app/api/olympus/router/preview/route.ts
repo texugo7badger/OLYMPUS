@@ -23,6 +23,7 @@ import { evaluateCurrentBudgetBroker } from '@/lib/budget-broker';
 import { checkCostCaps } from '@/lib/cost-caps';
 import { GO_SAFE_FALLBACKS } from '@/lib/model-strategies';
 import { configuredModelForGod } from '@/lib/agent-model';
+import { readGoQuotaAssessment } from '@/lib/go-quota';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,6 +59,10 @@ export async function GET(req: NextRequest) {
       ? { ok: true, enabled: capVerdict.enabled }
       : { ok: false, reason: capVerdict.reason };
     const candidates = [requested, ...GO_SAFE_FALLBACKS].filter((x): x is string => typeof x === 'string' && x.length > 0);
+    // v0.1.57 — subscription-first preview: fresh live quota evidence decides
+    // whether GO lanes are eligible. Unknown/stale/exhausted parks with a
+    // named cause; no secret ever enters the response.
+    const goQuota = await readGoQuotaAssessment();
     const decision = routeTask({
       god,
       phase,
@@ -78,6 +83,7 @@ export async function GET(req: NextRequest) {
       },
       costCaps,
       knownRejectedLanes: requested && /^opencode-go\/qwen3\.7-plus$/i.test(requested) ? [requested] : [],
+      goQuota,
       now,
     });
 
@@ -92,6 +98,7 @@ export async function GET(req: NextRequest) {
         unknownCount: entitlements.unknown.length,
       },
       burnGuard: { allowed: status.allowed, blockedReason: status.blockedReason, active: status.active, killSwitch: status.killSwitch },
+      quota: { state: goQuota.state, reason: goQuota.reason, checkedAt: goQuota.checkedAt },
       decision,
     }, { headers: NO_CACHE_HEADERS });
   } catch (error) {

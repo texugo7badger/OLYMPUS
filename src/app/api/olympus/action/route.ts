@@ -30,7 +30,9 @@ import { uiReferencesMarkerBlock } from '@/lib/ui-references';
 import { appendDesktopNotify, notifyText, readLanguage } from '@/lib/desktop-notify';
 import { isHibernating } from '@/lib/hibernation';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
-import { guardedModelForGod } from '@/lib/agent-model';
+import { guardedModelForGodWithQuota } from '@/lib/agent-model';
+import { pinnedModelArgs } from '@/lib/model-pinning';
+import { quotaParkInfo } from '@/lib/quota-stop';
 import { publishVisibleStage } from '@/lib/visible-thinking-store';
 import { refreshMissionBenchmarks } from '@/lib/mission-benchmarks';
 import { projectModelForGod } from '@/lib/project-strategies';
@@ -1135,53 +1137,12 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         });
       }, 45_000);
 
-      // W-N LANE-PROBE: one token asked of the lane the TURN will use BEFORE
-      // the real turn posts — fire-and-forget (zero latency added to a healthy
-      // lane); a lane that cannot answer "ping" in the probe window gets
-      // named in seconds, not discovered after the ceiling. v0.1.0: the probe
-      // is ADVISORY. A raw probe refusal never aborts a turn whose guarded
-      // model is a different, live lane (the false "GO auth disconnect").
-      const probeAgent = opts.agent ?? 'apollo';
-      const probeModel = guardedModelForGod(probeAgent, costModel ?? resolveBurnModelForGod(probeAgent)) ?? undefined;
-      void probeLane({ agent: probeAgent, model: probeModel }).then((r) => {
-        if (closed || !r) return;
-        if (!r.ok) {
-          const err = String(r.error ?? 'no response');
-          const cls = /auth|credential|401|403/i.test(err) ? 'auth'
-            : /no-route|not found|model unavailable/i.test(err) ? 'no-route'
-            : /429|rate/i.test(err) ? 'rate-limit'
-            : 'timeout';
-          // v0.0.87 — the probe failure is EVIDENCE, not a footnote. Mark the
-          // lane dead (writer refuses unknown classes; timeout is supported)
-          // and name the next healthy lane instead of letting Apollo freeze.
-          try { markLaneDead(r.model, cls, cls === 'rate-limit' || cls === 'timeout' ? 5 * 60_000 : 30 * 60_000, err); } catch {}
-          const roster = laneRosterFor('apollo');
-          const nextLane = laneChain(r.model, roster).filter((id) => id !== r.model)[0] ?? null;
-          const advice = nextLane
-            ? `Next healthy lane: ${nextLane} — this turn already uses the guarded lane when it differs.`
-            : 'No healthy fallback in the roster — open Settings → LLM Strategy.';
-          // AUTH/NO-ROUTE: fail fast ONLY when the probe is authoritative.
-          // A harness-only lane (GO/Zen) answers a raw probe with a class
-          // refusal while the CLI serves it; aborting on that was the false
-          // "GO auth disconnect". The turn's model is already the guarded,
-          // healthy lane.
-          if ((cls === 'auth' || cls === 'no-route') && !r.aliveForUs) {
-            fail(`⚠ Pre-flight: lane ${r.model} is ${cls} (${err}). It was marked dead for retry. ${advice}`);
-            return;
-          }
-          send({
-            type: 'log',
-            msg: cls === 'auth' || cls === 'no-route'
-              ? `⚠ Pre-flight: lane ${r.model} is ${cls} (${err}). Marked dead; the turn continues on ${probeModel ?? 'the guarded lane'}${r.note ? ` (${r.note})` : ''}. ${advice}`
-              : `⚠ Pre-flight: lane ${r.model} did not answer a 1-token probe (${err}; ${r.latencyMs}ms). The turn may be slow. ${advice}`,
-            ts: new Date().toISOString(),
-          });
-        }
-      });
-
       // Issue #35: sessionId lands here once known; fail() may fire before
       // that (startup timeout), so hold it in a pre-declared holder (no TDZ).
       let errSessionId: string | null = null;
+      // v0.1.57 — the guarded lane resolved by the quota gate, held here so
+      // the one-shot fallback pins the SAME lane (never the configured default).
+      let turnModel: string | null = null;
       const fail = (msg: string) => {
         if (closed) return;
         if (errSessionId) {
@@ -1255,12 +1216,20 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
 
       // One-shot fallback: spawn `opencode run --format json` and stream it.
       const fallbackOneShot = (sessionId?: string, attempt: number = 0) => {
+        // v0.1.57 — pin the guarded lane explicitly. A rejected/unverifiable
+        // selection must never continue on the user's configured default lane.
+        const modelArgs = pinnedModelArgs(turnModel);
+        if (!modelArgs) {
+          fail('One-shot blocked: no valid guarded model is available; prompt not sent.');
+          return;
+        }
         // Prepend the authoritative strategy block (same as the warm path) so
         // the model never infers the strategy from model IDs.
         const text = `${buildStrategyContextBlock({ sessionId: opts.conversationId, userText: opts.text })}\n\n${opts.text}`;
         const args = [
           'run', '--format', 'json',
           ...(sessionId ? ['--session', sessionId] : []),
+          ...modelArgs,
           '--agent', opts.agent,
           text,
         ];
@@ -1331,6 +1300,15 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
             return;
           }
           if (code !== 0 && !handler.receivedOutput) {
+            const stderrText = handler.getStderr().trim();
+            // v0.1.57 — a provider quota/429/402 refusal parks with a named
+            // cause: no retry and no further fallback call.
+            const park = quotaParkInfo(stderrText);
+            if (park.park) {
+              send({ type: 'error', msg: `Provider quota parked this turn (${park.reason}); no retry or fallback was attempted.`, ts: new Date().toISOString() });
+              finish(429);
+              return;
+            }
             // #91 (HIGIENIA-2 H3a): the fast-fail retry — a provider-error
             // class on the close (the #107 classification, one-shot-shaped)
             // re-attempts ONCE; anything else stays terminal (honest).
@@ -1342,7 +1320,6 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
                 return;
               }
             }
-            const stderrText = handler.getStderr().trim();
             if (stderrText) send({ type: 'error', msg: `OpenCode failed: ${stderrText.slice(0, 500)}`, ts: new Date().toISOString() });
           }
           finish(code ?? -1);
@@ -1360,6 +1337,81 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
 
       (async () => {
         send({ type: 'action_start', action: opts.meta.action, node: opts.meta.node, cli: opts.meta.cli, ts: new Date().toISOString() });
+
+        // v0.1.57 — SUBSCRIPTION-FIRST QUOTA GATE: resolve the guarded lane
+        // with FRESH live quota evidence before ANY model call (probe, warm
+        // session, one-shot). Unknown/stale/exhausted quota parks the turn
+        // with a named cause; there is no automatic PAYG/BURN fallback.
+        const turnAgent = opts.agent || 'apollo';
+        const turnProject = opts.project ?? opts.intent?.slug ?? getActiveProjectSlug();
+        const projectModel = turnProject ? projectModelForGod(turnProject, turnAgent) : null;
+        let blockedReason: string | null = null;
+        const routedModel = await guardedModelForGodWithQuota(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent), decision => {
+          blockedReason = decision.blocked || !decision.chosen ? decision.reason : null;
+          if (!opts.classification) return;
+          const blocked = decision.blocked || !decision.chosen;
+          const model = /^[\w.-]+\/[\w.-]+$/.test(decision.chosen ?? '') ? decision.chosen : 'configured lane';
+          publishVisibleStage({
+            ...scope, stage:'route', status:blocked ? 'blocked' : 'done', tags:['SOURCE'],
+            summary:blocked ? 'Router found no eligible lane.' : `Router selected ${model}${decision.degradation ? ' (fallback)' : ''}.`,
+            detail:[`Phase: ${decision.phase}`, `Decision: ${decision.reason.split(':')[0]}`],
+          });
+        });
+        if (!routedModel) {
+          const cause = blockedReason ?? 'no-model-configured';
+          send({ type: 'error', msg: `Model routing parked this turn (${cause}); fresh positive subscription quota is required and no pay-as-you-go or configured-default fallback will be used.`, ts: new Date().toISOString() });
+          send({ type: 'action_done', action: opts.meta.action, node: opts.meta.node, code: 429, ts: new Date().toISOString() });
+          try { controller.close(); } catch {}
+          closed = true;
+          return;
+        }
+        turnModel = routedModel;
+
+        // W-N LANE-PROBE: one token asked of the lane the TURN will use BEFORE
+        // the real turn posts — fire-and-forget (zero latency added to a healthy
+        // lane); a lane that cannot answer "ping" in the probe window gets
+        // named in seconds, not discovered after the ceiling. v0.1.0: the probe
+        // is ADVISORY. A raw probe refusal never aborts a turn whose guarded
+        // model is a different, live lane (the false "GO auth disconnect").
+        // v0.1.57: fired only AFTER the quota gate approved the lane, so a
+        // parked turn never spends a probe token.
+        const probeAgent = opts.agent ?? 'apollo';
+        const probeModel = turnModel ?? undefined;
+        void probeLane({ agent: probeAgent, model: probeModel }).then((r) => {
+          if (closed || !r) return;
+          if (!r.ok) {
+            const err = String(r.error ?? 'no response');
+            const cls = /auth|credential|401|403/i.test(err) ? 'auth'
+              : /no-route|not found|model unavailable/i.test(err) ? 'no-route'
+              : /429|rate/i.test(err) ? 'rate-limit'
+              : 'timeout';
+            // v0.0.87 — the probe failure is EVIDENCE, not a footnote. Mark the
+            // lane dead (writer refuses unknown classes; timeout is supported)
+            // and name the next healthy lane instead of letting Apollo freeze.
+            try { markLaneDead(r.model, cls, cls === 'rate-limit' || cls === 'timeout' ? 5 * 60_000 : 30 * 60_000, err); } catch {}
+            const roster = laneRosterFor('apollo');
+            const nextLane = laneChain(r.model, roster).filter((id) => id !== r.model)[0] ?? null;
+            const advice = nextLane
+              ? `Next healthy lane: ${nextLane} — this turn already uses the guarded lane when it differs.`
+              : 'No healthy fallback in the roster — open Settings → LLM Strategy.';
+            // AUTH/NO-ROUTE: fail fast ONLY when the probe is authoritative.
+            // A harness-only lane (GO/Zen) answers a raw probe with a class
+            // refusal while the CLI serves it; aborting on that was the false
+            // "GO auth disconnect". The turn's model is already the guarded,
+            // healthy lane.
+            if ((cls === 'auth' || cls === 'no-route') && !r.aliveForUs) {
+              fail(`⚠ Pre-flight: lane ${r.model} is ${cls} (${err}). It was marked dead for retry. ${advice}`);
+              return;
+            }
+            send({
+              type: 'log',
+              msg: cls === 'auth' || cls === 'no-route'
+                ? `⚠ Pre-flight: lane ${r.model} is ${cls} (${err}). Marked dead; the turn continues on ${probeModel ?? 'the guarded lane'}${r.note ? ` (${r.note})` : ''}. ${advice}`
+                : `⚠ Pre-flight: lane ${r.model} did not answer a 1-token probe (${err}; ${r.latencyMs}ms). The turn may be slow. ${advice}`,
+              ts: new Date().toISOString(),
+            });
+          }
+        });
 
         // Emit classification immediately after action_start — first thing the
         // user sees in the 66s window (R-A).
@@ -1430,7 +1482,6 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // W-T PLAN-FRESHNESS: the turn's start — the walk uses it to tell a
         // plan the turn WROTE from a stale one the turn only echoed about.
         const turnStartedAt = Date.now();
-        const turnAgent = opts.agent || 'apollo';
         // v0.0.97 — ALWAYS pin the session model to the model for THIS god.
         // The old code left the session on the previous god's model; after an
         // Athena/qwen turn, Apollo kept riding the dead qwen lane. A known
@@ -1441,18 +1492,8 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // v0.1.27 — the explicit tab project is first; intent (intake or
         // conversation memory) is second; the global pointer is last, only
         // for legacy callers with no project at all.
-        const turnProject = opts.project ?? opts.intent?.slug ?? getActiveProjectSlug();
-        const projectModel = turnProject ? projectModelForGod(turnProject, turnAgent) : null;
-        const turnModel = guardedModelForGod(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent), decision => {
-          if (!opts.classification) return;
-          const blocked = decision.blocked || !decision.chosen;
-          const model = /^[\w.-]+\/[\w.-]+$/.test(decision.chosen ?? '') ? decision.chosen : 'configured lane';
-          publishVisibleStage({
-            ...scope, stage:'route', status:blocked ? 'blocked' : 'done', tags:['SOURCE'],
-            summary:blocked ? 'Router found no eligible lane.' : `Router selected ${model}${decision.degradation ? ' (fallback)' : ''}.`,
-            detail:[`Phase: ${decision.phase}`, `Decision: ${decision.reason.split(':')[0]}`],
-          });
-        });
+        // v0.1.57 — turnModel/turnProject/projectModel were already resolved
+        // by the subscription-first quota gate at the top of this turn.
         const result = await runWarmMessage({
           sessionId,
           text: opts.text,
@@ -1629,11 +1670,24 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         //    message was never posted → safe one-shot fallback (context
         //    retained via --session). API/provider errors are surfaced as-is.
         if (!result.receivedEvents && !result.postStarted) {
+          // v0.1.57 — quota/429/402 refusal parks here: no one-shot fallback.
+          const park = quotaParkInfo(result.error);
+          if (park.park) {
+            send({ type: 'error', msg: `Provider quota parked this turn (${park.reason}); no retry or fallback was attempted.`, ts: new Date().toISOString() });
+            finish(429);
+            return;
+          }
           send({ type: 'log', msg: `Warm session interrupted (${result.error || 'error'}) — retrying once via one-shot run.`, ts: new Date().toISOString() });
           fallbackOneShot(sessionId);
           return;
         }
         if (result.error && result.error !== 'aborted') {
+          const park = quotaParkInfo(result.error);
+          if (park.park) {
+            send({ type: 'error', msg: `Provider quota parked this turn (${park.reason}); no retry or fallback was attempted.`, ts: new Date().toISOString() });
+            finish(429);
+            return;
+          }
           fail(`OpenCode run failed: ${result.error}`);
           return;
         }

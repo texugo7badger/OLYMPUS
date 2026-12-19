@@ -786,8 +786,13 @@ export async function runWarmHop(opts: {
   firstByteMs: number;
   silenceMs: number;
   onNotice?: (msg: string) => void;
+  /** v0.1.57 — campaign-wide provider quota stop (checked before any prompt). */
+  shouldStopForQuota?: () => boolean;
 }): Promise<WarmHopResult> {
   const server = await ensureHopServer(opts.laneRoot);
+  if (opts.shouldStopForQuota?.()) {
+    return { code: 1, stdout: '', stderr: 'campaign stopped for provider quota before the warm turn', transport: 'warm', sessionId: null };
+  }
   server.lastUsed = Date.now();
   server.activeTurns += 1;
   touchHopServer(server.child.pid, { activeTurns: server.activeTurns });
@@ -823,6 +828,12 @@ export async function runWarmHop(opts: {
         throw new WarmTransportUnavailable(`select model ${opts.model} failed: HTTP ${modelRes.status} ${modelRes.text.slice(0, 200)}`);
       }
     }
+  }
+
+  // v0.1.57 — session and model setup can await while another hop hits quota.
+  // Do not issue this hop's prompt once that campaign-wide stop is known.
+  if (opts.shouldStopForQuota?.()) {
+    return { code: 1, stdout: '', stderr: 'campaign stopped for provider quota before the warm prompt', transport: 'warm', sessionId };
   }
 
   // 2) SSE watch (first-byte, silence, errors, permissions)
@@ -929,7 +940,7 @@ export async function runWarmHop(opts: {
       : { parts: [{ type: 'text', text: opts.text }], agent: opts.agent, ...(modelRef ? { model: modelRef } : {}) };
     let dialect: 'text' | 'wrapped' = 'text';
     let res = await httpRequest(server.port, server.password, 'POST', promptPath(server, sessionId), body(dialect), opts.timeoutMs);
-    if (server.protocol === 'v2' && res.status === 400 && /Missing key[\s\S]{0,80}\["(prompt|text)"\]/.test(res.text)) {
+    if (server.protocol === 'v2' && !opts.shouldStopForQuota?.() && res.status === 400 && /Missing key[\s\S]{0,80}\["(prompt|text)"\]/.test(res.text)) {
       dialect = dialect === 'text' ? 'wrapped' : 'text';
       res = await httpRequest(server.port, server.password, 'POST', promptPath(server, sessionId), body(dialect), opts.timeoutMs);
     }
