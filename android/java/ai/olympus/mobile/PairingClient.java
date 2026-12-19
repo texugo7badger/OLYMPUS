@@ -1,0 +1,132 @@
+package ai.olympus.mobile;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
+
+/**
+ * Redeems a one-use HTTPS pairing link (https://host/m#pair=CODE) against
+ * POST /api/olympus/mobile/session. Plain HTTP links are refused; the desktop
+ * session token is never handled by the app.
+ */
+final class PairingClient {
+    static final class Result {
+        final boolean ok;
+        final String origin;
+        final String credential;
+        final String error;
+
+        Result(boolean ok, String origin, String credential, String error) {
+            this.ok = ok;
+            this.origin = origin;
+            this.credential = credential;
+            this.error = error;
+        }
+    }
+
+    private static final Pattern CODE = Pattern.compile("^[A-Za-z0-9_-]{43}$");
+    private static final Pattern CREDENTIAL = Pattern.compile("^oly_device_[A-Za-z0-9_-]{43}$");
+
+    private static Result fail(String error) {
+        return new Result(false, null, null, error);
+    }
+
+    static Result redeem(String pairingUrl, String deviceName) {
+        HttpURLConnection connection = null;
+        try {
+            if (pairingUrl == null || pairingUrl.trim().isEmpty()) {
+                return fail("Paste the pairing link from OLYMPUS desktop.");
+            }
+            URL parsed = new URL(pairingUrl.trim());
+            if (!"https".equalsIgnoreCase(parsed.getProtocol())) {
+                return fail("Pairing requires an HTTPS link from OLYMPUS (start the HTTPS tunnel on the desktop).");
+            }
+            if (parsed.getUserInfo() != null) return fail("Invalid pairing link.");
+            String host = parsed.getHost();
+            if (host == null || host.isEmpty()) return fail("Invalid pairing link.");
+            int port = parsed.getPort();
+            String origin = "https://" + host.toLowerCase() + (port > 0 ? ":" + port : "");
+
+            String fragment = parsed.getRef();
+            String code = null;
+            if (fragment != null) {
+                for (String part : fragment.split("&")) {
+                    int eq = part.indexOf('=');
+                    if (eq > 0 && "pair".equals(part.substring(0, eq))) {
+                        code = part.substring(eq + 1);
+                        break;
+                    }
+                }
+            }
+            if (code == null || !CODE.matcher(code).matches()) {
+                return fail("The link is missing a valid one-use pairing code (#pair=…).");
+            }
+
+            URL endpoint = new URL(origin + "/api/olympus/mobile/session");
+            connection = (HttpURLConnection) endpoint.openConnection();
+            if (!(connection instanceof javax.net.ssl.HttpsURLConnection)) {
+                return fail("Pairing requires HTTPS.");
+            }
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(12000);
+            connection.setReadTimeout(12000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Origin", origin);
+            connection.setRequestProperty("Cache-Control", "no-store");
+
+            JSONObject payload = new JSONObject();
+            payload.put("code", code);
+            String name = deviceName == null ? "" : deviceName.trim();
+            payload.put("deviceName", name.isEmpty() ? "Android device" : name);
+            byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
+            OutputStream out = connection.getOutputStream();
+            try {
+                out.write(body);
+            } finally {
+                out.close();
+            }
+
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+            StringBuilder text = new StringBuilder();
+            if (stream != null) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+                try {
+                    String line;
+                    while ((line = reader.readLine()) != null) text.append(line);
+                } finally {
+                    reader.close();
+                }
+            }
+            if (status != 200) {
+                if (status == 403) return fail("The server rejected this pairing origin. Use the HTTPS tunnel link from OLYMPUS desktop.");
+                if (status == 429) return fail("Too many pairing attempts. Try again shortly.");
+                return fail("Pairing failed (HTTP " + status + "). Generate a fresh QR code and try again.");
+            }
+            JSONObject json = new JSONObject(text.toString());
+            if (!json.optBoolean("ok", false)) {
+                return fail("Pairing code is invalid, expired, or already used.");
+            }
+            String credential = json.optString("credential", "");
+            if (!CREDENTIAL.matcher(credential).matches()) {
+                return fail("The server returned an invalid credential.");
+            }
+            return new Result(true, origin, credential, null);
+        } catch (Exception e) {
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            return fail("Could not reach OLYMPUS: " + message);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+}

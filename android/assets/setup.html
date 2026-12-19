@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>OLYMPUS — Pair device</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0A0E16; color: #E8E4DC; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 20px 40px; max-width: 520px; margin: 0 auto; }
+    .mark { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(212, 165, 116, 0.4); display: flex; align-items: center; justify-content: center; color: #D4A574; font-weight: 600; letter-spacing: 0.2em; margin: 0 auto 16px; }
+    h1 { text-align: center; font-size: 20px; letter-spacing: 0.18em; margin: 0; font-weight: 600; }
+    .sub { text-align: center; color: #9AA0AA; font-size: 12px; line-height: 1.6; margin: 10px 0 24px; }
+    label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #9AA0AA; margin-bottom: 8px; }
+    textarea { width: 100%; min-height: 96px; resize: vertical; border-radius: 12px; border: 1px solid rgba(212, 165, 116, 0.25); background: #111827; color: #E8E4DC; padding: 12px; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+    textarea:focus { border-color: rgba(212, 165, 116, 0.7); }
+    button { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 14px; font-weight: 600; margin-top: 12px; }
+    button.primary { background: #D4A574; color: #0A0E16; }
+    button.secondary { background: transparent; color: #9AA0AA; border: 1px solid rgba(154, 160, 170, 0.25); font-weight: 500; }
+    button:disabled { opacity: 0.5; }
+    #message { margin-top: 16px; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.55; display: none; }
+    #message.warn { display: block; background: rgba(212, 165, 116, 0.1); border: 1px solid rgba(212, 165, 116, 0.35); color: #E8C9A0; }
+    #message.err { display: block; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+    #message.info { display: block; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.3); color: #86EFAC; }
+    .steps { margin: 18px 0 0; padding: 0; list-style: none; color: #9AA0AA; font-size: 12px; line-height: 1.7; }
+    .steps li { padding-left: 18px; position: relative; margin-bottom: 6px; }
+    .steps li::before { content: "›"; position: absolute; left: 0; color: #D4A574; }
+    .foot { margin-top: 22px; color: #6B7280; font-size: 11px; line-height: 1.6; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">O</div>
+    <h1>OLYMPUS</h1>
+    <p class="sub">Pair this Android device with your own OLYMPUS host over HTTPS. The QR/link carries a one-use code; this app stores only a scoped, revocable device credential encrypted by Android Keystore.</p>
+
+    <label for="link">HTTPS pairing link</label>
+    <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://your-olympus-host/m#pair=…"></textarea>
+    <button class="primary" id="pairBtn" type="button" onclick="pair()">Pair device</button>
+    <button class="secondary" id="disconnectBtn" type="button" onclick="disconnect()">Disconnect this device</button>
+
+    <div id="message" role="status"></div>
+
+    <ul class="steps">
+      <li>On the desktop, open OLYMPUS → Mobile companion and start the HTTPS tunnel.</li>
+      <li>Copy the HTTPS pairing link shown with the QR code.</li>
+      <li>Paste it above and tap Pair device.</li>
+    </ul>
+    <p class="foot">Cleartext HTTP is refused. The desktop session token is never stored on this device.</p>
+  </main>
+  <script>
+    (function () {
+      var msg = document.getElementById('message');
+      var pairBtn = document.getElementById('pairBtn');
+      function setMessage(text, kind) {
+        if (!text) { msg.className = ''; msg.textContent = ''; return; }
+        msg.className = kind || 'warn';
+        msg.textContent = text;
+      }
+      function setBusy(busy) {
+        pairBtn.disabled = !!busy;
+        pairBtn.textContent = busy ? 'Pairing…' : 'Pair device';
+      }
+      window.__olympusSetupMessage = function (text) {
+        if (text) setMessage(text, 'warn');
+      };
+      window.__olympusPairResult = function (raw) {
+        setBusy(false);
+        try {
+          var result = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (result && result.ok) {
+            setMessage('Paired. Opening OLYMPUS…', 'info');
+          } else {
+            setMessage((result && result.error) || 'Pairing failed.', 'err');
+          }
+        } catch (e) {
+          setMessage('Pairing failed.', 'err');
+        }
+      };
+      window.pair = function () {
+        var link = document.getElementById('link').value.trim();
+        if (!link) { setMessage('Paste the HTTPS pairing link from OLYMPUS desktop.', 'warn'); return; }
+        if (!/^https:\/\//i.test(link)) { setMessage('Pairing requires an HTTPS link (start the HTTPS tunnel on the desktop).', 'err'); return; }
+        if (!window.OlympusApp || typeof window.OlympusApp.redeem !== 'function') {
+          setMessage('Native pairing bridge is unavailable.', 'err');
+          return;
+        }
+        setBusy(true);
+        setMessage('Redeeming the one-use pairing code over HTTPS…', 'info');
+        window.OlympusApp.redeem(link);
+      };
+      window.disconnect = function () {
+        if (window.OlympusApp && typeof window.OlympusApp.disconnect === 'function') {
+          window.OlympusApp.disconnect();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

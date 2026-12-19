@@ -3,6 +3,14 @@ import { requireAuth } from '@/lib/auth';
 
 export const config = { matcher: '/api/:path*' };
 
+function isLoopbackHostHeader(host: string | undefined): boolean {
+  const raw = (host || '').trim().toLowerCase();
+  if (!raw) return false;
+  const name = raw.startsWith('[') ? raw.slice(0, raw.indexOf(']') + 1) : raw.split(':')[0];
+  const bare = name.replace(/^\[/, '').replace(/\]$/, '');
+  return bare === 'localhost' || bare === '127.0.0.1' || bare === '::1' || bare.startsWith('127.');
+}
+
 function isSameOrigin(request: NextRequest): boolean {
   const site = request.headers.get('sec-fetch-site');
   if (site === 'same-site' || site === 'cross-site') return false;
@@ -10,8 +18,19 @@ function isSameOrigin(request: NextRequest): boolean {
   if (!origin) return true;
   try {
     const url = new URL(origin);
-    return (url.protocol === 'http:' || url.protocol === 'https:')
-      && url.host === request.headers.get('host')?.trim().toLowerCase();
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    const host = request.headers.get('host')?.trim().toLowerCase();
+    if (host && url.host === host) return true;
+    // v0.1.57 — tunnel mode: cloudflared terminates TLS and forwards to the
+    // loopback listener with x-forwarded-proto/https + x-forwarded-host. A
+    // same-origin phone request names the public HTTPS host in Origin while
+    // Host may still be the loopback address.
+    const forwardedProto = (request.headers.get('x-forwarded-proto') || '').trim().toLowerCase();
+    const forwardedHost = (request.headers.get('x-forwarded-host') || '').trim().toLowerCase();
+    if (forwardedProto === 'https' && forwardedHost && url.protocol === 'https:' && url.host === forwardedHost) {
+      return isLoopbackHostHeader(host);
+    }
+    return false;
   } catch {
     return false;
   }

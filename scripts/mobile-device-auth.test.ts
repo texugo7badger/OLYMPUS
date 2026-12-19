@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NextRequest } from 'next/server';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-mobile-auth-'));
@@ -87,6 +88,26 @@ try {
   // A revoked device is rejected immediately.
   store.revokeDevice(paired.device.id, Date.now());
   assert.equal(requireAuth(request(`${origin}/api/olympus/projects`, 'GET', paired.credential))?.status, 401, 'revoked device rejected');
+
+  // Tunnel proxy: cloudflared forwards the public HTTPS host to the loopback
+  // listener; same-origin pairing POST must reach the handler, foreign origins
+  // stay forbidden.
+  const { proxy } = await import(`${root}/src/proxy.ts`);
+  fs.writeFileSync(path.join(home, 'network-mode'), 'tunnel\n', { mode: 0o600 });
+  const proxied = (originHeader: string) => proxy(new NextRequest('http://127.0.0.1:3737/api/olympus/mobile/session', {
+    method: 'POST',
+    headers: {
+      host: '127.0.0.1:3737',
+      'x-forwarded-proto': 'https',
+      'x-forwarded-host': 'companion.example.org',
+      origin: originHeader,
+    },
+  })).status;
+  assert.equal(proxied('https://companion.example.org'), 200, 'tunnel same-origin pairing POST passes the proxy');
+  assert.equal(proxied('https://attacker.example'), 403, 'tunnel foreign origin is forbidden');
+  assert.equal(proxy(new NextRequest('http://127.0.0.1:3737/api/olympus/health', {
+    headers: { host: '127.0.0.1:3737', 'x-forwarded-proto': 'https', 'x-forwarded-host': 'companion.example.org' },
+  })).status, 401, 'tunnel unauthenticated API remains gated');
 } finally {
   fs.rmSync(home, { recursive: true, force: true });
 }
