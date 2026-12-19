@@ -17,6 +17,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { assertAsarIntegrity } = require('./lib/asar-integrity.cjs');
 
 function countFiles(dir) {
   let n = 0;
@@ -38,6 +39,9 @@ module.exports = async function afterPack(context) {
   const appOutDir = context.appOutDir;
   const src = path.join(projectDir, '.next', 'standalone');
   const dst = path.join(appOutDir, 'resources', 'next-standalone');
+
+  const checked = assertAsarIntegrity(path.join(appOutDir, 'resources', 'app.asar'));
+  console.log(`[after-pack] ASAR integrity verified: ${checked.packed} packed + ${checked.unpacked} unpacked files`);
 
   if (!fs.existsSync(src)) {
     throw new Error(`after-pack: missing ${src} — run \`next build\` first`);

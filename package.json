@@ -175,6 +175,7 @@
     "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
+    "@electron/asar": "3.4.1",
     "@electron/rebuild": "^4.2.1",
     "@fission-ai/openspec": "^1.16.0",
     "@opencode-ai/plugin": "^1.19.6",
