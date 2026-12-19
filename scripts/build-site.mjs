@@ -153,7 +153,6 @@ for (const [from, to] of [
   ['landing/texugo.js', 'texugo.js'],
   ['landing/texugo-icon.svg', 'texugo-icon.svg'],
   ['landing/i18n.js', 'i18n.js'],
-  ['landing/qr.js', 'qr.js'],
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
   ['public/releases.json', 'releases.json'],

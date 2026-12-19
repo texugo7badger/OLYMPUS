@@ -110,7 +110,7 @@ section{position:relative;z-index:1;padding:96px 0;scroll-margin-top:76px}
 .os-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}.os-tabs button{border:1px solid var(--ln);background:transparent;color:var(--dim);border-radius:8px;padding:7px 12px;font:500 11.5px var(--mono)}.os-tabs button.on{border-color:rgba(212,165,116,.55);color:var(--gold2);background:rgba(212,165,116,.08)}
 .os-panel{display:none}.os-panel.on{display:block}
 .step{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:16px;padding:15px 0;border-top:1px solid var(--ln)}.step:first-child{border-top:0;padding-top:0}.step .sn{font:600 10px var(--mono);color:var(--fa);padding-top:3px}.step h4{font-size:14px;font-weight:600;margin-bottom:4px}.step p{font-size:12.5px;color:var(--dim)}
-.cmd{margin-top:10px;display:flex;align-items:center;gap:8px;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;overflow:auto}.cmd code{font:500 11px var(--mono);color:var(--gold2);white-space:nowrap}.copy{margin-inline-start:auto;border:1px solid var(--ln2);background:transparent;color:var(--fa);border-radius:6px;padding:4px 7px;font:500 10px var(--mono);cursor:pointer}.copy:hover{color:var(--gold2);border-color:rgba(212,165,116,.5)}
+.cmd{margin-top:10px;display:flex;align-items:center;gap:8px;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;overflow:hidden}.cmd code{font:500 11px var(--mono);color:var(--gold2);white-space:nowrap;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}.copy{margin-inline-start:auto;flex-shrink:0;border:1px solid var(--ln2);background:var(--p);color:var(--fa);border-radius:6px;padding:4px 7px;font:500 10px var(--mono);cursor:pointer;position:relative;z-index:1}.copy:hover{color:var(--gold2);border-color:rgba(212,165,116,.5)}
 .note{font-size:11.5px;color:var(--fa);border-inline-start:1px solid var(--ln2);padding-inline-start:12px;margin-top:16px}
 .install-visual .iv{width:100%;height:auto;display:block;border:1px solid var(--ln);border-radius:12px;background:var(--p)}
 .release{margin-top:16px;border:1px solid var(--ln);border-radius:12px;padding:16px;background:var(--p)}.release h3{font-size:14px;font-weight:600;margin:6px 0}.release p{font-size:12px;color:var(--dim)}.release .rl{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;align-items:center}.release .rl a{font-size:12px;color:var(--gold2);text-decoration:underline;text-underline-offset:3px}
@@ -198,16 +198,6 @@ html[dir="rtl"] .hero .hg{direction:rtl}
 .mcard .cmd code{white-space:normal;word-break:break-all}
 .mcard .sha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 10px var(--mono);color:var(--fa);margin-top:2px}
 .mcard .sha code{color:var(--dim);word-break:break-all}
-.qr-box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:4px}
-#web-qr{width:168px;height:168px;border:1px solid var(--ln);border-radius:12px;background:#fff;display:block}
-.qr-side{display:flex;flex-direction:column;gap:8px}
-.qr-side label{font:500 10.5px var(--mono);color:var(--fa)}
-#pair-link{width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);padding:9px 10px;font:500 11px var(--mono);outline:none}
-#pair-link:focus-visible{border-color:var(--gold)}
-.qr-actions{display:flex;gap:8px;flex-wrap:wrap}
-#qr-note{min-height:2.8em}
-#qr-note.err{color:var(--cor);border-inline-start-color:var(--cor)}
-#qr-note.ok{color:var(--grn);border-inline-start-color:var(--grn)}
 .more-cta{padding:72px 0 24px;text-align:center}
 .more-cta .eyebrow{margin-bottom:10px}
 .more-cta h2{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.02em;margin-bottom:12px}
@@ -227,7 +217,7 @@ html[dir="rtl"] .hero .hg{direction:rtl}
 .ex-road li b{color:var(--gold2);font-family:var(--mono);font-weight:600;margin-inline-end:6px}
 .ex-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
 @media (max-width:900px){.mobile-grid{grid-template-columns:1fr}#explore .ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.qr-box{grid-template-columns:1fr}#web-qr{width:200px;height:200px}#explore .ex-grid{grid-template-columns:1fr}}
+@media (max-width:620px){#explore .ex-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ex-card{transition:none;opacity:1;transform:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OLYMPUS","url":"https://olympus.7badger.com/","logo":"https://olympus.7badger.com/icon-512.png?v=4","image":"https://olympus.7badger.com/og.png?v=4","description":"OLYMPUS turns human intent into verified execution — inside a budget. Ten gods plan, dispatch and prove the work.","applicationCategory":"DeveloperApplication","operatingSystem":"Linux x86_64","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","sameAs":["https://github.com/texugo7badger/OLYMPUS"]}</script>
@@ -327,17 +317,6 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <div class="eyebrow" data-i18n="mob_web_eyebrow">Web connect · no install</div>
 <h3 data-i18n="mob_web_title">Open OLYMPUS in any phone browser</h3>
 <p data-i18n="mob_web_body">No Android? Don't want an app? In OLYMPUS desktop open Mobile companion and start the HTTPS tunnel, then scan its QR code with the phone camera. The web companion opens at /m as a PWA — same pairing, same scoped credential, revocable from the desktop.</p>
-<div class="qr-box">
-<canvas id="web-qr" width="220" height="220" role="img" aria-label="Web connect QR code"></canvas>
-<div class="qr-side">
-<label for="pair-link" data-i18n="mob_web_paste">Or paste a pairing link to generate a QR for another device</label>
-<input id="pair-link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://your-olympus-host/m#pair=…" />
-<div class="qr-actions">
-<button class="btn sm" type="button" id="qr-make" data-i18n="mob_web_make">Generate QR</button>
-<button class="btn sm" type="button" id="qr-clear" data-i18n="mob_web_clear">Clear</button>
-</div>
-<p id="qr-note" class="note" aria-live="polite" data-i18n="mob_web_hint">The QR is generated locally in this page — the link never leaves your browser. One-use #pair= links expire in five minutes.</p>
-</div>
 </div>
 <div class="cmd"><code>OLYMPUS desktop → Mobile companion → start HTTPS tunnel</code></div>
 </article>
@@ -470,7 +449,6 @@ html.chat-open .texugo-canvas { opacity: 0 !important; }
 <div class="pa"><a href="/privacy/" data-i18n="priv_more">Read the policy</a><button type="button" id="consent" data-i18n="priv_accept">Got it</button></div>
 </div>
 <noscript><style>#loader,#privacy{display:none}</style></noscript>
-<script src="/qr.js"></script>
 <script src="/i18n.js"></script>
 <script>
 (()=>{const l=document.getElementById('loader');const done=()=>{if(!l||l.classList.contains('done'))return;l.classList.add('done');setTimeout(()=>l.remove(),700)};if(document.readyState==='complete')done();else addEventListener('load',done,{once:true});setTimeout(done,2800);
@@ -518,17 +496,6 @@ cont?.addEventListener('click',()=>{setExplore(true,true);try{history.replaceSta
 collapse?.addEventListener('click',()=>{setExplore(false);document.getElementById('more')?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
 try{if(location.hash==='#explore'||new URLSearchParams(location.search).get('full')==='1')setExplore(true,false)}catch(e){}
 
-const qrCanvas=document.getElementById('web-qr'),qrInput=document.getElementById('pair-link'),qrMake=document.getElementById('qr-make'),qrClear=document.getElementById('qr-clear'),qrNote=document.getElementById('qr-note');
-const tr=k=>{try{return window.OLY_I18N?window.OLY_I18N.t(k):k}catch(e){return k}};
-function qrMessage(kind,key){if(!qrNote)return;qrNote.removeAttribute('data-i18n');qrNote.className='note'+(kind?' '+kind:'');qrNote.textContent=tr(key);}
-function drawPlaceholder(){if(!qrCanvas||!qrCanvas.getContext)return;const ctx=qrCanvas.getContext('2d');if(!ctx)return;const w=qrCanvas.width,h=qrCanvas.height;ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#D4A574';ctx.lineWidth=6;ctx.setLineDash([14,10]);ctx.strokeRect(12,12,w-24,h-24);ctx.setLineDash([]);ctx.fillStyle='#080B12';ctx.textAlign='center';ctx.font='600 20px ui-monospace,Menlo,monospace';ctx.fillText('OLYMPUS',w/2,h/2-6);ctx.font='500 11px ui-monospace,Menlo,monospace';ctx.fillStyle='#6B7280';ctx.fillText('WEB CONNECT QR',w/2,h/2+18);}
-function drawQR(text){if(!qrCanvas||!window.OLY_QR)return false;try{window.OLY_QR.renderToCanvas(qrCanvas,text,{size:220,margin:3,dark:'#080B12',light:'#FFFFFF'});return true}catch(e){return false}}
-function validPairLink(value){try{const u=new URL(value);if(!/^https?:$/.test(u.protocol))return false;if(!/(^|\/)m\/?$/.test(u.pathname)&&u.pathname!=='/m/widget')return false;const h=u.hash.replace(/^#/,'');if(!h)return false;const params=new URLSearchParams(h);const code=params.get('pair')||params.get('t')||'';return code.length>=24}catch(e){return false}}
-function generate(){const value=(qrInput?.value||'').trim();if(!value){drawPlaceholder();qrMessage('','mob_web_hint');return}if(!validPairLink(value)){qrMessage('err','mob_web_invalid');return}if(!drawQR(value)){qrMessage('err','mob_web_toolong');return}qrMessage('ok','mob_web_ready')}
-qrMake?.addEventListener('click',generate);
-qrInput?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate()}});
-qrClear?.addEventListener('click',()=>{if(qrInput)qrInput.value='';drawPlaceholder();qrMessage('','mob_web_hint')});
-drawPlaceholder();
 })();
 </script>
 <canvas class="texugo-canvas" data-texugo-canvas aria-hidden="true"></canvas>
