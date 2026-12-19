@@ -60,6 +60,7 @@
     "preview-share.test.mjs",
     "privacy-detector-mask.test.mjs",
     "provider-entitlement.test.mjs",
+    "quota-stop.test.mjs",
     "repo-privacy.test.mjs",
     "resonance-index.test.mjs",
     "retrieval-bus.test.mjs",
@@ -203,8 +204,8 @@
   ],
   "local": [],
   "count": {
-    "total": 105,
-    "public": 75,
+    "total": 106,
+    "public": 76,
     "trackedLocal": 30,
     "local": 0
   }

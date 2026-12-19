@@ -49,7 +49,11 @@ expect('F-2b: a campaign-budget park is its own class (fresh window, not a provi
 expect('F-3: the telemetry row carries the error, the class and the failed check', /error: String\(r\.error \?\? ''\)\.slice\(0, 2_000\)/.test(walker) && /errorClass: r\.errorClass \?\? classifyDispatchFailure\(r\)/.test(walker) && /failedCheck: extra\.failedCheck/.test(walker), 'grey row');
 expect('F-4: the park reason names the class (never bare dispatch-failed)', /parkHop\(next, `dispatch-failed:\$\{failureClass\}`/.test(walker) && /parkHop\(next, 'script-failed', result\.error\)/.test(walker), 'bare bucket');
 expect('F-5: a failing script is traced and names its first command', /set -x\\n\$\{command\}/.test(walker) && /script exit \$\{code\} — \$\{firstLine\}/.test(walker) && /script-timeout \(\$\{timeoutMs\}ms\) — \$\{firstLine\}/.test(walker), 'silent exit 1');
-expect('F-6: a lane marked dead is refused before any retry (and at attempt 0)', /if \(!isLaneAvailable\(lane\)\)/.test(walker) && /failing over instead of dispatching on it/.test(walker), 'no lane health check');
+const attemptLane = walker.slice(walker.indexOf('async function attemptLane('), walker.indexOf('export const spawnHopDispatcher'));
+const attemptLoop = attemptLane.indexOf('for (let attempt = 0;');
+const healthCheck = attemptLane.indexOf('!isLaneAvailable(lane, health)');
+const transportRun = attemptLane.indexOf('await ctx.transport.run(');
+expect('F-6: a lane marked dead is refused before any retry (and at attempt 0)', attemptLoop >= 0 && healthCheck > attemptLoop && transportRun > healthCheck && /kind: 'lane-dead'/.test(attemptLane) && /isQuotaLane\(entry\).*quotaLaneStop/.test(attemptLane), 'no lane health check inside attempt loop');
 expect('F-7: a config change waits for the hop boundary', /cached\.activeTurns \?\? 0\) > 0/.test(warm) && /deferring the respawn to the hop boundary/.test(warm), 'respawn kills an in-flight hop');
 expect('F-8: a partial plan is never called walked', /blocked-dependencies/.test(walker) && /walk-stopped-early/.test(walker) && /pendingAtEnd\.length > 0 && !parkedHop/.test(walker), 'silent partial success');
 expect('F-9: a fixed plan clears the stale quarantine', /plan changed after the last park/.test(walker) && /quarantined\.clear\(\)/.test(walker), 'fixed hop stays quarantined');
@@ -79,7 +83,7 @@ expect('F-12: the dispatcher quarantines a timed-out lane and tries one alternat
 
 const postSrc = src('src/lib/hop-runtime/post-run.ts');
 expect('F-13: only a hop_parked event formats a park (no undefined parks)', /else if \(ev\.type === 'hop_parked'\)/.test(postSrc) && /campaign_end \/ hop_verify \/ future event types are NOT parks/.test(postSrc), 'unknown events still print undefined parks');
-expect('F-14: a lane is health-checked before the FIRST attempt too', /if \(!isLaneAvailable\(lane\)\)/.test(walker), 'attempt 0 can launch on a dead lane');
+expect('F-14: a lane is health-checked before the FIRST attempt too', attemptLoop >= 0 && healthCheck > attemptLoop && transportRun > healthCheck, 'attempt 0 can launch on a dead lane');
 
 console.log(failures === 0 ? '\nhop-failure-class: all green.' : `\nhop-failure-class: ${failures} failure(s).`);
 process.exit(failures === 0 ? 0 : 1);

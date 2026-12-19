@@ -37,6 +37,8 @@ export interface HopTransportRequest {
   firstByteMs: number;
   silenceMs: number;
   onNotice?: (msg: string) => void;
+  /** Stops a not-yet-issued fallback when another hop hits provider quota. */
+  shouldStopForQuota?: () => boolean;
 }
 
 export interface HopTransportResult {
@@ -195,6 +197,7 @@ export class WarmHopTransport implements HopTransport {
       firstByteMs: req.firstByteMs,
       silenceMs: req.silenceMs,
       onNotice: req.onNotice,
+      shouldStopForQuota: req.shouldStopForQuota,
     });
     return { code: r.code, stdout: r.stdout, stderr: r.stderr, transport: 'warm', sessionId: r.sessionId };
   }
@@ -217,12 +220,14 @@ export class AutoTransport implements HopTransport {
       // bounded budget, before the walker parks it.
       const stalled = warm.code === null && /ceiling-kill|hop-first-byte-timeout|SILENT|socket hang up|timed out/i.test(warm.stderr || '');
       if (stalled) {
+        if (req.shouldStopForQuota?.()) return warm;
         req.onNotice?.('warm turn stalled — retrying the same hop on the spawn transport (bounded)');
         return this.spawn.run({ ...req, timeoutMs: Math.min(req.timeoutMs, 10 * 60_000) });
       }
       return warm;
     } catch (e: any) {
       const reason = e instanceof WarmTransportUnavailable ? e.message : (e?.message || String(e));
+      if (req.shouldStopForQuota?.()) return { code: 1, stdout: '', stderr: `campaign stopped for provider quota: ${reason}`, transport: 'warm' };
       req.onNotice?.(`warm transport unavailable — falling back to spawn: ${reason}`);
       return this.spawn.run(req);
     }

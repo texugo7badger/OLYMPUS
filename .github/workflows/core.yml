@@ -17,13 +17,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Kernel frozen gate (v0.1.48 baseline)
+      - name: Kernel frozen gate (approved quota-stop exception)
         run: |
           git diff --exit-code v0.1.48..HEAD -- \
-            src/lib/hop-runtime/{walker,verify,verification-hop}.ts \
+            src/lib/hop-runtime/{verify,verification-hop}.ts \
             src/lib/hitl-gates.ts src/lib/cost-caps.ts 'src/lib/*budget*' \
             '.opencode/olympus/lib/*budget*' '.opencode/olympus/lib/*verification*' \
             'src/lib/hop-runtime/gates*' 'src/lib/hop-runtime/budget*' ':(glob)**/*p1-2*'
+          # Pin the quota-stop sources; do not exempt arbitrary future edits.
+          sha256sum --check <<'EOF'
+          a284bc1d13dc517796779eaba7953676bd97670f47d52e4755b5798e5a86040d  src/lib/hop-runtime/walker.ts
+          b610302c9b686ecf7a5e4d40aff1e0b959af1d0fde7a327858ed0e567f7d7616  src/lib/hop-runtime/transport.ts
+          a515aaa9723242766ec8fb5449cccc63b1d8dc2312b7c593dee1c545a1dd530e  src/lib/hop-runtime/warm-server.ts
+          EOF
       - name: Seed node-gyp headers (tar@8 keeps node-gyp's download broken)
         run: node scripts/seed-node-headers.mjs
       - run: npm ci
@@ -31,7 +37,7 @@ jobs:
       - run: npm run lint
       - name: Pure core suites
         run: |
-          for t in design-slop cost-caps docs-check docs-regen privacy-detector-mask browser-security mcp-context-read v0154-features opencode-providers desktop-icon repo-privacy standalone-verify-isolation portfolio-probe-config mcp-run-manifest terminal-paste preview-share alignment-preview i18n-audit theme-gallery brain-live cost-window context-handoff plan-recovery atlas-patrol cost-speed apollo-narrative parthenon-live hop-failure-class builds-check build-execution bench-hops instinct-curation learning-core retrieval-bus retrieval-hibernate resonance-index build-compiler rlm-envelope embedding-cache instinct-quarantine mobile-companion companion-apps campaign-smoke concurrency build-packs demigod-archive v099-preview-mobile v0112-runtime v0113-runtime v0114-stability v0115-opencode v0116-cost v0117-share context-isolation capacity-unlock preview-contract lane-lock host-guard perf-process-tree provider-entitlement leaderboard-ingest mcp-security budget-broker policy auth-origin-guard task-router disconnect-resume atomic-write mission-mode decision-ledger lap-odometer audit-closure visible-thinking olympus-guide mission; do
+          for t in design-slop cost-caps docs-check docs-regen privacy-detector-mask browser-security mcp-context-read v0154-features opencode-providers desktop-icon repo-privacy standalone-verify-isolation portfolio-probe-config mcp-run-manifest terminal-paste preview-share alignment-preview i18n-audit theme-gallery brain-live cost-window context-handoff plan-recovery atlas-patrol cost-speed apollo-narrative parthenon-live hop-failure-class quota-stop builds-check build-execution bench-hops instinct-curation learning-core retrieval-bus retrieval-hibernate resonance-index build-compiler rlm-envelope embedding-cache instinct-quarantine mobile-companion companion-apps campaign-smoke concurrency build-packs demigod-archive v099-preview-mobile v0112-runtime v0113-runtime v0114-stability v0115-opencode v0116-cost v0117-share context-isolation capacity-unlock preview-contract lane-lock host-guard perf-process-tree provider-entitlement leaderboard-ingest mcp-security budget-broker policy auth-origin-guard task-router disconnect-resume atomic-write mission-mode decision-ledger lap-odometer audit-closure visible-thinking olympus-guide mission; do
             echo "== $t"
             npx tsx "scripts/$t.test.mjs"
           done

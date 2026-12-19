@@ -204,6 +204,7 @@ scripts/*.test.mjs
 !scripts/mcp-context-read.test.mjs
 !scripts/privacy-detector-mask.test.mjs
 !scripts/v0154-features.test.mjs
+!scripts/quota-stop.test.mjs
 
 # ─── Internal development data and plans — NEVER public (golden rule) ───
 # AIME/bench data, machine-local reports and session checkpoints stay on the

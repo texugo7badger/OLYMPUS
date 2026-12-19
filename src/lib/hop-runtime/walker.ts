@@ -270,6 +270,8 @@ export type HopDispatcher = (hop: PlanHop, ctx: {
   /** v0.0.38 — the campaign's wall-clock deadline (ms since epoch). Each
    *  hop's ceiling is clipped to the time that remains. */
   deadlineAt?: number;
+  /** Prevent another provider request after any hop reports quota exhaustion. */
+  shouldStopForQuota?: () => boolean;
 }) => Promise<HopDispatchResult>;
 
 /** The repo root for the arsenal loader — the hop-runtime module's own
@@ -712,6 +714,33 @@ export function isConfigSelectionError(result: { error?: string | null; output?:
   return /agent not found|model not found|no such agent|unknown agent/i.test(text);
 }
 
+/** Quota refusals are campaign stops, never evidence that an artifact is new. */
+function isQuotaRefusal(result: { error?: string | null; errorClass?: string | null }): boolean {
+  return classifyDispatchFailure(result) === 'provider-quota' || /\b429\b/.test(result.error ?? '');
+}
+
+function isQuotaLane(entry: { status: string; error?: string; errorClass?: string } | undefined): boolean {
+  return Boolean(entry && (entry.status === 'quota' || entry.status === 'rate-limit' || isQuotaRefusal(entry)));
+}
+
+function quotaLaneStop(lane: string, retriesAbsorbed = 0): HopDispatchResult {
+  return {
+    ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
+    retriesAbsorbed, exhausted: false,
+    error: `provider quota for lane '${lane}' is not available; no fallback was dispatched`,
+    errorClass: 'provider-quota', lane,
+  };
+}
+
+function quotaCampaignStop(lane?: string, retriesAbsorbed = 0): HopDispatchResult {
+  return {
+    ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
+    retriesAbsorbed, exhausted: false,
+    error: 'campaign stopped after another hop reported provider quota; no further request was dispatched',
+    errorClass: 'provider-quota', lane,
+  };
+}
+
 /**
  * #111: the ceiling-kill classifier — the SMOKE-1 forensics finding
  * (reports/smoke-1/s2/429-forensics.md): the per-hop ceiling's SIGKILL
@@ -833,7 +862,7 @@ type LaneOutcome =
 async function attemptLane(
   lane: string,
   hop: PlanHop,
-  ctx: { laneRoot: string; prompt: string; transport: HopTransport; deadlineAt?: number },
+  ctx: { laneRoot: string; prompt: string; transport: HopTransport; deadlineAt?: number; shouldStopForQuota?: () => boolean },
   retriesAbsorbedStart: number,
 ): Promise<LaneOutcome> {
   const plan = resolveRetryPlan();
@@ -843,11 +872,16 @@ async function attemptLane(
   // R31-09 — the hop runs as its lean variant (no olympus/symphony tools).
   const hopAgent = resolveHopAgentId(hop.god, ctx.laneRoot);
   for (let attempt = 0; ; attempt++) {
+    if (ctx.shouldStopForQuota?.()) return { kind: 'failed', result: quotaCampaignStop(lane, retriesAbsorbed) };
     // v0.0.86 (#333) — a lane marked dead WHILE this hop was in flight must
     // not absorb another full crescendo. Check before every retry and hand the
     // class up so the chain fails over immediately.
-    if (!isLaneAvailable(lane)) {
-      const entry = readLaneHealth().lanes[lane];
+    const health = readLaneHealth().lanes;
+    if (!isLaneAvailable(lane, health)) {
+      const entry = health[lane];
+      // Another in-flight hop may have learned the quota while this one was
+      // waiting to retry. Do not turn that information into a fallback.
+      if (isQuotaLane(entry)) return { kind: 'failed', result: quotaLaneStop(lane, retriesAbsorbed) };
       return {
         kind: 'lane-dead',
         errorClass: entry?.status ?? 'unknown',
@@ -901,6 +935,7 @@ async function attemptLane(
       firstByteMs: resolveHopFirstByteMs(),
       silenceMs: resolveHopSilenceMs(),
       onNotice: (msg) => console.log(`[hop-transport] ${msg}`),
+      shouldStopForQuota: ctx.shouldStopForQuota,
     });
     // #V2-ERRORS: the stdout stream carries the provider's truth. Parse it
     // BEFORE deciding success — an error event with exit 0 is a FAILED run
@@ -922,6 +957,23 @@ async function attemptLane(
           sessionId: parsed.sessionId,
           transport: last.transport,
           retriesAbsorbed, exhausted: false,
+        },
+      };
+    }
+    if (ctx.shouldStopForQuota?.()) return { kind: 'failed', result: quotaCampaignStop(lane, retriesAbsorbed) };
+    // A quota or 429 refusal must not retry this turn or move it to another
+    // lane. The provider's response, not a stale artifact, is the evidence.
+    const raw429 = !parsed.errorText && /(?:^|\n)(?:HTTP(?:\/\d(?:\.\d)?)?\s*)?429\b/i.test(last.stdout);
+    const quotaError = raw429 ? last.stdout.slice(-2000) : errText;
+    if (isQuotaRefusal({ error: quotaError, errorClass: parsed.errorClass })) {
+      markLaneDead(lane, 'provider.quota', parsed.retryAfterMs, quotaError);
+      return {
+        kind: 'failed',
+        result: {
+          ok: false, exitCode: last.code, output: last.stdout.slice(0, 4000),
+          tokensIn: null, tokensOut: null, retriesAbsorbed, exhausted: false,
+          error: quotaError, errorClass: 'provider-quota', retryAfterMs: parsed.retryAfterMs,
+          transport: last.transport, lane,
         },
       };
     }
@@ -990,13 +1042,11 @@ async function attemptLane(
  *
  * #V2-FAILOVER (the AIME specimen, 2026-10-24): the applied lane is tried
  * first — that is the user's strategy and it must win whenever it is alive.
- * A LANE-DEAD provider class (quota / free-limit / no-route / auth) does not
- * park the hop: the lane is recorded dead in lane-health and the SAME hop
- * re-posts on the next healthy lane for that god. Only when every lane in the
- * chain is dead does the hop park — and then it parks NAMING each lane and
- * its cause, never `exit 1`.
+ * A quota refusal parks immediately, without retry or fallback. Other
+ * LANE-DEAD classes retain the existing failover behavior.
  */
 export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
+  if (ctx.shouldStopForQuota?.()) return quotaCampaignStop();
   // v0.0.28 — THE LANE'S OWN CONFIG WINS. resolveGodModelLane() defaulted to
   // the OLYMPUS repo's opencode.json, so a project lane that applied a
   // different strategy still ran the repo's model for every hop. Prefer the
@@ -1031,6 +1081,12 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
     ?? burnLane
     ?? (existsSync(laneConfig) ? resolveGodModelLane(hop.god, laneConfig) : null)
     ?? resolveGodModelLane(hop.god);
+  // The GO router can degrade an exhausted requested lane before returning
+  // its choice. Inspect that lane first so quota never triggers a new model.
+  const requestedHealth = readLaneHealth().lanes;
+  if (resolvedLane && !isLaneAvailable(resolvedLane, requestedHealth) && isQuotaLane(requestedHealth[resolvedLane])) {
+    return quotaLaneStop(resolvedLane);
+  }
   // v0.0.97 — the exact unverified qwen3.7-plus lane is mapped to the
   // verified DeepSeek GO lane no matter which layer resolved it (burn, the
   // lane config, or a manual override). A qwen hop can no longer fail on
@@ -1043,8 +1099,10 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
       error: `no live model lane for god '${hop.god}' in opencode.json — cannot dispatch (reassignment is a table edit, the #106 doctrine)`,
     };
   }
+  const health = readLaneHealth().lanes;
+  if (!isLaneAvailable(applied, health) && isQuotaLane(health[applied])) return quotaLaneStop(applied);
   const roster = laneRosterFor(hop.god);
-  const chain = laneChain(applied, roster);
+  const chain = laneChain(applied, roster, health);
   const deadNotes: string[] = [];
   let retriesAbsorbed = 0;
   // v0.0.24 (#241): one transport per hop chain — auto = warm first, spawn
@@ -1524,13 +1582,20 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
       ? Object.entries(state.parks).filter(([, v]) => v && typeof v === 'object') as Array<[string, HopPark]>
       : [],
   );
+  // A quota park survives both disk preflight and unattended recovery. The
+  // artifact may predate the refused turn; it cannot prove that turn ran.
+  const quotaParks = [...parkMap.values(), ...(priorPark ? [priorPark] : [])]
+    .filter((p) => !completed.has(p.hopId) && plan.hops.some((h) => h.id === p.hopId)
+      && classifyParkReason(p.reason, p.error, p.failureClass ?? p.errorClass) === 'provider-quota');
+  const quotaParkIds = new Set(quotaParks.map((p) => p.hopId));
+  if (quotaParks.length) parkedHop = quotaParks[0];
   // v0.0.84 edit — one bounded retry for the hop that parked last, not the
   // whole quarantine. The overnight auto-resume sets this; a boot/orphan
   // pickup keeps the quarantine intact; a human resume clears it entirely.
-  if (opts.retryParkedHop && state?.parked?.hopId) quarantined.delete(state.parked.hopId);
+  if (opts.retryParkedHop && state?.parked?.hopId && !quotaParkIds.has(state.parked.hopId)) quarantined.delete(state.parked.hopId);
   // v0.0.98 — retry the recoverable dependencies named by the recovery.
   for (const id of opts.retryHopIds ?? []) {
-    if (!id) continue;
+    if (!id || quotaParkIds.has(id)) continue;
     quarantined.delete(id);
     parkMap.delete(id);
   }
@@ -1554,6 +1619,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
       if (stateMtime && planMtime > stateMtime + 1_000) {
         console.log(`[hop-runtime] plan changed after the last park (${new Date(planMtime).toISOString()} > ${new Date(stateMtime).toISOString()}) — clearing ${quarantined.size} stale quarantine(s) so the fixed hop can re-run`);
         quarantined.clear();
+        for (const id of quotaParkIds) quarantined.add(id);
       }
     } catch { /* no plan mtime — keep the quarantine */ }
   }
@@ -1598,6 +1664,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
     preflightChanged = false;
     for (const h of plan.hops) {
       if (completed.has(h.id)) continue;
+      if (quotaParkIds.has(h.id)) continue;
       if (!(h.after ?? []).every((dep) => completed.has(dep))) continue;
       const checks = h.verify?.checks ?? [];
       if (checks.length === 0) continue;
@@ -1686,7 +1753,9 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
   const byId = new Map(plan.hops.map((h) => [h.id, h]));
   const ready = (h: PlanHop) => (h.after ?? []).every((dep) => completed.has(dep));
 
-  let stopped = false;
+  let stopped = quotaParkIds.size > 0
+    && Boolean(opts.keepQuarantine || opts.retryParkedHop || opts.retryHopIds?.length || opts.unattended);
+  let quotaStopped = stopped;
   // v0.0.83 — the user lane. While a chat/mark/voice lease is live, NEW hops
   // wait; the in-flight hop finishes, nothing is lost. The check is bounded by
   // the lease TTL (max 5 min) and the campaign deadline.
@@ -1726,7 +1795,9 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
       kind: 'parked',
       ...(verify ? { verify } : {}),
     };
-    parkedHop = record;
+    // A later in-flight failure cannot hide the quota stop that halted the
+    // campaign. Its own finding remains in parkMap and telemetry.
+    if (parkedHop?.failureClass !== 'provider-quota') parkedHop = record;
     parkMap.set(hop.id, record);
     // v0.0.98-9.1 — the same-hop loop breaker: two failures in the same plan
     // generation block the hop, regardless of how many new campaign ids the
@@ -1741,7 +1812,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
     // The file is per-lane (last park wins) and is safe to read from the UI.
     try {
       writeFileSync(join(laneRoot, '.olympus-park-diagnostics.json'), JSON.stringify({
-        ts: parkedHop.ts,
+        ts: record.ts,
         hopId: hop.id,
         god: hop.god,
         reason,
@@ -2163,15 +2234,29 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
             const hopDeadlineAt = verificationHop && deadlineAt
               ? Math.min(deadlineAt, Date.now() + verificationDeadlineMs(next))
               : deadlineAt;
-            result = next.kind === 'script'
-              ? await runScriptHop(next, laneRoot)
-              : await dispatch(next, { laneRoot, prompt: await composeHopPromptWithRag(next, laneRoot), deadlineAt: hopDeadlineAt });
+            if (next.kind === 'script') {
+              result = await runScriptHop(next, laneRoot);
+            } else {
+              const prompt = await composeHopPromptWithRag(next, laneRoot);
+              result = quotaStopped
+                ? quotaCampaignStop()
+                : await dispatch(next, { laneRoot, prompt, deadlineAt: hopDeadlineAt, shouldStopForQuota: () => quotaStopped });
+            }
           } catch (e) {
             result = {
               ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
               retriesAbsorbed: 0, exhausted: false,
               error: e instanceof Error ? e.message : String(e),
             };
+          }
+          // Stop scheduling as soon as the result is known, before any
+          // asynchronous telemetry lookup can let another hop launch.
+          const quotaFailure = !result.ok && next.kind !== 'script' && isQuotaRefusal(result);
+          if (quotaFailure) {
+            stopped = true;
+            quotaStopped = true;
+            parkHop(next, 'dispatch-failed:provider-quota', result.error, undefined, 'provider-quota');
+            persistState();
           }
           // v0.0.59 — token truth after the turn: a spawn hop can finish with
           // a null token pair when the JSON stream did not carry step totals.
@@ -2199,7 +2284,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
           // the turn never ran; rescuing on pre-existing artifacts marked a
           // hop complete with zero work (AIME r1, 2026-11-01). The transport
           // now respawns and retries on spawn; if it still fails, park named.
-          if (!result.ok && next.kind !== 'script' && !isConfigSelectionError(result)) {
+          if (!result.ok && next.kind !== 'script' && !isConfigSelectionError(result) && !quotaFailure) {
             const rescue = verifyHopDeterministic(next, laneRoot);
             if (rescue.ok) {
               result = { ...result, ok: true, error: `artifact rescue: ${result.error ?? 'dispatch failed after writing the artifacts'}` };
@@ -2226,6 +2311,8 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
               parkHop(next, 'verify-failed', failed?.detail, verify, 'verify');
               telemetryRow(next, result, 'parked-verify-failed', startedAt, { failedCheck: failed?.check ?? null });
             }
+          } else if (quotaFailure) {
+            telemetryRow(next, { ...result, errorClass: 'provider-quota' }, 'parked-dispatch-failed', startedAt);
           } else if (next.kind === 'script') {
             parkHop(next, 'script-failed', result.error);
             telemetryRow(next, result, 'parked-script-failed', startedAt);
