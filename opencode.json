@@ -1290,7 +1290,7 @@
       "enabled": false,
       "command": [
         "node",
-        "/home/texugo/Projects/olympus/scripts/mcp-nakkas.mjs"
+        "/home/texugo/OLYMPUS-VAULT/02_Projects/olympus/scripts/mcp-nakkas.mjs"
       ]
     },
     "filesystem": {
