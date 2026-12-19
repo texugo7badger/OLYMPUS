@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.55 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.57 · README.ja.md</sub>
 
-> **v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
+> **v0.1.57 — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.55 — OpenAI connection status, Linux theme icons, public privacy checks, MCP owner preferences, and isolated standalone verification.**
+**v0.1.57 — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 

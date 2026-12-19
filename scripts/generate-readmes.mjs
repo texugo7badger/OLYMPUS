@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Pattern Studio exit fix, packaged walker recovery, opt-in private context read, per-god activity, sandboxed BrowserBox, and explicit web/native Craft choice.`;
+const LATEST = `v${VERSION} — Signed Android companion APK with HTTPS pairing and Keystore vault, subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata verification, and reversible Janitor.`;
 
 const T = {
   en: {

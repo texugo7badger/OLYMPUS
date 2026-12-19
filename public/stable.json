@@ -1,13 +1,13 @@
 {
-  "version": "0.1.55",
-  "tag": "v0.1.55",
-  "stable": true,
+  "version": "0.1.57",
+  "tag": "v0.1.57",
+  "stable": false,
   "tests": {
     "pass": 105,
     "fail": 0,
     "skip": 0,
     "suites": 105
   },
-  "releasedAt": "2026-12-18",
-  "note": "Linux desktop release. Live GPT acceptance and independent review were deferred to manual follow-up; provider connection status does not verify quota."
+  "releasedAt": null,
+  "note": "v0.1.57 candidate merged to main: signed Android APK verified (APK Signature Scheme v2/v3), subscription-first quota gate with per-god pins and free-API radar, builds E/F, updater metadata gate and reversible Janitor. Physical-device APK install/update test pending; no public release published yet."
 }

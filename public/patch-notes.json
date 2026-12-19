@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-17T15:42:32.907Z",
-  "current": "0.1.55",
+  "updatedAt": "2026-12-19T18:40:00.000Z",
+  "current": "0.1.57",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,19 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.57",
+      "date": "2026-12-19",
+      "title": "Signed Android APK, subscription-first quota gate, updater and Janitor",
+      "highlights": [
+        "Signed Android companion APK (ai.olympus.mobile, APK Signature Scheme v2/v3) wraps your own OLYMPUS host: HTTPS-only one-use pairing, scoped revocable device credentials, Android Keystore AES-256-GCM vault and an isolated WebView profile. Physical-device install/update test pending.",
+        "Subscription-first routing with fresh live quota evidence: unknown, stale, expired, zero or exhausted quota parks with a named cause and no model call; no automatic BURN or pay-as-you-go fallback. Per-god pins and the dynamic free-API radar carry provenance, confidence, staleness/expiry and a visible training-on-data warning.",
+        "Go Plus-only (E) and Go Plus + ChatGPT Plus (F) builds added on bases A-D with the 15/55/30 reserve.",
+        "Updater settles electron-updater promise rejections (no unhandled 404 latest-linux.yml) and release CI verifies latest-linux.yml against the AppImage (version, path, size, sha512).",
+        "Reversible Janitor quarantines old logs/scratch with a sha256 manifest and restores them; nothing is deleted automatically.",
+        "Security: electron-updater semver override 7.8.6 clears the Dependabot ReDoS alert; mobile device routes use an exact method/path allowlist; active-project reads/writes require auth."
+      ]
+    },
     {
       "version": "0.1.55",
       "date": "2026-12-17",
