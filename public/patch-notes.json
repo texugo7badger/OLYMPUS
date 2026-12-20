@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:10:48.108Z",
-  "current": "0.1.61",
+  "updatedAt": "2026-12-20T19:41:53.661Z",
+  "current": "0.1.62",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.62",
+      "date": "2026-12-20",
+      "title": "Mission & landing expanded: weekly curation, simulations and discoveries",
+      "highlights": [
+        "Weekly curation, simulations and discoveries flow with https provenance (source, checkedAt, tag) and explicit approval.",
+        "Public view strips private workspace paths; contribution prompts are schema-checked, quarantined and require provenance + approval.",
+        "Guide DTA and landing carry the curation section in 9 languages; curation API is read-auth and no-store."
+      ]
+    },
     {
       "version": "0.1.61",
       "date": "2026-12-20",

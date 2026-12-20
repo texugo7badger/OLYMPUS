@@ -1,0 +1,81 @@
+{
+  "schema": "olympus.curation-flows/1",
+  "version": 1,
+  "updatedAt": "2026-12-20T00:00:00Z",
+  "cadence": {
+    "weekly": "Monday 08:00 UTC",
+    "simulations": "on demand + weekly re-run",
+    "discoveries": "daily intake, weekly triage"
+  },
+  "flows": [
+    {
+      "id": "weekly-curation",
+      "kind": "curation",
+      "title": "Weekly curation",
+      "summary": "One weekly pass over benchmarks, instinct candidates, knowledge crystals and price provenance; proposals land in the private workspace and wait for explicit approval.",
+      "inputs": ["benchmarks", "instinct-candidates", "knowledge-crystals", "price-snapshots"],
+      "outputs": ["curation-proposals", "quarantine-triage"],
+      "privateWorkspace": "07_Reviews/mission/plans",
+      "approval": "explicit",
+      "provenance": { "source": "olympus-guide", "url": "https://olympus.7badger.com/mission/", "checkedAt": "2026-12-20T00:00:00Z", "tag": "MEASURED" }
+    },
+    {
+      "id": "simulations",
+      "kind": "simulation",
+      "title": "Simulations",
+      "summary": "Deterministic Monte Carlo re-runs over declared premises; published values and local re-runs stay separated and carry their seed.",
+      "inputs": ["declared-premises", "published-values", "seed"],
+      "outputs": ["simulation-report", "local-rerun"],
+      "privateWorkspace": "07_Reviews/mission/inbox/simulations",
+      "approval": "explicit",
+      "provenance": { "source": "guide-data", "url": "https://olympus.7badger.com/data/olympus.json", "checkedAt": "2026-12-20T00:00:00Z", "tag": "DESIGN-MATH" }
+    },
+    {
+      "id": "discoveries",
+      "kind": "discovery",
+      "title": "Discoveries",
+      "summary": "Community discoveries enter as quarantine candidates with provenance, niche and expiry; nothing is applied or executed without review.",
+      "inputs": ["community-submission", "provenance", "expiry"],
+      "outputs": ["quarantine-candidate", "weekly-triage"],
+      "privateWorkspace": "07_Reviews/mission/quarantine",
+      "approval": "explicit",
+      "provenance": { "source": "community-exchange", "url": "https://olympus.7badger.com/mission/", "checkedAt": "2026-12-20T00:00:00Z", "tag": "SOURCE" }
+    }
+  ],
+  "contributions": [
+    {
+      "id": "benchmark",
+      "title": "Share a benchmark",
+      "prompt": "Run `npm run bench:report` on a fixed task set and submit the sanitized row with source and date; it enters quarantine until six gates pass.",
+      "schema": "olympus.benchmark-import/1",
+      "quarantine": true,
+      "requiresProvenance": true,
+      "requiresApproval": true
+    },
+    {
+      "id": "instinct",
+      "title": "Propose an instinct",
+      "prompt": "Describe the trigger, action and evidence; candidates are never code and only activate after shadow canary R3, review R4 and a kill flag R5.",
+      "schema": "olympus.candidate/1",
+      "quarantine": true,
+      "requiresProvenance": true,
+      "requiresApproval": true
+    },
+    {
+      "id": "knowledge",
+      "title": "Share a knowledge crystal",
+      "prompt": "Include provenance, niche, expiry and the verification gate; the gate decides, the crystal only informs.",
+      "schema": "olympus.candidate/1",
+      "quarantine": true,
+      "requiresProvenance": true,
+      "requiresApproval": true
+    }
+  ],
+  "privacy": {
+    "publicContainsPrivate": false,
+    "privateWorkspace": "vault/07_Reviews/mission",
+    "quarantine": true,
+    "publication": "explicit-approval-only",
+    "scanned": ["project-or-product-names", "prompts-or-model-output", "file-paths", "credentials-or-tokens"]
+  }
+}

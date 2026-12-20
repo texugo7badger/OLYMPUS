@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.61 · README.md</sub>
+<sub>OLYMPUS v0.1.62 · README.md</sub>
 
-> **v0.1.61 — Korean (9th language) & OpenCode 2.6.6: complete Korean across the app, landing, READMEs, Android and diagrams; OpenCode 2.6.6 gated with a local mock probe; leaked-Portuguese cleanup; packaged opt-in MCP kit; minimal docs.**
+> **v0.1.62 — Mission & landing expanded: weekly curation, simulations and discoveries**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.61 — Korean (9th language) & OpenCode 2.6.6: complete Korean across the app, landing, READMEs, Android and diagrams; OpenCode 2.6.6 gated with a local mock probe; leaked-Portuguese cleanup; packaged opt-in MCP kit; minimal docs.**
+**v0.1.62 — Mission & landing expanded: weekly curation, simulations and discoveries**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 

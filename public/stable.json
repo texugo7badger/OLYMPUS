@@ -1,6 +1,6 @@
 {
-  "version": "0.1.61",
-  "tag": "v0.1.61",
+  "version": "0.1.62",
+  "tag": "v0.1.62",
   "stable": true,
   "tests": {
     "pass": 243,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 244
   },
-  "releasedAt": "2026-12-20T19:41:34.686Z",
+  "releasedAt": "2026-12-20T19:41:53.664Z",
   "commit": "68ec8a6a",
-  "note": "Korean (9th language) & OpenCode 2.6.6: complete Korean across app, landing, READMEs, Android and diagrams; mock-probe gate + pins; leaked-PT cleanup; packaged opt-in MCP kit; minimal docs. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "Mission & landing expanded release: weekly curation, simulations and discoveries with provenance, separated private workspace, verified contribution prompts and 9-language landing. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

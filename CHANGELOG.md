@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.62] — 2026-12-20
+
+- **Weekly curation, simulations and discoveries (`data/curation-flows.json`, `src/lib/curation-flows.ts`):** new `olympus.curation-flows/1` document defines the weekly cadence (Monday 08:00 UTC), three flows (curation, simulation, discovery) with https provenance (source, checkedAt, tag) and explicit approval, plus three contribution prompts (benchmark, instinct, knowledge crystal). Every contribution is schema-checked, enters quarantine, requires provenance and explicit approval.
+- **Public/private separation (`src/app/api/olympus/curation/route.ts`):** the public view strips private workspace paths (`workspace: 'private'`) and keeps provenance only; private Mission content stays in the vault. GET is read-auth with no-store headers.
+- **Mission + landing expansion (`docs/guide.html`, `landing/index.html`, `landing/i18n.js`):** DTA gains the public `curation` document and `disc` discoveries with provenance; landing adds the 05 — curation section (weekly curation, simulations, discoveries) in 9 languages (en, pt-BR, es, fr, de, ja, zh, ar, ko).
+- **Evidence:** new `scripts/v0162-features.test.mjs`; docs:check, guide:check, i18n:audit, tsc green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.61] — 2026-12-20
 
 - **Korean — the complete 9th language (`src/lib/i18n-ko.ts`, `src/lib/i18n-learning.ts`, `src/lib/i18n.ts`):** 1,126 Korean entries cover every English key in the core, shell, menus, patch notes, mobile, cost, browser, limits, settings, wizard, cleanup and surface dictionaries; activity/intel/learning copy, god names/domains, categories and search aliases are Korean. Every dictionary carries a complete `ko` entry (no English fallback), the landing carries 183 Korean keys, `README.ko.md` + `lang-ko.svg` ship, Android setup and `core-flow-labels.json` / `languages.svg` carry Korean. `i18n:audit` and `i18n-strict` now gate 9 languages (Hangul values, placeholder parity).

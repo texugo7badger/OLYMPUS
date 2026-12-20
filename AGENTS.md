@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.61 — Korean (9th language) & OpenCode 2.6.6.** Complete Korean dictionary across the app, landing, READMEs, Android setup and diagrams; OpenCode 2.6.6 gated with `--probe mock` and pinned; leaked Portuguese strings removed; opt-in MCP kit packaged; minimal docs. The living guide (`docs/guide.html`, https://olympus.7badger.com/mission/) is the manual: flows, costs, benchmarks, roadmap and community exchange.
+> **v0.1.62 — Landing + Mission expanded for humans and agents: weekly curation, simulations and discoveries flow with provenance, a separated private workspace and verified contribution prompts.**
 
 ## The pantheon
 
