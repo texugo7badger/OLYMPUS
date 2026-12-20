@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.80] — 2026-12-20
+
+- **Artifact dispatch (`src/lib/artifact-dispatch.ts`):** classifies every artifact (web, image, doc, 3D model, game project, E2E trace) and routes it to an isolated preview lane with a validated same-origin proxy route (`/api/olympus/artifacts/preview?lane=…&path=…`).
+- **Routed previews:** web artifacts open in Live Preview (iframe, isolated); images and docs open in the inline viewer.
+- **MCP canary (`blender`, `godot`, `playwright`):** off by default and opt-in; consent is stored in `~/.olympus/mcp-canary-consent.json` (0600) and the kill switch (`OLYMPUS_MCP_CANARY=0` or `OLYMPUS_MCP_CANARY_KILL=1`) disables them immediately. Dispatching a 3D/game/E2E artifact without consent is refused with a named reason.
+- **API (`/api/olympus/artifacts/dispatch`):** read-auth config/state; write-auth `route`, `consent` and `dispatch` operations.
+- **Evidence:** new `scripts/v0180-features.test.mjs` (9 checks); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.76] — 2026-12-20
 
 - **Symphony 2026 (`src/lib/symphony-2026.ts`):** pure coordination rules closing Sprint 2 — `returnTo(god, slice)` builds a bounded hand-back to one god for one artifact slice (rejects unknown gods, empty/broad slices and cycles above 2); `claimSurface` enforces **one writer per surface** with explicit `releaseSurface`/`releaseWriter`; `layeredReview` runs deterministic gates → cheap rubric → expensive judgment only for survivors and only while judgment spend stays within the **30% quality cap** of the slice budget; `checkSymphonyBudget` enforces the **≤2 cycles** limit and the **≥89.7% cache hit floor**.

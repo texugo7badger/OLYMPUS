@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.76 — Symphony 2026 closes Sprint 2: bounded return_to(god, slice) targeting one artifact slice, one writer per surface with explicit release, layered review (gates → rubric → judgment), at most 2 cycles per slice, judgment spend capped at 30% of the slice budget and a cache hit floor of 89.7%.**
+> **v0.1.80 — Every hop artifact is classified and routed to an isolated preview lane: web to Live Preview, images/docs to the inline viewer, and 3D/game/E2E to the opt-in Blender/Godot/Playwright MCP canary (off by default, consent stored 0600, kill switch).**
 
 ## The pantheon
 
