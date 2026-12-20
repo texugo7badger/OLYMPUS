@@ -39,13 +39,15 @@ import javax.net.ssl.HttpsURLConnection;
  * OLYMPUS Android companion (v0.1.57).
  *
  * A minimal, isolated WebView around the user's own OLYMPUS host (/m):
- *   - pairing is HTTPS-only: a one-use link (#pair=CODE) is redeemed natively
- *     for a scoped device credential, never the desktop session token;
+ *   - pairing is HTTPS optional: a one-use link (http(s)://host/m#pair=CODE)
+ *     is redeemed natively for a scoped, revocable device credential, never
+ *     the desktop session token (code lives in the fragment + POST body);
  *   - the credential is stored encrypted with an Android Keystore AES-GCM key;
  *   - the WebView uses its own data directory suffix, no file/content access,
- *     no mixed content and no cleartext traffic (manifest);
- *   - the credential is injected into the page's tab-scoped sessionStorage
- *     before the app scripts run, via the main-document response.
+ *     no mixed content; cleartext is allowed only for the paired origin;
+ *   - the credential is injected into the page's sessionStorage + localStorage
+ *     before the app scripts run, via the main-document response (persistent
+ *     PWA/webview — no reconnect each open).
  */
 public class OlympusActivity extends Activity {
     private static final String ASSET_SETUP = "file:///android_asset/setup.html";
@@ -90,7 +92,7 @@ public class OlympusActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setGeolocationEnabled(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setUserAgentString(settings.getUserAgentString() + " OlympusAndroid/0.1.59");
+        settings.setUserAgentString(settings.getUserAgentString() + " OlympusAndroid/0.1.74");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptThirdPartyCookies(webView, false);
@@ -114,7 +116,9 @@ public class OlympusActivity extends Activity {
                     if (request == null || !request.isForMainFrame()) return null;
                     if (!"GET".equalsIgnoreCase(request.getMethod())) return null;
                     Uri uri = request.getUrl();
-                    if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return null;
+                    if (uri == null) return null;
+                    String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+                    if (!"https".equals(scheme) && !"http".equals(scheme)) return null;
                     String origin = vault.loadOrigin();
                     String credential = vault.loadCredential();
                     if (origin == null || credential == null) return null;
@@ -145,8 +149,8 @@ public class OlympusActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request != null && request.isForMainFrame()) {
                     String url = request.getUrl() == null ? "" : request.getUrl().toString();
-                    if (url.startsWith("https://") && vault.loadCredential() != null) {
-                        showSetup("Could not reach the OLYMPUS host. Check the HTTPS tunnel and try again.");
+                    if ((url.startsWith("https://") || url.startsWith("http://")) && vault.loadCredential() != null) {
+                        showSetup("Could not reach the OLYMPUS host. Check the address (LAN or tunnel) and try again.");
                     }
                 }
             }
@@ -157,7 +161,7 @@ public class OlympusActivity extends Activity {
                 int status = errorResponse.getStatusCode();
                 if (status == 401 || status == 403) {
                     vault.clear();
-                    showSetup("This device is no longer paired (or its credential was revoked). Paste a fresh HTTPS pairing link from OLYMPUS desktop.");
+                    showSetup("This device is no longer paired (or its credential was revoked). Paste a fresh pairing link from OLYMPUS desktop.");
                 }
             }
         });
@@ -209,7 +213,9 @@ public class OlympusActivity extends Activity {
         try {
             URL target = new URL(url);
             connection = (HttpURLConnection) target.openConnection();
-            if (!(connection instanceof HttpsURLConnection)) return null;
+            String proto = target.getProtocol() == null ? "" : target.getProtocol().toLowerCase(Locale.ROOT);
+            if (!"https".equals(proto) && !"http".equals(proto)) return null;
+            if ("https".equals(proto) && !(connection instanceof HttpsURLConnection)) return null;
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(12000);
             connection.setReadTimeout(12000);
@@ -237,6 +243,7 @@ public class OlympusActivity extends Activity {
             }
             String html = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
             String script = "<script>try{sessionStorage.setItem(" + JSONObject.quote(CREDENTIAL_STORAGE_KEY)
+                    + "," + JSONObject.quote(credential) + ");localStorage.setItem(" + JSONObject.quote(CREDENTIAL_STORAGE_KEY)
                     + "," + JSONObject.quote(credential) + ");}catch(e){}</script>";
             int head = indexOfIgnoreCase(html, "<head");
             if (head >= 0) {

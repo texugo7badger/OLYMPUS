@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.73 · README.es.md</sub>
+<sub>OLYMPUS v0.1.74 · README.es.md</sub>
 
-> **v0.1.73 — UX refinement VI: Market embedded browser + Agents, MCP/Skills clarity, Craft cleanup, References web search + saved links**
+> **v0.1.74 — UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR**
 >
 > [Abrir la guía viva →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger med
 
 ## Última versión
 
-**v0.1.73 — UX refinement VI: Market embedded browser + Agents, MCP/Skills clarity, Craft cleanup, References web search + saved links**
+**v0.1.74 — UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR**
 
 **Modos:** ECO (predeterminado) · BALANCED · BURN. BURN es explícito, por sesión, protegido por `olympus.json` y nunca omite los límites de gasto. La instalación limpia trae 0 MCP y 0 skills; las herramientas son opt-in lazy del Market.
 

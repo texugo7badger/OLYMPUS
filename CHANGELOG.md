@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.74] — 2026-12-20
+
+- **HTTPS optional (`auth.ts`, `PairingClient.java`, `CredentialVault.java`, `OlympusActivity.java`, `AndroidManifest.xml`):** direct pairing/companion over `http://` or `https://` is accepted outside tunnel mode (LAN/VPS direct connection); tunnel mode still requires forwarded HTTPS and refuses downgrades. The APK allows cleartext only for the user-paired origin (manifest `usesCleartextTraffic="true"`, WebView intercepts only the paired origin).
+- **One-use QR + revocable credential:** the QR carries only a one-use code in the URL fragment (`#pair=…`), redeemed natively with `POST /api/olympus/mobile/session`; the code never travels in a query string. The scoped device credential (`oly_device_…`) is stored AES-256-GCM encrypted in Android Keystore and revocable from the desktop.
+- **Persistent PWA/webview (`mobile-session.ts`, `/m`, `/m/widget`, `OlympusActivity.java`):** the device credential is persisted in `localStorage` (and injected into session+localStorage by the APK) so the installed web app and webview reopen without reconnecting.
+- **Apollo-only web, full APK (`/m`):** on the web the phone talks only with Apollo (god switcher hidden, hint shown); the APK (detected by its `OlympusAndroid` UA) gets god switching and the full mobile deck. Pairing dialog explains one QR for APK + web, fragment-only code, revocable credential and optional HTTPS.
+- **Evidence:** new `scripts/v0174-features.test.mjs`; existing mobile auth/pairing/store suites still pass; APK rebuilt with Keystore via the release bump. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.73] — 2026-12-20
 
 - **Market (`surface-stage.tsx`):** three tabs — **catalog** (with a plain-language explanation of MCP = external tool servers, Skills = reusable playbooks, Agents = demigod specialists, Craft = local vendored apps), **browse** (embedded BrowserBox) and **agents** (live demigod list per god from the dispatch graph, click to open its god).

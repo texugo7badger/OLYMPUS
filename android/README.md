@@ -1,4 +1,4 @@
-# OLYMPUS Android companion (v0.1.73)
+# OLYMPUS Android companion (v0.1.74)
 
 A minimal, dependency-free WebView wrapper (`ai.olympus.mobile`) around the
 user's own OLYMPUS host (`/m`). No Gradle, no AndroidX: the release APK is
@@ -7,21 +7,24 @@ and `javac` only.
 
 ## Security model
 
-- **HTTPS-only pairing.** Cleartext traffic is disabled in the manifest
-  (`usesCleartextTraffic="false"`) and mixed content is never allowed. The
-  user pastes the one-use pairing link (`https://<host>/m#pair=<code>`) from
-  the desktop's HTTPS tunnel; the app redeems it natively with
-  `POST /api/olympus/mobile/session` and receives a scoped device credential
+- **HTTPS-optional direct pairing (v0.1.74).** The APK connects directly to the
+  desktop or VPS over HTTP (LAN/local) or HTTPS (tunnel); mixed content is
+  never allowed. The user scans the one-use pairing QR / pastes the link
+  (`http(s)://<host>/m#pair=<code>`); the code lives in the URL fragment and
+  POST body (never a query) and is redeemed natively with
+  `POST /api/olympus/mobile/session` for a scoped, revocable device credential
   (`oly_device_…`). The desktop session token is never stored or handled.
 - **Android Keystore.** The device credential is encrypted with AES-256-GCM
   using a key generated in `AndroidKeyStore` (`CredentialVault`). Only the
-  ciphertext, IV and paired HTTPS origin live in private SharedPreferences.
+  ciphertext, IV and paired origin (http or https) live in private SharedPreferences.
 - **Profile isolation.** The WebView runs in its own data directory suffix
   (`olympus-mobile`), with file/content access disabled, third-party cookies
-  off, Safe Browsing on, geolocation off and no debugging.
+  off, Safe Browsing on, geolocation off and no debugging. Cleartext traffic is
+  allowed in the manifest only for the user-paired direct connection.
 - **Origin binding.** Navigation stays on the paired HTTPS origin; the
-  credential is injected into the page's tab-scoped `sessionStorage` before
-  app scripts run (main-document interception for `/m` and `/m/widget`).
+  credential is injected into the page's `sessionStorage` + `localStorage`
+  before app scripts run (main-document interception for `/m` and `/m/widget`)
+  so the webview/PWA persists across reopen without reconnecting.
   A 401/403 clears the vault and returns to the pairing screen.
 - **Revocation.** The desktop lists and revokes paired devices via
   `GET/DELETE /api/olympus/mobile/devices`; device credentials are limited by
@@ -64,7 +67,7 @@ Environment overrides: `OLYMPUS_ANDROID_SDK`, `JAVAC`,
 - `aapt2 dump badging` → package `ai.olympus.mobile`, minSdk 26, targetSdk 34,
   versionName `<VERSION>`, only `android.permission.INTERNET`.
 - `aapt2 dump xmltree --file AndroidManifest.xml` → `allowBackup=false`,
-  `usesCleartextTraffic=false`.
+  `usesCleartextTraffic=true` (HTTPS optional for direct LAN/VPS; tunnel stays HTTPS).
 
 ## Setup screen (v0.1.59)
 
@@ -111,5 +114,5 @@ switches dark/light and persists. Captures:
 Still pending on a real device + HTTPS host: full pairing round-trip
 (`/m#pair=…`), Keystore persistence across restart, revocation via
 `DELETE /api/olympus/mobile/devices`, and in-place update with the same
-keystore. Cleartext `http://` links are refused in the setup UI and by the
-manifest (`usesCleartextTraffic="false"`).
+keystore. Direct `http://` links are accepted for LAN/VPS pairing (HTTPS remains
+supported and recommended for tunnels).

@@ -122,6 +122,9 @@ export default function MobileCompanion() {
   // open the same TaskSheet as the PC creative's left column.
   const [sheetHop, setSheetHop] = useState<string | null>(null);
   const [god, setGod] = useState('apollo');
+  // v0.1.74 — on the web the phone talks ONLY with Apollo; the APK (full
+  // experience) can switch gods. Detected from the Android WebView UA.
+  const [isApk] = useState(() => typeof navigator !== 'undefined' && /OlympusAndroid/i.test(navigator.userAgent));
   const [log, setLog] = useState<string[]>([]);
   // The terminal keeps a usable scrollback, not only the last exchange.
   const pushLog = useCallback((line: string) => setLog((l) => [...l.slice(-49), line]), []);
@@ -177,8 +180,8 @@ export default function MobileCompanion() {
       }
     } catch { /* no storage */ }
     if (pairingCode) {
-      if (!window.isSecureContext) {
-        setError('Secure HTTPS is required to pair this device.');
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
+        setError('Open the OLYMPUS link to pair this device.');
       } else {
         void redeemMobilePairingCode({
           code: pairingCode,
@@ -187,6 +190,8 @@ export default function MobileCompanion() {
           fetcher: (url, init) => fetch(url, init),
         }).then((credential) => {
           writeMobileCredential(window.sessionStorage, credential);
+          // v0.1.74 — persist across reopen (PWA / installed web app).
+          try { writeMobileCredential(window.localStorage, credential); } catch { /* private */ }
           setToken(credential);
           setError(null);
         }).catch((cause: unknown) => {
@@ -360,7 +365,7 @@ export default function MobileCompanion() {
         const stamp = String(d.updatedAt || '');
         if (stamp && stamp === studioStamp) return;
         setStudioStamp(stamp);
-        if (typeof d.god === 'string' && GOD_IDS.includes(d.god)) setGod(d.god);
+        if (isApk && typeof d.god === 'string' && GOD_IDS.includes(d.god)) setGod(d.god);
       } catch { /* offline */ }
     };
     void pull();
@@ -793,6 +798,12 @@ export default function MobileCompanion() {
           {hold.recording ? t('m.recordingRelease', language) : hold.transcribing ? t('m.transcribing', language) : busy ? t('m.studioThinking', language) : t('m.holdToTalk', language)}
         </p>
 
+        {!isApk && (
+          <p className="text-center text-[9px] font-mono text-olympus-text-dim" data-mobile-apollo-only>
+            Web companion · you talk only with Apollo. Install the APK for the full experience.
+          </p>
+        )}
+        {isApk && (
         <div className="mt-1 flex w-full max-w-lg gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {GOD_IDS.map((g) => {
             const gt = godTintHex(palette, g);
@@ -812,6 +823,7 @@ export default function MobileCompanion() {
             );
           })}
         </div>
+        )}
 
         <p className="text-[9px] font-mono text-olympus-text-dim">
           {total > 0 ? `${pct}% · ${completed}/${total} ${t('m.hops', language)}` : campaignLabel}

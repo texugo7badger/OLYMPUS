@@ -126,8 +126,8 @@ export default function LiveWidgetPage() {
       if (raw) setTheme(normalizeThemeState(JSON.parse(raw)));
     } catch { /* private mode */ }
     if (pairingCode) {
-      if (!window.isSecureContext) {
-        setError('Secure HTTPS is required to pair this device.');
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
+        setError('Open the OLYMPUS link to pair this device.');
       } else {
         void redeemMobilePairingCode({
           code: pairingCode,
@@ -136,6 +136,7 @@ export default function LiveWidgetPage() {
           fetcher: (url, init) => fetch(url, init),
         }).then((credential) => {
           writeMobileCredential(window.sessionStorage, credential);
+          try { writeMobileCredential(window.localStorage, credential); } catch { /* private */ }
           setToken(credential);
           setError(null);
         }).catch((cause: unknown) => {

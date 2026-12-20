@@ -140,7 +140,7 @@
       <div class="mark" aria-hidden="true">O</div>
       <div class="brand">
         <h1>OLYMPUS</h1>
-        <p class="sub" data-i18n="subtitle">Pair this device with your own OLYMPUS host over HTTPS.</p>
+        <p class="sub" data-i18n="subtitle">Pair this device with your own OLYMPUS host over HTTP or HTTP(S).</p>
       </div>
       <button class="icon" id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Theme" title="Theme" data-i18n-aria="theme">☾</button>
       <select class="lang" id="lang" aria-label="Language">
@@ -157,16 +157,16 @@
     </header>
 
     <section class="card">
-      <label for="link" data-i18n="linkLabel">HTTPS pairing link</label>
-      <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://your-olympus-host/m#pair=…"></textarea>
+      <label for="link" data-i18n="linkLabel">Pairing link</label>
+      <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http(s)://your-olympus-host/m#pair=…"></textarea>
       <button class="primary" id="pairBtn" type="button" onclick="pair()" data-i18n="pair">Pair device</button>
       <button class="secondary" id="disconnectBtn" type="button" onclick="disconnect()" data-i18n="disconnect">Disconnect this device</button>
       <div id="message" role="status" aria-live="polite"></div>
     </section>
 
     <ul class="steps">
-      <li data-i18n="step1">On the desktop, open OLYMPUS → Mobile companion and start the HTTPS tunnel.</li>
-      <li data-i18n="step2">Copy the HTTPS pairing link shown with the QR code.</li>
+      <li data-i18n="step1">On the desktop, open OLYMPUS → Mobile companion and start the LAN or tunnel.</li>
+      <li data-i18n="step2">Copy the Pairing link shown with the QR code.</li>
       <li data-i18n="step3">Paste it above and tap Pair device.</li>
     </ul>
     <p class="foot" data-i18n="foot">Cleartext HTTP is refused. The desktop session token is never stored on this device.</p>
@@ -175,164 +175,164 @@
     (function () {
       var I18N = {
         en: {
-          subtitle: 'Pair this device with your own OLYMPUS host over HTTPS.',
+          subtitle: 'Pair this device with your own OLYMPUS host over HTTP or HTTP(S).',
           theme: 'Theme',
-          linkLabel: 'HTTPS pairing link',
+          linkLabel: 'Pairing link',
           pair: 'Pair device',
           pairing: 'Pairing…',
           disconnect: 'Disconnect this device',
-          step1: 'On the desktop, open OLYMPUS → Mobile companion and start the HTTPS tunnel.',
-          step2: 'Copy the HTTPS pairing link shown with the QR code.',
+          step1: 'On the desktop, open OLYMPUS → Mobile companion and start the LAN or tunnel.',
+          step2: 'Copy the Pairing link shown with the QR code.',
           step3: 'Paste it above and tap Pair device.',
           foot: 'Cleartext HTTP is refused. The desktop session token is never stored on this device.',
-          emptyLink: 'Paste the HTTPS pairing link from OLYMPUS desktop.',
-          httpsOnly: 'Pairing requires an HTTPS link (start the HTTPS tunnel on the desktop).',
+          emptyLink: 'Paste the Pairing link from OLYMPUS desktop.',
+          httpsOnly: 'Pairing requires an HTTP(S) link (start the LAN or tunnel on the desktop).',
           bridge: 'Native pairing bridge is unavailable.',
-          redeeming: 'Redeeming the one-use pairing code over HTTPS…',
+          redeeming: 'Redeeming the one-use pairing code over HTTP or HTTP(S)…',
           paired: 'Paired. Opening OLYMPUS…',
           failed: 'Pairing failed.'
         },
         'pt-BR': {
-          subtitle: 'Pareie este aparelho com o seu próprio host OLYMPUS via HTTPS.',
+          subtitle: 'Pareie este aparelho com o seu próprio host OLYMPUS via HTTP or HTTP(S).',
           theme: 'Tema',
-          linkLabel: 'Link de pareamento HTTPS',
+          linkLabel: 'Link de pareamento HTTP(S)',
           pair: 'Parear aparelho',
           pairing: 'Pareando…',
           disconnect: 'Desconectar este aparelho',
-          step1: 'No desktop, abra OLYMPUS → Mobile companion e inicie o túnel HTTPS.',
-          step2: 'Copie o link HTTPS de pareamento mostrado com o QR code.',
+          step1: 'No desktop, abra OLYMPUS → Mobile companion e inicie o túnel HTTP(S).',
+          step2: 'Copie o link HTTP(S) de pareamento mostrado com o QR code.',
           step3: 'Cole acima e toque em Parear aparelho.',
           foot: 'HTTP sem criptografia é recusado. O token de sessão do desktop nunca é guardado neste aparelho.',
-          emptyLink: 'Cole o link HTTPS de pareamento do OLYMPUS desktop.',
-          httpsOnly: 'O pareamento exige um link HTTPS (inicie o túnel HTTPS no desktop).',
+          emptyLink: 'Cole o link HTTP(S) de pareamento do OLYMPUS desktop.',
+          httpsOnly: 'O pareamento exige um link HTTP(S) (inicie o túnel HTTP(S) no desktop).',
           bridge: 'A ponte nativa de pareamento não está disponível.',
-          redeeming: 'Resgatando o código de pareamento de uso único via HTTPS…',
+          redeeming: 'Resgatando o código de pareamento de uso único via HTTP or HTTP(S)…',
           paired: 'Pareado. Abrindo OLYMPUS…',
           failed: 'Falha no pareamento.'
         },
         es: {
-          subtitle: 'Vincula este dispositivo con tu propio host OLYMPUS por HTTPS.',
+          subtitle: 'Vincula este dispositivo con tu propio host OLYMPUS por HTTP(S).',
           theme: 'Tema',
-          linkLabel: 'Enlace de vinculación HTTPS',
+          linkLabel: 'Enlace de vinculación HTTP(S)',
           pair: 'Vincular dispositivo',
           pairing: 'Vinculando…',
           disconnect: 'Desconectar este dispositivo',
-          step1: 'En el escritorio, abre OLYMPUS → Mobile companion e inicia el túnel HTTPS.',
-          step2: 'Copia el enlace HTTPS de vinculación que aparece con el código QR.',
+          step1: 'En el escritorio, abre OLYMPUS → Mobile companion e inicia el túnel HTTP(S).',
+          step2: 'Copia el enlace HTTP(S) de vinculación que aparece con el código QR.',
           step3: 'Pégalo arriba y toca Vincular dispositivo.',
           foot: 'Se rechaza HTTP sin cifrar. El token de sesión del escritorio nunca se guarda en este dispositivo.',
-          emptyLink: 'Pega el enlace HTTPS de vinculación desde OLYMPUS escritorio.',
-          httpsOnly: 'La vinculación requiere un enlace HTTPS (inicia el túnel HTTPS en el escritorio).',
+          emptyLink: 'Pega el enlace HTTP(S) de vinculación desde OLYMPUS escritorio.',
+          httpsOnly: 'La vinculación requiere un enlace HTTP(S) (inicia el túnel HTTP(S) en el escritorio).',
           bridge: 'El puente nativo de vinculación no está disponible.',
-          redeeming: 'Canjeando el código de vinculación de un solo uso por HTTPS…',
+          redeeming: 'Canjeando el código de vinculación de un solo uso por HTTP(S)…',
           paired: 'Vinculado. Abriendo OLYMPUS…',
           failed: 'Falló la vinculación.'
         },
         fr: {
-          subtitle: 'Associez cet appareil à votre propre hôte OLYMPUS via HTTPS.',
+          subtitle: 'Associez cet appareil à votre propre hôte OLYMPUS via HTTP or HTTP(S).',
           theme: 'Thème',
-          linkLabel: 'Lien d’appairage HTTPS',
+          linkLabel: 'Lien d’appairage HTTP(S)',
           pair: 'Associer l’appareil',
           pairing: 'Appairage…',
           disconnect: 'Déconnecter cet appareil',
-          step1: 'Sur le bureau, ouvrez OLYMPUS → Mobile companion et lancez le tunnel HTTPS.',
-          step2: 'Copiez le lien HTTPS d’appairage affiché avec le QR code.',
+          step1: 'Sur le bureau, ouvrez OLYMPUS → Mobile companion et lancez le tunnel HTTP(S).',
+          step2: 'Copiez le lien HTTP(S) d’appairage affiché avec le QR code.',
           step3: 'Collez-le ci-dessus et touchez Associer l’appareil.',
           foot: 'HTTP en clair est refusé. Le jeton de session du bureau n’est jamais stocké sur cet appareil.',
-          emptyLink: 'Collez le lien HTTPS d’appairage depuis OLYMPUS bureau.',
-          httpsOnly: 'L’appairage exige un lien HTTPS (lancez le tunnel HTTPS sur le bureau).',
+          emptyLink: 'Collez le lien HTTP(S) d’appairage depuis OLYMPUS bureau.',
+          httpsOnly: 'L’appairage exige un lien HTTP(S) (lancez le tunnel HTTP(S) sur le bureau).',
           bridge: 'Le pont natif d’appairage est indisponible.',
-          redeeming: 'Échange du code d’appairage à usage unique via HTTPS…',
+          redeeming: 'Échange du code d’appairage à usage unique via HTTP or HTTP(S)…',
           paired: 'Associé. Ouverture d’OLYMPUS…',
           failed: 'Échec de l’appairage.'
         },
         de: {
-          subtitle: 'Kopple dieses Gerät über HTTPS mit deinem eigenen OLYMPUS-Host.',
+          subtitle: 'Kopple dieses Gerät über HTTP(S) mit deinem eigenen OLYMPUS-Host.',
           theme: 'Design',
-          linkLabel: 'HTTPS-Kopplungslink',
+          linkLabel: 'HTTP(S)-Kopplungslink',
           pair: 'Gerät koppeln',
           pairing: 'Kopple…',
           disconnect: 'Dieses Gerät trennen',
-          step1: 'Öffne auf dem Desktop OLYMPUS → Mobile companion und starte den HTTPS-Tunnel.',
-          step2: 'Kopiere den HTTPS-Kopplungslink, der beim QR-Code angezeigt wird.',
+          step1: 'Öffne auf dem Desktop OLYMPUS → Mobile companion und starte den HTTP(S)-Tunnel.',
+          step2: 'Kopiere den HTTP(S)-Kopplungslink, der beim QR-Code angezeigt wird.',
           step3: 'Füge ihn oben ein und tippe auf Gerät koppeln.',
           foot: 'Unverschlüsseltes HTTP wird abgelehnt. Das Desktop-Sitzungstoken wird nie auf diesem Gerät gespeichert.',
-          emptyLink: 'Füge den HTTPS-Kopplungslink aus OLYMPUS Desktop ein.',
-          httpsOnly: 'Kopplung erfordert einen HTTPS-Link (starte den HTTPS-Tunnel auf dem Desktop).',
+          emptyLink: 'Füge den HTTP(S)-Kopplungslink aus OLYMPUS Desktop ein.',
+          httpsOnly: 'Kopplung erfordert einen HTTP(S)-Link (starte den HTTP(S)-Tunnel auf dem Desktop).',
           bridge: 'Die native Kopplungsbrücke ist nicht verfügbar.',
-          redeeming: 'Einmaliger Kopplungscode wird über HTTPS eingelöst…',
+          redeeming: 'Einmaliger Kopplungscode wird über HTTP(S) eingelöst…',
           paired: 'Gekoppelt. OLYMPUS wird geöffnet…',
           failed: 'Kopplung fehlgeschlagen.'
         },
         ja: {
-          subtitle: 'この端末を HTTPS 経由で自分の OLYMPUS ホストとペアリングします。',
+          subtitle: 'この端末を HTTP(S) 経由で自分の OLYMPUS ホストとペアリングします。',
           theme: 'テーマ',
-          linkLabel: 'HTTPS ペアリングリンク',
+          linkLabel: 'HTTP(S) ペアリングリンク',
           pair: '端末をペアリング',
           pairing: 'ペアリング中…',
           disconnect: 'この端末を切断',
-          step1: 'デスクトップで OLYMPUS → Mobile companion を開き、HTTPS トンネルを開始します。',
-          step2: 'QR コードと一緒に表示される HTTPS ペアリングリンクをコピーします。',
+          step1: 'デスクトップで OLYMPUS → Mobile companion を開き、HTTP(S) トンネルを開始します。',
+          step2: 'QR コードと一緒に表示される HTTP(S) ペアリングリンクをコピーします。',
           step3: '上に貼り付けて「端末をペアリング」をタップします。',
           foot: '平文 HTTP は拒否されます。デスクトップのセッショントークンはこの端末に保存されません。',
-          emptyLink: 'OLYMPUS デスクトップの HTTPS ペアリングリンクを貼り付けてください。',
-          httpsOnly: 'ペアリングには HTTPS リンクが必要です（デスクトップで HTTPS トンネルを開始）。',
+          emptyLink: 'OLYMPUS デスクトップの HTTP(S) ペアリングリンクを貼り付けてください。',
+          httpsOnly: 'ペアリングには HTTP(S) リンクが必要です（デスクトップで HTTP(S) トンネルを開始）。',
           bridge: 'ネイティブのペアリングブリッジは利用できません。',
-          redeeming: 'ワンタイムのペアリングコードを HTTPS で交換中…',
+          redeeming: 'ワンタイムのペアリングコードを HTTP(S) で交換中…',
           paired: 'ペアリング完了。OLYMPUS を開いています…',
           failed: 'ペアリングに失敗しました。'
         },
         zh: {
-          subtitle: '通过 HTTPS 将此设备与你自己的 OLYMPUS 主机配对。',
+          subtitle: '通过 HTTP(S) 将此设备与你自己的 OLYMPUS 主机配对。',
           theme: '主题',
-          linkLabel: 'HTTPS 配对链接',
+          linkLabel: 'HTTP(S) 配对链接',
           pair: '配对设备',
           pairing: '配对中…',
           disconnect: '断开此设备',
-          step1: '在桌面上打开 OLYMPUS → Mobile companion 并启动 HTTPS 隧道。',
-          step2: '复制与二维码一起显示的 HTTPS 配对链接。',
+          step1: '在桌面上打开 OLYMPUS → Mobile companion 并启动 HTTP(S) 隧道。',
+          step2: '复制与二维码一起显示的 HTTP(S) 配对链接。',
           step3: '粘贴到上方并点击“配对设备”。',
           foot: '拒绝明文 HTTP。桌面会话令牌永远不会存储在此设备上。',
-          emptyLink: '请粘贴 OLYMPUS 桌面的 HTTPS 配对链接。',
-          httpsOnly: '配对需要 HTTPS 链接（请在桌面启动 HTTPS 隧道）。',
+          emptyLink: '请粘贴 OLYMPUS 桌面的 HTTP(S) 配对链接。',
+          httpsOnly: '配对需要 HTTP(S) 链接（请在桌面启动 HTTP(S) 隧道）。',
           bridge: '原生配对桥不可用。',
-          redeeming: '正在通过 HTTPS 兑换一次性配对码…',
+          redeeming: '正在通过 HTTP(S) 兑换一次性配对码…',
           paired: '已配对。正在打开 OLYMPUS…',
           failed: '配对失败。'
         },
         ar: {
-          subtitle: 'اقترن هذا الجهاز بمضيف OLYMPUS الخاص بك عبر HTTPS.',
+          subtitle: 'اقترن هذا الجهاز بمضيف OLYMPUS الخاص بك عبر HTTP(S).',
           theme: 'السمة',
-          linkLabel: 'رابط الاقتران HTTPS',
+          linkLabel: 'رابط الاقتران HTTP(S)',
           pair: 'اقتران الجهاز',
           pairing: 'جارٍ الاقتران…',
           disconnect: 'فصل هذا الجهاز',
-          step1: 'على سطح المكتب، افتح OLYMPUS → Mobile companion وابدأ نفق HTTPS.',
-          step2: 'انسخ رابط الاقتران HTTPS الظاهر مع رمز QR.',
+          step1: 'على سطح المكتب، افتح OLYMPUS → Mobile companion وابدأ نفق HTTP(S).',
+          step2: 'انسخ رابط الاقتران HTTP(S) الظاهر مع رمز QR.',
           step3: 'الصقه أعلاه واضغط اقتران الجهاز.',
           foot: 'يُرفض HTTP غير المشفّر. لا تُخزَّن أبدًا رمز جلسة سطح المكتب على هذا الجهاز.',
-          emptyLink: 'الصق رابط الاقتران HTTPS من OLYMPUS سطح المكتب.',
-          httpsOnly: 'يتطلب الاقتران رابط HTTPS (ابدأ نفق HTTPS على سطح المكتب).',
+          emptyLink: 'الصق رابط الاقتران HTTP(S) من OLYMPUS سطح المكتب.',
+          httpsOnly: 'يتطلب الاقتران رابط HTTP(S) (ابدأ نفق HTTP(S) على سطح المكتب).',
           bridge: 'جسر الاقتران الأصلي غير متاح.',
-          redeeming: 'جارٍ استبدال رمز الاقتران أحادي الاستخدام عبر HTTPS…',
+          redeeming: 'جارٍ استبدال رمز الاقتران أحادي الاستخدام عبر HTTP(S)…',
           paired: 'تم الاقتران. جارٍ فتح OLYMPUS…',
           failed: 'فشل الاقتران.'
         },
         ko: {
-          subtitle: 'HTTPS를 통해 이 기기를 내 OLYMPUS 호스트와 페어링하세요.',
+          subtitle: 'HTTP(S)를 통해 이 기기를 내 OLYMPUS 호스트와 페어링하세요.',
           theme: '테마',
-          linkLabel: 'HTTPS 페어링 링크',
+          linkLabel: 'HTTP(S) 페어링 링크',
           pair: '기기 페어링',
           pairing: '페어링 중…',
           disconnect: '이 기기 연결 해제',
-          step1: '데스크톱에서 OLYMPUS → Mobile companion을 열고 HTTPS 터널을 시작하세요.',
-          step2: 'QR 코드와 함께 표시된 HTTPS 페어링 링크를 복사하세요.',
+          step1: '데스크톱에서 OLYMPUS → Mobile companion을 열고 HTTP(S) 터널을 시작하세요.',
+          step2: 'QR 코드와 함께 표시된 HTTP(S) 페어링 링크를 복사하세요.',
           step3: '위에 붙여넣고 기기 페어링을 누르세요.',
           foot: '암호화되지 않은 HTTP는 거부됩니다. 데스크톱 세션 토큰은 이 기기에 저장되지 않습니다.',
-          emptyLink: 'OLYMPUS 데스크톱의 HTTPS 페어링 링크를 붙여넣으세요.',
-          httpsOnly: '페어링에는 HTTPS 링크가 필요합니다(데스크톱에서 HTTPS 터널을 시작하세요).',
+          emptyLink: 'OLYMPUS 데스크톱의 HTTP(S) 페어링 링크를 붙여넣으세요.',
+          httpsOnly: '페어링에는 HTTP(S) 링크가 필요합니다(데스크톱에서 HTTP(S) 터널을 시작하세요).',
           bridge: '네이티브 페어링 브리지를 사용할 수 없습니다.',
-          redeeming: 'HTTPS로 일회용 페어링 코드를 교환하는 중…',
+          redeeming: 'HTTP(S)로 일회용 페어링 코드를 교환하는 중…',
           paired: '페어링 완료. OLYMPUS를 여는 중…',
           failed: '페어링에 실패했습니다.'
         }

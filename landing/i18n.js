@@ -1236,6 +1236,18 @@
     "ko": { ex_12p: "v0.1.73은 카탈로그를 다듬습니다: Market에 내장 브라우저와 Agents(반신) 탭, Craft에서 Studio/Engine bridge 제거, References에 웹 검색과 저장 링크 추가." },
   };
   Object.keys(V0173).forEach(function(l){ if(I[l]) Object.keys(V0173[l]).forEach(function(k){ I[l][k]=V0173[l][k]; }); });
+  var V0174 = {
+    "en": { ex_12p: "v0.1.74 overhauls the mobile companion: APK pairs directly over HTTP or HTTPS with a one-use QR and revocable Keystore credential, the PWA persists without reconnecting, web is Apollo-only and the APK gets the full deck." },
+    "pt": { ex_12p: "A v0.1.74 renova o companheiro móvel: APK pareia direto via HTTP ou HTTPS com QR de uso único e credencial revogável no Keystore, a PWA persiste sem reconectar, a web é só Apollo e o APK tem o deck completo." },
+    "es": { ex_12p: "v0.1.74 renueva el compañero móvil: el APK se empareja directo por HTTP o HTTPS con QR de un solo uso y credencial revocable en Keystore, la PWA persiste sin reconectar, la web es solo Apollo y el APK tiene el panel completo." },
+    "fr": { ex_12p: "v0.1.74 refond le compagnon mobile : l'APK s'appaire directement en HTTP ou HTTPS avec un QR à usage unique et un identifiant révocable dans Keystore, la PWA persiste sans reconnexion, le web est réservé à Apollo et l'APK dispose du panneau complet." },
+    "de": { ex_12p: "v0.1.74 überarbeitet den mobilen Begleiter: APK koppelt direkt per HTTP oder HTTPS mit Einmal-QR und widerrufbarer Keystore-Anmeldedaten, die PWA bleibt ohne Neuverbindung erhalten, Web ist nur Apollo und das APK erhält das volle Deck." },
+    "ja": { ex_12p: "v0.1.74 はモバイルコンパニオンを刷新：APK は HTTP/HTTPS で直接ペアリング（使い捨て QR と Keystore の失効可能な資格情報）、PWA は再接続なしで維持、Web は Apollo 専用、APK はフルデッキ。" },
+    "zh": { ex_12p: "v0.1.74 重塑移动端伴侣：APK 可通过 HTTP 或 HTTPS 直接配对（一次性 QR 与可撤销的 Keystore 凭证），PWA 持久免重连，网页版仅限 Apollo，APK 提供完整体验。" },
+    "ar": { ex_12p: "يعيد v0.1.74 تصميم الرفيق المحمول: APK يقترن مباشرة عبر HTTP أو HTTPS برمز QR لمرة واحدة وبيانات اعتماد قابلة للإلغاء في Keystore، وPWA يبقى دون إعادة اتصال، والويب لأبولو فقط وAPK يحصل على التجربة الكاملة." },
+    "ko": { ex_12p: "v0.1.74는 모바일 컴패니언을 개편합니다: APK는 HTTP/HTTPS로 직접 페어링(일회용 QR, Keystore의 취소 가능 자격 증명), PWA는 재연결 없이 유지, 웹은 Apollo 전용, APK는 전체 덱 제공." },
+  };
+  Object.keys(V0174).forEach(function(l){ if(I[l]) Object.keys(V0174[l]).forEach(function(k){ I[l][k]=V0174[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

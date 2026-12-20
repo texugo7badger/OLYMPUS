@@ -44,6 +44,12 @@ export function readMobileCredential(
     if (value && DEVICE_CREDENTIAL.test(value)) return value;
     if (value) sessionStorage.removeItem(MOBILE_CREDENTIAL_KEY);
   } catch { /* storage disabled */ }
+  // v0.1.74 — PWA persistence: the scoped device credential survives reopen.
+  try {
+    const persisted = persistentStorage?.getItem(MOBILE_CREDENTIAL_KEY);
+    if (persisted && DEVICE_CREDENTIAL.test(persisted)) return persisted;
+    if (persisted) persistentStorage?.removeItem(MOBILE_CREDENTIAL_KEY);
+  } catch { /* storage disabled */ }
   return null;
 }
 
@@ -59,6 +65,7 @@ export function clearMobileCredential(
   persistentStorage?: MobileCredentialStorage,
 ): void {
   try { sessionStorage.removeItem(MOBILE_CREDENTIAL_KEY); } catch { /* private mode */ }
+  try { persistentStorage?.removeItem(MOBILE_CREDENTIAL_KEY); } catch { /* private mode */ }
   try {
     sessionStorage.removeItem(LEGACY_CREDENTIAL_KEY);
     persistentStorage?.removeItem(LEGACY_CREDENTIAL_KEY);

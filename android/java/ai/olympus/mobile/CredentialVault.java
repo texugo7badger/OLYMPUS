@@ -18,7 +18,7 @@ import javax.crypto.spec.GCMParameterSpec;
 /**
  * Stores the scoped mobile device credential encrypted with an AES-256-GCM
  * key that never leaves Android Keystore. Only the ciphertext, IV and the
- * paired HTTPS origin are persisted (private SharedPreferences); the
+ * paired origin (http or https) are persisted (private SharedPreferences); the
  * plaintext credential exists in memory for the WebView bootstrap only.
  */
 final class CredentialVault {
@@ -29,7 +29,7 @@ final class CredentialVault {
     private static final String KEY_ORIGIN = "paired_origin";
     private static final String KEY_BACKED = "keystore_backed";
     private static final Pattern CREDENTIAL = Pattern.compile("^oly_device_[A-Za-z0-9_-]{43}$");
-    private static final Pattern ORIGIN = Pattern.compile("^https://[A-Za-z0-9.-]+(:\\d{1,5})?$");
+    private static final Pattern ORIGIN = Pattern.compile("^https?://[A-Za-z0-9.-]+(:\\d{1,5})?$");
 
     private final SharedPreferences prefs;
 

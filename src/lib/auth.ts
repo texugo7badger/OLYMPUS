@@ -104,14 +104,18 @@ export function resolveMobileRequestOrigin(req: NextRequest, mode = getNetworkMo
       if (hostHeader !== forwardedHost && !hostIsLoopback) return null;
       origin = parsedForwarded.origin;
       expectedHost = forwardedHost;
-    } else if (direct.protocol === 'https:') {
+    } else if (direct.protocol === 'https:' || (direct.protocol === 'http:' && mode !== 'tunnel')) {
+      // v0.1.74 — HTTPS is optional for direct pairing/companion (desktop or
+      // VPS over LAN): a direct http origin is accepted outside tunnel mode.
+      // Tunnel mode still requires forwarded HTTPS; downgrades are refused.
       origin = direct.origin;
       expectedHost = hostHeader;
     } else {
       return null;
     }
     const parsedOrigin = new URL(origin);
-    if (parsedOrigin.protocol !== 'https:' || parsedOrigin.origin !== origin || !expectedHost) return null;
+    const schemeOk = parsedOrigin.protocol === 'https:' || (parsedOrigin.protocol === 'http:' && mode !== 'tunnel');
+    if (!schemeOk || parsedOrigin.origin !== origin || !expectedHost) return null;
     if (expectedHost !== parsedOrigin.host.toLowerCase()) return null;
 
     const requestOrigin = req.headers.get('origin');

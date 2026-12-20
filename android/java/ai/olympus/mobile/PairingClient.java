@@ -12,9 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
 /**
- * Redeems a one-use HTTPS pairing link (https://host/m#pair=CODE) against
- * POST /api/olympus/mobile/session. Plain HTTP links are refused; the desktop
- * session token is never handled by the app.
+ * Redeems a one-use pairing link (http(s)://host/m#pair=CODE) against
+ * POST /api/olympus/mobile/session. HTTPS is optional (direct LAN/VPS over
+ * HTTP is supported); the code travels in the URL fragment and the POST body,
+ * never in a query string, and the desktop session token is never handled.
  */
 final class PairingClient {
     static final class Result {
@@ -45,14 +46,15 @@ final class PairingClient {
                 return fail("Paste the pairing link from OLYMPUS desktop.");
             }
             URL parsed = new URL(pairingUrl.trim());
-            if (!"https".equalsIgnoreCase(parsed.getProtocol())) {
-                return fail("Pairing requires an HTTPS link from OLYMPUS (start the HTTPS tunnel on the desktop).");
+            String scheme = parsed.getProtocol() == null ? "" : parsed.getProtocol().toLowerCase();
+            if (!"https".equals(scheme) && !"http".equals(scheme)) {
+                return fail("Pairing needs an http:// or https:// link from OLYMPUS.");
             }
             if (parsed.getUserInfo() != null) return fail("Invalid pairing link.");
             String host = parsed.getHost();
             if (host == null || host.isEmpty()) return fail("Invalid pairing link.");
             int port = parsed.getPort();
-            String origin = "https://" + host.toLowerCase() + (port > 0 ? ":" + port : "");
+            String origin = scheme + "://" + host.toLowerCase() + (port > 0 ? ":" + port : "");
 
             String fragment = parsed.getRef();
             String code = null;
@@ -71,8 +73,8 @@ final class PairingClient {
 
             URL endpoint = new URL(origin + "/api/olympus/mobile/session");
             connection = (HttpURLConnection) endpoint.openConnection();
-            if (!(connection instanceof javax.net.ssl.HttpsURLConnection)) {
-                return fail("Pairing requires HTTPS.");
+            if ("https".equals(scheme) && !(connection instanceof javax.net.ssl.HttpsURLConnection)) {
+                return fail("HTTPS pairing requires a TLS connection.");
             }
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(12000);
@@ -109,7 +111,7 @@ final class PairingClient {
                 }
             }
             if (status != 200) {
-                if (status == 403) return fail("The server rejected this pairing origin. Use the HTTPS tunnel link from OLYMPUS desktop.");
+                if (status == 403) return fail("The server rejected this pairing origin. Generate a fresh QR code from OLYMPUS desktop.");
                 if (status == 429) return fail("Too many pairing attempts. Try again shortly.");
                 return fail("Pairing failed (HTTP " + status + "). Generate a fresh QR code and try again.");
             }

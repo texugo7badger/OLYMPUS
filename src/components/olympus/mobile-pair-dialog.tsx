@@ -207,6 +207,9 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
                 {t('pair.noQr', language)}
               </div>
             )}
+            <p className="text-center text-[8px] font-mono leading-relaxed text-olympus-text-dim" data-pair-qr-note>
+              One QR for the APK and the web app: scan with the APK or open the link. The code is one-use, lives only in the URL fragment (never a query) and expires in 5 minutes; the device credential is revocable. HTTPS is optional for a direct LAN/VPS connection.
+            </p>
             {pair && !pair.urlSecure && (
               <p className="text-center text-[8px] font-mono text-olympus-gold/80">
                 {t('misc.pairTunnel', language)}

@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  OLYMPUS Android companion — v0.1.73.
+  OLYMPUS Android companion — v0.1.74.
   Minimal WebView wrapper around the user's own OLYMPUS host (/m).
-  Cleartext traffic is disabled: pairing and the companion run over HTTPS
-  (the desktop HTTPS tunnel) with a scoped, revocable device credential.
+  v0.1.74 — HTTPS is optional: the APK can connect directly to the desktop
+  or VPS over HTTP (LAN/local) or HTTPS (tunnel) with a one-use QR pairing
+  code and a scoped, revocable device credential stored in Android Keystore.
+  Cleartext is allowed only for the user-paired origin (WebView + native
+  pairing client); third-party sites still run inside the isolated app.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="ai.olympus.mobile">
@@ -17,7 +20,7 @@
         android:icon="@drawable/ic_launcher"
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:usesCleartextTraffic="false"
+        android:usesCleartextTraffic="true"
         android:supportsRtl="true"
         android:theme="@style/OlympusTheme">
         <activity

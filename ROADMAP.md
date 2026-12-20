@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.73** — Catalogs refined: Market gains an embedded browser and an Agents (demigods) tab with plain-language MCP/Skills/Agents/Craft explanation; Craft drops the Studio card and Engine bridge strip and keeps live/vendored apps with update-to-latest; References gains embedded web search and saving links from web/terminal into the local catalog.
+**v0.1.74** — Mobile companion overhaul: direct APK pairing to desktop/VPS over HTTP or HTTPS with a one-use QR code in the URL fragment (never a query), revocable device credential in Android Keystore, persistent web/PWA credential (no reconnect each open), Apollo-only web companion and full god-switching APK experience.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -45,7 +45,7 @@ the post-v0.1.0 community work.
 | v0.1.71 | S2 | UX refinement IV — Gods legend + base/acquired split, Logs filters, notification taxonomy | God detail legend + base/acquired sections · God Intelligence loops legend · Logs outcome filters + Esc · Notifications 4 categories + badges | E2/E4/i18n | measured |
 | v0.1.72 | S2 | UX refinement V — Cost transparency, dynamic chart, opt-in telemetry, default-off free endpoints | Provider pins/links · local-only telemetry off by default · bars/area/line chart + explanations right · free endpoints off by default with exact lane, tokens/s, training warning, revoke/kill | E2/E4 | measured |
 | v0.1.73 | S2 | UX refinement VI — Market embedded browser + Agents, Craft cleanup, References web search + saved links | Market tabs catalog/browse/agents · BrowserBox embedded · Agents from dispatch-graph · Craft no Studio/engine bridge · References web search + save link via /learn | E3/E4 | measured |
-| v0.1.74 | S2 | Creativity Global + organic voice; mobile web Apollo-only; APK/webview overhaul; QR for APK+web, persistent PWA, direct APK connection | Global creativity · organic voice · mobile Apollo-only · APK/webview parity · QR + persistent PWA · APK direct with revocable token | E2/E4/mobile | planned |
+| v0.1.74 | S2 | UX refinement VII — Mobile companion: HTTPS-optional APK pairing, persistent PWA, Apollo-only web, one QR | Direct http(s) origin allowed outside tunnel · APK cleartext optional for paired origin · one-use #pair code · Keystore AES-GCM · localStorage persistence · Apollo-only web + APK god switching · QR note | E2/E4/mobile | measured |
 | v0.1.75 | S2 | Landing v4 + docs/screens/READMEs/Mission: hover-unfold detailed simple-language guide, sequential numbering, latest-only download, APK-only mobile, 9 languages | hover-unfold landing · 00–07 numbering · latest only · no QR box · 9 languages incl. ko · screenshots/README/guide/Mission regenerated | E3/E4/i18n | planned |
 | v0.1.76 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |
 | v0.1.80 | S3 | artifact dispatch + routed previews + Blender/Godot/Playwright MCPs in canary — closes Sprint 3 | preview opens the delta on 5 surfaces · escape hatch and file fallback | E4/E3 | planned |

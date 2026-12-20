@@ -1,6 +1,6 @@
 {
-  "version": "0.1.73",
-  "tag": "v0.1.73",
+  "version": "0.1.74",
+  "tag": "v0.1.74",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-20T20:55:52.486Z",
+  "releasedAt": "2026-12-20T20:58:34.078Z",
   "commit": "ad2420ad",
-  "note": "UX refinement VI: Market embedded browser + Agents, Craft cleanup, References web search + saved links. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, one-use QR, revocable Keystore credential, persistent PWA, Apollo-only web and full APK experience. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

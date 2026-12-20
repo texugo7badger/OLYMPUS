@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T20:55:52.482Z",
-  "current": "0.1.73",
+  "updatedAt": "2026-12-20T20:58:34.075Z",
+  "current": "0.1.74",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.74",
+      "date": "2026-12-20",
+      "title": "UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR",
+      "highlights": [
+        "APK connects directly to desktop/VPS over HTTP or HTTPS; tunnel stays HTTPS-only.",
+        "One-use QR code in the URL fragment (never a query), redeemed for a revocable device credential stored in Android Keystore.",
+        "Web/PWA persists without reconnecting; web companion talks only with Apollo; APK gets god switching and full mobile deck."
+      ]
+    },
     {
       "version": "0.1.73",
       "date": "2026-12-20",
