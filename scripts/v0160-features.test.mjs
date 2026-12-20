@@ -154,9 +154,9 @@ check('A2: Settings keeps Mission & privacy, Appearance, presets, Brain and the 
   /data-mission-settings/.test(settings) && /settings\.appearance/.test(settings) && /data-presets-section/.test(settings) && /data-brain-section/.test(settings) && /SystemHealthCard/.test(settings) && /BrainV2Card/.test(settings) && /ResourceGovernorCard/.test(settings),
   'required settings sections missing');
 const stage = read('src/components/olympus/surface-stage.tsx');
-check('A3: Market no longer opens/embeds the browser and drops preset Builds/Settings cards',
-  !/MarketBrowser|browser-box|Navegador OLYMPUS/.test(stage) && !/id: 'builds'|id: 'settings'/.test(stage) && /market\.mcp/.test(stage) && /market\.skills/.test(stage),
-  'Market still embeds browser or presets');
+check('A3: Market embeds the browser in its own tab (v0.1.73) and drops preset Builds/Settings cards',
+  /data-market-browser/.test(stage) && /<BrowserBox compact/.test(stage) && !/id: 'builds'|id: 'settings'/.test(stage) && /market\.mcp/.test(stage) && /market\.skills/.test(stage),
+  'Market browser tab or cards drifted');
 const bar = read('src/components/olympus/activity-bar.tsx');
 check('A4: More pane drops the legacy provider-settings (LLM strategy) entry', !/provider-settings/.test(bar), 'provider-settings still in the dock');
 

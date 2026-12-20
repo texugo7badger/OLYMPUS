@@ -30,7 +30,7 @@ check('D2: dock renders pinned panes with a persisted store slice',
   && /pinnedPanes: string\[\]/.test(read('src/lib/olympus-store.ts')) && /togglePinPane/.test(read('src/lib/olympus-store.ts'))
   && /olympus:pinned-panes-v1/.test(read('src/lib/olympus-store.ts')));
 const stage = read('src/components/olympus/surface-stage.tsx');
-const moreStage = stage.slice(stage.indexOf('function MoreStage'), stage.indexOf('function MarketStage'));
+const moreStage = stage.slice(stage.indexOf('function MoreStage'), stage.indexOf('const MARKET_GODS'));
 check('D3: MoreStage removes Market, Settings and God Intelligence duplicates',
   moreStage.length > 100 && !/setSurface\('market'\)/.test(moreStage) && !/setSettingsOpen/.test(moreStage) && !/god-intelligence/.test(moreStage)
   && /function MoreStage/.test(stage));
