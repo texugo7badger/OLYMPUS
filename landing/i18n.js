@@ -1224,6 +1224,18 @@
     "ko": { ex_12p: "v0.1.72는 비용 투명성을 높입니다: 제공자 고정과 링크, 선택적 로컬 평균, 설명이 있는 동적 차트, 기본 꺼짐인 무료 엔드포인트(정확한 모델, tok/s, 학습 경고)." },
   };
   Object.keys(V0172).forEach(function(l){ if(I[l]) Object.keys(V0172[l]).forEach(function(k){ I[l][k]=V0172[l][k]; }); });
+  var V0173 = {
+    "en": { ex_12p: "v0.1.73 refines the catalogs: Market gets an embedded browser and an Agents (demigods) tab, Craft drops Studio/Engine bridge, and References adds web search and saved links." },
+    "pt": { ex_12p: "A v0.1.73 refina os catálogos: Market ganha navegador embutido e aba de Agentes (semideuses), Craft remove Studio/Engine bridge e References adiciona busca web e links salvos." },
+    "es": { ex_12p: "v0.1.73 refina los catálogos: Market añade navegador integrado y pestaña de Agentes (semidioses), Craft elimina Studio/Engine bridge y References suma búsqueda web y enlaces guardados." },
+    "fr": { ex_12p: "v0.1.73 affine les catalogues : Market ajoute un navigateur intégré et un onglet Agents (demi-dieux), Craft retire Studio/Engine bridge et References ajoute recherche web et liens enregistrés." },
+    "de": { ex_12p: "v0.1.73 verfeinert die Kataloge: Market erhält eingebetteten Browser und Agents-Tab (Halbgötter), Craft entfernt Studio/Engine-Bridge, References ergänzt Websuche und gespeicherte Links." },
+    "ja": { ex_12p: "v0.1.73 はカタログを改善：Market に埋め込みブラウザと Agents（半神）タブ、Craft から Studio/Engine bridge を削除、References にウェブ検索と保存リンクを追加。" },
+    "zh": { ex_12p: "v0.1.73 优化目录：Market 增加内嵌浏览器与 Agents（半神）标签，Craft 移除 Studio/Engine bridge，References 增加网页搜索与保存链接。" },
+    "ar": { ex_12p: "يحسّن v0.1.73 الكتالوجات: Market يحصل على متصفح مضمّن وتبويب Agents (أنصاف الآلهة)، وCraft يزيل Studio/Engine bridge، وReferences يضيف بحث الويب والروابط المحفوظة." },
+    "ko": { ex_12p: "v0.1.73은 카탈로그를 다듬습니다: Market에 내장 브라우저와 Agents(반신) 탭, Craft에서 Studio/Engine bridge 제거, References에 웹 검색과 저장 링크 추가." },
+  };
+  Object.keys(V0173).forEach(function(l){ if(I[l]) Object.keys(V0173[l]).forEach(function(k){ I[l][k]=V0173[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

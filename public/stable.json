@@ -1,6 +1,6 @@
 {
-  "version": "0.1.72",
-  "tag": "v0.1.72",
+  "version": "0.1.73",
+  "tag": "v0.1.73",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-20T20:53:46.541Z",
+  "releasedAt": "2026-12-20T20:55:52.486Z",
   "commit": "ad2420ad",
-  "note": "UX refinement V: Cost transparency (provider pins/links, opt-in local averages, dynamic chart) and default-off free endpoints with exact model, tokens/s and training warning. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "UX refinement VI: Market embedded browser + Agents, Craft cleanup, References web search + saved links. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

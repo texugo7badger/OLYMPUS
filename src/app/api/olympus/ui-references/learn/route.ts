@@ -21,7 +21,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const FILE = path.join(process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus'), 'ui-references-user.json');
-const LIBS = new Set(['originkit', 'skiper', 'magicui', 'aceternity']);
+const LIBS = new Set(['originkit', 'skiper', 'magicui', 'aceternity', 'community']);
 
 export async function POST(req: NextRequest) {
   const authError = requireAuth(req);

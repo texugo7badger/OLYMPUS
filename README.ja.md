@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.72 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.73 · README.ja.md</sub>
 
-> **v0.1.72 — UX refinement V: Cost transparency — provider pins/links, opt-in local averages, dynamic chart, default-off free endpoints**
+> **v0.1.73 — UX refinement VI: Market embedded browser + Agents, MCP/Skills clarity, Craft cleanup, References web search + saved links**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.72 — UX refinement V: Cost transparency — provider pins/links, opt-in local averages, dynamic chart, default-off free endpoints**
+**v0.1.73 — UX refinement VI: Market embedded browser + Agents, MCP/Skills clarity, Craft cleanup, References web search + saved links**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 

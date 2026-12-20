@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.72 — Cost & free-lanes transparency: provider rows get pin + dashboard links, telemetry averages are opt-in and local-only (off by default), the usage chart switches bars/area/line with plain-language explanations beside it, and free endpoints have an explicit default-off opt-in panel showing exact model, tokens/s and training warning.**
+> **v0.1.73 — Catalogs refined: Market gains an embedded browser and an Agents (demigods) tab with plain-language MCP/Skills/Agents/Craft explanation; Craft drops the Studio card and Engine bridge strip and keeps live/vendored apps with update-to-latest; References gains embedded web search and saving links from web/terminal into the local catalog.**
 
 ## The pantheon
 

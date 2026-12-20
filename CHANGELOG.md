@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.73] — 2026-12-20
+
+- **Market (`surface-stage.tsx`):** three tabs — **catalog** (with a plain-language explanation of MCP = external tool servers, Skills = reusable playbooks, Agents = demigod specialists, Craft = local vendored apps), **browse** (embedded BrowserBox) and **agents** (live demigod list per god from the dispatch graph, click to open its god).
+- **Craft (`craft-apps-panel.tsx`):** removed the Studio card and the Engine bridge strip from the UX; apps stay live/vendored only, with the vendor updater exposed as "update to latest".
+- **References (`craft-apps-panel.tsx`, `/api/olympus/ui-references/learn`):** toolbar toggle opens embedded web search (DuckDuckGo) beside the catalog; a save-link form stores https links (pasted from the web or terminal) into the local learned catalog (`community` library, 0600, auth-gated, validated).
+- **Evidence:** new `scripts/v0173-features.test.mjs`; `tsc`, docs and landing checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.72] — 2026-12-20
 
 - **Cost dashboard (`cost-dashboard.tsx`):** provider rows gain a persisted pin (`olympus:cost-provider-pins`, pinned first) and an external link to the provider's own dashboard; the usage chart is dynamic (bars / area / line) and sits beside a plain-language explanation of step cost, list value, invoice unknown, chart and free endpoints.

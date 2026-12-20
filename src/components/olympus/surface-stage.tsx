@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { SECONDARY } from './activity-bar';
 import OlympusLoader from './olympus-loader';
 import TerminalBox from './terminal-box';
+import BrowserBox from './browser-box';
 
 const BrainAtlas3D = dynamic(() => import('./brain-atlas-3d'), { ssr: false, loading: () => <StageLoading label="Brain" /> });
 const FilterSidebar = dynamic(() => import('./filter-sidebar'), { ssr: false, loading: () => null });
@@ -293,37 +294,100 @@ function MoreStage() {
   );
 }
 
+const MARKET_GODS = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus'] as const;
+
+function MarketAgents() {
+  const language = useLanguage();
+  const [rows, setRows] = useState<Array<{ god: string; task: string; agent: string }>>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const results = await Promise.all(MARKET_GODS.map(async (god) => {
+        try {
+          const r = await fetch(`/api/olympus/god/dispatch-graph?god=${god}`, { cache: 'no-store' });
+          const d = await r.json();
+          return (Array.isArray(d?.demigods) ? d.demigods : []).map((x: any) => ({ god, task: String(x.task || ''), agent: String(x.agent || '') }));
+        } catch { return []; }
+      }));
+      if (live) { setRows(results.flat()); setLoading(false); }
+    })();
+    return () => { live = false; };
+  }, []);
+  const setLeftPane = useOlympus(s => s.setLeftPane);
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto p-3" data-market-agents>
+      <p className="mb-2 text-[9.5px] font-mono leading-relaxed text-olympus-text-dim">
+        <span className="text-olympus-gold">Agents (demigods)</span> are the specialists each god dispatches to. They are plain prompt files on disk; gods can author new ones with the demigod-author tool and they appear here after a sync. Click one to open its god and read its full prompt.
+      </p>
+      {loading && <p className="text-[10px] font-mono text-olympus-text-dim">loading agents…</p>}
+      {!loading && rows.length === 0 && <p className="text-[10px] font-mono text-olympus-text-dim">No agents found on disk yet.</p>}
+      <div className="grid gap-1.5 sm:grid-cols-2">
+        {rows.map((row) => (
+          <button key={`${row.god}:${row.agent}`} type="button" onClick={() => setLeftPane('god-intelligence' as any)} data-market-agent={`${row.god}/${row.agent}`}
+            className="rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-2 text-left hover:border-olympus-gold/30">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono">
+              <span className="text-olympus-gold">{row.god}</span>
+              <span className="text-olympus-text-dim">/</span>
+              <span className="truncate text-olympus-text">{row.agent}</span>
+            </div>
+            <div className="mt-0.5 line-clamp-2 text-[8.5px] font-mono text-olympus-text-dim">{row.task || 'specialist agent'}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function MarketStage() {
   const language = useLanguage();
   const setSurface = useOlympus(s => s.setSurface);
   const setLeftPane = useOlympus(s => s.setLeftPane);
+  const [tab, setTab] = useState<'catalog' | 'browse' | 'agents'>('catalog');
   const cards = [
-    { id: 'mcp-config', icon: Plug, label: t('market.mcp', language), action: () => setLeftPane('mcp-config') },
-    { id: 'skills', icon: BookOpen, label: t('market.skills', language), action: () => setSurface('skills') },
-    { id: 'references', icon: Lightbulb, label: t('nav.references', language), action: () => setLeftPane('references') },
-    { id: 'craft-apps', icon: Boxes, label: t('nav.craft', language), action: () => setLeftPane('craft-apps') },
+    { id: 'mcp-config', icon: Plug, label: t('market.mcp', language), hint: 'external tool servers (stdio/HTTP) with health + allowlist', action: () => setLeftPane('mcp-config') },
+    { id: 'skills', icon: BookOpen, label: t('market.skills', language), hint: 'reusable playbooks the gods load at dispatch time', action: () => setSurface('skills') },
+    { id: 'references', icon: Lightbulb, label: t('nav.references', language), hint: 'design inspiration catalog + web search + saved links', action: () => setLeftPane('references') },
+    { id: 'craft-apps', icon: Boxes, label: t('nav.craft', language), hint: 'vendored local web apps (no login) + live fallback', action: () => setLeftPane('craft-apps') },
   ];
   return (
     <StageBox>
-      <StageHeader icon={Store} heading={t('market.title', language)} meta={t('market.hint', language)} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        <div className="grid grid-cols-2 gap-2">
-          {cards.map(card => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.id}
-                type="button"
-                onClick={card.action}
-                className="group flex min-h-24 flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/30 hover:bg-olympus-card/50"
-              >
-                <Icon size={18} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
-                <span className="mt-3 text-[11px] font-mono text-olympus-text">{card.label}</span>
-              </button>
-            );
-          })}
+      <StageHeader icon={Store} heading={t('market.title', language)} meta="catalog · embedded browser · agents" action={(
+        <div className="flex items-center gap-0.5 rounded border border-olympus-gold/15 p-0.5" role="tablist" aria-label="Market sections">
+          {(['catalog', 'browse', 'agents'] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-market-tab={id}
+              className={cn('rounded px-2 py-0.5 text-[9px] font-mono uppercase', tab === id ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-text')}>{id}</button>
+          ))}
         </div>
-      </div>
+      )} />
+      {tab === 'catalog' && (
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <section className="mb-3 rounded-lg border border-olympus-gold/15 bg-olympus-card/40 p-2.5 text-[9px] font-mono leading-relaxed text-olympus-text-dim" data-market-clarity>
+            <span className="text-olympus-gold">MCP</span> = external tool servers. <span className="text-olympus-gold">Skills</span> = reusable playbooks loaded on demand. <span className="text-olympus-gold">Agents</span> = demigod specialists each god dispatches to. <span className="text-olympus-gold">Craft</span> = local vendored apps. Nothing installs itself: every lane is explicit.
+          </section>
+          <div className="grid grid-cols-2 gap-2">
+            {cards.map(card => {
+              const Icon = card.icon;
+              return (
+                <button key={card.id} type="button" onClick={card.action}
+                  className="group flex min-h-24 flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/30 hover:bg-olympus-card/50">
+                  <Icon size={18} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
+                  <span className="mt-2 block">
+                    <span className="block text-[11px] font-mono text-olympus-text">{card.label}</span>
+                    <span className="mt-0.5 block text-[8.5px] font-mono text-olympus-text-dim">{card.hint}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {tab === 'browse' && (
+        <div className="min-h-0 flex-1" data-market-browser>
+          <BrowserBox compact initialUrl="https://duckduckgo.com/" />
+        </div>
+      )}
+      {tab === 'agents' && <MarketAgents />}
     </StageBox>
   );
 }

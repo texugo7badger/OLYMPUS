@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
 
 import ReferencePreview from './reference-preview';
+import BrowserBox from './browser-box';
 import { previewFor } from '@/lib/reference-previews';
 import { REFERENCE_COLLECTIONS } from '@/lib/reference-collections';
 import { useLanguage, t, categoryName, searchTerms } from '@/lib/i18n';
@@ -120,6 +121,30 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
   const [refLimit, setRefLimit] = useState(60);
   // v0.0.91 — the curated face of the archive: one collection per decision.
   const [refCollection, setRefCollection] = useState<string>('all');
+  const [refWeb, setRefWeb] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkName, setLinkName] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const saveLink = useCallback(async () => {
+    const url = linkUrl.trim();
+    const name = linkName.trim() || url.replace(/^https?:\/\//, '').split('/')[0];
+    if (!/^https:\/\//.test(url) || !name) { toast.error('Paste an https link (and optionally a name)'); return; }
+    setLinkBusy(true);
+    try {
+      const r = await fetch('/api/olympus/ui-references/learn', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, demoUrl: url, library: 'community', category: 'Saved links', what: 'Saved from the References tab (web/terminal link).' }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      toast.success(d.duplicate ? 'Already in the catalog' : 'Link saved to references');
+      setLinkUrl(''); setLinkName('');
+      const rr = await fetch('/api/olympus/ui-references', { cache: 'no-store' });
+      const dd = await rr.json().catch(() => null);
+      if (Array.isArray(dd?.references)) setUiRefs(dd.references);
+    } catch (e: any) { toast.error(e?.message || 'Could not save link'); }
+    finally { setLinkBusy(false); }
+  }, [linkUrl, linkName]);
 
   // #198 — the OriginKit free-tier budget (10 fetches/day), surfaced in the
   // References tab so exhaustion never looks like a broken lane.
@@ -259,11 +284,6 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
       const r = await fetch(`/api/olympus/craft-apps?app=${encodeURIComponent(initialApp)}`, { cache: 'no-store' }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
       if (!d?.ok) return;
-      if (initialApp === 'artcraft-studio') {
-        const target: CraftApp = { id: 'artcraft-studio', name: 'ArtCraft Studio', category: 'AI image & video crafting', status: 'Live', url: d.probe.url, repo: 'storytold/artcraft', license: 'MIT / Apache-2.0' };
-        setView({ kind: 'app', app: target, src: d.probe.url, local: false, probe: d.probe });
-        return;
-      }
       const app = apps.find((a) => a.id === initialApp);
       if (!app) return;
       const v = d.vendor as VendorStatus | null;
@@ -282,13 +302,6 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
     const r = await fetch(`/api/olympus/craft-apps?app=${encodeURIComponent(app.id)}`, { cache: 'no-store' }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null;
     if (d?.ok && d.probe) setView((cur) => (cur.kind === 'get' && cur.app.id === app.id ? { kind: 'get', app, probe: d.probe } : cur));
-  };
-
-  const openStudio = async (target: CraftApp) => {
-    setView({ kind: 'app', app: target, src: target.url, local: false, probe: null });
-    const r = await fetch(`/api/olympus/craft-apps?app=${encodeURIComponent(target.id)}`, { cache: 'no-store' }).catch(() => null);
-    const d = r ? await r.json().catch(() => null) : null;
-    if (d?.ok && d.probe) setView((cur) => (cur.kind === 'app' && cur.app.id === target.id ? { kind: 'app', app: target, src: target.url, local: false, probe: d.probe } : cur));
   };
 
   const probeFor = (id: string, url: string): Probe | null => {
@@ -498,6 +511,12 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
           <button onClick={() => load(true)} aria-label={t('menu.refresh', language)} className="text-olympus-text-dim hover:text-olympus-gold transition-colors p-1">
             <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
           </button>
+          {tab === 'references' && (
+            <button type="button" onClick={() => { setRefWeb((v) => !v); setRefView(null); }} aria-pressed={refWeb} data-ref-web-toggle
+              className={cn('flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-mono uppercase', refWeb ? 'border-olympus-cyan/40 bg-olympus-cyan/10 text-olympus-cyan' : 'border-olympus-gold/15 text-olympus-text-dim hover:text-olympus-gold')}>
+              <ExternalLink size={10} /> {refWeb ? 'catalog' : 'web search'}
+            </button>
+          )}
           {tab === 'apps' && (
             <div className="flex items-center gap-0.5 rounded border border-olympus-gold/15 p-0.5">
               <button onClick={() => setShelf('core')} className={cn('px-1.5 py-0.5 rounded text-[8px] font-mono uppercase', shelf === 'core' ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim')}>core</button>
@@ -507,9 +526,9 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
         </div>
       </div>
 
-      {tab === 'apps' && nativeTools.length > 0 && (
+      {false && tab === 'apps' && nativeTools.length > 0 && (
         <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto border-b border-olympus-gold/10 bg-olympus-panel/50 px-3 py-1 text-[8px] font-mono">
-          <span className="shrink-0 uppercase tracking-wide text-olympus-text-dim" data-tip="MCP drives the app; the app is for live human preview. Godot and Blender are the engine bridge.">engine bridge</span>
+          <span className="shrink-0 uppercase tracking-wide text-olympus-text-dim">legacy tools</span>
           {nativeTools.map((tool) => (
             <button
               key={tool.id}
@@ -596,6 +615,10 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                   <button onClick={() => void queueReference(refView)} data-tip={t('menu.queueTerminal', language)} className="text-[9px] font-mono px-2.5 py-1 rounded bg-olympus-cyan/10 text-olympus-cyan ring-1 ring-olympus-cyan/25 hover:bg-olympus-cyan/20">{t('common.queue', language)}</button>
                 </div>
               </div>
+            ) : refWeb ? (
+              <div className="absolute inset-0 z-10 flex flex-col bg-olympus-bg" data-references-web>
+                <BrowserBox compact initialUrl="https://duckduckgo.com/" />
+              </div>
             ) : (
               <>
                 <div className="shrink-0 px-3 py-2 border-b border-olympus-gold/10">
@@ -605,6 +628,14 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                     placeholder={t('references.search', language)}
                     className="w-full bg-olympus-bg border border-olympus-gold/20 rounded px-2 py-1 text-[10px] font-mono text-olympus-text placeholder:text-olympus-text-dim outline-none focus:border-olympus-gold/50"
                   />
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1" data-references-save-link>
+                    <input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://… (paste a link from the terminal or web)" aria-label="Reference link URL"
+                      className="min-w-[160px] flex-1 bg-olympus-bg border border-olympus-gold/15 rounded px-2 py-1 text-[9px] font-mono text-olympus-text placeholder:text-olympus-text-dim outline-none focus:border-olympus-gold/40" />
+                    <input value={linkName} onChange={(e) => setLinkName(e.target.value)} placeholder="name (optional)" aria-label="Reference link name"
+                      className="w-28 bg-olympus-bg border border-olympus-gold/15 rounded px-2 py-1 text-[9px] font-mono text-olympus-text placeholder:text-olympus-text-dim outline-none focus:border-olympus-gold/40" />
+                    <button type="button" disabled={linkBusy || !linkUrl.trim()} onClick={() => void saveLink()}
+                      className="rounded border border-olympus-cyan/30 px-2 py-1 text-[9px] font-mono text-olympus-cyan hover:bg-olympus-cyan/10 disabled:opacity-40">{linkBusy ? 'saving…' : 'save link'}</button>
+                  </div>
                   <div className="flex items-center gap-1 mt-1.5">
                     <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">library</span>
                     {['all', 'originkit', 'skiper', 'magicui', 'aceternity', 'reactbits', 'motionprimitives', 'kokonut'].map((lib) => (
@@ -724,21 +755,6 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
             )}
             {/* The STUDIO card first — the AI crafting engine (their hosted
                 product; the vendored lane covers the 13 released apps). */}
-            {studio && (
-              <button
-                onClick={() => openStudio(studio)}
-                className="w-full mb-3 rounded-lg p-3 flex items-center gap-3 bg-olympus-card border border-olympus-gold/25 ring-1 ring-olympus-gold/15 hover:border-olympus-gold/50 transition-colors text-left"
-              >
-                <span className="w-10 h-10 rounded-lg bg-olympus-gold/15 ring-1 ring-olympus-gold/30 flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src="/craft-apps/logos/artcraft-icon.svg" alt="" className="w-7 h-7 object-contain" loading="lazy" />
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[12px] font-mono font-semibold text-olympus-gold">{studio.name}</span>
-                  <span className="block text-[9px] font-mono text-olympus-text-dim truncate">{studio.category} · {studio.license} · {studio.repo}</span>
-                </span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-green/15 text-olympus-green ring-1 ring-olympus-green/25 shrink-0">live</span>
-              </button>
-            )}
             {shelf === 'core' && (
               <div className="mb-2 text-[8.5px] font-mono text-olympus-text-dim">
                 core shelf · {apps.filter((a) => CORE_CRAFT.has(a.id)).length} dev-adjacent tools · switch to extras for the full catalog
@@ -883,14 +899,14 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                   <button onClick={() => launchNative(view.app)} className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-purple/10 text-olympus-purple ring-1 ring-olympus-purple/25 hover:bg-olympus-purple/20 shrink-0">
                     <Play size={9} /> native window
                   </button>
-                ) : view.app.id !== 'artcraft-studio' && (
+                ) : (view.app.id !== 'artcraft-studio') && (
                   <button onClick={() => install(view.app, 'native')} className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-purple/10 text-olympus-purple ring-1 ring-olympus-purple/25 hover:bg-olympus-purple/20 shrink-0">
                     <MonitorUp size={9} /> install native
                   </button>
                 )}
                 {vendor[view.app.id]?.updateAvailable && (
                   <button onClick={() => install(view.app, 'web')} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-amber-soft/10 text-olympus-amber-soft ring-1 ring-olympus-amber-soft/25 hover:bg-olympus-amber-soft/20 shrink-0">
-                    update → v{vendor[view.app.id].latestVersion}
+                    update to latest → v{vendor[view.app.id].latestVersion}
                   </button>
                 )}
                 <a href={view.app.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[9px] font-mono text-olympus-text-dim hover:text-olympus-gold px-1.5 shrink-0">
