@@ -137,6 +137,17 @@ function readPersistedScreens(): CustomScreen[] {
 function persistScreens(screens: CustomScreen[]): void {
   try { if (typeof window !== 'undefined') window.localStorage.setItem(SCREENS_KEY, JSON.stringify(screens.slice(-20))); } catch { /* private */ }
 }
+const PINS_KEY = 'olympus:pinned-panes-v1';
+function readPinnedPanes(): string[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const raw = JSON.parse(window.localStorage.getItem(PINS_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string').slice(0, 8) : [];
+  } catch { return []; }
+}
+function persistPinnedPanes(list: string[]): void {
+  try { if (typeof window !== 'undefined') window.localStorage.setItem(PINS_KEY, JSON.stringify(list.slice(0, 8))); } catch { /* private */ }
+}
 
 /* ------------------------------------------------------------------ */
 /* Project context types (mirrors src/lib/project-context.ts).         */
@@ -255,7 +266,7 @@ interface OlympusStore {
   leftPane:
     | 'brain' | 'god-intelligence' | 'cost' | 'timeline' | 'provider-settings'
     | 'god-detail' | 'live-preview' | 'mcp-config' | 'benchmarks' | 'atelier'
-    | 'craft-apps' | 'references' | 'logs';
+    | 'craft-apps' | 'references' | 'logs' | 'strategy' | 'vault';
   setLeftPane: (p: OlympusStore['leftPane']) => void;
   /**
    * v0.1.45 — Shell 2.0: one fullscreen surface at a time.
@@ -270,6 +281,9 @@ interface OlympusStore {
   /** v0.1.53 — user-created screens (extra terminal, preview, dashboard, split). */
   customScreens: CustomScreen[];
   activeScreenId: string | null;
+  /** v0.1.69 — secondary panes the user pinned to the left dock (persisted). */
+  pinnedPanes: string[];
+  togglePinPane: (id: string) => void;
   addCustomScreen: (kind: CustomScreenKind) => void;
   removeCustomScreen: (id: string) => void;
   setActiveScreen: (id: string) => void;
@@ -481,6 +495,13 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   }),
   customScreens: [],
   activeScreenId: null,
+  pinnedPanes: readPinnedPanes(),
+  togglePinPane: (id) => set((state) => {
+    const has = state.pinnedPanes.includes(id);
+    const pinnedPanes = has ? state.pinnedPanes.filter((x) => x !== id) : [...state.pinnedPanes, id].slice(0, 8);
+    persistPinnedPanes(pinnedPanes);
+    return { pinnedPanes };
+  }),
   addCustomScreen: (kind) => set((state) => {
     const titles: Record<CustomScreenKind, string> = {
       terminal: 'Terminal', preview: 'Preview',

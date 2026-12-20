@@ -31,6 +31,7 @@ import { appendDecision, routerDecisionLedgerInput } from './decision-ledger';
 import { readGoQuotaAssessment, type GoQuotaAssessment, GO_QUOTA_MAX_AGE_MS } from './go-quota';
 import { readChatGptQuotaAssessment, type ChatGptQuotaAssessment, CHATGPT_QUOTA_MAX_AGE_MS } from './chatgpt-quota';
 import { pinnedModelForGod } from './model-pins';
+import { presetModelForGod } from './user-presets';
 import { readFreeRadar } from './free-api-radar-store';
 import { assessFreeRadarLane, type FreeRadarEntry } from './free-api-radar';
 
@@ -109,7 +110,7 @@ function routerContext(
 
 function modelResolution(god: string, requested?: string | null): string | null {
   const explicit = typeof requested === 'string' && requested.trim() ? requested.trim() : null;
-  return explicit || pinnedModelForGod(god) || configuredModelForGod(god);
+  return explicit || pinnedModelForGod(god) || presetModelForGod(god) || configuredModelForGod(god);
 }
 
 function blockedCustomDecision(

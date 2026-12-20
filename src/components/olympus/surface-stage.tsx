@@ -15,7 +15,7 @@ import { useMemo, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Brain, Filter, Users, X, ChevronRight,
-  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2,
+  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Compass, Pin, Puzzle, Check,
 } from 'lucide-react';
 import { useOlympus, GOD_ICONS, GOD_IDS, type SurfaceId } from '@/lib/olympus-store';
 import { useLanguage, t, godName, godDomain } from '@/lib/i18n';
@@ -215,8 +215,9 @@ function GodsStage({ health }: { health: any }) {
 }
 
 const SECONDARY_ICONS: Record<string, any> = {
-  'god-intelligence': Brain,
+  strategy: Compass,
   benchmarks: BarChart3,
+  vault: Brain,
   timeline: History,
   logs: ScrollText,
   'craft-apps': Boxes,
@@ -225,47 +226,68 @@ const SECONDARY_ICONS: Record<string, any> = {
   'mcp-config': Plug,
 };
 
+function ExtensionsCard() {
+  const extensions = [
+    { name: 'VS Code / VSCodium / Cursor', status: 'bridge packaged (olympus-bridge .vsix)' },
+    { name: 'Zed', status: 'editor bridge via Editor Bridge tab · native extension on roadmap' },
+    { name: 'JetBrains', status: 'on roadmap' },
+  ];
+  return (
+    <section className="mt-3 rounded-xl border border-olympus-gold/15 bg-olympus-card/30 p-3" data-extensions-card>
+      <div className="flex items-center gap-2">
+        <Puzzle size={14} className="text-olympus-gold" />
+        <h2 className="text-[12px] font-semibold text-olympus-text">Editor extensions</h2>
+        <span className="ml-auto text-[9px] font-mono text-olympus-text-dim">Editor Bridge · roadmap</span>
+      </div>
+      <p className="mt-1 text-[9.5px] font-mono leading-relaxed text-olympus-text-dim">OLYMPUS does not ship a built-in editor: gods edit code in your preferred editor through the Editor Bridge. The VS Code bridge is packaged; Zed and JetBrains extensions are on the roadmap.</p>
+      <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
+        {extensions.map((e) => (
+          <div key={e.name} className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/30 p-2">
+            <div className="text-[10px] font-mono text-olympus-text">{e.name}</div>
+            <div className="mt-0.5 text-[8.5px] font-mono text-olympus-text-dim">{e.status}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function MoreStage() {
   const language = useLanguage();
   const setLeftPane = useOlympus(s => s.setLeftPane);
-  const setSurface = useOlympus(s => s.setSurface);
-  const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
+  const pinnedPanes = useOlympus(s => s.pinnedPanes || []);
+  const togglePinPane = useOlympus(s => s.togglePinPane);
   return (
     <StageBox>
-      <StageHeader icon={Boxes} heading={t('surface.moreTitle', language)} meta={t('surface.moreHint', language)} />
+      <StageHeader icon={Boxes} heading={t('surface.moreTitle', language)} meta="dashboard · pin any pane to the dock" />
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          <button
-            type="button"
-            onClick={() => setSurface('market')}
-            className="group flex min-h-20 flex-col items-start justify-between rounded-lg border border-olympus-gold/25 bg-olympus-gold/5 p-3 text-left transition-colors hover:border-olympus-gold/40 hover:bg-olympus-gold/10"
-          >
-            <Store size={17} strokeWidth={1.75} className="text-olympus-gold" />
-            <span className="mt-3 text-[11px] font-mono text-olympus-text">{t('market.title', language)}</span>
-          </button>
           {SECONDARY.map(item => {
             const Icon = SECONDARY_ICONS[item.id] || Boxes;
+            const pinned = pinnedPanes.includes(item.id);
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setLeftPane(item.id as any)}
-                className="group flex min-h-20 flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
-              >
-                <Icon size={17} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
-                <span className="mt-3 text-[11px] font-mono text-olympus-text">{t(item.key, language)}</span>
-              </button>
+              <div key={item.id} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setLeftPane(item.id as any)}
+                  className="group flex min-h-20 w-full flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
+                >
+                  <Icon size={17} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
+                  <span className="mt-3 text-[11px] font-mono text-olympus-text">{t(item.key, language)}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={(pinned ? 'Unpin ' : 'Pin ') + t(item.key, language)}
+                  aria-pressed={pinned}
+                  data-pin-pane={item.id}
+                  onClick={(e) => { e.stopPropagation(); togglePinPane(item.id); }}
+                  className={cn('absolute end-1.5 top-1.5 rounded p-1 transition-colors', pinned ? 'text-olympus-gold' : 'text-olympus-text-dim opacity-60 hover:text-olympus-gold hover:opacity-100')}
+                ><Pin size={11} /></button>
+              </div>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="group flex min-h-20 flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
-          >
-            <Settings size={17} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
-            <span className="mt-3 text-[11px] font-mono text-olympus-text">{t('nav.settings', language)}</span>
-          </button>
         </div>
+        <ExtensionsCard />
       </div>
     </StageBox>
   );

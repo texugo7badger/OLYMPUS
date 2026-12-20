@@ -218,6 +218,7 @@ const CostDashboard = dynamic(() => import('@/components/olympus/cost-dashboard'
 // Read-only panel showing real-world benchmark totals. Recording is opt-in
 // via Settings → Benchmark Recording.
 const BenchmarksPanel = dynamic(() => import('@/components/olympus/benchmarks-panel'), { ssr: false, loading: () => <PanelLoading label="BenchmarksPanel" /> });
+const LLMStrategyPage = dynamic(() => import('@/components/olympus/llm-strategy-page'), { ssr: false, loading: () => <PanelLoading label="LLMStrategyPage" /> });
 const ActivityTimeline = dynamic(() => import('@/components/olympus/activity-timeline'), { ssr: false, loading: () => <PanelLoading label="ActivityTimeline" /> });
 const GodDetail = dynamic(() => import('@/components/olympus/god-detail'), { ssr: false, loading: () => <PanelLoading label="GodDetail" /> });
 // Vault Summary replaces Vault Editor (read-only).
@@ -358,6 +359,8 @@ function SecondaryStage({ leftPane, craftAppFocus, health, active, projectSlug }
         {leftPane === 'craft-apps' && <ChunkErrorBoundary><CraftAppsPanel key="craft-surface" initialApp={craftAppFocus} initialTab="apps" /></ChunkErrorBoundary>}
         {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
         {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={projectSlug} /></ChunkErrorBoundary>}
+        {leftPane === 'strategy' && <ChunkErrorBoundary><LLMStrategyPage /></ChunkErrorBoundary>}
+        {leftPane === 'vault' && <ChunkErrorBoundary><VaultSummary active={active} /></ChunkErrorBoundary>}
         {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={projectSlug} /></ChunkErrorBoundary>}
         {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={projectSlug} /></ChunkErrorBoundary>}
         {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}

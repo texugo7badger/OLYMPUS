@@ -618,7 +618,7 @@ export default function SettingsDialog() {
                   <div className="rounded-md border border-olympus-gold/15 bg-olympus-bg/40 p-2 space-y-1.5" data-mission-passphrase>
                     <div className="flex items-center gap-1.5">
                       <Input
-                        type="text" value={missionPassphrase} onChange={(e) => setMissionPassphrase(e.target.value)}
+                        type="password" value={missionPassphrase} onChange={(e) => setMissionPassphrase(e.target.value)}
                         placeholder={t('ms.passphrasePlaceholder', language)} aria-label={t('ms.passphraseAria', language)}
                         className="h-7 bg-olympus-bg border-olympus-gold/20 text-[10px] font-mono"
                       />

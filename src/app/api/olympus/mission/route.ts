@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
+import { ensureMissionPassphrase } from '@/lib/mission-passphrase';
 import {
   approveGlobalBenchmarkForMission, createAnonymousBenchmarkCapsule, getMissionStatus,
   openMissionContext, refreshMissionBenchmarks, saveMissionPreferences,
@@ -49,7 +50,8 @@ export async function POST(req: NextRequest) {
       }, { headers: NO_CACHE_HEADERS });
     }
     if (action === 'capsule') {
-      const result = createAnonymousBenchmarkCapsule(String(body.passphrase || ''));
+      const passphrase = String(body.passphrase || '').trim() || ensureMissionPassphrase().passphrase;
+      const result = createAnonymousBenchmarkCapsule(passphrase);
       return NextResponse.json({ ...result }, { headers: NO_CACHE_HEADERS });
     }
     if (action === 'approve-benchmark') {

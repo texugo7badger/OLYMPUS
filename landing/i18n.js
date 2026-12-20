@@ -1176,6 +1176,18 @@
     "ko": { ex_12p: "v0.1.68은 설정과 셸을 다듬습니다: OpenCode 사전 점검, Mission & privacy 맨 끝, 영구 암호, 편집 가능한 프리셋, 통합 Brain, 고유 아이콘, 유연한 Create Screen." },
   };
   Object.keys(V0168).forEach(function(l){ if(I[l]) Object.keys(V0168[l]).forEach(function(k){ I[l][k]=V0168[l][k]; }); });
+  var V0169 = {
+    "en": { ex_12p: "v0.1.69 cleans the Dashboard/More: pinned panes, an explanatory LLM Strategy page, full Benchmarks, Vault and editor extensions, with stored passphrase auto-use and presets wired into routing." },
+    "pt": { ex_12p: "A v0.1.69 limpa o Dashboard/More: painéis fixados, página explicativa de LLM Strategy, Benchmarks completo, Vault e extensões, com senha persistente automática e presets no roteamento." },
+    "es": { ex_12p: "v0.1.69 limpia Dashboard/More: paneles fijados, página explicativa de LLM Strategy, Benchmarks completo, Vault y extensiones, con contraseña persistente automática y presets en el enrutamiento." },
+    "fr": { ex_12p: "v0.1.69 nettoie Dashboard/More : panneaux épinglés, page explicative LLM Strategy, Benchmarks complet, Vault et extensions, phrase secrète persistante automatique et presets intégrés au routage." },
+    "de": { ex_12p: "v0.1.69 räumt Dashboard/More auf: angepinnte Panes, erklärende LLM-Strategy-Seite, vollständige Benchmarks, Vault und Editor-Extensions, automatische gespeicherte Passphrase und Presets im Routing." },
+    "ja": { ex_12p: "v0.1.69 は Dashboard/More を整理：ピン留めペイン、説明的な LLM Strategy ページ、充実した Benchmarks、Vault と拡張機能、保存済みパスフレーズの自動使用とルーティングへのプリセット反映。" },
+    "zh": { ex_12p: "v0.1.69 清理 Dashboard/More：固定面板、说明性 LLM Strategy 页面、完整 Benchmarks、Vault 与编辑器扩展，自动使用已存口令并将预设接入路由。" },
+    "ar": { ex_12p: "ينظّف v0.1.69 لوحة التحكم/المزيد: لوحات مثبّتة، صفحة LLM Strategy توضيحية، Benchmarks كاملة، Vault وامتدادات المحرر، استخدام تلقائي لعبارة المرور المحفوظة وربط الإعدادات بالتوجيه." },
+    "ko": { ex_12p: "v0.1.69는 Dashboard/More를 정리합니다: 고정 패널, 설명형 LLM Strategy 페이지, 확장된 Benchmarks, Vault와 편집기 확장, 저장된 암호 자동 사용과 라우팅에 프리셋 연결." },
+  };
+  Object.keys(V0169).forEach(function(l){ if(I[l]) Object.keys(V0169[l]).forEach(function(k){ I[l][k]=V0169[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

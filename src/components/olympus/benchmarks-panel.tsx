@@ -206,6 +206,14 @@ export default function BenchmarksPanel({ project = null }: { project?: string |
         </button>
       </div>
 
+      {/* v0.1.69 — full explanatory Benchmarks page: optional, local, off by default. */}
+      <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/40 p-3 mb-3 space-y-1" data-benchmarks-guide>
+        <div className="text-[10px] font-mono uppercase tracking-wide text-olympus-gold">Why benchmarks?</div>
+        <p className="text-[9px] leading-relaxed font-mono text-olympus-text-dim">
+          Benchmarks are optional and stay on your machine. Recording is OFF by default: when you enable it, every dispatch records model, tokens, duration and outcome per session so you can compare projects and lanes over time. Rename the current session below; the history keeps every previous session separately.
+        </p>
+      </section>
+
       {/* Recording toggle (inline — mirrors the Settings dialog toggle) */}
       <div className="rounded-lg border border-olympus-gold/10 bg-olympus-card p-3 mb-4">
         <div className="flex items-center justify-between mb-2">

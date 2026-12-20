@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.69] — 2026-12-20
+
+- **Dashboard/More dedupe (`surface-stage.tsx`, `activity-bar.tsx`):** removed Market, Settings and the duplicate God Intelligence entry from More; added Strategy and Vault panes; the user can pin any secondary pane to the left dock (persisted in `pinnedPanes` / `olympus:pinned-panes-v1`).
+- **Explanatory LLM Strategy page (`llm-strategy-page.tsx`):** visual explanation of automatic routing, ECO/BALANCED/BURN notes, builds (shipped + user, create/install with subscription guards), user presets and connected providers — not a mandatory setup screen.
+- **Full Benchmarks + Vault + extensions (`benchmarks-panel.tsx`, `page.tsx`):** Benchmarks explains why it exists, stays local and OFF by default with project/global scope and session history; Vault view is reachable from More; new editor extensions card documents VS Code bridge and Zed/JetBrains roadmap.
+- **v0.1.68 follow-ups:** the capsule action now auto-uses the stored/generated Mission passphrase (`ensureMissionPassphrase`) and Settings masks it; active user presets are consulted by `agent-model.ts` (`explicit > pin > user preset > configured strategy`).
+- **Evidence:** new `scripts/v0169-features.test.mjs`; `tsc`, docs and landing checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.68] — 2026-12-20
 
 - **OpenCode latest preflight (`scripts/opencode-preflight.mjs`, `npm run opencode:preflight`):** checks `npm view @opencode/cli version` against the pinned CLI/plugin versions and the isolated gate report; `--check` exits non-zero when behind or ungated.

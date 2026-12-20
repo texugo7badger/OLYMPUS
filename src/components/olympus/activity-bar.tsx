@@ -18,14 +18,15 @@ import { useLanguage, t } from '@/lib/i18n';
 import {
   BarChart3, Brain, DollarSign, Eye, History, ScrollText, Boxes,
   Lightbulb, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
-  Plus, Columns2, LayoutDashboard, X, Globe2,
+  Plus, Columns2, LayoutDashboard, X, Globe2, Compass, Pin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /** The secondary panes live in the More screen, never in the dock. */
 export const SECONDARY = [
-  { id: 'god-intelligence', icon: Brain, key: 'nav.intelligence' },
+  { id: 'strategy', icon: Compass, key: 'nav.strategy' },
   { id: 'benchmarks', icon: BarChart3, key: 'nav.benchmarks' },
+  { id: 'vault', icon: Brain, key: 'terminal.tab.vault' },
   { id: 'timeline', icon: History, key: 'nav.activity' },
   { id: 'logs', icon: ScrollText, key: 'nav.logs' },
   { id: 'craft-apps', icon: Boxes, key: 'nav.craft' },
@@ -66,6 +67,8 @@ export default function ActivityBar() {
   const addCustomScreen = useOlympus(s => s.addCustomScreen);
   const removeCustomScreen = useOlympus(s => s.removeCustomScreen);
   const setActiveScreen = useOlympus(s => s.setActiveScreen);
+  const setLeftPane = useOlympus(s => s.setLeftPane);
+  const pinnedPanes = useOlympus(s => s.pinnedPanes || []);
   const [createOpen, setCreateOpen] = useState(false);
   const createRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -124,6 +127,31 @@ export default function ActivityBar() {
           </button>
         );
       })}
+
+      {pinnedPanes.length > 0 && (
+        <>
+          <div className="hidden h-px w-6 bg-olympus-gold/15 md:my-1 md:block" />
+          {pinnedPanes.map((id) => {
+            const item = SECONDARY.find((x) => x.id === id);
+            if (!item) return null;
+            const Icon = item.icon;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={t(item.key, language)}
+                data-tip={t(item.key, language)}
+                data-pinned-pane={id}
+                onClick={() => setLeftPane(id as any)}
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg text-olympus-gold/80 transition-colors hover:bg-olympus-gold/5 hover:text-olympus-gold md:w-11"
+              >
+                <Icon size={17} strokeWidth={1.75} />
+                <Pin size={7} className="absolute end-1 top-1 opacity-70" />
+              </button>
+            );
+          })}
+        </>
+      )}
 
       <div className="hidden h-px w-6 bg-olympus-gold/15 md:my-1 md:block" />
 

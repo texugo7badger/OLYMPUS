@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  OLYMPUS Android companion — v0.1.68.
+  OLYMPUS Android companion — v0.1.69.
   Minimal WebView wrapper around the user's own OLYMPUS host (/m).
   Cleartext traffic is disabled: pairing and the companion run over HTTPS
   (the desktop HTTPS tunnel) with a scoped, revocable device credential.

@@ -121,3 +121,11 @@ export function activePresetModels(doc: UserPresetsDoc): Record<string, string> 
   if (doc.activePresetId === 'auto') return null;
   return doc.presets.find((p) => p.id === doc.activePresetId)?.models ?? null;
 }
+
+/** The model a user preset pins for one god, or null when automatic is active. */
+export function presetModelForGod(god: string, home = presetsHome()): string | null {
+  const doc = readUserPresets(home);
+  const models = activePresetModels(doc);
+  const model = models?.[god];
+  return typeof model === 'string' && model.includes('/') ? model : null;
+}

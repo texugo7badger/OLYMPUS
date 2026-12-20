@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.68 — UX/UI refinement I: OpenCode latest preflight, Settings cleanup (Mission last, persistent/generated passphrase, editable presets, unified Brain, no Version/Autonomy/Fast hops), diagnostic bundle removed, unique icons and fluid Create Screen.**
+> **v0.1.69 — UX/UI refinement II: More/Dashboard deduplicated (no Market/Settings/God Intelligence), pinned panes in the dock, explanatory LLM Strategy page with builds/presets/providers, fuller Benchmarks and Vault + editor extensions; stored Mission passphrase auto-used and presets wired into model resolution.**
 
 ## The pantheon
 
