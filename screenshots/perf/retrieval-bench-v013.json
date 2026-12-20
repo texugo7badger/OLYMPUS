@@ -17,7 +17,7 @@
       "knowledge": 41,
       "skill": 720
     },
-    "dbPath": "/home/texugo/.olympus/retrieval.db",
+    "dbPath": "~/.olympus/retrieval.db",
     "lastIndexedAt": "2026-11-27T03:34:57.237Z",
     "model": "nomic-embed-text:v1.5",
     "dbBytes": 14950400,

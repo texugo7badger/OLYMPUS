@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.58 · README.de.md</sub>
+<sub>OLYMPUS v0.1.59 · README.de.md</sub>
 
-> **v0.1.58 — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.**
+> **v0.1.59 — Refinement & Hygiene: minimal UX, live limits (Favorites + Free), BrowserBox tabs/favorites, Guide & Update wizard once per version, ZEN removed, strict 8-language i18n and Android setup i18n.**
 >
 > [Den lebenden Guide öffnen →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemes
 
 ## Neueste Version
 
-**v0.1.58 — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.**
+**v0.1.59 — Refinement & Hygiene: minimal UX, live limits (Favorites + Free), BrowserBox tabs/favorites, Guide & Update wizard once per version, ZEN removed, strict 8-language i18n and Android setup i18n.**
 
 **Modi:** ECO (Standard) · BALANCED · BURN. BURN ist explizit, sitzungsgebunden, durch `olympus.json` geschützt und umgeht nie die Ausgabengrenzen. Die saubere Installation liefert 0 MCPs und 0 Skills; Tools sind lazy opt-in aus dem Market.
 
@@ -77,7 +77,7 @@ Vollständige Historie: [CHANGELOG.md](CHANGELOG.md). Die Mission trägt das gem
 
 ## Tests und Belege
 
-**105 PASS / 0 FAIL / 0 declared skip across 105 suites**
+**110 PASS / 0 FAIL / 0 declared skip across 110 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

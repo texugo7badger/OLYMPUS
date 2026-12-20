@@ -13,7 +13,7 @@
 import { useEffect } from 'react';
 import { X, Sparkles, Volume2, ScrollText, Brain, ArrowRight, CircleCheck, CircleAlert } from 'lucide-react';
 import { useOlympus } from '@/lib/olympus-store';
-import { useLanguage, getLanguage, godName } from '@/lib/i18n';
+import { useLanguage, getLanguage, godName, t } from '@/lib/i18n';
 import { speakAs } from '@/lib/voice';
 import { cn } from '@/lib/utils';
 import type { LearningItem } from '@/lib/learning-types';
@@ -83,42 +83,42 @@ export default function LearningDetailModal({
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <section className="rounded-lg border border-olympus-green/15 bg-olympus-card/50 p-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-olympus-text-dim">Resumo do ensinamento</div>
+            <div className="text-[10px] font-mono uppercase tracking-wider text-olympus-text-dim">{t('learn.summary', language)}</div>
             <p className="mt-1 text-[12px] leading-relaxed text-olympus-text">{item.summary}</p>
             {item.recommendation && <p className="mt-2 text-[11px] font-mono text-olympus-green">{item.recommendation}</p>}
           </section>
 
           <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/50 p-3">
             <div className="flex items-center justify-between">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-olympus-gold">Caminho até o curto-circuito</div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-olympus-gold">{t('learn.path', language)}</div>
               <div className={cn('text-[11px] font-mono', canShortCircuit ? 'text-olympus-green' : 'text-olympus-amber-soft')}>
-                {canShortCircuit ? 'pronto' : `faltam ${Math.round(gap * 100)} pts`}
+                {canShortCircuit ? t('learn.ready', language) : t('learn.missing', language, { pts: Math.round(gap * 100) })}
               </div>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-[28px] font-semibold tabular-nums text-olympus-text">{pct(current)}</span>
-              <span className="text-[10px] font-mono text-olympus-text-dim">de {Math.round(threshold * 100)}% para curto-circuitar</span>
+              <span className="text-[10px] font-mono text-olympus-text-dim">{t('learn.ofThreshold', language, { pct: Math.round(threshold * 100) })}</span>
             </div>
             <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-olympus-text-dim/15">
               <div className={cn('h-full rounded-full transition-[width] duration-500', canShortCircuit ? 'bg-olympus-green' : 'bg-olympus-amber-soft')} style={{ width: `${width}%` }} />
               <span className="absolute top-0 h-full w-px bg-olympus-gold/80" style={{ left: `${threshold * 100}%` }} aria-hidden />
             </div>
             <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] font-mono">
-              <div><span className="text-olympus-text-dim">amostras</span><div className="text-olympus-text">{item.samples ?? '—'}</div></div>
-              <div><span className="text-olympus-text-dim">sucessos</span><div className="text-olympus-text">{item.successes ?? '—'}</div></div>
-              <div><span className="text-olympus-text-dim">último</span><div className="truncate text-olympus-text">{item.lastUsed ? new Date(item.lastUsed).toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}</div></div>
+              <div><span className="text-olympus-text-dim">{t('learn.samples', language)}</span><div className="text-olympus-text">{item.samples ?? '—'}</div></div>
+              <div><span className="text-olympus-text-dim">{t('learn.successes', language)}</span><div className="text-olympus-text">{item.successes ?? '—'}</div></div>
+              <div><span className="text-olympus-text-dim">{t('learn.last', language)}</span><div className="truncate text-olympus-text">{item.lastUsed ? new Date(item.lastUsed).toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}</div></div>
             </div>
             {isInstinct && item.confidence == null && (
-              <p className="mt-2 text-[10px] font-mono text-olympus-text-dim">este instinto ainda não declara confiança — o frontmatter é a fonte.</p>
+              <p className="mt-2 text-[10px] font-mono text-olympus-text-dim">{t('learn.noConfidence', language)}</p>
             )}
             {!isInstinct && item.samples === 0 && (
-              <p className="mt-2 text-[10px] font-mono text-olympus-text-dim">sem outcomes medidos: a próxima build/dispatch que usar este item começa a curva.</p>
+              <p className="mt-2 text-[10px] font-mono text-olympus-text-dim">{t('learn.noOutcomes', language)}</p>
             )}
           </section>
 
           <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/50 p-3">
             <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-olympus-text-dim">
-              <CircleCheck size={10} /> Últimos resultados
+              <CircleCheck size={10} /> {t('learn.latestResults', language)}
             </div>
             {item.history?.length ? (
               <div className="space-y-1">
@@ -131,20 +131,20 @@ export default function LearningDetailModal({
                 ))}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 text-[10px] font-mono text-olympus-text-dim"><CircleAlert size={10} /> ainda sem outcomes registrados para este item.</div>
+              <div className="flex items-center gap-1.5 text-[10px] font-mono text-olympus-text-dim"><CircleAlert size={10} /> {t('learn.noHistory', language)}</div>
             )}
           </section>
 
           <section className="rounded-lg border border-olympus-cyan/15 bg-olympus-cyan/5 p-3 text-[11px] font-mono leading-relaxed text-olympus-text-dim">
-            <span className="text-olympus-cyan">Como ler:</span> instintos entram no gate em <span className="text-olympus-gold">85%</span>; skills/MCPs medem a confiança do arsenal que alimenta as builds. Um item abaixo da linha ainda é útil — ele só não pula a deliberação.
+            <span className="text-olympus-cyan">{t('learn.howToRead', language)}</span> {t('learn.howToReadBody', language)}
           </section>
         </div>
 
         <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-olympus-green/15 bg-olympus-panel px-4 py-2.5">
-          <button onClick={hear} className="flex items-center gap-1 rounded border border-olympus-green/25 px-2 py-1 text-[10px] font-mono text-olympus-green hover:bg-olympus-green/10"><Volume2 size={10} /> ouvir</button>
-          <button onClick={openLogs} className="flex items-center gap-1 rounded border border-olympus-gold/20 px-2 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/10"><ScrollText size={10} /> abrir Logs</button>
+          <button onClick={hear} className="flex items-center gap-1 rounded border border-olympus-green/25 px-2 py-1 text-[10px] font-mono text-olympus-green hover:bg-olympus-green/10"><Volume2 size={10} /> {t('learn.listen', language)}</button>
+          <button onClick={openLogs} className="flex items-center gap-1 rounded border border-olympus-gold/20 px-2 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/10"><ScrollText size={10} /> {t('learn.openLogs', language)}</button>
           <button onClick={openCallimachus} className="flex items-center gap-1 rounded border border-olympus-purple/25 px-2 py-1 text-[10px] font-mono text-olympus-purple hover:bg-olympus-purple/10"><Brain size={10} /> Callimachus <ArrowRight size={9} /></button>
-          <button onClick={onClose} className="ml-auto rounded px-2 py-1 text-[10px] font-mono text-olympus-text-dim hover:text-olympus-text">fechar</button>
+          <button onClick={onClose} className="ml-auto rounded px-2 py-1 text-[10px] font-mono text-olympus-text-dim hover:text-olympus-text">{t('common.close', language)}</button>
         </footer>
       </div>
     </div>

@@ -24,6 +24,11 @@ import { SHELL_DICTS } from '../src/lib/i18n-shell.ts';
 import { SHELL_GAPS } from '../src/lib/i18n-shell-gaps.ts';
 import { AR_DICT, AR_MOBILE } from '../src/lib/i18n-ar.ts';
 import { COST_DICTS } from '../src/lib/i18n-cost.ts';
+import { BROWSER_DICTS } from '../src/lib/i18n-browser.ts';
+import { LIMITS_DICTS } from '../src/lib/i18n-limits.ts';
+import { SETTINGS_V159_DICTS } from '../src/lib/i18n-settings-v159.ts';
+import { WIZARD_DICTS } from '../src/lib/i18n-wizard.ts';
+import { CLEANUP_DICTS } from '../src/lib/i18n-cleanup-v159.ts';
 
 const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
 const DICTS = [
@@ -52,6 +57,11 @@ for (const [lang, dict] of Object.entries(SHELL_GAPS)) core[lang] = { ...(core[l
 for (const [lang, dict] of Object.entries(STUDIO_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(PROJECT_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(COST_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(BROWSER_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(LIMITS_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(SETTINGS_V159_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(WIZARD_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(CLEANUP_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 // v0.1.23 — Arabic is one overlay; the desktop-core prefixes are required,
 // the mobile surface falls back to English and is reported honestly.
 core.ar = { ...(core.en ?? {}), ...AR_DICT };

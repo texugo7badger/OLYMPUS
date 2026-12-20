@@ -1010,7 +1010,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
             <div className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide mb-1" style={{ color: orbTint }}>
               <Waypoints size={9} /> {t('studio.chat', language)} · {godName(activeGod, language)}
               <button
-                onClick={() => void askStudio(language === 'pt-BR' ? 'resuma o projeto e o que está sendo feito' : 'summarize the project and what is being done')}
+                onClick={() => void askStudio(t('imm.summaryPrompt', language))}
                 className="ml-auto text-[7px] font-mono px-1.5 py-0.5 rounded normal-case tracking-normal"
                 style={{ background: `${orbTint}18`, color: orbTint, border: `1px solid ${orbTint}33` }}
               >{t('studio.projectSummary', language)}</button>
@@ -1085,6 +1085,7 @@ function ThoughtDetailModal({
   onTask: (id: string) => void;
   onLogs: () => void;
 }) {
+  const language = useLanguage();
   const connections = thoughts.filter((t) => t.id !== thought.id).slice(-6).reverse();
   const learning = learnings.find((l) => l.name.toLowerCase() === thought.label.toLowerCase() || thought.label.toLowerCase().includes(l.name.toLowerCase()));
   return (
@@ -1095,37 +1096,37 @@ function ThoughtDetailModal({
           <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[9px] font-mono uppercase text-olympus-cyan ring-1 ring-olympus-cyan/25">{thought.kind}</span>
           <span className="truncate text-[14px] font-semibold text-olympus-text">{thought.label}</span>
           <span className="shrink-0 text-[10px] font-mono text-olympus-text-dim">· {godName(thought.god, getLanguage())}</span>
-          <button onClick={onClose} aria-label="Close thought detail" className="ml-auto text-olympus-text-dim hover:text-olympus-red"><X size={14} /></button>
+          <button onClick={onClose} aria-label={t('imm.closeThought', language)} className="ml-auto text-olympus-text-dim hover:text-olympus-red"><X size={14} /></button>
         </header>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <section className="rounded-lg border border-olympus-cyan/15 bg-olympus-card/50 p-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-olympus-cyan">O que é</div>
+            <div className="text-[10px] font-mono uppercase tracking-wider text-olympus-cyan">{t('imm.whatIs', language)}</div>
             <p className="mt-1 text-[12px] leading-relaxed text-olympus-text">{thought.detail}</p>
             <p className="mt-1 text-[10px] font-mono text-olympus-text-dim">{thought.ts ? new Date(thought.ts).toLocaleString() : '—'}</p>
           </section>
           <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/50 p-3">
-            <div className="mb-1.5 text-[10px] font-mono uppercase tracking-wider text-olympus-gold">Conexões ({connections.length})</div>
+            <div className="mb-1.5 text-[10px] font-mono uppercase tracking-wider text-olympus-gold">{t('imm.connections', language, { count: connections.length })}</div>
             {connections.length ? connections.map((c) => (
               <button key={c.id} onClick={() => onPick(c)} className="flex w-full items-center gap-2 rounded px-1 py-1 text-left hover:bg-white/5">
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: godTint(c.god) }} />
                 <span className="truncate text-[11px] font-mono text-olympus-text">{c.label}</span>
                 <span className="ml-auto shrink-0 text-[9px] font-mono text-olympus-text-dim">{c.god}</span>
               </button>
-            )) : <p className="text-[10px] font-mono text-olympus-text-dim">sem conexões no recorte atual</p>}
+            )) : <p className="text-[10px] font-mono text-olympus-text-dim">{t('imm.noConnections', language)}</p>}
           </section>
           <section className="rounded-lg border border-olympus-green/15 bg-olympus-card/50 p-3">
-            <div className="mb-1.5 text-[10px] font-mono uppercase tracking-wider text-olympus-green">Aprendizado</div>
+            <div className="mb-1.5 text-[10px] font-mono uppercase tracking-wider text-olympus-green">{t('imm.learning', language)}</div>
             {learning ? (
               <div>
                 <div className="text-[12px] font-mono text-olympus-text">{learning.name}</div>
                 <p className="mt-1 text-[11px] text-olympus-text-dim">{learning.summary}</p>
                 <div className="mt-2 flex items-center gap-2 text-[10px] font-mono text-olympus-green">
                   <span>{learning.confidence != null || learning.rate != null ? `${Math.round((learning.confidence ?? learning.rate ?? 0) * 100)}%` : '—'}</span>
-                  <span className="text-olympus-text-dim">→ 85% para curto-circuitar</span>
+                  <span className="text-olympus-text-dim">{t('imm.threshold85', language)}</span>
                 </div>
               </div>
             ) : (
-              <p className="text-[10px] font-mono text-olympus-text-dim">sem aprendizado associado a este pensamento; abra os Logs para a evidência completa.</p>
+              <p className="text-[10px] font-mono text-olympus-text-dim">{t('imm.noLearning', language)}</p>
             )}
           </section>
         </div>

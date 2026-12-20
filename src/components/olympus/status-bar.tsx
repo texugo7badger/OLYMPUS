@@ -9,7 +9,7 @@ import { useOlympus } from '@/lib/olympus-store';
 import {
  Wifi, WifiOff, Key,
  Minus, Square, X, Copy,
- Sparkles as StudioIcon, Mic, Smartphone, Gem, Ellipsis,
+ Sparkles, Sparkles as StudioIcon, Mic, Smartphone, Gem, Ellipsis,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -134,7 +134,7 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.58'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.59'}
             </span>
           )}
         </div>
@@ -147,9 +147,9 @@ export default function StatusBar() {
           <button
             type="button"
             onClick={() => setMoreOpen(v => !v)}
-            aria-label="More tools"
+            aria-label={t('surface.moreTitle', language)}
             aria-expanded={moreOpen}
-            title="More tools"
+            title={t('surface.moreTitle', language)}
             className={cn(
               'flex items-center justify-center w-6 h-5 rounded transition-colors shrink-0',
               moreOpen ? 'text-olympus-gold bg-olympus-gold/10' : 'text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10',
@@ -160,7 +160,7 @@ export default function StatusBar() {
           {moreOpen && (
             <>
               <div className="fixed inset-0 z-40" aria-hidden onClick={() => setMoreOpen(false)} />
-              <div role="menu" aria-label="More tools" className="absolute left-0 top-6 z-50 w-64 rounded-xl border border-olympus-gold/15 bg-olympus-panel p-1.5 shadow-2xl">
+              <div role="menu" aria-label={t('surface.moreTitle', language)} className="absolute left-0 top-6 z-50 w-64 rounded-xl border border-olympus-gold/15 bg-olympus-panel p-1.5 shadow-2xl">
                 <div className="flex items-center gap-1 px-1.5 py-1"><CompactBrainButton /></div>
                 <div className="flex items-center gap-1 px-1.5 py-1"><FollowAgent /></div>
                 <button
@@ -194,6 +194,13 @@ export default function StatusBar() {
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >
                   <Key size={14} /> Diagnostic bundle
+                </button>
+                <button
+                  onClick={() => { window.dispatchEvent(new CustomEvent('olympus:open-guide')); setMoreOpen(false); }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
+                  data-guide-access
+                >
+                  <Sparkles size={14} /> {t('wiz.guide', language)}
                 </button>
                 <button
                   onClick={() => { window.dispatchEvent(new CustomEvent('olympus:open-patch-notes')); setMoreOpen(false); }}

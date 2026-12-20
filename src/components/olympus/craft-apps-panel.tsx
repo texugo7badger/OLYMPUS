@@ -790,14 +790,14 @@ export default function CraftAppsPanel({ initialApp, initialTab }: { initialApp?
                           )
                         ) : (
                           <>
-                            <button onClick={() => install(a, 'web')} title="Baixar a build web e rodar dentro do OLYMPUS (self-hosted, sem login)" className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 shrink-0">
-                              web no OLYMPUS
+                            <button onClick={() => install(a, 'web')} title={t('craft.webTitle', language)} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 shrink-0">
+                              {t('craft.webBtn', language)}
                             </button>
-                            <button onClick={() => install(a, 'native')} title="Baixar o app nativo para rodar na máquina" className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-purple/10 text-olympus-purple ring-olympus-purple/25 hover:bg-olympus-purple/20 shrink-0">
-                              app nativo
+                            <button onClick={() => install(a, 'native')} title={t('misc.craftNative', language)} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-purple/10 text-olympus-purple ring-olympus-purple/25 hover:bg-olympus-purple/20 shrink-0">
+                              {t('craft.nativeBtn', language)}
                             </button>
-                            <button onClick={() => openApp(a)} aria-label={`Detalhes de ${a.name}`} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-gold/10 text-olympus-gold ring-olympus-gold/25 hover:bg-olympus-gold/20 shrink-0">
-                              detalhes
+                            <button onClick={() => openApp(a)} aria-label={t('craft.detailsOf', language, { name: a.name })} className="text-[8px] font-mono px-1 py-px rounded ring-1 bg-olympus-gold/10 text-olympus-gold ring-olympus-gold/25 hover:bg-olympus-gold/20 shrink-0">
+                              {t('craft.details', language)}
                             </button>
                           </>
                         )}

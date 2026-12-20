@@ -276,7 +276,7 @@ export default function MobileStudio() {
       if (!next && typeof window !== 'undefined') window.speechSynthesis?.cancel();
       void pushStudio({ voice: next });
       // v0.0.83 — the toggle is a gesture; use it to prove the audio lane.
-      if (next) speak('Apollo à escuta. A voz está ativa.');
+      if (next) speak(t('mob.voiceOn', language));
       return next;
     });
   };
@@ -477,11 +477,11 @@ export default function MobileStudio() {
             </PlasmaRing>
             {god === 'apollo' ? (
               <p className="mt-1 text-center text-[9px] font-mono" style={{ color: hold.recording ? palette.red : palette.textDim }}>
-                {hold.recording ? 'solte para enviar ao terminal' : hold.transcribing ? 'transcrevendo…' : 'segure para falar com Apollo — ele interfere no terminal'}
+                {hold.recording ? t('mob.holdSend', language) : hold.transcribing ? t('mob.transcribing', language) : t('mob.holdSpeak', language)}
               </p>
             ) : (
               <p className="mt-1 text-center text-[9px] font-mono" style={{ color: palette.textDim }}>
-                a voz é do Apollo; troque para ele para falar
+                {t('mob.voiceApollo', language)}
               </p>
             )}
             {voiceNote && <p className="text-center text-[9px] font-mono text-olympus-cyan">{voiceNote}</p>}

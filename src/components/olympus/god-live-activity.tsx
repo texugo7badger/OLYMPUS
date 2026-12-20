@@ -11,6 +11,7 @@ import { Activity, Boxes, CheckCircle2, Clock, FileText, Globe, Layers, RefreshC
 import type { GodActivityRow, GodActivitySnapshot } from '@/lib/god-activity';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import { cn } from '@/lib/utils';
+import { t, useLanguage } from '@/lib/i18n';
 
 function fmt(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—';
@@ -32,6 +33,7 @@ const KIND_TINT: Record<string, string> = {
 };
 
 export default function GodLiveActivity({ god, projectSlug }: { god: string | null; projectSlug: string | null }) {
+  const language = useLanguage();
   const visible = useDocVisible();
   const [scope, setScope] = useState<'project' | 'global'>(projectSlug ? 'project' : 'global');
   const [data, setData] = useState<GodActivitySnapshot | null>(null);
@@ -52,9 +54,9 @@ export default function GodLiveActivity({ god, projectSlug }: { god: string | nu
       setError(null);
       setNow(Date.now());
     } catch (e: any) {
-      setError(e?.message || 'atividade indisponível');
+      setError(e?.message || t('gla.unavailable', language));
     } finally { setBusy(false); }
-  }, [scope, projectSlug]);
+  }, [scope, projectSlug, language]);
 
   useEffect(() => {
     if (!visible) return;
@@ -103,17 +105,17 @@ export default function GodLiveActivity({ god, projectSlug }: { god: string | nu
         <div className="mt-2">
           <div className="flex flex-wrap items-center gap-1.5 text-[8.5px] font-mono">
             <span className={cn('rounded px-1.5 py-0.5 ring-1', row.status === 'working' ? 'bg-olympus-gold/15 text-olympus-gold ring-olympus-gold/30' : 'bg-olympus-bg text-olympus-text-dim ring-olympus-gold/10')}>
-              {row.status === 'working' ? 'trabalhando agora' : 'ocioso'}
+              {row.status === 'working' ? t('gla.working', language) : t('gla.idle', language)}
             </span>
-            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><Sparkles size={8} className="mr-1 inline" />{row.counts.planned} planejado(s)</span>
-            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><CheckCircle2 size={8} className="mr-1 inline text-olympus-green" />{row.counts.completed} concluído(s)</span>
-            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><XCircle size={8} className="mr-1 inline text-olympus-amber-soft" />{row.counts.parked + row.counts.failed} parado(s)</span>
-            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><FileText size={8} className="mr-1 inline" />{row.counts.artifacts} artefato(s)</span>
+            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><Sparkles size={8} className="mr-1 inline" />{t('gla.planned', language, { n: row.counts.planned })}</span>
+            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><CheckCircle2 size={8} className="mr-1 inline text-olympus-green" />{t('gla.completed', language, { n: row.counts.completed })}</span>
+            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><XCircle size={8} className="mr-1 inline text-olympus-amber-soft" />{t('gla.parked', language, { n: row.counts.parked + row.counts.failed })}</span>
+            <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><FileText size={8} className="mr-1 inline" />{t('gla.artifacts', language, { n: row.counts.artifacts })}</span>
             <span className="rounded bg-olympus-bg px-1.5 py-0.5 text-olympus-text-dim"><Boxes size={8} className="mr-1 inline" />{fmt(row.tokens.in)} in / {fmt(row.tokens.out)} out <span className="text-olympus-gold">[{row.tokens.tag}]</span></span>
           </div>
           {row.tokens.unknownRows > 0 && (
             <p className="mt-1 text-[7.5px] font-mono text-olympus-text-dim">
-              {row.tokens.unknownRows} hop(s) sem contagem de tokens — não inventamos zero.
+              {t('gla.unknownTokens', language, { n: row.tokens.unknownRows })}
             </p>
           )}
           {row.current.length > 0 && (

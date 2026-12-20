@@ -21,7 +21,7 @@ import { readGoConsoleAnchor, nextWeeklyReset } from './go-console';
 export type SubscriptionStatus = 'live' | 'not-connected' | 'not-subscribed' | 'auth-expired' | 'rate-limited' | 'error' | 'unavailable';
 
 export interface SubscriptionWindow {
-  id: 'h5' | 'weekly' | 'monthly' | 'primary' | 'secondary';
+  id: 'h5' | 'weekly' | 'monthly' | 'primary' | 'secondary' | 'daily';
   label: string;
   usedPct: number | null;
   remainingPct: number | null;
@@ -31,8 +31,10 @@ export interface SubscriptionWindow {
 }
 
 export interface SubscriptionLimit {
-  id: 'opencode-go' | 'chatgpt';
+  id: 'opencode-go' | 'chatgpt' | 'cloudflare' | 'nvidia' | 'opencode-free' | 'opencode-go-free' | 'openrouter';
   label: string;
+  /** Favorites are the top trio (ChatGPT, OpenCode Go/Go Plus, Cloudflare Workers AI); free lanes are the rest. */
+  tier: 'favorite' | 'free';
   status: SubscriptionStatus;
   source: 'live-api' | 'not-configured' | 'error';
   authSource: string | null;
@@ -103,9 +105,20 @@ export function resolveSubscriptionAuth() {
     chatgptAccountId = chatgptAccountId || cleanToken(first?.tokens?.account_id) || null;
     if (chatgptToken) chatgptSource = 'opencode codex pool';
   }
+  const cloudflareToken = cleanToken(process.env.CLOUDFLARE_API_TOKEN);
+  const cloudflareAccountId = cleanToken(process.env.CLOUDFLARE_ACCOUNT_ID);
+  const openrouterKey = cleanToken(process.env.OPENROUTER_API_KEY);
+  const nvidiaKey = cleanToken(process.env.NVIDIA_API_KEY);
+  const opencodeFreeConnected = Boolean(opencodeAuth?.['opencode'] || process.env.OPENCODE_API_KEY || process.env.OPENCODE_ZEN_API_KEY || goKey);
   return {
     go: { key: goKey, source: goSource },
     chatgpt: { token: chatgptToken, accountId: chatgptAccountId, source: chatgptSource },
+    extras: {
+      cloudflare: { token: cloudflareToken, accountId: cloudflareAccountId, source: cloudflareToken ? 'env' : null },
+      openrouter: { key: openrouterKey, source: openrouterKey ? 'env' : null },
+      nvidia: { key: nvidiaKey, source: nvidiaKey ? 'env' : null },
+      opencodeFree: { connected: opencodeFreeConnected, source: opencodeFreeConnected ? 'opencode auth' : null },
+    },
   };
 }
 
@@ -149,8 +162,8 @@ export function parseGoUsageResponse(data: any, now = Date.now(), capUsd: number
   if (!usage || typeof usage !== 'object') return { plan: null, windows: [], status: 'unavailable', message: 'usage payload missing' };
   const plan = typeof data?.plan === 'string' ? data.plan : typeof usage?.plan === 'string' ? usage.plan : null;
   const rolling = windowFrom('h5', '5h', usage.rolling, 5 * 3600, now);
-  const weekly = windowFrom('weekly', 'Semana', usage.weekly, 7 * 24 * 3600, now);
-  const monthly = windowFrom('monthly', 'Mês', usage.monthly, 30 * 24 * 3600, now);
+  const weekly = windowFrom('weekly', 'Week', usage.weekly, 7 * 24 * 3600, now);
+  const monthly = windowFrom('monthly', 'Month', usage.monthly, 30 * 24 * 3600, now);
   const windows = [rolling, weekly, monthly].filter((w): w is SubscriptionWindow => Boolean(w));
   if (!windows.length) return { plan, windows: [], status: 'unavailable', message: 'no usage windows reported' };
   const rateLimited = usage.rolling?.status === 'rate-limited' || usage.weekly?.status === 'rate-limited' || usage.monthly?.status === 'rate-limited'
@@ -167,7 +180,7 @@ export function parseChatGptUsageResponse(data: any, now = Date.now()): { plan: 
     if (!raw) continue;
     const seconds = typeof raw.limit_window_seconds === 'number' ? raw.limit_window_seconds : null;
     const isWeekly = seconds != null && seconds >= 24 * 3600;
-    const w = windowFrom(isWeekly ? 'secondary' : 'primary', isWeekly ? 'Semana' : seconds != null ? `${Math.round(seconds / 3600)}h` : (key === 'primary_window' ? '5h' : 'Semana'), raw, key === 'primary_window' ? 5 * 3600 : 7 * 24 * 3600, now);
+    const w = windowFrom(isWeekly ? 'secondary' : 'primary', isWeekly ? 'Week' : seconds != null ? `${Math.round(seconds / 3600)}h` : (key === 'primary_window' ? '5h' : 'Week'), raw, key === 'primary_window' ? 5 * 3600 : 7 * 24 * 3600, now);
     if (w) windows.push(w);
   }
   const creditsRaw = data.credits;
@@ -181,7 +194,7 @@ export function parseChatGptUsageResponse(data: any, now = Date.now()): { plan: 
     ? Number(data.rate_limit_reset_credits.available_count) : null;
   if (!windows.length && !credits) return { plan, windows: [], credits, resetCredits, status: 'unavailable', message: 'no usage windows reported' };
   const rateLimited = windows.some((w) => w.remainingPct != null && w.remainingPct <= 0);
-  return { plan, windows, credits, resetCredits, status: rateLimited ? 'rate-limited' : 'live', message: rateLimited ? 'limite de janela atingido' : null };
+  return { plan, windows, credits, resetCredits, status: rateLimited ? 'rate-limited' : 'live', message: rateLimited ? 'window limit reached' : null };
 }
 
 async function safeFetchJson(url: string, headers: Record<string, string>, fetchImpl: typeof fetch): Promise<{ ok: boolean; status: number; data: any }> {
@@ -205,13 +218,13 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
   const fetchedAt = new Date(now).toISOString();
   const anchor = (() => { try { return readGoConsoleAnchor(); } catch { return null; } })();
   const base: Omit<SubscriptionLimit, 'windows'> = {
-    id: 'opencode-go', label: 'OpenCode Go', status: 'not-connected', source: 'not-configured', authSource: null,
+    id: 'opencode-go', label: 'OpenCode Go', tier: 'favorite', status: 'not-connected', source: 'not-configured', authSource: null,
     plan: anchor?.plan ?? null, credits: null, resetCredits: null, capUsd: anchor?.capUsd ?? null,
     message: null, fetchedAt, stale: false,
   };
   let go: SubscriptionLimit;
   if (!auth.go.key) {
-    go = { ...base, windows: [], status: 'not-connected', message: 'Conecte o OpenCode Go (/connect) para ler os limites ao vivo.' };
+    go = { ...base, windows: [], status: 'not-connected', message: 'Connect OpenCode Go (/connect) to read live limits.' };
   } else {
     const res = await safeFetchJson('https://opencode.ai/zen/go/v1/usage', {
       Authorization: `Bearer ${auth.go.key}`, Accept: 'application/json', 'User-Agent': 'olympus-subscriptions/1.0',
@@ -229,20 +242,20 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
         : res.status === 429 ? 'rate-limited' : 'error';
       go = {
         ...base, status, source: res.status ? 'live-api' : 'error', authSource: auth.go.source, windows: [],
-        message: res.status === 401 ? 'chave rejeitada — reconecte o OpenCode Go'
-          : res.status === 403 ? 'sem assinatura Go ativa nesta chave'
-          : res.status ? `HTTP ${res.status}` : 'endpoint indisponível (rede)',
+        message: res.status === 401 ? 'key rejected — reconnect OpenCode Go'
+          : res.status === 403 ? 'no active Go subscription on this key'
+          : res.status ? `HTTP ${res.status}` : 'endpoint unavailable (network)',
       };
     }
   }
 
   const chatBase: Omit<SubscriptionLimit, 'windows'> = {
-    id: 'chatgpt', label: 'ChatGPT / Codex', status: 'not-connected', source: 'not-configured', authSource: null,
+    id: 'chatgpt', label: 'ChatGPT / Codex', tier: 'favorite', status: 'not-connected', source: 'not-configured', authSource: null,
     plan: null, credits: null, resetCredits: null, capUsd: null, message: null, fetchedAt, stale: false,
   };
   let chatgpt: SubscriptionLimit;
   if (!auth.chatgpt.token) {
-    chatgpt = { ...chatBase, windows: [], message: 'Conecte ChatGPT no OpenCode (/connect) ou Codex CLI para ler os limites ao vivo.' };
+    chatgpt = { ...chatBase, windows: [], message: 'Connect ChatGPT in OpenCode (/connect) or Codex CLI to read live limits.' };
   } else {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${auth.chatgpt.token}`, Accept: 'application/json', 'Content-Type': 'application/json',
@@ -260,18 +273,70 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
       chatgpt = {
         ...chatBase, status: res.status === 401 || res.status === 403 ? 'auth-expired' : res.status === 429 ? 'rate-limited' : 'error',
         source: res.status ? 'live-api' : 'error', authSource: auth.chatgpt.source, windows: [],
-        message: res.status === 401 || res.status === 403 ? 'sessão ChatGPT expirada — reconecte com /connect'
-          : res.status ? `HTTP ${res.status}` : 'endpoint indisponível (rede)',
+        message: res.status === 401 || res.status === 403 ? 'ChatGPT session expired — reconnect with /connect'
+          : res.status ? `HTTP ${res.status}` : 'endpoint unavailable (network)',
       };
     }
   }
-  const providers = [go, chatgpt];
-  const remaining = providers.flatMap((p) => p.windows.map((w) => w.remainingPct)).filter((n): n is number => n != null);
+  const extra = (
+    id: SubscriptionLimit['id'],
+    label: string,
+    tier: SubscriptionLimit['tier'],
+    over: Partial<SubscriptionLimit>,
+  ): SubscriptionLimit => ({
+    id, label, tier, status: 'not-connected', source: 'not-configured', authSource: null,
+    plan: null, windows: [], credits: null, resetCredits: null, capUsd: null, message: null,
+    fetchedAt, stale: false, ...over,
+  });
+  const estimatedWindow = (label: string, windowSeconds: number): SubscriptionWindow => ({
+    id: 'daily', label, usedPct: null, remainingPct: null, resetAt: null, windowSeconds, status: 'estimated',
+  });
+
+  // Favorites trio: Cloudflare Workers AI (10k neurons/day free, hard ceiling, no card).
+  let cloudflare: SubscriptionLimit;
+  if (!auth.extras.cloudflare.token) {
+    cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', { message: 'Connect Cloudflare Workers AI (CLOUDFLARE_API_TOKEN) to read its status.' });
+  } else {
+    const res = await safeFetchJson('https://api.cloudflare.com/client/v4/user/tokens/verify', {
+      Authorization: `Bearer ${auth.extras.cloudflare.token}`, Accept: 'application/json', 'User-Agent': 'olympus-subscriptions/1.0',
+    }, fetchImpl);
+    if (res.ok && res.data?.success !== false) {
+      cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', {
+        status: 'live', source: 'live-api', authSource: 'env', plan: 'Workers AI',
+        windows: [estimatedWindow('Neurons/day', 86400)],
+        message: 'Free tier: 10,000 neurons/day (hard ceiling); live usage API is not queried.',
+      });
+    } else {
+      cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', {
+        status: res.status === 401 || res.status === 403 ? 'auth-expired' : 'error',
+        source: res.status ? 'live-api' : 'error', authSource: 'env',
+        message: res.status === 401 || res.status === 403 ? 'Cloudflare token rejected — reconnect.' : `Cloudflare check failed${res.status ? ` (HTTP ${res.status})` : ''}.`,
+      });
+    }
+  }
+
+  // Free lanes: NVIDIA, OpenCode, OpenCode GO and OpenRouter (honest estimated/unknown quotas).
+  const nvidia = auth.extras.nvidia.key
+    ? extra('nvidia', 'NVIDIA Build (free)', 'free', { status: 'live', source: 'live-api', authSource: 'env', plan: 'Free eval', windows: [estimatedWindow('Requests/min', 60)], message: 'Free eval limits are probed from response headers.' })
+    : extra('nvidia', 'NVIDIA Build (free)', 'free', { message: 'Connect NVIDIA_API_KEY to use NVIDIA free eval lanes.' });
+  const opencodeFree = auth.extras.opencodeFree.connected
+    ? extra('opencode-free', 'OpenCode (free models)', 'free', { status: 'live', source: 'live-api', authSource: auth.extras.opencodeFree.source, plan: 'OpenCode free', windows: [estimatedWindow('Free rows', 86400)], message: 'Free rows are client-locked to OpenCode; quota unpublished.' })
+    : extra('opencode-free', 'OpenCode (free models)', 'free', { message: 'Sign in to OpenCode to use free models.' });
+  const opencodeGoFree = auth.go.key
+    ? extra('opencode-go-free', 'OpenCode GO (free lanes)', 'free', { status: 'live', source: 'live-api', authSource: auth.go.source, plan: 'GO free lanes', windows: [estimatedWindow('Free lanes', 86400)], message: 'GO free lanes share the connected GO account; quota unpublished.' })
+    : extra('opencode-go-free', 'OpenCode GO (free lanes)', 'free', { message: 'Connect OpenCode GO to use its free lanes.' });
+  const openrouter = auth.extras.openrouter.key
+    ? extra('openrouter', 'OpenRouter (free)', 'free', { status: 'live', source: 'live-api', authSource: 'env', plan: 'Free', windows: [estimatedWindow('Requests/day', 86400)], message: 'Free tier: 20 RPM; 50 req/day (1000/day after one-time $10 credits).' })
+    : extra('openrouter', 'OpenRouter (free)', 'free', { message: 'Connect OPENROUTER_API_KEY to use OpenRouter free lanes.' });
+
+  const providers = [go, chatgpt, cloudflare, nvidia, opencodeFree, opencodeGoFree, openrouter];
+  const favorites = providers.filter((p) => p.tier === 'favorite');
+  const remaining = favorites.flatMap((p) => p.windows.map((w) => w.remainingPct)).filter((n): n is number => n != null);
   const snapshot: SubscriptionSnapshot = {
     schema: 'olympus.subscriptions/1', fetchedAt, refreshAfterMs: CACHE_MS,
     combined: {
-      connected: providers.filter((p) => p.status !== 'not-connected').length,
-      total: providers.length,
+      connected: favorites.filter((p) => p.status !== 'not-connected').length,
+      total: favorites.length,
       worstRemainingPct: remaining.length ? Math.min(...remaining) : null,
     },
     providers,

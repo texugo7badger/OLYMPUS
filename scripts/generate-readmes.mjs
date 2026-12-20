@@ -40,7 +40,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Mission & Landing v3 with Android APK + Web Connect QR + Continue/Explore, free-lanes radar seed (Cloudflare Workers AI Tier A), benchmark engine, and updater v2 with launcher repair and safe relaunch.`;
+const LATEST = `v${VERSION} — Refinement & Hygiene: minimal UX, live limits (Favorites + Free), BrowserBox tabs/favorites, Guide & Update wizard once per version, ZEN removed, strict 8-language i18n and Android setup i18n.`;
 
 const T = {
   en: {

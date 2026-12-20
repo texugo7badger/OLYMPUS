@@ -11,6 +11,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Columns2, Eye, LayoutDashboard, Maximize2, Terminal as TerminalIcon, X } from 'lucide-react';
 import { useOlympus } from '@/lib/olympus-store';
+import { t, useLanguage } from '@/lib/i18n';
 import OlympusLoader from './olympus-loader';
 
 const InteractiveTerminal = dynamic(() => import('./interactive-terminal'), { ssr: false, loading: () => <Loading label="Terminal" /> });
@@ -102,13 +103,14 @@ function SplitScreen({ left, right, leftTitle, rightTitle, leftIcon, rightIcon }
 }
 
 export default function ScreenStage() {
+  const language = useLanguage();
   const activeScreenId = useOlympus((s) => s.activeScreenId);
   const screens = useOlympus((s) => s.customScreens);
   const screen = screens.find((s) => s.id === activeScreenId) || screens[screens.length - 1] || null;
   if (!screen) {
     return (
       <div className="flex h-full w-full items-center justify-center p-4 text-center text-[11px] font-mono text-olympus-text-dim">
-        Crie uma tela pelo botão + acima de Settings, na barra da esquerda.
+        {t('stage.empty', language)}
       </div>
     );
   }

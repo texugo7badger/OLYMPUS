@@ -317,7 +317,7 @@ export default function LiveWidgetPage() {
       <main className="flex min-h-dvh items-center justify-center p-6" style={{ background: palette.bg, color: palette.text }}>
         <div className="max-w-sm text-center">
           <div className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: palette.gold }}>OLYMPUS</div>
-          <p className="mt-3 text-sm" style={dim}>Escaneie o QR de widget no OLYMPUS do PC para herdar a sessão.</p>
+          <p className="mt-3 text-sm" style={dim}>{t('mob.widgetScan', language)}</p>
         </div>
       </main>
     );
@@ -427,7 +427,7 @@ export default function LiveWidgetPage() {
               {t('w.parked', language)}: {parked.hopId}{parked.reason ? ` · ${parked.reason}` : ''}
             </p>
             <button
-              onClick={() => void sendPrompt(`O hop ${parked.hopId} está parked (${parked.reason || 'sem motivo'}). Investigue o bloqueio e retome o walk.`)}
+              onClick={() => void sendPrompt(t('mob.investigate', language, { hop: parked.hopId ?? '—', reason: parked.reason ?? '—' }))}
               className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-mono"
               style={{ border: `1px solid ${palette.gold}55`, color: palette.gold }}
             >

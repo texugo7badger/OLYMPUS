@@ -737,11 +737,15 @@ export default function OlympusWorkspace() {
     fetch('/api/olympus/onboarding', { cache: 'no-store' })
       .then(r => r.json())
       .then((d: any) => {
-        if (d?.completed === false) {
+        // v0.1.59 — first run OR a new version not seen yet opens the guide.
+        if (d?.completed === false || d?.needsUpdate === true) {
           setOnboardingOpen(true);
         }
       })
       .catch(() => {});
+    const openGuide = () => setOnboardingOpen(true);
+    window.addEventListener('olympus:open-guide', openGuide);
+    return () => window.removeEventListener('olympus:open-guide', openGuide);
   }, []);
 
   // SSE activity stream

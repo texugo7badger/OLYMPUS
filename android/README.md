@@ -1,4 +1,4 @@
-# OLYMPUS Android companion (v0.1.57)
+# OLYMPUS Android companion (v0.1.59)
 
 A minimal, dependency-free WebView wrapper (`ai.olympus.mobile`) around the
 user's own OLYMPUS host (`/m`). No Gradle, no AndroidX: the release APK is
@@ -66,19 +66,50 @@ Environment overrides: `OLYMPUS_ANDROID_SDK`, `JAVAC`,
 - `aapt2 dump xmltree --file AndroidManifest.xml` → `allowBackup=false`,
   `usesCleartextTraffic=false`.
 
-## Device test (pending)
+## Setup screen (v0.1.59)
 
-No Android device/emulator or `adb` is available on this host, so the APK has
-not been installed on a physical device. Manual acceptance once a device is
-available:
+`android/assets/setup.html` is the pairing surface shown when no credential is
+stored. It is localized in 8 languages (en, pt-BR, es, fr, de, ja, zh, ar —
+RTL for Arabic), persists the language and theme in `localStorage`, and offers
+an explicit dark/light theme toggle that starts from the system preference.
+It uses OLYMPUS palette tokens (gold/cyan/green on dark, warm paper on light)
+and keeps the native bridge contract (`OlympusApp.redeem`, `disconnect`,
+`__olympusSetupMessage`, `__olympusPairResult`).
 
-1. Install `dist/olympus-0.1.57-android.apk` (`adb install` or sideload).
-2. On the desktop: OLYMPUS → Mobile companion → start the HTTPS tunnel → copy
-   the HTTPS pairing link.
-3. In the app: paste the link → Pair device → the companion opens `/m` on the
-   paired origin without asking for a token.
-4. Verify the credential survives an app restart (Keystore decrypt), that a
-   revoked device is rejected (desktop `DELETE /api/olympus/mobile/devices`),
-   and that reinstalling/updating with the same keystore keeps the pairing.
-5. Verify an `http://` link is refused and that no desktop session token is
-   stored on the device.
+**Crash fixed on API 34:** `WebView.setDataDirectorySuffix("olympus-mobile")`
+was called from `OlympusActivity.onCreate`, which throws
+`IllegalStateException: Can't set data directory suffix: WebView already
+initialized` when the platform initializes WebView first. It now runs in
+`OlympusApp.onCreate` (registered as `android:name=".OlympusApp"`) before any
+WebView exists, with a guarded fallback so the app never crashes if the
+platform got there first.
+
+## Emulator test (v0.1.59)
+
+The APK was installed and exercised on a headless Android 34 AVD
+(`google_apis/x86_64`, KVM, `pixel_5`, AVD home on the HD):
+
+```bash
+export ANDROID_SDK_ROOT=/mnt/games/olympus-android-sdk
+export ANDROID_AVD_HOME=/mnt/games/olympus-android-avd
+export PATH="$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/emulator:$PATH"
+avdmanager create avd -n olympus-34 -k "system-images;android-34;google_apis;x86_64" -d pixel_5
+emulator -avd olympus-34 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -memory 2048 -no-snapshot &
+adb wait-for-device
+adb install -r dist/olympus-0.1.59-android.apk
+adb shell am start -n ai.olympus.mobile/.OlympusActivity
+adb exec-out screencap -p > setup.png
+```
+
+Verified on the emulator: cold start renders the setup screen (no crash),
+empty-link validation message appears, language switch to Português and
+العربية (RTL) re-renders and re-translates live messages, and the theme toggle
+switches dark/light and persists. Captures:
+`screenshots/android/setup-en-dark.png`, `setup-en-light.png`,
+`setup-ar-dark.png`.
+
+Still pending on a real device + HTTPS host: full pairing round-trip
+(`/m#pair=…`), Keystore persistence across restart, revocation via
+`DELETE /api/olympus/mobile/devices`, and in-place update with the same
+keystore. Cleartext `http://` links are refused in the setup UI and by the
+manifest (`usesCleartextTraffic="false"`).

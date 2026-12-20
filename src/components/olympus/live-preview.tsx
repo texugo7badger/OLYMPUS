@@ -1026,7 +1026,7 @@ export default function LivePreview() {
                 aria-pressed={markCaptureMode === 'video'}
                 className={cn('px-1.5 py-0.5 text-[8px] font-mono uppercase', markCaptureMode === 'video' ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-gold')}
               >
-                vídeo 6s
+                {t('misc.video6s', language)}
               </button>
             </span>
             <button

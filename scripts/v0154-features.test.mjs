@@ -129,8 +129,8 @@ check(
   'Craft lets the user choose the web build or native app explicitly',
   /install\(a, 'web'\)/.test(craft)
     && /install\(a, 'native'\)/.test(craft)
-    && /web no OLYMPUS/.test(craft)
-    && /app nativo/.test(craft),
+    && /craft\.webBtn/.test(craft)
+    && /craft\.nativeBtn/.test(craft),
 );
 
 const releaseDry = source('scripts/push-release-dry.mjs');

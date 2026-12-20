@@ -1,19 +1,48 @@
 {
   "stable": {
-    "version": "0.1.54",
-    "tag": "v0.1.54",
+    "version": "0.1.59",
+    "tag": "v0.1.59",
     "stable": true,
     "tests": {
-      "pass": 100,
+      "pass": 110,
       "fail": 0,
       "skip": 0,
-      "suites": 100
+      "suites": 110
     },
-    "releasedAt": "2026-12-17T21:19:32.932Z",
-    "commit": "51ae9dd0",
-    "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
+    "releasedAt": "2026-12-20T01:07:43.801Z",
+    "note": "Refinement & Hygiene release: minimal UX/UI, live limits (Favorites + Free), BrowserBox tabs/favorites, OLYMPUS Guide (first run + once-per-version updates), ZEN removed, strict 8-language i18n, docs hygiene, Android setup i18n tested on the Android 34 emulator. Kernel, gates and quota policy untouched; real model E2E and physical-device pairing remain pending; no quota claim."
   },
   "versions": [
+    {
+      "version": "0.1.59",
+      "tag": "v0.1.59",
+      "stable": true
+    },
+    {
+      "version": "0.1.58",
+      "tag": "v0.1.58",
+      "stable": false
+    },
+    {
+      "version": "0.1.57",
+      "tag": "v0.1.57",
+      "stable": false
+    },
+    {
+      "version": "0.1.56",
+      "tag": "v0.1.56",
+      "stable": false
+    },
+    {
+      "version": "0.1.55",
+      "tag": "v0.1.55",
+      "stable": false
+    },
+    {
+      "version": "0.1.54",
+      "tag": "v0.1.54",
+      "stable": false
+    },
     {
       "version": "0.1.53",
       "tag": "v0.1.53",
@@ -137,31 +166,6 @@
     {
       "version": "0.1.29",
       "tag": "v0.1.29",
-      "stable": false
-    },
-    {
-      "version": "0.1.28",
-      "tag": "v0.1.28",
-      "stable": false
-    },
-    {
-      "version": "0.1.27",
-      "tag": "v0.1.27",
-      "stable": false
-    },
-    {
-      "version": "0.1.26",
-      "tag": "v0.1.26",
-      "stable": false
-    },
-    {
-      "version": "0.1.25",
-      "tag": "v0.1.25",
-      "stable": false
-    },
-    {
-      "version": "0.1.24-hotfix.3",
-      "tag": "v0.1.24-hotfix.3",
       "stable": false
     }
   ]

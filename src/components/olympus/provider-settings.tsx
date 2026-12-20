@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useOlympus, type LLMStrategy } from '@/lib/olympus-store';
 import { SlidersHorizontal, AlertCircle, Terminal, Zap, Loader2, Check, ArrowRight, ExternalLink, Lock, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { strategyApiRequirement, strategyEntries, GO_PLAN_LAST_VERIFIED, ZEN_PLAN_LAST_VERIFIED } from '@/lib/model-strategies';
+import { strategyApiRequirement, strategyEntries, GO_PLAN_LAST_VERIFIED } from '@/lib/model-strategies';
 import { useLanguage, t } from '@/lib/i18n';
 import { costTierLabel } from '@/lib/i18n-cost';
 
@@ -95,14 +95,11 @@ function fallbackData(): ProviderSettingsData {
     availableStrategies: strategyEntries(),
     customStrategies: [],
     availableProviders: [
-      { id: 'opencode-go', displayName: 'OpenCode GO', isFree: false, description: 'Paid subscription — see docs for current pricing' },
-      { id: 'opencode', displayName: 'OpenCode ZEN', isFree: false, description: 'Pay-as-you-go — see docs for current pricing' },
+      { id: 'opencode-go', displayName: 'OpenCode GO', isFree: false, description: 'Subscription + optional pay-to-go credit — see docs for current pricing' },
     ],
     default_provider: 'opencode-go',
     go_plan_last_verified: GO_PLAN_LAST_VERIFIED,
     go_plan_docs_url: 'https://opencode.ai/docs/go/',
-    zen_plan_last_verified: ZEN_PLAN_LAST_VERIFIED,
-    zen_plan_docs_url: 'https://opencode.ai/docs/zen/',
   };
 }
 
@@ -228,21 +225,17 @@ export default function ProviderSettings() {
   ];
   const activeStrategy = allStrategies.find(s => s.id === (data.strategy ?? (storeStrategy || 'go-balanced')));
   const goStrategies = (data.availableStrategies ?? []).filter(s => s.plan === 'GO');
-  const zenStrategies = (data.availableStrategies ?? []).filter(s => s.plan === 'ZEN');
-  const localStrategies = (data.availableStrategies ?? []).filter(s => s.plan === 'LOCAL');
   const customStrategies = data.customStrategies ?? [];
 
   const activeAppliedStrategy = authStatus?.active_strategy?.strategy ?? null;
   const hasGoPlan = authStatus?.go_plan?.configured || false;
-  const hasZen = authStatus?.zen_plan?.configured || false;
   // While auth status is still loading (or unavailable), don't block — we
   // can't verify keys, so blocking would confuse users with valid auth.
   const authKnown = authStatus !== null;
   const isOnGoStrategy = activeStrategy?.plan === 'GO';
-  const isOnZenStrategy = activeStrategy?.plan === 'ZEN';
   const isOnLocalStrategy = activeStrategy?.plan === 'LOCAL' || activeStrategy?.id === 'local';
-  // Header badge — the plan the active strategy belongs to.
-  const activePlan = isOnZenStrategy ? 'OpenCode ZEN' : isOnGoStrategy ? 'OpenCode GO' : isOnLocalStrategy ? 'Local hardware' : 'Custom';
+  // Header badge — automatic (ECO/BALANCED/BURN presets), local or custom.
+  const activePlan = isOnGoStrategy ? 'Automatic' : isOnLocalStrategy ? 'Local' : 'Custom';
 
   // Shared strategy-apply handler (GO / Zen / Local cards)
   const applyStrategy = async (id: string, warn: string | null) => {
@@ -304,8 +297,8 @@ export default function ProviderSettings() {
         <div className="flex items-start gap-2 rounded-lg border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 p-2.5 mb-3">
           <AlertCircle size={12} className="text-olympus-amber-soft mt-0.5 shrink-0" />
           <div className="text-[10px] font-mono text-olympus-text leading-relaxed">
-            <span className="text-olympus-amber-soft font-semibold">Offline:</span>{' '}
-            showing defaults. Edits will save when the API is back.
+            <span className="text-olympus-amber-soft font-semibold">{t('prov.offline', language)}</span>{' '}
+            {t('prov.offlineNote', language)}
           </div>
         </div>
       )}
@@ -313,7 +306,7 @@ export default function ProviderSettings() {
       {/* Active strategy summary — one card */}
       <div className="rounded-lg border border-olympus-gold/30 bg-olympus-gold/5 p-3 mb-3">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">Active</span>
+          <span className="text-[10px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('prov.active', language)}</span>
           <span className="text-[9px] font-mono text-olympus-green uppercase tracking-wide">
             {activeStrategy?.tier === 'local' ? 'LOCAL · $0' : `${t('cost.title', language)}: ${costTierLabel(activeStrategy?.estCostPerDay, language)}`}
           </span>
@@ -343,9 +336,9 @@ export default function ProviderSettings() {
       {/* Lane health (#224) — dead lanes and the reason, always visible */}
       <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-3">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide">Model lanes</span>
+          <span className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('prov.lanes', language)}</span>
           <span className={`text-[8px] px-1 py-0.5 rounded font-mono ml-auto ${blockedLanes.length ? 'bg-olympus-red/15 text-olympus-red' : slowLanes.length ? 'bg-olympus-amber-soft/15 text-olympus-amber-soft' : 'bg-olympus-green/15 text-olympus-green'}`}>
-            {blockedLanes.length ? `${blockedLanes.length} dead` : slowLanes.length ? `${slowLanes.length} slow` : 'all clear'}
+            {blockedLanes.length ? t('prov.dead', language, { n: blockedLanes.length }) : slowLanes.length ? t('prov.slow', language, { n: slowLanes.length }) : t('prov.allClear', language)}
           </span>
         </div>
         {blockedLanes.length === 0 && slowLanes.length > 0 && (
@@ -356,16 +349,16 @@ export default function ProviderSettings() {
                   <div className="flex items-center gap-2">
                     <span className="text-olympus-text truncate">{l.lane}</span>
                     <span className="text-olympus-amber-soft uppercase shrink-0">slow</span>
-                    {l.at && <span className="text-olympus-text-dim shrink-0">since {new Date(l.at).toLocaleTimeString()}</span>}
+                    {l.at && <span className="text-olympus-text-dim shrink-0">{t('prov.slowSince', language, { time: new Date(l.at).toLocaleTimeString() })}</span>}
                   </div>
-                  <div className="text-[8.5px] text-olympus-text-dim truncate" data-tip={l.error ?? ''}>ceiling-kill while still producing — the next dispatch may try it again</div>
+                  <div className="text-[8.5px] text-olympus-text-dim truncate" data-tip={l.error ?? ''}>{t('prov.slowNote', language)}</div>
                 </div>
               </div>
             ))}
           </div>
         )}
         {blockedLanes.length === 0 ? (
-          <div className="text-[9.5px] font-mono text-olympus-text-dim">{slowLanes.length ? 'No lane is known-dead. The slow lane above is not blocked.' : 'No lane is known-dead right now.'}</div>
+          <div className="text-[9.5px] font-mono text-olympus-text-dim">{slowLanes.length ? t('prov.noDeadSlow', language) : t('prov.noDead', language)}</div>
         ) : (
           <div className="space-y-1">
             {blockedLanes.slice(0, 6).map((l) => (
@@ -374,7 +367,7 @@ export default function ProviderSettings() {
                   <div className="flex items-center gap-2">
                     <span className="text-olympus-text truncate">{l.lane}</span>
                     <span className="text-olympus-red uppercase shrink-0">{l.status}</span>
-                    {l.retryUntil && <span className="text-olympus-text-dim shrink-0">until {new Date(l.retryUntil).toLocaleTimeString()}</span>}
+                    {l.retryUntil && <span className="text-olympus-text-dim shrink-0">{t('prov.until', language, { time: new Date(l.retryUntil).toLocaleTimeString() })}</span>}
                   </div>
                   {l.error && <div className="text-[8.5px] text-olympus-text-dim truncate" data-tip={l.error}>{l.error}</div>}
                 </div>
@@ -383,200 +376,82 @@ export default function ProviderSettings() {
                   onClick={() => void retryLane(l.lane)}
                   disabled={retryingLane === l.lane}
                   className="shrink-0 rounded border border-olympus-gold/30 px-1.5 py-0.5 text-[8px] font-mono text-olympus-gold hover:bg-olympus-gold/10 disabled:opacity-40"
-                  data-tip="Clear this lane's dead mark so the next dispatch tries it again. A genuinely unkeyed lane will be marked dead again."
+                  data-tip={t('prov.retryTip', language)}
                 >
-                  {retryingLane === l.lane ? 'retrying…' : 'retry'}
+                  {retryingLane === l.lane ? t('prov.retrying', language) : t('prov.retry', language)}
                 </button>
               </div>
             ))}
             <div className="pt-0.5 text-[8.5px] font-mono text-olympus-text-dim">
-              Retry clears the local dead mark; it cannot fix a missing key or a provider outage.
+              {t('prov.retryNote', language)}
             </div>
           </div>
         )}
-        {laneError && <div className="mt-1 text-[8.5px] font-mono text-olympus-red">lane probe failed: {laneError}</div>}
+        {laneError && <div className="mt-1 text-[8.5px] font-mono text-olympus-red">{t('prov.laneProbeFailed', language, { error: laneError })}</div>}
       </div>
 
-      {/* Plan APIs — GO + ZEN authorized status (one place each, same pattern as free-tier providers) */}
+      {/* Connected accounts — GO (subscription + optional pay-to-go credit) */}
       <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-3">
         <div className="flex items-center gap-2 mb-2">
           <Zap size={12} className="text-olympus-gold" />
-          <span className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide">
-            Plan APIs
-          </span>
-          <span className="text-[8px] px-1 py-0.5 rounded bg-olympus-gold/15 text-olympus-gold ml-auto font-mono">
-            authorized inside OpenCode
-          </span>
+          <span className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide">{t('prov.connectedAccounts', language)}</span>
+          <span className="text-[8px] px-1 py-0.5 rounded bg-olympus-gold/15 text-olympus-gold ml-auto font-mono">{t('prov.authorizedInOpenCode', language)}</span>
         </div>
-
         <div className="text-[10px] font-mono mb-2 space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-olympus-text-dim w-28">GO API:</span>
-            {hasGoPlan ? (
-              <span className="text-olympus-green">✓ Configured</span>
-            ) : (
-              <span className="text-olympus-red/60">— Not configured</span>
-            )}
+            <span className="text-olympus-text-dim w-28">OpenCode GO:</span>
+            {hasGoPlan ? <span className="text-olympus-green">{t('prov.configured', language)}</span> : <span className="text-olympus-red/60">{t('prov.notConfigured', language)}</span>}
             {hasGoPlan && sourceLabel(authStatus?.go_plan?.source) && (
               <span className="text-[9px] text-olympus-text-dim">({sourceLabel(authStatus?.go_plan?.source)})</span>
             )}
-            <a
-              href={data.go_plan_docs_url || 'https://opencode.ai/docs/go/'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[9px] font-mono text-olympus-gold hover:text-olympus-gold/80 ml-auto"
-            >
-              docs <ExternalLink size={8} className="inline" />
-            </a>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-olympus-text-dim w-28">ZEN API:</span>
-            {hasZen ? (
-              <span className="text-olympus-green">✓ Configured</span>
-            ) : (
-              <span className="text-olympus-red/60">— Not configured</span>
-            )}
-            {hasZen && sourceLabel(authStatus?.zen_plan?.source) && (
-              <span className="text-[9px] text-olympus-text-dim">({sourceLabel(authStatus?.zen_plan?.source)})</span>
-            )}
-            <a
-              href={data.zen_plan_docs_url || 'https://opencode.ai/docs/zen/'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[9px] font-mono text-olympus-gold hover:text-olympus-gold/80 ml-auto"
-            >
-              docs <ExternalLink size={8} className="inline" />
+            <a href={data.go_plan_docs_url || 'https://opencode.ai/docs/go/'} target="_blank" rel="noopener noreferrer" className="text-[9px] font-mono text-olympus-gold hover:text-olympus-gold/80 ml-auto">
+              {t('prov.docs', language)} <ExternalLink size={8} className="inline" />
             </a>
           </div>
         </div>
-
         <div className="text-[9px] font-mono text-olympus-text-dim leading-relaxed">
-          GO and ZEN are authorized inside OpenCode (`olympus opencode` → sign in / `/connect`), never via
-          `.env` — OLYMPUS detects what is authorized there automatically.
+          {t('prov.goNote', language)}
         </div>
       </div>
 
-      {/* GO strategy switcher — segmented control */}
-	      <div className="mb-3">
-	        <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">GO plan strategies</div>
-	        <div className="grid grid-cols-3 gap-1.5">
-	            {goStrategies.map(s => {
-	              const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
-	              const req = strategyApiRequirement(s.id);
-	              const blocked = authKnown && !hasGoPlan;
-	              return (
-	                <button
-	                  key={s.id}
-	                  disabled={blocked}
-	                  onClick={() => applyStrategy(s.id, null)}
-	                  className={cn(
-	                    'rounded-md border px-2.5 py-2 text-left transition-all',
-	                    isActive
-	                      ? 'border-olympus-gold/40 bg-olympus-gold/10'
-	                      : 'border-olympus-gold/10 bg-olympus-card/50 hover:bg-olympus-gold/5',
-	                    blocked && 'opacity-50 olympus-ban-cursor hover:bg-olympus-card/50',
-	                  )}
-	                >
-	                  <div className="flex items-center gap-1.5 mb-0.5">
-	                    {isActive && <Check size={10} className="text-olympus-gold shrink-0" />}
-	                    {blocked && <Lock size={9} className="text-olympus-amber-soft shrink-0" />}
-	                    <span className={cn('text-[11px] font-mono font-semibold', isActive ? 'text-olympus-gold' : blocked ? 'text-olympus-text-dim' : 'text-olympus-text')}>
-	                      {s.label}
-	                    </span>
-	                  </div>
-	                  <div className="text-[9px] font-mono uppercase tracking-wide">
-	                    {blocked ? (
-	                      <span className="text-olympus-amber-soft inline-flex items-center gap-1">needs {req?.label} <Lock size={9} /></span>
-	                    ) : (
-	                      <span className="text-olympus-text-dim">{t('cost.title', language)}: {costTierLabel(s.estCostPerDay, language)}</span>
-	                    )}
-	                  </div>
-	                </button>
-	              );
-	            })}
-	        </div>
-	      </div>
+      {/* Automatic presets — cost × quality */}
+      <div className="mb-3">
+        <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">{t('prov.autoPresets', language)}</div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {goStrategies.map(s => {
+            const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
+            const req = strategyApiRequirement(s.id);
+            const blocked = authKnown && !hasGoPlan;
+            return (
+              <button
+                key={s.id}
+                disabled={blocked}
+                onClick={() => applyStrategy(s.id, null)}
+                className={cn(
+                  'rounded-md border px-2.5 py-2 text-left transition-all',
+                  isActive ? 'border-olympus-gold/40 bg-olympus-gold/10' : 'border-olympus-gold/10 bg-olympus-card/50 hover:bg-olympus-gold/5',
+                  blocked && 'opacity-50 olympus-ban-cursor hover:bg-olympus-card/50',
+                )}
+              >
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  {isActive && <Check size={10} className="text-olympus-gold shrink-0" />}
+                  {blocked && <Lock size={9} className="text-olympus-amber-soft shrink-0" />}
+                  <span className={cn('text-[11px] font-mono font-semibold', isActive ? 'text-olympus-gold' : blocked ? 'text-olympus-text-dim' : 'text-olympus-text')}>{s.label}</span>
+                </div>
+                <div className="text-[9px] font-mono uppercase tracking-wide">
+                  {blocked ? (
+                    <span className="text-olympus-amber-soft inline-flex items-center gap-1">{t('prov.needs', language, { label: req?.label ?? '' })} <Lock size={9} /></span>
+                  ) : (
+                    <span className="text-olympus-text-dim">{t('cost.title', language)}: {costTierLabel(s.estCostPerDay, language)}</span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-	      {/* ZEN strategy switcher — 3 cards, same pattern as GO plan strategies */}
-	      {zenStrategies.length > 0 && (
-	        <div className="mb-3">
-	          <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">ZEN plan strategies — pay-as-you-go</div>
-	          <div className="grid grid-cols-3 gap-1.5">
-	            {zenStrategies.map(s => {
-	              const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
-	              const req = strategyApiRequirement(s.id);
-	              const blocked = authKnown && !hasZen;
-	              return (
-	                <button
-	                  key={s.id}
-	                  disabled={blocked}
-	                  onClick={() => applyStrategy(s.id, null)}
-	                  className={cn(
-	                    'rounded-md border px-2.5 py-2 text-left transition-all',
-	                    isActive
-	                      ? 'border-olympus-gold/40 bg-olympus-gold/10'
-	                      : 'border-olympus-gold/10 bg-olympus-card/50 hover:bg-olympus-gold/5',
-	                    blocked && 'opacity-50 olympus-ban-cursor hover:bg-olympus-card/50',
-	                  )}
-	                >
-	                  <div className="flex items-center gap-1.5 mb-0.5">
-	                    {isActive && <Check size={10} className="text-olympus-gold shrink-0" />}
-	                    {blocked && <Lock size={9} className="text-olympus-amber-soft shrink-0" />}
-	                    <span className={cn('text-[11px] font-mono font-semibold', isActive ? 'text-olympus-gold' : blocked ? 'text-olympus-text-dim' : 'text-olympus-text')}>
-	                      {s.label}
-	                    </span>
-	                  </div>
-	                  <div className="text-[9px] font-mono uppercase tracking-wide">
-	                    {blocked ? (
-	                      <span className="text-olympus-amber-soft inline-flex items-center gap-1">needs {req?.label} <Lock size={9} /></span>
-	                    ) : (
-	                      <span className="text-olympus-text-dim">{t('cost.title', language)}: {costTierLabel(s.estCostPerDay, language)}</span>
-	                    )}
-	                  </div>
-	                </button>
-	              );
-	            })}
-	          </div>
-	          {!hasZen && (
-	            <div className="text-[9px] font-mono text-olympus-amber-soft mt-1.5">
-	              Run `olympus opencode`, then /connect and select OpenCode ZEN to authorize.
-	            </div>
-	          )}
-	        </div>
-	      )}
-
-	      {/* Local lane — the user's own hardware. No free-tier badge: the
-	          local lane is a real strategy with a probe-verified model. */}
-	      {localStrategies.map(localStrategy => {
-	        const isOnLocal = activeStrategy?.id === localStrategy.id;
-	        return (
-	          <div className="mb-3" key={localStrategy.id}>
-	            <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">Local hardware</div>
-	            <button
-	              onClick={() => applyStrategy(localStrategy.id, null)}
-	              className={cn(
-	                'w-full flex items-center gap-2 px-3 py-2 rounded-lg border text-left transition-all',
-	                isOnLocal
-	                  ? 'border-olympus-green/30 bg-olympus-green/10 ring-1 ring-olympus-green/30'
-	                  : 'border-olympus-gold/15 bg-olympus-card/50 hover:bg-olympus-gold/5',
-	              )}
-	            >
-	              {isOnLocal && <Check size={12} className="text-olympus-green shrink-0" />}
-	              <div className="flex-1 min-w-0">
-	                <div className={cn('text-[11px] font-mono font-semibold', isOnLocal ? 'text-olympus-green' : 'text-olympus-text')}>
-	                  {localStrategy.label}
-	                  <span className="text-[9px] font-mono text-olympus-text-dim ml-2">$0 · your hardware</span>
-	                </div>
-	                <div className="text-[9px] font-mono text-olympus-text-dim">
-	                  {localStrategy.description}
-	                </div>
-	              </div>
-	            </button>
-	          </div>
-	        );
-	      })}
-
-	      {/* Strategy warning banner */}
+      {/* Strategy warning banner */}
 	      {strategyWarn && (
 	        <div className="flex items-start gap-2 rounded-lg border border-olympus-red/20 bg-olympus-red/5 p-2.5 mb-3">
 	          <AlertCircle size={12} className="text-olympus-red mt-0.5 shrink-0" />
@@ -587,10 +462,13 @@ export default function ProviderSettings() {
 	      )}
 
 	      
-      {/* Custom strategies — chip row (only if any exist) */}
-      {customStrategies.length > 0 && (
-        <div className="mb-3">
-          <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">Custom</div>
+      {/* My strategies — empty by default; the user builds their own */}
+      <div className="mb-3">
+        <div className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide mb-1.5">{t('prov.myStrategies', language)}</div>
+        {customStrategies.length === 0 && (
+          <p className="text-[9px] font-mono text-olympus-text-dim leading-relaxed">{t('prov.noCustom', language)}</p>
+        )}
+        {customStrategies.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {customStrategies.map(s => {
               const isActive = s.id === (data?.strategy ?? (storeStrategy || 'go-balanced'));
@@ -624,8 +502,8 @@ export default function ProviderSettings() {
               );
             })}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Registered providers — the neutral truth. OLYMPUS stores no keys;
           it reads what OpenCode already authorized. */}
@@ -633,26 +511,22 @@ export default function ProviderSettings() {
         <div className="flex items-center gap-2 mb-2">
           <Terminal size={12} className="text-olympus-gold" />
           <span className="text-[9px] font-mono text-olympus-text-dim uppercase tracking-wide">
-            Registered providers
+            {t('prov.registeredProviders', language)}
           </span>
           {activeStrategy?.id && (
             <span className="text-[8px] px-1 py-0.5 rounded bg-olympus-gold/15 text-olympus-gold ml-auto font-mono">
-              Active: {activeStrategy.label}
+              {t('prov.activeLabel', language, { label: activeStrategy.label })}
             </span>
           )}
         </div>
 
         <div className="text-[9px] font-mono text-olympus-text-dim leading-relaxed mb-2">
-          Keys live inside OpenCode (Settings → Providers). OLYMPUS detects what is authorized there;
-          it never stores an LLM key. Any provider registered in OpenCode can be used by a custom
-          strategy from the Builder — free endpoints are allowed but are rate-limited and often much
-          slower.
+          {t('prov.keysNote', language)}
         </div>
 
         <div className="text-[10px] font-mono mb-2 space-y-1">
           {[
             { label: 'OpenCode GO', ok: hasGoPlan, src: authStatus?.go_plan?.source },
-            { label: 'OpenCode ZEN', ok: hasZen, src: authStatus?.zen_plan?.source },
             { label: 'OpenAI / GPT', ok: authStatus?.openai ?? false, src: null },
             { label: 'OpenRouter', ok: authStatus?.free_tier?.openrouter_key ?? false, src: authStatus?.free_tier?.sources?.openrouter },
             { label: 'NVIDIA Build', ok: authStatus?.free_tier?.nvidia_key ?? false, src: authStatus?.free_tier?.sources?.nvidia },
@@ -660,9 +534,9 @@ export default function ProviderSettings() {
             <div className="flex items-center gap-2" key={p.label}>
               <span className="text-olympus-text-dim w-28">{p.label}:</span>
               {p.ok ? (
-                <span className="text-olympus-green">✓ Configured</span>
+                <span className="text-olympus-green">{t('prov.configured', language)}</span>
               ) : (
-                <span className="text-olympus-text-dim/60">— Not configured</span>
+                <span className="text-olympus-text-dim/60">{t('prov.notConfigured', language)}</span>
               )}
               {p.ok && sourceLabel(p.src) && (
                 <span className="text-[9px] text-olympus-text-dim">({sourceLabel(p.src)})</span>
@@ -671,7 +545,7 @@ export default function ProviderSettings() {
           ))}
           <div className="flex items-center gap-2">
             <span className="text-olympus-text-dim w-28">Local:</span>
-            <span className="text-olympus-text-dim">Ollama / LM Studio / vLLM / llama.cpp — probed on apply</span>
+            <span className="text-olympus-text-dim">{t('prov.localNote', language)}</span>
           </div>
         </div>
 
@@ -679,7 +553,7 @@ export default function ProviderSettings() {
         <div className="bg-olympus-bg border border-olympus-gold/10 rounded p-2.5 mb-2 text-[9px] font-mono space-y-1">
           {activeAppliedStrategy ? (
             <div className="text-olympus-text-dim">
-              Active strategy: <span className="text-olympus-gold">{activeAppliedStrategy}</span>
+              {t('prov.activeStrategy', language)} <span className="text-olympus-gold">{activeAppliedStrategy}</span>
               {activeStrategy?.plan ? ` · ${activeStrategy.plan}` : ''}
             </div>
           ) : (
@@ -687,7 +561,7 @@ export default function ProviderSettings() {
           )}
           {(activeAppliedStrategy?.startsWith('free-') ?? false) && (
             <div className="text-olympus-red/80">
-              This is a RETIRED free-tier id. Apply go-*, zen-*, local, or a custom strategy.
+              This is a RETIRED free-tier id. Apply ECO/BALANCED/BURN or a custom strategy.
             </div>
           )}
         </div>

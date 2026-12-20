@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Smartphone, Copy, RefreshCw, X, Loader2, Wifi, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { t, useLanguage } from '@/lib/i18n';
 
 type Pair = {
   ok?: boolean;
@@ -35,6 +36,7 @@ type Pair = {
 };
 
 export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
+  const language = useLanguage();
   const [pair, setPair] = useState<Pair | null>(null);
   const [busy, setBusy] = useState(false);
   const [reveal, setReveal] = useState(false);
@@ -161,23 +163,22 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
         <header className="flex items-center gap-2 px-4 py-3 border-b border-olympus-gold/10">
           <Smartphone size={14} className="text-olympus-gold" />
           <span className="text-[12px] font-mono font-semibold text-olympus-text">OLYMPUS app</span>
-          <button onClick={onClose} aria-label="Close mobile pairing" className="ml-auto text-olympus-text-dim hover:text-olympus-red">
+          <button onClick={onClose} aria-label={t('pair.close', language)} className="ml-auto text-olympus-text-dim hover:text-olympus-red">
             <X size={14} />
           </button>
         </header>
 
         <div className="p-4 space-y-3">
           <p className="text-[10px] font-mono text-olympus-text-dim leading-relaxed">
-            Um QR, um app: escaneie para abrir o OLYMPUS no celular — campanha, projetos,
-            prompt por texto/voz, preview e o widget (pelo cabeçalho do app).
+            {t('misc.pairIntro', language)}
           </p>
 
           <div className="flex items-center gap-2 rounded-lg border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-1.5 text-[9px] font-mono">
             <span className={cn('inline-flex items-center gap-1', phone?.connected ? 'text-olympus-green' : 'text-olympus-text-dim')}>
               <span className={cn('h-1.5 w-1.5 rounded-full', phone?.connected ? 'bg-olympus-green' : 'bg-olympus-text-dim/50')} />
-              {phone?.connected ? 'phone connected' : 'waiting for the phone'}
+              {phone?.connected ? t('pair.connected', language) : t('pair.waiting', language)}
             </span>
-            <span className="ml-auto text-olympus-text-dim">{phone?.lastSeen ? `last seen ${ago(phone.lastSeen)}` : 'no session yet'}</span>
+            <span className="ml-auto text-olympus-text-dim">{phone?.lastSeen ? t('pair.lastSeen', language, { time: ago(phone.lastSeen) }) : t('pair.noSession', language)}</span>
           </div>
 
           {error && (
@@ -203,12 +204,12 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
               </div>
             ) : (
               <div className="h-40 w-40 flex items-center justify-center text-center text-[10px] font-mono text-olympus-text-dim px-3">
-                no QR — use the URL and token below
+                {t('pair.noQr', language)}
               </div>
             )}
             {pair && !pair.urlSecure && (
               <p className="text-center text-[8px] font-mono text-olympus-gold/80">
-                para instalar como PWA e usar a voz, inicie o túnel HTTPS abaixo e o QR se atualiza
+                {t('misc.pairTunnel', language)}
               </p>
             )}
             <div className="w-full flex items-center gap-1.5">

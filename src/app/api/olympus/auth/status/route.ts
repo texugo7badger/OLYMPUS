@@ -115,12 +115,9 @@ export async function GET(req: NextRequest) {
   if (goPlan.configured) {
     recommendedStrategy = 'go-eco';
     recommendedReason = 'GO plan detected — Eco is the default: the lowest list value with a quality floor, and the caps stay enforced. Balanced and Quality are time-boxed, project-scoped trials that auto-revert to Eco; Advanced can still pick any tier.';
-  } else if (zenPlan.configured) {
-    recommendedStrategy = 'zen-budget';
-    recommendedReason = 'OpenCode Zen detected — zen-budget is the economy default on pay-as-you-go models (no request caps, zero retention, charged per request). Balance/Quality are time-boxed trials.';
   } else {
     recommendedStrategy = 'local';
-    recommendedReason = 'No GO or ZEN plan detected. The zero-cost path is the LOCAL lane (your own hardware — Ollama / LM Studio / vLLM / llama.cpp / any OpenAI-compatible endpoint). You can also build a custom strategy from any provider registered in OpenCode (free endpoints included, with a speed/limit warning).';
+    recommendedReason = 'No GO plan detected. The zero-cost path is the LOCAL lane (your own hardware — Ollama / LM Studio / vLLM / llama.cpp / any OpenAI-compatible endpoint). You can also build a custom strategy from any provider registered in OpenCode; a pay-to-go credit added to GO is used on the same connected account.';
   }
 
   // Build recommendations
@@ -131,15 +128,15 @@ export async function GET(req: NextRequest) {
     recommendations.push({
       severity: 'crit',
       action: 'No LLM auth configured. OLYMPUS cannot dispatch tasks.',
-      command: 'Run `olympus opencode`, then sign in to the GO plan, add OpenCode Zen (`/connect`), or add a provider in Settings. The zero-cost path is the Local lane.',
+      command: 'Run `olympus opencode`, then sign in to the GO plan, or add a provider in Settings. The zero-cost path is the Local lane.',
     });
   } else if (!goPlan.configured && !zenPlan.configured) {
     recommendations.push({
       severity: 'info',
       action: openai
         ? 'OpenAI is connected in OpenCode and can be selected in a custom strategy. Connection status does not indicate remaining quota.'
-        : 'No GO or ZEN plan detected. The zero-cost path is the Local strategy (your own hardware). A custom strategy may also use any provider registered in OpenCode — free endpoints are allowed but are slow and rate-limited.',
-      command: 'https://opencode.ai/docs/go/ · https://opencode.ai/docs/zen/',
+        : 'No GO plan detected. The zero-cost path is the Local strategy (your own hardware). A custom strategy may also use any provider registered in OpenCode — free endpoints are allowed but are slow and rate-limited.',
+      command: 'https://opencode.ai/docs/go/',
     });
   }
 

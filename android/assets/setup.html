@@ -1,67 +1,375 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
   <title>OLYMPUS — Pair device</title>
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      color-scheme: dark light;
+      --bg: #0A0E16;
+      --bg-soft: #0E1420;
+      --panel: #111827;
+      --text: #E8E4DC;
+      --dim: #9AA0AA;
+      --muted: #6B7280;
+      --gold: #D4A574;
+      --gold-soft: rgba(212, 165, 116, 0.12);
+      --cyan: #5FC9D8;
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.08);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.10);
+      --border: rgba(212, 165, 116, 0.22);
+      --border-strong: rgba(212, 165, 116, 0.55);
+      --input: #0C1220;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #F4EFE6;
+        --bg-soft: #EDE5D8;
+        --panel: #FBF8F2;
+        --text: #1A1510;
+        --dim: #5E5548;
+        --muted: #857A6A;
+        --gold: #8A5A22;
+        --gold-soft: rgba(138, 90, 34, 0.10);
+        --cyan: #1F7F8C;
+        --green: #15803D;
+        --green-soft: rgba(21, 128, 61, 0.08);
+        --red: #B91C1C;
+        --red-soft: rgba(185, 28, 28, 0.08);
+        --border: rgba(138, 90, 34, 0.22);
+        --border-strong: rgba(138, 90, 34, 0.55);
+        --input: #FFFDF9;
+      }
+    }
+    :root[data-theme="light"] {
+      --bg: #F4EFE6;
+      --bg-soft: #EDE5D8;
+      --panel: #FBF8F2;
+      --text: #1A1510;
+      --dim: #5E5548;
+      --muted: #857A6A;
+      --gold: #8A5A22;
+      --gold-soft: rgba(138, 90, 34, 0.10);
+      --cyan: #1F7F8C;
+      --green: #15803D;
+      --green-soft: rgba(21, 128, 61, 0.08);
+      --red: #B91C1C;
+      --red-soft: rgba(185, 28, 28, 0.08);
+      --border: rgba(138, 90, 34, 0.22);
+      --border-strong: rgba(138, 90, 34, 0.55);
+      --input: #FFFDF9;
+    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: #0A0E16; color: #E8E4DC; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 20px 40px; max-width: 520px; margin: 0 auto; }
-    .mark { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(212, 165, 116, 0.4); display: flex; align-items: center; justify-content: center; color: #D4A574; font-weight: 600; letter-spacing: 0.2em; margin: 0 auto 16px; }
-    h1 { text-align: center; font-size: 20px; letter-spacing: 0.18em; margin: 0; font-weight: 600; }
-    .sub { text-align: center; color: #9AA0AA; font-size: 12px; line-height: 1.6; margin: 10px 0 24px; }
-    label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #9AA0AA; margin-bottom: 8px; }
-    textarea { width: 100%; min-height: 96px; resize: vertical; border-radius: 12px; border: 1px solid rgba(212, 165, 116, 0.25); background: #111827; color: #E8E4DC; padding: 12px; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
-    textarea:focus { border-color: rgba(212, 165, 116, 0.7); }
-    button { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 14px; font-weight: 600; margin-top: 12px; }
-    button.primary { background: #D4A574; color: #0A0E16; }
-    button.secondary { background: transparent; color: #9AA0AA; border: 1px solid rgba(154, 160, 170, 0.25); font-weight: 500; }
-    button:disabled { opacity: 0.5; }
-    #message { margin-top: 16px; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.55; display: none; }
-    #message.warn { display: block; background: rgba(212, 165, 116, 0.1); border: 1px solid rgba(212, 165, 116, 0.35); color: #E8C9A0; }
-    #message.err { display: block; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); color: #FCA5A5; }
-    #message.info { display: block; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.3); color: #86EFAC; }
-    .steps { margin: 18px 0 0; padding: 0; list-style: none; color: #9AA0AA; font-size: 12px; line-height: 1.7; }
-    .steps li { padding-left: 18px; position: relative; margin-bottom: 6px; }
-    .steps li::before { content: "›"; position: absolute; left: 0; color: #D4A574; }
-    .foot { margin-top: 22px; color: #6B7280; font-size: 11px; line-height: 1.6; text-align: center; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background:
+        radial-gradient(120% 70% at 50% -10%, var(--gold-soft), transparent 60%),
+        var(--bg);
+    }
+    main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 22px 18px 36px; max-width: 520px; margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .mark {
+      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-weight: 700; font-size: 18px; letter-spacing: 0.04em;
+      box-shadow: 0 0 0 6px var(--gold-soft);
+    }
+    .brand { min-width: 0; flex: 1; }
+    h1 { margin: 0; font-size: 17px; letter-spacing: 0.2em; font-weight: 600; }
+    .sub { margin: 3px 0 0; color: var(--dim); font-size: 11px; line-height: 1.45; }
+    select.lang {
+      flex-shrink: 0; background: var(--panel); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 8px; font-size: 11px; font-family: inherit;
+    }
+    button.icon {
+      flex-shrink: 0; width: 34px; height: 34px; margin: 0; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px; background: var(--panel); color: var(--gold);
+      border: 1px solid var(--border); font-size: 15px; line-height: 1;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+    label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); margin-bottom: 8px; }
+    textarea {
+      width: 100%; min-height: 92px; resize: vertical; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--input); color: var(--text);
+      padding: 12px; font-size: 13px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none; direction: ltr;
+    }
+    textarea:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--gold-soft); }
+    textarea::placeholder { color: var(--muted); }
+    button {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px 14px;
+      font-size: 14px; font-weight: 600; margin-top: 10px; font-family: inherit; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    }
+    button:active { transform: scale(0.99); }
+    button.primary { background: var(--gold); color: var(--bg); }
+    button.secondary { background: transparent; color: var(--dim); border: 1px solid var(--border); font-weight: 500; font-size: 12.5px; padding: 11px 14px; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    #message { margin-top: 14px; border-radius: 12px; padding: 11px 12px; font-size: 12px; line-height: 1.55; display: none; overflow-wrap: anywhere; }
+    #message.warn { display: block; background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold); }
+    #message.err { display: block; background: var(--red-soft); border: 1px solid var(--red); color: var(--red); }
+    #message.info { display: block; background: var(--green-soft); border: 1px solid var(--green); color: var(--green); }
+    .steps { margin: 18px 0 0; padding: 0; list-style: none; color: var(--dim); font-size: 12px; line-height: 1.65; }
+    .steps li { padding-inline-start: 18px; position: relative; margin-bottom: 7px; }
+    .steps li::before { content: "›"; position: absolute; inset-inline-start: 0; color: var(--gold); font-weight: 700; }
+    .foot { margin-top: 20px; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
+    [dir="rtl"] .steps li { padding-inline-start: 18px; }
+    [dir="rtl"] .steps li::before { content: "‹"; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
   <main>
-    <div class="mark">O</div>
-    <h1>OLYMPUS</h1>
-    <p class="sub">Pair this Android device with your own OLYMPUS host over HTTPS. The QR/link carries a one-use code; this app stores only a scoped, revocable device credential encrypted by Android Keystore.</p>
+    <header>
+      <div class="mark" aria-hidden="true">O</div>
+      <div class="brand">
+        <h1>OLYMPUS</h1>
+        <p class="sub" data-i18n="subtitle">Pair this device with your own OLYMPUS host over HTTPS.</p>
+      </div>
+      <button class="icon" id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Theme" title="Theme" data-i18n-aria="theme">☾</button>
+      <select class="lang" id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="pt-BR">Português</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+        <option value="ar">العربية</option>
+      </select>
+    </header>
 
-    <label for="link">HTTPS pairing link</label>
-    <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://your-olympus-host/m#pair=…"></textarea>
-    <button class="primary" id="pairBtn" type="button" onclick="pair()">Pair device</button>
-    <button class="secondary" id="disconnectBtn" type="button" onclick="disconnect()">Disconnect this device</button>
-
-    <div id="message" role="status"></div>
+    <section class="card">
+      <label for="link" data-i18n="linkLabel">HTTPS pairing link</label>
+      <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://your-olympus-host/m#pair=…"></textarea>
+      <button class="primary" id="pairBtn" type="button" onclick="pair()" data-i18n="pair">Pair device</button>
+      <button class="secondary" id="disconnectBtn" type="button" onclick="disconnect()" data-i18n="disconnect">Disconnect this device</button>
+      <div id="message" role="status" aria-live="polite"></div>
+    </section>
 
     <ul class="steps">
-      <li>On the desktop, open OLYMPUS → Mobile companion and start the HTTPS tunnel.</li>
-      <li>Copy the HTTPS pairing link shown with the QR code.</li>
-      <li>Paste it above and tap Pair device.</li>
+      <li data-i18n="step1">On the desktop, open OLYMPUS → Mobile companion and start the HTTPS tunnel.</li>
+      <li data-i18n="step2">Copy the HTTPS pairing link shown with the QR code.</li>
+      <li data-i18n="step3">Paste it above and tap Pair device.</li>
     </ul>
-    <p class="foot">Cleartext HTTP is refused. The desktop session token is never stored on this device.</p>
+    <p class="foot" data-i18n="foot">Cleartext HTTP is refused. The desktop session token is never stored on this device.</p>
   </main>
   <script>
     (function () {
+      var I18N = {
+        en: {
+          subtitle: 'Pair this device with your own OLYMPUS host over HTTPS.',
+          theme: 'Theme',
+          linkLabel: 'HTTPS pairing link',
+          pair: 'Pair device',
+          pairing: 'Pairing…',
+          disconnect: 'Disconnect this device',
+          step1: 'On the desktop, open OLYMPUS → Mobile companion and start the HTTPS tunnel.',
+          step2: 'Copy the HTTPS pairing link shown with the QR code.',
+          step3: 'Paste it above and tap Pair device.',
+          foot: 'Cleartext HTTP is refused. The desktop session token is never stored on this device.',
+          emptyLink: 'Paste the HTTPS pairing link from OLYMPUS desktop.',
+          httpsOnly: 'Pairing requires an HTTPS link (start the HTTPS tunnel on the desktop).',
+          bridge: 'Native pairing bridge is unavailable.',
+          redeeming: 'Redeeming the one-use pairing code over HTTPS…',
+          paired: 'Paired. Opening OLYMPUS…',
+          failed: 'Pairing failed.'
+        },
+        'pt-BR': {
+          subtitle: 'Pareie este aparelho com o seu próprio host OLYMPUS via HTTPS.',
+          theme: 'Tema',
+          linkLabel: 'Link de pareamento HTTPS',
+          pair: 'Parear aparelho',
+          pairing: 'Pareando…',
+          disconnect: 'Desconectar este aparelho',
+          step1: 'No desktop, abra OLYMPUS → Mobile companion e inicie o túnel HTTPS.',
+          step2: 'Copie o link HTTPS de pareamento mostrado com o QR code.',
+          step3: 'Cole acima e toque em Parear aparelho.',
+          foot: 'HTTP sem criptografia é recusado. O token de sessão do desktop nunca é guardado neste aparelho.',
+          emptyLink: 'Cole o link HTTPS de pareamento do OLYMPUS desktop.',
+          httpsOnly: 'O pareamento exige um link HTTPS (inicie o túnel HTTPS no desktop).',
+          bridge: 'A ponte nativa de pareamento não está disponível.',
+          redeeming: 'Resgatando o código de pareamento de uso único via HTTPS…',
+          paired: 'Pareado. Abrindo OLYMPUS…',
+          failed: 'Falha no pareamento.'
+        },
+        es: {
+          subtitle: 'Vincula este dispositivo con tu propio host OLYMPUS por HTTPS.',
+          theme: 'Tema',
+          linkLabel: 'Enlace de vinculación HTTPS',
+          pair: 'Vincular dispositivo',
+          pairing: 'Vinculando…',
+          disconnect: 'Desconectar este dispositivo',
+          step1: 'En el escritorio, abre OLYMPUS → Mobile companion e inicia el túnel HTTPS.',
+          step2: 'Copia el enlace HTTPS de vinculación que aparece con el código QR.',
+          step3: 'Pégalo arriba y toca Vincular dispositivo.',
+          foot: 'Se rechaza HTTP sin cifrar. El token de sesión del escritorio nunca se guarda en este dispositivo.',
+          emptyLink: 'Pega el enlace HTTPS de vinculación desde OLYMPUS escritorio.',
+          httpsOnly: 'La vinculación requiere un enlace HTTPS (inicia el túnel HTTPS en el escritorio).',
+          bridge: 'El puente nativo de vinculación no está disponible.',
+          redeeming: 'Canjeando el código de vinculación de un solo uso por HTTPS…',
+          paired: 'Vinculado. Abriendo OLYMPUS…',
+          failed: 'Falló la vinculación.'
+        },
+        fr: {
+          subtitle: 'Associez cet appareil à votre propre hôte OLYMPUS via HTTPS.',
+          theme: 'Thème',
+          linkLabel: 'Lien d’appairage HTTPS',
+          pair: 'Associer l’appareil',
+          pairing: 'Appairage…',
+          disconnect: 'Déconnecter cet appareil',
+          step1: 'Sur le bureau, ouvrez OLYMPUS → Mobile companion et lancez le tunnel HTTPS.',
+          step2: 'Copiez le lien HTTPS d’appairage affiché avec le QR code.',
+          step3: 'Collez-le ci-dessus et touchez Associer l’appareil.',
+          foot: 'HTTP en clair est refusé. Le jeton de session du bureau n’est jamais stocké sur cet appareil.',
+          emptyLink: 'Collez le lien HTTPS d’appairage depuis OLYMPUS bureau.',
+          httpsOnly: 'L’appairage exige un lien HTTPS (lancez le tunnel HTTPS sur le bureau).',
+          bridge: 'Le pont natif d’appairage est indisponible.',
+          redeeming: 'Échange du code d’appairage à usage unique via HTTPS…',
+          paired: 'Associé. Ouverture d’OLYMPUS…',
+          failed: 'Échec de l’appairage.'
+        },
+        de: {
+          subtitle: 'Kopple dieses Gerät über HTTPS mit deinem eigenen OLYMPUS-Host.',
+          theme: 'Design',
+          linkLabel: 'HTTPS-Kopplungslink',
+          pair: 'Gerät koppeln',
+          pairing: 'Kopple…',
+          disconnect: 'Dieses Gerät trennen',
+          step1: 'Öffne auf dem Desktop OLYMPUS → Mobile companion und starte den HTTPS-Tunnel.',
+          step2: 'Kopiere den HTTPS-Kopplungslink, der beim QR-Code angezeigt wird.',
+          step3: 'Füge ihn oben ein und tippe auf Gerät koppeln.',
+          foot: 'Unverschlüsseltes HTTP wird abgelehnt. Das Desktop-Sitzungstoken wird nie auf diesem Gerät gespeichert.',
+          emptyLink: 'Füge den HTTPS-Kopplungslink aus OLYMPUS Desktop ein.',
+          httpsOnly: 'Kopplung erfordert einen HTTPS-Link (starte den HTTPS-Tunnel auf dem Desktop).',
+          bridge: 'Die native Kopplungsbrücke ist nicht verfügbar.',
+          redeeming: 'Einmaliger Kopplungscode wird über HTTPS eingelöst…',
+          paired: 'Gekoppelt. OLYMPUS wird geöffnet…',
+          failed: 'Kopplung fehlgeschlagen.'
+        },
+        ja: {
+          subtitle: 'この端末を HTTPS 経由で自分の OLYMPUS ホストとペアリングします。',
+          theme: 'テーマ',
+          linkLabel: 'HTTPS ペアリングリンク',
+          pair: '端末をペアリング',
+          pairing: 'ペアリング中…',
+          disconnect: 'この端末を切断',
+          step1: 'デスクトップで OLYMPUS → Mobile companion を開き、HTTPS トンネルを開始します。',
+          step2: 'QR コードと一緒に表示される HTTPS ペアリングリンクをコピーします。',
+          step3: '上に貼り付けて「端末をペアリング」をタップします。',
+          foot: '平文 HTTP は拒否されます。デスクトップのセッショントークンはこの端末に保存されません。',
+          emptyLink: 'OLYMPUS デスクトップの HTTPS ペアリングリンクを貼り付けてください。',
+          httpsOnly: 'ペアリングには HTTPS リンクが必要です（デスクトップで HTTPS トンネルを開始）。',
+          bridge: 'ネイティブのペアリングブリッジは利用できません。',
+          redeeming: 'ワンタイムのペアリングコードを HTTPS で交換中…',
+          paired: 'ペアリング完了。OLYMPUS を開いています…',
+          failed: 'ペアリングに失敗しました。'
+        },
+        zh: {
+          subtitle: '通过 HTTPS 将此设备与你自己的 OLYMPUS 主机配对。',
+          theme: '主题',
+          linkLabel: 'HTTPS 配对链接',
+          pair: '配对设备',
+          pairing: '配对中…',
+          disconnect: '断开此设备',
+          step1: '在桌面上打开 OLYMPUS → Mobile companion 并启动 HTTPS 隧道。',
+          step2: '复制与二维码一起显示的 HTTPS 配对链接。',
+          step3: '粘贴到上方并点击“配对设备”。',
+          foot: '拒绝明文 HTTP。桌面会话令牌永远不会存储在此设备上。',
+          emptyLink: '请粘贴 OLYMPUS 桌面的 HTTPS 配对链接。',
+          httpsOnly: '配对需要 HTTPS 链接（请在桌面启动 HTTPS 隧道）。',
+          bridge: '原生配对桥不可用。',
+          redeeming: '正在通过 HTTPS 兑换一次性配对码…',
+          paired: '已配对。正在打开 OLYMPUS…',
+          failed: '配对失败。'
+        },
+        ar: {
+          subtitle: 'اقترن هذا الجهاز بمضيف OLYMPUS الخاص بك عبر HTTPS.',
+          theme: 'السمة',
+          linkLabel: 'رابط الاقتران HTTPS',
+          pair: 'اقتران الجهاز',
+          pairing: 'جارٍ الاقتران…',
+          disconnect: 'فصل هذا الجهاز',
+          step1: 'على سطح المكتب، افتح OLYMPUS → Mobile companion وابدأ نفق HTTPS.',
+          step2: 'انسخ رابط الاقتران HTTPS الظاهر مع رمز QR.',
+          step3: 'الصقه أعلاه واضغط اقتران الجهاز.',
+          foot: 'يُرفض HTTP غير المشفّر. لا تُخزَّن أبدًا رمز جلسة سطح المكتب على هذا الجهاز.',
+          emptyLink: 'الصق رابط الاقتران HTTPS من OLYMPUS سطح المكتب.',
+          httpsOnly: 'يتطلب الاقتران رابط HTTPS (ابدأ نفق HTTPS على سطح المكتب).',
+          bridge: 'جسر الاقتران الأصلي غير متاح.',
+          redeeming: 'جارٍ استبدال رمز الاقتران أحادي الاستخدام عبر HTTPS…',
+          paired: 'تم الاقتران. جارٍ فتح OLYMPUS…',
+          failed: 'فشل الاقتران.'
+        }
+      };
+      var LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
       var msg = document.getElementById('message');
       var pairBtn = document.getElementById('pairBtn');
-      function setMessage(text, kind) {
-        if (!text) { msg.className = ''; msg.textContent = ''; return; }
+      var langSel = document.getElementById('lang');
+      var current = 'en';
+
+      function normLang(raw) {
+        var l = String(raw || '').toLowerCase();
+        if (l.indexOf('pt') === 0) return 'pt-BR';
+        if (l.indexOf('es') === 0) return 'es';
+        if (l.indexOf('fr') === 0) return 'fr';
+        if (l.indexOf('de') === 0) return 'de';
+        if (l.indexOf('ja') === 0) return 'ja';
+        if (l.indexOf('zh') === 0) return 'zh';
+        if (l.indexOf('ar') === 0) return 'ar';
+        return 'en';
+      }
+      function t(key) {
+        var dict = I18N[current] || I18N.en;
+        return dict[key] || I18N.en[key] || key;
+      }
+      function applyLang(lang) {
+        current = LANGS.indexOf(lang) >= 0 ? lang : 'en';
+        try { localStorage.setItem('olympus.setup.lang', current); } catch (e) {}
+        document.documentElement.lang = current;
+        document.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
+        document.title = 'OLYMPUS — ' + t('pair');
+        var nodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+        }
+        var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+        for (var j = 0; j < ariaNodes.length; j++) {
+          var label = t(ariaNodes[j].getAttribute('data-i18n-aria'));
+          ariaNodes[j].setAttribute('aria-label', label);
+          ariaNodes[j].setAttribute('title', label);
+        }
+        langSel.value = current;
+        pairBtn.textContent = pairBtn.disabled ? t('pairing') : t('pair');
+        if (msg.className && msg.getAttribute('data-key')) {
+          msg.textContent = t(msg.getAttribute('data-key'));
+        }
+      }
+      function setMessage(text, kind, key) {
+        if (!text) { msg.className = ''; msg.textContent = ''; msg.removeAttribute('data-key'); return; }
         msg.className = kind || 'warn';
         msg.textContent = text;
+        if (key) msg.setAttribute('data-key', key); else msg.removeAttribute('data-key');
       }
       function setBusy(busy) {
         pairBtn.disabled = !!busy;
-        pairBtn.textContent = busy ? 'Pairing…' : 'Pair device';
+        pairBtn.textContent = busy ? t('pairing') : t('pair');
       }
       window.__olympusSetupMessage = function (text) {
         if (text) setMessage(text, 'warn');
@@ -71,24 +379,24 @@
         try {
           var result = typeof raw === 'string' ? JSON.parse(raw) : raw;
           if (result && result.ok) {
-            setMessage('Paired. Opening OLYMPUS…', 'info');
+            setMessage(t('paired'), 'info', 'paired');
           } else {
-            setMessage((result && result.error) || 'Pairing failed.', 'err');
+            setMessage((result && result.error) || t('failed'), 'err');
           }
         } catch (e) {
-          setMessage('Pairing failed.', 'err');
+          setMessage(t('failed'), 'err');
         }
       };
       window.pair = function () {
         var link = document.getElementById('link').value.trim();
-        if (!link) { setMessage('Paste the HTTPS pairing link from OLYMPUS desktop.', 'warn'); return; }
-        if (!/^https:\/\//i.test(link)) { setMessage('Pairing requires an HTTPS link (start the HTTPS tunnel on the desktop).', 'err'); return; }
+        if (!link) { setMessage(t('emptyLink'), 'warn', 'emptyLink'); return; }
+        if (!/^https:\/\//i.test(link)) { setMessage(t('httpsOnly'), 'err', 'httpsOnly'); return; }
         if (!window.OlympusApp || typeof window.OlympusApp.redeem !== 'function') {
-          setMessage('Native pairing bridge is unavailable.', 'err');
+          setMessage(t('bridge'), 'err', 'bridge');
           return;
         }
         setBusy(true);
-        setMessage('Redeeming the one-use pairing code over HTTPS…', 'info');
+        setMessage(t('redeeming'), 'info', 'redeeming');
         window.OlympusApp.redeem(link);
       };
       window.disconnect = function () {
@@ -96,6 +404,28 @@
           window.OlympusApp.disconnect();
         }
       };
+      var themeBtn = document.getElementById('themeBtn');
+      function applyTheme(theme) {
+        var next = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        themeBtn.textContent = next === 'light' ? '☀' : '☾';
+        try { localStorage.setItem('olympus.setup.theme', next); } catch (e) {}
+      }
+      window.toggleTheme = function () {
+        var cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'light' ? 'dark' : 'light');
+      };
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('olympus.setup.theme'); } catch (e) {}
+      if (!savedTheme && window.matchMedia) {
+        savedTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      applyTheme(savedTheme || 'dark');
+      var saved = null;
+      try { saved = localStorage.getItem('olympus.setup.lang'); } catch (e) {}
+      var initial = saved || normLang((navigator.languages && navigator.languages[0]) || navigator.language);
+      applyLang(initial);
+      langSel.addEventListener('change', function () { applyLang(langSel.value); });
     })();
   </script>
 </body>

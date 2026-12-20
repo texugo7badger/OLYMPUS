@@ -62,9 +62,9 @@ public class OlympusActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WebView.setWebContentsDebuggingEnabled(false);
-        if (Build.VERSION.SDK_INT >= 28) {
-            WebView.setDataDirectorySuffix("olympus-mobile");
-        }
+        // v0.1.59 — the data-directory suffix is set in OlympusApp.onCreate
+        // before any WebView exists; calling it here can throw on API 34+
+        // ("WebView already initialized") and crashed the setup screen.
         vault = new CredentialVault(this);
         executor = Executors.newSingleThreadExecutor();
 
@@ -90,7 +90,7 @@ public class OlympusActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setGeolocationEnabled(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setUserAgentString(settings.getUserAgentString() + " OlympusAndroid/0.1.57");
+        settings.setUserAgentString(settings.getUserAgentString() + " OlympusAndroid/0.1.59");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptThirdPartyCookies(webView, false);

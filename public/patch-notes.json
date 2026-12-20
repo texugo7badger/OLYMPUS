@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-19T23:40:00.000Z",
-  "current": "0.1.58",
+  "updatedAt": "2026-12-20T00:37:22.080Z",
+  "current": "0.1.59",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -11,6 +11,20 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.5.1 passed the gate on 2026-12-14 (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green)."
   },
   "releases": [
+    {
+      "version": "0.1.59",
+      "date": "2026-12-19",
+      "title": "Refinement & Hygiene: minimal UX, live limits, BrowserBox tabs, Guide & Update wizard, ZEN removed, strict i18n",
+      "highlights": [
+        "Live limits redesigned: Favorites (ChatGPT, OpenCode Go/Go Plus with pay-to-go credit on the connected GO account, Cloudflare Workers AI) and Free lanes (NVIDIA, OpenCode, OpenCode GO, OpenRouter); unknown or stale quota is never shown as zero; all strings localized in 8 languages with theme tokens.",
+        "BrowserBox rewritten: tabs with default favorites (Mission, OpenCode, GitHub, DuckDuckGo AI), pin/unpin, URL bar and DuckDuckGo search, 8-language i18n; sandbox and security boundaries unchanged.",
+        "OLYMPUS Guide: a 4-step first-run wizard plus a “What is new in vX” update view that opens once per version; permanent access in the status bar More menu; state stores completedVersion/seenVersion; 8 languages.",
+        "ZEN removed from the UI and strategies (Zen became Console pay-as-you-go; GO credit is handled on the connected GO account). LLM Strategy is now Automatic presets (ECO/BALANCED/BURN) plus “My strategies” empty by default; Strategy Builder only offers models from providers connected in OpenCode.",
+        "Strict 8-language i18n: new dictionaries for browser, limits, settings, wizard and cleanup; remaining hardcoded Portuguese UI strings removed from logs, god detail, learning, live activity, immersive panel, provider settings, strategy builder, mobile studio/widget and pair dialog; new i18n-strict gate.",
+        "Docs hygiene + gates: old planning/private notes archived out of the repo, D-17 ignores git-ignored local docs, AGENTS trimmed, new docs-freshness and private-dev-privacy gates (private development material never appears on public landing/guide/README/Mission).",
+        "Android: setup screen redesigned in 8 languages with system light/dark theme and RTL Arabic; APK 0.1.59 built and verified on the Android 34 emulator (KVM boot, adb install, screenshots). Kernel, gates and quota policy untouched."
+      ]
+    },
     {
       "version": "0.1.58",
       "date": "2026-12-19",

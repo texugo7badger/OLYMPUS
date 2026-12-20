@@ -677,7 +677,7 @@ ok('PN16: v0.1.21 multi-attachments, marks-to-chat and the file ledger', () => {
   const preview = src('src/components/olympus/live-preview.tsx');
   assert.match(preview, /olympus:mark-attached/);
   assert.match(preview, /markCaptureMode/);
-  assert.match(preview, /vídeo 6s/);
+  assert.match(preview, /misc\.video6s/);
   assert.match(src('src/app/api/olympus/marks/assets/route.ts'), /screenshot-\$\{fileStamp/);
   assert.match(src('src/lib/hop-runtime/post-run.ts'), /collectCampaignFiles/);
   assert.match(src('src/lib/hop-runtime/post-run.ts'), /laneRoot: opts\.laneRoot/);

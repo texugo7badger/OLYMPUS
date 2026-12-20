@@ -2,13 +2,21 @@
   "schema": "olympus.build/1",
   "version": 1,
   "id": "d",
-  "name": "D — GO + ChatGPT + Zen consultant",
+  "name": "D — GO + ChatGPT + pay-to-go credit consultant",
   "base": "D",
   "strategy": "go-balanced",
-  "requires": ["go", "chatgpt_plus", "zen"],
+  "requires": [
+    "go",
+    "chatgpt_plus",
+    "zen"
+  ],
   "clean": true,
-  "mcp": { "enabled": [] },
-  "skills": { "enabled": [] },
+  "mcp": {
+    "enabled": []
+  },
+  "skills": {
+    "enabled": []
+  },
   "instincts": {
     "seed": [
       "plan-first",
@@ -18,6 +26,9 @@
       "number-carries-a-tag"
     ]
   },
-  "optIn": { "install": "lazy", "market": "not-in-core" },
-  "note": "Build D: C plus an OpenCode Zen consultant. All three subscriptions are required; a missing one refuses the install."
+  "optIn": {
+    "install": "lazy",
+    "market": "not-in-core"
+  },
+  "note": "Build D: C plus a consultant on pay-to-go credit added to the same connected GO account (legacy requirement id \"zen\" retained for policy compatibility). All three connections are required; a missing one refuses the install."
 }

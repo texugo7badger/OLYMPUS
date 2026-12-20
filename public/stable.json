@@ -1,13 +1,13 @@
 {
-  "version": "0.1.58",
-  "tag": "v0.1.58",
+  "version": "0.1.59",
+  "tag": "v0.1.59",
   "stable": true,
   "tests": {
-    "pass": 105,
+    "pass": 110,
     "fail": 0,
     "skip": 0,
-    "suites": 105
+    "suites": 110
   },
-  "releasedAt": "2026-12-19",
-  "note": "Linux desktop and Android companion release: Mission & Landing v3 (APK + Web Connect QR + Continue), free-lanes@1 radar seed, benchmark engine/history import, updater v2 (alias repair + safe relaunch). Physical-device APK test and real model E2E remain pending; no quota claim."
+  "releasedAt": "2026-12-20T01:07:43.801Z",
+  "note": "Refinement & Hygiene release: minimal UX/UI, live limits (Favorites + Free), BrowserBox tabs/favorites, OLYMPUS Guide (first run + once-per-version updates), ZEN removed, strict 8-language i18n, docs hygiene, Android setup i18n tested on the Android 34 emulator. Kernel, gates and quota policy untouched; real model E2E and physical-device pairing remain pending; no quota claim."
 }

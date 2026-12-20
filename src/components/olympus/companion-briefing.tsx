@@ -136,7 +136,7 @@ export default function CompanionBriefing({ briefing, language, palette, busy, o
             <button onClick={() => onSpeak(parkedLine(briefing, language), 'apollo')} aria-label={t('w.listen', language)} className="rounded-full p-1" style={dim}><Volume2 size={10} /></button>
           </div>
           <button
-            onClick={() => onInvestigate(`O hop ${briefing.parked!.hopId} está parked (${briefing.parked!.reason}). Investigue o bloqueio e retome o walk.`)}
+            onClick={() => onInvestigate(t('misc.investigate', language, { hop: briefing.parked!.hopId, reason: briefing.parked!.reason }))}
             className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-mono"
             style={{ border: `1px solid ${palette.gold}55`, color: palette.gold }}
           >

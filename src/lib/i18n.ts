@@ -445,6 +445,36 @@ for (const [lang, dict] of Object.entries(PATCH_DICTS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
 
+// v0.1.59 — BrowserBox (tabs, pinned sites, search, privacy notes).
+import { BROWSER_DICTS } from './i18n-browser';
+for (const [lang, dict] of Object.entries(BROWSER_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
+// v0.1.59 — live limits window (favorites + free lanes).
+import { LIMITS_DICTS } from './i18n-limits';
+for (const [lang, dict] of Object.entries(LIMITS_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
+// v0.1.59 — Settings mission/appearance/strategy strings.
+import { SETTINGS_V159_DICTS } from './i18n-settings-v159';
+for (const [lang, dict] of Object.entries(SETTINGS_V159_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
+// v0.1.59 — Wizard/Guide (first run + what's new).
+import { WIZARD_DICTS } from './i18n-wizard';
+for (const [lang, dict] of Object.entries(WIZARD_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
+// v0.1.59 — remaining hardcoded UI strings cleanup.
+import { CLEANUP_DICTS } from './i18n-cleanup-v159';
+for (const [lang, dict] of Object.entries(CLEANUP_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
 /* ------------------------------------------------------------------ */
 /* God domains (server-safe data in god-names.ts).                     */
 /* ------------------------------------------------------------------ */

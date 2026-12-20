@@ -59,7 +59,7 @@ interface StrategyEntry {
   id: string;
   label: string;
   description: string;
-  plan?: 'GO' | 'ZEN' | 'CUSTOM' | 'LOCAL';
+  plan?: 'GO' | 'CUSTOM' | 'LOCAL';
   tier?: 'quality' | 'balanced' | 'budget' | 'local' | 'custom';
   terminalModel?: string;
   estCostPerDay: 'low' | 'moderate' | 'higher' | 'extreme' | 'free' | string;
@@ -83,7 +83,6 @@ interface ProviderEntry {
  */
 interface ApiAuth {
   go: boolean;
-  zen: boolean;
   groq: boolean;
   openrouter: boolean;
   nvidia: boolean;
@@ -98,7 +97,7 @@ interface SettingsData {
   overrides: Record<string, string>;
   availableClasses: string[];
   /** All model classes grouped by strategy family (GO / ZEN / FREE). */
-  classFamilies?: Record<'GO' | 'ZEN' | 'FREE', string[]>;
+  classFamilies?: Partial<Record<'GO' | 'FREE', string[]>>;
   strategy: LLMStrategy;
   /** v0.1.20 — the active GO plan (decides the effective map). */
   goPlan?: GoPlanId;
@@ -367,10 +366,6 @@ const STRATEGY_MODELS: Record<string, Record<string, string>> = {
     prometheus: 'opencode-go/mimo-v2.6-flash',
     callimachus: 'opencode-go/hy4-flash',
   },
-  // Zen — full 128-agent shape on OpenCode Zen (pay-as-you-go). Models
-  // use the opencode/<id> prefix (distinct from GO's opencode-go/<id>).
-  // Zen is built around PROPRIETARY APIs (GPT, Claude, Gemini, Kimi,
-  // MiniMax) — the GO plan runs the open-weight line.
   'zen-max-quality': {
     apollo: 'opencode/gpt-6.1-sol',
     atlas: 'opencode/gpt-6.1-sol',
@@ -423,23 +418,21 @@ const STRATEGY_MODELS: Record<string, Record<string, string>> = {
 
 // Fallback family split (used when the API is offline). The live API sends
 // class_families from src/lib/model-strategies.ts.
-const FALLBACK_CLASS_FAMILIES: Record<'GO' | 'ZEN' | 'FREE', string[]> = {
+const FALLBACK_CLASS_FAMILIES: Partial<Record<'GO' | 'FREE', string[]>> = {
   GO: ALL_CLASSES.filter(c => c.startsWith('opencode-go/')),
-  ZEN: ALL_CLASSES.filter(c => c.startsWith('opencode/')),
   FREE: ALL_CLASSES.filter(c => c.startsWith('openrouter/') || /^(nvidia-glm|nvidia-deepseek|nvidia-kimi|nvidia-meta|nvidia)\//.test(c)),
 };
 
 // Map a strategy entry to the family whose models it may use. GO strategies
 // only offer opencode-go/*; Zen only opencode/*; Free only openrouter/* +
 // nvidia/*. custom-* strategies may use any model registered in OpenCode.
-type StrategyFamilyKey = 'GO' | 'ZEN' | 'LOCAL' | 'ALL';
+type StrategyFamilyKey = 'GO' | 'LOCAL' | 'ALL';
 function familyForStrategy(s: StrategyEntry | undefined): StrategyFamilyKey {
   if (!s) return 'GO';
   // Custom strategies may mix any registered provider; the plan field is a
   // label, not a catalogue restriction.
   if (s.id.startsWith('custom-')) return 'ALL';
   if (s.plan === 'GO') return 'GO';
-  if (s.plan === 'ZEN') return 'ZEN';
   // v0.0.22 — local is the user's own hardware; it borrows the GO catalog for
   // the per-god dropdown (its own models are discovered by the probe).
   if (s.plan === 'LOCAL' || s.id === 'local') return 'LOCAL';
@@ -453,8 +446,7 @@ function fallbackData(): SettingsData {
     provider: 'opencode-go',
     defaultProvider: 'opencode-go',
     availableProviders: [
-      { id: 'opencode-go', displayName: 'OpenCode GO', isFree: false, description: 'Paid subscription — see docs for current pricing' },
-      { id: 'opencode', displayName: 'OpenCode ZEN', isFree: false, description: 'Pay-as-you-go — see docs for current pricing' },
+      { id: 'opencode-go', displayName: 'OpenCode GO', isFree: false, description: 'Subscription + optional pay-to-go credit — see docs for current pricing' },
     ],
     perGodClass: initial,
     overrides: {},
@@ -463,7 +455,7 @@ function fallbackData(): SettingsData {
     strategy: 'go-balanced',
     // Offline fallback — auth unknown, so the activation gate never blocks.
     auth: null,
-    availableStrategies: strategyEntries(),
+    availableStrategies: strategyEntries() as unknown as StrategyEntry[],
     go_plan_last_verified: GO_PLAN_LAST_VERIFIED,
     go_plan_docs_url: 'https://opencode.ai/docs/go/',
   };
@@ -510,6 +502,7 @@ export default function SettingsDialog() {
   const [benchSaving, setBenchSaving] = useState(false);
   // v0.0.23 — the interactive Strategy Builder (search by model/provider).
   const [builderOpen, setBuilderOpen] = useState(false);
+  const openBuilder = () => setBuilderOpen(true);
   // v0.1.20 — the builder is also the editor. `builderEdit` is the custom slug
   // being edited (null = create); `builderGods` seeds the map from that
   // strategy instead of the active one.
@@ -850,7 +843,7 @@ export default function SettingsDialog() {
   };
 
   // v0.1.27 — toggle the server-side guard. Budget-only is the calm state;
-  // "open" is the explicit unlock for Quality/Ultra/Zen.
+  // "open" is the explicit unlock for higher-cost automatic presets.
   const setGuard = async (mode: 'budget' | 'open', allowBalanced = guardAllowBalanced) => {
     try {
       const r = await fetch('/api/olympus/budget-guard', {
@@ -862,8 +855,8 @@ export default function SettingsDialog() {
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
       setGuardMode(d.guard.mode);
       setGuardAllowBalanced(d.guard.allowBalanced !== false);
-      toast.success(mode === 'budget' ? 'Budget-only enabled' : 'Quality/Ultra unlocked', {
-        description: mode === 'budget' ? 'Quality, Ultra and Zen are blocked until you unlock them.' : 'Expensive tiers are allowed again — watch the weekly window.',
+      toast.success(mode === 'budget' ? 'Budget-only enabled' : 'Higher-cost presets unlocked', {
+        description: mode === 'budget' ? 'BALANCED and BURN are blocked until you unlock them.' : 'Expensive tiers are allowed again — watch the weekly window.',
       });
     } catch (e: any) {
       toast.error('Failed to update the budget guard', { description: e?.message || String(e) });
@@ -961,7 +954,7 @@ export default function SettingsDialog() {
       if (action === 'save' || action === 'refresh') setMission(d);
       if (action === 'capsule' || action === 'approve-benchmark') {
         setMissionResult(d);
-        toast.success(action === 'capsule' ? 'Cápsula criptografada criada' : 'Benchmark aprovado para curadoria');
+        toast.success(action === 'capsule' ? t('settings.capsuleCreated', language) : t('settings.benchmarkApproved', language));
       }
       if (action === 'context') setMissionContextView(d?.context ?? null);
       return d;
@@ -1040,7 +1033,6 @@ export default function SettingsDialog() {
   const selectedFamily = familyForStrategy(selectedStrategyEntry);
   const familyLabel =
     selectedFamily === 'GO' ? 'GO models'
-    : selectedFamily === 'ZEN' ? 'ZEN models'
     : strategy === 'local'
       ? 'Local — your own hardware (the probe names the model)'
     : 'All registered models';
@@ -1057,7 +1049,7 @@ export default function SettingsDialog() {
     if (perStrategy.length > 0) return perStrategy;
     if (!data?.classFamilies) return data?.availableClasses || ALL_CLASSES;
     if (selectedFamily === 'ALL') {
-      return [...data.classFamilies.GO, ...data.classFamilies.ZEN, ...data.classFamilies.FREE];
+      return [...(data.classFamilies.GO ?? []), ...(data.classFamilies.FREE ?? [])];
     }
     return data.classFamilies[selectedFamily] || data.availableClasses;
   })();
@@ -1139,38 +1131,38 @@ export default function SettingsDialog() {
             <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3" data-mission-settings>
               <div className="flex items-center gap-2">
                 <Lock size={12} className="text-olympus-gold" />
-                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Mission &amp; privacidade</h3>
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('ms.title', language)}</h3>
                 <span className={cn('ml-auto text-[9px] font-mono', mission?.kit?.enabled ? 'text-olympus-green' : 'text-olympus-text-dim')}>
-                  {mission?.kit?.enabled ? 'olympus-guide ativo' : 'olympus-guide opt-in'}
+                  {mission?.kit?.enabled ? t('ms.kitOn', language) : t('ms.kitOptIn', language)}
                 </span>
               </div>
               <p className="mt-1 text-[9px] leading-relaxed font-mono text-olympus-text-dim">
-                Benchmarks ficam criptografados no seu cofre (AES-256-GCM). Nada é publicado no Mission sem você clicar em aprovar.
+                {t('ms.note', language)}
               </p>
               {mission ? (
                 <div className="mt-2 space-y-2">
                   <div className="flex items-center gap-2 text-[10px] font-mono">
-                    <span className="flex-1">Benchmark automático por projeto</span>
+                    <span className="flex-1">{t('ms.autoProject', language)}</span>
                     <Switch
                       checked={mission.preferences?.autoBenchmark !== false}
                       onCheckedChange={(v) => void missionAction('save', { autoBenchmark: v, autoSession: mission.preferences?.autoSession !== false })}
-                      aria-label="Benchmark automático por projeto"
+                      aria-label={t('ms.autoProject', language)}
                     />
                   </div>
                   <div className="flex items-center gap-2 text-[10px] font-mono">
-                    <span className="flex-1">Incluir sessão global</span>
+                    <span className="flex-1">{t('ms.autoSession', language)}</span>
                     <Switch
                       checked={mission.preferences?.autoSession !== false}
                       onCheckedChange={(v) => void missionAction('save', { autoSession: v, autoBenchmark: mission.preferences?.autoBenchmark !== false })}
-                      aria-label="Incluir sessão global"
+                      aria-label={t('ms.autoSession', language)}
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-[9px] font-mono text-olympus-text-dim">
-                    <span>{mission.projects?.length ?? 0} projeto(s) com telemetria</span>
+                    <span>{t('ms.projects', language, { count: mission.projects?.length ?? 0 })}</span>
                     <span>·</span>
-                    <span>{mission.global?.events ?? 0} eventos</span>
+                    <span>{t('ms.events', language, { count: mission.global?.events ?? 0 })}</span>
                     <span>·</span>
-                    <span>{mission.contexts?.length ?? 0} contexto(s) privado(s)</span>
+                    <span>{t('ms.contexts', language, { count: mission.contexts?.length ?? 0 })}</span>
                   </div>
                   {mission.contexts?.length > 0 && (
                     <div className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-2 text-[9px] font-mono text-olympus-text-dim">
@@ -1188,23 +1180,23 @@ export default function SettingsDialog() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('refresh')}
                       className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
-                      {missionBusy === 'refresh' ? <Loader2 size={10} className="mr-1 animate-spin" /> : <RefreshCw size={10} className="mr-1" />} Atualizar agora
+                      {missionBusy === 'refresh' ? <Loader2 size={10} className="mr-1 animate-spin" /> : <RefreshCw size={10} className="mr-1" />} {t('ms.refresh', language)}
                     </Button>
                     <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('approve-benchmark')}
                       className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
-                      <Check size={10} className="mr-1" /> Aprovar publicação do benchmark
+                      <Check size={10} className="mr-1" /> {t('ms.approve', language)}
                     </Button>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Input
                       type="password" value={missionPassphrase} onChange={(e) => setMissionPassphrase(e.target.value)}
-                      placeholder="senha da cápsula (mín. 8)" aria-label="Senha da cápsula"
+                      placeholder={t('ms.passphrasePlaceholder', language)} aria-label={t('ms.passphraseAria', language)}
                       className="h-7 bg-olympus-bg border-olympus-gold/20 text-[10px] font-mono"
                     />
                     <Button size="sm" disabled={missionPassphrase.length < 8 || missionBusy !== null}
                       onClick={async () => { const r = await missionAction('capsule', { passphrase: missionPassphrase }); if (r?.ok) setMissionPassphrase(''); }}
                       className="h-7 bg-olympus-gold/15 text-olympus-gold border border-olympus-gold/30 text-[9px] font-mono hover:bg-olympus-gold/25">
-                      <Lock size={10} className="mr-1" /> Cápsula criptografada
+                      <Lock size={10} className="mr-1" /> {t('ms.capsule', language)}
                     </Button>
                   </div>
                   {missionResult?.path && (
@@ -1213,11 +1205,11 @@ export default function SettingsDialog() {
                     </div>
                   )}
                   <p className="text-[8.5px] leading-relaxed font-mono text-olympus-text-dim">
-                    Cápsula: apenas agregado anônimo, cifrado com AES-256-GCM + PBKDF2 150k; a senha nunca é salva. A aprovação grava apenas uma candidata anônima na fila local de curadoria.
+                    {t('ms.capsuleNote', language)}
                   </p>
                 </div>
               ) : (
-                <p className="mt-2 text-[9px] font-mono text-olympus-text-dim">Carregando status privado…</p>
+                <p className="mt-2 text-[9px] font-mono text-olympus-text-dim">{t('ms.loading', language)}</p>
               )}
             </section>
 
@@ -1267,16 +1259,16 @@ export default function SettingsDialog() {
                 <Switch
                   checked={theme.motion === 'stable'}
                   onCheckedChange={(v) => setTheme({ motion: v ? 'stable' : 'full' })}
-                  aria-label="Stable mode"
+                  aria-label={t('settings.stableAria', language)}
                 />
               </div>
 
               <div className="flex items-center justify-end gap-2 mt-2">
-                <span className="text-[9px] font-mono text-olympus-text-dim uppercase" data-tip="Low-end phone/PC: battery-saver brain, no particles, stable motion. Spinners and status stay.">performance mode</span>
+                <span className="text-[9px] font-mono text-olympus-text-dim uppercase" data-tip={t('settings.perfTip', language)}>{t('settings.perfAria', language)}</span>
                 <Switch
                   checked={perfMode}
                   onCheckedChange={(v) => { setPerfMode(v); setPerformanceMode(v); if (v) setTheme({ motion: 'stable' }); }}
-                  aria-label="Performance mode"
+                  aria-label={t('settings.perfAria', language)}
                 />
               </div>
 
@@ -1285,12 +1277,12 @@ export default function SettingsDialog() {
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Palette size={10} className="text-olympus-gold" />
                   <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('settings.paletteLab', language)}</span>
-                  <span className="text-[8px] font-mono text-olympus-text-dim">full family · contrast enforced</span>
+                  <span className="text-[8px] font-mono text-olympus-text-dim">{t('settings.paletteFull', language)}</span>
                   <button
                     onClick={() => setLabSeed(randomSeed(labSeed.mode))}
                     className="ml-auto flex items-center gap-1 text-[8px] font-mono px-1.5 py-0.5 rounded border border-olympus-gold/25 text-olympus-gold hover:bg-olympus-gold/10"
                   >
-                    <RefreshCw size={9} /> shuffle
+                    <RefreshCw size={9} /> {t('settings.shuffle', language)}
                   </button>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1301,13 +1293,13 @@ export default function SettingsDialog() {
                     value={labSeed.hue}
                     onChange={(e) => setLabSeed({ ...labSeed, hue: Number(e.target.value) })}
                     className="flex-1 accent-[#D4A574]"
-                    aria-label="Palette hue"
+                    aria-label={t('settings.paletteHue', language)}
                   />
                   <select
                     value={labSeed.scheme}
                     onChange={(e) => setLabSeed({ ...labSeed, scheme: e.target.value as PaletteLabSeed['scheme'] })}
                     className="bg-olympus-bg border border-olympus-gold/20 rounded px-1 py-0.5 text-[8px] font-mono text-olympus-text outline-none"
-                    aria-label="Palette scheme"
+                    aria-label={t('settings.paletteScheme', language)}
                   >
                     {['analogous', 'complementary', 'triadic', 'split', 'mono'].map((x) => <option key={x} value={x}>{x}</option>)}
                   </select>
@@ -1330,16 +1322,16 @@ export default function SettingsDialog() {
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <button
-                    onClick={() => { setTheme({ custom: labPalette, mode: labSeed.mode }); toast.success('Palette applied — every surface follows'); }}
+                    onClick={() => { setTheme({ custom: labPalette, mode: labSeed.mode }); toast.success(t('settings.paletteApplied', language)); }}
                     className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30 hover:bg-olympus-gold/25"
                   >
-                    apply + make default
+                    {t('settings.applyDefault', language)}
                   </button>
                   <button
                     onClick={() => setTheme({ custom: undefined })}
                     className="text-[8px] font-mono text-olympus-text-dim hover:text-olympus-text"
                   >
-                    reset to preset
+                    {t('settings.resetPreset', language)}
                   </button>
                   <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">{theme.custom ? t('settings.active', language) : t('settings.present', language)}</span>
                 </div>
@@ -1356,7 +1348,7 @@ export default function SettingsDialog() {
                     toast.success(`${t('settings.language', next)}: ${e.target.selectedOptions[0].text}`);
                   }}
                   className="bg-olympus-bg border border-olympus-gold/20 rounded px-1.5 py-0.5 text-[9px] font-mono text-olympus-text outline-none"
-                  aria-label="Interface language"
+                  aria-label={t('settings.langAria', language)}
                 >
                   {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.native}</option>)}
                 </select>
@@ -1387,7 +1379,7 @@ export default function SettingsDialog() {
                       setBuilderCaps({});
                       setBuilderGods(undefined);
                       setOpen(false);
-                      setBuilderOpen(true);
+                      openBuilder();
                     }}
                     className="ml-auto h-6 px-2 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/10"
                     aria-label="Build a strategy — pick a model per god"
@@ -1427,9 +1419,10 @@ export default function SettingsDialog() {
               )}
               {strategy === 'go-ultra' && (
                 <p className="mb-2 rounded-md border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 px-2 py-1.5 text-[8.5px] font-mono leading-relaxed text-olympus-amber-soft">
-                  BURN is off by default. Applying it asks for explicit confirmation and opens one session
-                  (ceiling ${data?.burnGuard?.policy?.sessionCeilingUsd ?? data?.burnGuard?.sessionCeilingUsd ?? 5} [SEED],
-                  {' '}{data?.burnGuard?.policy?.sessionMinutes ?? data?.burnGuard?.minutes ?? 30} min [SEED]); cost-caps and the Budget Broker still apply.
+                  {t('settings.burnWarning', language, {
+                    ceiling: data?.burnGuard?.policy?.sessionCeilingUsd ?? data?.burnGuard?.sessionCeilingUsd ?? 5,
+                    minutes: data?.burnGuard?.policy?.sessionMinutes ?? data?.burnGuard?.minutes ?? 30,
+                  })}
                 </p>
               )}
               <div className="grid grid-cols-3 gap-1.5 mb-2">
@@ -1437,9 +1430,7 @@ export default function SettingsDialog() {
                   <div className="col-span-3 flex items-start gap-2 rounded-md border border-olympus-amber-soft/30 bg-olympus-amber-soft/5 p-2">
                     <AlertCircle size={11} className="text-olympus-amber-soft mt-0.5 shrink-0" />
                     <div className="text-[9px] font-mono text-olympus-text leading-relaxed">
-                      <span className="text-olympus-amber-soft font-semibold">Active strategy blocked:</span>{' '}
-                      the {activeReq?.label} is not configured. Add it inside OpenCode (`olympus opencode` → Settings)
-                      to keep using this strategy — or pick another strategy above.
+                      <span className="text-olympus-amber-soft font-semibold">{t('settings.activeBlocked', language, { label: activeReq?.label ?? '' })}</span>
                     </div>
                   </div>
                 )}
@@ -1486,6 +1477,9 @@ export default function SettingsDialog() {
                   );
                 })}
               </div>
+              {!simpleMode && customStrategies.length === 0 && (
+                <p className="mb-2 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">{t('settings.noCustom', language)}</p>
+              )}
               {!simpleMode && customStrategies.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {customStrategies.map(s => {
@@ -1511,7 +1505,7 @@ export default function SettingsDialog() {
                             setBuilderCaps({ monthlyUsd: s.caps?.monthlyUsd, monthlyTokens: s.caps?.monthlyTokens });
                             setBuilderGods(s.gods);
                             setOpen(false);
-                            setBuilderOpen(true);
+                            openBuilder();
                           }}
                           className="p-1 rounded hover:bg-olympus-gold/10 text-olympus-text-dim hover:text-olympus-gold transition-colors"
                           aria-label={`Edit ${s.label}`}
@@ -1526,7 +1520,7 @@ export default function SettingsDialog() {
                             setBuilderCaps({ monthlyUsd: s.caps?.monthlyUsd, monthlyTokens: s.caps?.monthlyTokens });
                             setBuilderGods(s.gods);
                             setOpen(false);
-                            setBuilderOpen(true);
+                            openBuilder();
                           }}
                           className="p-1 rounded hover:bg-olympus-cyan/10 text-olympus-text-dim hover:text-olympus-cyan transition-colors"
                           aria-label={`Duplicate ${s.label}`}
@@ -1660,7 +1654,7 @@ export default function SettingsDialog() {
                   )}
                 >
                   <span className="block font-semibold">Budget-only</span>
-                  <span className="block opacity-70">Eco/Balanced; Quality, Ultra and Zen blocked.</span>
+                  <span className="block opacity-70">ECO only; BALANCED and BURN blocked.</span>
                 </button>
                 <button
                   type="button"

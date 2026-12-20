@@ -279,10 +279,10 @@ export default function GodDetail() {
        const text = await r.text();
        const lines = text.split('\n').filter((l) => l.startsWith('data:')).map((l) => { try { return JSON.parse(l.slice(5)); } catch { return null; } }).filter(Boolean);
        const last = [...lines].reverse().find((e: any) => e?.msg || e?.type === 'exit');
-       toast.success(last?.msg ? String(last.msg).slice(0, 180) : 'curadoria concluída');
+       toast.success(last?.msg ? String(last.msg).slice(0, 180) : t('gd.curationDone', language));
      }
    } catch (e: any) {
-     toast.error(e?.message || 'a curadoria falhou');
+     toast.error(e?.message || t('gd.curationFailed', language));
    } finally {
      setCurating(false);
      try {
@@ -422,15 +422,15 @@ export default function GodDetail() {
      </div>
      <div className="grid grid-cols-3 gap-2 text-[10px] font-mono">
        <div>
-         <div className="text-olympus-text-dim">instintos</div>
+         <div className="text-olympus-text-dim">{t('gd.instincts', language)}</div>
          <div className="text-[12px] text-olympus-text">{stats?.instinctCounts.seed ?? 0} seed · {stats?.instinctCounts.empirical ?? 0} empirical</div>
        </div>
        <div>
-         <div className="text-olympus-text-dim">confiança empírica</div>
+         <div className="text-olympus-text-dim">{t('gd.empiricalConfidence', language)}</div>
          <div className="text-[12px] text-olympus-text">{stats ? `${Math.round(stats.avgConfidence * 100)}%` : '—'}</div>
        </div>
        <div>
-         <div className="text-olympus-text-dim">curto-circuito</div>
+         <div className="text-olympus-text-dim">{t('gd.shortCircuit', language)}</div>
          <div className="text-[12px]" style={{ color: (stats?.shortCircuitHitRate ?? 0) > 0 ? '#5FC9D8' : undefined }}>{stats ? `${Math.round(stats.shortCircuitHitRate * 100)}%` : '—'}</div>
        </div>
      </div>
@@ -439,22 +439,22 @@ export default function GodDetail() {
      </div>
      <p className="mt-1.5 text-[9px] font-mono leading-relaxed text-olympus-text-dim">
        {stats == null
-         ? 'lendo o cérebro…'
+         ? t('gd.readingBrain', language)
          : (stats.instinctCounts.empirical ?? 0) === 0
-           ? 'Cérebro novo: seed-only, 0% empírico. O curador aprende com outcomes reais; cada padrão precisa cruzar 85% para curto-circuitar.'
-           : `${stats.instinctCounts.empirical ?? 0} instinto(s) empírico(s) já aprendidos.`}
+           ? t('gd.brainNew', language)
+           : t('gd.brainLearned', language, { count: stats.instinctCounts.empirical ?? 0 })}
      </p>
      <p className="mt-1 text-[8px] font-mono text-olympus-text-dim">
-       última curadoria: {curator?.lastRunAt ? new Date(curator.lastRunAt).toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'nunca'}
-       {' · '}próxima regular: {curator?.nextRegularAt ? (Date.parse(curator.nextRegularAt) <= Date.now() ? 'livre' : new Date(curator.nextRegularAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : 'livre'}
-       {curator ? ` · ${curator.knowledgeDocs} doc(s) de referência` : ''}
+       {t('gd.lastCuration', language, { value: curator?.lastRunAt ? new Date(curator.lastRunAt).toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : t('gd.never', language) })}
+       {' · '}{t('gd.nextRegular', language, { value: curator?.nextRegularAt ? (Date.parse(curator.nextRegularAt) <= Date.now() ? t('gd.free', language) : new Date(curator.nextRegularAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : t('gd.free', language) })}
+       {curator ? ` · ${t('gd.docs', language, { count: curator.knowledgeDocs })}` : ''}
      </p>
      <button
        onClick={() => void curateBrain()}
        disabled={curating}
        className="mt-2 flex items-center gap-1 rounded border border-olympus-green/30 px-2 py-1 text-[10px] font-mono text-olympus-green hover:bg-olympus-green/10 disabled:opacity-50"
      >
-       {curating ? 'curando…' : 'curar agora'}
+       {curating ? t('gd.curating', language) : t('gd.curateNow', language)}
      </button>
    </div>
  </div>

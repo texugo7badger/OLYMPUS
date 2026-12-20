@@ -482,7 +482,7 @@ export default function ProjectProfileCard({ slug, initial, onClose }: { slug: s
                     </div>
                   )}
                   {deliveryError && <div className="text-[8px] font-mono text-olympus-red">{deliveryError}</div>}
-                  <p className="text-[8px] font-mono text-olympus-text-dim/80">O perfil é lido no boundary; um walk vivo continua com o perfil que já está em execução.</p>
+                  <p className="text-[8px] font-mono text-olympus-text-dim/80">{t('misc.profileBoundary', language)}</p>
                 </div>
               )}
 
@@ -673,15 +673,15 @@ export default function ProjectProfileCard({ slug, initial, onClose }: { slug: s
                   >
                     {busy === 'archive' ? <Loader2 size={10} className="animate-spin" /> : <Archive size={10} />} confirmar
                   </button>
-                  <button onClick={() => setConfirmArchive(false)} className="text-[10px] font-mono px-2 py-1.5 text-olympus-text-dim">cancelar</button>
+                  <button onClick={() => setConfirmArchive(false)} className="text-[10px] font-mono px-2 py-1.5 text-olympus-text-dim">{t('misc.cancel', language)}</button>
                 </>
               ) : (
                 <button
                   onClick={() => setConfirmArchive(true)}
-                  data-tip="Arquiva o projeto em 09_Archive — os arquivos NÃO são apagados"
+                  data-tip={t('misc.archiveTip', language)}
                   className="flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded border border-olympus-red/20 text-olympus-red/80 hover:text-olympus-red hover:bg-olympus-red/10"
                 >
-                  <Archive size={10} /> arquivar
+                  <Archive size={10} /> {t('misc.archive', language)}
                 </button>
               )}
               <button onClick={onClose} className="ml-auto text-[10px] font-mono px-3 py-1.5 rounded text-olympus-text-dim hover:text-olympus-text">{t('common.close', language)}</button>

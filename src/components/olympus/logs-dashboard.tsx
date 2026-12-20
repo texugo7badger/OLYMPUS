@@ -428,12 +428,11 @@ export default function LogsDashboard({ project = null }: { project?: string | n
               <div>
                 <div className="flex items-center gap-2 text-olympus-red">
                   <ShieldAlert size={14} />
-                  <h2 className="text-[13px] font-semibold text-olympus-text">Blocked &amp; Recovery</h2>
+                  <h2 className="text-[13px] font-semibold text-olympus-text">{t('logs.blockedTitle', language)}</h2>
                   <span className="rounded bg-olympus-red/10 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider text-olympus-red ring-1 ring-olympus-red/20">loop guard</span>
                 </div>
                 <p className="mt-1 max-w-[780px] text-[11px] text-olympus-text-dim">
-                  Um hop determinístico que falha duas vezes na mesma geração é <strong className="text-olympus-text">bloqueado</strong>.
-                  O walk não gasta outro token nele; “Continue” no mesmo plano é recusado. Corrija o upstream ou escreva uma nova geração.
+                  {t('logs.blockedBody', language)}
                 </p>
               </div>
               <span className="text-[10px] font-mono text-olympus-text-dim">{blocked.length} hop(s)</span>
@@ -441,7 +440,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
 
             {blocked.length === 0 ? (
               <div className="mt-4 rounded-lg border border-olympus-green/20 bg-olympus-green/5 px-3 py-3 text-[11px] font-mono text-olympus-green">
-                Nenhum hop bloqueado no recorte. O loop guard está silencioso.
+                {t('logs.blockedEmpty', language)}
               </div>
             ) : (
               <div className="mt-3 grid gap-2 lg:grid-cols-2">
@@ -463,7 +462,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                       {h.recovery?.kind && <span className="rounded bg-olympus-amber-soft/5 px-1.5 py-0.5 text-[9px] font-mono text-olympus-amber-soft ring-1 ring-olympus-amber-soft/20">recovery: {h.recovery.kind}</span>}
                       {h.artifacts.slice(0, 2).map((a) => <span key={a} className="max-w-[220px] truncate rounded bg-olympus-text-dim/10 px-1.5 py-0.5 text-[9px] font-mono text-olympus-text-dim">{a}</span>)}
                       <button onClick={() => setSelectedHop(h)} className="ml-auto flex items-center gap-1 rounded border border-olympus-gold/15 px-2 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/10">
-                        <Wrench size={10} /> evidência
+                        <Wrench size={10} /> {t('logs.evidence', language)}
                       </button>
                     </div>
                   </div>
@@ -471,7 +470,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
               </div>
             )}
             <p className="mt-3 text-[10px] font-mono text-olympus-text-dim/80">
-              Regra: 2 falhas determinísticas → bloqueio; 2 ciclos de repair → BLOCKED com evidência. Falhas de transporte/quota não contam aqui.
+              {t('logs.rule', language)}
             </p>
           </section>
         )}
@@ -486,7 +485,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                   <span className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider text-olympus-gold ring-1 ring-olympus-gold/20">guardrails</span>
                 </div>
                 <p className="mt-1 max-w-[820px] text-[11px] text-olympus-text-dim">
-                  O plano antes do walk: tamanho, hops de verificação, budgets apertados e prompts grandes. O walker não bloqueia por isto; ele nomeia o risco.
+                  {t('logs.plansNote', language)}
                 </p>
               </div>
             </div>
@@ -559,7 +558,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                   <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider text-olympus-cyan ring-1 ring-olympus-cyan/20">atlas actions</span>
                 </div>
                 <p className="mt-1 max-w-[780px] text-[11px] text-olympus-text-dim">
-                  Cada recovery registrado no disco: lane, hop, classe, ação, orçamento aplicado e a mensagem do Atlas.
+                  {t('logs.recoveryNote', language)}
                 </p>
               </div>
               <span className="text-[10px] font-mono text-olympus-text-dim">{recoveries.length} row(s)</span>
@@ -597,13 +596,13 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                   <span className="rounded bg-olympus-red/10 px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider text-olympus-red ring-1 ring-olympus-red/20">real only</span>
                 </div>
                 <p className="mt-1 max-w-[820px] text-[11px] text-olympus-text-dim">
-                  Preload/CSP/GitHub-stats noise é filtrado. O que sobra é o erro que importa: fonte, versão, mensagem e stack.
+                  {t('logs.errorsNote', language)}
                 </p>
               </div>
               <span className="text-[10px] font-mono text-olympus-text-dim">{realErrors.length} real error(s)</span>
             </div>
             {realErrors.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-olympus-green/20 bg-olympus-green/5 px-3 py-3 text-[11px] font-mono text-olympus-green">Nenhum erro real no recorte — só ruído de console, já filtrado.</div>
+              <div className="mt-4 rounded-lg border border-olympus-green/20 bg-olympus-green/5 px-3 py-3 text-[11px] font-mono text-olympus-green">{t('logs.noErrors', language)}</div>
             ) : (
               <div className="mt-3 space-y-2">
                 {realErrors.map((e, i) => (
@@ -689,7 +688,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
               </div>
             </section>
             <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
-              <h2 className="mb-2 text-[13px] font-semibold text-olympus-text">Últimas decisões</h2>
+              <h2 className="mb-2 text-[13px] font-semibold text-olympus-text">{t('logs.latestDecisions', language)}</h2>
               <div className="space-y-1.5">
                 {(economy?.recent ?? []).slice(0, 10).map((r, i) => (
                   <div key={`${r.at}-${i}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[10px] font-mono odd:bg-olympus-panel/40">
@@ -700,14 +699,14 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                     <span className={cn('ml-auto', r.blocked && r.blocked !== 'off' ? 'text-olympus-red' : 'text-olympus-text-dim')}>{r.blocked ?? 'ok'}</span>
                   </div>
                 ))}
-                {!economy?.recent?.length && <Empty text="Nenhuma decisão de burn registrada." />}
+                {!economy?.recent?.length && <Empty text={t('logs.noDecisions', language)} />}
               </div>
             </section>
           </div>
         )}
 
         <div className="mt-6 pb-6 text-center text-[9px] font-mono text-olympus-text-dim/60">
-          step cost = provider estimate · list value = catalog · invoice unknown. Nenhum número é inventado.
+          {t('logs.costNote', language)}
         </div>
       </div>
     </div>
@@ -785,11 +784,11 @@ function HopDetail({ hop, onBack, onCopy, copied }: { hop: LogHop; onBack: () =>
             <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-[11px] font-mono">
               <dt className="text-olympus-text-dim">god</dt><dd className="text-olympus-text">{hop.god}</dd>
               <dt className="text-olympus-text-dim">modelo</dt><dd className="truncate text-olympus-text">{hop.model}</dd>
-              <dt className="text-olympus-text-dim">build</dt><dd className="text-olympus-text">{hop.build ?? '—'}</dd>
-              <dt className="text-olympus-text-dim">transporte</dt><dd className="text-olympus-text">{hop.transport ?? '—'}</dd>
-              <dt className="text-olympus-text-dim">sessão</dt><dd className="truncate text-olympus-text-dim">{hop.sessionId ?? '—'}</dd>
-              <dt className="text-olympus-text-dim">tok in/out</dt><dd className="text-olympus-text">{fmtTokens(hop.tokensIn)} / {fmtTokens(hop.tokensOut)}</dd>
-              <dt className="text-olympus-text-dim">custo</dt><dd className="text-olympus-gold">{hop.costSource === 'window' ? '~' : ''}{fmtCost(hop.costUsd)} <span className="text-olympus-text-dim">{hop.costSource === 'window' ? 'janela estimada' : 'step'} · invoice unknown</span></dd>
+              <dt className="text-olympus-text-dim">{t('logs.build', language)}</dt><dd className="text-olympus-text">{hop.build ?? '—'}</dd>
+              <dt className="text-olympus-text-dim">{t('logs.transport', language)}</dt><dd className="text-olympus-text">{hop.transport ?? '—'}</dd>
+              <dt className="text-olympus-text-dim">{t('logs.session', language)}</dt><dd className="truncate text-olympus-text-dim">{hop.sessionId ?? '—'}</dd>
+              <dt className="text-olympus-text-dim">{t('logs.tokens', language)}</dt><dd className="text-olympus-text">{fmtTokens(hop.tokensIn)} / {fmtTokens(hop.tokensOut)}</dd>
+              <dt className="text-olympus-text-dim">{t('logs.cost', language)}</dt><dd className="text-olympus-gold">{hop.costSource === 'window' ? '~' : ''}{fmtCost(hop.costUsd)} <span className="text-olympus-text-dim">{hop.costSource === 'window' ? 'janela estimada' : 'step'} · invoice unknown</span></dd>
               <dt className="text-olympus-text-dim">tool budget</dt><dd className="text-olympus-text">{hop.toolBudget ?? '—'}</dd>
             </dl>
           </section>
@@ -811,7 +810,7 @@ function HopDetail({ hop, onBack, onCopy, copied }: { hop: LogHop; onBack: () =>
           </section>
 
           <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
-            <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">Execução e verificação</h2>
+            <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">{t('logs.execution', language)}</h2>
             <div className="space-y-2 text-[11px] font-mono">
               {hop.errorClass && <div><span className="text-olympus-text-dim">classe:</span> <span className="text-olympus-red">{hop.errorClass}</span></div>}
               {hop.failedCheck && <div><span className="text-olympus-text-dim">check que falhou:</span> <span className="text-olympus-text">{hop.failedCheck}</span></div>}
@@ -826,7 +825,7 @@ function HopDetail({ hop, onBack, onCopy, copied }: { hop: LogHop; onBack: () =>
               {hop.error && <div className="rounded-md bg-olympus-red/5 p-2 text-[10px] text-olympus-red">{hop.error}</div>}
               {hop.park && <div><span className="text-olympus-text-dim">park:</span> {hop.park.reason} · {fmtTime(hop.park.ts)}</div>}
               {hop.recovery && <div><span className="text-olympus-text-dim">recovery:</span> {hop.recovery.kind} — {hop.recovery.message}</div>}
-              {!hop.error && !hop.park && <div className="text-olympus-text-dim">Sem park. O hop concluiu ou está em execução.</div>}
+              {!hop.error && !hop.park && <div className="text-olympus-text-dim">{t('logs.noPark', language)}</div>}
             </div>
           </section>
 
@@ -837,7 +836,7 @@ function HopDetail({ hop, onBack, onCopy, copied }: { hop: LogHop; onBack: () =>
 
           <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4 lg:col-span-2">
             <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">Output (tail)</h2>
-            <pre className="max-h-[240px] overflow-auto whitespace-pre-wrap rounded-lg bg-olympus-bg/60 p-2 text-[10px] leading-relaxed text-olympus-text-dim">{hop.outputTail || 'sem output registrado para este hop (linha antiga ou em execução)'}</pre>
+            <pre className="max-h-[240px] overflow-auto whitespace-pre-wrap rounded-lg bg-olympus-bg/60 p-2 text-[10px] leading-relaxed text-olympus-text-dim">{hop.outputTail || t('logs.noOutput', language)}</pre>
           </section>
         </div>
       </div>

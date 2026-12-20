@@ -63,9 +63,12 @@ const stable = {
   commit,
   note: 'Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change.',
 };
+// v0.1.59 — the release tag may be created after the stable manifest is
+// committed; keep it in the versions list even before the tag exists.
+const allTags = tags.includes(tag) ? tags : [tag, ...tags];
 const versions = {
   stable,
-  versions: tags.map((t) => ({ version: t.replace(/^v/, ''), tag: t, stable: t === tag })),
+  versions: allTags.map((t) => ({ version: t.replace(/^v/, ''), tag: t, stable: t === tag })),
 };
 
 fs.mkdirSync(path.join(root, 'public'), { recursive: true });

@@ -48,13 +48,13 @@ const SCREEN_ICONS: Record<CustomScreenKind, any> = {
   terminal: Terminal, preview: Eye, dashboard: LayoutDashboard, browser: Globe2,
   'split-terminal-preview': Columns2, 'split-terminal-dashboard': Columns2,
 };
-const SCREEN_CREATE: Array<{ kind: CustomScreenKind; label: string }> = [
-  { kind: 'terminal', label: 'Terminal' },
-  { kind: 'preview', label: 'Preview do projeto' },
-  { kind: 'dashboard', label: 'Dashboard' },
-  { kind: 'browser', label: 'Navegador OLYMPUS' },
-  { kind: 'split-terminal-preview', label: 'Split: Terminal + Preview' },
-  { kind: 'split-terminal-dashboard', label: 'Split: Terminal + Dashboard' },
+const SCREEN_CREATE: Array<{ kind: CustomScreenKind; key: string }> = [
+  { kind: 'terminal', key: 'ab.terminal' },
+  { kind: 'preview', key: 'ab.preview' },
+  { kind: 'dashboard', key: 'ab.dashboard' },
+  { kind: 'browser', key: 'ab.browser' },
+  { kind: 'split-terminal-preview', key: 'ab.splitTP' },
+  { kind: 'split-terminal-dashboard', key: 'ab.splitTD' },
 ];
 
 export default function ActivityBar() {
@@ -145,8 +145,8 @@ export default function ActivityBar() {
         <div className="relative">
           <button
             type="button"
-            aria-label="Criar tela"
-            title="Criar tela"
+            aria-label={t('ab.createScreen', language)}
+            title={t('ab.createScreen', language)}
             aria-expanded={createOpen}
             data-action="create-screen"
             onClick={() => setCreateOpen((o) => !o)}
@@ -160,8 +160,8 @@ export default function ActivityBar() {
           {createOpen && (
             <div className="absolute bottom-12 left-0 z-50 w-64 rounded-xl border border-olympus-gold/20 bg-olympus-panel p-2 shadow-xl md:bottom-2 md:left-14">
               <div className="mb-1 flex items-center justify-between px-1 text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">
-                <span>Criar tela</span>
-                <button type="button" aria-label="Fechar" onClick={() => setCreateOpen(false)} className="hover:text-olympus-gold"><X size={11} /></button>
+                <span>{t('ab.createScreen', language)}</span>
+                <button type="button" aria-label={t('ab.close', language)} onClick={() => setCreateOpen(false)} className="hover:text-olympus-gold"><X size={11} /></button>
               </div>
               {SCREEN_CREATE.map((item) => {
                 const Icon = SCREEN_ICONS[item.kind];
@@ -172,13 +172,13 @@ export default function ActivityBar() {
                     onClick={() => { addCustomScreen(item.kind); setCreateOpen(false); }}
                     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[10px] font-mono text-olympus-text transition-colors hover:bg-olympus-gold/10 hover:text-olympus-gold"
                   >
-                    <Icon size={12} className="shrink-0 text-olympus-gold" /> {item.label}
+                    <Icon size={12} className="shrink-0 text-olympus-gold" /> {t(item.key, language)}
                   </button>
                 );
               })}
               {customScreens.length > 0 && (
                 <div className="mt-2 border-t border-olympus-gold/10 pt-1.5">
-                  <div className="px-1 pb-1 text-[8.5px] font-mono uppercase text-olympus-text-dim">Telas abertas</div>
+                  <div className="px-1 pb-1 text-[8.5px] font-mono uppercase text-olympus-text-dim">{t('ab.openScreens', language)}</div>
                   {customScreens.map((screen) => (
                     <div key={screen.id} className="flex items-center gap-1">
                       <button
@@ -188,7 +188,7 @@ export default function ActivityBar() {
                       >{screen.title}</button>
                       <button
                         type="button"
-                        aria-label={`Fechar ${screen.title}`}
+                        aria-label={t('ab.closeScreen', language, { title: screen.title })}
                         onClick={() => removeCustomScreen(screen.id)}
                         className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"
                       ><X size={10} /></button>

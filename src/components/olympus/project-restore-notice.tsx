@@ -11,8 +11,10 @@
  */
 import { RotateCcw, X } from 'lucide-react';
 import { useOlympus } from '@/lib/olympus-store';
+import { t, useLanguage } from '@/lib/i18n';
 
 export default function ProjectRestoreNotice() {
+  const language = useLanguage();
   const notice = useOlympus((s) => s.restoreNotice);
   const dismiss = useOlympus((s) => s.dismissRestoreNotice);
   const setActive = useOlympus((s) => s.setActiveProject);
@@ -27,9 +29,9 @@ export default function ProjectRestoreNotice() {
           onClick={() => { setActive(null); dismiss(); }}
           className="rounded-full border border-olympus-gold/25 px-2 py-0.5 text-[9px] text-olympus-gold hover:bg-olympus-gold/10"
         >
-          Iniciar limpo
+          {t('restore.clean', language)}
         </button>
-        <button type="button" onClick={dismiss} aria-label="Dispensar aviso de restauração" className="text-olympus-text-dim hover:text-olympus-text">
+        <button type="button" onClick={dismiss} aria-label={t('restore.dismiss', language)} className="text-olympus-text-dim hover:text-olympus-text">
           <X size={11} />
         </button>
       </div>

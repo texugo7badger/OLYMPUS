@@ -1,10 +1,16 @@
 /**
- * License: AGPL-3.0-or-later (original OLYMPUS code).
+ * /api/olympus/onboarding — v0.1.59: wizard state (first run + seen version).
+ *
+ * Stored at ~/.olympus/onboarding-completed as JSON
+ * `{ completed, completedAt, seenVersion }` (legacy plain-timestamp files are
+ * still read as completed with no seenVersion, so the update wizard shows
+ * once for the current version).
+ *
+ * License: AGPL-3.0-or-later.
  */
-
 import { NextRequest, NextResponse } from 'next/server';
-import { existsSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import fs from 'node:fs';
+import { join } from 'node:path';
 import { homedir } from 'node:os';
 
 export const runtime = 'nodejs';
@@ -12,47 +18,80 @@ export const dynamic = 'force-dynamic';
 
 const ONBOARDING_FILE = join(homedir(), '.olympus', 'onboarding-completed');
 
-/**
- * GET /api/olympus/onboarding
- *   Returns { completed: boolean, completedAt: string | null }.
- *   Used by page.tsx to decide whether to show the onboarding wizard.
- */
-export async function GET() {
+function currentVersion(): string {
+  for (const file of [join(process.cwd(), 'VERSION'), join(process.cwd(), '..', 'VERSION')]) {
+    try {
+      const value = fs.readFileSync(file, 'utf-8').trim();
+      if (/^\d+\.\d+\.\d+$/.test(value)) return value;
+    } catch { /* try next */ }
+  }
   try {
-    if (existsSync(ONBOARDING_FILE)) {
-      const data = readFileSync(ONBOARDING_FILE, 'utf-8').trim();
-      return NextResponse.json({ ok: true, completed: true, completedAt: data });
+    const pkg = JSON.parse(fs.readFileSync(join(process.cwd(), 'package.json'), 'utf-8'));
+    if (typeof pkg?.version === 'string') return pkg.version;
+  } catch { /* unknown */ }
+  return '';
+}
+
+interface StoredState { completed: boolean; completedAt: string | null; seenVersion: string | null }
+
+function readState(): StoredState {
+  try {
+    const raw = fs.readFileSync(ONBOARDING_FILE, 'utf-8').trim();
+    if (!raw) return { completed: false, completedAt: null, seenVersion: null };
+    if (raw.startsWith('{')) {
+      const parsed = JSON.parse(raw);
+      return {
+        completed: parsed?.completed === true,
+        completedAt: typeof parsed?.completedAt === 'string' ? parsed.completedAt : null,
+        seenVersion: typeof parsed?.seenVersion === 'string' ? parsed.seenVersion : null,
+      };
     }
-    return NextResponse.json({ ok: true, completed: false, completedAt: null });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+    // Legacy plain timestamp: completed, no seen version yet.
+    return { completed: true, completedAt: raw, seenVersion: null };
+  } catch {
+    return { completed: false, completedAt: null, seenVersion: null };
   }
 }
 
-/**
- * POST /api/olympus/onboarding
- *   Body: { completed: boolean }
- *   Writes the onboarding-completed flag to ~/.olympus/onboarding-completed.
- *   When completed=true, the wizard won't show again on next launch.
- *   When completed=false, the wizard will show again (used by Settings →
- *   "Run onboarding wizard again").
- */
+function writeState(state: StoredState): void {
+  fs.mkdirSync(join(homedir(), '.olympus'), { recursive: true });
+  fs.writeFileSync(ONBOARDING_FILE, JSON.stringify(state), { mode: 0o600 });
+}
+
+export async function GET() {
+  try {
+    const state = readState();
+    const version = currentVersion();
+    return NextResponse.json({
+      ok: true,
+      ...state,
+      currentVersion: version,
+      needsUpdate: state.completed && Boolean(version) && state.seenVersion !== version,
+    });
+  } catch (e: any) {
+    return NextResponse.json({ ok: false, error: e?.message || 'onboarding state unavailable' }, { status: 500 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const completed = body.completed === true;
-    mkdirSync(dirname(ONBOARDING_FILE), { recursive: true });
-    if (completed) {
-      writeFileSync(ONBOARDING_FILE, new Date().toISOString(), 'utf-8');
-    } else {
-      // Delete the file so the wizard shows again.
-      try {
-        const { unlinkSync } = await import('node:fs');
-        if (existsSync(ONBOARDING_FILE)) unlinkSync(ONBOARDING_FILE);
-      } catch {}
+    if (body?.completed === false) {
+      try { fs.unlinkSync(ONBOARDING_FILE); } catch { /* absent */ }
+      return NextResponse.json({ ok: true, completed: false, completedAt: null, seenVersion: null });
     }
-    return NextResponse.json({ ok: true, completed });
+    const previous = readState();
+    const seenVersion = typeof body?.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(body.seenVersion)
+      ? body.seenVersion
+      : previous.seenVersion;
+    const next: StoredState = {
+      completed: body?.completed === true || previous.completed,
+      completedAt: previous.completedAt || new Date().toISOString(),
+      seenVersion,
+    };
+    writeState(next);
+    return NextResponse.json({ ok: true, ...next });
   } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: e?.message || 'onboarding update failed' }, { status: 500 });
   }
 }

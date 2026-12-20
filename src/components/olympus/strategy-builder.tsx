@@ -20,6 +20,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, X, Check, Loader2, Cpu, DollarSign, AlertTriangle, Globe2 } from 'lucide-react';
 import { GOD_IDS, GOD_ICONS } from '@/lib/olympus-store';
 import { cn } from '@/lib/utils';
+import { t, useLanguage } from '@/lib/i18n';
 
 interface ModelEntry {
   id: string;
@@ -74,6 +75,7 @@ function price(m: ModelEntry): string {
 }
 
 export default function StrategyBuilder({ open, onClose, initial, editSlug, initialName, initialCaps, onApplied }: Props) {
+  const language = useLanguage();
   const [models, setModels] = useState<ModelEntry[]>([]);
   const [providers, setProviders] = useState<ProviderSummary[]>([]);
   const [loading, setLoading] = useState(false);
@@ -85,7 +87,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
   const [gods, setGods] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [registeredOnly, setRegisteredOnly] = useState(true);
+  const [registeredOnly] = useState(true);
   const [freeOnly, setFreeOnly] = useState(false);
   const [toolCallOnly, setToolCallOnly] = useState(false);
   const [minContext, setMinContext] = useState(false);
@@ -184,16 +186,16 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
         <div className="flex items-center justify-between border-b border-olympus-gold/10 px-4 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <Cpu size={13} className="text-olympus-gold shrink-0" />
-            <span className="text-[11px] font-mono text-olympus-text">{editSlug ? 'Edit strategy' : 'Strategy Builder'}</span>
-            <span className="text-[9px] font-mono text-olympus-text-dim truncate">{editSlug ? `editing ${editSlug}` : 'pick a model per god — registered in OpenCode'}</span>
+            <span className="text-[11px] font-mono text-olympus-text">{editSlug ? t('sb.editStrategy', language) : t('sb.builder', language)}</span>
+            <span className="text-[9px] font-mono text-olympus-text-dim truncate">{editSlug ? t('sb.editing', language, { slug: editSlug }) : t('sb.pick', language)}</span>
           </div>
-          <button onClick={onClose} className="text-olympus-text-dim hover:text-olympus-text" aria-label="Close"><X size={14} /></button>
+          <button onClick={onClose} className="text-olympus-text-dim hover:text-olympus-text" aria-label={t('common.close', language)}><X size={14} /></button>
         </div>
 
         <div className="flex min-h-0 flex-1">
           {/* Left: gods */}
           <div className="w-64 shrink-0 border-r border-olympus-gold/10 overflow-y-auto">
-            <div className="px-3 py-2 text-[9px] font-mono text-olympus-text-dim uppercase tracking-wider">Gods</div>
+            <div className="px-3 py-2 text-[9px] font-mono text-olympus-text-dim uppercase tracking-wider">{t('sb.gods', language)}</div>
             {GOD_IDS.map((god) => {
               const Icon = GOD_ICONS[god];
               const model = gods[god];
@@ -224,7 +226,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`search a model for ${activeGod} — id, provider, "free"…`}
+                placeholder={t('sb.search', language, { god: activeGod })}
                 className="flex-1 bg-transparent text-[10px] font-mono text-olympus-text placeholder:text-olympus-text-dim/60 outline-none"
                 autoFocus
               />
@@ -234,19 +236,11 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
 
             {/* Filters */}
             <div className="flex items-center gap-1.5 flex-wrap border-b border-olympus-gold/10 px-3 py-1.5">
-              <FilterChip on={registeredOnly} onClick={() => setRegisteredOnly(!registeredOnly)} label="Registered" />
-              <FilterChip on={freeOnly} onClick={() => setFreeOnly(!freeOnly)} label="Free only" />
-              <FilterChip on={toolCallOnly} onClick={() => setToolCallOnly(!toolCallOnly)} label="Tool calling" />
-              <FilterChip on={minContext} onClick={() => setMinContext(!minContext)} label="≥32k ctx" />
+              <span className="rounded border border-olympus-green/25 bg-olympus-green/10 px-1.5 py-0.5 text-[8px] font-mono text-olympus-green">{t('sb.connectedOnly', language)}</span>
+              <FilterChip on={freeOnly} onClick={() => setFreeOnly(!freeOnly)} label={t('sb.freeOnly', language)} />
+              <FilterChip on={toolCallOnly} onClick={() => setToolCallOnly(!toolCallOnly)} label={t('sb.toolCalling', language)} />
+              <FilterChip on={minContext} onClick={() => setMinContext(!minContext)} label={t('sb.minCtx', language)} />
               <span className="flex-1" />
-              <button
-                onClick={() => { setRegisteredOnly(false); setProviderFilter(null); }}
-                className="flex items-center gap-1 text-[8.5px] font-mono text-olympus-text-dim hover:text-olympus-gold"
-                data-tip="Show every provider in OpenCode's catalogue (most are not registered)"
-                data-tip-side="bottom"
-              >
-                <Globe2 size={9} /> all providers
-              </button>
             </div>
 
             {/* Provider chips */}
@@ -265,7 +259,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
                   >
                     {p.id}
                     <span className="text-olympus-text-dim/70 ml-1">{p.count}</span>
-                    {p.freeCount > 0 && <span className="text-olympus-green/80 ml-1">{p.freeCount} free</span>}
+                    {p.freeCount > 0 && <span className="text-olympus-green/80 ml-1">{t('sb.freeCount', language, { n: p.freeCount })}</span>}
                   </button>
                 ))}
               </div>
@@ -286,7 +280,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
                     <span className="min-w-0 flex-1">
                       <span className="block text-[10px] font-mono text-olympus-text truncate">
                         {m.id}
-                        {!m.registered && <span className="text-[8px] text-olympus-amber-soft ml-1.5">not registered</span>}
+                        {!m.registered && <span className="text-[8px] text-olympus-amber-soft ml-1.5">{t('sb.notRegistered', language)}</span>}
                       </span>
                       <span className="block text-[8.5px] font-mono text-olympus-text-dim truncate">
                         {m.name} · ctx {compact(m.context)} · out {compact(m.output)} · {m.fits.join(' / ')}
@@ -301,7 +295,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
               })}
               {!filtered.length && !loading && (
                 <div className="px-3 py-6 text-center text-[10px] font-mono text-olympus-text-dim">
-                  No model matches “{query}”. Register the provider in OpenCode first, or enable “all providers”.
+                  {t('sb.noMatch', language, { query })}
                 </div>
               )}
             </div>
@@ -310,9 +304,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
               <div className="flex items-start gap-2 border-t border-olympus-amber-soft/20 bg-olympus-amber-soft/5 px-3 py-2">
                 <AlertTriangle size={11} className="text-olympus-amber-soft mt-0.5 shrink-0" />
                 <div className="text-[9px] font-mono text-olympus-amber-soft leading-relaxed">
-                  This roster uses free endpoints. They are rate-limited and often much slower; stalls are
-                  expected. Prefer GO/ZEN or Local for real work — free models are useful for experiments,
-                  not for a deadline.
+                  {t('sb.freeWarning', language)}
                 </div>
               </div>
             )}
@@ -322,7 +314,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
         {/* Footer */}
         <div className="border-t border-olympus-gold/10 px-4 py-2.5 space-y-2">
           <div className="flex items-center gap-2">
-            <span className="text-[9px] font-mono text-olympus-text-dim uppercase">name</span>
+            <span className="text-[9px] font-mono text-olympus-text-dim uppercase">{t('sb.name', language)}</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -331,13 +323,13 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
             <span className="flex items-center gap-1 text-[9px] font-mono text-olympus-text-dim">
               <DollarSign size={9} /> {estimated}
             </span>
-            <span className="text-[8px] font-mono text-olympus-text-dim uppercase" data-tip="Optional monthly ceilings for this custom strategy — the spend brake stops a hop before crossing them">caps</span>
+            <span className="text-[8px] font-mono text-olympus-text-dim uppercase" data-tip={t('sb.capTip', language)}>{t('sb.caps', language)}</span>
             <input
               value={capUsd}
               onChange={(e) => setCapUsd(e.target.value.replace(/[^0-9.]/g, ''))}
               inputMode="decimal"
               placeholder="$/mo"
-              aria-label="Monthly USD cap (optional)"
+              aria-label={t('sb.usdCap', language)}
               className="w-14 bg-olympus-card/40 border border-olympus-gold/15 rounded px-1.5 py-1 text-[9px] font-mono text-olympus-text outline-none focus:border-olympus-gold/40"
             />
             <input
@@ -345,7 +337,7 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
               onChange={(e) => setCapTokens(e.target.value.replace(/[^0-9]/g, ''))}
               inputMode="numeric"
               placeholder="tok/mo"
-              aria-label="Monthly token cap (optional)"
+              aria-label={t('sb.tokCap', language)}
               className="w-20 bg-olympus-card/40 border border-olympus-gold/15 rounded px-1.5 py-1 text-[9px] font-mono text-olympus-text outline-none focus:border-olympus-gold/40"
             />
             <button
@@ -354,13 +346,13 @@ export default function StrategyBuilder({ open, onClose, initial, editSlug, init
               className="flex items-center gap-1 rounded border border-olympus-gold/30 bg-olympus-gold/10 px-2.5 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/20 disabled:opacity-40"
             >
               {saving ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
-              {editSlug ? 'Save changes' : 'Save & apply'}
+              {editSlug ? t('sb.saveChanges', language) : t('sb.saveApply', language)}
             </button>
           </div>
           {error && <div className="text-[9.5px] font-mono text-olympus-red">{error}</div>}
           {Object.keys(gods).length < 10 && (
             <div className="text-[9px] font-mono text-olympus-text-dim">
-              {10 - Object.keys(gods).length} god(s) still need a model.
+              {t('sb.godsLeft', language, { n: 10 - Object.keys(gods).length })}
             </div>
           )}
         </div>

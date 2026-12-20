@@ -203,7 +203,14 @@ const ROOT_DOCS = new Set([
   'CHANGELOG.md', 'ROADMAP.md', 'CONTRIBUTING.md', 'SECURITY.md',
   'AGENTS.md', 'CREDITS.md', 'CLA.md',
 ]);
-const extraDocs = fs.readdirSync(ROOT).filter((f) => f.endsWith('.md') && !ROOT_DOCS.has(f));
+const { execFileSync } = await import('node:child_process');
+const isGitIgnored = (file) => {
+  try {
+    execFileSync('git', ['check-ignore', '-q', file], { cwd: ROOT, stdio: 'ignore' });
+    return true;
+  } catch { return false; }
+};
+const extraDocs = fs.readdirSync(ROOT).filter((f) => f.endsWith('.md') && !ROOT_DOCS.has(f) && !isGitIgnored(f));
 check('D-17', 'the root doc set is the 15-doc minimum', extraDocs.length === 0, `unexpected root docs: ${extraDocs.join(', ')}`);
 
 let stable = {};

@@ -89,7 +89,7 @@ async function main() {
   const instrumentation = src('src/instrumentation-node.ts');
   expect('B1: the tunnel is supervised for the life of the server', /__olympusTunnelSupervisor/.test(instrumentation) && /ensureTunnel/.test(instrumentation));
   const pair = src('src/components/olympus/mobile-pair-dialog.tsx');
-  expect('B2: the pairing card shows the phone heartbeat', /mobile\/presence/.test(pair) && /phone connected/.test(pair));
+  expect('B2: the pairing card shows the phone heartbeat', /mobile\/presence/.test(pair) && /pair\.connected/.test(pair));
   expect('B3: the presence route is auth-gated', /requireAuth/.test(src('src/app/api/olympus/mobile/presence/route.ts')) && /requireReadAuth/.test(src('src/app/api/olympus/mobile/presence/route.ts')));
 
   // 6. The hop-events cache is correct across an append ---------------------

@@ -99,7 +99,7 @@ const screenStage = fs.readFileSync(path.join(ROOT, 'src/components/olympus/scre
 const store = fs.readFileSync(path.join(ROOT, 'src/lib/olympus-store.ts'), 'utf8');
 const postRun = fs.readFileSync(path.join(ROOT, 'src/lib/hop-runtime/post-run.ts'), 'utf8');
 const action = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/action/route.ts'), 'utf8');
-expect('MS-15: Settings has simple Mission & privacy controls with explicit approval button', /data-mission-settings/.test(settings) && /Benchmark automático por projeto/.test(settings) && /Aprovar publicação do benchmark/.test(settings) && /Cápsula criptografada/.test(settings) && /missionAction\('approve-benchmark'\)/.test(settings) && /olympus-guide/.test(settings), 'settings controls missing');
+expect('MS-15: Settings has simple Mission & privacy controls with explicit approval button', /data-mission-settings/.test(settings) && /ms\.autoProject/.test(settings) && /ms\.approve/.test(settings) && /ms\.capsuleNote/.test(settings) && /ms\.capsule/.test(settings) && /missionAction\('approve-benchmark'\)/.test(settings) && /ms\.kitOn/.test(settings), 'settings controls missing');
 expect('MS-16: full-width secondary stages, create-screen button and split Tab behavior wired', /data-action="create-screen"/.test(bar) && /addCustomScreen/.test(bar) && /group\.setLayout\(\{ left: 0, right: 100 \}\)/.test(page) && /SecondaryStage/.test(page) && /surface === 'screen'/.test(page) && /Tab ·/.test(screenStage) && /data-screen-split/.test(screenStage) && /split-terminal-preview/.test(store), 'screen UI wiring missing');
 expect('MS-17: automatic benchmark refresh hooks campaign end and turn finish', /refreshMissionBenchmarks\(\)/.test(postRun) && /refreshMissionBenchmarks\(\)/.test(action), 'auto hook missing');
 const craft = fs.readFileSync(path.join(ROOT, 'scripts/mcp-craft-server.mjs'), 'utf8');
@@ -178,7 +178,7 @@ const subLib = fs.readFileSync(path.join(ROOT, 'src/lib/subscriptions.ts'), 'utf
 const costDash = fs.readFileSync(path.join(ROOT, 'src/components/olympus/cost-dashboard.tsx'), 'utf8');
 expect('SUB-4: subscriptions route is read-only/auth and UI respects theme tokens', /export async function GET/.test(subRoute) && /requireReadAuth\(req\)/.test(subRoute) && !/POST|PUT|DELETE/.test(subRoute) && !/console\.log/.test(subLib) && /<SubscriptionLimits/.test(costDash), 'subscription wiring missing');
 const subUi = fs.readFileSync(path.join(ROOT, 'src/components/olympus/subscription-limits.tsx'), 'utf8');
-expect('SUB-5: subscription card uses theme tokens only (no frozen palette), shows used + remaining + reset', /bg-olympus-|text-olympus-|border-olympus-/.test(subUi) && !/#[0-9a-fA-F]{6}/.test(subUi) && /usado/.test(subUi) && /livre/.test(subUi) && /resetAt/.test(subUi), 'theme/privacy UI check failed');
+expect('SUB-5: subscription card uses theme tokens only (no frozen palette), i18n keys and shows used + free + reset', /bg-olympus-|text-olympus-|border-olympus-/.test(subUi) && !/#[0-9a-fA-F]{6}/.test(subUi) && /limits\.used/.test(subUi) && /limits\.freeLeft/.test(subUi) && /resetAt/.test(subUi), 'theme/privacy UI check failed');
 
 // ai-jail-style optional security profile is documented in roadmap planning (not automatic install)
 const guide = fs.readFileSync(path.join(ROOT, 'docs/guide.html'), 'utf8');
