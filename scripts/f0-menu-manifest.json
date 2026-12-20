@@ -198,17 +198,30 @@
       "defaultMode": "simple"
     },
     {
-      "id": "god-intelligence",
+      "id": "strategy",
       "surface": "app",
       "kind": "pane",
-      "declares": {
-        "pillar": "E4"
-      },
       "modes": [
         "simple",
         "advanced"
       ],
-      "defaultMode": "simple"
+      "defaultMode": "simple",
+      "declares": {
+        "pillar": "E1"
+      }
+    },
+    {
+      "id": "vault",
+      "surface": "app",
+      "kind": "pane",
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple",
+      "declares": {
+        "pillar": "E2"
+      }
     },
     {
       "id": "timeline",
