@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:44:39.749Z",
-  "current": "0.1.64",
+  "updatedAt": "2026-12-20T19:45:33.875Z",
+  "current": "0.1.65",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.65",
+      "date": "2026-12-20",
+      "title": "Optional run ledger and free-lane telemetry behind a flag",
+      "highlights": [
+        "Optional run ledger + free-lane telemetry behind OLYMPUS_RUN_LEDGER (default OFF).",
+        "Explicit consent round-trip; allowlisted rows only (no prompts, output, secrets or paths), bounded to 500 lines.",
+        "Flag off leaves routing byte-identical to v0.1.60; routing and budget modules never import the ledger."
+      ]
+    },
     {
       "version": "0.1.64",
       "date": "2026-12-20",

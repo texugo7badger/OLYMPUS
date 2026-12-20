@@ -1128,6 +1128,18 @@
     "ko": { ex_12p: "v0.1.64는 무료 레인 canary R3, Build F(무료), 선택형 무료 계속 실행, DEGRADAÇÃO 블록을 추가합니다: 동의 + 데이터 분류 게이트, 유료 폴백 없음." },
   };
   Object.keys(V0164).forEach(function(l){ if(I[l]) Object.keys(V0164[l]).forEach(function(k){ I[l][k]=V0164[l][k]; }); });
+  var V0165 = {
+    "en": { ex_12p: "v0.1.65 adds the optional run ledger and free-lane telemetry behind a flag: default off, explicit consent, allowlisted rows and byte-identical routing when off." },
+    "pt": { ex_12p: "A v0.1.65 adiciona o run ledger opcional e telemetria free-lane atrás de uma flag: padrão desligado, consentimento explícito, linhas permitidas e roteamento idêntico quando desligado." },
+    "es": { ex_12p: "v0.1.65 añade el run ledger opcional y telemetría free-lane tras una bandera: apagado por defecto, consentimiento explícito, filas permitidas y enrutamiento idéntico al apagarlo." },
+    "fr": { ex_12p: "v0.1.65 ajoute le run ledger optionnel et la télémétrie free-lane derrière un drapeau : désactivé par défaut, consentement explicite, lignes autorisées et routage identique lorsqu'il est désactivé." },
+    "de": { ex_12p: "v0.1.65 ergänzt das optionale Run-Ledger und Free-Lane-Telemetrie hinter einem Flag: standardmäßig aus, explizite Zustimmung, erlaubte Zeilen und identisches Routing im Aus-Zustand." },
+    "ja": { ex_12p: "v0.1.65 はフラグ背後の任意 run ledger と無料レーンテレメトリを追加：既定オフ、明示的同意、許可された行のみ、オフ時はルーティングが同一。" },
+    "zh": { ex_12p: "v0.1.65 增加开关后的可选运行账本与免费通道遥测：默认关闭、显式同意、仅白名单字段，关闭时路由完全一致。" },
+    "ar": { ex_12p: "يضيف v0.1.65 سجل التشغيل الاختياري وقياسات المسارات المجانية خلف راية: افتراضيًا متوقف، موافقة صريحة، حقول مسموحة، وتوجيه مطابق عند الإيقاف." },
+    "ko": { ex_12p: "v0.1.65는 플래그 뒤의 선택형 실행 원장과 무료 레인 텔레메트리를 추가합니다: 기본 꺼짐, 명시적 동의, 허용된 필드만, 꺼짐 상태에서는 라우팅이 동일합니다." },
+  };
+  Object.keys(V0165).forEach(function(l){ if(I[l]) Object.keys(V0165[l]).forEach(function(k){ I[l][k]=V0165[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

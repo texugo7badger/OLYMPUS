@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.64 — Free-lanes canary R3 (opt-in), Build F (free), opt-in free continuation UX and DEGRADAÇÃO blocks: consent + data-class gate, ≥ baseline−2pp, all-dead parks and never falls back to paid.**
+> **v0.1.65 — Optional run ledger + free-lane telemetry behind a flag (default off): flag off leaves routing byte-identical to v0.1.60; explicit consent round-trip; allowlisted rows only.**
 
 ## The pantheon
 

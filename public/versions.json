@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.64",
-    "tag": "v0.1.64",
+    "version": "0.1.65",
+    "tag": "v0.1.65",
     "stable": true,
     "tests": {
       "pass": 243,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 244
     },
-    "releasedAt": "2026-12-20T19:44:39.752Z",
+    "releasedAt": "2026-12-20T19:45:33.878Z",
     "commit": "68ec8a6a",
-    "note": "Free-lanes canary R3 + Build F (free) + opt-in free continuation + DEGRADAÇÃO fields. Default off, consent + data-class gate, never paid fallback; kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Optional run ledger + free-lane telemetry behind a flag (default off). Consent round-trip, sanitized bounded JSONL, byte-identical routing when off; kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.65",
+      "tag": "v0.1.65",
+      "stable": true
+    },
+    {
       "version": "0.1.64",
       "tag": "v0.1.64",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.63",

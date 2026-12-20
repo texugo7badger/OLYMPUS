@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.65] — 2026-12-20
+
+- **Optional run ledger (`src/lib/run-ledger.ts`):** schema `olympus.run-ledger/1`, disabled unless `OLYMPUS_RUN_LEDGER=1` (default OFF). Recording also requires an explicit consent record (`~/.olympus/run-ledger-consent.json`, 0600). With the flag off nothing is written and routing/budget modules never import the module, keeping routing byte-identical to v0.1.60.
+- **Allowlisted telemetry rows:** only `kind` (run/free-lane), `lane`, `outcome`, `tokensIn`, `tokensOut`, `durationMs`, `at` and `degraded` are accepted; prompts, output, secrets and private paths are refused. Rows append to `~/.olympus/run-ledger.jsonl` (0600) bounded to the last 500 lines.
+- **API (`src/app/api/olympus/run-ledger/route.ts`):** GET is read-auth (flag, consent, routing snapshot, recent entries only when enabled); POST is write-auth with `confirm: true` for grant/revoke consent.
+- **Evidence:** new `scripts/v0165-features.test.mjs` (default off, flag-off no write, consent round-trip, sanitization, bounded file, route pins, routing isolation); docs/tsc green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.64] — 2026-12-20
 
 - **Free-lanes canary R3 (`src/lib/free-lanes-canary.ts`):** pure evaluation with explicit consent + opt-in, data-class gate (secret never uses free lanes; internal requires `training=no`; public shows a training warning), at least one measured sample, and gate-green within 2pp of the baseline. Failed or all-dead lanes park (`next: 'park-never-paid'`, `paidCalls: 0`) — never a paid fallback. The kill switch (`OLYMPUS_FREE_CANARY=0`, `OLYMPUS_FREE_CANARY_KILL=1`, or API kill) blocks immediately.
