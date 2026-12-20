@@ -22,12 +22,8 @@ import { ArrowLeft, ArrowRight, ExternalLink, Globe2, Lock, Pin, PinOff, Plus, R
 import { cn } from '@/lib/utils';
 import { t, useLanguage } from '@/lib/i18n';
 
-export const BROWSER_BOOKMARK_DEFAULTS: Array<{ id: string; url: string }> = [
-  { id: 'mission', url: 'https://olympus.7badger.com/mission/' },
-  { id: 'opencode', url: 'https://opencode.ai/' },
-  { id: 'github', url: 'https://github.com/' },
-  { id: 'duck-ai', url: 'https://duck.ai/' },
-];
+// v0.1.70 — clean start: no preloaded sites; the user defines favorites.
+export const BROWSER_BOOKMARK_DEFAULTS: Array<{ id: string; url: string }> = [];
 
 export const TRACKER_POLICY = [
   'doubleclick.net', 'googletagmanager.com', 'google-analytics.com', 'googlesyndication.com',
@@ -74,19 +70,38 @@ function readBookmarks(): Array<{ id: string; url: string }> {
       }
     }
   } catch { /* private mode */ }
-  return [...BROWSER_BOOKMARK_DEFAULTS];
+  return [];
 }
 
 /** One mounted tab surface. Memoized so typing in the address bar never
  *  re-renders any webview/iframe. */
 const TabViewport = memo(function TabViewport({
-  tab, active, electron, frameTitle,
+  tab, active, electron, frameTitle, onNavigate,
 }: {
   tab: BrowserTab;
   active: boolean;
   electron: boolean;
   frameTitle: string;
+  onNavigate?: (id: string, url: string) => void;
 }) {
+  useEffect(() => {
+    if (!electron || !onNavigate) return;
+    const view = document.getElementById(`olympus-browser-webview-${tab.id}`) as any;
+    if (!view || typeof view.addEventListener !== 'function') return;
+    const onNav = (e: any) => {
+      const u = e?.url;
+      if (typeof u === 'string' && /^https?:\/\//i.test(u)) onNavigate(tab.id, u);
+    };
+    const onInPage = (e: any) => {
+      const u = e?.url;
+      if (typeof u === 'string' && /^https?:\/\//i.test(u)) onNavigate(tab.id, u);
+    };
+    view.addEventListener('did-navigate', onNav);
+    view.addEventListener('did-navigate-in-page', onInPage);
+    return () => {
+      try { view.removeEventListener('did-navigate', onNav); view.removeEventListener('did-navigate-in-page', onInPage); } catch { /* gone */ }
+    };
+  }, [electron, tab.id, tab.reloadKey, onNavigate]);
   return (
     <div
       className="absolute inset-0 h-full w-full"
@@ -103,7 +118,7 @@ const TabViewport = memo(function TabViewport({
           className: 'h-full w-full',
           style: { border: 'none' },
           partition: 'persist:olympus-browserbox-v1',
-          webpreferences: 'contextIsolation=yes,sandbox=yes,nodeIntegration=no',
+          webpreferences: 'contextIsolation=yes,sandbox=yes,nodeIntegration=no,backgroundThrottling=no',
         })
       ) : (
         <iframe
@@ -113,6 +128,12 @@ const TabViewport = memo(function TabViewport({
           className="h-full w-full border-0 bg-white"
           sandbox="allow-scripts allow-forms"
           referrerPolicy="no-referrer"
+          onLoad={(e) => {
+            try {
+              const href = (e.currentTarget as HTMLIFrameElement).contentWindow?.location?.href;
+              if (href && /^https?:\/\//i.test(href) && href !== tab.url) onNavigate?.(tab.id, href);
+            } catch { /* cross-origin: the page owns its URL */ }
+          }}
         />
       )}
     </div>
@@ -126,7 +147,7 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
   const [mountedIds, setMountedIds] = useState<string[]>(() => (initialUrl && initialUrl !== BLANK ? [tabs[0]?.id ?? ''] : []));
   const [electron] = useState<boolean>(() => typeof window !== 'undefined' && Boolean((window as any).olympus?.isElectron?.()));
   const [showPolicy, setShowPolicy] = useState(false);
-  const [bookmarks, setBookmarks] = useState<Array<{ id: string; url: string }>>(() => (typeof window === 'undefined' ? [...BROWSER_BOOKMARK_DEFAULTS] : readBookmarks()));
+  const [bookmarks, setBookmarks] = useState<Array<{ id: string; url: string }>>(() => (typeof window === 'undefined' ? [] : readBookmarks()));
   const [addressDraft, setAddressDraft] = useState(() => (initialUrl && initialUrl !== BLANK ? initialUrl : ''));
   const savedBookmarks = useRef(false);
 
@@ -199,6 +220,17 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
     }
     patchTab(active.id, (tab) => ({ ...tab, reloadKey: tab.reloadKey + 1 }));
   }, [active, electron, patchTab]);
+
+  const handleNavigate = useCallback((id: string, next: string) => {
+    patchTab(id, (tab) => {
+      if (tab.url === next) return tab;
+      const history = tab.history.slice(0, tab.index + 1);
+      history.push(next);
+      const trimmed = history.slice(-80);
+      return { ...tab, url: next, input: next, history: trimmed, index: trimmed.length - 1 };
+    });
+    if (next !== BLANK) mountTab(id);
+  }, [patchTab, mountTab]);
 
   const activateTab = useCallback((id: string) => {
     setActiveId(id);
@@ -349,6 +381,7 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
             active={tab.id === active?.id}
             electron={electron}
             frameTitle={browserTitle}
+            onNavigate={handleNavigate}
           />
         ))}
       </div>

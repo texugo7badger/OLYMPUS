@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.69 · README.md</sub>
+<sub>OLYMPUS v0.1.70 · README.md</sub>
 
-> **v0.1.69 — UX refinement II: Dashboard/More dedupe, pinned panes, explanatory LLM Strategy, Benchmarks, Vault + extensions**
+> **v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.69 — UX refinement II: Dashboard/More dedupe, pinned panes, explanatory LLM Strategy, Benchmarks, Vault + extensions**
+**v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 

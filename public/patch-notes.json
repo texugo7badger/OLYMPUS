@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T20:45:53.780Z",
-  "current": "0.1.69",
+  "updatedAt": "2026-12-20T20:49:38.506Z",
+  "current": "0.1.70",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.70",
+      "date": "2026-12-20",
+      "title": "UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy",
+      "highlights": [
+        "BrowserBox starts blank with user-defined favorites; URL bar/history sync with webview navigation; background throttling off.",
+        "Live Preview URL sync on in-page navigation; GPU/WebGL/VA-API enabled by default with safe flags; gpu:diagnose script.",
+        "Terminal is free open chat; autonomy moved to per-project and Apollo Global toggles in the terminal header."
+      ]
+    },
     {
       "version": "0.1.69",
       "date": "2026-12-20",

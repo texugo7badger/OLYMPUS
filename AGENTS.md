@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.69 — UX/UI refinement II: More/Dashboard deduplicated (no Market/Settings/God Intelligence), pinned panes in the dock, explanatory LLM Strategy page with builds/presets/providers, fuller Benchmarks and Vault + editor extensions; stored Mission passphrase auto-used and presets wired into model resolution.**
+> **v0.1.70 — UX/UI refinement III: BrowserBox starts truly blank with user-defined favorites and live URL/history sync; Live Preview syncs in-page navigation; GPU/WebGL/VA-API enabled by default with safe flags and software only as crash recovery; terminal free chat with project + Apollo Global autonomy.**
 
 ## The pantheon
 

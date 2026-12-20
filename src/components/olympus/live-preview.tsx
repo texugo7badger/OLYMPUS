@@ -1127,6 +1127,7 @@ export default function LivePreview() {
               reloadKey={reloadKey}
               onLoad={onSurfaceLoad}
               onFail={onSurfaceFail}
+              onNavigate={(u) => { if (u && u !== urlDraft) setUrlDraft(u); }}
             />
           )}
           {showOverlay && (

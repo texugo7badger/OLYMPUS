@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.69 · README.ko.md</sub>
+<sub>OLYMPUS v0.1.70 · README.ko.md</sub>
 
-> **v0.1.69 — UX refinement II: Dashboard/More dedupe, pinned panes, explanatory LLM Strategy, Benchmarks, Vault + extensions**
+> **v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy**
 >
 > [살아 있는 가이드 열기 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD가 기준이며 모든 숫자에는 태그가 붙습니다. 가이드에 측
 
 ## 최신 버전
 
-**v0.1.69 — UX refinement II: Dashboard/More dedupe, pinned panes, explanatory LLM Strategy, Benchmarks, Vault + extensions**
+**v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy**
 
 **모드:** ECO(기본) · BALANCED · BURN. BURN은 명시적이며 세션 범위이고 `olympus.json`이 보호하며 지출 상한을 절대 우회하지 않습니다. 클린 설치는 MCP 0개와 스킬 0개를 포함하며, 도구는 Market에서 지연 선택 설치합니다.
 

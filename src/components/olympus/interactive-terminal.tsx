@@ -18,6 +18,7 @@ import { useLanguage, t, getLanguage } from '@/lib/i18n';
 import { WalkProgress } from './walk-progress';
 import { speakAs, voiceEnabled } from '@/lib/voice';
 import { unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
+import AutonomyControls from './autonomy-controls';
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip';
 // ContextIndicator polls /api/olympus/context-usage every 5s and shows
@@ -1570,7 +1571,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
       actionAbortRef.current = controller;
       const res = await fetch('/api/olympus/action', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-olympus-language': getLanguage() },
-        body: JSON.stringify({ action: 'prompt', text: fullText, context: contextText?.trim() || undefined, conversationId: conversationIdRef.current, project: projectSlug ?? undefined, unattended: unattendedEnabled() }),
+        body: JSON.stringify({ action: 'prompt', text: fullText, context: contextText?.trim() || undefined, conversationId: conversationIdRef.current, project: projectSlug ?? undefined, unattended: unattendedEnabled(projectSlug ? { project: projectSlug } : undefined) || unattendedEnabled() }),
         signal: controller.signal,
       });
       if (!res.body) { addMessage({ type: 'error', text: 'No response stream returned.' }); return; }
@@ -1787,11 +1788,12 @@ export default function InteractiveTerminal({ project = null, active = true, com
 
   // v0.0.47 — the unattended switch is read at SEND time; the chip reflects it.
   useEffect(() => {
-    setUnattended(unattendedEnabled());
-    const sync = () => setUnattended(unattendedEnabled());
+    const readAutonomy = () => unattendedEnabled(projectSlug ? { project: projectSlug } : undefined) || unattendedEnabled();
+    setUnattended(readAutonomy());
+    const sync = () => setUnattended(readAutonomy());
     window.addEventListener(UNATTENDED_EVENT, sync);
     return () => window.removeEventListener(UNATTENDED_EVENT, sync);
-  }, []);
+  }, [projectSlug]);
 
   // #210: queue persistence (per conversation) — hydrate on mount and write
   // on every change. A restart resumes exactly what was pending.
@@ -2502,6 +2504,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
               unattended
             </span>
           )}
+          <div className="hidden sm:flex"><AutonomyControls projectSlug={projectSlug} compact /></div>
           {/* Compact "ctx N%" + bar.
               Placed next to the title so it reads as a session-state
               indicator (like a status LED) rather than a control. The
@@ -2673,23 +2676,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
                   <h2 className="text-[16px] font-medium text-olympus-text">{t('apollo.emptyTitle', language)}</h2>
                   <p className="mt-1 text-[11px] leading-relaxed text-olympus-text-dim">{t('apollo.emptySub', language)}</p>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => { setInput(t('apollo.planPrompt', language)); inputRef.current?.focus(); }}
-                    className="rounded-md border border-olympus-gold/20 bg-olympus-card/30 px-2.5 py-1.5 text-[10px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
-                  >{t('apollo.plan', language)}</button>
-                  <button
-                    type="button"
-                    onClick={() => { setInput(t('apollo.fixPrompt', language)); inputRef.current?.focus(); }}
-                    className="rounded-md border border-olympus-gold/20 bg-olympus-card/30 px-2.5 py-1.5 text-[10px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
-                  >{t('apollo.fix', language)}</button>
-                  <button
-                    type="button"
-                    onClick={() => setSurface('brain')}
-                    className="rounded-md border border-olympus-cyan/20 bg-olympus-cyan/5 px-2.5 py-1.5 text-[10px] font-mono text-olympus-cyan transition-colors hover:border-olympus-cyan/40"
-                  >{t('apollo.brain', language)}</button>
-                </div>
+
               </div>
             )}
             {messages.map(m => (

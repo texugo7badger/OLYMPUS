@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.69",
-    "tag": "v0.1.69",
+    "version": "0.1.70",
+    "tag": "v0.1.70",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T20:45:53.783Z",
+    "releasedAt": "2026-12-20T20:49:38.509Z",
     "commit": "ad2420ad",
-    "note": "UX refinement II: Dashboard/More dedupe, pinned panes, explanatory LLM Strategy, full Benchmarks, Vault + extensions, passphrase auto-use and preset routing. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "UX refinement III: Browser/Live Preview URL sync + GPU defaults, blank browser start, free terminal and project/global autonomy. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.70",
+      "tag": "v0.1.70",
+      "stable": true
+    },
+    {
       "version": "0.1.69",
       "tag": "v0.1.69",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.68",

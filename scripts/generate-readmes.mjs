@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.69 — UX refinement II: Dashboard/More dedupe, pinned panes, explanatory LLM Strategy, Benchmarks, Vault + extensions`;
+const LATEST = `v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy`;
 
 const T = {
   en: {

@@ -1188,6 +1188,18 @@
     "ko": { ex_12p: "v0.1.69는 Dashboard/More를 정리합니다: 고정 패널, 설명형 LLM Strategy 페이지, 확장된 Benchmarks, Vault와 편집기 확장, 저장된 암호 자동 사용과 라우팅에 프리셋 연결." },
   };
   Object.keys(V0169).forEach(function(l){ if(I[l]) Object.keys(V0169[l]).forEach(function(k){ I[l][k]=V0169[l][k]; }); });
+  var V0170 = {
+    "en": { ex_12p: "v0.1.70 refines the browser, preview and terminal: blank browser with live URL sync, GPU enabled by default with safe flags, free chat terminal and project/global autonomy." },
+    "pt": { ex_12p: "A v0.1.70 refina navegador, preview e terminal: navegador em branco com URL viva, GPU ativa por padrão com flags seguras, terminal de chat livre e autonomia por projeto/global." },
+    "es": { ex_12p: "v0.1.70 refina navegador, preview y terminal: navegador en blanco con URL viva, GPU activa por defecto con flags seguras, terminal de chat libre y autonomía por proyecto/global." },
+    "fr": { ex_12p: "v0.1.70 affine navigateur, aperçu et terminal : navigateur vierge avec URL vivante, GPU activé par défaut avec drapeaux sûrs, terminal de chat libre et autonomie par projet/global." },
+    "de": { ex_12p: "v0.1.70 verfeinert Browser, Vorschau und Terminal: leerer Browser mit Live-URL-Sync, GPU standardmäßig mit sicheren Flags, freier Chat-Terminal und Projekt-/Global-Autonomie." },
+    "ja": { ex_12p: "v0.1.70 はブラウザ、プレビュー、ターミナルを改善：空のブラウザと URL 同期、安全なフラグで GPU 既定有効、自由チャット端末、プロジェクト/グローバル自律。" },
+    "zh": { ex_12p: "v0.1.70 优化浏览器、预览与终端：空白浏览器与实时 URL 同步、默认启用 GPU 安全标志、自由聊天终端及项目/全局自主模式。" },
+    "ar": { ex_12p: "يحسّن v0.1.70 المتصفح والمعاينة والطرفية: متصفح فارغ بمزامنة URL حية، GPU مفعّل افتراضيًا برايات آمنة، طرفية محادثة حرة واستقلالية للمشروع/العالمية." },
+    "ko": { ex_12p: "v0.1.70은 브라우저, 미리보기, 터미널을 다듬습니다: 빈 브라우저와 실시간 URL 동기화, 안전 플래그로 GPU 기본 활성화, 자유 채팅 터미널, 프로젝트/전역 자율성." },
+  };
+  Object.keys(V0170).forEach(function(l){ if(I[l]) Object.keys(V0170[l]).forEach(function(k){ I[l][k]=V0170[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

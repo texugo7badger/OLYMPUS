@@ -738,6 +738,7 @@ function buildWindowOptions(): Electron.BrowserWindowConstructorOptions {
       contextIsolation: true,
       sandbox: true,
       preload: join(__dirname, 'preload.js'),
+      backgroundThrottling: false,
     },
   };
   return options;
@@ -1138,6 +1139,7 @@ function showHud(hibernateMode = false): void {
       nodeIntegration: false,
       sandbox: true,
       preload: join(__dirname, 'hud-preload.js'),
+      backgroundThrottling: false,
     },
   });
   try { hudWindow.setAlwaysOnTop(!hibernateMode, hibernateMode ? 'normal' : 'floating'); } catch { /* platform */ }
@@ -1757,6 +1759,7 @@ async function openGoConsoleWindow(url: string, hidden = false): Promise<boolean
       nodeIntegration: false,
       sandbox: true,
       preload: join(__dirname, 'go-console-preload.js'),
+      backgroundThrottling: false,
     },
   });
   goConsoleWindow = win;
@@ -2594,6 +2597,15 @@ function gpuFallbackState(): { active: boolean; expired: boolean } {
 // from the 127.0.0.1 shell, so a heavy project cannot drag the OLYMPUS UI to
 // 30 FPS. Measured on AIME: parent 54→60, iframe 52→60.
 app.commandLine.appendSwitch('site-per-process');
+// v0.1.70 — GPU/WebGL/VA-API enabled by default with safe flags; software is
+// only the crash recovery. These flags keep heavy pages and previews fluid.
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-zero-copy');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-features', 'VaapiVideoDecoder,VaapiVideoEncoder');
 const gpuState = gpuFallbackState();
 const gpuMarkerPersisted = gpuState.active;
 if (gpuState.expired) {

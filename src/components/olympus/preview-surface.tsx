@@ -39,6 +39,8 @@ export interface PreviewSurfaceProps {
   forceBrowser?: boolean;
   onLoad?: () => void;
   onFail?: (message: string) => void;
+  /** v0.1.70 — in-page navigation updates the Live Preview URL bar. */
+  onNavigate?: (url: string) => void;
 }
 
 function PreviewSurface({
@@ -50,6 +52,7 @@ function PreviewSurface({
   forceBrowser = false,
   onLoad,
   onFail,
+  onNavigate,
 }: PreviewSurfaceProps) {
   const electron = !forceBrowser && inElectron();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -108,6 +111,15 @@ function PreviewSurface({
   // URL, so React never reuses a stale document; Electron navigates the
   // existing guest through the src attribute.
   useEffect(() => { failedRef.current = false; }, [src, reloadKey]);
+  useEffect(() => {
+    if (!electron || !onNavigate) return;
+    const view = wrapperRef.current?.querySelector('webview') as any;
+    if (!view || typeof view.addEventListener !== 'function') return;
+    const onNav = (e: any) => { const u = e?.url; if (typeof u === 'string' && /^https?:\/\//i.test(u)) onNavigate(u); };
+    view.addEventListener('did-navigate', onNav);
+    view.addEventListener('did-navigate-in-page', onNav);
+    return () => { try { view.removeEventListener('did-navigate', onNav); view.removeEventListener('did-navigate-in-page', onNav); } catch { /* gone */ } };
+  }, [electron, onNavigate, src, reloadKey]);
 
   if (electron) {
     return (
@@ -119,7 +131,7 @@ function PreviewSurface({
           // Links may open a real window; the main process routes non-app
           // origins to the user's browser.
           allowpopups: 'true',
-          webpreferences: 'contextIsolation=yes, sandbox=yes',
+          webpreferences: 'contextIsolation=yes, sandbox=yes, backgroundThrottling=no',
           style: { border: 'none' },
         })}
       </div>

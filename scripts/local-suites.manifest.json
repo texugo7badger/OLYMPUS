@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T20:22:17.518Z",
+  "generatedAt": "2026-12-20T20:50:38.978Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -246,6 +246,14 @@
     },
     {
       "suite": "v0167-features.test.mjs",
+      "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
+    },
+    {
+      "suite": "v0168-features.test.mjs",
+      "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
+    },
+    {
+      "suite": "v0169-features.test.mjs",
       "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
     },
     {
@@ -743,6 +751,10 @@
       "reason": "reads the local app home (~/.olympus)"
     },
     {
+      "suite": "v0170-features.test.mjs",
+      "reason": "development-only suite; hermetic core does not include it"
+    },
+    {
       "suite": "v1-readiness.test.mjs",
       "reason": "development-only suite; hermetic core does not include it"
     },
@@ -784,9 +796,9 @@
     }
   ],
   "count": {
-    "total": 250,
+    "total": 253,
     "public": 75,
-    "trackedLocal": 43,
-    "local": 132
+    "trackedLocal": 45,
+    "local": 133
   }
 }

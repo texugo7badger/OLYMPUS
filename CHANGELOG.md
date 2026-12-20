@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.70] — 2026-12-20
+
+- **BrowserBox (`browser-box.tsx`):** starts truly blank (`BROWSER_BOOKMARK_DEFAULTS = []`) — the user defines favorites with pin/unpin. Webviews listen to `did-navigate` / `did-navigate-in-page` and same-origin iframes sync on load, updating the address bar and per-tab history; webviews run with `backgroundThrottling=no`.
+- **Live Preview (`preview-surface.tsx`, `live-preview.tsx`):** in-page webview navigation updates the URL bar through `onNavigate`, `backgroundThrottling=no`, memoized surface and bounded probes kept.
+- **GPU / WebGL / VA-API (`electron/main.ts`, `scripts/gpu-diagnose.mjs`):** hardware acceleration remains the default with safe flags (`enable-gpu-rasterization`, `ignore-gpu-blocklist`, `enable-zero-copy`, VA-API on Linux, no background timer/renderer throttling, `backgroundThrottling:false` on windows); software rendering remains only the crash (2 GPU crashes) or explicit recovery. `npm run gpu:diagnose` reports the fallback marker and `--reset` clears it.
+- **Terminal (`interactive-terminal.tsx`, `autonomy-controls.tsx`, `autonomy.ts`):** removed the Plan a feature / Fix a bug / Open the brain prompt buttons (free open chat); unattended autonomy now lives in the Terminal header with per-project (`olympus:unattended:project:<slug>`) and Apollo Global scopes, read at send time.
+- **Evidence:** new `scripts/v0170-features.test.mjs`; `tsc`, docs and landing checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.69] — 2026-12-20
 
 - **Dashboard/More dedupe (`surface-stage.tsx`, `activity-bar.tsx`):** removed Market, Settings and the duplicate God Intelligence entry from More; added Strategy and Vault panes; the user can pin any secondary pane to the left dock (persisted in `pinnedPanes` / `olympus:pinned-panes-v1`).

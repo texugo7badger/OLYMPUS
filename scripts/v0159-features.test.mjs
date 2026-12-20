@@ -40,9 +40,9 @@ check('L2: subscriptions expose Favorites (ChatGPT, OpenCode Go, Cloudflare) + F
 
 // B — BrowserBox
 const browser = read('src/components/olympus/browser-box.tsx');
-check('B1: BrowserBox has tabs, default favorites and pin/unpin',
-  /role="tablist"/.test(browser) && /Mission/.test(browser) && /OpenCode/.test(browser) && /GitHub/.test(browser) && /DuckDuckGo AI/.test(browser)
-  && /BOOKMARKS_KEY/.test(browser) && /t\('browser\.pin'/.test(browser) && /t\('browser\.unpin'/.test(browser),
+check('B1: BrowserBox has tabs, blank start (user-defined favorites) and pin/unpin',
+  /role="tablist"/.test(browser) && /BROWSER_BOOKMARK_DEFAULTS[^=]*= \[\]/.test(browser) && /BOOKMARKS_KEY/.test(browser)
+  && /t\('browser\.pin'/.test(browser) && /t\('browser\.unpin'/.test(browser),
   'tabs/favorites/pin missing');
 check('B2: BrowserBox URL bar searches DuckDuckGo and is localized',
   /duckduckgo\.com\/\?q=/.test(browser) && /t\('browser\.addressPlaceholder'/.test(browser) && /useLanguage\(\)/.test(browser) && /sandbox=/.test(browser),
