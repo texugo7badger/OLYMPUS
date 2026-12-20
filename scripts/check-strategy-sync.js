@@ -302,15 +302,19 @@ for (const strat of msKeys) {
   }
 }
 
-// 2. settings-dialog.tsx STRATEGY_MODELS
+// 2. settings-dialog.tsx STRATEGY_MODELS — v0.1.60: Settings is automatic
+// and no longer renders per-god model presets; the mirror is checked only if
+// the map is present (legacy builds / future reintroduction).
 const dialog = readOrNull(DIALOG_TSX_PATH);
-const sm = extractStrategyMirror(dialog, 'const STRATEGY_MODELS', 'settings-dialog.tsx STRATEGY_MODELS');
-for (const strat of msKeys) {
-  for (const god of allGods) {
-    const canonical = msStrategies[strat][god];
-    const mirror = sm.result[strat]?.[god];
-    if (canonical !== mirror) {
-      reportMirrorDrift('settings-dialog.tsx', strat, god, canonical, mirror, sm.lines[strat] || 0);
+if (dialog !== null && dialog.includes('const STRATEGY_MODELS')) {
+  const sm = extractStrategyMirror(dialog, 'const STRATEGY_MODELS', 'settings-dialog.tsx STRATEGY_MODELS');
+  for (const strat of msKeys) {
+    for (const god of allGods) {
+      const canonical = msStrategies[strat][god];
+      const mirror = sm.result[strat]?.[god];
+      if (canonical !== mirror) {
+        reportMirrorDrift('settings-dialog.tsx', strat, god, canonical, mirror, sm.lines[strat] || 0);
+      }
     }
   }
 }
@@ -337,13 +341,16 @@ for (const god of allGods) {
   }
 }
 
-// 5. settings-dialog.tsx DEFAULT_CLASSES
-const dc = extractDefaultPairs(dialog, 'const DEFAULT_CLASSES', null, 'settings-dialog.tsx DEFAULT_CLASSES');
-for (const god of allGods) {
-  const canonical = balanced[god];
-  const mirror = dc.pairs[god];
-  if (canonical !== mirror) {
-    reportMirrorDrift('settings-dialog.tsx', 'go-balanced', god, canonical, mirror, dc.lines[god] || 0);
+// 5. settings-dialog.tsx DEFAULT_CLASSES — checked only if present (v0.1.60
+// Settings is automatic and no longer renders the per-god defaults).
+if (dialog !== null && dialog.includes('const DEFAULT_CLASSES')) {
+  const dc = extractDefaultPairs(dialog, 'const DEFAULT_CLASSES', null, 'settings-dialog.tsx DEFAULT_CLASSES');
+  for (const god of allGods) {
+    const canonical = balanced[god];
+    const mirror = dc.pairs[god];
+    if (canonical !== mirror) {
+      reportMirrorDrift('settings-dialog.tsx', 'go-balanced', god, canonical, mirror, dc.lines[god] || 0);
+    }
   }
 }
 

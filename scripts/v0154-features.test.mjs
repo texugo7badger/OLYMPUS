@@ -121,7 +121,7 @@ check(
     && /BrowserBox/.test(screenStage)
     && /browser:\s*Globe2/.test(activityBar)
     && /\{ kind: 'browser'/.test(activityBar)
-    && /MarketBrowser/.test(surfaceStage),
+    && !/MarketBrowser|browser-box/.test(surfaceStage),
 );
 
 const craft = source('src/components/olympus/craft-apps-panel.tsx');

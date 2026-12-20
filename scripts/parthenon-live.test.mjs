@@ -113,10 +113,12 @@ expect('P-27: the warden route exposes continue/new-project/dismiss and never di
   /action !== 'continue'/.test(wardenRoute) && /new-project/.test(wardenRoute) && /resolveDecision/.test(wardenRoute)
     && !/runGodTurn|askAtlas|--agent/.test(wardenRoute),
   'the warden can prompt Apollo or has no decision route');
-expect('P-28: the GO forecast chart is mounted on the cost screen and the phone, with the pace + limit',
-  /GoForecastChart/.test(dashboardSrc) && /GoForecastChart/.test(mobile) && /go\.forecast\.onPace/.test(forecast)
-    && /go\.forecast\.average/.test(forecast) && /go\.forecast\.monthlyLimit/.test(forecast) && /go-forecast-hatch/.test(forecast),
-  'the cost window still has no forecast');
+expect('P-28: the cost window has one real live limits card (no duplicate GO forecast/bar)',
+  /SubscriptionLimits/.test(dashboardSrc) && /SubscriptionLimits/.test(mobile)
+    && !/GoForecastChart|GoUsageBar|BurnPanel/.test(dashboardSrc)
+    && !/GoForecastChart|GoUsageBar|BurnPanel/.test(mobile),
+  'duplicate GO measures remain on Cost or mobile');
+
 expect('P-29: the animated Nakkas SVG and its static twin are shipped and stable-switchable',
   fs.existsSync(path.join(ROOT, 'public/diagrams/parthenon-nakkas.svg'))
     && fs.existsSync(path.join(ROOT, 'public/diagrams/parthenon-nakkas-static.svg'))

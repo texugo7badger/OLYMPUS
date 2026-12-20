@@ -34,7 +34,7 @@ const manifest = src('src/lib/theme-manifest.ts');
 expect('C-1: the GO ledger reads the v1 hop-data shape (providerID/modelID)', /typeof d\?\.providerID === 'string'/.test(go) && /typeof d\?\.modelID === 'string'/.test(go), 'every AIME hop row is still skipped');
 expect('C-2: the GO ledger merges the app step-finish ledger with dedupe', /_step-finish_/.test(go) && /seen\.has\(key\)/.test(go), 'interactive usage is missing');
 expect('C-3: costSummary returns an hourly series and recent requests', /const hourly = Array\.from/.test(olympus) && /const recent = stepRows/.test(olympus) && /hourly, recent/.test(olympus), 'no chart/recent data');
-expect('C-4: the cost screen renders the chart, tips and recent requests', /Hourly token usage/.test(dashboard) && /step · list · invoice/.test(dashboard) && /Recent requests/.test(dashboard), 'the screen is still a table only');
+expect('C-4: the cost screen renders the chart, step/list/invoice and recent requests', /Token usage over time/.test(dashboard) && /cost\.stepCost/.test(dashboard) && /cost\.listValue/.test(dashboard) && /cost\.invoiceUnknown/.test(dashboard) && /cost\.recentRequests/.test(dashboard), 'the screen is still a table only');
 expect('C-5: the task sheet computes measured tok/s', /tokensPerSec: tel && status === 'completed'/.test(sheet) && /hopSpeed\(/.test(sheet), 'no speed on tasks');
 expect('C-6: the Parthenon, task modal and briefing show tok/s', /tok\/s/.test(panel) && /tok\/s/.test(modal) && /tokensPerSec/.test(briefing) && /tok\/s/.test(companion), 'speed is not everywhere');
 expect('C-7: the PWA theme color follows the theme background, never gold', /theme_color: palette\.bg/.test(manifest) && !/theme_color: palette\.gold/.test(manifest), 'the Android status strip stays gold');

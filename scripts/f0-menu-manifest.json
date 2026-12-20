@@ -289,19 +289,6 @@
       "defaultMode": "simple"
     },
     {
-      "id": "provider-settings",
-      "surface": "app",
-      "kind": "pane",
-      "declares": {
-        "pillar": "E1"
-      },
-      "modes": [
-        "simple",
-        "advanced"
-      ],
-      "defaultMode": "simple"
-    },
-    {
       "id": "mcp-config",
       "surface": "app",
       "kind": "pane",

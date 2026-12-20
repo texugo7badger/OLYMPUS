@@ -20,7 +20,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-import { createElement, useEffect, useRef, useState } from 'react';
+import { createElement, memo, useEffect, useRef, useState } from 'react';
 import { inElectron } from '@/lib/preview-isolation';
 
 export interface PreviewSurfaceProps {
@@ -41,7 +41,7 @@ export interface PreviewSurfaceProps {
   onFail?: (message: string) => void;
 }
 
-export default function PreviewSurface({
+function PreviewSurface({
   src,
   title,
   reloadKey = 0,
@@ -139,3 +139,7 @@ export default function PreviewSurface({
     />
   );
 }
+
+// v0.1.60 — memo: parent state changes (address bar, probe jitter) must not
+// reconcile the heavy webview/iframe subtree.
+export default memo(PreviewSurface);

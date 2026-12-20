@@ -79,21 +79,9 @@ export default function BudgetBrokerPanel() {
   }
   if (!data) return null;
 
-  if (!data.capKnown) {
-    return (
-      <div className="mb-3 rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 text-[10px] font-mono">
-        <div className="flex flex-wrap items-center gap-2">
-          <Gauge size={12} className="text-olympus-gold" />
-          <span className="font-semibold text-olympus-gold">Chamber of Limits · Budget Broker</span>
-          <span className="ml-auto rounded border border-olympus-amber-soft/30 px-1.5 py-0.5 text-[8px] text-olympus-amber-soft">no cap configured</span>
-          <Tag>UNKNOWN</Tag>
-        </div>
-        <p className="mt-1 leading-relaxed text-olympus-text-dim">
-          Caps are opt-in. Add a budget in Settings or <code className="text-olympus-cyan">cost-caps.json</code> to activate the 15/55/30 reserve and the 80% breaker. No number is invented here.
-        </p>
-      </div>
-    );
-  }
+  // v0.1.60 — no cap configured is not a card: keep the Cost window minimal
+  // and show the broker only when there is a real configured ceiling.
+  if (!data.capKnown) return null;
 
   const pct = Math.max(0, Math.min(100, data.pctUsed ?? 0));
   const windowLabel = data.window === 'weekly' ? 'weekly' : data.window === 'monthly' ? 'monthly' : data.window === '5h' ? '5h' : 'window';

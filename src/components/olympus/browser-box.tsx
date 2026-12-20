@@ -1,15 +1,23 @@
 /**
- * BrowserBox — v0.1.59: minimal embedded OLYMPUS browser with tabs.
- * Electron renders a sandboxed <webview> through the main process (external
- * sites allowed) with AdBlock/tracker blocking; browser/dev falls back to a
- * sandboxed iframe. Pinned sites default to Mission, OpenCode, GitHub and
- * DuckDuckGo AI — the user can unpin them or pin the current site.
+ * BrowserBox — v0.1.60: fast embedded OLYMPUS browser with tabs.
+ *
+ * Fluidity fixes:
+ *  - starts on a local blank start page (no heavy site auto-loads);
+ *  - visited tabs stay mounted (hidden with display:none), so switching tabs
+ *    is instant and keeps scroll/form state instead of reloading the page;
+ *  - the address bar uses local draft state; typing never re-renders the
+ *    webview/iframe tree (TabViewport is memoized);
+ *  - Electron detection happens on first render (no iframe→webview flash).
+ *
+ * Electron renders a sandboxed <webview> in the dedicated BrowserBox session
+ * with tracker blocking; browser/dev falls back to a sandboxed iframe.
+ * Pinned sites default to Mission, OpenCode, GitHub and DuckDuckGo AI.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 'use client';
 
-import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createElement, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Globe2, Lock, Pin, PinOff, Plus, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t, useLanguage } from '@/lib/i18n';
@@ -30,6 +38,7 @@ export const TRACKER_POLICY = [
 
 const BOOKMARKS_KEY = 'olympus:browser-bookmarks-v1';
 const BLANK = 'about:blank';
+const MAX_TABS = 12;
 
 type BrowserTab = { id: string; url: string; input: string; history: string[]; index: number; reloadKey: number };
 
@@ -68,18 +77,58 @@ function readBookmarks(): Array<{ id: string; url: string }> {
   return [...BROWSER_BOOKMARK_DEFAULTS];
 }
 
-export default function BrowserBox({ compact = false, initialUrl = 'https://duck.ai/' }: { compact?: boolean; initialUrl?: string }) {
+/** One mounted tab surface. Memoized so typing in the address bar never
+ *  re-renders any webview/iframe. */
+const TabViewport = memo(function TabViewport({
+  tab, active, electron, title,
+}: {
+  tab: BrowserTab;
+  active: boolean;
+  electron: boolean;
+  title: string;
+}) {
+  return (
+    <div
+      className="absolute inset-0 h-full w-full"
+      style={active ? undefined : { display: 'none' }}
+      data-browser-tab-panel={tab.id}
+      aria-hidden={!active}
+    >
+      {electron ? (
+        createElement('webview', {
+          id: `olympus-browser-webview-${tab.id}`,
+          key: `${tab.id}:${tab.reloadKey}`,
+          src: tab.url,
+          title,
+          className: 'h-full w-full',
+          style: { border: 'none' },
+          partition: 'persist:olympus-browserbox-v1',
+          webpreferences: 'contextIsolation=yes,sandbox=yes,nodeIntegration=no',
+        })
+      ) : (
+        <iframe
+          key={`${tab.id}:${tab.reloadKey}`}
+          src={tab.url}
+          title={title}
+          className="h-full w-full border-0 bg-white"
+          sandbox="allow-scripts allow-forms"
+          referrerPolicy="no-referrer"
+        />
+      )}
+    </div>
+  );
+});
+
+export default function BrowserBox({ compact = false, initialUrl = BLANK }: { compact?: boolean; initialUrl?: string }) {
   const language = useLanguage();
   const [tabs, setTabs] = useState<BrowserTab[]>(() => [makeTab(initialUrl)]);
   const [activeId, setActiveId] = useState<string>(() => tabs[0]?.id ?? '');
-  const [electron, setElectron] = useState(false);
+  const [mountedIds, setMountedIds] = useState<string[]>(() => (initialUrl && initialUrl !== BLANK ? [tabs[0]?.id ?? ''] : []));
+  const [electron] = useState<boolean>(() => typeof window !== 'undefined' && Boolean((window as any).olympus?.isElectron?.()));
   const [showPolicy, setShowPolicy] = useState(false);
   const [bookmarks, setBookmarks] = useState<Array<{ id: string; url: string }>>(() => (typeof window === 'undefined' ? [...BROWSER_BOOKMARK_DEFAULTS] : readBookmarks()));
+  const [addressDraft, setAddressDraft] = useState(() => (initialUrl && initialUrl !== BLANK ? initialUrl : ''));
   const savedBookmarks = useRef(false);
-
-  useEffect(() => {
-    setElectron(Boolean((window as any).olympus?.isElectron?.()));
-  }, []);
 
   useEffect(() => {
     if (!savedBookmarks.current) { savedBookmarks.current = true; return; }
@@ -88,14 +137,26 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
 
   const active = useMemo(() => tabs.find((tab) => tab.id === activeId) ?? tabs[0], [tabs, activeId]);
   const url = active?.url ?? BLANK;
-  const input = active?.input ?? '';
   const host = hostOf(url);
   const isHttps = url.startsWith('https://');
+  const isBlank = url === BLANK;
   const blockedHint = host ? TRACKER_POLICY.some((p) => host.includes(p.replace('/*/fbevents', ''))) : false;
   const isPinned = bookmarks.some((b) => b.url === url);
 
+  // Keep the address draft in sync with the active tab / navigation, never
+  // while the user is typing (typing only changes local draft state).
+  useEffect(() => {
+    const tab = tabs.find((x) => x.id === activeId);
+    setAddressDraft(tab ? (tab.url === BLANK ? tab.input : tab.url) : '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, active?.url]);
+
   const patchTab = useCallback((id: string, patch: (tab: BrowserTab) => BrowserTab) => {
     setTabs((list) => list.map((tab) => (tab.id === id ? patch(tab) : tab)));
+  }, []);
+
+  const mountTab = useCallback((id: string) => {
+    setMountedIds((list) => (list.includes(id) ? list : [...list, id]));
   }, []);
 
   const navigate = useCallback((raw: string, push = true) => {
@@ -108,7 +169,9 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
       const trimmed = history.slice(-80);
       return { ...tab, url: next, input: next, history: trimmed, index: trimmed.length - 1 };
     });
-  }, [active, patchTab]);
+    if (next !== BLANK) mountTab(active.id);
+    setAddressDraft(next);
+  }, [active, patchTab, mountTab]);
 
   const back = useCallback(() => {
     if (!active || active.index <= 0) return;
@@ -130,17 +193,22 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
     if (!active) return;
     if (electron) {
       try {
-        const view = document.getElementById('olympus-browser-webview') as any;
+        const view = document.getElementById(`olympus-browser-webview-${active.id}`) as any;
         if (typeof view?.reload === 'function') { view.reload(); return; }
       } catch { /* remount fallback */ }
     }
     patchTab(active.id, (tab) => ({ ...tab, reloadKey: tab.reloadKey + 1 }));
   }, [active, electron, patchTab]);
 
+  const activateTab = useCallback((id: string) => {
+    setActiveId(id);
+  }, []);
+
   const addTab = useCallback(() => {
     const tab = makeTab(BLANK);
-    setTabs((list) => [...list.slice(-11), tab]);
+    setTabs((list) => [...list.slice(-(MAX_TABS - 1)), tab]);
     setActiveId(tab.id);
+    setAddressDraft('');
   }, []);
 
   const closeTab = useCallback((id: string) => {
@@ -155,6 +223,7 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
       if (id === activeId) setActiveId(next[Math.max(0, Math.min(index, next.length - 1))].id);
       return next;
     });
+    setMountedIds((list) => list.filter((x) => x !== id));
   }, [activeId]);
 
   const togglePin = useCallback(() => {
@@ -166,6 +235,9 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
     });
   }, [host, url]);
 
+  const mountedTabs = tabs.filter((tab) => mountedIds.includes(tab.id) && tab.url !== BLANK);
+  const browserTitle = 'OLYMPUS browser';
+
   return (
     <div className={cn('flex min-h-0 w-full flex-col overflow-hidden rounded-xl border border-olympus-gold/15 bg-olympus-panel/40', compact ? 'h-[420px]' : 'h-full')} data-browser-box>
       {/* Tabs */}
@@ -174,8 +246,8 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
           const label = hostOf(tab.url) || t('browser.untitled', language);
           const on = tab.id === active?.id;
           return (
-            <div key={tab.id} className={cn('flex max-w-[180px] shrink-0 items-center rounded-md border text-[8.5px] font-mono', on ? 'border-olympus-gold/35 bg-olympus-panel text-olympus-gold' : 'border-transparent text-olympus-text-dim hover:bg-olympus-gold/5')}>
-              <button type="button" role="tab" aria-selected={on} title={tab.url === BLANK ? t('browser.untitled', language) : tab.url} onClick={() => setActiveId(tab.id)} className="min-w-0 flex-1 truncate px-2 py-1 text-left">
+            <div key={tab.id} className={cn('flex max-w-[180px] shrink-0 items-center rounded-md border text-[8.5px] font-mono', on ? 'border-olympus-gold/35 bg-olympus-panel text-olympus-gold' : 'border-transparent text-olympus-text-dim hover:bg-olympus-panel/60')}>
+              <button type="button" role="tab" aria-selected={on} title={tab.url === BLANK ? t('browser.untitled', language) : tab.url} onClick={() => activateTab(tab.id)} className="min-w-0 flex-1 truncate px-2 py-1 text-left">
                 {label}
               </button>
               <button type="button" onClick={() => closeTab(tab.id)} aria-label={`${t('browser.closeTab', language)}: ${label}`} className="mr-0.5 rounded p-0.5 text-olympus-text-dim hover:bg-olympus-red/15 hover:text-olympus-red">
@@ -194,13 +266,13 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
         <div className="flex items-center gap-0.5">
           <button type="button" onClick={back} disabled={!active || active.index <= 0} aria-label={t('browser.back', language)} className="rounded p-1 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold disabled:opacity-35"><ArrowLeft size={12} /></button>
           <button type="button" onClick={forward} disabled={!active || active.index >= active.history.length - 1} aria-label={t('browser.forward', language)} className="rounded p-1 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold disabled:opacity-35"><ArrowRight size={12} /></button>
-          <button type="button" onClick={refresh} aria-label={t('browser.reload', language)} className="rounded p-1 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold"><RefreshCw size={12} /></button>
+          <button type="button" onClick={refresh} aria-label={t('browser.reload', language)} className="rounded p-1 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold"><RefreshCw size={11} /></button>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); navigate(input); }} className="flex min-w-[220px] flex-1 items-center gap-1.5 rounded-md border border-olympus-gold/20 bg-olympus-bg px-2 py-1">
+        <form onSubmit={(e) => { e.preventDefault(); navigate(addressDraft); }} className="flex min-w-[220px] flex-1 items-center gap-1.5 rounded-md border border-olympus-gold/20 bg-olympus-bg px-2 py-1">
           <Lock size={10} className={cn('shrink-0', isHttps ? 'text-olympus-green' : 'text-olympus-amber-soft')} aria-label={isHttps ? t('browser.httpsOn', language) : t('browser.httpsOff', language)} />
           <input
-            value={input}
-            onChange={(e) => active && patchTab(active.id, (tab) => ({ ...tab, input: e.target.value }))}
+            value={addressDraft}
+            onChange={(e) => setAddressDraft(e.target.value)}
             aria-label={t('browser.addressLabel', language)}
             placeholder={t('browser.addressPlaceholder', language)}
             className="min-w-0 flex-1 bg-transparent text-[10px] font-mono text-olympus-text outline-none placeholder:text-olympus-text-dim"
@@ -214,7 +286,7 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
           disabled={!url || url === BLANK}
           aria-label={isPinned ? t('browser.unpin', language, { host: host || url }) : t('browser.pin', language)}
           title={isPinned ? t('browser.unpin', language, { host: host || url }) : t('browser.pin', language)}
-          className={cn('rounded-md border p-1', isPinned ? 'border-olympus-gold/40 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/15 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold', 'disabled:opacity-35')}
+          className={cn('rounded-md border p-1', isPinned ? 'border-olympus-gold/40 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/15 text-olympus-text-dim hover:bg-olympus-gold/10')}
         >
           {isPinned ? <PinOff size={11} /> : <Pin size={11} />}
         </button>
@@ -237,11 +309,11 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
           const bHost = hostOf(b.url);
           const on = url === b.url;
           return (
-            <span key={`${b.id}:${b.url}`} className={cn('inline-flex items-center rounded font-mono text-[8.5px]', on ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:bg-olympus-gold/5')}>
+            <span key={`${b.id}:${b.url}`} className={cn('inline-flex items-center rounded font-mono text-[8.5px]', on ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:bg-olympus-gold/10')}>
               <button type="button" onClick={() => navigate(b.url)} title={b.url} className="max-w-[140px] truncate px-1.5 py-0.5">
                 {bHost || b.url}
               </button>
-              <button type="button" onClick={() => setBookmarks((list) => list.filter((x) => x.url !== b.url))} aria-label={t('browser.unpin', language, { host: bHost || b.url })} title={t('browser.unpin', language, { host: bHost || b.url })} className="mr-0.5 rounded p-0.5 text-olympus-text-dim hover:text-olympus-red">
+              <button type="button" onClick={() => setBookmarks((list) => list.filter((x) => x.url !== b.url))} aria-label={t('browser.unpin', language, { host: bHost || b.url })} title={t('browser.unpin', language, { host: bHost || b.url })} className="mr-0.5 rounded p-0.5 text-olympus-text-dim hover:bg-olympus-red/15 hover:text-olympus-red">
                 <X size={8} />
               </button>
             </span>
@@ -269,29 +341,36 @@ export default function BrowserBox({ compact = false, initialUrl = 'https://duck
         </div>
       )}
 
-      <div className="relative min-h-0 flex-1 bg-olympus-bg">
-        {electron ? (
-          createElement('webview', {
-            id: 'olympus-browser-webview',
-            key: `${active?.id ?? 'tab'}:${active?.reloadKey ?? 0}`,
-            src: url,
-            title: 'OLYMPUS browser',
-            className: 'h-full w-full',
-            style: { border: 'none' },
-            partition: 'persist:olympus-browserbox-v1',
-            webpreferences: 'contextIsolation=yes,sandbox=yes,nodeIntegration=no',
-          })
-        ) : (
-          <iframe
-            key={`${active?.id ?? 'tab'}:${url}:${active?.reloadKey ?? 0}`}
-            src={url}
-            title="OLYMPUS browser"
-            className="h-full w-full border-0 bg-white"
-            sandbox="allow-scripts allow-forms"
-            referrerPolicy="no-referrer"
+      <div className={cn('relative min-h-0 flex-1 bg-olympus-bg', isBlank && 'hidden')}>
+        {mountedTabs.map((tab) => (
+          <TabViewport
+            key={tab.id}
+            tab={tab}
+            active={tab.id === active?.id}
+            electron={electron}
+            title={browserTitle}
           />
-        )}
+        ))}
       </div>
+      {isBlank && (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto p-4 text-center">
+          <Globe2 size={22} className="text-olympus-gold/70" />
+          <p className="max-w-sm text-[9.5px] font-mono leading-relaxed text-olympus-text-dim">{t('browser.startHint', language)}</p>
+          <div className="grid w-full max-w-md grid-cols-2 gap-1.5">
+            {bookmarks.slice(0, 6).map((b) => (
+              <button
+                key={`start:${b.id}:${b.url}`}
+                type="button"
+                onClick={() => navigate(b.url)}
+                className="flex items-center gap-2 rounded-lg border border-olympus-gold/15 bg-olympus-panel/50 px-2.5 py-2 text-left text-[9.5px] font-mono text-olympus-text hover:border-olympus-gold/35 hover:bg-olympus-gold/5"
+              >
+                <Globe2 size={11} className="shrink-0 text-olympus-gold" />
+                <span className="truncate">{hostOf(b.url) || b.url}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

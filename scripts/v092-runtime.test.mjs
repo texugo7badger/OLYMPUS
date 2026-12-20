@@ -821,10 +821,14 @@ ok('PN22: one active strategy everywhere, the statusbar cost comparison, and loc
   assert.equal(activeStrategy.strategyLabel('go-ultra'), 'BURN');
   assert.match(src('src/lib/active-strategy.ts'), /useActiveStrategy/);
   assert.match(src('src/components/olympus/status-bar.tsx'), /StatusCostChip/);
-  assert.match(src('src/components/olympus/status-cost-chip.tsx'), /useActiveStrategy/);
+  // v0.1.60 — automatic routing: the status chip opens the real Cost surface
+  // and shows step/list without a manual strategy label.
+  assert.match(src('src/components/olympus/status-cost-chip.tsx'), /setSurface\('cost'\)/);
   assert.match(src('src/components/olympus/status-cost-chip.tsx'), /cost\.stepCost/);
   assert.match(src('src/components/olympus/status-cost-chip.tsx'), /cost\.listValue/);
-  assert.match(src('src/components/olympus/cost-dashboard.tsx'), /strategyLabel\(strategy\)/);
+  assert.doesNotMatch(src('src/components/olympus/status-cost-chip.tsx'), /useActiveStrategy/);
+  assert.match(src('src/components/olympus/cost-dashboard.tsx'), /SubscriptionLimits/);
+  assert.doesNotMatch(src('src/components/olympus/cost-dashboard.tsx'), /GoUsageBar|GoForecastChart|BurnPanel/);
   assert.match(src('src/components/olympus/provider-settings.tsx'), /setLlmStrategy\(d\.strategy/);
   // GO Ultra is the "extreme" cost tier; every language says it locally.
   assert.match(src('src/lib/model-strategies.ts'), /label: 'GO Ultra'/);
@@ -1212,7 +1216,8 @@ ok('PN41: each project owns its strategy (AIME budget, 7badger quality)', () => 
   const providers = src('src/app/api/olympus/providers/gods/route.ts');
   assert.match(providers, /searchParams\.get\('project'\)/);
   assert.match(providers, /writeProjectStrategy\(project/);
-  assert.match(src('src/components/olympus/settings-dialog.tsx'), /project: projectSlug \|\| undefined/);
+  // v0.1.60 — Settings no longer edits per-god models; the project-scoped
+  // strategy plumbing still lives in the legacy Provider Settings + APIs.
   assert.match(src('src/components/olympus/provider-settings.tsx'), /project: projectSlug \|\| undefined/);
 });
 

@@ -1740,9 +1740,30 @@ export function costSummary(opts: { sinceMs?: number; project?: string | null } 
     const b = buckets.get(key) ?? { input: 0, output: 0, requests: 0, spend: 0 };
     return { ts: new Date(key).toISOString(), ...b };
   });
+  const providerOfModel = (model: unknown): string => {
+    const m = String(model ?? '');
+    if (m.startsWith('@cf/') || m.startsWith('cloudflare/')) return 'cloudflare';
+    const slash = m.indexOf('/');
+    if (slash > 0) return m.slice(0, slash);
+    return m || 'unknown';
+  };
+  const providerBuckets = new Map<string, { id: string; requests: number; input: number; output: number; cached: number; stepUsd: number; listUsd: number }>();
+  for (const r of stepRows) {
+    const id = providerOfModel(r.model);
+    const b = providerBuckets.get(id) ?? { id, requests: 0, input: 0, output: 0, cached: 0, stepUsd: 0, listUsd: 0 };
+    b.requests += 1;
+    b.input += Number(r.input_tokens ?? 0);
+    b.output += Number(r.output_tokens ?? 0);
+    b.cached += Number(r.cached_tokens ?? 0);
+    b.stepUsd += Number(r.spend_usd ?? 0);
+    b.listUsd += Number(r.spend_estimated_usd ?? 0);
+    providerBuckets.set(id, b);
+  }
+  const providers = [...providerBuckets.values()].sort((a, b) => b.requests - a.requests);
   const recent = stepRows.slice(-12).reverse().map((r) => ({
     ts: String(r.ts ?? ''),
     god: String(r.god ?? 'global'),
+    provider: providerOfModel(r.model),
     model: String(r.model ?? '').replace(/^opencode-go\//, ''),
     input: Number(r.input_tokens ?? 0),
     output: Number(r.output_tokens ?? 0),
@@ -1769,7 +1790,7 @@ export function costSummary(opts: { sinceMs?: number; project?: string | null } 
     windowMs: real.windowMs,
     totalReqs, totalInput, totalOutput, avgLatency, avgSuccess,
     cap5h: cap5hTotal, pctOfCap, activeGods: activeCosts.length, costs, provider: prov,
-    hourly, recent,
+    hourly, recent, providers,
     project: projectFilter,
   };
 }

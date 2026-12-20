@@ -26,7 +26,7 @@ import PreviewSurface from './preview-surface';
 import { useHopParts } from '@/lib/hop-stream';
 
 const DEFAULT_PORT = 3000;
-const PROBE_INTERVAL_MS = 3000;
+const PROBE_INTERVAL_MS = 6000;
 
 interface ProbeStatus { running: boolean; port: number; url: string; lanUrl?: string | null; host?: 'ipv4' | 'ipv6' | null; responseTimeMs: number; path?: string | null; pathSource?: string | null; demoLogin?: string | null; manager?: { running: boolean; port: number | null; url: string | null; slug: string; startedAt: string | null; responseTimeMs: number | null; rssMB?: number | null; note: string } | null; }
 
@@ -134,6 +134,7 @@ export default function LivePreview() {
   const [device, setDevice] = useState<'fit' | 'phone' | 'tablet'>('fit');
   const [fullscreen, setFullscreen] = useState(false);
   const [surfaceError, setSurfaceError] = useState<string | null>(null);
+  const probeInFlightRef = useRef(false);
   // v0.0.38 — PARTS IN THE PREVIEW. Each finished hop is a part of the
   // project; a landed part is offered, never forced. Auto-follow only fires
   // when the user has not touched the preview for a while; otherwise the
@@ -213,19 +214,25 @@ export default function LivePreview() {
   const urlStorageKey = `olympus-live-preview-url:${projectSlug || 'default'}`;
 
   const probe = useCallback(async () => {
+    if (probeInFlightRef.current) return;
+    probeInFlightRef.current = true;
     try {
       const params = projectSlug ? `?project=${encodeURIComponent(projectSlug)}` : '';
       // #102: the route serves /api/olympus/live-preview — the old /status
       // suffix 404'd (no route, no rewrites), r.json() threw on the HTML
       // error page, and the catch set offline forever. The dead call was
       // the panel's real defect; no client-side workaround could fix it.
-      const r = await fetch(`/api/olympus/live-preview${params}`);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12_000);
+      const r = await fetch(`/api/olympus/live-preview${params}`, { signal: ctrl.signal });
+      clearTimeout(timer);
       const d = await r.json();
       const next: ProbeStatus = { running: d.running, port: d.port, url: d.url, lanUrl: d.lanUrl ?? null, host: d.host ?? null, responseTimeMs: d.responseTimeMs, path: d.path ?? null, pathSource: d.pathSource ?? null, demoLogin: d.demoLogin ?? null, manager: d.manager ?? null };
       // v0.0.99 — latency jitter alone must not re-render the surface tree.
       setStatus((prev) => (prev && sameProbe(prev, next) ? prev : next));
       setProbing(false);
     } catch { setStatus((prev) => prev ?? { running: false, port, url: previewUrl, host: null, responseTimeMs: 0 }); setProbing(false); }
+    finally { probeInFlightRef.current = false; }
   }, [projectSlug, port, previewUrl]);
 
   const startPreview = useCallback(async () => {
@@ -250,8 +257,13 @@ export default function LivePreview() {
 
   useEffect(() => {
     if (!docVisible) return;
-    setIframeLoaded(false); setProbing(true); setSurfaceError(null); probe();
-    const iv = setInterval(probe, PROBE_INTERVAL_MS);
+    // v0.1.60 — do not reset iframeLoaded/surfaceError when the window becomes
+    // visible again (that flashed the loader and looked like a freeze); just
+    // resume probing. Slow adaptive poll: 6s, skipped while hidden/in-flight.
+    void probe();
+    const iv = setInterval(() => {
+      if (document.visibilityState !== 'hidden') void probe();
+    }, PROBE_INTERVAL_MS);
     return () => clearInterval(iv);
   }, [probe, docVisible]);
 
@@ -652,6 +664,8 @@ export default function LivePreview() {
     try { await navigator.clipboard.writeText(shareUrl); setShareCopied(true); } catch { setShareError('Could not copy — select the link.'); }
   }, [shareUrl]);
 
+  const onSurfaceLoad = useCallback(() => { setIframeLoaded(true); setSurfaceError(null); }, []);
+  const onSurfaceFail = useCallback((message: string) => { setSurfaceError(message); setIframeLoaded(false); }, []);
   const showOverlay = Boolean(surfaceError) || (customUrl ? !iframeLoaded : (!isRunning || probing || !iframeLoaded));
 
   // v0.0.99 — the webview can finish loading BEFORE React attaches its
@@ -1111,8 +1125,8 @@ export default function LivePreview() {
               src={frameSrc}
               title="Live Preview"
               reloadKey={reloadKey}
-              onLoad={() => { setIframeLoaded(true); setSurfaceError(null); }}
-              onFail={(message) => { setSurfaceError(message); setIframeLoaded(false); }}
+              onLoad={onSurfaceLoad}
+              onFail={onSurfaceFail}
             />
           )}
           {showOverlay && (

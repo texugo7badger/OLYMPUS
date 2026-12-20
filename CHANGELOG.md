@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.60] — 2026-12-20
+
+- **Real connections (`src/lib/subscriptions.ts`):** reads OpenCode v2 `opencode.db` credentials, legacy `auth.json`, `~/.olympus/.env` + `api-configs.json` (decrypting `enc:` values via `loadIntegrationEnv`), OpenCode provider config, Codex/wrangler auth and env. OpenAI / ChatGPT, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode and OpenCode GO free lanes are detected and shown as connected; OpenAI OAuth stored in OpenCode v2 without an account id is honestly shown as connected; credentials never enter the snapshot.
+- **Cost window rewritten (`src/components/olympus/cost-dashboard.tsx`, `src/lib/olympus.ts`, `src/components/olympus/budget-broker-panel.tsx`):** one live limits card (`SubscriptionLimits`) + Budget Broker only when a cap is configured; real ledger cards (step cost, list value, invoice unknown, requests, tokens, cache hit), provider breakdown from the ledger, hourly usage and recent requests. Removed duplicate local GO usage bar/forecast, Smart Burn panel, strategy chip, per-god model table and the 10-fetch dispatch-graph/hop polling. Status cost chip opens the Cost surface directly without a strategy label. Mobile `/m` and studio/immersive panels use the single `SubscriptionLimits` card instead of legacy GO bars.
+- **Automatic Settings (`src/components/olympus/settings-dialog.tsx`, `activity-bar.tsx`, `page.tsx`):** removed LLM strategy presets, per-god model classes, Budget & project limit controls, Simple/Advanced switch and Strategy Builder entry; Settings keeps Mission & privacy, Appearance/language and a collapsed Advanced section, plus an automatic-routing card. Legacy strategy/provider components remain unmounted for API/test compatibility.
+- **Lean Market (`src/components/olympus/surface-stage.tsx`):** no embedded BrowserBox and no preset Builds/Settings cards; only MCP plugins, Skills, References and Craft. The browser remains a custom screen from the + button.
+- **Browser fluidity (`src/components/olympus/browser-box.tsx`):** blank local start page with favorites, visited tabs stay mounted (hidden with `display:none`), memoized `TabViewport`, local address draft (typing never re-renders webviews), lazy Electron detection; same sandbox partition and tracker policy.
+- **Preview fluidity (`live-preview.tsx`, `preview-surface.tsx`, `live-preview` + `projects/preview` routes, `preview-window`):** memoized surface, 6s live-preview poll with in-flight guard and no loader reset on visibility resume, 5s preview-window poll pausing when hidden, route probes reuse the manager result and use a single 800ms probe.
+- **Evidence:** new `scripts/v0160-features.test.mjs`; updated tests for the automatic UI; battery 111/111, hygiene 13/13, APK 0.1.60 rebuilt. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.59] — 2026-12-19
 
 - **Live limits redesigned (`src/lib/subscriptions.ts`, `src/lib/i18n-limits.ts`, `src/components/olympus/subscription-limits.tsx`):** Favorites (ChatGPT/GPT, OpenCode Go/Go Plus — pay-to-go credit is part of the connected GO account — and Cloudflare Workers AI) and Free lanes (NVIDIA, OpenCode, OpenCode GO, OpenRouter). Unknown/stale/exhausted quota is never rendered as zero; all labels, messages and tooltips localized in 8 languages; theme tokens only.

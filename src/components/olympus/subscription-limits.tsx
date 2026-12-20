@@ -48,7 +48,8 @@ function statusLabel(status: SubscriptionLimit['status'], lang: Language): strin
 }
 function statusTone(status: SubscriptionLimit['status']): string {
   switch (status) {
-    case 'live': return 'text-olympus-green';
+    case 'live':
+    case 'connected': return 'text-olympus-green';
     case 'rate-limited': return 'text-olympus-red';
     case 'auth-expired': return 'text-olympus-amber-soft';
     case 'not-connected': return 'text-olympus-text-dim';
@@ -89,7 +90,7 @@ function ProviderCard({ provider, now, lang }: { provider: SubscriptionLimit; no
   return (
     <div className="min-w-0 rounded-md border border-olympus-gold/10 bg-olympus-bg/30 px-2 py-1.5" data-provider={provider.id} data-status={provider.status} data-tier={provider.tier}>
       <div className="flex items-center gap-1.5">
-        <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', provider.status === 'live' ? 'bg-olympus-green' : provider.status === 'rate-limited' ? 'bg-olympus-red' : 'bg-olympus-text-dim/50')} />
+        <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', (provider.status === 'live' || provider.status === 'connected') ? 'bg-olympus-green' : provider.status === 'rate-limited' ? 'bg-olympus-red' : 'bg-olympus-text-dim/50')} />
         <span className="truncate text-[9px] font-mono font-semibold text-olympus-text">{provider.label}</span>
         {provider.plan && <span className="truncate rounded bg-olympus-gold/10 px-1 text-[7.5px] font-mono uppercase text-olympus-gold">{provider.plan}</span>}
         <span className={cn('ml-auto shrink-0 text-[8px] font-mono', statusTone(provider.status))}>{statusLabel(provider.status, lang)}</span>
@@ -106,7 +107,7 @@ function ProviderCard({ provider, now, lang }: { provider: SubscriptionLimit; no
   );
 }
 
-export default function SubscriptionLimits() {
+export default function SubscriptionLimits({ token }: { token?: string | null } = {}) {
   const language = useLanguage();
   const [data, setData] = useState<SubscriptionSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +117,7 @@ export default function SubscriptionLimits() {
   const load = useCallback(async (force = false) => {
     setBusy(true);
     try {
-      const r = await fetch(`/api/olympus/subscriptions${force ? '?refresh=1' : ''}`, { cache: 'no-store' });
+      const r = await fetch(`/api/olympus/subscriptions${force ? '?refresh=1' : ''}`, { cache: 'no-store', headers: token ? { 'x-olympus-token': token } : undefined });
       const d = await r.json().catch(() => null);
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
       setData(d as SubscriptionSnapshot);
@@ -125,7 +126,7 @@ export default function SubscriptionLimits() {
     } catch {
       setError(t('limits.error', language));
     } finally { setBusy(false); }
-  }, [language]);
+  }, [language, token]);
 
   useEffect(() => {
     try {

@@ -200,7 +200,7 @@ const routeSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/policy/rou
 const buildsRoute = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/policy/builds/route.ts'), 'utf-8');
 const applySrc = fs.readFileSync(path.join(ROOT, 'scripts/apply-strategy.js'), 'utf-8');
 const policyApi = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/providers/gods/route.ts'), 'utf-8');
-expect('P-38: BURN confirm wire is explicit in UI + APIs + apply-strategy', /burnConfirm: true/.test(settingsSrc) && /needsBurnConfirm/.test(settingsSrc) && /burn-confirm/.test(routeSrc) && /BURN_CONFIRM_REQUIRED/.test(policyApi) && /burnConfirm/.test(fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/strategy/route.ts'), 'utf-8')) && /burnGuardAllowsBurn/.test(applySrc) && /MISSING_SUBSCRIPTION/.test(buildsRoute), 'burn confirm wire missing');
+expect('P-38: BURN confirm wire is explicit in UI + APIs + apply-strategy', /burnConfirm: true/.test(fs.readFileSync(path.join(ROOT, 'src/components/olympus/onboarding-wizard.tsx'), 'utf-8')) && /burn-confirm/.test(routeSrc) && /BURN_CONFIRM_REQUIRED/.test(policyApi) && /burnConfirm/.test(fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/strategy/route.ts'), 'utf-8')) && /burnGuardAllowsBurn/.test(applySrc) && /MISSING_SUBSCRIPTION/.test(buildsRoute), 'burn confirm wire missing');
 expect('P-39: the policy check script and APIs exist', fs.existsSync(path.join(ROOT, 'scripts', 'policy-check.mjs')) && fs.existsSync(path.join(ROOT, 'src/app/api/olympus/policy/route.ts')) && fs.existsSync(path.join(ROOT, 'src/app/api/olympus/policy/builds/route.ts')), 'missing file');
 
 console.log(failures === 0 ? '\npolicy: all checks passed' : `\npolicy: ${failures} failure(s)`);

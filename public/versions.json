@@ -1,22 +1,27 @@
 {
   "stable": {
-    "version": "0.1.59",
-    "tag": "v0.1.59",
+    "version": "0.1.60",
+    "tag": "v0.1.60",
     "stable": true,
     "tests": {
-      "pass": 110,
+      "pass": 111,
       "fail": 0,
       "skip": 0,
-      "suites": 110
+      "suites": 111
     },
-    "releasedAt": "2026-12-20T01:07:43.801Z",
-    "note": "Refinement & Hygiene release: minimal UX/UI, live limits (Favorites + Free), BrowserBox tabs/favorites, OLYMPUS Guide (first run + once-per-version updates), ZEN removed, strict 8-language i18n, docs hygiene, Android setup i18n tested on the Android 34 emulator. Kernel, gates and quota policy untouched; real model E2E and physical-device pairing remain pending; no quota claim."
+    "releasedAt": "2026-12-20T02:33:26.529Z",
+    "note": "Real cost & automatic routing release: OpenCode v2/integration-env connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews. Kernel, gates and quota policy untouched; real model E2E and physical-device pairing remain pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.60",
+      "tag": "v0.1.60",
+      "stable": true
+    },
+    {
       "version": "0.1.59",
       "tag": "v0.1.59",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.58",
@@ -161,11 +166,6 @@
     {
       "version": "0.1.30",
       "tag": "v0.1.30",
-      "stable": false
-    },
-    {
-      "version": "0.1.29",
-      "tag": "v0.1.29",
       "stable": false
     }
   ]

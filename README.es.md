@@ -13,9 +13,9 @@
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.59 · README.es.md</sub>
+<sub>OLYMPUS v0.1.60 · README.es.md</sub>
 
-> **v0.1.59 — Refinement & Hygiene: minimal UX, live limits (Favorites + Free), BrowserBox tabs/favorites, Guide & Update wizard once per version, ZEN removed, strict 8-language i18n and Android setup i18n.**
+> **v0.1.60 — Real cost & automatic routing: OpenCode v2 connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews.**
 >
 > [Abrir la guía viva →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +69,7 @@ USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger med
 
 ## Última versión
 
-**v0.1.59 — Refinement & Hygiene: minimal UX, live limits (Favorites + Free), BrowserBox tabs/favorites, Guide & Update wizard once per version, ZEN removed, strict 8-language i18n and Android setup i18n.**
+**v0.1.60 — Real cost & automatic routing: OpenCode v2 connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews.**
 
 **Modos:** ECO (predeterminado) · BALANCED · BURN. BURN es explícito, por sesión, protegido por `olympus.json` y nunca omite los límites de gasto. La instalación limpia trae 0 MCP y 0 skills; las herramientas son opt-in lazy del Market.
 
@@ -77,7 +77,7 @@ Historial completo: [CHANGELOG.md](CHANGELOG.md). La misión lleva el detalle me
 
 ## Pruebas y evidencia
 
-**110 PASS / 0 FAIL / 0 declared skip across 110 suites**
+**111 PASS / 0 FAIL / 0 declared skip across 111 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

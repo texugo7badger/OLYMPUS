@@ -17,6 +17,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ALLOW = new Set([
   'artcraft-style-board.tsx', // pinned by scripts/design-decision.test.mjs
+  // v0.1.60 — legacy strategy/cost widgets kept for API/test compatibility but
+  // no longer mounted in the automatic/minimal UI.
+  'provider-settings.tsx',
+  'strategy-builder.tsx',
+  'go-usage-bar.tsx',
+  'go-forecast-chart.tsx',
+  'burn-panel.tsx',
 ]);
 let failures = 0;
 function check(name, ok, detail = '') {

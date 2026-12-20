@@ -451,7 +451,7 @@
   "ex_11t": "Providers & models",
   "ex_11p": "OpenCode is the runtime: connect OpenCode Go/Go Plus, ChatGPT Plus (Codex OAuth), Zen or local models. Per-god pins pick the lane; a rejected model never silently falls back to a default.",
   "ex_12t": "Roadmap & next",
-  "ex_12p": "v0.1.59 refines UX and i18n: live limits (Favorites + Free), BrowserBox tabs/favorites, a Guide & update wizard and no ZEN; v0.1.60 adds optional run telemetry behind a flag; v0.1.64 brings free-lane canary (Cloudflare Workers AI opt-in), Build F (free) and opt-in continuation; v0.1.95 runs A/B/C/D+F."
+  "ex_12p": "v0.1.60 makes cost real: OpenAI and Cloudflare Workers AI connections are detected from OpenCode v2, limits show one live card and the ledger drops per-god presets; Settings is automatic, Market is lean and BrowserBox/previews are faster. v0.1.61 adds optional telemetry behind a flag; v0.1.64 brings free-lane canary (Cloudflare Workers AI opt-in), Build F (free) and opt-in continuation; v0.1.95 runs A/B/C/D+F."
  },
  "pt": {
   "nav_mobile": "Celular",
@@ -498,7 +498,7 @@
   "ex_11t": "Provedores e modelos",
   "ex_11p": "OpenCode é o runtime: conecte OpenCode Go/Go Plus, ChatGPT Plus (Codex OAuth), Zen ou modelos locais. Pins por deus escolhem a lane; um modelo rejeitado nunca cai silenciosamente no padrão.",
   "ex_12t": "Roadmap e próximos passos",
-  "ex_12p": "A v0.1.59 refina UX e i18n: limites ao vivo (Favoritos + Free), abas/favoritos no BrowserBox, wizard de guia e novidades e sem ZEN; a v0.1.60 adiciona telemetria opcional de execuções atrás de flag; a v0.1.64 traz canary free (Cloudflare Workers AI opt-in), Build F (grátis) e continuação opt-in; a v0.1.95 roda A/B/C/D+F."
+  "ex_12p": "A v0.1.60 torna o custo real: conex\u00f5es OpenAI e Cloudflare Workers AI s\u00e3o detectadas do OpenCode v2, os limites mostram um s\u00f3 cart\u00e3o ao vivo e o ledger remove presets por deus; Configura\u00e7\u00f5es fica autom\u00e1tica, Market enxuto e BrowserBox/previews mais fluidos. A v0.1.61 adiciona telemetria opcional atr\u00e1s de flag; a v0.1.64 traz canary free (Cloudflare Workers AI opt-in), Build F (gr\u00e1tis) e continua\u00e7\u00e3o opt-in; a v0.1.95 roda A/B/C/D+F."
  },
  "es": {
   "nav_mobile": "Móvil",
@@ -545,7 +545,7 @@
   "ex_11t": "Proveedores y modelos",
   "ex_11p": "OpenCode es el runtime: conecta OpenCode Go/Go Plus, ChatGPT Plus (Codex OAuth), Zen o modelos locales. Los pins por dios eligen el carril; un modelo rechazado nunca cae en silencio al predeterminado.",
   "ex_12t": "Hoja de ruta y siguientes",
-  "ex_12p": "La v0.1.59 refina UX e i18n: límites en vivo (Favoritos + Free), pestañas/favoritos en BrowserBox, asistente de guía y novedades y sin ZEN; la v0.1.60 añade telemetría opcional de ejecuciones tras un flag; la v0.1.64 trae canary free (Cloudflare Workers AI opt-in), Build F (gratis) y continuación opt-in; la v0.1.95 ejecuta A/B/C/D+F."
+  "ex_12p": "La v0.1.60 hace real el coste: las conexiones de OpenAI y Cloudflare Workers AI se detectan desde OpenCode v2, los l\u00edmites muestran una sola tarjeta en vivo y el ledger elimina presets por dios; Ajustes es autom\u00e1tico, Market es ligero y BrowserBox/previews son m\u00e1s fluidos. La v0.1.61 a\u00f1ade telemetr\u00eda opcional tras un flag; la v0.1.64 trae canary free (Cloudflare Workers AI opt-in), Build F (gratis) y continuaci\u00f3n opt-in; la v0.1.95 ejecuta A/B/C/D+F."
  },
  "fr": {
   "nav_mobile": "Mobile",
@@ -592,7 +592,7 @@
   "ex_11t": "Fournisseurs et modèles",
   "ex_11p": "OpenCode est le runtime : connectez OpenCode Go/Go Plus, ChatGPT Plus (Codex OAuth), Zen ou des modèles locaux. Les pins par dieu choisissent la voie ; un modèle rejeté ne retombe jamais silencieusement sur le défaut.",
   "ex_12t": "Feuille de route et suite",
-  "ex_12p": "La v0.1.59 affine UX et i18n : limites en direct (Favoris + Free), onglets/favoris dans BrowserBox, assistant guide et nouveautés, sans ZEN ; la v0.1.60 ajoute une télémétrie optionnelle des exécutions derrière un flag ; la v0.1.64 apporte le canary free (Cloudflare Workers AI opt-in), Build F (gratuit) et la continuation opt-in ; la v0.1.95 lance A/B/C/D+F."
+  "ex_12p": "La v0.1.60 rend le co\u00fbt r\u00e9el : les connexions OpenAI et Cloudflare Workers AI sont d\u00e9tect\u00e9es depuis OpenCode v2, les limites affichent une seule carte en direct et le ledger supprime les presets par dieu ; R\u00e9glages est automatique, Market est \u00e9pur\u00e9 et BrowserBox/aper\u00e7us sont plus fluides. La v0.1.61 ajoute une t\u00e9l\u00e9m\u00e9trie optionnelle derri\u00e8re un flag ; la v0.1.64 apporte le canary free (Cloudflare Workers AI opt-in), Build F (gratuit) et la continuation opt-in ; la v0.1.95 lance A/B/C/D+F."
  },
  "de": {
   "nav_mobile": "Mobil",
@@ -639,7 +639,7 @@
   "ex_11t": "Anbieter & Modelle",
   "ex_11p": "OpenCode ist die Runtime: verbinde OpenCode Go/Go Plus, ChatGPT Plus (Codex OAuth), Zen oder lokale Modelle. Pins pro Gott wählen die Spur; ein abgelehntes Modell fällt nie still auf den Default zurück.",
   "ex_12t": "Roadmap & Nächstes",
-  "ex_12p": "v0.1.59 verfeinert UX und i18n: Live-Limits (Favoriten + Free), BrowserBox-Tabs/Favoriten, Guide-&-Update-Assistent und kein ZEN; v0.1.60 ergänzt optionale Run-Telemetrie hinter einem Flag; v0.1.64 bringt Free-Lane-Canary (Cloudflare Workers AI opt-in), Build F (gratis) und Opt-in-Fortsetzung; v0.1.95 fährt A/B/C/D+F."
+  "ex_12p": "v0.1.60 macht Kosten real: OpenAI- und Cloudflare-Workers-AI-Verbindungen werden aus OpenCode v2 erkannt, Limits zeigen eine Live-Karte und der Ledger verzichtet auf Pro-Gott-Presets; Einstellungen sind automatisch, der Market schlank und BrowserBox/Vorschauen schneller. v0.1.61 erg\u00e4nzt optionale Telemetrie hinter einem Flag; v0.1.64 bringt Free-Lane-Canary (Cloudflare Workers AI opt-in), Build F (gratis) und Opt-in-Fortsetzung; v0.1.95 f\u00e4hrt A/B/C/D+F."
  },
  "ja": {
   "nav_mobile": "モバイル",
@@ -686,7 +686,7 @@
   "ex_11t": "プロバイダーとモデル",
   "ex_11p": "ランタイムは OpenCode：OpenCode Go/Go Plus、ChatGPT Plus（Codex OAuth）、Zen、ローカルモデルを接続。神ごとのピンがレーンを選び、拒否されたモデルが黙って既定に戻ることはありません。",
   "ex_12t": "ロードマップと次",
-  "ex_12p": "v0.1.59 は UX と i18n を磨きます：ライブ上限（お気に入り + Free）、BrowserBox のタブ/お気に入り、ガイド＆更新ウィザード、ZEN 廃止。v0.1.60 はフラグ裏の任意の実行テレメトリ。v0.1.64 は無料レーン canary（Cloudflare Workers AI オプトイン）、Build F（無料）、オプトイン継続。v0.1.95 は A/B/C/D+F を実行。"
+  "ex_12p": "v0.1.60 \u3067\u30b3\u30b9\u30c8\u304c\u5b9f\u30c7\u30fc\u30bf\u306b\uff1aOpenAI \u3068 Cloudflare Workers AI \u306e\u63a5\u7d9a\u3092 OpenCode v2 \u304b\u3089\u691c\u51fa\u3057\u3001\u4e0a\u9650\u306f\u30e9\u30a4\u30d6\u30ab\u30fc\u30c9 1 \u679a\u3001ledger \u306f\u795e\u3054\u3068\u306e\u30d7\u30ea\u30bb\u30c3\u30c8\u3092\u5ec3\u6b62\u3002\u8a2d\u5b9a\u306f\u81ea\u52d5\u3001Market \u306f\u7c21\u7d20\u3001BrowserBox \u3068\u30d7\u30ec\u30d3\u30e5\u30fc\u306f\u9ad8\u901f\u5316\u3002v0.1.61 \u306f\u30d5\u30e9\u30b0\u88cf\u306e\u4efb\u610f\u30c6\u30ec\u30e1\u30c8\u30ea\u3002v0.1.64 \u306f\u7121\u6599\u30ec\u30fc\u30f3 canary\uff08Cloudflare Workers AI \u30aa\u30d7\u30c8\u30a4\u30f3\uff09\u3001Build F\uff08\u7121\u6599\uff09\u3001\u30aa\u30d7\u30c8\u30a4\u30f3\u7d99\u7d9a\u3002v0.1.95 \u306f A/B/C/D+F \u3092\u5b9f\u884c\u3002"
  },
  "zh": {
   "nav_mobile": "移动端",
@@ -733,7 +733,7 @@
   "ex_11t": "提供方与模型",
   "ex_11p": "OpenCode 是运行时：连接 OpenCode Go/Go Plus、ChatGPT Plus（Codex OAuth）、Zen 或本地模型。按神固定模型选择通道；被拒绝的模型绝不会静默回退到默认值。",
   "ex_12t": "路线图与下一步",
-  "ex_12p": "v0.1.59 打磨 UX 与 i18n：实时限额（收藏 + Free）、BrowserBox 标签页/收藏、指南与更新向导，并移除 ZEN；v0.1.60 在开关后加入可选的运行遥测；v0.1.64 带来免费通道 canary（Cloudflare Workers AI 可选启用）、Build F（免费）和可选续跑；v0.1.95 运行 A/B/C/D+F。"
+  "ex_12p": "v0.1.60 \u8ba9\u6210\u672c\u53d8\u771f\u5b9e\uff1a\u4ece OpenCode v2 \u68c0\u6d4b OpenAI \u4e0e Cloudflare Workers AI \u8fde\u63a5\uff0c\u9650\u989d\u53ea\u663e\u793a\u4e00\u5f20\u5b9e\u65f6\u5361\u7247\uff0cledger \u79fb\u9664\u6309\u795e\u9884\u8bbe\uff1b\u8bbe\u7f6e\u6539\u4e3a\u81ea\u52a8\uff0cMarket \u7cbe\u7b80\uff0cBrowserBox \u4e0e\u9884\u89c8\u66f4\u6d41\u7545\u3002v0.1.61 \u5728\u5f00\u5173\u540e\u52a0\u5165\u53ef\u9009\u9065\u6d4b\uff1bv0.1.64 \u5e26\u6765\u514d\u8d39\u901a\u9053 canary\uff08Cloudflare Workers AI \u53ef\u9009\u542f\u7528\uff09\u3001Build F\uff08\u514d\u8d39\uff09\u548c\u53ef\u9009\u7eed\u8dd1\uff1bv0.1.95 \u8fd0\u884c A/B/C/D+F\u3002"
  },
  "ar": {
   "nav_mobile": "الجوال",
@@ -780,7 +780,7 @@
   "ex_11t": "المزوّدون والنماذج",
   "ex_11p": "OpenCode هو وقت التشغيل: اربط OpenCode Go/Go Plus أو ChatGPT Plus (Codex OAuth) أو Zen أو النماذج المحلية. التثبيت لكل إله يختار المسار؛ والنموذج المرفوض لا يعود بصمت إلى الافتراضي.",
   "ex_12t": "خارطة الطريق والتالي",
-  "ex_12p": "v0.1.59 يصقل الواجهة والترجمة: حدود حية (المفضلة + Free)، تبويبات ومفضلات في BrowserBox، معالج الدليل والتحديثات، وإزالة ZEN؛ v0.1.60 يضيف قياسات تشغيل اختيارية خلف راية؛ v0.1.64 يجلب canary المجاني (Cloudflare Workers AI اختياري) وBuild F (المجاني) والاستمرار الاختياري؛ v0.1.95 يشغّل A/B/C/D+F."
+  "ex_12p": "v0.1.60 \u064a\u062c\u0639\u0644 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u062d\u0642\u064a\u0642\u064a\u0629: \u064a\u064f\u0643\u062a\u0634\u0641 \u0627\u062a\u0635\u0627\u0644 OpenAI \u0648Cloudflare Workers AI \u0645\u0646 OpenCode v2\u060c \u0648\u062a\u0639\u0631\u0636 \u0627\u0644\u062d\u062f\u0648\u062f \u0628\u0637\u0627\u0642\u0629 \u062d\u064a\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0648\u064a\u0632\u064a\u0644 \u0627\u0644\u0640 ledger \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0622\u0644\u0647\u0629\u061b \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u062a\u0644\u0642\u0627\u0626\u064a\u0629 \u0648Market \u062e\u0641\u064a\u0641 \u0648BrowserBox \u0648\u0627\u0644\u0645\u0639\u0627\u064a\u0646\u0627\u062a \u0623\u0633\u0631\u0639. v0.1.61 \u064a\u0636\u064a\u0641 \u0642\u064a\u0627\u0633\u0627\u062a \u0627\u062e\u062a\u064a\u0627\u0631\u064a\u0629 \u062e\u0644\u0641 \u0631\u0627\u064a\u0629\u061b v0.1.64 \u064a\u062c\u0644\u0628 canary \u0627\u0644\u0645\u062c\u0627\u0646\u064a (Cloudflare Workers AI \u0627\u062e\u062a\u064a\u0627\u0631\u064a) \u0648Build F (\u0627\u0644\u0645\u062c\u0627\u0646\u064a) \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0631\u0627\u0631 \u0627\u0644\u0627\u062e\u062a\u064a\u0627\u0631\u064a\u061b v0.1.95 \u064a\u0634\u063a\u0651\u0644 A/B/C/D+F."
  }
 };
   Object.keys(V158).forEach(function(l){ if(I[l]) Object.keys(V158[l]).forEach(function(k){ I[l][k]=V158[l][k]; }); });

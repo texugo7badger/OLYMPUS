@@ -16,9 +16,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { readGoConsoleAnchor, nextWeeklyReset } from './go-console';
+import { loadIntegrationEnv } from './integration-env';
 
-export type SubscriptionStatus = 'live' | 'not-connected' | 'not-subscribed' | 'auth-expired' | 'rate-limited' | 'error' | 'unavailable';
+export type SubscriptionStatus = 'live' | 'connected' | 'not-connected' | 'not-subscribed' | 'auth-expired' | 'rate-limited' | 'error' | 'unavailable';
 
 export interface SubscriptionWindow {
   id: 'h5' | 'weekly' | 'monthly' | 'primary' | 'secondary' | 'daily';
@@ -36,7 +38,7 @@ export interface SubscriptionLimit {
   /** Favorites are the top trio (ChatGPT, OpenCode Go/Go Plus, Cloudflare Workers AI); free lanes are the rest. */
   tier: 'favorite' | 'free';
   status: SubscriptionStatus;
-  source: 'live-api' | 'not-configured' | 'error';
+  source: 'live-api' | 'configured' | 'not-configured' | 'error';
   authSource: string | null;
   plan: string | null;
   windows: SubscriptionWindow[];
@@ -59,9 +61,9 @@ export interface SubscriptionSnapshot {
 function homeDir() {
   return process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 }
-function opencodeAuthPath() {
+function opencodeAuthPaths(): string[] {
   const base = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
-  return path.join(base, 'opencode', 'auth.json');
+  return [path.join(base, 'opencode', 'auth.json'), path.join(os.homedir(), '.config', 'opencode', 'auth.json')];
 }
 function readJson(file: string): any | null {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
@@ -70,33 +72,207 @@ function cleanToken(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 4 ? value.trim() : null;
 }
 
+/** Read the OpenCode auth store. Tests can inject OPENCODE_AUTH_CONTENT. */
+function readOpencodeAuth(): any {
+  const rawEnv = process.env.OPENCODE_AUTH_CONTENT;
+  if (rawEnv !== undefined) { try { return JSON.parse(rawEnv); } catch { return null; } }
+  for (const file of opencodeAuthPaths()) {
+    const parsed = readJson(file);
+    if (parsed && typeof parsed === 'object') return parsed;
+  }
+  return null;
+}
+
+function stripJsonComments(text: string): string {
+  let out = '';
+  let i = 0;
+  let inStr = false;
+  let quote = '';
+  while (i < text.length) {
+    const ch = text[i];
+    if (inStr) {
+      out += ch;
+      if (ch === '\\') { out += text[i + 1] ?? ''; i += 2; continue; }
+      if (ch === quote) inStr = false;
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { inStr = true; quote = ch; out += ch; i++; continue; }
+    if (ch === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; continue; }
+    if (ch === '/' && text[i + 1] === '*') { i += 2; while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++; i += 2; continue; }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+/** Providers configured in OpenCode's own config (keys live inside OpenCode). */
+function readOpencodeProviders(): Record<string, any> {
+  const candidates = [
+    path.join(os.homedir(), '.config', 'opencode', 'opencode.json'),
+    path.join(os.homedir(), '.config', 'opencode', 'opencode.jsonc'),
+  ];
+  for (const file of candidates) {
+    try {
+      const raw = fs.readFileSync(file, 'utf8');
+      const parsed = JSON.parse(file.endsWith('.jsonc') ? stripJsonComments(raw) : raw);
+      if (parsed?.provider && typeof parsed.provider === 'object') return parsed.provider;
+    } catch { /* try the next config */ }
+  }
+  return {};
+}
+
+/**
+ * OpenCode v2 stores credentials in its SQLite DB (`credential` table:
+ * integration_id, value, active). The legacy auth.json is kept as a fallback
+ * for older installs. Read-only, short-lived connection; values are parsed in
+ * memory and never returned to callers.
+ */
+function opencodeDbPaths(): string[] {
+  const paths: string[] = [];
+  if (process.env.OPENCODE_DATA_DIR) paths.push(path.join(process.env.OPENCODE_DATA_DIR, 'opencode.db'));
+  paths.push(
+    path.join(os.homedir(), '.local', 'share', 'opencode', 'opencode.db'),
+    path.join(os.homedir(), '.olympus', 'hop-data', 'opencode', 'opencode.db'),
+    path.join(os.homedir(), '.olympus', 'opencode', 'opencode.db'),
+    path.join(os.homedir(), '.config', 'opencode', 'opencode.db'),
+  );
+  return paths;
+}
+function readOpencodeCredentials(): Record<string, any> {
+  if (process.env.OPENCODE_CREDENTIALS_CONTENT) {
+    try {
+      const parsed = JSON.parse(process.env.OPENCODE_CREDENTIALS_CONTENT);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch { return {}; }
+  }
+  try {
+    const require = createRequire(import.meta.url);
+    const Database = require('better-sqlite3');
+    for (const file of opencodeDbPaths()) {
+      if (!fs.existsSync(file)) continue;
+      let db: any = null;
+      try {
+        db = new Database(file, { readonly: true, fileMustExist: true, timeout: 400 });
+        const rows = db.prepare('SELECT integration_id, value FROM credential WHERE active = 1').all();
+        const out: Record<string, any> = {};
+        for (const row of rows as Array<{ integration_id?: string; value?: string }>) {
+          if (!row?.integration_id || typeof row.value !== 'string') continue;
+          try {
+            const parsed = JSON.parse(row.value);
+            if (parsed && typeof parsed === 'object') out[String(row.integration_id)] = parsed;
+          } catch { /* skip malformed row */ }
+        }
+        if (Object.keys(out).length > 0) return out;
+      } catch { /* locked/corrupt DB -> try next candidate */ }
+      finally { try { db?.close(); } catch { /* already closed */ } }
+    }
+  } catch { /* better-sqlite3 unavailable */ }
+  return {};
+}
+
+function entryOauthToken(entry: any): string | null {
+  if (!entry || typeof entry !== 'object') return null;
+  return cleanToken(entry.access) || cleanToken(entry.access_token)
+    || cleanToken(entry.tokens?.access_token) || cleanToken(entry.tokens?.accessToken) || null;
+}
+function entryKey(entry: any): string | null {
+  if (!entry || typeof entry !== 'object') return null;
+  return cleanToken(entry.key) || cleanToken(entry.apiKey) || cleanToken(entry.api_key)
+    || cleanToken(entry.token) || null;
+}
+function providerOptionToken(providers: Record<string, any>, ids: string[]): { token: string | null; accountId: string | null; source: string | null } {
+  for (const id of ids) {
+    const entry = providers[id] ?? providers[id.toLowerCase()];
+    if (!entry || typeof entry !== 'object') continue;
+    const opts = entry.options && typeof entry.options === 'object' ? entry.options : entry;
+    const token = cleanToken(opts.apiKey) || cleanToken(opts.api_key) || cleanToken(opts.key)
+      || cleanToken(opts.token) || entryKey(entry) || entryOauthToken(entry);
+    const accountId = cleanToken(opts.accountId) || cleanToken(opts.account_id)
+      || cleanToken(entry.accountId) || cleanToken(entry.account_id) || null;
+    if (token) return { token, accountId, source: `opencode config (${id})` };
+  }
+  return { token: null, accountId: null, source: null };
+}
+
+/** Wrangler OAuth login (Cloudflare CLI) is a valid Workers AI connection. */
+function readWranglerAuth(): { token: string | null; accountId: string | null; source: string | null } {
+  const candidates = [
+    path.join(os.homedir(), '.config', '.wrangler', 'config', 'default.toml'),
+    path.join(os.homedir(), '.wrangler', 'config', 'default.toml'),
+  ];
+  for (const file of candidates) {
+    try {
+      const text = fs.readFileSync(file, 'utf8');
+      const token = text.match(/^\s*oauth_token\s*=\s*"([^"]+)"/m)?.[1] || null;
+      const accountId = text.match(/^\s*account_id\s*=\s*"([^"]+)"/m)?.[1] || null;
+      if (token) return { token: cleanToken(token), accountId: cleanToken(accountId), source: 'wrangler config' };
+    } catch { /* next candidate */ }
+  }
+  return { token: null, accountId: null, source: null };
+}
+
 /** Resolve provider credentials without ever returning them to callers. */
 export function resolveSubscriptionAuth() {
-  let opencodeAuth: any = null;
-  try { opencodeAuth = JSON.parse(process.env.OPENCODE_AUTH_CONTENT || fs.readFileSync(opencodeAuthPath(), 'utf8')); } catch { /* absent */ }
+  // loadIntegrationEnv merges ~/.olympus/.env, api-configs.json (decrypting
+  // enc: values) and process.env — the same sources the runtime uses.
+  const env = loadIntegrationEnv();
+  const opencodeAuth = readOpencodeAuth();
+  const dbCreds = readOpencodeCredentials();
+  const providers = readOpencodeProviders();
 
-  let goKey: string | null = cleanToken(process.env.OPENCODE_GO_API_KEY);
+  let goKey: string | null = cleanToken(env.OPENCODE_GO_API_KEY);
   let goSource: string | null = goKey ? 'env' : null;
+  if (!goKey && dbCreds['opencode-go']) {
+    goKey = entryKey(dbCreds['opencode-go']) || entryOauthToken(dbCreds['opencode-go']);
+    if (goKey) goSource = 'opencode db';
+  }
   if (!goKey && opencodeAuth?.['opencode-go']) {
     const entry = opencodeAuth['opencode-go'];
     goKey = cleanToken(entry?.key) || cleanToken(entry?.access) || null;
     if (goKey) goSource = 'opencode auth.json';
   }
 
-  let chatgptToken: string | null = cleanToken(process.env.CHATGPT_ACCESS_TOKEN) || cleanToken(process.env.OPENAI_CODEX_ACCESS_TOKEN);
-  let chatgptAccountId: string | null = cleanToken(process.env.CHATGPT_ACCOUNT_ID);
+  // OpenAI / ChatGPT: OAuth token (live quota when account id is known) or
+  // API key (connected, quota not exposed). Sources: env/integration env,
+  // OpenCode v2 DB, OpenCode auth.json, provider config, Codex CLI auth.
+  let chatgptToken: string | null = cleanToken(env.CHATGPT_ACCESS_TOKEN) || cleanToken(env.OPENAI_CODEX_ACCESS_TOKEN);
+  let chatgptAccountId: string | null = cleanToken(env.CHATGPT_ACCOUNT_ID);
   let chatgptSource: string | null = chatgptToken ? 'env' : null;
-  if (!chatgptToken && opencodeAuth?.openai) {
-    const entry = opencodeAuth.openai;
-    chatgptToken = cleanToken(entry?.access) || cleanToken(entry?.access_token) || cleanToken(entry?.tokens?.access_token) || null;
-    chatgptAccountId = chatgptAccountId || cleanToken(entry?.accountId) || cleanToken(entry?.account_id) || cleanToken(entry?.tokens?.account_id) || null;
-    if (chatgptToken) chatgptSource = 'opencode auth.json';
+  let openaiApiKey: string | null = cleanToken(env.OPENAI_API_KEY);
+  let openaiApiKeySource: string | null = openaiApiKey ? 'env' : null;
+
+  const dbOpenai = dbCreds.openai ?? dbCreds.chatgpt ?? null;
+  if (dbOpenai) {
+    const oauth = entryOauthToken(dbOpenai);
+    const key = entryKey(dbOpenai);
+    if (oauth && !chatgptToken) {
+      chatgptToken = oauth;
+      chatgptAccountId = chatgptAccountId || cleanToken(dbOpenai?.metadata?.accountId) || cleanToken(dbOpenai?.metadata?.account_id) || cleanToken(dbOpenai?.accountId) || null;
+      chatgptSource = 'opencode db';
+    }
+    if (key && !openaiApiKey) { openaiApiKey = key; openaiApiKeySource = 'opencode db'; }
+  }
+  if (opencodeAuth?.openai || opencodeAuth?.chatgpt) {
+    const entry = opencodeAuth?.openai ?? opencodeAuth?.chatgpt;
+    const oauth = entryOauthToken(entry);
+    if (oauth && !chatgptToken) {
+      chatgptToken = oauth;
+      chatgptAccountId = chatgptAccountId || cleanToken(entry?.accountId) || cleanToken(entry?.account_id) || cleanToken(entry?.tokens?.account_id) || null;
+      chatgptSource = 'opencode auth.json';
+    }
+    const key = entryKey(entry);
+    if (key && !openaiApiKey) { openaiApiKey = key; openaiApiKeySource = 'opencode auth.json'; }
   }
   if (!chatgptToken) {
     const codex = readJson(path.join(os.homedir(), '.codex', 'auth.json'));
     chatgptToken = cleanToken(codex?.tokens?.access_token) || cleanToken(codex?.tokens?.accessToken) || null;
     chatgptAccountId = chatgptAccountId || cleanToken(codex?.tokens?.account_id) || null;
     if (chatgptToken) chatgptSource = 'codex auth.json';
+    if (!openaiApiKey) {
+      const key = cleanToken(codex?.OPENAI_API_KEY) || cleanToken(codex?.openai_api_key);
+      if (key) { openaiApiKey = key; openaiApiKeySource = 'codex auth.json'; }
+    }
   }
   if (!chatgptToken) {
     const multi = readJson(path.join(os.homedir(), '.config', 'opencode', 'codex-multi-account-accounts.json'));
@@ -105,18 +281,69 @@ export function resolveSubscriptionAuth() {
     chatgptAccountId = chatgptAccountId || cleanToken(first?.tokens?.account_id) || null;
     if (chatgptToken) chatgptSource = 'opencode codex pool';
   }
-  const cloudflareToken = cleanToken(process.env.CLOUDFLARE_API_TOKEN);
-  const cloudflareAccountId = cleanToken(process.env.CLOUDFLARE_ACCOUNT_ID);
-  const openrouterKey = cleanToken(process.env.OPENROUTER_API_KEY);
-  const nvidiaKey = cleanToken(process.env.NVIDIA_API_KEY);
-  const opencodeFreeConnected = Boolean(opencodeAuth?.['opencode'] || process.env.OPENCODE_API_KEY || process.env.OPENCODE_ZEN_API_KEY || goKey);
+  if (!chatgptToken && !openaiApiKey) {
+    const p = providerOptionToken(providers, ['openai', 'chatgpt']);
+    if (p.token) {
+      const isApi = Boolean(cleanToken(providers.openai?.options?.apiKey) || cleanToken(providers.openai?.options?.api_key) || cleanToken(providers.openai?.apiKey));
+      if (isApi) { openaiApiKey = p.token; openaiApiKeySource = p.source; }
+      else { chatgptToken = p.token; chatgptAccountId = chatgptAccountId || p.accountId; chatgptSource = p.source; }
+    }
+  }
+
+  // Cloudflare Workers AI: env/integration env, OpenCode v2 DB, auth/config, wrangler.
+  let cfToken = cleanToken(env.CLOUDFLARE_API_TOKEN) || cleanToken(env.CF_API_TOKEN);
+  let cfAccountId = cleanToken(env.CLOUDFLARE_ACCOUNT_ID) || cleanToken(env.CF_ACCOUNT_ID);
+  let cfSource: string | null = cfToken ? 'env' : null;
+  if (!cfToken) {
+    for (const id of ['cloudflare-workers-ai', 'cloudflare', 'workers-ai', 'cloudflare-ai', 'cloudflare-ai-gateway']) {
+      const entry = dbCreds[id];
+      const token = entryKey(entry) || entryOauthToken(entry);
+      if (token) {
+        cfToken = token;
+        cfAccountId = cfAccountId || cleanToken(entry?.metadata?.accountId) || cleanToken(entry?.metadata?.account_id)
+          || cleanToken(entry?.accountId) || cleanToken(entry?.account_id) || null;
+        cfSource = 'opencode db';
+        break;
+      }
+    }
+  }
+  if (!cfToken) {
+    for (const id of ['cloudflare-workers-ai', 'cloudflare', 'workers-ai', 'cloudflare-ai', 'cloudflare-ai-gateway']) {
+      const entry = opencodeAuth?.[id];
+      const token = entryKey(entry) || entryOauthToken(entry);
+      if (token) {
+        cfToken = token;
+        cfAccountId = cfAccountId || cleanToken(entry?.accountId) || cleanToken(entry?.account_id) || cleanToken(entry?.tokens?.account_id) || null;
+        cfSource = 'opencode auth.json';
+        break;
+      }
+    }
+  }
+  if (!cfToken) {
+    const p = providerOptionToken(providers, ['cloudflare-workers-ai', 'cloudflare', 'workers-ai', 'cloudflare-ai', 'cloudflare-ai-gateway']);
+    if (p.token) { cfToken = p.token; cfAccountId = cfAccountId || p.accountId; cfSource = p.source; }
+  }
+  if (!cfToken) {
+    const w = readWranglerAuth();
+    if (w.token) { cfToken = w.token; cfAccountId = cfAccountId || w.accountId; cfSource = w.source; }
+  }
+
+  let openrouterKey = cleanToken(env.OPENROUTER_API_KEY);
+  let openrouterSource: string | null = openrouterKey ? 'env' : null;
+  if (!openrouterKey && dbCreds.openrouter) { openrouterKey = entryKey(dbCreds.openrouter); if (openrouterKey) openrouterSource = 'opencode db'; }
+  if (!openrouterKey && opencodeAuth?.openrouter) { openrouterKey = entryKey(opencodeAuth.openrouter); if (openrouterKey) openrouterSource = 'opencode auth.json'; }
+  let nvidiaKey = cleanToken(env.NVIDIA_API_KEY);
+  let nvidiaSource: string | null = nvidiaKey ? 'env' : null;
+  if (!nvidiaKey && dbCreds.nvidia) { nvidiaKey = entryKey(dbCreds.nvidia); if (nvidiaKey) nvidiaSource = 'opencode db'; }
+  if (!nvidiaKey && opencodeAuth?.nvidia) { nvidiaKey = entryKey(opencodeAuth.nvidia); if (nvidiaKey) nvidiaSource = 'opencode auth.json'; }
+  const opencodeFreeConnected = Boolean(dbCreds.opencode || opencodeAuth?.['opencode'] || env.OPENCODE_API_KEY || env.OPENCODE_ZEN_API_KEY || goKey);
   return {
     go: { key: goKey, source: goSource },
-    chatgpt: { token: chatgptToken, accountId: chatgptAccountId, source: chatgptSource },
+    chatgpt: { token: chatgptToken, accountId: chatgptAccountId, source: chatgptSource, apiKey: openaiApiKey, apiKeySource: openaiApiKeySource },
     extras: {
-      cloudflare: { token: cloudflareToken, accountId: cloudflareAccountId, source: cloudflareToken ? 'env' : null },
-      openrouter: { key: openrouterKey, source: openrouterKey ? 'env' : null },
-      nvidia: { key: nvidiaKey, source: nvidiaKey ? 'env' : null },
+      cloudflare: { token: cfToken, accountId: cfAccountId, source: cfSource },
+      openrouter: { key: openrouterKey, source: openrouterSource },
+      nvidia: { key: nvidiaKey, source: nvidiaSource },
       opencodeFree: { connected: opencodeFreeConnected, source: opencodeFreeConnected ? 'opencode auth' : null },
     },
   };
@@ -250,12 +477,22 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
   }
 
   const chatBase: Omit<SubscriptionLimit, 'windows'> = {
-    id: 'chatgpt', label: 'ChatGPT / Codex', tier: 'favorite', status: 'not-connected', source: 'not-configured', authSource: null,
+    id: 'chatgpt', label: 'OpenAI / ChatGPT', tier: 'favorite', status: 'not-connected', source: 'not-configured', authSource: null,
     plan: null, credits: null, resetCredits: null, capUsd: null, message: null, fetchedAt, stale: false,
   };
   let chatgpt: SubscriptionLimit;
-  if (!auth.chatgpt.token) {
-    chatgpt = { ...chatBase, windows: [], message: 'Connect ChatGPT in OpenCode (/connect) or Codex CLI to read live limits.' };
+  const openaiConnected = (source: string | null, plan: string, message: string): SubscriptionLimit => ({
+    ...chatBase, status: 'connected', source: 'configured', authSource: source, plan, windows: [], message,
+  });
+  if (!auth.chatgpt.token && auth.chatgpt.apiKey) {
+    chatgpt = openaiConnected(auth.chatgpt.apiKeySource, 'API key', 'OpenAI API key connected — live quota is not exposed by the API; check billing in the OpenAI console.');
+  } else if (!auth.chatgpt.token) {
+    chatgpt = { ...chatBase, windows: [], message: 'Connect OpenAI/ChatGPT in OpenCode (/connect), Codex CLI, or set OPENAI_API_KEY.' };
+  } else if (auth.chatgpt.source === 'opencode db' && !auth.chatgpt.accountId) {
+    // OpenCode v2 stores the OpenAI OAuth session in its DB; the chatgpt.com
+    // usage endpoint needs an account id this session does not carry. Show
+    // the connection honestly as connected instead of a false "not connected".
+    chatgpt = openaiConnected(auth.chatgpt.source, 'OpenAI', 'OpenAI connected in OpenCode — live quota is not exposed for this session; check the OpenAI console.');
   } else {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${auth.chatgpt.token}`, Accept: 'application/json', 'Content-Type': 'application/json',
@@ -269,6 +506,17 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
         ...chatBase, status: parsed.status, source: 'live-api', authSource: auth.chatgpt.source,
         plan: parsed.plan, windows: parsed.windows, credits: parsed.credits, resetCredits: parsed.resetCredits, message: parsed.message,
       };
+    } else if (res.status === 401 || res.status === 403) {
+      if (auth.chatgpt.apiKey) {
+        chatgpt = openaiConnected(auth.chatgpt.apiKeySource, 'API key', 'ChatGPT session expired; the connected OpenAI API key still works — live quota is not exposed by the API.');
+      } else if (auth.chatgpt.source === 'opencode db') {
+        chatgpt = openaiConnected(auth.chatgpt.source, 'OpenAI', 'OpenAI connected in OpenCode — live quota endpoint rejected this session; check the OpenAI console.');
+      } else {
+        chatgpt = {
+          ...chatBase, status: 'auth-expired', source: 'live-api', authSource: auth.chatgpt.source, windows: [],
+          message: 'ChatGPT session expired — reconnect with /connect',
+        };
+      }
     } else {
       chatgpt = {
         ...chatBase, status: res.status === 401 || res.status === 403 ? 'auth-expired' : res.status === 429 ? 'rate-limited' : 'error',
@@ -294,22 +542,25 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
 
   // Favorites trio: Cloudflare Workers AI (10k neurons/day free, hard ceiling, no card).
   let cloudflare: SubscriptionLimit;
+  const cfSource = auth.extras.cloudflare.source;
   if (!auth.extras.cloudflare.token) {
-    cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', { message: 'Connect Cloudflare Workers AI (CLOUDFLARE_API_TOKEN) to read its status.' });
+    cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', { message: 'Connect Cloudflare Workers AI in OpenCode, wrangler login, or set CLOUDFLARE_API_TOKEN.' });
   } else {
     const res = await safeFetchJson('https://api.cloudflare.com/client/v4/user/tokens/verify', {
       Authorization: `Bearer ${auth.extras.cloudflare.token}`, Accept: 'application/json', 'User-Agent': 'olympus-subscriptions/1.0',
     }, fetchImpl);
     if (res.ok && res.data?.success !== false) {
       cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', {
-        status: 'live', source: 'live-api', authSource: 'env', plan: 'Workers AI',
+        status: 'live', source: 'live-api', authSource: cfSource, plan: 'Workers AI',
         windows: [estimatedWindow('Neurons/day', 86400)],
-        message: 'Free tier: 10,000 neurons/day (hard ceiling); live usage API is not queried.',
+        message: auth.extras.cloudflare.accountId
+          ? 'Connected — free tier: 10,000 neurons/day (hard ceiling); live usage is not exposed by the API.'
+          : 'Connected — free tier: 10,000 neurons/day (hard ceiling); add CLOUDFLARE_ACCOUNT_ID for account-scoped checks.',
       });
     } else {
       cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', {
         status: res.status === 401 || res.status === 403 ? 'auth-expired' : 'error',
-        source: res.status ? 'live-api' : 'error', authSource: 'env',
+        source: res.status ? 'live-api' : 'error', authSource: cfSource,
         message: res.status === 401 || res.status === 403 ? 'Cloudflare token rejected — reconnect.' : `Cloudflare check failed${res.status ? ` (HTTP ${res.status})` : ''}.`,
       });
     }
@@ -317,16 +568,16 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
 
   // Free lanes: NVIDIA, OpenCode, OpenCode GO and OpenRouter (honest estimated/unknown quotas).
   const nvidia = auth.extras.nvidia.key
-    ? extra('nvidia', 'NVIDIA Build (free)', 'free', { status: 'live', source: 'live-api', authSource: 'env', plan: 'Free eval', windows: [estimatedWindow('Requests/min', 60)], message: 'Free eval limits are probed from response headers.' })
+    ? extra('nvidia', 'NVIDIA Build (free)', 'free', { status: 'live', source: 'configured', authSource: auth.extras.nvidia.source, plan: 'Free eval', windows: [estimatedWindow('Requests/min', 60)], message: 'Free eval limits are probed from response headers.' })
     : extra('nvidia', 'NVIDIA Build (free)', 'free', { message: 'Connect NVIDIA_API_KEY to use NVIDIA free eval lanes.' });
   const opencodeFree = auth.extras.opencodeFree.connected
-    ? extra('opencode-free', 'OpenCode (free models)', 'free', { status: 'live', source: 'live-api', authSource: auth.extras.opencodeFree.source, plan: 'OpenCode free', windows: [estimatedWindow('Free rows', 86400)], message: 'Free rows are client-locked to OpenCode; quota unpublished.' })
+    ? extra('opencode-free', 'OpenCode (free models)', 'free', { status: 'live', source: 'configured', authSource: auth.extras.opencodeFree.source, plan: 'OpenCode free', windows: [estimatedWindow('Free rows', 86400)], message: 'Free rows are client-locked to OpenCode; quota unpublished.' })
     : extra('opencode-free', 'OpenCode (free models)', 'free', { message: 'Sign in to OpenCode to use free models.' });
   const opencodeGoFree = auth.go.key
-    ? extra('opencode-go-free', 'OpenCode GO (free lanes)', 'free', { status: 'live', source: 'live-api', authSource: auth.go.source, plan: 'GO free lanes', windows: [estimatedWindow('Free lanes', 86400)], message: 'GO free lanes share the connected GO account; quota unpublished.' })
+    ? extra('opencode-go-free', 'OpenCode GO (free lanes)', 'free', { status: 'live', source: 'configured', authSource: auth.go.source, plan: 'GO free lanes', windows: [estimatedWindow('Free lanes', 86400)], message: 'GO free lanes share the connected GO account; quota unpublished.' })
     : extra('opencode-go-free', 'OpenCode GO (free lanes)', 'free', { message: 'Connect OpenCode GO to use its free lanes.' });
   const openrouter = auth.extras.openrouter.key
-    ? extra('openrouter', 'OpenRouter (free)', 'free', { status: 'live', source: 'live-api', authSource: 'env', plan: 'Free', windows: [estimatedWindow('Requests/day', 86400)], message: 'Free tier: 20 RPM; 50 req/day (1000/day after one-time $10 credits).' })
+    ? extra('openrouter', 'OpenRouter (free)', 'free', { status: 'live', source: 'configured', authSource: auth.extras.openrouter.source, plan: 'Free', windows: [estimatedWindow('Requests/day', 86400)], message: 'Free tier: 20 RPM; 50 req/day (1000/day after one-time $10 credits).' })
     : extra('openrouter', 'OpenRouter (free)', 'free', { message: 'Connect OPENROUTER_API_KEY to use OpenRouter free lanes.' });
 
   const providers = [go, chatgpt, cloudflare, nvidia, opencodeFree, opencodeGoFree, openrouter];

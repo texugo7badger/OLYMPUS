@@ -19,7 +19,6 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, Mic, Send, Sparkles, Volume2, VolumeX, Zap } from 'lucide-react';
 import PlasmaRing from '@/components/olympus/plasma-ring';
 import ProgressStrip from '@/components/olympus/progress-strip';
-import GoUsageBar from '@/components/olympus/go-usage-bar';
 import MobileAmbient from '@/components/olympus/mobile-ambient';
 import TaskSheetModal from '@/components/olympus/task-sheet-modal';
 import { normalizeThemeState, resolvePalette, type ThemeState } from '@/lib/theme';
@@ -390,7 +389,6 @@ export default function MobileStudio() {
       </header>
 
       <section className="relative z-10 mx-auto w-full max-w-lg px-3 pt-3 space-y-3">
-        <GoUsageBar token={token} />
         {/* v0.1.27 — the phone studio follows the tab the user picks, not the
             desktop's global pointer. */}
         {projects.length > 0 && (

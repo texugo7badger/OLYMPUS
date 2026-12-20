@@ -156,6 +156,7 @@ scripts/*.test.mjs
 !scripts/private-dev-privacy.test.mjs
 !scripts/dead-code.test.mjs
 !scripts/v0159-features.test.mjs
+!scripts/v0160-features.test.mjs
 !scripts/eta-model.test.mjs
 !scripts/mcp-run-manifest.test.mjs
 !scripts/provider-entitlement.test.mjs

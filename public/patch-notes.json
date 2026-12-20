@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T00:37:22.080Z",
-  "current": "0.1.59",
+  "updatedAt": "2026-12-20T02:30:00.000Z",
+  "current": "0.1.60",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.5.1",
@@ -12,14 +12,28 @@
   },
   "releases": [
     {
+      "version": "0.1.60",
+      "date": "2026-12-20",
+      "title": "Real cost & automatic routing: connected OpenAI/Cloudflare, one live limits card, lean Market, faster browser and previews",
+      "highlights": [
+        "Real connections: limits read OpenCode v2 credentials (opencode.db), legacy auth.json, ~/.olympus/.env + api-configs.json (enc decrypted), OpenCode provider config, Codex/wrangler auth and env. OpenAI / ChatGPT and Cloudflare Workers AI show as connected; OpenRouter/NVIDIA/OpenCode/OpenCode GO free lanes are detected too; tokens never leave the server.",
+        "Cost window rewritten: one live limits card (no duplicate local GO usage bar/forecast or Smart Burn), real ledger summary (step cost, list value, invoice unknown, requests, tokens, cache hit), provider breakdown from the ledger and recent requests. Per-god model presets, strategy chip and the 10-fetch dispatch-graph polling are gone; Budget Broker appears only when a real cap is configured.",
+        "Automatic Settings: removed LLM strategy presets, per-god model classes, Budget & project limit controls and the Strategy Builder entry. Settings keeps Mission & privacy, Appearance/language and a collapsed Advanced section, plus a clear automatic-routing card.",
+        "Lean Market: no embedded browser and no preset Builds/Settings cards \u2014 only MCP plugins, Skills, References and Craft. The browser remains available as a custom screen from the + button.",
+        "Faster BrowserBox: starts on a local blank page with favorites, keeps visited tabs mounted (hidden, instant switching), memoizes each tab viewport so typing in the address bar never re-renders webviews, and detects Electron on first render.",
+        "Faster previews: PreviewSurface is memoized, live preview polls every 6s without overlapping probes and no longer flashes the loader when the window becomes visible again; preview routes reuse the dev-server manager probe and use a single 800ms probe; the preview window polls every 5s and pauses when hidden.",
+        "Status bar cost chip opens the Cost surface directly and no longer shows a strategy label. Kernel, deterministic gates, cost caps and quota policy untouched."
+      ]
+    },
+    {
       "version": "0.1.59",
       "date": "2026-12-19",
       "title": "Refinement & Hygiene: minimal UX, live limits, BrowserBox tabs, Guide & Update wizard, ZEN removed, strict i18n",
       "highlights": [
         "Live limits redesigned: Favorites (ChatGPT, OpenCode Go/Go Plus with pay-to-go credit on the connected GO account, Cloudflare Workers AI) and Free lanes (NVIDIA, OpenCode, OpenCode GO, OpenRouter); unknown or stale quota is never shown as zero; all strings localized in 8 languages with theme tokens.",
         "BrowserBox rewritten: tabs with default favorites (Mission, OpenCode, GitHub, DuckDuckGo AI), pin/unpin, URL bar and DuckDuckGo search, 8-language i18n; sandbox and security boundaries unchanged.",
-        "OLYMPUS Guide: a 4-step first-run wizard plus a “What is new in vX” update view that opens once per version; permanent access in the status bar More menu; state stores completedVersion/seenVersion; 8 languages.",
-        "ZEN removed from the UI and strategies (Zen became Console pay-as-you-go; GO credit is handled on the connected GO account). LLM Strategy is now Automatic presets (ECO/BALANCED/BURN) plus “My strategies” empty by default; Strategy Builder only offers models from providers connected in OpenCode.",
+        "OLYMPUS Guide: a 4-step first-run wizard plus a \u201cWhat is new in vX\u201d update view that opens once per version; permanent access in the status bar More menu; state stores completedVersion/seenVersion; 8 languages.",
+        "ZEN removed from the UI and strategies (Zen became Console pay-as-you-go; GO credit is handled on the connected GO account). LLM Strategy is now Automatic presets (ECO/BALANCED/BURN) plus \u201cMy strategies\u201d empty by default; Strategy Builder only offers models from providers connected in OpenCode.",
         "Strict 8-language i18n: new dictionaries for browser, limits, settings, wizard and cleanup; remaining hardcoded Portuguese UI strings removed from logs, god detail, learning, live activity, immersive panel, provider settings, strategy builder, mobile studio/widget and pair dialog; new i18n-strict gate.",
         "Docs hygiene + gates: old planning/private notes archived out of the repo, D-17 ignores git-ignored local docs, AGENTS trimmed, new docs-freshness and private-dev-privacy gates (private development material never appears on public landing/guide/README/Mission).",
         "Android: setup screen redesigned in 8 languages with system light/dark theme and RTL Arabic; APK 0.1.59 built and verified on the Android 34 emulator (KVM boot, adb install, screenshots). Kernel, gates and quota policy untouched."
@@ -107,7 +121,7 @@
     {
       "version": "0.1.50",
       "date": "2026-12-14",
-      "title": "Mission 3.0 — Simple/Advanced & Clean Redesign",
+      "title": "Mission 3.0 \u2014 Simple/Advanced & Clean Redesign",
       "highlights": [
         "Mission redesigned to match the app and landing: flatter surfaces, quieter type, generous whitespace, fewer cards and one concise home screen.",
         "The three-level disclosure control is gone. A single Simple / Advanced toggle (Simple default, persisted) replaces it; Advanced reveals categories, decisions, checklist, stack, risks and l3 details.",
@@ -122,7 +136,7 @@
       "title": "Task Router & Disconnect Safety",
       "highlights": [
         "Pure, deterministic Entitlement-aware Task Router (injected clock, no fs/network/random): dead lane fallback, explicit tagged degradation, BURN-only lanes never selected as fallback/upgrade.",
-        "Pre-lane order: Budget Broker → cost-caps → BURN guard; judgment/review phases block unknown quota with a named reason (D2); unknown never becomes unlimited; explicit local lane is the only judgment exception.",
+        "Pre-lane order: Budget Broker \u2192 cost-caps \u2192 BURN guard; judgment/review phases block unknown quota with a named reason (D2); unknown never becomes unlimited; explicit local lane is the only judgment exception.",
         "Mid-campaign provider disconnection harness: pause with named state, resume without re-running completed hops, duplicate artifact writes or duplicate ledger spend.",
         "Atomic state writes (temp + fsync + rename + dir fsync, 0600) and exclusive advisory locks with CAS re-read for burn-guard/go-plan/strategy: concurrent kill/confirm never resurrects BURN.",
         "Read-only GET /api/olympus/router/preview behind the same requireReadAuth Host/Origin guard; kernel frozen (walker/gates/P1-2/cost-caps untouched)."
@@ -207,10 +221,10 @@
       "date": "2026-12-14",
       "title": "Landing v2 & Mission Alignment",
       "highlights": [
-        "The landing carries the complete install lane — Linux AppImage, Windows via WSL2, macOS via a Linux VM — with an animated install diagram, the latest release and patch notes.",
+        "The landing carries the complete install lane \u2014 Linux AppImage, Windows via WSL2, macOS via a Linux VM \u2014 with an animated install diagram, the latest release and patch notes.",
         "Eight languages on the front door (en, pt-BR, es, fr, de, ja, zh, ar) with RTL Arabic, a persisted selector and a translated privacy notice.",
         "A /privacy/ page and a cookie/privacy banner state it plainly: no analytics, no tracking cookies, no account; only language and consent live in localStorage.",
-        "The mission Flow viewer is fixed: 100% by default, Fit/1:1/+/−, a live percentage and pan/wheel in graph units; disclosure 1/2/3 is wired and persisted.",
+        "The mission Flow viewer is fixed: 100% by default, Fit/1:1/+/\u2212, a live percentage and pan/wheel in graph units; disclosure 1/2/3 is wired and persisted.",
         "Mission and landing share the orbit mark; the repo dropped 26 superseded docs and now keeps a 15-doc minimum, with a repo-minimalism rule for every later project.",
         "CSP allows only self scripts, self manifests and same-origin fetches; the Vercel header and the page meta agree."
       ]
@@ -245,7 +259,7 @@
       "title": "Release Truth & the Linux Door",
       "highlights": [
         "tar@8 no longer blocks node-gyp: the root preinstall seeds node-gyp's header cache with the system tar, so npm ci builds node-pty and npm audit is 0.",
-        "release.yml fails on an empty dist-electron and uploads the Linux AppImage to the tag; the v0.1.17 → v0.1.36 tags had no installer.",
+        "release.yml fails on an empty dist-electron and uploads the Linux AppImage to the tag; the v0.1.17 \u2192 v0.1.36 tags had no installer.",
         "README reduced to the download, the five-command source path and the evidence; Linux x86_64 is the only shipping lane (Windows/macOS deferred).",
         "main is the only long-lived branch; development versions are tags in Settings. The stale dev branch is retired."
       ]
@@ -256,7 +270,7 @@
       "title": "Close/Reload & Simple Settings",
       "highlights": [
         "X now calls app.quit(); the main/Next cannot remain as a 1.68 GB closed app.",
-        "Boot reaps a stale standalone Next before attach and requires /api/olympus/ping — no infinite loading.",
+        "Boot reaps a stale standalone Next before attach and requires /api/olympus/ping \u2014 no infinite loading.",
         "Settings: Advanced drawers for the model matrix and diagnostics; Simple hides trial/ceiling/diagnostic cards; guard off stays.",
         "OpenCode 2.4.6; runtime 77/77."
       ]
@@ -269,7 +283,7 @@
         "Static previews use their configured port. Preview errors and logs stay scoped to the project.",
         "Visible + Add in the tab bar (new or existing project).",
         "OpenCode CLI + plugin updated to 2.4.6 (gate passed).",
-        "New exploded-view skill: 2D → interactive 3D teardown with a measurement gate, staged explosion, offline HTML and credited references."
+        "New exploded-view skill: 2D \u2192 interactive 3D teardown with a measurement gate, staged explosion, offline HTML and credited references."
       ]
     },
     {
@@ -279,7 +293,7 @@
       "highlights": [
         "Explicit guard off (Settings or the Parthenon blocked card) keeps Eco and stops the local guard from blocking turns/hops; the provider can still rate-limit.",
         "The legacy GO Budget strategy is hidden from the picker and docs; Eco is the only economy tier.",
-        "Hardware acceleration re-enabled (gpu-fallback cleared); test previews under /tmp/opencode are reaped — four strays (one at 88% CPU) were the 13 GB leak. AIME resumed on Eco.",
+        "Hardware acceleration re-enabled (gpu-fallback cleared); test previews under /tmp/opencode are reaped \u2014 four strays (one at 88% CPU) were the 13 GB leak. AIME resumed on Eco.",
         "Next 16.5.1; OpenCode 2.4.5; runtime 77/77; hygiene 9/9."
       ]
     },
@@ -324,7 +338,7 @@
       "title": "Unslop & Design Quality",
       "highlights": [
         "The unslop skill (CC BY 4.0, Damir Sokolovsky) is vendored for Athena with an OLYMPUS overlay: direction via the inline design-review card, project tokens, eight-language i18n, WCAG 2.2 AA, 60 FPS and screenshot evidence.",
-        "The rulebook makes anti-slop standing law and /unslop runs audit → direction → nine passes; impeccable executes the chosen direction instead of competing with it.",
+        "The rulebook makes anti-slop standing law and /unslop runs audit \u2192 direction \u2192 nine passes; impeccable executes the chosen direction instead of competing with it.",
         "The OpenDesign MCP was probed and retired: it requires an external OD_DAEMON_URL daemon and failed before listing a tool. The static design references and design-wisdom stay.",
         "Runtime 77/77 (42 public); hygiene 9/9; OpenCode 2.4.5.",
         "Explanatory diagrams (guide, screens, core-flow) are English-only now; localized SVG copies were removed because RTL/CJK metrics broke them. README headings and alt text stay localized."
@@ -387,16 +401,16 @@
       "date": "2026-12-06",
       "title": "Optimization, Brain v2 & i18n",
       "highlights": [
-        "Multi-project tabs: one mounted terminal per project, each with its own OpenCode conversation, transcript and queue; each tab's Parthenon reads its own lane/slug (tasks, patrol, Atlas decision). Tabs persist, Alt+1…9 switches, a background run keeps streaming, and closing a working tab asks first.",
+        "Multi-project tabs: one mounted terminal per project, each with its own OpenCode conversation, transcript and queue; each tab's Parthenon reads its own lane/slug (tasks, patrol, Atlas decision). Tabs persist, Alt+1\u20269 switches, a background run keeps streaming, and closing a working tab asks first.",
         "Project identity is the folder name (aime, never an AIME alias); the Parthenon Atlas header now follows the light theme instead of a fixed #080B12.",
         "Atlas tells the truth: the Parthenon and phone show the effective model from the active strategy + Smart Burn (never a hardcoded HY3); Settings/Provider Settings expose the policy, the model source and the Atlas lane.",
         "Plan with quality, execute cheap: a fresh 5h cycle opens on daily/top lanes and only steps down when the 5h/weekly window fills; Apollo and Atlas keep their planning lanes in reserve.",
-        "Optimization: a persisted hop variant switch (standard/low) — the measured B5 probe cuts thinking tokens ~83% — applied at the next hop boundary; an explicit OLYMPUS_HOP_VARIANT still wins.",
+        "Optimization: a persisted hop variant switch (standard/low) \u2014 the measured B5 probe cuts thinking tokens ~83% \u2014 applied at the next hop boundary; an explicit OLYMPUS_HOP_VARIANT still wins.",
         "Brain v2: npm run brain:v2 writes a deterministic, model-free scorecard (218 active, 187 project, 0 quick, 51 knowledge, ~95k context tokens, confidence 0.669 avg, retrieval P@5 73% / MRR 0.733); Settings renders it.",
-        "i18n long tail: Craft, MCP config, References, Logs, Live Preview, Vault Summary, Benchmarks, Frames, Task sheet, Patch notes chrome, Parthenon/status/Settings/notifications/provider settings — eight languages.",
+        "i18n long tail: Craft, MCP config, References, Logs, Live Preview, Vault Summary, Benchmarks, Frames, Task sheet, Patch notes chrome, Parthenon/status/Settings/notifications/provider settings \u2014 eight languages.",
         "Honest limit: patch-note release entries remain the English source data; the chrome and every dashboard menu are localized.",
-        "Gates: runtime 60/60; i18n 8/8 complete; docs D-1…D-13; hygiene 9/9.",
-        "Gates: runtime 66/66 (PN29–PN40); i18n 8/8 complete; docs D-1…D-13; hygiene 9/9."
+        "Gates: runtime 60/60; i18n 8/8 complete; docs D-1\u2026D-13; hygiene 9/9.",
+        "Gates: runtime 66/66 (PN29\u2013PN40); i18n 8/8 complete; docs D-1\u2026D-13; hygiene 9/9."
       ]
     },
     {
@@ -404,7 +418,7 @@
       "date": "2026-12-06",
       "title": "Core Flow",
       "highlights": [
-        "Eight localized 1800×1000 core-flow infographics: OLYMPUS on top of OpenCode v2, Apollo/Atlas, hop DAG, VaultBrain/RAG, opt-in RLM, Symphony, verification, memory and the $40/$190/~$113–125 ledger.",
+        "Eight localized 1800\u00d71000 core-flow infographics: OLYMPUS on top of OpenCode v2, Apollo/Atlas, hop DAG, VaultBrain/RAG, opt-in RLM, Symphony, verification, memory and the $40/$190/~$113\u2013125 ledger.",
         "All eight READMEs now carry 24 sections; the diagram is generated by npm run docs:core-flow and stamped with the current version.",
         "D-12, push:dry and PN28 cover the eight core-flow files; runtime 54/54."
       ]
@@ -414,7 +428,7 @@
       "date": "2026-12-05",
       "title": "Arabic language card",
       "highlights": [
-        "languages.svg now renders العربية with an RTL end anchor and an Arabic font stack inside the card — no clipping over the AR icon.",
+        "languages.svg now renders \u0627\u0644\u0639\u0631\u0628\u064a\u0629 with an RTL end anchor and an Arabic font stack inside the card \u2014 no clipping over the AR icon.",
         "PN27 pins the anchor/font; runtime 53/53. The hotfix.1 time/i18n work is unchanged."
       ]
     },
@@ -423,7 +437,7 @@
       "date": "2026-12-05",
       "title": "Time & i18n polish",
       "highlights": [
-        "Every image rung now shows quality · cost · time; the estimate is named as an estimate, never a guarantee.",
+        "Every image rung now shows quality \u00b7 cost \u00b7 time; the estimate is named as an estimate, never a guarantee.",
         "Critical-loop verification: GO Balanced everywhere, GO Ultra = EXTREMO, statusbar step/list/invoice-unknown chip, Parthenon and brain in light mode, God Intelligence/Recent Activity in Portuguese, AIME still walking.",
         "Docs audit: V1-READINESS updated to 8 languages + the v0.1.25 i18n list; KNOWN-ISSUES corrected to the current 1 moderate GitHub Dependabot alert (runtime high/critical 0); ROADMAP records the v0.1.25 scope.",
         "Runtime: 52/52 assertions (PN26 pins the time hints and the eight interview locales)."
@@ -436,9 +450,9 @@
       "highlights": [
         "GET /api/olympus/media probes the real GPU/VRAM/RAM/ComfyUI, recommends the local model tier (8/12/24 GB) and labels every modality real/alpha/partial/not-yet/pilot.",
         "PhotoCraft and PdfCraft are early alpha; CAD, a full video editor and a full game pipeline are not claimed.",
-        "POST /api/olympus/media/pack generates 1–4 real assets through the free/BYOK ladder into the Media Vault — the games/marketing pilot, with no autonomous ad spend.",
+        "POST /api/olympus/media/pack generates 1\u20134 real assets through the free/BYOK ladder into the Media Vault \u2014 the games/marketing pilot, with no autonomous ad spend.",
         "The Atelier's Media & Growth panel shows the hardware probe, lane, modality badges, guardrails and the pack prompt box; the free Pollinations lane remains the default.",
-        "New local ComfyUI rung (checkpoint → KSampler → SaveImage, submit/poll/view) and an opt-in Muapi BYOK lane (FLUX/SDXL/Nano Banana/Ideogram) that stays locked and named without MUAPI_KEY.",
+        "New local ComfyUI rung (checkpoint \u2192 KSampler \u2192 SaveImage, submit/poll/view) and an opt-in Muapi BYOK lane (FLUX/SDXL/Nano Banana/Ideogram) that stays locked and named without MUAPI_KEY.",
         "ONE active strategy across Settings, Cost, the statusbar cost chip and the Apollo interview; GO Ultra is the extreme cost tier and every tier label is localized.",
         "The statusbar cost comparison returns: step cost / list value (invoice unknown), responsive from full labels to icon, with the same strategy label as Settings.",
         "The Apollo interview follows the selected language in all eight locales; the Parthenon status labels, stack tiles and light-theme brain palette follow the theme (no hard white, no hidden stacks).",
@@ -458,7 +472,7 @@
         "Arabic (RTL) is first-class: 332/332 desktop-core keys, dir=\"rtl\" applied on switch, code/paths stay LTR, Settings persists the choice.",
         "The other seven languages stay complete (415 core + 130 mobile each); the audit now reads the shell dictionary and fills the missing logs/brain/status keys.",
         "Eight READMEs (en, pt-BR, es, fr, de, ja, zh, ar) with self-hosted SVG language buttons; English remains the canonical full reference.",
-        "The economy flowchart shows prompt → plan → hop → model → cache/short-circuit → cost, with $40 subscription / $190 reported AI value / ~$113–125 ledger list value; step, list and invoice stay distinct.",
+        "The economy flowchart shows prompt \u2192 plan \u2192 hop \u2192 model \u2192 cache/short-circuit \u2192 cost, with $40 subscription / $190 reported AI value / ~$113\u2013125 ledger list value; step, list and invoice stay distinct.",
         "npm run push:dry (and /push-release) verifies branch, clean tree, VERSION, docs, i18n, READMEs/SVGs, tag and notes; it never pushes or force-pushes.",
         "hygiene is now 9 gates: i18n:audit added. Arabic core must be complete; its mobile surface reports the English fallback honestly."
       ]
@@ -470,8 +484,8 @@
       "highlights": [
         "Fixes the right-pane crash after a walk: an unpriced telemetry row produced NaN, JSON serialized it as null, and the campaign card called .toFixed(2) on that null.",
         "actualWalkCost now keeps every value finite; unknown lanes are counted as unpricedRows, never priced as NaN/null.",
-        "The campaign card uses safe money/count formatters and is wrapped in its own boundary — a malformed report degrades to a note, the terminal stays alive.",
-        "Regression tests: unknown lane → finite $0 + unpricedRows 1; the malformed-meta guard is pinned (45/45 runtime assertions)."
+        "The campaign card uses safe money/count formatters and is wrapped in its own boundary \u2014 a malformed report degrades to a note, the terminal stays alive.",
+        "Regression tests: unknown lane \u2192 finite $0 + unpricedRows 1; the malformed-meta guard is pinned (45/45 runtime assertions)."
       ]
     },
     {
@@ -493,12 +507,12 @@
       "date": "2026-12-05",
       "title": "Chat, Marks & Walk Report",
       "highlights": [
-        "Multi-attachment composer: images, marks and files are all visible chips and the whole batch rides the message — the \"only the last image survives\" bug is gone.",
+        "Multi-attachment composer: images, marks and files are all visible chips and the whole batch rides the message \u2014 the \"only the last image survives\" bug is gone.",
         "Marks land in the chat with their screenshot/video thumbnail; multiple marks accumulate and the instruction can be typed in the composer.",
         "Photo or 6s video is chosen with the mark; video auto-records, and assets are named screenshot-<stamp>-<tag>.png / recording-<stamp>.webm.",
         "GLM-style walk report: A/M/D/R file ledger with line deltas, each path clickable to open Zed at the file, and deleted files get a copy-path action.",
         "The digest Markdown carries the same Files changed table; a deterministic hygiene strip checks README, .gitignore, tracked .env and files >5 MB.",
-        "No silent deletion: the report is read-only — it never edits, commits or removes lane files."
+        "No silent deletion: the report is read-only \u2014 it never edits, commits or removes lane files."
       ]
     },
     {
@@ -506,12 +520,12 @@
       "date": "2026-12-05",
       "title": "Strategy & Control Plane",
       "highlights": [
-        "Four plan-aware GO tiers: Ultra, Quality, Balanced, Budget — each with a distinct GO and GO Plus map resolved from the console plan.",
+        "Four plan-aware GO tiers: Ultra, Quality, Balanced, Budget \u2014 each with a distinct GO and GO Plus map resolved from the console plan.",
         "Settings shows the active plan and the map that will actually run; the preview uses the canonical resolver, not a hand-written mirror.",
         "ZEN Max Quality/Balanced/Budget declare explicit 5h/weekly/monthly USD and token ceilings; the spend brake takes the stricter of strategy and user caps.",
         "Custom strategies can be edited, duplicated and deleted, with optional monthly USD/token caps and no fixed count limit.",
         "OpenCode 2.4.5 passed the isolated gate (v2 API, schema, tokens, abort) and is pinned.",
-        "GO lane probe, measured: DeepSeek, MiMo Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview answer; Argon returns HTTP 404 at the provider and qwen/minimax need a key — none are assigned."
+        "GO lane probe, measured: DeepSeek, MiMo Flash/Pro, Hy3, Kimi K3/K3.1 Pro, GLM-5.3-Flash, GPT-6/5.6 Luna and Hy4 Preview answer; Argon returns HTTP 404 at the provider and qwen/minimax need a key \u2014 none are assigned."
       ]
     },
     {
@@ -520,9 +534,9 @@
       "title": "Truth & Speed",
       "highlights": [
         "GO usage truth: the console anchor expires at its own reset and after 5 minutes; 99% can no longer survive a monthly reset.",
-        "The billing cycle comes from the console renewal (Jan 1 renewal → Dec 1 start) and the local month resets with it.",
+        "The billing cycle comes from the console renewal (Jan 1 renewal \u2192 Dec 1 start) and the local month resets with it.",
         "A hidden authenticated console sync keeps GO usage live every 30s; OLYMPUS_GO_BACKGROUND_SYNC=0 opts out.",
-        "Poll storm cut: 250ms–5s timers removed or slowed; GO usage uses one slow fallback plus the sync event.",
+        "Poll storm cut: 250ms\u20135s timers removed or slowed; GO usage uses one slow fallback plus the sync event.",
         "GPU fallback now needs two crashes, not one; --reset-gpu retries hardware acceleration.",
         "Build hygiene: .next/dev and .next/cache cleaned before the production build."
       ]
@@ -532,8 +546,8 @@
       "date": "2026-12-05",
       "title": "Security and status bar fit",
       "highlights": [
-        "Clean npm ci restored: node-gyp 13.1.0 + tar 8.0.2 — better-sqlite3 builds again and the CI core is green.",
-        "VS Code extension: ws 8.22.0 → 8.23.1 and minimatch 11.0.5 → 11.0.10; its audit is now 0 vulnerabilities.",
+        "Clean npm ci restored: node-gyp 13.1.0 + tar 8.0.2 \u2014 better-sqlite3 builds again and the CI core is green.",
+        "VS Code extension: ws 8.22.0 \u2192 8.23.1 and minimatch 11.0.5 \u2192 11.0.10; its audit is now 0 vulnerabilities.",
         "Root: glob 14.0.6 scoped to @opencode/util, the unused @tarquinen/opencode-dcp optional dependency removed, and the safe Dependabot patches folded in.",
         "Extension audit job + path filters + Dependabot entry; hygiene is now 8 gates (root + extension).",
         "Status bar: redundant $ shortcut removed (Cost stays in the ActivityBar); agents is ordered before conf and never clips mid-word."
@@ -544,8 +558,8 @@
       "date": "2026-12-04",
       "title": "GO Ultra and planner-sized hops",
       "highlights": [
-        "GO Ultra: Kimi K3.1 Pro on backend/frontend/security, Hy4 Preview on QA, MiMo V2.6 Pro on integrations, GPT-5.6 Luna on data/DevOps — every lane probe-verified; Apollo keeps the DeepSeek 1M planner.",
-        "Hops are planner-sized: output ceiling 16k → 64k, tool budget 20 → 60 (max 120), hop ceiling 10 → 20 min, campaign budget 60 → 120 min.",
+        "GO Ultra: Kimi K3.1 Pro on backend/frontend/security, Hy4 Preview on QA, MiMo V2.6 Pro on integrations, GPT-5.6 Luna on data/DevOps \u2014 every lane probe-verified; Apollo keeps the DeepSeek 1M planner.",
+        "Hops are planner-sized: output ceiling 16k \u2192 64k, tool budget 20 \u2192 60 (max 120), hop ceiling 10 \u2192 20 min, campaign budget 60 \u2192 120 min.",
         "Apollo chooses each hop budget from its complexity in the prompt; the budget is a ceiling, not a target, and a coherent complex hop beats three artificial 16k fragments.",
         "Settings per-god model map follows the selected strategy instantly (custom strategies included); a pure switch makes one apply, not ten.",
         "L4 validates every id against the live opencode models catalogue and names the nearest live id; Argon (HTTP 404) and Qwen/MiniMax (auth) are never assigned.",
@@ -571,7 +585,7 @@
       "title": "Cost truth, Smart Burn and i18n",
       "highlights": [
         "The console anchor is overlaid on the cached cost attribution: the chart and the account month show the same live percentage.",
-        "The cost chart rounds the Y axis in 25s and caps at 200, so a 101–125% projection no longer turns the chart into a 0–200 scale; the live point is anchored at now.",
+        "The cost chart rounds the Y axis in 25s and caps at 200, so a 101\u2013125% projection no longer turns the chart into a 0\u2013200 scale; the live point is anchored at now.",
         "A single slow /costs poll keeps the last ledger; the reconnect banner needs three consecutive misses.",
         "Smart Burn normalizes abort errors, opens the isolated GO console from its header and receives the console sync event in the main renderer.",
         "Cost, Burn, Chart, UsageBar, Vault/Frames tabs and PLANNING are translated in all seven languages.",
@@ -679,7 +693,7 @@
       "highlights": [
         "The AIME audit moved 187 project instincts into a scoped project-memory lane, deleted 1,157 stale/synthetic archived files, and kept 79 base seeds + 51 knowledge notes. Active context fell from ~89.9k to ~15.1k tokens (-83%) with retrieval P@5 unchanged at 73%.",
         "Quick circuits are strict: only cross-project proof (>=20 samples, >=90% success, confidence >=0.82, 2+ projects). Project patterns are hints, never shortcuts. The honest count is 0.",
-        "A new Settings → Brain health card explains Compact vs Recycle, shows active/project/archived/quick counts, previews the Vault Policy and requires confirmation for a live recycle. `npm run brain:bench` records the before/after evidence.",
+        "A new Settings \u2192 Brain health card explains Compact vs Recycle, shows active/project/archived/quick counts, previews the Vault Policy and requires confirmation for a live recycle. `npm run brain:bench` records the before/after evidence.",
         "OLYMPUS opens clean: no project, no inherited Parthenon campaign, brain starts Smooth. Hibernate keeps a lightweight taskbar window; the GNOME dock gets the OLYMPUS launcher.",
         "Status bar: cost numbers removed to free space; agents/skills/instincts/confidence keep full labels at 1920/1600/1280. Parthenon and menu names are translated in all 7 languages.",
         "Task sheet opens in a body portal with a strong blur so the resize grip, brain controls and status bar can never sit above the modal."
@@ -693,10 +707,10 @@
         "One repository screen, captured from the running app: the brain and the Apollo chat. The gallery, the UX tour and the 97 legacy PNGs (about 20 MB) are gone.",
         "Status bar never cuts a word: agents, skills, instincts and confidence keep their full labels; whole low-priority segments drop before a label is clipped. Portuguese proof at 1600px.",
         "One loader language: the fullscreen route loader is gone; Cost, MCP, Craft, Vault and the other panes use the branded OLYMPUS mark and only render when their data is complete.",
-        "OLYMPUS opens clean: no project is auto-selected. The last project is offered as “Continue <project>” in the project switcher; the server-side active pointer is cleared on boot.",
+        "OLYMPUS opens clean: no project is auto-selected. The last project is offered as \u201cContinue <project>\u201d in the project switcher; the server-side active pointer is cleared on boot.",
         "Hibernate keeps a lightweight OLYMPUS window in the taskbar/alt-tab with a Restore button; it still destroys the heavy renderer.",
-        "Logs is six runtime tabs: Overview, Hops, Campaigns, Issues, Models, Economy. Boot health and the release Hygiene gate moved to Settings → System & release.",
-        "Brain truth: active instincts (seed + empirical) are counted separately from the archive. The Vault panel shows 242 active and 1,041 archived, not “1,041 quick circuits”; the honest quick-circuit count is 0. The “brain maturity” strategy recommendation was removed.",
+        "Logs is six runtime tabs: Overview, Hops, Campaigns, Issues, Models, Economy. Boot health and the release Hygiene gate moved to Settings \u2192 System & release.",
+        "Brain truth: active instincts (seed + empirical) are counted separately from the archive. The Vault panel shows 242 active and 1,041 archived, not \u201c1,041 quick circuits\u201d; the honest quick-circuit count is 0. The \u201cbrain maturity\u201d strategy recommendation was removed.",
         "Gates: 8/8 hygiene, 66/66 suites, the v0.1.6 UI gate, build:app."
       ]
     },
@@ -742,23 +756,23 @@
     {
       "version": "0.1.2",
       "date": "2026-11-26",
-      "title": "Performance and truth — 60 FPS, separate Craft/References, honest quick circuits",
+      "title": "Performance and truth \u2014 60 FPS, separate Craft/References, honest quick circuits",
       "highlights": [
         "The atlas pauses its frame loop after 2.2s idle and wakes on the next interaction; the Pantheon measures 60 FPS p50/p95 with no long tasks in the real Electron software window. v0.1.4 removed the silent auto-lean: the user preset is the only quality switch, so the brain keeps its full silhouette.",
         "Craft and References are separate menus. Craft keeps ArtCraft and the 13 vendored apps, and detects/launches Blender, Godot, OBS, Inkscape, Krita, DaVinci Resolve and Shotcut in the active project with fixed args and no shell string.",
         "References is its own library. Use stages an editable Apollo prompt that asks HOW to use the reference (page/section, keep/adapt/recreate, constraints) and never sends automatically. New free/open-source sources: ReactBits (MIT + Commons Clause), Motion Primitives (MIT), Kokonut UI (MIT).",
         "Callimachus now runs a deterministic 15-minute pass and spends a model pass at most once per hour, only for cross-project evidence. The confidence heuristic's 33 fake quick circuits are archived; the honest census is 0 validated, 187 project-scoped and 55 technical. God Intelligence shows last/next pass and the budget.",
         "Cost paints the last measured GO usage and forecast before the console sync; the hourly chart is never a skeleton. Sync Map was removed (stale, no unique purpose).",
-        "OLYMPUS describes itself as a multi-agent AI workspace — not an operating system — in the app metadata, package, installer, README and architecture docs.",
+        "OLYMPUS describes itself as a multi-agent AI workspace \u2014 not an operating system \u2014 in the app metadata, package, installer, README and architecture docs.",
         "Fourteen current screens, one per menu, including the fully loaded Cost chart; README and UX-TOUR updated."
       ]
     },
     {
       "version": "0.1.1",
       "date": "2026-11-26",
-      "title": "Fluidity — one Apollo terminal, clean Parthenon, quick circuits",
+      "title": "Fluidity \u2014 one Apollo terminal, clean Parthenon, quick circuits",
       "highlights": [
-        "Marks go to ONE place: Apollo in the terminal. The parallel god chats/inbox modal are deleted; a batch is formatted once and drained as a visible HIGH queue item. Apollo asks up to three questions with 2–4 concrete options when the intent is ambiguous.",
+        "Marks go to ONE place: Apollo in the terminal. The parallel god chats/inbox modal are deleted; a batch is formatted once and drained as a visible HIGH queue item. Apollo asks up to three questions with 2\u20134 concrete options when the intent is ambiguous.",
         "The Parthenon is clean: no status-brief card, no duplicated campaign/Atlas strips, one Ask Apollo, one primary action. The loop-blocked Continue now asks Apollo to replan with Atlas evidence (hop, telemetry, recovery, design) instead of spinning on the same hop.",
         "Fluidity: the 5s Parthenon tick is gone, inactive-pane polls are reduced, the brain shows at most 120 high-confidence instincts (archived hidden), and the GPU fallback marker is cleared so hardware acceleration is tried again. Live preview keeps the preview but no longer stops the live campaign server during hibernate.",
         "Hibernation no longer parks a live campaign: a live walk keeps its OpenCode/MCP server and preview; the window sleeps. Window controls render whenever the preload window API exists, with a Linux fallback.",
@@ -771,7 +785,7 @@
     {
       "version": "0.1.0",
       "date": "2026-11-25",
-      "title": "The stable launch — lane truth, the walk continues, Apollo answers where",
+      "title": "The stable launch \u2014 lane truth, the walk continues, Apollo answers where",
       "highlights": [
         "GO lane truth: every lane was probed with a real 1-token turn. deepseek-v4.1-flash, mimo-v2.6-flash, hy3, kimi-k2.7-code and glm-5.3-flash answer OK; qwen3.7-plus, qwen3.8-flash and minimax-m3 answer 'OpenCode Go requires an API key' and are marked auth (never silently retried). A dead lane fails over to the verified GO roster with the cause; raw harness-only refusals can no longer abort a healthy turn.",
         "The walk continues: on a DONE generation the detached walker applies the staged dispatch-plan.next.json and keeps walking (bounded to 8 generations per process). A park never auto-advances. Preflight still adopts artifacts already on disk at zero tokens.",
@@ -781,19 +795,19 @@
         "Boot handshake accepts Next 16 CSS under static/chunks, so a complete production build no longer shows the repair card or the stacked loaders.",
         "Cost and Smart Burn never spin forever: the ledger is incrementally cached, the dashboards time out at 20s, keep the last good reading, and expose retry + a campaign-aware empty state.",
         "Design truth: the project design-review.json is the score; a dated page review is a separate fallback number with its source. The repair loop keeps the project's floor instead of accepting 7.8 under an 8 gate.",
-        "Notifications collapse identical events inside 10 minutes into one row with an honest ×N; the phone sheet and PC center share the same dedupe and palette.",
+        "Notifications collapse identical events inside 10 minutes into one row with an honest \u00d7N; the phone sheet and PC center share the same dedupe and palette.",
         "57 hermetic suites green (including the new learning-loop and go-lane-fallback suites). Hygiene: tsc, lint, docs, privacy and audit. Limits are declared in HYGIENE.md, never hidden."
       ]
     },
     {
       "version": "0.0.99",
       "date": "2026-11-24",
-      "title": "Hygiene total — zero errors + the interactive preview and the phone",
+      "title": "Hygiene total \u2014 zero errors + the interactive preview and the phone",
       "highlights": [
         "Live preview is interactive again: Electron renders a <webview> at the REAL origin (127.0.0.1/LAN), so the project cookies and localStorage survive; the 127.0.0.2 alias (logged-out mirror) is retired.",
-        "The hop SSE replay is ignored until stream_ready; a landed part is offered (\"part ready · refresh\") and auto-follow waits 15s of idle. The probe no longer re-renders on latency jitter. Device presets, fullscreen and a wrapping toolbar cover phone/tablet/PC.",
+        "The hop SSE replay is ignored until stream_ready; a landed part is offered (\"part ready \u00b7 refresh\") and auto-follow waits 15s of idle. The probe no longer re-renders on latency jitter. Device presets, fullscreen and a wrapping toolbar cover phone/tablet/PC.",
         "The phone sends x-olympus-language, merges the god text parts (a log can no longer replace the answer), streams the reply, stops on demand, primes audio on the first gesture, auto-enables performance mode on low-end hardware, and its preview sheet reloads/marks a real app.",
-        "The pairing card reads a live phone heartbeat (connected · last seen) and a server-lifetime supervisor restarts the desired Cloudflare tunnel after a crash or wake. The LAN origin makes the shell usable from another PC.",
+        "The pairing card reads a live phone heartbeat (connected \u00b7 last seen) and a server-lifetime supervisor restarts the desired Cloudflare tunnel after a crash or wake. The LAN origin makes the shell usable from another PC.",
         "Performance: the hop-event JSONL is parsed once per file change per process (shared cache), mobile polling is 10s/20s with state-equality bailouts, and the boot gate caps its data wait at 2.5s and preloads the first frames.",
         "npm run hygiene is the gate of record: tsc, lint, docs, privacy, suite manifest and audit-high all pass; add --battery for the 55 hermetic suites. HYGIENE.md declares every remaining limit.",
         "The 0.0.98 preview releases are retired from Releases (tags kept); v0.0.98 is the base and v0.0.99 is the current stable. No external projects were created; AIME remains the active development lane."
@@ -802,19 +816,19 @@
     {
       "version": "0.0.98",
       "date": "2026-11-21",
-      "title": "The walk waits, recovers and reports — and the Logs tell the truth",
+      "title": "The walk waits, recovers and reports \u2014 and the Logs tell the truth",
       "highlights": [
-        "The GO 5-hour limit is now a WAIT, not an unknown stop: provider.go-limit/quota maps to provider-quota, the walk pauses and resumes at the console reset. The old overnight park (21:31 → 06:25) can no longer burn a night.",
+        "The GO 5-hour limit is now a WAIT, not an unknown stop: provider.go-limit/quota maps to provider-quota, the walk pauses and resumes at the console reset. The old overnight park (21:31 \u2192 06:25) can no longer burn a night.",
         "A blocked design gate recovers its quarantined dependencies (the real QA parks), not the gate. The end-of-walk report is deterministic and always written; the digest now counts the hop state (6/10, not 4/10).",
         "Apollo's chat gets a durable campaign reporter: hop green/parked, quota wait and the final report are in the inbox, so a detached walk still speaks after a reload.",
-        "New Logs workspace: Visão geral, Hops, Walks, Models and Economy, with full hop/walk detail — god, build, model, declared abilities, artifacts, checks, park, recovery, resonance, tokens, step cost/list/invoice.",
+        "New Logs workspace: Vis\u00e3o geral, Hops, Walks, Models and Economy, with full hop/walk detail \u2014 god, build, model, declared abilities, artifacts, checks, park, recovery, resonance, tokens, step cost/list/invoice.",
         "The terminal header now carries the GO limit meter: 5h by default, one button toggles weekly/monthly; stale anchor and quota-hit are labelled. The meter reads the console anchor only (no 57k ledger scan).",
         "Hibernation now opts the active lane in and starts the detached walk, so the night contract survives the renderer being destroyed.",
         "The qwen3.7-plus guard and the exact console windows from v0.0.97 remain. OpenCode v2 2.3.2 remains the latest npm release and gate-approved.",
-        "The task sheet now shows the build's own loadout (skills/MCPs/demigods even when the hop declares none), lane health, live tool counts, the last park/recovery and the settled output tail — no more 0/0 with no explanation.",
+        "The task sheet now shows the build's own loadout (skills/MCPs/demigods even when the hop declares none), lane health, live tool counts, the last park/recovery and the settled output tail \u2014 no more 0/0 with no explanation.",
         "Learning notifications are live and clickable: the box shows the teaching, measured confidence/samples and exactly how far it is from the 85% short-circuit gate, with the last outcomes.",
         "Callimachus gets a brain-health card (seed/empirical, average confidence, short-circuit rate, the 85% gate) and a 'curar agora' action; his reference shelf now includes the vault knowledge docs.",
-        "Pattern Studio: moving the pointer attracts the particle field, clicking the background pulses it, and clicking a thought opens its analysis box (what it is, connections, associated learning) — the learning rows open the same detail.",
+        "Pattern Studio: moving the pointer attracts the particle field, clicking the background pulses it, and clicking a thought opens its analysis box (what it is, connections, associated learning) \u2014 the learning rows open the same detail.",
         "Boot: one full-screen loader loops until every mounted panel is loadable, instead of a stack of per-panel loaders; the brain's focus card no longer covers the live logo.",
         "The Logs hop detail now shows the output tail and falls back to the frozen plan for historical hop definitions; the hop table is a responsive two-line list with cost visible."
       ]
@@ -822,10 +836,10 @@
     {
       "version": "0.0.97",
       "date": "2026-11-21",
-      "title": "The GO console is the anchor — no more stale burn",
+      "title": "The GO console is the anchor \u2014 no more stale burn",
       "highlights": [
         "The logged-in OpenCode GO console is already an OLYMPUS frame; every 30s it is parsed (monthly / rolling / weekly + reset) and posted as the anchor, source browser. The app graph follows 46% / 100% / 52% with no manual copy.",
-        "A console anchor older than 5 minutes PAUSES upgrades. Rolling ≥65% steps down, ≥80% enforces Reserve, and 100% is a quota-hit: the walker parks with the console reset time and Burn/Pace are disabled.",
+        "A console anchor older than 5 minutes PAUSES upgrades. Rolling \u226565% steps down, \u226580% enforces Reserve, and 100% is a quota-hit: the walker parks with the console reset time and Burn/Pace are disabled.",
         "The burn panel shows the console anchor age, the rolling number, the stale/quota banners and the resume time; off/reserve remain available.",
         "The interactive chat now pins the session model to the current god's model every message. The unverified GO qwen3.7-plus lane falls back to verified DeepSeek, so a qwen turn can no longer leave Apollo riding the same dead lane.",
         "Verified live: the console frame auto-synced 46% monthly / 100% rolling / 52% weekly and the quota guard parked the walk; after the rolling window reset the frame reported 0% rolling, then 47% monthly / 1% rolling / 52% weekly as the first post-reset turn landed, and the guard released. The qwen guard maps to opencode-go/deepseek-v4.1-flash.",
@@ -839,13 +853,13 @@
       "highlights": [
         "X now quits by default; hibernate is explicit (tray, lock, or the close-to-hibernate preference). A real quit stops the preview/MCP fleet instead of leaving it in the app cgroup.",
         "Hibernate waits for a streaming chat turn, keeps a preview only when a live hop needs it, records the servers it stops, and the wake restores them automatically.",
-        "The hibernation HUD has a collapse button: 420×720 → 340×190 (campaign, GO month, in-flight hop only); expand restores the full widget.",
+        "The hibernation HUD has a collapse button: 420\u00d7720 \u2192 340\u00d7190 (campaign, GO month, in-flight hop only); expand restores the full widget.",
         "The GO graph uses the console anchor (monthly/5h/weekly) plus the local delta; the weekly window resets Monday 00:00 UTC. The measured 25.1% / 50.1% matches the console's 25% / on-pace-50%.",
         "Smart burn chooses a GO-only roster at the next hop/message (Kimi K3, Kimi K2.7 Code, DeepSeek 1017, Qwen3.7 Plus, MiniMax M3). Claude Opus/Sonnet are Zen models, not in the GO catalog; the screen says so instead of guessing.",
         "The burn toggle never rewrites opencode.json and never cuts a live turn; it applies at the hop/message boundary and diversifies top lanes so one per-model cap cannot carry all ten gods.",
         "OpenCode v2 2.3.2 remains the latest npm release and is gate-approved; the patch-notes screen checks the live latest on every open.",
         "A tag-icon/logo audit and a 24px vector brief are in docs/design/TAG-ICON-BRIEF.md; the 16px marks are hand-authored, not model-generated.",
-        "Wake ignores ERR_ABORTED (the splash → APP_URL navigation) instead of entering a reload loop; the preview restore probes and retries until verified.",
+        "Wake ignores ERR_ABORTED (the splash \u2192 APP_URL navigation) instead of entering a reload loop; the preview restore probes and retries until verified.",
         "Max Quality / strategy apply resolves the real app root in standalone (not .next/standalone); the L4 probe falls back to the package binary. Verified ok:true."
       ]
     },
@@ -878,7 +892,7 @@
       "date": "2026-11-15",
       "title": "Performance: the preview gets its own renderer",
       "highlights": [
-        "Electron runs the live preview as an OOPIF on 127.0.0.2; AIME measured parent 54 → 60 FPS and iframe 52 → 60 FPS.",
+        "Electron runs the live preview as an OOPIF on 127.0.0.2; AIME measured parent 54 \u2192 60 FPS and iframe 52 \u2192 60 FPS.",
         "GPU is on by default; a persisted software-rendering marker was retired.",
         "Progressive boot waits for the shell, not nine panel endpoints; heavy panes show their own branded loaders."
       ]

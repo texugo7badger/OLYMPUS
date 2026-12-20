@@ -3,7 +3,7 @@
  * audit-closure.test.mjs — v0.1.51.
  *
  * Closes the independent-audit findings on v0.1.49/v0.1.50:
- *   - LOW-01: menu-audit counts come from the deduped map (11+12+1=24);
+ *   - LOW-01: menu-audit counts come from the deduped map (v0.1.60: 11 guide + 11 panes + 1 modal = 23);
  *   - win32 directory-fsync guard + fail-closed lock path documented;
  *   - every burn-guard mutation is locked; no direct writeFileSync there;
  *   - router preview + odometer routes use requireReadAuth; local bind is
@@ -32,9 +32,9 @@ const rawAudit = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'men
 const audit = JSON.parse(rawAudit);
 const c = audit.counts || {};
 const manifest = JSON.parse(read('scripts/f0-menu-manifest.json'));
-expect('A-1: menu-audit counts come from the deduped map: 11 guide + 12 panes + 1 modal = 24 = manifest',
-  audit.ok === true && c.guide_views === 11 && c.app_panes === 12 && c.app_modals === 1 && c.manifest_items === 24
-  && c.guide_views + c.app_panes + c.app_modals === c.manifest_items && (manifest.items || []).length === 24,
+expect('A-1: menu-audit counts come from the deduped map: 11 guide + 11 panes + 1 modal = 23 = manifest',
+  audit.ok === true && c.guide_views === 11 && c.app_panes === 11 && c.app_modals === 1 && c.manifest_items === 23
+  && c.guide_views + c.app_panes + c.app_modals === c.manifest_items && (manifest.items || []).length === 23,
   JSON.stringify(c));
 const menuSrc = read('scripts/menu-audit.mjs');
 expect('A-2: menu-audit derives counts from actualMap and fails on sum mismatch', /countBy\('guide', 'view'\)/.test(menuSrc) && /countBy\('app', 'pane'\)/.test(menuSrc) && /countBy\('app', 'modal'\)/.test(menuSrc) && /count mismatch:/.test(menuSrc), 'count derivation missing');

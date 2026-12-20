@@ -70,13 +70,13 @@ async function describe(slug: string, host: string | null, allowAutoTunnel = tru
   // probe under load. One bounded retry keeps the phone's preview from
   // flashing "not running" on a server that is alive (the probe evidence is
   // still required; a dead port fails both).
-  let probe: Awaited<ReturnType<typeof probeDevServer>> = port
-    ? await probeDevServer(port)
-    : { running: false, host: null, url: '', responseTimeMs: 0 };
-  if (port && !probe.running) {
-    await new Promise((r) => setTimeout(r, 250));
-    probe = await probeDevServer(port, 2500);
-  }
+  // v0.1.60 — reuse the manager's probe when it is running; otherwise one
+  // short bounded probe (no 2.5s retry stack on every phone/window poll).
+  let probe: Awaited<ReturnType<typeof probeDevServer>> = status?.running && status.url
+    ? { running: true, host: status.host ?? null, url: status.url, responseTimeMs: status.responseTimeMs ?? 0 }
+    : port
+      ? await probeDevServer(port, 800)
+      : { running: false, host: null, url: '', responseTimeMs: 0 };
   const running = Boolean(probe.running || status?.running);
   const tunnel = port ? previewTunnelStatus(port) : null;
 

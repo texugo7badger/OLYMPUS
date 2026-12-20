@@ -18,7 +18,6 @@ import { useEffect, useState } from 'react';
 import { DollarSign } from 'lucide-react';
 import { useLanguage, t } from '@/lib/i18n';
 import { useOlympus } from '@/lib/olympus-store';
-import { useActiveStrategy } from '@/lib/active-strategy';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import { cn } from '@/lib/utils';
 
@@ -43,9 +42,7 @@ export default function StatusCostChip({
 }) {
   const language = useLanguage();
   const docVisible = useDocVisible();
-  const setSettingsOpen = useOlympus((s) => s.setSettingsOpen);
-  const setLeftPane = useOlympus((s) => s.setLeftPane);
-  const strategy = useActiveStrategy();
+  const setSurface = useOlympus((s) => s.setSurface);
   const [cost, setCost] = useState<CostSummary | null>(null);
 
   useEffect(() => {
@@ -65,10 +62,7 @@ export default function StatusCostChip({
   const step = Number(cost?.totalSpendRealUsd) || 0;
   const list = Number(cost?.totalSpendEstimatedUsd) || 0;
   const hasData = (Number(cost?.totalReqs) || 0) > 0;
-  const strategyText = strategy.id ? strategy.label : '—';
-
   const tip = [
-    `${t('cost.strategy', language)}: ${strategyText}`,
     `${t('cost.stepCost', language)}: ${usd(step)}`,
     `${t('cost.listValue', language)}: ${usd(list)}`,
     t('cost.invoiceUnknown', language),
@@ -78,11 +72,8 @@ export default function StatusCostChip({
     <button
       type="button"
       data-testid="status-cost-chip"
-      onClick={() => {
-        setSettingsOpen(true);
-        setLeftPane('provider-settings');
-      }}
-      aria-label={`${t('cost.title', language)}: ${strategyText} · ${usd(step)} / ${usd(list)}`}
+      onClick={() => setSurface('cost')}
+      aria-label={`${t('cost.title', language)}: ${usd(step)} / ${usd(list)}`}
       data-tip={tip}
       className={cn(
         'flex h-5 shrink-0 items-center gap-1 rounded px-1.5 font-mono text-[9px] transition-colors hover:bg-olympus-gold/10',
@@ -97,8 +88,6 @@ export default function StatusCostChip({
             <>{usd(step)}<span className="text-olympus-text-dim"> / </span>{usd(list)}</>
           ) : (
             <>
-              <span className="text-olympus-gold">{strategyText}</span>
-              <span className="text-olympus-text-dim"> · </span>
               {usd(step)}<span className="text-olympus-text-dim"> {t('cost.stepCost', language)} / </span>{usd(list)}<span className="text-olympus-text-dim"> {t('cost.listValue', language)}</span>
             </>
           )}

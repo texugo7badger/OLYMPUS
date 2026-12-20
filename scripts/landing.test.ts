@@ -85,7 +85,7 @@ assert.ok(out.includes(android.url) && out.includes(android.sha256) && out.inclu
 assert.equal(out.includes('/qr.js'), false, 'no public QR script shipped');
 assert.equal(fs.existsSync(path.join(ROOT, 'dist-site/qr.js')), false, 'qr.js not copied to dist-site');
 assert.ok(out.includes('id="continue-btn"') && out.includes('id="explore"'), 'unfold section shipped');
-assert.match(out, /<li><b>v0\.1\.60<\/b>/, 'next versions list injected from guide roadmap');
+assert.match(out, /<li><b>v0\.1\.61<\/b>/, 'next versions list injected from guide roadmap');
 assert.match(out, /<li><b>v0\.1\.64<\/b>/, 'S10 v0.1.64 roadmap row injected');
 assert.ok(fs.existsSync(path.join(ROOT, 'dist-site/mission/index.html')), 'mission copied');
 

@@ -153,8 +153,13 @@ expect('SUB-1: Go parser maps rate-limited rolling to 100% used, weekly/monthly 
 expect('SUB-2: ChatGPT parser names windows by length, keeps plan, credits and remaining', gptParsed.plan === 'plus' && gptParsed.windows.length === 2 && gptParsed.windows[0].usedPct === 100 && gptParsed.windows[1].usedPct === 16 && gptParsed.credits?.balance === 0 && gptParsed.resetCredits === 0 && gptParsed.status === 'rate-limited', JSON.stringify(gptParsed));
 const prevGoKey = process.env.OPENCODE_GO_API_KEY;
 const prevGptToken = process.env.CHATGPT_ACCESS_TOKEN;
+const prevCreds = process.env.OPENCODE_CREDENTIALS_CONTENT;
+const prevAuthContent = process.env.OPENCODE_AUTH_CONTENT;
 process.env.OPENCODE_GO_API_KEY = 'test-go-secret';
 process.env.CHATGPT_ACCESS_TOKEN = 'test-gpt-secret';
+// Hermetic: ignore the host's OpenCode v2 DB / auth.json (real connections).
+process.env.OPENCODE_CREDENTIALS_CONTENT = '{}';
+process.env.OPENCODE_AUTH_CONTENT = '{}';
 subs.resetSubscriptionCache();
 const seenAuth = [];
 const mockFetch = async (url, init) => {
@@ -169,6 +174,8 @@ try { snap = await subs.getSubscriptionSnapshot({ now: T0, force: true, fetchImp
 finally {
   if (prevGoKey === undefined) delete process.env.OPENCODE_GO_API_KEY; else process.env.OPENCODE_GO_API_KEY = prevGoKey;
   if (prevGptToken === undefined) delete process.env.CHATGPT_ACCESS_TOKEN; else process.env.CHATGPT_ACCESS_TOKEN = prevGptToken;
+  if (prevCreds === undefined) delete process.env.OPENCODE_CREDENTIALS_CONTENT; else process.env.OPENCODE_CREDENTIALS_CONTENT = prevCreds;
+  if (prevAuthContent === undefined) delete process.env.OPENCODE_AUTH_CONTENT; else process.env.OPENCODE_AUTH_CONTENT = prevAuthContent;
   subs.resetSubscriptionCache();
 }
 const snapText = JSON.stringify(snap);

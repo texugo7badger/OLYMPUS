@@ -275,22 +275,17 @@ function MarketStage() {
   const language = useLanguage();
   const setSurface = useOlympus(s => s.setSurface);
   const setLeftPane = useOlympus(s => s.setLeftPane);
-  const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
-  const addCustomScreen = useOlympus(s => s.addCustomScreen);
   const cards = [
-    { id: 'browser', icon: Globe2, label: 'Navegador OLYMPUS', action: () => addCustomScreen('browser') },
     { id: 'mcp-config', icon: Plug, label: t('market.mcp', language), action: () => setLeftPane('mcp-config') },
     { id: 'skills', icon: BookOpen, label: t('market.skills', language), action: () => setSurface('skills') },
-    { id: 'builds', icon: Gem, label: t('market.builds', language), action: () => setSurface('builds') },
     { id: 'references', icon: Lightbulb, label: t('nav.references', language), action: () => setLeftPane('references') },
     { id: 'craft-apps', icon: Boxes, label: t('nav.craft', language), action: () => setLeftPane('craft-apps') },
-    { id: 'settings', icon: Settings, label: t('nav.settings', language), action: () => setSettingsOpen(true) },
   ];
   return (
     <StageBox>
       <StageHeader icon={Store} title={t('market.title', language)} meta={t('market.hint', language)} />
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2">
           {cards.map(card => {
             const Icon = card.icon;
             return (
@@ -298,7 +293,7 @@ function MarketStage() {
                 key={card.id}
                 type="button"
                 onClick={card.action}
-                className="group flex min-h-24 flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
+                className="group flex min-h-24 flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/30 hover:bg-olympus-card/50"
               >
                 <Icon size={18} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
                 <span className="mt-3 text-[11px] font-mono text-olympus-text">{card.label}</span>
@@ -306,19 +301,10 @@ function MarketStage() {
             );
           })}
         </div>
-        <div className="mt-3">
-          <div className="mb-1.5 flex items-center gap-2 text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">
-            <Globe2 size={11} className="text-olympus-gold" /> Box do navegador · DuckDuckGo AI · Mission · AdBlock ON
-          </div>
-          <MarketBrowser />
-        </div>
       </div>
     </StageBox>
   );
 }
-
-const MarketBrowser = dynamic(() => import('./browser-box'), { ssr: false, loading: () => <div className="h-[420px]" /> });
-
 
 type SkillRow = { name: string; description: string; dir: string; nested?: string };
 

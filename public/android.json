@@ -1,14 +1,14 @@
 {
-  "version": "0.1.59",
-  "tag": "v0.1.59",
-  "date": "2026-12-19",
+  "version": "0.1.60",
+  "tag": "v0.1.60",
+  "date": "2026-12-20",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.1.59-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.59/OLYMPUS-0.1.59-android.apk",
+  "asset": "OLYMPUS-0.1.60-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.60/OLYMPUS-0.1.60-android.apk",
   "size": 45594,
-  "sha256": "a6ec3f1e7bfa67fb0365a36022b81a4b6c53f968225271f6cde7c6145d79fc69",
+  "sha256": "521ef6ed5b11b5cbf69d37f069feaa687888588320344df0a0b90aa77d956411",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "Android 34 emulator (google_apis x86_64, KVM): adb install, setup screen en/pt-BR/ar + dark/light captured; physical-device pairing pending"
+  "deviceTest": "Android 34 emulator (google_apis x86_64, KVM) setup screen en/pt-BR/ar + dark/light verified on 0.1.59 (setup unchanged in 0.1.60); physical-device pairing pending"
 }

@@ -17,7 +17,7 @@ import { useOlympus, type SurfaceId, type CustomScreenKind } from '@/lib/olympus
 import { useLanguage, t } from '@/lib/i18n';
 import {
   BarChart3, Brain, DollarSign, Eye, History, ScrollText, Boxes,
-  Lightbulb, SlidersHorizontal, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
+  Lightbulb, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
   Plus, Columns2, LayoutDashboard, X, Globe2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -30,7 +30,6 @@ export const SECONDARY = [
   { id: 'logs', icon: ScrollText, key: 'nav.logs' },
   { id: 'craft-apps', icon: Boxes, key: 'nav.craft' },
   { id: 'references', icon: Lightbulb, key: 'nav.references' },
-  { id: 'provider-settings', icon: SlidersHorizontal, key: 'nav.strategy' },
   { id: 'mcp-config', icon: Plug, key: 'nav.mcp' },
 ] as const;
 

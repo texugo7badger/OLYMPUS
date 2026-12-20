@@ -238,7 +238,6 @@ const CustomFrames = dynamic(() => import('@/components/olympus/custom-frames'),
 const LogsDashboard = dynamic(() => import('@/components/olympus/logs-dashboard'), { ssr: false, loading: () => <PanelLoading label="Logs" /> });
 const ShortcutsOverlay = dynamic(() => import('@/components/olympus/shortcuts-overlay'), { ssr: false, loading: () => null });
 const TimeSlider = dynamic(() => import('@/components/olympus/time-slider'), { ssr: false, loading: () => null });
-const ProviderSettings = dynamic(() => import('@/components/olympus/provider-settings'), { ssr: false, loading: () => <PanelLoading label="ProviderSettings" /> });
 const MCPConfigPanel = dynamic(() => import('@/components/olympus/mcp-config-panel'), { ssr: false, loading: () => <PanelLoading label="MCPConfigPanel" /> });
 const SettingsDialog = dynamic(() => import('@/components/olympus/settings-dialog'), { ssr: false, loading: () => null });
 const NewProjectDialog = dynamic(() => import('@/components/olympus/new-project-dialog'), { ssr: false, loading: () => null });
@@ -362,7 +361,6 @@ function SecondaryStage({ leftPane, craftAppFocus, health, active, projectSlug }
         {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={projectSlug} /></ChunkErrorBoundary>}
         {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={projectSlug} /></ChunkErrorBoundary>}
         {leftPane === 'god-detail' && <ChunkErrorBoundary><GodDetail /></ChunkErrorBoundary>}
-        {leftPane === 'provider-settings' && <ChunkErrorBoundary><ProviderSettings /></ChunkErrorBoundary>}
         {leftPane === 'mcp-config' && <ChunkErrorBoundary><MCPConfigPanel /></ChunkErrorBoundary>}
         {leftPane === 'god-intelligence' && <ChunkErrorBoundary><GodIntelligenceDashboard health={health} /></ChunkErrorBoundary>}
         {leftPane === 'brain' && <ChunkErrorBoundary><BrainGraph3D /></ChunkErrorBoundary>}
@@ -512,7 +510,6 @@ export default function OlympusWorkspace() {
     // then a render, not a network wait.
     setTimeout(() => {
       void import('@/components/olympus/cost-dashboard').catch(() => null);
-      void import('@/components/olympus/provider-settings').catch(() => null);
     }, 1200);
   }, []);
 

@@ -25,7 +25,11 @@ export async function GET(req: NextRequest) {
   if (manager?.running && manager.port) port = manager.port;
   // #102: the dual-stack probe — 127.0.0.1 AND ::1 in parallel; the response
   // url is the REACHABLE url (bracketed for IPv6), not a computed guess.
-  const probe = await probeDevServer(port, 1500);
+  // v0.1.60 — reuse the manager's probe when it is running (avoid double
+  // 1.5s probes every poll) and keep the fallback probe short.
+  const probe = manager?.running && manager.url
+    ? { running: true, host: manager.host ?? null, url: manager.url, responseTimeMs: manager.responseTimeMs ?? 0 }
+    : await probeDevServer(port, 800);
   // #103: the note/lane reconciliation — the path consumers should show (the
   // lane-aware truth), with the staleness surfaced, never silently clobbered.
   const reconciled = slug ? reconcileProjectPath(slug) : null;

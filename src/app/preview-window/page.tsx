@@ -84,15 +84,22 @@ export default function PreviewWindowPage() {
   useEffect(() => {
     if (!slug) return;
     let cancelled = false;
+    let inFlight = false;
     const load = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const r = await fetch(`/api/olympus/projects/preview?slug=${encodeURIComponent(slug)}`, { cache: 'no-store' });
         const d = await r.json();
-        if (!cancelled) { setState(d); setError(d?.ok === false ? (d.error || 'preview unavailable') : null); }
+        if (!cancelled) {
+          setState((prev) => (prev && JSON.stringify(prev) === JSON.stringify(d) ? prev : d));
+          setError(d?.ok === false ? (d.error || 'preview unavailable') : null);
+        }
       } catch (e: any) { if (!cancelled) setError(e?.message || String(e)); }
+      finally { inFlight = false; }
     };
     void load();
-    const iv = setInterval(() => { void load(); }, 3_000);
+    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 5_000);
     return () => { cancelled = true; clearInterval(iv); };
   }, [slug, retry]);
 
