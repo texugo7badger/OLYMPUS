@@ -1794,6 +1794,18 @@
     "ko": { ex_12p: "v0.1.88은 커뮤니티 교환을 추가합니다: 비밀 정보를 거부하는 암호화 캡슐, 검토 격리, 승인 후 가져오기." },
   };
   Object.keys(V0188).forEach(function(l){ if(I[l]) Object.keys(V0188[l]).forEach(function(k){ I[l][k]=V0188[l][k]; }); });
+  var V0190 = {
+    "en": { ex_12p: "v0.1.90 adds Callimachus composite score, daily discovery, post-canary quick-circuits, benchmark intake and a price ledger." },
+    "pt": { ex_12p: "A v0.1.90 adiciona o score composto do Callimachus, descoberta diária, quick-circuits pós-canário, ingestão de benchmarks e livro de preços." },
+    "es": { ex_12p: "v0.1.90 añade la puntuación compuesta de Calímaco, descubrimiento diario, quick-circuits poscanario, ingesta de benchmarks y libro de precios." },
+    "fr": { ex_12p: "v0.1.90 ajoute le score composite de Callimaque, la découverte quotidienne, les quick-circuits post-canari, l'ingestion de benchmarks et le registre des prix." },
+    "de": { ex_12p: "v0.1.90 ergänzt Callimachus' Gesamtwert, tägliche Entdeckung, Post-Canary-Quick-Circuits, Benchmark-Aufnahme und Preisregister." },
+    "ja": { ex_12p: "v0.1.90 は Callimachus の総合スコア、日次ディスカバリー、カナリア後のクイックサーキット、ベンチマーク取り込み、価格台帳を追加。" },
+    "zh": { ex_12p: "v0.1.90 增加 Callimachus 综合评分、每日发现、金丝雀后快速回路、基准入库与价格账本。" },
+    "ar": { ex_12p: "يضيف v0.1.90 درجة Callimachus المركبة، الاكتشاف اليومي، الدوائر السريعة بعد الكاناري، إدخال المعايير وسجل الأسعار." },
+    "ko": { ex_12p: "v0.1.90은 Callimachus 종합 점수, 일일 발견, 카나리 이후 퀵 서킷, 벤치마크 수집, 가격 원장을 추가합니다." },
+  };
+  Object.keys(V0190).forEach(function(l){ if(I[l]) Object.keys(V0190[l]).forEach(function(k){ I[l][k]=V0190[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

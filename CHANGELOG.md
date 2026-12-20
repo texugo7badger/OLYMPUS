@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.90] — 2026-12-20
+
+- **Composite score (`src/lib/callimachus-2026.ts`):** one 0..100 score per lane/artifact combining quality (50%), cost (20%), latency (15%) and success rate (15%), with configurable cost/latency ceilings and bands (excellent/good/fair/poor).
+- **Daily discovery:** one deterministic pick per UTC day from the candidate pool (same date + pool always yields the same pick); discoveries stay quarantined until approved.
+- **Post-canary quick-circuits:** only open when the canary status is `passed` AND evidence reaches ≥5 samples and ≥0.85 confidence.
+- **Benchmark intake:** opt-in rows require god, model, outcome (pass/fail/parked), non-negative duration/tokens, an http(s) provenance URL and the `MEASURED` tag; rows are normalized before intake.
+- **Price ledger:** per-1M-token entries require provenance, checkedAt (not in the future), confidence, TTL and non-negative prices; the ledger computes a 3:1 blended price, flags stale entries and sorts fresh/cheap first.
+- **API (`/api/olympus/callimachus/score`):** read-auth config; write-auth `composite`, `discovery`, `quick-circuit`, `benchmark`, `price` and `ledger` — pure validation, no I/O.
+- **Evidence:** new `scripts/v0190-features.test.mjs` (8 checks); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.88] — 2026-12-20
 
 - **Encrypted capsules (`src/lib/community-exchange.ts`):** portable sealed units of curated knowledge (instinct, skill, knowledge doc or benchmark summary) encrypted with AES-256-GCM and a scrypt-derived key; the envelope carries schema, id, payload checksum, pseudonymous author, provenance URL, license and tags. Nothing is published automatically.

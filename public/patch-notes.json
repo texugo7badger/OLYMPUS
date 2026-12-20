@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:32:20.909Z",
-  "current": "0.1.88",
+  "updatedAt": "2026-12-20T21:33:55.768Z",
+  "current": "0.1.90",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.90",
+      "date": "2026-12-20",
+      "title": "Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger",
+      "highlights": [
+        "Callimachus composite score (quality 50%, cost 20%, latency 15%, success 15%).",
+        "Deterministic daily discovery in quarantine; quick-circuits only after a passed canary with ≥5 samples and ≥0.85 confidence.",
+        "Validated opt-in benchmark intake (MEASURED + provenance) and a price ledger with blended cost and staleness."
+      ]
+    },
     {
       "version": "0.1.88",
       "date": "2026-12-20",

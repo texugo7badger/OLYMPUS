@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.88",
-    "tag": "v0.1.88",
+    "version": "0.1.90",
+    "tag": "v0.1.90",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T21:32:20.913Z",
+    "releasedAt": "2026-12-20T21:33:55.771Z",
     "commit": "ad2420ad",
-    "note": "Community exchange: encrypted capsules with secret refusal, review quarantine and approved import. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.90",
+      "tag": "v0.1.90",
+      "stable": true
+    },
+    {
       "version": "0.1.88",
       "tag": "v0.1.88",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.85",
