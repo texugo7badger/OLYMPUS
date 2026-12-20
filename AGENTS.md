@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.65 — Optional run ledger + free-lane telemetry behind a flag (default off): flag off leaves routing byte-identical to v0.1.60; explicit consent round-trip; allowlisted rows only.**
+> **v0.1.66 — Optional recommended isolation profiles (default off), inspired by ai-jail: visible permission policy for desktop and VPS, default-deny sensitive paths and commands, documented limits and a kill switch.**
 
 ## The pantheon
 

@@ -1140,6 +1140,18 @@
     "ko": { ex_12p: "v0.1.65는 플래그 뒤의 선택형 실행 원장과 무료 레인 텔레메트리를 추가합니다: 기본 꺼짐, 명시적 동의, 허용된 필드만, 꺼짐 상태에서는 라우팅이 동일합니다." },
   };
   Object.keys(V0165).forEach(function(l){ if(I[l]) Object.keys(V0165[l]).forEach(function(k){ I[l][k]=V0165[l][k]; }); });
+  var V0166 = {
+    "en": { ex_12p: "v0.1.66 adds optional recommended isolation profiles (default off) with a visible permission policy, documented limits and a kill switch — advisory, not an OS sandbox." },
+    "pt": { ex_12p: "A v0.1.66 adiciona perfis de isolamento recomendados opcionais (padrão desligado) com política visível, limites documentados e kill switch — consultivo, não sandbox de SO." },
+    "es": { ex_12p: "v0.1.66 añade perfiles de aislamiento recomendados opcionales (apagado por defecto) con política visible, límites documentados y kill switch — orientativo, no sandbox del SO." },
+    "fr": { ex_12p: "v0.1.66 ajoute des profils d'isolation recommandés optionnels (désactivés par défaut) avec politique visible, limites documentées et kill switch — indicatif, pas un bac à sable OS." },
+    "de": { ex_12p: "v0.1.66 ergänzt optionale empfohlene Isolationsprofile (standardmäßig aus) mit sichtbarer Richtlinie, dokumentierten Grenzen und Kill-Switch — beratend, keine OS-Sandbox." },
+    "ja": { ex_12p: "v0.1.66 は任意の推奨隔離プロファイル（既定オフ）を追加：可視ポリシー、文書化された限界、キルスイッチ — OS サンドボックスではありません。" },
+    "zh": { ex_12p: "v0.1.66 增加可选推荐隔离配置（默认关闭）：可见权限策略、已记录限制与紧急开关——属于建议策略，不是操作系统沙箱。" },
+    "ar": { ex_12p: "يضيف v0.1.66 ملفات تعريف عزل موصى بها اختياريًا (متوقفة افتراضيًا) بسياسة مرئية وحدود موثقة ومفتاح إيقاف — سياسة إرشادية لا صندوق رمل للنظام." },
+    "ko": { ex_12p: "v0.1.66은 선택형 권장 격리 프로필(기본 꺼짐)을 추가합니다: 가시적 권한 정책, 문서화된 한계, 킬 스위치 — OS 샌드박스가 아닌 권고 정책입니다." },
+  };
+  Object.keys(V0166).forEach(function(l){ if(I[l]) Object.keys(V0166[l]).forEach(function(k){ I[l][k]=V0166[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

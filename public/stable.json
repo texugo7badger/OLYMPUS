@@ -1,6 +1,6 @@
 {
-  "version": "0.1.65",
-  "tag": "v0.1.65",
+  "version": "0.1.66",
+  "tag": "v0.1.66",
   "stable": true,
   "tests": {
     "pass": 243,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 244
   },
-  "releasedAt": "2026-12-20T19:45:33.878Z",
+  "releasedAt": "2026-12-20T19:45:59.359Z",
   "commit": "68ec8a6a",
-  "note": "Optional run ledger + free-lane telemetry behind a flag (default off). Consent round-trip, sanitized bounded JSONL, byte-identical routing when off; kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "Optional recommended isolation profiles (default off) with visible policy, documented limits and kill switch. Advisory permission policy, not an OS sandbox; kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

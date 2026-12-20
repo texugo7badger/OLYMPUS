@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:45:33.875Z",
-  "current": "0.1.65",
+  "updatedAt": "2026-12-20T19:45:59.355Z",
+  "current": "0.1.66",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.66",
+      "date": "2026-12-20",
+      "title": "Optional recommended isolation profiles with visible policy and kill switch",
+      "highlights": [
+        "Optional recommended isolation profiles (desktop + VPS), default OFF, inspired by ai-jail.",
+        "Visible permission policy: default-deny sensitive paths/commands, allow lists and documented limits (advisory, not an OS sandbox).",
+        "Kill switch via env or API disables enforcement immediately; API is read/write auth gated with explicit confirm."
+      ]
+    },
     {
       "version": "0.1.65",
       "date": "2026-12-20",

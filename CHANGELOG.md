@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.66] — 2026-12-20
+
+- **Isolation profiles (`src/lib/isolation-profiles.ts`):** optional recommended profiles for desktop and VPS (inspired by ai-jail). Default OFF: with the profile disabled every action is allowed unchanged (`isolation-disabled-default-off`). When enabled, default-deny sensitive paths (`~/.ssh`, `~/.aws`, `~/.gnupg`, session token, `.env*`, `*.pem`, `*.key`, `/etc/shadow`, `/etc/sudoers`) and destructive commands (`rm -rf /`, `sudo`, `curl`, `chmod 777`, `git push --force`, `dd`, plus `apt`/`systemctl` on VPS), with allow lists and documented limits (advisory policy, not an OS sandbox).
+- **Kill switch:** `OLYMPUS_ISOLATION_KILL=1`, `OLYMPUS_ISOLATION=0`, or POST `action: 'kill'` disables enforcement immediately and is visible in the policy.
+- **API (`src/app/api/olympus/isolation/route.ts`):** GET is read-auth and returns both visible profiles + state + limits; POST is write-auth with `confirm: true` for enable/disable/kill, storing `~/.olympus/isolation.json` (0600).
+- **Evidence:** new `scripts/v0166-features.test.mjs`; docs/tsc green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.65] — 2026-12-20
 
 - **Optional run ledger (`src/lib/run-ledger.ts`):** schema `olympus.run-ledger/1`, disabled unless `OLYMPUS_RUN_LEDGER=1` (default OFF). Recording also requires an explicit consent record (`~/.olympus/run-ledger-consent.json`, 0600). With the flag off nothing is written and routing/budget modules never import the module, keeping routing byte-identical to v0.1.60.
