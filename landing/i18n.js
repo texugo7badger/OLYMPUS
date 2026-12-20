@@ -1758,6 +1758,18 @@
     "ko": { ex_12p: "v0.1.76은 Symphony 2026으로 Sprint 2를 마무리합니다: return_to(god, slice), 표면당 작성자 1명, 계층 리뷰, ≤2 사이클, 품질 상한 30%, 캐시 하한 89.7%." },
   };
   Object.keys(V0176).forEach(function(l){ if(I[l]) Object.keys(V0176[l]).forEach(function(k){ I[l][k]=V0176[l][k]; }); });
+  var V0180 = {
+    "en": { ex_12p: "v0.1.80 adds artifact dispatch with routed previews and the Blender/Godot/Playwright MCP canary (opt-in, off by default, kill switch)." },
+    "pt": { ex_12p: "A v0.1.80 adiciona despacho de artefatos com previews roteados e o canário MCP Blender/Godot/Playwright (opt-in, desligado por padrão, kill switch)." },
+    "es": { ex_12p: "v0.1.80 añade despacho de artefactos con vistas previas enrutadas y el canario MCP Blender/Godot/Playwright (opt-in, apagado por defecto, interruptor de apagado)." },
+    "fr": { ex_12p: "v0.1.80 ajoute la distribution d'artefacts avec aperçus routés et le canari MCP Blender/Godot/Playwright (opt-in, désactivé par défaut, coupe-circuit)." },
+    "de": { ex_12p: "v0.1.80 ergänzt Artefakt-Dispatch mit gerouteten Vorschauen und den MCP-Canary Blender/Godot/Playwright (Opt-in, standardmäßig aus, Kill-Switch)." },
+    "ja": { ex_12p: "v0.1.80 は成果物ディスパッチとルーティングプレビュー、Blender/Godot/Playwright MCP カナリア（任意・既定オフ・キルスイッチ）を追加。" },
+    "zh": { ex_12p: "v0.1.80 增加产物调度与路由预览，以及 Blender/Godot/Playwright MCP 金丝雀（需选择启用、默认关闭、带终止开关）。" },
+    "ar": { ex_12p: "يضيف v0.1.80 إرسال المخرجات مع معاينات موجّهة وكاناري MCP لـ Blender/Godot/Playwright (اختياري، معطّل افتراضيًا، بمفتاح إيقاف)." },
+    "ko": { ex_12p: "v0.1.80은 라우팅된 미리보기가 있는 산출물 디스패치와 Blender/Godot/Playwright MCP 카나리(선택, 기본 꺼짐, 킬 스위치)를 추가합니다." },
+  };
+  Object.keys(V0180).forEach(function(l){ if(I[l]) Object.keys(V0180[l]).forEach(function(k){ I[l][k]=V0180[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:22:04.636Z",
-  "current": "0.1.76",
+  "updatedAt": "2026-12-20T21:29:23.683Z",
+  "current": "0.1.80",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.80",
+      "date": "2026-12-20",
+      "title": "Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary",
+      "highlights": [
+        "Artifact dispatch classifies web/image/doc/3D/game/E2E and routes each to an isolated preview lane.",
+        "Blender, Godot and Playwright MCPs are canary: off by default, explicit consent (0600), kill switch.",
+        "Auth-gated API for route, consent and dispatch validation."
+      ]
+    },
     {
       "version": "0.1.76",
       "date": "2026-12-20",

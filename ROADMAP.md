@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.76** — Symphony 2026 closes Sprint 2: bounded return_to(god, slice) targeting one artifact slice, one writer per surface with explicit release, layered review (gates → rubric → judgment), at most 2 cycles per slice, judgment spend capped at 30% of the slice budget and a cache hit floor of 89.7%.
+**v0.1.80** — Every hop artifact is classified and routed to an isolated preview lane: web to Live Preview, images/docs to the inline viewer, and 3D/game/E2E to the opt-in Blender/Godot/Playwright MCP canary (off by default, consent stored 0600, kill switch).
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -48,7 +48,7 @@ the post-v0.1.0 community work.
 | v0.1.74 | S2 | UX refinement VII — Mobile companion: HTTPS-optional APK pairing, persistent PWA, Apollo-only web, one QR | Direct http(s) origin allowed outside tunnel · APK cleartext optional for paired origin · one-use #pair code · Keystore AES-GCM · localStorage persistence · Apollo-only web + APK god switching · QR note | E2/E4/mobile | measured |
 | v0.1.75 | S2 | Landing v4 + docs/screens/README/Mission | Hover/pointer unfold (no buttons) · 00 Install, 00 Connect, 01 Walk, 02 Pantheon, 03 Brain, 04 Mission, 04 Curation, 05 Mobile, 06 Receipts, 07 Features · latest-only download · APK-only mobile · 18 prints + tips · 9 languages incl. ko · docs/readmes/guide regenerated | E3/E4/i18n | measured |
 | v0.1.76 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review | Pure symphony-2026 module + auth-gated API · ≤2 cycles · quality cap 30% · cache ≥89.7% · 12 behavioural checks | E1/E2/E4 | measured |
-| v0.1.80 | S3 | artifact dispatch + routed previews + Blender/Godot/Playwright MCPs in canary — closes Sprint 3 | preview opens the delta on 5 surfaces · escape hatch and file fallback | E4/E3 | planned |
+| v0.1.80 | S2 | Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary | Pure artifact-dispatch module + auth-gated API · 5 lanes · canary MCPs default-off with consent + kill switch · 9 checks | E3/E4 | measured |
 | v0.1.85 | S3 | sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | round-trip verified before any discard · quota failure degrades to memory with a visible badge | E1/E2 | planned |
 | v0.1.88 | S3 | community exchange: encrypted capsules for benchmarks, instinct candidates and knowledge crystals | AES-256-GCM round-trip · tamper and wrong-passphrase rejected · imports land in quarantine, never execute | E2/E3/community | planned |
 | v0.1.90 | S3 | Callimachus + composite score + daily discovery + post-canary quick-circuits + benchmark intake + price ledger | 1 recommendation/week with evidence · privacy gate live · daily price provenance recorded | E3/E4/ports | planned |

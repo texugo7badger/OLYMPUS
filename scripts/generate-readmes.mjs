@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.76 — Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor`;
+const LATEST = `v0.1.80 — Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary`;
 
 const T = {
   en: {

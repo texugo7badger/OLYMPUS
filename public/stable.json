@@ -1,6 +1,6 @@
 {
-  "version": "0.1.76",
-  "tag": "v0.1.76",
+  "version": "0.1.80",
+  "tag": "v0.1.80",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-20T21:22:04.639Z",
+  "releasedAt": "2026-12-20T21:29:23.686Z",
   "commit": "ad2420ad",
-  "note": "Symphony 2026 closes Sprint 2: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap and 89.7% cache floor. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary (opt-in, default-off, kill switch). Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }
