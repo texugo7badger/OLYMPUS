@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:35:13.271Z",
-  "current": "0.1.95",
+  "updatedAt": "2026-12-20T21:36:32.665Z",
+  "current": "0.1.99",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.99",
+      "date": "2026-12-20",
+      "title": "Final calibration, pruning and feature freeze",
+      "highlights": [
+        "Feature freeze active before v0.2.0: only allowlisted change kinds pass; new/frozen surfaces refused.",
+        "Pruning protects kernel/gates/cost/quota/privacy/security/auth, converts unused default-on items to opt-in, never deletes.",
+        "Calibration orders lanes by composite score with stale prices excluded and derives quality/cost thresholds."
+      ]
+    },
     {
       "version": "0.1.95",
       "date": "2026-12-20",

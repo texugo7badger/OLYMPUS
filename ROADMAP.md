@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.95** — Experiment 2026 validates A/B/C/D+F runs against a fixed six-task set: every build must report every task with the MEASURED tag and provenance, per-build pass rate/cost/duration are summarized, and a deterministic baselineId plus task-set hash make published baselines comparable.
+**v0.1.99** — v0.1.99 freezes the surface list before v0.2.0: a freeze guard allows only bugfix/docs/tests/release-engineering/security/calibration changes and refuses new/frozen surfaces; pruning keeps protected areas and used items, turns unused default-on items into opt-in and only prunes unused opt-in items; calibration orders lanes by composite score with fresh prices only.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -53,7 +53,7 @@ the post-v0.1.0 community work.
 | v0.1.88 | S2 | Community exchange: encrypted capsules | Pure community-exchange module + auth-gated API · secret refusal · review quarantine · explicit approval import · 11 checks | E3/E4 | measured |
 | v0.1.90 | S2 | Callimachus: composite score + daily discovery + quick-circuits + benchmark intake + price ledger | Pure callimachus-2026 module + auth-gated API · composite weights 50/20/15/15 · daily discovery · quick-circuit floors · benchmark intake · price ledger · 8 checks | E1/E2/E4 | measured |
 | v0.1.95 | S2 | Experiment 2026: A/B/C/D+F fixed task set + published baseline | Pure experiment-2026 module + auth-gated API · 5 builds · 6 fixed tasks · deterministic baselineId · comparability verification · 9 checks | E1/E2/E4 | measured |
-| v0.1.99 | S4 | final calibration, pruning done, feature freeze | acceptance score green · 0 critical items open | E2/hygiene | planned |
+| v0.1.99 | S2 | Final calibration + pruning + feature freeze | Pure freeze-2026 module + auth-gated API · freeze guard allowlist · protected-area pruning · calibration with stale-price exclusion · 7 checks | E1/E2/E4 | measured |
 | v0.2.0 | S4 | release: annotated tag, changelog, regenerated docs, builds A–D with tested fallback, self-dev branch policy | all acceptances green · release published with approved push | all | planned |
 
 <!-- OLYMPUS:FORWARD:END -->

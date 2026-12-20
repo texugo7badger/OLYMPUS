@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.95 — Experiment 2026 validates A/B/C/D+F runs against a fixed six-task set: every build must report every task with the MEASURED tag and provenance, per-build pass rate/cost/duration are summarized, and a deterministic baselineId plus task-set hash make published baselines comparable.**
+> **v0.1.99 — v0.1.99 freezes the surface list before v0.2.0: a freeze guard allows only bugfix/docs/tests/release-engineering/security/calibration changes and refuses new/frozen surfaces; pruning keeps protected areas and used items, turns unused default-on items into opt-in and only prunes unused opt-in items; calibration orders lanes by composite score with fresh prices only.**
 
 ## The pantheon
 

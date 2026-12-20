@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.95 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.99 · README.fr.md</sub>
 
-> **v0.1.95 — Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline**
+> **v0.1.99 — Final calibration, pruning and feature freeze**
 >
 > [Ouvrir le guide vivant →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD est canonique et chaque nombre porte une étiquette. Le guide contient le le
 
 ## Dernière version
 
-**v0.1.95 — Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline**
+**v0.1.99 — Final calibration, pruning and feature freeze**
 
 **Modes :** ECO (par défaut) · BALANCED · BURN. BURN est explicite, limité à une session, gardé par `olympus.json` et ne contourne jamais les plafonds. L’installation propre fournit 0 MCP et 0 skill ; les outils sont opt-in paresseux depuis le Market.
 
