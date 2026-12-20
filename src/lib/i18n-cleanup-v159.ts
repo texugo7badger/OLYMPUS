@@ -1,3 +1,5 @@
+import { koDictFor } from './i18n-ko';
+
 /**
  * i18n-cleanup-v159.ts — v0.1.59: remaining hardcoded UI strings, 8 languages.
  * Rows are [en, pt-BR, es, fr, de, ja, zh, ar].
@@ -199,6 +201,49 @@ const ROWS: Record<string, Row> = {
   'craft.nativeBtn': ['native app', 'app nativo', 'app nativa', 'app native', 'native App', 'ネイティブアプリ', '原生应用', 'تطبيق أصلي'],
   'craft.details': ['details', 'detalhes', 'detalles', 'détails', 'Details', '詳細', '详情', 'تفاصيل'],
   'craft.detailsOf': ['Details of {name}', 'Detalhes de {name}', 'Detalles de {name}', 'Détails de {name}', 'Details zu {name}', '{name} の詳細', '{name} 的详情', 'تفاصيل {name}'],
+
+
+  // v0.1.61 — leaked Portuguese cleanup + Korean 9th language
+  'misc.archiveConfirm': ['Move to 09_Archive?', 'Mover para 09_Archive?', '¿Mover a 09_Archive?', 'Déplacer vers 09_Archive ?', 'In 09_Archive verschieben?', '09_Archive に移動しますか？', '移动到 09_Archive？', 'هل تريد النقل إلى 09_Archive؟'],
+  'misc.archivedToast': ['Project archived — files preserved in 09_Archive', 'Projeto arquivado — arquivos preservados em 09_Archive', 'Proyecto archivado — archivos conservados en 09_Archive', 'Projet archivé — fichiers conservés dans 09_Archive', 'Projekt archiviert — Dateien in 09_Archive erhalten', 'プロジェクトをアーカイブしました — ファイルは 09_Archive に保存されています', '项目已归档 — 文件保留在 09_Archive', 'تمت أرشفة المشروع — الملفات محفوظة في 09_Archive'],
+  'imm.canvasHint': ['move the mouse to attract · click the background for a pulse · click a thought to analyze', 'mova o mouse para atrair · clique no fundo para um pulso · clique em um pensamento para analisar', 'mueve el ratón para atraer · haz clic en el fondo para un pulso · haz clic en un pensamiento para analizar', 'déplacez la souris pour attirer · cliquez sur l\'arrière-plan pour une impulsion · cliquez sur une pensée pour analyser', 'Maus bewegen zum Anziehen · Hintergrund anklicken für einen Puls · Gedanke anklicken zur Analyse', 'マウスを動かして引き寄せる · 背景をクリックでパルス · 思考をクリックで分析', '移动鼠标吸引 · 点击背景触发脉冲 · 点击想法进行分析', 'حرّك الفأرة للجذب · انقر على الخلفية لإطلاق نبضة · انقر على فكرة لتحليلها'],
+  'imm.openTaskSheet': ['open task sheet', 'abrir ficha de tarefa', 'abrir hoja de tareas', 'ouvrir la fiche de tâche', 'Aufgabenblatt öffnen', 'タスクシートを開く', '打开任务表', 'افتح ورقة المهام'],
+  'logs.failedCheck': ['check that failed', 'verificação que falhou', 'comprobación fallida', 'vérification échouée', 'fehlgeschlagene Prüfung', '失敗したチェック', '检查失败', 'فحص فشل'],
+  'logs.quarantineTitle': ['Parks / quarantine', 'Parques / quarentena', 'Parqueos / cuarentena', 'Parcs / quarantaine', 'Parkplätze / Quarantäne', 'パーク / 隔離', '停放区 / 隔离区', 'المعلّقة / الحجر'],
+  'logs.noQuarantine': ['no quarantine', 'sem quarentena', 'sin cuarentena', 'aucune quarantaine', 'keine Quarantäne', '隔離なし', '无隔离项', 'لا يوجد حجر'],
+  'stage.expandScreen': ['Click to expand this screen; click again to split', 'Clique para expandir esta tela; clique novamente para dividir', 'Haz clic para expandir esta pantalla; haz clic de nuevo para dividir', 'Cliquez pour agrandir cet écran ; cliquez à nouveau pour scinder', 'Klicken, um diesen Bildschirm zu erweitern; erneut klicken zum Teilen', 'クリックでこの画面を拡大、もう一度クリックで分割', '点击展开此屏幕；再次点击拆分', 'انقر لتوسيع هذه الشاشة؛ انقر مجدداً للتقسيم'],
+  'stage.tabSplit': ['Tab: join or split the screen', 'Tab: juntar ou dividir a tela', 'Tab: unir o dividir la pantalla', 'Tab : rejoindre ou scinder l\'écran', 'Tab: Bildschirm zusammenführen oder teilen', 'Tab：画面を結合または分割', 'Tab：合并或拆分屏幕', 'Tab: دمج أو تقسيم الشاشة'],
+  'stage.tabSplitTitle': ['Tab: join/split (double-click restores)', 'Tab: juntar/dividir (duplo clique restaura)', 'Tab: unir/dividir (doble clic restaura)', 'Tab : rejoindre/scinder (double-clic pour restaurer)', 'Tab: zusammenführen/teilen (Doppelklick stellt wieder her)', 'Tab：結合/分割（ダブルクリックで復元）', 'Tab：合并/拆分（双击还原）', 'Tab: دمج/تقسيم (النقر المزدوج يستعيد)'],
+  'gla.title': ['Live activity', 'Atividade ao vivo', 'Actividad en vivo', 'Activité en direct', 'Live-Aktivität', 'ライブアクティビティ', '实时活动', 'النشاط المباشر'],
+  'gla.project': ['Project', 'Projeto', 'Proyecto', 'Projet', 'Projekt', 'プロジェクト', '项目', 'المشروع'],
+  'gla.global': ['Global', 'Global', 'Global', 'Global', 'Global', 'グローバル', '全局', 'عام'],
+  'gla.refreshAria': ['Refresh activity', 'Atualizar atividade', 'Actualizar actividad', 'Actualiser l\'activité', 'Aktivität aktualisieren', 'アクティビティを更新', '刷新活动', 'تحديث النشاط'],
+  'gla.projectScope': ['project {slug}', 'projeto {slug}', 'proyecto {slug}', 'projet {slug}', 'Projekt {slug}', 'プロジェクト {slug}', '项目 {slug}', 'المشروع {slug}'],
+  'gla.allProjects': ['all projects', 'todos os projetos', 'todos los proyectos', 'tous les projets', 'alle Projekte', 'すべてのプロジェクト', '所有项目', 'كل المشاريع'],
+  'gla.workingCount': ['{n} god(s) working', '{n} deus(es) trabalhando', '{n} dios(es) trabajando', '{n} dieu(x) au travail', '{n} Gott/Götter arbeiten', '作業中の神 {n} 体', '{n} 位神工作中', '{n} من الآلهة يعملون'],
+  'gla.measuredTokens': ['measured tokens (all): {n}', 'tokens medidos (todos): {n}', 'tokens medidos (todos): {n}', 'jetons mesurés (tous) : {n}', 'gemessene Tokens (gesamt): {n}', '計測トークン（全体）：{n}', '已计量 token（全部）：{n}', 'الرموز المقيسة (الكل): {n}'],
+  'gla.noActivity': ['No activity recorded for this god in this scope.', 'Nenhuma atividade registrada para este deus neste escopo.', 'No hay actividad registrada para este dios en este ámbito.', 'Aucune activité enregistrée pour ce dieu dans ce périmètre.', 'Für diesen Gott wurde in diesem Bereich keine Aktivität aufgezeichnet.', 'このスコープでこの神のアクティビティは記録されていません。', '该范围内此神暂无活动记录。', 'لم يُسجَّل نشاط لهذا الإله في هذا النطاق.'],
+  'm.newTaskResume': ['New task: continue the project {name}', 'Nova tarefa: continuar o projeto {name}', 'Nueva tarea: continuar el proyecto {name}', 'Nouvelle tâche : continuer le projet {name}', 'Neue Aufgabe: Projekt {name} fortsetzen', '新しいタスク：プロジェクト {name} を続ける', '新任务：继续项目 {name}', 'مهمة جديدة: متابعة المشروع {name}'],
+  'stage.split': ['Split screen', 'Dividir tela', 'Dividir pantalla', 'Scinder l\'écran', 'Bildschirm teilen', '画面を分割', '拆分屏幕', 'تقسيم الشاشة'],
+  'stage.leftExpanded': ['Left screen expanded', 'Tela esquerda expandida', 'Pantalla izquierda expandida', 'Écran gauche agrandi', 'Linker Bildschirm erweitert', '左画面を拡大', '左侧屏幕已展开', 'تم توسيع الشاشة اليسرى'],
+  'stage.rightExpanded': ['Right screen expanded', 'Tela direita expandida', 'Pantalla derecha expandida', 'Écran droit agrandi', 'Rechter Bildschirm erweitert', '右画面を拡大', '右侧屏幕已展开', 'تم توسيع الشاشة اليمنى'],
+  'stage.join': ['join', 'juntar', 'unir', 'rejoindre', 'zusammenführen', '結合', '合并', 'دمج'],
+  'stage.divide': ['divide', 'dividir', 'dividir', 'diviser', 'teilen', '分割', '拆分', 'تقسيم'],
+  'logs.goAccount': ['GO account', 'conta GO', 'Cuenta GO', 'Compte GO', 'GO-Konto', 'GO アカウント', 'GO 账户', 'حساب GO'],
+  'logs.identity': ['Identity', 'Identidade', 'Identidad', 'Identité', 'Identität', 'アイデンティティ', '身份', 'الهوية'],
+  'logs.model': ['model', 'modelo', 'modelo', 'modèle', 'Modell', 'モデル', '模型', 'النموذج'],
+  'logs.declaredLoadout': ['Declared loadout', 'Loadout declarado', 'Equipamiento declarado', 'Équipement déclaré', 'Deklariertes Loadout', '申告済みロードアウト', '声明的装备配置', 'التجهيز المُعلن'],
+  'logs.copyJson': ['copy json', 'copiar json', 'copiar json', 'copier le json', 'JSON kopieren', 'JSON をコピー', '复制 json', 'نسخ JSON'],
+  'logs.estimatedWindow': ['estimated window', 'janela estimada', 'ventana estimada', 'fenêtre estimée', 'geschätztes Fenster', '推定ウィンドウ', '预估窗口', 'النافذة المقدّرة'],
+  'logs.noModels': ['No model in this slice.', 'Nenhum modelo neste recorte.', 'No hay modelos en este fragmento.', 'Aucun modèle dans cette tranche.', 'Kein Modell in diesem Ausschnitt.', 'このスライスにモデルはありません。', '此片段中没有模型。', 'لا يوجد نموذج في هذه الشريحة.'],
+  'logs.classLabel': ['class:', 'classe:', 'clase:', 'classe :', 'Klasse:', 'クラス：', '类别：', 'الفئة:'],
+  'logs.toolsLabel': ['tools:', 'ferramentas:', 'herramientas:', 'outils :', 'Tools:', 'ツール：', '工具：', 'الأدوات:'],
+  'logs.parkLabel': ['park:', 'parque:', 'parqueo:', 'parc :', 'Park:', 'パーク：', '停放：', 'المعلّقة:'],
+  'logs.recoveryLabel': ['recovery:', 'recuperação:', 'recuperación:', 'récupération :', 'Wiederherstellung:', 'リカバリ：', '恢复：', 'الاستعادة:'],
+  'logs.artifacts': ['artifacts', 'artefatos', 'artefactos', 'artefacts', 'Artefakte', 'アーティファクト', '产物', 'المخرجات'],
+  'learn.speechReady': ['Ready for short-circuit.', 'Pronto para curto-circuito.', 'Listo para cortocircuito.', 'Prêt pour le court-circuit.', 'Bereit für Kurzschluss.', 'ショートサーキットの準備完了。', '已就绪，可短路。', 'جاهز للاختصار.'],
+  'learn.speechMissing': ['{pts} points to short-circuit.', 'Faltam {pts} pontos para o curto-circuito.', 'Faltan {pts} puntos para el cortocircuito.', '{pts} points avant le court-circuit.', 'Noch {pts} Punkte bis zum Kurzschluss.', 'ショートサーキットまであと {pts} ポイント。', '距离短路还差 {pts} 点。', 'باقي {pts} نقطة للاختصار.'],
+  'm.openApp': ['Open the OLYMPUS mobile app', 'Abrir o aplicativo móvel do OLYMPUS', 'Abrir la app móvil de OLYMPUS', 'Ouvrir l\'application mobile OLYMPUS', 'OLYMPUS-Mobil-App öffnen', 'OLYMPUS モバイルアプリを開く', '打开 OLYMPUS 移动应用', 'افتح تطبيق OLYMPUS للهاتف المحمول'],
 };
 
 function build(): Record<string, Record<string, string>> {
@@ -207,6 +252,8 @@ function build(): Record<string, Record<string, string>> {
   for (const [key, row] of Object.entries(ROWS)) {
     LANGS.forEach((lang, i) => { out[lang][key] = row[i]; });
   }
+  // v0.1.61 — Korean: English fallback + real overrides.
+  out.ko = koDictFor(out.en);
   return out;
 }
 

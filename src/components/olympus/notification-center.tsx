@@ -108,7 +108,7 @@ export default function NotificationCenter() {
     let previous = new Set<string>();
     const loadLearnings = async (first: boolean) => {
       try {
-        const r = await fetch('/api/olympus/learning/recent?limit=6', { cache: 'no-store' });
+        const r = await fetch(`/api/olympus/learning/recent?limit=6&lang=${language}`, { cache: 'no-store' });
         const d = await r.json().catch(() => ({}));
         if (cancelled || !Array.isArray(d?.learnings)) return;
         const next = d.learnings as LearningItem[];
@@ -134,7 +134,7 @@ export default function NotificationCenter() {
     };
     window.addEventListener('mousedown', onDown);
     return () => { cancelled = true; clearInterval(lv); window.removeEventListener('mousedown', onDown); };
-  }, [open]);
+  }, [open, language]);
 
   const unread = events.filter((e) => !seenAt || e.ts > seenAt).length;
 

@@ -159,3 +159,7 @@ export const PROJECT_DICTS: Record<string, Dict> = {
   ja,
   zh,
 };
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+PROJECT_DICTS.ko = koDictFor(PROJECT_DICTS.en);

@@ -204,3 +204,7 @@ export function costTierLabel(tier: string | null | undefined, lang: string): st
   const key = String(tier || '').toLowerCase();
   return COST_TIER_LABELS[lang]?.[key] ?? COST_TIER_LABELS.en[key] ?? (tier ? String(tier) : '—');
 }
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+COST_DICTS.ko = koDictFor(COST_DICTS.en);

@@ -43,7 +43,7 @@ const run = () => {
   }
 };
 // The synthetic fixture covers the negative drifts. The positive case runs
-// the REAL doc set: it now carries the eight READMEs + diagrams (D-11/D-12),
+// the REAL doc set: it now carries the nine READMEs + diagrams (D-11/D-12),
 // which a minimal fixture cannot reproduce.
 const runReal = () => {
   try {

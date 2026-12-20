@@ -53,7 +53,6 @@ export default function ProjectStrategyBadge({
     <span
       className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[8px] font-mono ring-1 ${tier.cls} ${className}`}
       data-tip={`Project strategy: ${data.strategy}${data.scoped ? ' (project override)' : ' (global)'}\n${all}`}
-      title={`Project strategy: ${data.strategy}\n${all}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${tier.dot}`} />
       {tier.label}

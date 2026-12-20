@@ -2,7 +2,7 @@
  * i18n-wizard.ts — v0.1.59: first-run onboarding + "what's new" update wizard (8 languages).
  * License: AGPL-3.0-or-later.
  */
-export const WIZARD_DICTS = {
+export const WIZARD_DICTS: Record<string, Record<string, string>> = {
   en: {
     'wiz.title': 'OLYMPUS guide', 'wiz.updatesTitle': 'What is new in v{version}',
     'wiz.welcomeTitle': 'Declare the intent. The machine verifies.', 'wiz.welcomeBody': 'OLYMPUS turns intent into verified work: ten gods plan and execute, deterministic gates decide, and the budget stays in your room.',
@@ -140,3 +140,7 @@ export const WIZARD_DICTS = {
     'wiz.guide': 'الدليل والجديد',
   },
 } as const;
+
+// v0.1.61 — Korean (9th language): real overrides over the English fallback.
+import { koDictFor } from './i18n-ko';
+WIZARD_DICTS.ko = koDictFor(WIZARD_DICTS.en);

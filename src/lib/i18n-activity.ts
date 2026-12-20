@@ -143,7 +143,20 @@ const ar: ActivityText = {
   expand: 'توسيع', hop: 'hop', hops: '{n} hops', parked: '{n} متوقف',
 };
 
-const DICT: Record<string, ActivityText> = { en, 'pt-BR': pt, es, fr, de, ja, zh, ar };
+const ko: ActivityText = {
+  title: '최근 활동', last24: '최근 24시간 · 15초마다 새로고침',
+  episodes: '에피소드', highImpact: '높은 영향', tasks: '작업', eta: '예상 시간', done: '완료',
+  all: '전체', loading: '에피소드 불러오는 중', empty: '아직 활동이 없습니다.',
+  emptyHint: 'Apollo에게 작업을 보내면 실시간 이벤트를 볼 수 있습니다.',
+  showing: '{total}개 중 {shown}개 표시', loadOlder: '이전 항목 불러오기', endFeed: '피드 끝',
+  loadingMore: '불러오는 중…', openTask: '{hop} 작업 시트 열기 — 사고, 파일, 토큰',
+  vault: '금고', impactHigh: '높음', impactMedium: '보통', impactLow: '낮음',
+  justNow: '방금', mAgo: '{n}분 전', hAgo: '{n}시간 전', dAgo: '{n}일 전',
+  statusRunning: '실행 중', statusParked: '대기 중', statusLegacy: '레거시', statusDone: '완료',
+  expand: '펼치기', hop: '홉', hops: '홉 {n}개', parked: '대기 {n}개',
+};
+
+const DICT: Record<string, ActivityText> = { en, 'pt-BR': pt, es, fr, de, ja, zh, ar, ko };
 
 export function activityText(lang: string): ActivityText {
   return DICT[lang] ?? en;

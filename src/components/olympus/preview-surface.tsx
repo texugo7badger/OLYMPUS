@@ -25,7 +25,7 @@ import { inElectron } from '@/lib/preview-isolation';
 
 export interface PreviewSurfaceProps {
   src: string;
-  title: string;
+  frameTitle: string;
   /** Bump to reload the surface without losing the host page. */
   reloadKey?: number;
   className?: string;
@@ -43,7 +43,7 @@ export interface PreviewSurfaceProps {
 
 function PreviewSurface({
   src,
-  title,
+  frameTitle,
   reloadKey = 0,
   className = 'w-full h-full border-0',
   hidden = false,
@@ -114,7 +114,7 @@ function PreviewSurface({
       <div ref={wrapperRef} className={className} style={hidden ? { display: 'none' } : undefined}>
         {createElement('webview', {
           src,
-          title,
+          title: frameTitle,
           className: 'w-full h-full border-0',
           // Links may open a real window; the main process routes non-app
           // origins to the user's browser.
@@ -130,7 +130,7 @@ function PreviewSurface({
     <iframe
       key={`${src}-${browserKey}`}
       src={src}
-      title={title}
+      title={frameTitle}
       className={className}
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals allow-presentation"
       allow="clipboard-read; clipboard-write; fullscreen; encrypted-media; picture-in-picture; autoplay"

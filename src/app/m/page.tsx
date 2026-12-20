@@ -931,7 +931,7 @@ export default function MobileCompanion() {
               )}
               {active && (
                 <button
-                  onClick={() => { void askApollo(`Nova tarefa: continue o projeto ${active}`); setDetailsOpen(false); }}
+                  onClick={() => { void askApollo(t('m.newTaskResume', language, { name: active })); setDetailsOpen(false); }}
                   disabled={busy}
                   className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-olympus-green/40 bg-olympus-green/10 py-2 text-[11px] text-olympus-green disabled:opacity-40"
                 >
@@ -1209,7 +1209,7 @@ export default function MobileCompanion() {
           <div className="relative min-h-0 flex-1 bg-black">
             <PreviewSurface
               src={preview.recommendedUrl}
-              title={`${active || 'project'} preview`}
+              frameTitle={`${active || 'project'} preview`}
               reloadKey={previewKey}
               onLoad={() => setPreviewLoaded(true)}
             />

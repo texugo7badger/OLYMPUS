@@ -25,6 +25,7 @@ const LANGS = [
   { code: 'ja', native: '日本語', file: 'README.ja.md' },
   { code: 'zh', native: '中文', file: 'README.zh.md' },
   { code: 'ar', native: 'العربية', file: 'README.ar.md' },
+  { code: 'ko', native: '한국어', file: 'README.ko.md' },
 ];
 
 const SWITCHER = LANGS.map((l) =>
@@ -40,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v${VERSION} — Real cost & automatic routing: OpenCode v2 connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews.`;
+const LATEST = `v${VERSION} — Korean (9th language) & OpenCode 2.6.6: complete Korean across the app, landing, READMEs, Android and diagrams; OpenCode 2.6.6 gated with a local mock probe; leaked-Portuguese cleanup; packaged opt-in MCP kit; minimal docs.`;
 
 const T = {
   en: {
@@ -154,6 +155,20 @@ const T = {
     latestNote: 'السجل الكامل: [CHANGELOG.md](CHANGELOG.md). التفاصيل المقيسة في المهمة.',
     docsNote: 'يحتفظ المستودع بوثائق البوابات فقط. الدليل الحيّ هو الدليل: المسارات والتكاليف والقياسات وخارطة الطريق وتبادل المجتمع.',
     installNote: 'AppImage لـ Linux x86_64، بلا Node.js. Windows يشغّله عبر WSL2؛ وmacOS داخل جهاز Linux افتراضي — كلاهما موثّق في الدليل.',
+  },
+  ko: {
+    tagline: '열 명의 신, 하나의 살아 있는 기계',
+    install: '설치', what: '개요', screens: '화면', walk: 'walk 실행 방식',
+    costs: '비용', latest: '최신 버전', testing: '테스트 및 증거', docs: '문서', license: '라이선스',
+    guide: '살아 있는 가이드 열기',
+    support: '후원', screenCap: 'Shell 2.0: 하나의 전체 화면 무대, 조용한 독, 그리고 상자 속의 브레인.', supportLine: 'OLYMPUS가 시간을 아껴 준다면 프로젝트를 후원해 주세요:',
+    whatP: 'OLYMPUS는 인간의 의도를 검증된 실행으로 바꿉니다. 열 명의 신이 계획하고 위임하며 작업을 증명하고, 결정론적 척추가 플래너 크기의 홉을 걸으며 산출물을 디스크에 기록합니다. 결정하는 것은 검증이지 서술된 주장이 아닙니다.',
+    walkP: '먼저 계약, 그다음 올바른 레인에서 작은 홉을 걷는 결정론적 척추. 모든 홉은 디스크에 기록하고, 게이트는 판단 전에 실행되며, 정지는 디스크에서 재개됩니다. 표면마다 작성자는 하나.',
+    costsP: 'USD가 기준이며 모든 숫자에는 태그가 붙습니다. 가이드에 측정된 원장, 가격 스냅샷, 예산 계산이 있고 앱이 상한을 강제합니다.',
+    policy: '**모드:** ECO(기본) · BALANCED · BURN. BURN은 명시적이며 세션 범위이고 `olympus.json`이 보호하며 지출 상한을 절대 우회하지 않습니다. 클린 설치는 MCP 0개와 스킬 0개를 포함하며, 도구는 Market에서 지연 선택 설치합니다.',
+    latestNote: '전체 기록: [CHANGELOG.md](CHANGELOG.md). 측정 세부 정보는 미션에 있습니다.',
+    docsNote: '저장소에는 게이트 문서만 남습니다. 살아 있는 가이드가 매뉴얼입니다: 흐름, 비용, 벤치마크, 로드맵, 커뮤니티 교환.',
+    installNote: 'Linux x86_64 AppImage, Node.js 불필요. Windows는 WSL2로, macOS는 Linux VM 안에서 실행합니다 — 둘 다 가이드에 설명되어 있습니다.',
   },
 };
 

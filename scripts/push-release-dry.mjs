@@ -50,11 +50,11 @@ check(`branch is ${branchWanted}`, branch === branchWanted, `current=${branch}`)
 check('working tree is clean', !status || allowDirty, status ? `${status.split('\n').length} path(s) dirty (use --allow-dirty only for a dry run)` : '');
 check(`tag ${tag} does not exist`, !tagExists, 'tag already exists — bump VERSION or delete the tag deliberately');
 
-for (const code of ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
+for (const code of ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko']) {
   check(`README.${code}.md exists`, fs.existsSync(path.join(ROOT, `README.${code}.md`)));
   check(`lang-${code}.svg exists`, fs.existsSync(path.join(ROOT, 'public', 'diagrams', `lang-${code}.svg`)));
 }
-const readmeCodes = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const readmeCodes = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
 const referencedDiagrams = new Set();
 for (const code of readmeCodes) {
   const readmeFile = code === 'en' ? 'README.md' : `README.${code}.md`;
@@ -95,6 +95,7 @@ const DRY = {
   ja: 'ドライラン — commit・tag・push・release は行っていません。',
   zh: '试运行——没有提交、打标签、推送或发布。',
   ar: 'تشغيل تجريبي — لم يتم أي commit أو وسم أو دفع أو نشر.',
+  ko: '드라이 런 — 커밋, 태그, 푸시, 릴리스는 수행되지 않았습니다.',
 };
 
 console.log(`\nOLYMPUS push dry-run — ${tag} · branch ${branch}`);

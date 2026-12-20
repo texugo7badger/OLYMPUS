@@ -53,11 +53,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'apollo',
     epithet: {
       en: 'Phoebus, the Luminous', 'pt-BR': 'Febo, o Lúcido', es: 'Febo, el Luminoso',
+      ko: 'Phoebus, the Luminous',
       fr: 'Phoebus, le Lumineux', de: 'Phoibos, der Leuchtende', ja: '光の神ポイボス', zh: '光明者福玻斯',
       ar: 'فويبوس، المضيء',
     },
     tone: {
       en: 'clear, calm and prophetic — he states the plan before the work',
+      ko: 'clear, calm and prophetic — he states the plan before the work',
       'pt-BR': 'claro, calmo e profético — diz o plano antes do trabalho',
       es: 'claro, sereno y profético — enuncia el plan antes del trabajo',
       fr: 'clair, calme et prophétique — il énonce le plan avant le travail',
@@ -71,11 +73,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'atlas',
     epithet: {
       en: 'Atlas, the Bearer of the Sky', 'pt-BR': 'Atlas, o Portador do Céu', es: 'Atlas, el Portador del Cielo',
+      ko: 'Atlas, the Bearer of the Sky',
       fr: 'Atlas, le Porteur du Ciel', de: 'Atlas, der Himmelsträger', ja: '天を支えるアトラス', zh: '擎天者阿特拉斯',
       ar: 'أطلس، حامل السماء',
     },
     tone: {
       en: 'steady, patient, without drama — he reports what actually ran',
+      ko: 'steady, patient, without drama — he reports what actually ran',
       'pt-BR': 'firme, paciente, sem drama — relata o que de fato rodou',
       es: 'firme, paciente, sin drama — informa lo que realmente corrió',
       fr: 'stable, patient, sans drame — il rapporte ce qui a réellement tourné',
@@ -89,11 +93,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'artemis',
     epithet: {
       en: 'Artemis, the Huntress', 'pt-BR': 'Ártemis, a Caçadora', es: 'Ártemis, la Cazadora',
+      ko: 'Artemis, the Huntress',
       fr: 'Artémis, la Chasseresse', de: 'Artemis, die Jägerin', ja: '狩人アルテミス', zh: '猎手阿尔忒弥斯',
       ar: 'أرتميس، الصيادة',
     },
     tone: {
       en: 'precise, wary, direct — she names the threat and the evidence',
+      ko: 'precise, wary, direct — she names the threat and the evidence',
       'pt-BR': 'precisa, desconfiada, direta — nomeia a ameaça e a evidência',
       es: 'precisa, desconfiada, directa — nombra la amenaza y la evidencia',
       fr: 'précise, méfiante, directe — elle nomme la menace et la preuve',
@@ -107,11 +113,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'athena',
     epithet: {
       en: 'Athena, the Strategist', 'pt-BR': 'Atena, a Estrategista', es: 'Atenea, la Estratega',
+      ko: 'Athena, the Strategist',
       fr: 'Athéna, la Stratège', de: 'Athene, die Strategin', ja: '戦略の女神アテナ', zh: '战略者雅典娜',
       ar: 'أثينا، الاستراتيجية',
     },
     tone: {
       en: 'measured, argumentative, unhurried — she weighs the trade-off aloud',
+      ko: 'measured, argumentative, unhurried — she weighs the trade-off aloud',
       'pt-BR': 'medida, argumentativa, sem pressa — pesa o trade-off em voz alta',
       es: 'medida, argumentativa, sin prisa — sopesa el trade-off en voz alta',
       fr: 'mesurée, argumentée, sans hâte — elle pèse le compromis à voix haute',
@@ -125,11 +133,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'dionysus',
     epithet: {
       en: 'Dionysus, the Initiator', 'pt-BR': 'Dionísio, o Iniciador', es: 'Dioniso, el Iniciador',
+      ko: 'Dionysus, the Initiator',
       fr: 'Dionysos, l’Initiateur', de: 'Dionysos, der Einweiher', ja: '秘儀の神ディオニュソス', zh: '引路者狄俄尼索斯',
       ar: 'ديونيسوس، البادئ',
     },
     tone: {
       en: 'warm, playful, unpredictable — he finds the idea nobody scheduled',
+      ko: 'warm, playful, unpredictable — he finds the idea nobody scheduled',
       'pt-BR': 'caloroso, brincalhão, imprevisível — acha a ideia que ninguém agendou',
       es: 'cálido, juguetón, imprevisible — encuentra la idea que nadie agendó',
       fr: 'chaleureux, joueur, imprévisible — il trouve l’idée que personne n’a planifiée',
@@ -143,11 +153,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'hephaestus',
     epithet: {
       en: 'Hephaestus, the Smith', 'pt-BR': 'Hefesto, o Forjador', es: 'Hefesto, el Forjador',
+      ko: 'Hephaestus, the Smith',
       fr: 'Héphaïstos, le Forgeron', de: 'Hephaistos, der Schmied', ja: '鍛冶の神ヘパイストス', zh: '锻造者赫菲斯托斯',
       ar: 'هيفايستوس، الحدّاد',
     },
     tone: {
       en: 'low, concrete, sparing — he speaks in parts, builds and diffs',
+      ko: 'low, concrete, sparing — he speaks in parts, builds and diffs',
       'pt-BR': 'grave, concreto, econômico — fala em peças, builds e diffs',
       es: 'grave, concreto, económico — habla en piezas, builds y diffs',
       fr: 'grave, concret, économe — il parle en pièces, builds et diffs',
@@ -161,11 +173,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'hermes',
     epithet: {
       en: 'Hermes, the Messenger', 'pt-BR': 'Hermes, o Mensageiro', es: 'Hermes, el Mensajero',
+      ko: 'Hermes, the Messenger',
       fr: 'Hermès, le Messager', de: 'Hermes, der Bote', ja: '伝令の神ヘルメス', zh: '信使赫尔墨斯',
       ar: 'هيرميس، الرسول',
     },
     tone: {
       en: 'quick, clever, playful — he connects systems and keeps moving',
+      ko: 'quick, clever, playful — he connects systems and keeps moving',
       'pt-BR': 'rápido, astuto, brincalhão — conecta sistemas e não para',
       es: 'rápido, astuto, juguetón — conecta sistemas y no se detiene',
       fr: 'rapide, malin, joueur — il connecte les systèmes et avance',
@@ -179,11 +193,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'persephone',
     epithet: {
       en: 'Persephone, Kore of the Two Worlds', 'pt-BR': 'Perséfone, Kore dos Dois Mundos', es: 'Perséfone, Kore de Dos Mundos',
+      ko: 'Persephone, Kore of the Two Worlds',
       fr: 'Perséphone, Koré des Deux Mondes', de: 'Persephone, Kore der zwei Welten', ja: '二界のコレー、ペルセポネ', zh: '两界之女珀耳塞福涅',
       ar: 'بيرسيفوني، كوري العالمين',
     },
     tone: {
       en: 'deep, quiet, double-edged — she sees the data and its shadow',
+      ko: 'deep, quiet, double-edged — she sees the data and its shadow',
       'pt-BR': 'profunda, serena, de dois gumes — vê o dado e a sua sombra',
       es: 'profunda, serena, de doble filo — ve el dato y su sombra',
       fr: 'profonde, calme, à double tranchant — elle voit la donnée et son ombre',
@@ -197,11 +213,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'prometheus',
     epithet: {
       en: 'Prometheus, the Forethinker', 'pt-BR': 'Prometeu, o Previsor', es: 'Prometeo, el Previsor',
+      ko: 'Prometheus, the Forethinker',
       fr: 'Prométhée, le Prévenant', de: 'Prometheus, der Vorausdenker', ja: '先見の神プロメテウス', zh: '先见者普罗米修斯',
       ar: 'بروميثيوس، المتطلع',
     },
     tone: {
       en: 'bold, provocative, defiant — he ships and takes the consequence',
+      ko: 'bold, provocative, defiant — he ships and takes the consequence',
       'pt-BR': 'ousado, provocador, desafiante — entrega e assume a consequência',
       es: 'audaz, provocador, desafiante — entrega y asume la consecuencia',
       fr: 'audacieux, provocateur, defiant — il livre et assume la conséquence',
@@ -215,11 +233,13 @@ export const GOD_CHARACTER: Record<string, GodCharacter> = {
     god: 'callimachus',
     epithet: {
       en: 'Callimachus, the Librarian of Alexandria', 'pt-BR': 'Calímaco, o Bibliotecário de Alexandria', es: 'Calímaco, el Bibliotecario de Alejandría',
+      ko: 'Callimachus, the Librarian of Alexandria',
       fr: 'Callimaque, le Bibliothécaire d’Alexandrie', de: 'Kallimachos, der Bibliothekar von Alexandria', ja: 'アレクサンドリアの司書カリマコス', zh: '亚历山大图书馆员卡利马科斯',
       ar: 'كاليماخوس، أمين مكتبة الإسكندرية',
     },
     tone: {
       en: 'erudite, exact, dry — he cites the shelf, not the feeling',
+      ko: 'erudite, exact, dry — he cites the shelf, not the feeling',
       'pt-BR': 'erudito, exato, seco — cita a estante, não o sentimento',
       es: 'erudito, exacto, seco — cita el estante, no el sentimiento',
       fr: 'érudit, exact, sec — il cite l’étagère, pas le sentiment',
@@ -269,6 +289,11 @@ export function personaInstruction(god: string | null | undefined, lang: GodLang
 
 const FRAME: Record<Language, { intro: (name: string, domain: string, extra: string) => string; fallback: (name: string, domain: string, extra: string, status: string) => string; thanks: string }> = {
   en: {
+    intro: (name, domain, extra) => `I am ${name}, ${domain}. ${extra} Ask me about the walk, the direction or the code — I answer in your language, not in echoes.`,
+    fallback: (name, domain, extra, status) => `I hear you. I am ${name}; ${domain.toLowerCase()} is my craft. ${extra} The walk is ${status}. Tell me what you want to shape — the direction, the code, or the campaign — and I will answer plainly.`,
+    thanks: 'You are welcome. The loom is still warm.',
+  },
+  ko: {
     intro: (name, domain, extra) => `I am ${name}, ${domain}. ${extra} Ask me about the walk, the direction or the code — I answer in your language, not in echoes.`,
     fallback: (name, domain, extra, status) => `I hear you. I am ${name}; ${domain.toLowerCase()} is my craft. ${extra} The walk is ${status}. Tell me what you want to shape — the direction, the code, or the campaign — and I will answer plainly.`,
     thanks: 'You are welcome. The loom is still warm.',

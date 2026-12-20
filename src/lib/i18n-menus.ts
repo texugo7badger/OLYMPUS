@@ -527,3 +527,7 @@ export const MENU_DICTS: Record<string, Record<string, string>> = {
     'menu.framesTitle': 'الإطارات', 'menu.newFrame': 'إطار جديد', 'menu.noFrames': 'لا إطارات بعد.',
   },
 };
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+MENU_DICTS.ko = koDictFor(MENU_DICTS.en);

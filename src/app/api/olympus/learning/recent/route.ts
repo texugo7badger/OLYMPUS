@@ -20,6 +20,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { getVaultRoot } from '@/lib/vault-root';
 import { withTtl } from '@/lib/ttl-cache';
+import { learningCopy, learningLang } from '@/lib/i18n-learning';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -137,7 +138,8 @@ function shortCircuitLastUse(): Map<string, string> {
   return map;
 }
 
-function buildLearnings(limit: number): { learnings: Learning[]; scanned: number; vault: string } {
+function buildLearnings(limit: number, lang: string): { learnings: Learning[]; scanned: number; vault: string } {
+  const copy = learningCopy(lang);
   const vault = getVaultRoot();
   const resonance = readResonance();
   const lastUse = shortCircuitLastUse();
@@ -161,8 +163,8 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         god,
         ts: lastUsed ?? st.mtime.toISOString(),
         summary: confidence != null
-          ? `confiança ${(confidence * 100).toFixed(0)}% — entra no gate de curto-circuito quando cruza 85%`
-          : 'um novo instinto no cofre',
+          ? copy('learn.instinctSummaryConf', { pct: (confidence * 100).toFixed(0) })
+          : copy('learn.instinctSummaryNew'),
         confidence,
         samples: undefined,
         successes: undefined,
@@ -172,8 +174,8 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         lastUsed,
         lastOutcome: null,
         recommendation: confidence != null && confidence >= SHORT_CIRCUIT_THRESHOLD
-          ? 'pronto: o gate já pode curto-circuitar este padrão'
-          : `faltam ${Math.round((SHORT_CIRCUIT_THRESHOLD - (confidence ?? 0)) * 100)} pontos de confiança — use o padrão em dispatches reais`,
+          ? copy('learn.instinctRecReady')
+          : copy('learn.instinctRecGap', { points: Math.round((SHORT_CIRCUIT_THRESHOLD - (confidence ?? 0)) * 100) }),
         path: file,
       });
     } catch { /* skip malformed */ }
@@ -189,10 +191,10 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         name: (firstHeading(file) || path.basename(file, '.md')).slice(0, 110),
         god: (frontmatterField(file, 'god') || godFromPath(file) || 'callimachus').toLowerCase(),
         ts: st.mtime.toISOString(),
-        summary: 'uma referência no cofre — recuperada quando este domínio entra em jogo',
+        summary: copy('learn.knowledgeSummary'),
         threshold: SHORT_CIRCUIT_THRESHOLD,
         gap: SHORT_CIRCUIT_THRESHOLD,
-        recommendation: 'referência não curto-circuita sozinha; ela alimenta o prompt do god',
+        recommendation: copy('learn.knowledgeRec'),
         path: file,
       });
     } catch { /* skip */ }
@@ -214,8 +216,8 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         god: 'athena',
         ts: o.lastUsed ?? st.mtime.toISOString(),
         summary: o.samples > 0
-          ? `${o.successes}/${o.samples} conclusões (${Math.round((rate ?? 0) * 100)}%) — a confiança que alimenta as builds`
-          : 'skill no arsenal — ainda sem outcomes medidos',
+          ? copy('learn.skillSummaryMeasured', { successes: o.successes, samples: o.samples, pct: Math.round((rate ?? 0) * 100) })
+          : copy('learn.skillSummaryNew'),
         samples: o.samples,
         successes: o.successes,
         rate: rate ?? undefined,
@@ -226,10 +228,10 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         lastOutcome: o.lastOutcome,
         history: o.history,
         recommendation: o.samples === 0
-          ? 'ainda não foi usada em um dispatch; a próxima build pode medir'
+          ? copy('learn.skillRecNew')
           : rate != null && rate >= SHORT_CIRCUIT_THRESHOLD
-            ? 'confiança acima de 85% — pode entrar no arsenal de curto-circuito'
-            : `faltam ${Math.round((SHORT_CIRCUIT_THRESHOLD - (rate ?? 0)) * 100)} pontos; mais ${Math.max(1, Math.ceil((SHORT_CIRCUIT_THRESHOLD * Math.max(1, o.samples) - o.successes) / Math.max(0.15, 1 - SHORT_CIRCUIT_THRESHOLD)))} sucesso(s) ajudam`,
+            ? copy('learn.skillRecReady')
+            : copy('learn.skillRecGap', { points: Math.round((SHORT_CIRCUIT_THRESHOLD - (rate ?? 0)) * 100), more: Math.max(1, Math.ceil((SHORT_CIRCUIT_THRESHOLD * Math.max(1, o.samples) - o.successes) / Math.max(0.15, 1 - SHORT_CIRCUIT_THRESHOLD))) }),
         path: file,
       });
     } catch { /* skip */ }
@@ -251,8 +253,8 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         god: /design|originkit|figma|shadcn/.test(name) ? 'athena' : /postgres|docker|kubernetes|rea/.test(name) ? 'persephone' : 'hermes',
         ts: o.lastUsed ?? st.mtime.toISOString(),
         summary: o.samples > 0
-          ? `${o.successes}/${o.samples} conclusões (${Math.round((rate ?? 0) * 100)}%) — lane viva equipada por dispatch`
-          : 'lane MCP viva — ainda sem outcomes medidos',
+          ? copy('learn.mcpSummaryMeasured', { successes: o.successes, samples: o.samples, pct: Math.round((rate ?? 0) * 100) })
+          : copy('learn.mcpSummaryNew'),
         samples: o.samples,
         successes: o.successes,
         rate: rate ?? undefined,
@@ -263,10 +265,10 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
         lastOutcome: o.lastOutcome,
         history: o.history,
         recommendation: o.samples === 0
-          ? 'a lane está pronta; o próximo dispatch que a usar mede a confiança'
+          ? copy('learn.mcpRecNew')
           : rate != null && rate >= SHORT_CIRCUIT_THRESHOLD
-            ? 'confiança acima de 85% — o arsenal pode curto-circuitar'
-            : 'use em dispatches do domínio para subir a confiança',
+            ? copy('learn.mcpRecReady')
+            : copy('learn.mcpRecGap'),
       });
     }
   } catch { /* no config */ }
@@ -287,7 +289,8 @@ function buildLearnings(limit: number): { learnings: Learning[]; scanned: number
 
 export async function GET(req: NextRequest) {
   const limit = Math.min(24, Math.max(1, Number(req.nextUrl.searchParams.get('limit') || 12)));
-  const body = await withTtl(`learning-recent:${limit}`, () => buildLearnings(limit), { ttlMs: 10_000 });
+  const lang = learningLang(req.nextUrl.searchParams.get('lang'));
+  const body = await withTtl(`learning-recent:${limit}:${lang}`, () => buildLearnings(limit, lang), { ttlMs: 10_000 });
   return NextResponse.json({ ok: true, ...body }, {
     headers: { 'Cache-Control': 'no-store' },
   });

@@ -671,3 +671,7 @@ const V017_EXTRA: Record<string, Record<string, string>> = {
 for (const [lang, dict] of Object.entries(V017_EXTRA)) {
   SHELL_DICTS[lang] = { ...(SHELL_DICTS[lang] ?? {}), ...dict };
 }
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+SHELL_DICTS.ko = koDictFor(SHELL_DICTS.en);

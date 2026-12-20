@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * core-flow-svg.mjs — v0.1.25: the core-flow infographic, eight languages.
+ * core-flow-svg.mjs — v0.1.25: the core-flow infographic, nine languages.
  *
  * One call end to end: OLYMPUS on top of OpenCode v2, Apollo/Atlas, Symphony,
  * the hop runtime, VaultBrain/RAG, RLM, verification, memory, and the measured
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf-8').trim();
 const LABELS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'core-flow-labels.json'), 'utf-8'));
-const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const T = (x, y, s, o = {}) =>
@@ -128,7 +128,7 @@ function build(code) {
   // Right: real data
   add(BOX(1220, 572, 520, 330, '#6BAEB5'));
   add(T(1242, 602, L.realTitle, { size: 15, weight: 700, fill: '#6BAEB5' }));
-  add(T(1242, 630, '71 agents · 39 curated MCP tools · 8 languages', { size: 10.5, fill: '#D6DEE5' }));
+  add(T(1242, 630, '71 agents · 39 curated MCP tools · 9 languages', { size: 10.5, fill: '#D6DEE5' }));
   add(T(1242, 650, 'OpenCode 2.4.5 · 77/77 stable · 9/9 hygiene', { size: 10.5, fill: '#D6DEE5' }));
   add(T(1242, 676, 'AIME example: 9 hops · p90 4h54 · 1/9 at capture', { size: 10.5, fill: '#D6DEE5' }));
   add(T(1242, 696, 'Long hops are real: 20 min base, 40 min hard cap.', { size: 10, fill: '#8A93A6' }));

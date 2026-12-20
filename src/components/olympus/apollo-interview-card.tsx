@@ -307,6 +307,35 @@ const TEXT: Record<string, InterviewText> = {
     assumptions: 'شكل تمثيلي من ست خطوات على المسارات الموصى بها؛ أسعار القائمة، الفاتورة غير معروفة.',
     strategyTip: 'فئات GO الأربع',
   },
+  ko: {
+    title: 'Apollo 인터뷰',
+    plan: (p) => p === 'go' ? 'GO 맵' : p === 'go-teams' ? 'GO Teams 맵' : 'GO Plus 맵',
+    monthlyNow: (n) => `이번 달 ${n}%`,
+    skip: '인터뷰 건너뛰기',
+    strategy: '전략',
+    recommends: (s) => `Apollo 추천: ${s}`,
+    timeBudget: '시간 예산',
+    customHours: '사용자 지정 시간 예산(시간)',
+    mode: '모드',
+    modeLabel: (m) => m === 'interactive' ? '인터랙티브' : '독립형',
+    modeTip: (m) => m === 'interactive'
+      ? 'Apollo가 완료된 각 hop을 실시간 미리보기/코드 링크와 함께 요약합니다.'
+      : 'Apollo가 단독으로 결정하며, 채팅은 walk가 끝날 때만 보고합니다.',
+    modeSummary: (m) => m === 'interactive' ? '채팅에서 hop 요약' : '마지막에 보고서 하나',
+    notes: 'Apollo가 알아야 할 다른 내용이 있나요? (선택 사항)',
+    start: '시작',
+    reading: '계획과 카탈로그를 읽는 중…',
+    tokens: (n) => `~${n} 토큰`, 
+    list: (n) => `${n} 정가`, 
+    monthlyCap: (n) => `월 상한의 ${n}%`, 
+    prePlan: '계획 전 추정',
+    forecastNote: '예측: 정가 가치, 청구서 알 수 없음',
+    sendWithout: '인터뷰 없이 보내기',
+    dontAsk: '다시 묻지 않기',
+    current: '현재',
+    assumptions: '권장 레인 기준 대표 6-hop 형태; 정가 기준, 청구서 알 수 없음.',
+    strategyTip: '4개의 플랜 인식 GO 티어',
+  },
 };
 
 export default function ApolloInterviewCard({ open, prompt, projectSlug = null, onStart, onSkip, onDontAskAgain }: Props) {

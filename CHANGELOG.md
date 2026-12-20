@@ -2,6 +2,15 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.61] — 2026-12-20
+
+- **Korean — the complete 9th language (`src/lib/i18n-ko.ts`, `src/lib/i18n-learning.ts`, `src/lib/i18n.ts`):** 1,126 Korean entries cover every English key in the core, shell, menus, patch notes, mobile, cost, browser, limits, settings, wizard, cleanup and surface dictionaries; activity/intel/learning copy, god names/domains, categories and search aliases are Korean. Every dictionary carries a complete `ko` entry (no English fallback), the landing carries 183 Korean keys, `README.ko.md` + `lang-ko.svg` ship, Android setup and `core-flow-labels.json` / `languages.svg` carry Korean. `i18n:audit` and `i18n-strict` now gate 9 languages (Hangul values, placeholder parity).
+- **OpenCode 2.6.6 gated without quota (`scripts/opencode-gate.mjs`):** new `--probe mock` starts a local OpenAI-compatible server (chat completions streaming + deterministic usage), so the isolated conformance gate approves the candidate with no provider quota. 2.6.6 passed all checks; `@opencode/cli` and `@opencode/plugin` pins moved 2.5.1 → 2.6.6, `npm install` updated, patch notes and tests record the approved gate.
+- **Leaked Portuguese cleanup (`src/components/olympus/*`, `src/app/m/*`, `src/app/api/olympus/learning/recent/route.ts`):** removed hardcoded Portuguese from project profile, immersive panel, logs dashboard, screen stage, live activity, mobile page/widget and learning detail; new 9-language keys in `i18n-cleanup-v159.ts`; the learning route now localizes summaries/recommendations through `learningCopy(lang)` and accepts `?lang=`.
+- **Packaged opt-in MCP kit + HOME-isolated tests (`scripts/sync-standalone-assets.mjs`, `electron-builder.yml`, `scripts/verify-standalone.mjs`):** the guide MCP server, lib, guide data, skill source, `VERSION` and `docs/guide.html` ship inside the standalone/package (still 0 MCP / 0 skills at clean install; opt-in only). `mcp-craft-server.mjs` honors `OLYMPUS_HOME`; `craft-apps` and `olympus-guide` tests spawn MCP servers with isolated HOME/OLYMPUS_HOME.
+- **Minimal docs (`AGENTS.md`, `CONTRIBUTING.md`):** trimmed to the standing rules, live pantheon census and contribution gates; explanatory material stays in the living guide.
+- **Evidence:** new `scripts/v0161-features.test.mjs`; `i18n-strict`, `i18n-audit`, `landing.test`, `v092-runtime`, `docs-check`, `docs-freshness` and `opencode-gate.test` green; `tsc` clean. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.60] — 2026-12-20
 
 - **Real connections (`src/lib/subscriptions.ts`):** reads OpenCode v2 `opencode.db` credentials, legacy `auth.json`, `~/.olympus/.env` + `api-configs.json` (decrypting `enc:` values via `loadIntegrationEnv`), OpenCode provider config, Codex/wrangler auth and env. OpenAI / ChatGPT, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode and OpenCode GO free lanes are detected and shown as connected; OpenAI OAuth stored in OpenCode v2 without an account id is honestly shown as connected; credentials never enter the snapshot.

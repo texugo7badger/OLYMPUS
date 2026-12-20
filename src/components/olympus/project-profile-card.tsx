@@ -653,7 +653,7 @@ export default function ProjectProfileCard({ slug, initial, onClose }: { slug: s
               </a>
               {confirmArchive ? (
                 <>
-                  <span className="text-[9px] font-mono text-olympus-red ml-2">mover para 09_Archive?</span>
+                  <span className="text-[9px] font-mono text-olympus-red ml-2">{t('misc.archiveConfirm', language)}</span>
                   <button
                     onClick={async () => {
                       setBusy('archive');
@@ -661,7 +661,7 @@ export default function ProjectProfileCard({ slug, initial, onClose }: { slug: s
                         const r = await fetch(`/api/olympus/projects?slug=${encodeURIComponent(slug)}`, { method: 'DELETE' });
                         const d = await r.json();
                         if (!r.ok || d?.ok === false) throw new Error(d?.error || 'archive failed');
-                        toast.success('projeto arquivado — arquivos preservados em 09_Archive');
+                        toast.success(t('misc.archivedToast', language));
                         refreshProjects();
                         onClose();
                       } catch (e: any) {

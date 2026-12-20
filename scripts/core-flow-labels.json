@@ -182,5 +182,28 @@
     "costNote": "Step cost / list value / الفاتورة غير معروفة — لا تُجمع أبدًا.",
     "realTitle": "بيانات حقيقية، مقاسة",
     "footer": "التقديرات مُعلَّمة؛ الفاتورة غير معروفة."
+  },
+  "ko": {
+    "title": "OLYMPUS — 한 번의 호출, 처음부터 끝까지",
+    "subtitle": "Apollo가 계획하고, Atlas가 걷고, 브레인이 검색하고, Symphony가 위임하며, 검증이 결정합니다.",
+    "brainTitle": "VaultBrain & RAG",
+    "controlTitle": "제어 평면",
+    "engineTitle": "OpenCode v2 — 엔진 (기반)",
+    "exampleTitle": "실제 호출 예시",
+    "s1": "1 · 프롬프트",
+    "s2": "2 · 인터뷰 및 계획",
+    "s3": "3 · DAG",
+    "s4": "4 · Hop + RAG + Symphony",
+    "s5": "5 · RLM (선택)",
+    "s6": "6 · 검증",
+    "s7": "7 · 보고 및 기억",
+    "costTitle": "비용, 측정됨 (30일)",
+    "costSub": "구독",
+    "costReported": "보고된 AI/모델 가치",
+    "costLedger": "OLYMPUS 원장 정가 가치",
+    "costDiff": "설명된 차이",
+    "costNote": "단계 비용 / 정가 가치 / 청구서 알 수 없음 — 합산하지 않음.",
+    "realTitle": "실제 데이터, 측정됨",
+    "footer": "추정치는 표시되며 청구서는 알 수 없습니다."
   }
 }

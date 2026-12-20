@@ -134,7 +134,7 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.60'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.61'}
             </span>
           )}
         </div>
@@ -149,7 +149,7 @@ export default function StatusBar() {
             onClick={() => setMoreOpen(v => !v)}
             aria-label={t('surface.moreTitle', language)}
             aria-expanded={moreOpen}
-            title={t('surface.moreTitle', language)}
+            data-tip={t('surface.moreTitle', language)}
             className={cn(
               'flex items-center justify-center w-6 h-5 rounded transition-colors shrink-0',
               moreOpen ? 'text-olympus-gold bg-olympus-gold/10' : 'text-olympus-text-dim hover:text-olympus-gold hover:bg-olympus-gold/10',

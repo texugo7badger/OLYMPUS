@@ -97,6 +97,12 @@ try {
   for (let i = 0; i < 61; i++) put(`.next/standalone/.opencode/prompts/agents/demigods/${gods[i % gods.length]}/fixture-${i}.txt`, 'fixture\n');
   put('.next/standalone/olympus.json', '{}');
   put('.next/standalone/builds/clean.json', '{}');
+  for (const rel of ['scripts/mcp-guide-server.mjs', 'scripts/olympus-guide-lib.mjs', 'scripts/guide-data.mjs', 'scripts/install-olympus-guide.mjs', 'scripts/mcp-craft-server.mjs', 'kits/olympus-guide/SKILL.md']) {
+    put('.next/standalone/' + rel, '// fixture\n');
+  }
+  put('.next/standalone/docs/guide.html', '<html>fixture</html>\n');
+  put('.next/standalone/docs/guide.manifest.json', '{}');
+  put('.next/standalone/VERSION', '0.0.0\n');
   fs.mkdirSync(path.join(fixture, 'public'));
   put('.next/standalone/server.js', `
 const fs = require('node:fs');

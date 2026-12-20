@@ -335,7 +335,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const load = () => {
       if (document.visibilityState === 'hidden') return;
-      fetch('/api/olympus/learning/recent?limit=8', { cache: 'no-store' })
+      fetch(`/api/olympus/learning/recent?limit=8&lang=${getLanguage()}`, { cache: 'no-store' })
         .then((r) => r.json())
         .then((d) => setLearnings(Array.isArray(d?.learnings) ? d.learnings : []))
         .catch(() => { /* offline */ });
@@ -899,7 +899,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               ? `${thoughts.length} ${t('studio.thoughts', language)} · ${t('studio.live', language)}`
               : t('studio.startWalk', language)}
           </p>
-          <p className="mt-0.5 text-[7px] font-mono" style={{ color: palette.textDim }}>mova o mouse para atrair · clique no fundo para um pulso · clique num pensamento para analisar</p>
+          <p className="mt-0.5 text-[7px] font-mono" style={{ color: palette.textDim }}>{t('imm.canvasHint', language)}</p>
         </main>
 
         {/* the voice orb */}
@@ -1129,9 +1129,9 @@ function ThoughtDetailModal({
           </section>
         </div>
         <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-olympus-gold/15 bg-olympus-panel px-4 py-2.5">
-          <button onClick={() => onTask(thought.label)} className="rounded border border-olympus-gold/25 px-2 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/10">abrir task sheet</button>
-          <button onClick={onLogs} className="rounded border border-olympus-cyan/25 px-2 py-1 text-[10px] font-mono text-olympus-cyan hover:bg-olympus-cyan/10">abrir Logs</button>
-          <button onClick={onClose} className="ml-auto rounded px-2 py-1 text-[10px] font-mono text-olympus-text-dim hover:text-olympus-text">fechar</button>
+          <button onClick={() => onTask(thought.label)} className="rounded border border-olympus-gold/25 px-2 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/10">{t('imm.openTaskSheet', language)}</button>
+          <button onClick={onLogs} className="rounded border border-olympus-cyan/25 px-2 py-1 text-[10px] font-mono text-olympus-cyan hover:bg-olympus-cyan/10">{t('learn.openLogs', language)}</button>
+          <button onClick={onClose} className="ml-auto rounded px-2 py-1 text-[10px] font-mono text-olympus-text-dim hover:text-olympus-text">{t('common.close', language)}</button>
         </footer>
       </div>
     </div>

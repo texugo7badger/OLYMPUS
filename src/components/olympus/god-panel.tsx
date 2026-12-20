@@ -66,10 +66,10 @@ const STATUS_COLOR: Record<ParthenonStatus, string> = {
 // The Parthenon follows the UI language; no raw English status on a
 // localized surface.
 const STATUS_TEXT: Record<ParthenonStatus, Record<string, string>> = {
-  idle: { en: 'idle', 'pt-BR': 'ocioso', es: 'inactivo', fr: 'inactif', de: 'inaktiv', ja: 'アイドル', zh: '空闲', ar: 'خامل' },
-  working: { en: 'working', 'pt-BR': 'trabalhando', es: 'trabajando', fr: 'en cours', de: 'arbeitet', ja: '作業中', zh: '工作中', ar: 'يعمل' },
-  blocked: { en: 'blocked', 'pt-BR': 'bloqueado', es: 'bloqueado', fr: 'bloqué', de: 'blockiert', ja: 'ブロック', zh: '受阻', ar: 'متوقف' },
-  done: { en: 'done', 'pt-BR': 'concluído', es: 'completado', fr: 'terminé', de: 'fertig', ja: '完了', zh: '完成', ar: 'مكتمل' },
+  idle: { en: 'idle', 'pt-BR': 'ocioso', es: 'inactivo', fr: 'inactif', de: 'inaktiv', ja: 'アイドル', zh: '空闲', ar: 'خامل', ko: '대기' },
+  working: { en: 'working', 'pt-BR': 'trabalhando', es: 'trabajando', fr: 'en cours', de: 'arbeitet', ja: '作業中', zh: '工作中', ar: 'يعمل', ko: '작업 중' },
+  blocked: { en: 'blocked', 'pt-BR': 'bloqueado', es: 'bloqueado', fr: 'bloqué', de: 'blockiert', ja: 'ブロック', zh: '受阻', ar: 'متوقف', ko: '차단됨' },
+  done: { en: 'done', 'pt-BR': 'concluído', es: 'completado', fr: 'terminé', de: 'fertig', ja: '完了', zh: '完成', ar: 'مكتمل', ko: '완료' },
 };
 function statusLabel(status: ParthenonStatus, lang: string): string {
   return STATUS_TEXT[status]?.[lang] ?? STATUS_TEXT[status]?.en ?? status;

@@ -37,7 +37,7 @@ function walk(dir, out = []) {
 }
 
 const publicFiles = [
-  ...['README.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md', 'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md', 'CHANGELOG.md', 'ROADMAP.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CREDITS.md'].map((f) => path.join(ROOT, f)),
+  ...['README.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md', 'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md', 'README.ko.md', 'CHANGELOG.md', 'ROADMAP.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CREDITS.md'].map((f) => path.join(ROOT, f)),
   ...walk(path.join(ROOT, 'landing')),
   ...walk(path.join(ROOT, 'public')).filter((f) => /\.(json|txt|webmanifest|svg)$/.test(f)),
   path.join(ROOT, 'docs/guide.html'),

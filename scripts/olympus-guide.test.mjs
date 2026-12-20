@@ -14,6 +14,11 @@ function expect(name, cond, detail) {
 }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-guide-'));
+const isolatedHome = path.join(tmp, 'home');
+fs.mkdirSync(isolatedHome, { recursive: true });
+process.env.HOME = isolatedHome;
+process.env.OLYMPUS_HOME = path.join(isolatedHome, '.olympus');
+fs.mkdirSync(process.env.OLYMPUS_HOME, { recursive: true });
 const workspace = path.join(tmp, 'vault', '07_Reviews', 'mission');
 const guide = path.join(tmp, 'docs', 'guide.html');
 const manifest = path.join(tmp, 'docs', 'guide.manifest.json');

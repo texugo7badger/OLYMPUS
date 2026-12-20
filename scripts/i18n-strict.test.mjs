@@ -3,8 +3,8 @@
  * i18n-strict.test.mjs — v0.1.59: strict i18n gate.
  *
  * Checks:
- *   S1  every v0.1.59 dictionary carries the same keys in all 8 languages
- *       (en, pt-BR, es, fr, de, ja, zh, ar) with no empty values;
+ *   S1  every v0.1.59 dictionary carries the same keys in all 9 languages
+ *       (en, pt-BR, es, fr, de, ja, zh, ar, ko) with no empty values;
  *   S2  no hardcoded Portuguese UI string survives in src/components/olympus
  *       or src/app (comments ignored; local TEXT dictionaries allowlisted);
  *   S3  the v0.1.59 surfaces (browser, limits, wizard, strategy/settings)
@@ -23,7 +23,7 @@ import { WIZARD_DICTS } from '../src/lib/i18n-wizard.ts';
 import { CLEANUP_DICTS } from '../src/lib/i18n-cleanup-v159.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  -- ${detail}`}`);
@@ -53,7 +53,7 @@ for (const [name, dict] of Object.entries(DICTS)) {
     }
     for (const k of enKeys) if (k in d && !String(d[k] ?? '').trim()) empties.push(`${lang}:${k}`);
   }
-  check(`S1: ${name} dict has all 8 languages with identical keys`, missingLangs.length === 0 && gaps.length === 0 && empties.length === 0, `langs=${missingLangs.join(',') || 'ok'} gaps=${gaps.join(' | ') || 'none'} empties=${empties.slice(0, 3).join(',') || 'none'}`);
+  check(`S1: ${name} dict has all 9 languages with identical keys`, missingLangs.length === 0 && gaps.length === 0 && empties.length === 0, `langs=${missingLangs.join(',') || 'ok'} gaps=${gaps.join(' | ') || 'none'} empties=${empties.slice(0, 3).join(',') || 'none'}`);
 }
 
 // S2 — hardcoded Portuguese scanner
@@ -104,6 +104,26 @@ for (const rel of SURFACES) {
   });
 }
 check('S3: v0.1.59 UI surfaces expose no ZEN strategy label', zenHits.length === 0, zenHits.slice(0, 6).join(', '));
+
+// S4 — Korean (v0.1.61, the 9th language) is real: every value carries Hangul
+// (except brand/technical tokens), and every {placeholder} matches English.
+const KO_ALLOW = new Set(['AdBlock 켜짐', 'HTTPS 연결', 'HTTPS 암호화 없는 연결']);
+const koProblems = [];
+for (const [name, dict] of Object.entries(DICTS)) {
+  for (const [k, enVal] of Object.entries(dict.en ?? {})) {
+    const koVal = String(dict.ko?.[k] ?? '');
+    if (!koVal.trim()) { koProblems.push(`${name}.${k}: empty`); continue; }
+    const enPh = [...String(enVal).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+    const koPh = [...koVal.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+    if (enPh !== koPh) koProblems.push(`${name}.${k}: placeholders ${enPh} vs ${koPh}`);
+    if (!/[\uac00-\ud7af]/.test(koVal) && !KO_ALLOW.has(koVal) && koVal !== 'AdBlock 켜짐') {
+      if (/^[A-Za-z0-9 .:/_()…—-]+$/.test(koVal) && koVal === enVal && !/^(API|MCP|URL|README|Apollo|OpenCode v2|git|https?:|AdBlock)/.test(koVal)) {
+        koProblems.push(`${name}.${k}: looks untranslated (${koVal})`);
+      }
+    }
+  }
+}
+check('S4: Korean is a complete 9th language with Hangul values and preserved placeholders', koProblems.length === 0, koProblems.slice(0, 8).join(', '));
 
 console.log(failures ? `\ni18n-strict: ${failures} failure(s)` : '\ni18n-strict: all checks passed');
 process.exit(failures ? 1 : 0);

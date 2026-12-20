@@ -43,7 +43,7 @@ check('F2: CHANGELOG, ROADMAP and AGENTS name the current version',
   changelog.includes(`## [v${version}]`) && roadmap.slice(0, 4000).includes(`v${version}`) && agents.includes(`v${version}`),
   `changelog=${changelog.includes(`## [v${version}]`)} roadmap=${roadmap.slice(0, 4000).includes(`v${version}`)} agents=${agents.includes(`v${version}`)}`);
 
-const readmeFiles = ['README.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md', 'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md'];
+const readmeFiles = ['README.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md', 'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md', 'README.ko.md'];
 const readmeBad = readmeFiles.filter((f) => {
   const s = read(f);
   const i = s.indexOf('## Latest');

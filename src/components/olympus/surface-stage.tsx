@@ -52,14 +52,14 @@ function StageBox({ children, className }: { children: React.ReactNode; classNam
 }
 
 function StageHeader({
-  icon: Icon, title, meta, action,
+  icon: Icon, heading, meta, action,
 }: {
-  icon: any; title: string; meta?: string; action?: React.ReactNode;
+  icon: any; heading: string; meta?: string; action?: React.ReactNode;
 }) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-2.5 border-b border-olympus-gold/10 px-4">
       <Icon size={16} strokeWidth={1.75} className="shrink-0 text-olympus-gold" />
-      <h1 className="truncate text-[12px] font-medium text-olympus-text">{title}</h1>
+      <h1 className="truncate text-[12px] font-medium text-olympus-text">{heading}</h1>
       {meta && <span className="hidden truncate text-[10px] font-mono text-olympus-text-dim sm:inline">{meta}</span>}
       <div className="ml-auto flex items-center gap-1.5">{action}</div>
     </header>
@@ -75,7 +75,7 @@ function QuietButton({
     <button
       type="button"
       aria-label={label}
-      title={label}
+      data-tip={label}
       aria-pressed={active}
       onClick={onClick}
       className={cn(
@@ -103,7 +103,7 @@ function BrainStage() {
     <StageBox>
       <StageHeader
         icon={Brain}
-        title={t('nav.brain', language)}
+        heading={t('nav.brain', language)}
         meta={meta}
         action={(
           <QuietButton label={t('surface.filters', language)} active={filtersOpen} onClick={() => setFiltersOpen(o => !o)}>
@@ -175,7 +175,7 @@ function GodsStage({ health }: { health: any }) {
     <StageBox>
       <StageHeader
         icon={Users}
-        title={t('nav.gods', language)}
+        heading={t('nav.gods', language)}
         meta={`${GOD_IDS.length} gods`}
         action={selectedGod ? (
           <QuietButton label={t('surface.allGods', language)} onClick={() => { setSelectedGod(null); }}>
@@ -193,7 +193,7 @@ function GodsStage({ health }: { health: any }) {
               key={id}
               type="button"
               aria-label={godName(id, language)}
-              title={`${godName(id, language)} — ${godDomain(id, language) || 'god'}`}
+              data-tip={`${godName(id, language)} — ${godDomain(id, language) || 'god'}`}
               aria-pressed={isSelected}
               onClick={() => pick(id)}
               className={cn(
@@ -232,7 +232,7 @@ function MoreStage() {
   const setSettingsOpen = useOlympus(s => s.setSettingsOpen);
   return (
     <StageBox>
-      <StageHeader icon={Boxes} title={t('surface.moreTitle', language)} meta={t('surface.moreHint', language)} />
+      <StageHeader icon={Boxes} heading={t('surface.moreTitle', language)} meta={t('surface.moreHint', language)} />
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           <button
@@ -283,7 +283,7 @@ function MarketStage() {
   ];
   return (
     <StageBox>
-      <StageHeader icon={Store} title={t('market.title', language)} meta={t('market.hint', language)} />
+      <StageHeader icon={Store} heading={t('market.title', language)} meta={t('market.hint', language)} />
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="grid grid-cols-2 gap-2">
           {cards.map(card => {
@@ -350,7 +350,7 @@ function SkillsStage() {
     <StageBox>
       <StageHeader
         icon={BookOpen}
-        title={t('skills.title', language)}
+        heading={t('skills.title', language)}
         meta={`${total} ${t('skills.title', language).toLowerCase()}`}
         action={(
           <input
@@ -396,7 +396,7 @@ function BuildsStage() {
   const language = useLanguage();
   return (
     <StageBox>
-      <StageHeader icon={Gem} title={t('market.builds', language)} meta={t('builds.hint', language)} />
+      <StageHeader icon={Gem} heading={t('market.builds', language)} meta={t('builds.hint', language)} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <DesignBuildsPanel />
       </div>

@@ -90,7 +90,7 @@ const nextVersions = (() => {
     }
     if (end < 0) return '';
     const data = JSON.parse(guideHtml.slice(open, end + 1));
-    const order = ['v0.1.59', 'v0.1.60', 'v0.1.61', 'v0.1.62', 'v0.1.63', 'v0.1.64', 'v0.1.70', 'v0.1.80', 'v0.1.95', 'v0.1.99', 'v0.2.0'];
+    const order = ['v0.1.60', 'v0.1.61', 'v0.1.62', 'v0.1.63', 'v0.1.64', 'v0.1.65', 'v0.1.66', 'v0.1.67', 'v0.1.70', 'v0.1.80', 'v0.1.95', 'v0.1.99', 'v0.2.0'];
     const rows = (Array.isArray(data.road) ? data.road : [])
       .filter((r) => Array.isArray(r) && r[0] && (r[5] === 'planned' || r[5] === 'candidate') && order.includes(r[0]))
       .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))

@@ -2,7 +2,7 @@
  * i18n-browser.ts — v0.1.59: BrowserBox strings in 8 languages.
  * License: AGPL-3.0-or-later.
  */
-export const BROWSER_DICTS = {
+export const BROWSER_DICTS: Record<string, Record<string, string>> = {
   en: {
     'browser.back': 'Back', 'browser.forward': 'Forward', 'browser.reload': 'Reload',
     'browser.addressLabel': 'Address or DuckDuckGo search', 'browser.addressPlaceholder': 'https://… or search with DuckDuckGo',
@@ -116,3 +116,7 @@ export const BROWSER_DICTS = {
     'browser.httpsOn': 'اتصال HTTPS', 'browser.httpsOff': 'اتصال بلا تشفير HTTPS',
   },
 } as const;
+
+// v0.1.61 — Korean (9th language): real overrides over the English fallback.
+import { koDictFor } from './i18n-ko';
+BROWSER_DICTS.ko = koDictFor(BROWSER_DICTS.en);

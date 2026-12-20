@@ -1,14 +1,14 @@
 {
-  "version": "0.1.60",
-  "tag": "v0.1.60",
+  "version": "0.1.61",
+  "tag": "v0.1.61",
   "date": "2026-12-20",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.1.60-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.60/OLYMPUS-0.1.60-android.apk",
+  "asset": "OLYMPUS-0.1.61-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.61/OLYMPUS-0.1.61-android.apk",
   "size": 45594,
-  "sha256": "521ef6ed5b11b5cbf69d37f069feaa687888588320344df0a0b90aa77d956411",
+  "sha256": "fc42b1d54d79f5b96fde79d1f05660c0c3d39457f00737afc2b6a98f07620a45",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "Android 34 emulator (google_apis x86_64, KVM) setup screen en/pt-BR/ar + dark/light verified on 0.1.59 (setup unchanged in 0.1.60); physical-device pairing pending"
+  "deviceTest": "APK 0.1.61 built and verified with apksigner/aapt2 (v2/v3, versionCode 161, versionName 0.1.61); setup screen includes Korean; emulator install + screenshots verified on 0.1.59 (setup i18n extended with ko in 0.1.61); physical-device pairing pending"
 }

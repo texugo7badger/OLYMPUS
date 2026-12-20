@@ -11,11 +11,12 @@
   <a href="README.ja.md"><img src="public/diagrams/lang-ja.svg" alt="日本語" height="26"></a>
   <a href="README.zh.md"><img src="public/diagrams/lang-zh.svg" alt="中文" height="26"></a>
   <a href="README.ar.md"><img src="public/diagrams/lang-ar.svg" alt="العربية" height="26"></a>
+  <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.60 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.1.61 · README.pt-BR.md</sub>
 
-> **v0.1.60 — Real cost & automatic routing: OpenCode v2 connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews.**
+> **v0.1.61 — Korean (9th language) & OpenCode 2.6.6: complete Korean across the app, landing, READMEs, Android and diagrams; OpenCode 2.6.6 gated with a local mock probe; leaked-Portuguese cleanup; packaged opt-in MCP kit; minimal docs.**
 >
 > [Abrir o guia vivo →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -69,7 +70,7 @@ USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido
 
 ## Última versão
 
-**v0.1.60 — Real cost & automatic routing: OpenCode v2 connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews.**
+**v0.1.61 — Korean (9th language) & OpenCode 2.6.6: complete Korean across the app, landing, READMEs, Android and diagrams; OpenCode 2.6.6 gated with a local mock probe; leaked-Portuguese cleanup; packaged opt-in MCP kit; minimal docs.**
 
 **Modos:** ECO (padrão) · BALANCED · BURN. BURN é explícito, por sessão, guardado por `olympus.json` e nunca fura os tetos de gasto. A instalação limpa traz 0 MCP e 0 skills; ferramentas são opt-in lazy do Market.
 
@@ -77,7 +78,7 @@ Histórico completo: [CHANGELOG.md](CHANGELOG.md). A mission carrega o detalhe m
 
 ## Testes e evidências
 
-**111 PASS / 0 FAIL / 0 declared skip across 111 suites**
+**243 PASS / 0 FAIL / 1 declared skip across 244 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

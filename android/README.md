@@ -1,4 +1,4 @@
-# OLYMPUS Android companion (v0.1.60)
+# OLYMPUS Android companion (v0.1.61)
 
 A minimal, dependency-free WebView wrapper (`ai.olympus.mobile`) around the
 user's own OLYMPUS host (`/m`). No Gradle, no AndroidX: the release APK is
@@ -86,7 +86,7 @@ platform got there first.
 
 ## Emulator test (v0.1.59)
 
-v0.1.60 rebuilds the same emulator-verified setup screen with versionCode 160. The 0.1.59 APK was installed and exercised on a headless Android 34 AVD
+v0.1.61 rebuilds the same emulator-verified setup screen with versionCode 161 and Korean added to the setup languages (9 languages). The 0.1.59 APK was installed and exercised on a headless Android 34 AVD
 (`google_apis/x86_64`, KVM, `pixel_5`, AVD home on the HD):
 
 ```bash

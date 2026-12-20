@@ -345,7 +345,7 @@ export default function LiveWidgetPage() {
         <p className="line-clamp-1 text-[8px] leading-relaxed" style={dim}>{run?.line || t('m.waitingWalker', language)}</p>
         <div className="flex items-center gap-1.5 text-[8px] font-mono" style={dim}>
           <Radio size={7} style={{ color: palette.green }} />
-          <span className="truncate">{inFlight[0]?.hopId ? `▶ ${inFlight[0].hopId}` : 'agora'}{parked?.hopId ? ` · parked ${parked.hopId}` : ''}</span>
+          <span className="truncate">{inFlight[0]?.hopId ? `▶ ${inFlight[0].hopId}` : t('w.current', language)}{parked?.hopId ? ` · parked ${parked.hopId}` : ''}</span>
         </div>
       </main>
     );
@@ -375,7 +375,7 @@ export default function LiveWidgetPage() {
         <button onClick={() => void cycleTheme()} aria-label={`${t('w.theme', language)} · ${normalizeThemeState(theme).presetId}`} className="rounded p-1" style={dim}>
           <Palette size={12} />
         </button>
-        <Link href="/m" aria-label="Abrir o app mobile OLYMPUS" className="rounded p-1" style={dim}>
+        <Link href="/m" aria-label={t('m.openApp', language)} className="rounded p-1" style={dim}>
           <Smartphone size={12} />
         </Link>
         <button onClick={() => void load()} aria-label="Refresh widget" className="rounded p-1" style={dim}>

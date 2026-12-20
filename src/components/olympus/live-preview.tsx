@@ -1123,7 +1123,7 @@ export default function LivePreview() {
           {(surfaceReady || customUrl) && (
             <PreviewSurface
               src={frameSrc}
-              title="Live Preview"
+              frameTitle="Live Preview"
               reloadKey={reloadKey}
               onLoad={onSurfaceLoad}
               onFail={onSurfaceFail}

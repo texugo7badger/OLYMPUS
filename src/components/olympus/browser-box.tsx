@@ -80,12 +80,12 @@ function readBookmarks(): Array<{ id: string; url: string }> {
 /** One mounted tab surface. Memoized so typing in the address bar never
  *  re-renders any webview/iframe. */
 const TabViewport = memo(function TabViewport({
-  tab, active, electron, title,
+  tab, active, electron, frameTitle,
 }: {
   tab: BrowserTab;
   active: boolean;
   electron: boolean;
-  title: string;
+  frameTitle: string;
 }) {
   return (
     <div
@@ -99,7 +99,7 @@ const TabViewport = memo(function TabViewport({
           id: `olympus-browser-webview-${tab.id}`,
           key: `${tab.id}:${tab.reloadKey}`,
           src: tab.url,
-          title,
+          title: frameTitle,
           className: 'h-full w-full',
           style: { border: 'none' },
           partition: 'persist:olympus-browserbox-v1',
@@ -109,7 +109,7 @@ const TabViewport = memo(function TabViewport({
         <iframe
           key={`${tab.id}:${tab.reloadKey}`}
           src={tab.url}
-          title={title}
+          title={frameTitle}
           className="h-full w-full border-0 bg-white"
           sandbox="allow-scripts allow-forms"
           referrerPolicy="no-referrer"
@@ -247,7 +247,7 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
           const on = tab.id === active?.id;
           return (
             <div key={tab.id} className={cn('flex max-w-[180px] shrink-0 items-center rounded-md border text-[8.5px] font-mono', on ? 'border-olympus-gold/35 bg-olympus-panel text-olympus-gold' : 'border-transparent text-olympus-text-dim hover:bg-olympus-panel/60')}>
-              <button type="button" role="tab" aria-selected={on} title={tab.url === BLANK ? t('browser.untitled', language) : tab.url} onClick={() => activateTab(tab.id)} className="min-w-0 flex-1 truncate px-2 py-1 text-left">
+              <button type="button" role="tab" aria-selected={on} data-tip={tab.url === BLANK ? t('browser.untitled', language) : tab.url} onClick={() => activateTab(tab.id)} className="min-w-0 flex-1 truncate px-2 py-1 text-left">
                 {label}
               </button>
               <button type="button" onClick={() => closeTab(tab.id)} aria-label={`${t('browser.closeTab', language)}: ${label}`} className="mr-0.5 rounded p-0.5 text-olympus-text-dim hover:bg-olympus-red/15 hover:text-olympus-red">
@@ -256,7 +256,7 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
             </div>
           );
         })}
-        <button type="button" onClick={addTab} aria-label={t('browser.newTab', language)} title={t('browser.newTab', language)} className="shrink-0 rounded p-1 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold">
+        <button type="button" onClick={addTab} aria-label={t('browser.newTab', language)} data-tip={t('browser.newTab', language)} className="shrink-0 rounded p-1 text-olympus-text-dim hover:bg-olympus-gold/10 hover:text-olympus-gold">
           <Plus size={11} />
         </button>
       </div>
@@ -285,7 +285,7 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
           onClick={togglePin}
           disabled={!url || url === BLANK}
           aria-label={isPinned ? t('browser.unpin', language, { host: host || url }) : t('browser.pin', language)}
-          title={isPinned ? t('browser.unpin', language, { host: host || url }) : t('browser.pin', language)}
+          data-tip={isPinned ? t('browser.unpin', language, { host: host || url }) : t('browser.pin', language)}
           className={cn('rounded-md border p-1', isPinned ? 'border-olympus-gold/40 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/15 text-olympus-text-dim hover:bg-olympus-gold/10')}
         >
           {isPinned ? <PinOff size={11} /> : <Pin size={11} />}
@@ -294,11 +294,11 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
           type="button"
           onClick={() => setShowPolicy((v) => !v)}
           className="flex items-center gap-1 rounded-md border border-olympus-green/25 bg-olympus-green/10 px-1.5 py-1 text-[8.5px] font-mono text-olympus-green hover:bg-olympus-green/20"
-          title={electron ? t('browser.controlsBody', language, { count: TRACKER_POLICY.length }) : t('browser.embedBody', language)}
+          data-tip={electron ? t('browser.controlsBody', language, { count: TRACKER_POLICY.length }) : t('browser.embedBody', language)}
         >
           <ShieldCheck size={10} /> {electron ? t('browser.adblock', language) : t('browser.embed', language)}
         </button>
-        <a href={url === BLANK ? 'about:blank' : url} target="_blank" rel="noopener noreferrer" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold" aria-label={t('browser.openExternal', language)} title={t('browser.openExternal', language)}>
+        <a href={url === BLANK ? 'about:blank' : url} target="_blank" rel="noopener noreferrer" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold" aria-label={t('browser.openExternal', language)} data-tip={t('browser.openExternal', language)}>
           <ExternalLink size={11} />
         </a>
       </div>
@@ -310,10 +310,10 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
           const on = url === b.url;
           return (
             <span key={`${b.id}:${b.url}`} className={cn('inline-flex items-center rounded font-mono text-[8.5px]', on ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:bg-olympus-gold/10')}>
-              <button type="button" onClick={() => navigate(b.url)} title={b.url} className="max-w-[140px] truncate px-1.5 py-0.5">
+              <button type="button" onClick={() => navigate(b.url)} data-tip={b.url} className="max-w-[140px] truncate px-1.5 py-0.5">
                 {bHost || b.url}
               </button>
-              <button type="button" onClick={() => setBookmarks((list) => list.filter((x) => x.url !== b.url))} aria-label={t('browser.unpin', language, { host: bHost || b.url })} title={t('browser.unpin', language, { host: bHost || b.url })} className="mr-0.5 rounded p-0.5 text-olympus-text-dim hover:bg-olympus-red/15 hover:text-olympus-red">
+              <button type="button" onClick={() => setBookmarks((list) => list.filter((x) => x.url !== b.url))} aria-label={t('browser.unpin', language, { host: bHost || b.url })} data-tip={t('browser.unpin', language, { host: bHost || b.url })} className="mr-0.5 rounded p-0.5 text-olympus-text-dim hover:bg-olympus-red/15 hover:text-olympus-red">
                 <X size={8} />
               </button>
             </span>
@@ -348,7 +348,7 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
             tab={tab}
             active={tab.id === active?.id}
             electron={electron}
-            title={browserTitle}
+            frameTitle={browserTitle}
           />
         ))}
       </div>

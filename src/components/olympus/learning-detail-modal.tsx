@@ -64,7 +64,7 @@ export default function LearningDetailModal({
   };
   const hear = () => {
     void speakAs(
-      `${item.name}. ${item.summary}. ${canShortCircuit ? 'Pronto para o curto-circuito.' : `Faltam ${Math.round(gap * 100)} pontos para o curto-circuito.`}`,
+      `${item.name}. ${item.summary}. ${canShortCircuit ? t('learn.speechReady', getLanguage()) : t('learn.speechMissing', getLanguage(), { pts: Math.round(gap * 100) })}`,
       item.god,
       getLanguage(),
     );

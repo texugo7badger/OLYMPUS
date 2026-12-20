@@ -959,3 +959,7 @@ const MOBILE_V0145: Record<string, Record<string, string>> = {
 for (const [lang, dict] of Object.entries(MOBILE_V0145)) {
   MOBILE_DICTS[lang] = { ...(MOBILE_DICTS[lang] ?? {}), ...dict };
 }
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+MOBILE_DICTS.ko = koDictFor(MOBILE_DICTS.en);

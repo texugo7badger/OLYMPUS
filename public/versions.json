@@ -1,22 +1,28 @@
 {
   "stable": {
-    "version": "0.1.60",
-    "tag": "v0.1.60",
+    "version": "0.1.61",
+    "tag": "v0.1.61",
     "stable": true,
     "tests": {
-      "pass": 111,
+      "pass": 243,
       "fail": 0,
-      "skip": 0,
-      "suites": 111
+      "skip": 1,
+      "suites": 244
     },
-    "releasedAt": "2026-12-20T02:33:26.529Z",
-    "note": "Real cost & automatic routing release: OpenCode v2/integration-env connection detection (OpenAI, Cloudflare Workers AI, OpenRouter, NVIDIA, OpenCode), one live limits card, real ledger cost window, automatic Settings, lean Market, faster BrowserBox and previews. Kernel, gates and quota policy untouched; real model E2E and physical-device pairing remain pending; no quota claim."
+    "releasedAt": "2026-12-20T19:41:34.686Z",
+    "commit": "68ec8a6a",
+    "note": "Korean (9th language) & OpenCode 2.6.6: complete Korean across app, landing, READMEs, Android and diagrams; mock-probe gate + pins; leaked-PT cleanup; packaged opt-in MCP kit; minimal docs. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.61",
+      "tag": "v0.1.61",
+      "stable": true
+    },
+    {
       "version": "0.1.60",
       "tag": "v0.1.60",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.59",
@@ -161,11 +167,6 @@
     {
       "version": "0.1.31",
       "tag": "v0.1.31",
-      "stable": false
-    },
-    {
-      "version": "0.1.30",
-      "tag": "v0.1.30",
       "stable": false
     }
   ]

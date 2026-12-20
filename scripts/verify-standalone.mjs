@@ -149,6 +149,14 @@ for (const f of ['websocket.js', 'websocket-server.js', 'stream.js', 'receiver.j
   walkSkills(path.join(STANDALONE, '.opencode'));
   check('clean install: 0 skill files in standalone .opencode', skills === 0, `SKILL.md=${skills}`);
   check('clean install: .mcp.json absent from standalone', !fs.existsSync(path.join(STANDALONE, '.mcp.json')));
+  // v0.1.61 — the opt-in MCP kit is packaged (server, lib, guide data, skill source).
+  const kitFiles = [
+    'scripts/mcp-guide-server.mjs', 'scripts/olympus-guide-lib.mjs', 'scripts/guide-data.mjs',
+    'scripts/install-olympus-guide.mjs', 'scripts/mcp-craft-server.mjs',
+    'kits/olympus-guide/SKILL.md', 'docs/guide.html', 'docs/guide.manifest.json', 'VERSION',
+  ];
+  const kitMissing = kitFiles.filter((rel) => !fs.existsSync(path.join(STANDALONE, rel)));
+  check('packaged MCP kit: guide server, lib, data and skill source present', kitMissing.length === 0, kitMissing.join(', ') || kitFiles.length + ' files');
   check('clean install: olympus.json + builds/clean.json shipped', fs.existsSync(path.join(STANDALONE, 'olympus.json')) && fs.existsSync(path.join(STANDALONE, 'builds', 'clean.json')));
   const privatePaths = ['.olympus', 'reports', 'research', '.env', '.env.local', '.env.production', '.env.production.local'];
   const included = privatePaths.filter((name) => fs.existsSync(path.join(STANDALONE, name)));

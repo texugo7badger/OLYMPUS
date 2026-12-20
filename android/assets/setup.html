@@ -152,6 +152,7 @@
         <option value="ja">日本語</option>
         <option value="zh">中文</option>
         <option value="ar">العربية</option>
+        <option value="ko">한국어</option>
       </select>
     </header>
 
@@ -316,9 +317,27 @@
           redeeming: 'جارٍ استبدال رمز الاقتران أحادي الاستخدام عبر HTTPS…',
           paired: 'تم الاقتران. جارٍ فتح OLYMPUS…',
           failed: 'فشل الاقتران.'
+        },
+        ko: {
+          subtitle: 'HTTPS를 통해 이 기기를 내 OLYMPUS 호스트와 페어링하세요.',
+          theme: '테마',
+          linkLabel: 'HTTPS 페어링 링크',
+          pair: '기기 페어링',
+          pairing: '페어링 중…',
+          disconnect: '이 기기 연결 해제',
+          step1: '데스크톱에서 OLYMPUS → Mobile companion을 열고 HTTPS 터널을 시작하세요.',
+          step2: 'QR 코드와 함께 표시된 HTTPS 페어링 링크를 복사하세요.',
+          step3: '위에 붙여넣고 기기 페어링을 누르세요.',
+          foot: '암호화되지 않은 HTTP는 거부됩니다. 데스크톱 세션 토큰은 이 기기에 저장되지 않습니다.',
+          emptyLink: 'OLYMPUS 데스크톱의 HTTPS 페어링 링크를 붙여넣으세요.',
+          httpsOnly: '페어링에는 HTTPS 링크가 필요합니다(데스크톱에서 HTTPS 터널을 시작하세요).',
+          bridge: '네이티브 페어링 브리지를 사용할 수 없습니다.',
+          redeeming: 'HTTPS로 일회용 페어링 코드를 교환하는 중…',
+          paired: '페어링 완료. OLYMPUS를 여는 중…',
+          failed: '페어링에 실패했습니다.'
         }
       };
-      var LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+      var LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
       var msg = document.getElementById('message');
       var pairBtn = document.getElementById('pairBtn');
       var langSel = document.getElementById('lang');
@@ -333,6 +352,7 @@
         if (l.indexOf('ja') === 0) return 'ja';
         if (l.indexOf('zh') === 0) return 'zh';
         if (l.indexOf('ar') === 0) return 'ar';
+        if (l.indexOf('ko') === 0) return 'ko';
         return 'en';
       }
       function t(key) {

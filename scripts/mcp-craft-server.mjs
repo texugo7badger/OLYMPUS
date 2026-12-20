@@ -42,7 +42,8 @@ const PROTOCOL_VERSION = '2025-06-18';
  * runs 1–2).
  */
 const MAX_INSTANCES = Number(process.env.OLYMPUS_CRAFT_MAX_INSTANCES || 3);
-const LOCK_DIR = path.join(os.homedir(), '.olympus', 'craft-mcp');
+const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
+const LOCK_DIR = path.join(OLYMPUS_HOME, 'craft-mcp');
 
 function stormGuard() {
   try {
@@ -256,7 +257,7 @@ async function callTool(name, args) {
     }
     let token = process.env.OLYMPUS_SESSION_TOKEN;
     if (!token) {
-      try { token = fs.readFileSync(path.join(os.homedir(), '.olympus', 'session-token'), 'utf8').trim(); } catch { /* local mode */ }
+      try { token = fs.readFileSync(path.join(OLYMPUS_HOME, 'session-token'), 'utf8').trim(); } catch { /* local mode */ }
     }
     const response = await fetch(`http://127.0.0.1:${PORT}/api/olympus/mission/context`, {
       method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),

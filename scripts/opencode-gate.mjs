@@ -11,6 +11,7 @@
  * Usage:
  *   node scripts/opencode-gate.mjs --version 2.2.5 --install
  *   node scripts/opencode-gate.mjs --version 2.2.5 --bin <path>   (no install)
+ *   node scripts/opencode-gate.mjs --version 2.6.6 --probe mock  (local mock, no quota)
  *   node scripts/opencode-gate.mjs --json
  *
  * Exit 0 = approved, 1 = blocked/failed.
@@ -36,9 +37,12 @@ const has = (name) => argv.includes(`--${name}`);
 const JSON_OUT = has('json');
 const KEEP = has('keep');
 const DO_INSTALL = has('install');
-const MODEL = flag('model', 'opencode-go/deepseek-v4.1-flash');
+const PROBE = flag('probe', 'live');
+const MOCK = PROBE === 'mock';
 const AGENT = flag('agent', 'apollo');
 const TIMEOUT_MS = Number(flag('timeout', '120000'));
+let MODEL = flag('model', MOCK ? 'mock/probe' : 'opencode-go/deepseek-v4.1-flash');
+if (MOCK) MODEL = flag('model', 'mock/probe');
 
 function npmLatest() {
   try { return execFileSync('npm', ['view', '@opencode/cli', 'version'], { encoding: 'utf-8', timeout: 30_000 }).trim(); }
@@ -89,6 +93,43 @@ function freePort() {
   });
 }
 
+// --probe mock: local OpenAI-compatible server so the conformance gate can
+// verify the candidate CLI without spending provider quota.
+const mockStats = { requests: 0, chat: 0, models: 0 };
+const mockServer = MOCK ? http.createServer((req, res) => {
+  let body = '';
+  req.on('data', (c) => { body += c; });
+  req.on('end', () => {
+    mockStats.requests++;
+    const json = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+    if (req.method === 'GET' && /\/models(\?|$)/.test(req.url || '')) {
+      mockStats.models++;
+      return json(200, { object: 'list', data: [{ id: 'probe', object: 'model', created: 1700000000, owned_by: 'gate-mock' }] });
+    }
+    if (req.method === 'POST' && (req.url || '').includes('/chat/completions')) {
+      mockStats.chat++;
+      return mockChat(req, res, body, json);
+    }
+    json(404, { error: { message: 'gate mock: unsupported ' + req.method + ' ' + req.url } });
+  });
+}) : null;
+function mockChat(req, res, body, json) {
+  let p = {}; try { p = JSON.parse(body || '{}'); } catch {}
+  const model = p.model || 'probe';
+  const usage = { prompt_tokens: 12, completion_tokens: 2, total_tokens: 14 };
+  if (p.stream !== true) {
+    return json(200, { id: 'chatcmpl-gate-mock', object: 'chat.completion', created: 1700000000, model,
+      choices: [{ index: 0, message: { role: 'assistant', content: 'OK' }, finish_reason: 'stop' }], usage });
+  }
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+  const base = { id: 'chatcmpl-gate-mock', object: 'chat.completion.chunk', created: 1700000000, model };
+  const send = (o) => res.write('data: ' + JSON.stringify(o) + '\n\n');
+  send({ ...base, choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }] });
+  send({ ...base, choices: [{ index: 0, delta: { content: 'OK' }, finish_reason: null }] });
+  send({ ...base, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] });
+    send({ ...base, choices: [], usage });
+  res.end();
+}
 const tmp = mkdtempSync(path.join(tmpdir(), 'olympus-oc-gate-'));
 const dataDir = path.join(tmp, 'data');
 const configDir = path.join(tmp, 'config');
@@ -96,9 +137,19 @@ const laneDir = path.join(tmp, 'lane');
 const cacheDir = path.join(tmp, 'cache');
 for (const d of [dataDir, configDir, laneDir, cacheDir, path.join(dataDir, 'opencode'), path.join(configDir, 'opencode'), path.join(cacheDir, 'opencode')]) mkdirSync(d, { recursive: true });
 
-// Provider auth: read-only symlink from the host (never copied).
+// --probe mock: start the local OpenAI-compatible server before the lane config.
+let mockPort = 0;
+if (MOCK) {
+  await new Promise((resolve, reject) => { mockServer.once('error', reject); mockServer.listen(0, '127.0.0.1', resolve); });
+  mockPort = mockServer.address().port;
+}
+
+// Provider auth: read-only symlink from the host (never copied); mock mode
+// writes its own local auth so the host credentials are never read.
 const authSrc = path.join(homedir(), '.local', 'share', 'opencode', 'auth.json');
-if (existsSync(authSrc)) {
+if (MOCK) {
+  writeFileSync(path.join(dataDir, 'opencode', 'auth.json'), JSON.stringify({ mock: { type: 'api', key: 'gate-mock-key' } }));
+} else if (existsSync(authSrc)) {
   try { symlinkSync(authSrc, path.join(dataDir, 'opencode', 'auth.json')); } catch { /* exists */ }
 }
 // Model catalog: reuse the host cache when present (no network dependency).
@@ -108,7 +159,7 @@ if (existsSync(catalogSrc)) {
 }
 
 // Minimal lane: no OLYMPUS plugins, no MCP fleet, one agent.
-writeFileSync(path.join(laneDir, 'opencode.json'), JSON.stringify({
+const laneConfig = {
   $schema: 'https://opencode.ai/config.json',
   model: MODEL,
   agent: {
@@ -118,7 +169,18 @@ writeFileSync(path.join(laneDir, 'opencode.json'), JSON.stringify({
       prompt: 'You are a conformance probe. Reply with exactly: OK. Do not use tools.',
     },
   },
-}, null, 2));
+};
+if (MOCK) {
+  laneConfig.provider = {
+    mock: {
+      npm: '@ai-sdk/openai-compatible',
+      name: 'Gate Mock (local OpenAI-compatible)',
+      options: { baseURL: `http://127.0.0.1:${mockPort}/v1`, apiKey: 'gate-mock-key' },
+      models: { probe: { name: 'Gate Mock Probe', limit: { context: 32768, output: 4096 } } },
+    },
+  };
+}
+writeFileSync(path.join(laneDir, 'opencode.json'), JSON.stringify(laneConfig, null, 2));
 
 const port = await freePort();
 const password = randomBytes(16).toString('hex');
@@ -306,11 +368,16 @@ killChild();
 await new Promise((r) => setTimeout(r, 4_000));
 add('clean-exit', child.exitCode !== null || child.signalCode !== null, `exit=${child.exitCode ?? child.signalCode}`);
 try { sseReq?.destroy(); } catch {}
+if (MOCK) {
+  add('mock-probe', mockStats.chat > 0, `mock requests=${mockStats.requests} chat=${mockStats.chat} models=${mockStats.models}`);
+  try { mockServer.close(); } catch {}
+}
 
 const approved = checks.every((c) => c.ok);
 const report = {
   version,
   bin,
+  probe: PROBE,
   model: MODEL,
   agent: AGENT,
   port,

@@ -63,3 +63,7 @@ export const STUDIO_DICTS: Record<string, Record<string, string>> = {
     'thought.verify': '验证', 'thought.ended': '已结束',
   },
 };
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+STUDIO_DICTS.ko = koDictFor(STUDIO_DICTS.en);

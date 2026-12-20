@@ -425,3 +425,7 @@ export const PATCH_DICTS: Record<string, Record<string, string>> = {
     'patch.dialogAria': "ملاحظات إصدار OLYMPUS وتحديثاته",
   },
 };
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+PATCH_DICTS.ko = koDictFor(PATCH_DICTS.en);

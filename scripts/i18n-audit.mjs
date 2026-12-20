@@ -29,8 +29,12 @@ import { LIMITS_DICTS } from '../src/lib/i18n-limits.ts';
 import { SETTINGS_V159_DICTS } from '../src/lib/i18n-settings-v159.ts';
 import { WIZARD_DICTS } from '../src/lib/i18n-wizard.ts';
 import { CLEANUP_DICTS } from '../src/lib/i18n-cleanup-v159.ts';
+import { KO_DICT } from '../src/lib/i18n-ko.ts';
+import { SURFACE_DICTS } from '../src/lib/i18n-surfaces.ts';
+import { MENU_DICTS } from '../src/lib/i18n-menus.ts';
+import { PATCH_DICTS } from '../src/lib/i18n-patch.ts';
 
-const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
 const DICTS = [
   ['ui', UI_DICTS],
   ['extra-west', EXTRA_DICTS],
@@ -62,10 +66,16 @@ for (const [lang, dict] of Object.entries(LIMITS_DICTS)) core[lang] = { ...(core
 for (const [lang, dict] of Object.entries(SETTINGS_V159_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(WIZARD_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 for (const [lang, dict] of Object.entries(CLEANUP_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(MOBILE_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(SURFACE_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(MENU_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
+for (const [lang, dict] of Object.entries(PATCH_DICTS)) core[lang] = { ...(core[lang] ?? BASE_DICTS.en), ...dict };
 // v0.1.23 — Arabic is one overlay; the desktop-core prefixes are required,
 // the mobile surface falls back to English and is reported honestly.
 core.ar = { ...(core.en ?? {}), ...AR_DICT };
+core.ko = { ...(core.en ?? {}), ...KO_DICT };
 const arMobile = { ...(MOBILE_DICTS.en ?? {}), ...AR_MOBILE };
+const koMobile = Object.fromEntries(Object.keys(MOBILE_DICTS.en ?? {}).map((k) => [k, KO_DICT[k] ?? MOBILE_DICTS.en[k]]));
 const AR_PREFIXES = ['common.', 'terminal.', 'settings.', 'status.', 'nav.', 'runstate.', 'window.', 'brain.', 'logs.', 'cost.', 'burn.', 'go.', 'parthenon.', 'god.', 'strategy.'];
 
 const allKeys = new Set();
@@ -76,7 +86,7 @@ const report = [];
 let gaps = 0;
 const arRequired = [...allKeys].filter((k) => AR_PREFIXES.some((p) => k.startsWith(p)));
 for (const lang of LANGS) {
-  const mobile = lang === 'ar' ? arMobile : (MOBILE_DICTS[lang] ?? {});
+  const mobile = lang === 'ar' ? arMobile : lang === 'ko' ? koMobile : (MOBILE_DICTS[lang] ?? {});
   const required = lang === 'ar' ? arRequired : [...allKeys];
   const missing = required.filter((k) => !(k in (core[lang] ?? {})) && !(k in mobile));
   report.push({ lang, keys: Object.keys(core[lang] ?? {}).length, mobile: Object.keys(mobile).length, required: required.length, missing });

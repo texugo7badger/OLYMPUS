@@ -2483,7 +2483,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
             type="button"
             onClick={() => setSurface('brain')}
             aria-label="Open the brain box"
-            title="Open the brain box"
+            data-tip="Open the brain box"
             className="ml-1 flex h-6 items-center gap-1 rounded border border-olympus-gold/15 px-1.5 text-[9px] text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
           >
             <Orbit size={10} />

@@ -2,7 +2,7 @@
  * i18n-settings-v159.ts — v0.1.59: Settings mission/appearance/strategy strings in 8 languages.
  * License: AGPL-3.0-or-later.
  */
-export const SETTINGS_V159_DICTS = {
+export const SETTINGS_V159_DICTS: Record<string, Record<string, string>> = {
   en: {
     'ms.title': 'Mission & privacy', 'ms.kitOn': 'olympus-guide active', 'ms.kitOptIn': 'olympus-guide opt-in',
     'ms.note': 'Benchmarks are encrypted in your vault (AES-256-GCM). Nothing is published to Mission unless you click approve.',
@@ -164,3 +164,7 @@ export const SETTINGS_V159_DICTS = {
     'settings.activeBlocked': 'الاستراتيجية النشطة محظورة: {label} غير مُهيأ. أضفه في OpenCode (olympus opencode → Settings) أو اختر استراتيجية أخرى.',
   },
 } as const;
+
+// v0.1.61 — Korean (9th language): real overrides over the English fallback.
+import { koDictFor } from './i18n-ko';
+SETTINGS_V159_DICTS.ko = koDictFor(SETTINGS_V159_DICTS.en);

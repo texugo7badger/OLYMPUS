@@ -99,7 +99,7 @@ export default function ActivityBar() {
             key={item.surface}
             type="button"
             aria-label={t(item.key, language)}
-            title={t(item.key, language)}
+            data-tip={t(item.key, language)}
             aria-current={active ? 'page' : undefined}
             data-surface={item.surface}
             data-pane={item.pane}
@@ -127,7 +127,7 @@ export default function ActivityBar() {
               key={screen.id}
               type="button"
               aria-label={screen.title}
-              title={screen.title}
+              data-tip={screen.title}
               aria-current={active ? 'page' : undefined}
               data-custom-screen={screen.id}
               onClick={() => setActiveScreen(screen.id)}
@@ -145,7 +145,7 @@ export default function ActivityBar() {
           <button
             type="button"
             aria-label={t('ab.createScreen', language)}
-            title={t('ab.createScreen', language)}
+            data-tip={t('ab.createScreen', language)}
             aria-expanded={createOpen}
             data-action="create-screen"
             onClick={() => setCreateOpen((o) => !o)}
@@ -202,7 +202,7 @@ export default function ActivityBar() {
         <button
           type="button"
           aria-label={t('nav.settings', language)}
-          title={t('nav.settings', language)}
+          data-tip={t('nav.settings', language)}
           data-pane="settings"
           onClick={() => setSettingsOpen(true)}
           className="hidden h-10 w-10 items-center justify-center rounded-lg text-olympus-text-dim transition-colors hover:bg-olympus-gold/5 hover:text-olympus-gold md:flex md:w-11"

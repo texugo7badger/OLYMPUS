@@ -66,6 +66,11 @@ files:
   - scripts/postinstall.js
   - scripts/setup-mcp-gateway.sh
   - scripts/mcp-craft-server.mjs
+  - scripts/mcp-guide-server.mjs
+  - scripts/olympus-guide-lib.mjs
+  - scripts/guide-data.mjs
+  - scripts/install-olympus-guide.mjs
+  - kits/**
   - scripts/knowledge/**
   - scripts/install/**
   - package.json

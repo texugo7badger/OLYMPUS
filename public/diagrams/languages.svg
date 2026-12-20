@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820">
   <rect width="100%" height="100%" fill="#07090C"/>
   <text x="60" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="6" text-anchor="start" fill="#D4A574" opacity="1">OLYMPUS</text>
-  <text x="1140" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="2" text-anchor="end" fill="#9BA4B5" opacity="1">LANGUAGES · 8</text>
-  <text x="60" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="600" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1">one machine, eight voices</text>
+  <text x="1140" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="2" text-anchor="end" fill="#9BA4B5" opacity="1">LANGUAGES · 9</text>
+  <text x="60" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="600" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1">one machine, nine voices</text>
   <text x="60" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" letter-spacing="1.4" text-anchor="start" fill="#9BA4B5" opacity="1">the selector applies to the chrome, the terminal, the queue and the gods</text>
   <rect x="60" y="160" width="250" height="130" rx="12" fill="#10141A" stroke="#D4A574" stroke-width="1" opacity="1"/>
   <rect x="78" y="178" width="34" height="34" rx="17" fill="#0E1118" stroke="#D4A574" stroke-width="1" opacity="1"/>
@@ -68,10 +68,18 @@
   <text x="888" y="408" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="0" text-anchor="start" fill="#B79BE0" opacity="1">ar-SA · core 332/332</text>
   <rect x="888" y="420" width="214" height="4" rx="2" fill="#1C2044" stroke="none" stroke-width="1" opacity="1"/>
   <rect x="888" y="420" width="214" height="4" rx="2" fill="#B79BE0" stroke="none" stroke-width="1" opacity="0.8"/>
-  <rect x="60" y="470" width="1080" height="120" rx="10" fill="#0A0D12" stroke="#1C2044" stroke-width="1" opacity="1"/>
-  <text x="80" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="2" text-anchor="start" fill="#D4A574" opacity="1">WHAT LOCALIZES</text>
-  <text x="80" y="520" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1">app chrome · terminal · build queue · projects · references · studio · god names and domains</text>
-  <text x="80" y="542" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="0" text-anchor="start" fill="#9BA4B5" opacity="1">missing keys fall back to English — a partial dictionary never renders blank</text>
-  <text x="80" y="564" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="0" text-anchor="start" fill="#9BA4B5" opacity="1">the chat carries the language to the model; voice uses the matching speech locale</text>
-  <text x="60" y="640" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="1.2" text-anchor="start" fill="#9BA4B5" opacity="1">OLYMPUS · v0.1.60 · the same machine speaks the user’s language, not a translation layer</text>
+  <rect x="60" y="460" width="250" height="130" rx="12" fill="#10141A" stroke="#6BAEB5" stroke-width="1" opacity="1"/>
+  <rect x="78" y="478" width="34" height="34" rx="17" fill="#0E1118" stroke="#6BAEB5" stroke-width="1" opacity="1"/>
+  <text x="95" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#6BAEB5" opacity="1">KO</text>
+  <text x="126" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1">한국어</text>
+  <text x="78" y="536" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="1.2" text-anchor="start" fill="#9BA4B5" opacity="1">Korean</text>
+  <text x="78" y="558" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="0" text-anchor="start" fill="#6BAEB5" opacity="1">ko-KR · complete</text>
+  <rect x="78" y="570" width="214" height="4" rx="2" fill="#1C2044" stroke="none" stroke-width="1" opacity="1"/>
+  <rect x="78" y="570" width="214" height="4" rx="2" fill="#6BAEB5" stroke="none" stroke-width="1" opacity="0.8"/>
+  <rect x="60" y="620" width="1080" height="120" rx="10" fill="#0A0D12" stroke="#1C2044" stroke-width="1" opacity="1"/>
+  <text x="80" y="646" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="2" text-anchor="start" fill="#D4A574" opacity="1">WHAT LOCALIZES</text>
+  <text x="80" y="670" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="400" letter-spacing="0" text-anchor="start" fill="#D6DEE5" opacity="1">app chrome · terminal · build queue · projects · references · studio · god names and domains</text>
+  <text x="80" y="692" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="0" text-anchor="start" fill="#9BA4B5" opacity="1">missing keys fall back to English — a partial dictionary never renders blank</text>
+  <text x="80" y="714" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="0" text-anchor="start" fill="#9BA4B5" opacity="1">the chat carries the language to the model; voice uses the matching speech locale</text>
+  <text x="60" y="790" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="400" letter-spacing="1.2" text-anchor="start" fill="#9BA4B5" opacity="1">OLYMPUS · v0.1.61 · the same machine speaks the user’s language, not a translation layer</text>
 </svg>

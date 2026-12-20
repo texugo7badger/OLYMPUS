@@ -93,7 +93,7 @@ export default function TerminalBox() {
           <button
             type="button"
             aria-label={t('term.clear', language)}
-            title={t('term.clear', language)}
+            data-tip={t('term.clear', language)}
             onClick={() => setLines([])}
             className="ml-auto flex h-8 items-center gap-1.5 rounded-md px-2 text-[10px] font-mono text-olympus-text-dim transition-colors hover:bg-olympus-gold/5 hover:text-olympus-gold"
           >

@@ -459,7 +459,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                       <p className="mt-1 line-clamp-3 text-[10px] font-mono text-olympus-text-dim">{h.error || h.park?.error}</p>
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      {h.recovery?.kind && <span className="rounded bg-olympus-amber-soft/5 px-1.5 py-0.5 text-[9px] font-mono text-olympus-amber-soft ring-1 ring-olympus-amber-soft/20">recovery: {h.recovery.kind}</span>}
+                      {h.recovery?.kind && <span className="rounded bg-olympus-amber-soft/5 px-1.5 py-0.5 text-[9px] font-mono text-olympus-amber-soft ring-1 ring-olympus-amber-soft/20">{t('logs.recoveryLabel', language)} {h.recovery.kind}</span>}
                       {h.artifacts.slice(0, 2).map((a) => <span key={a} className="max-w-[220px] truncate rounded bg-olympus-text-dim/10 px-1.5 py-0.5 text-[9px] font-mono text-olympus-text-dim">{a}</span>)}
                       <button onClick={() => setSelectedHop(h)} className="ml-auto flex items-center gap-1 rounded border border-olympus-gold/15 px-2 py-1 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/10">
                         <Wrench size={10} /> {t('logs.evidence', language)}
@@ -649,7 +649,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
                 ))}
               </tbody>
             </table>
-            {!data?.models?.length && <Empty text="Nenhum modelo no recorte." />}
+            {!data?.models?.length && <Empty text={t('logs.noModels', language)} />}
           </section>
         )}
 
@@ -657,7 +657,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
           <div className="mt-4 grid gap-3 lg:grid-cols-[1.3fr_1fr]">
             <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-[13px] font-semibold text-olympus-text">Conta GO</h2>
+                <h2 className="text-[13px] font-semibold text-olympus-text">{t('logs.goAccount', language)}</h2>
                 <span className="text-[10px] font-mono text-olympus-text-dim">
                   {economy?.source ?? 'local'} · anchor {economy?.anchorAgeMs != null ? `${Math.round(economy.anchorAgeMs / 60_000)}m` : '—'}
                 </span>
@@ -773,33 +773,33 @@ function HopDetail({ hop, onBack, onCopy, copied }: { hop: LogHop; onBack: () =>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => onCopy(hop)} className="flex items-center gap-1 rounded border border-olympus-gold/15 px-2 py-1 text-[10px] font-mono text-olympus-text-dim hover:text-olympus-gold">
-              {copied ? <Check size={10} /> : <Copy size={10} />} copiar json
+              {copied ? <Check size={10} /> : <Copy size={10} />} {t('logs.copyJson', language)}
             </button>
           </div>
         </header>
 
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
-            <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">Identidade</h2>
+            <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">{t('logs.identity', language)}</h2>
             <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-[11px] font-mono">
               <dt className="text-olympus-text-dim">god</dt><dd className="text-olympus-text">{hop.god}</dd>
-              <dt className="text-olympus-text-dim">modelo</dt><dd className="truncate text-olympus-text">{hop.model}</dd>
+              <dt className="text-olympus-text-dim">{t('logs.model', language)}</dt><dd className="truncate text-olympus-text">{hop.model}</dd>
               <dt className="text-olympus-text-dim">{t('logs.build', language)}</dt><dd className="text-olympus-text">{hop.build ?? '—'}</dd>
               <dt className="text-olympus-text-dim">{t('logs.transport', language)}</dt><dd className="text-olympus-text">{hop.transport ?? '—'}</dd>
               <dt className="text-olympus-text-dim">{t('logs.session', language)}</dt><dd className="truncate text-olympus-text-dim">{hop.sessionId ?? '—'}</dd>
               <dt className="text-olympus-text-dim">{t('logs.tokens', language)}</dt><dd className="text-olympus-text">{fmtTokens(hop.tokensIn)} / {fmtTokens(hop.tokensOut)}</dd>
-              <dt className="text-olympus-text-dim">{t('logs.cost', language)}</dt><dd className="text-olympus-gold">{hop.costSource === 'window' ? '~' : ''}{fmtCost(hop.costUsd)} <span className="text-olympus-text-dim">{hop.costSource === 'window' ? 'janela estimada' : 'step'} · invoice unknown</span></dd>
+              <dt className="text-olympus-text-dim">{t('logs.cost', language)}</dt><dd className="text-olympus-gold">{hop.costSource === 'window' ? '~' : ''}{fmtCost(hop.costUsd)} <span className="text-olympus-text-dim">{hop.costSource === 'window' ? t('logs.estimatedWindow', language) : 'step'} · invoice unknown</span></dd>
               <dt className="text-olympus-text-dim">tool budget</dt><dd className="text-olympus-text">{hop.toolBudget ?? '—'}</dd>
             </dl>
           </section>
 
           <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
-            <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">Loadout declarado</h2>
+            <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">{t('logs.declaredLoadout', language)}</h2>
             <div className="space-y-2 text-[11px] font-mono">
               <Row label="skills" items={hop.abilities.skills} />
               <Row label="MCPs" items={hop.abilities.mcps} />
               <Row label="demigods" items={hop.abilities.demigods} />
-              <Row label="artefatos" items={hop.artifacts} />
+              <Row label={t('logs.artifacts', language)} items={hop.artifacts} />
               <Row label="checks" items={hop.checks} />
             </div>
             {hop.resonance && (
@@ -812,19 +812,19 @@ function HopDetail({ hop, onBack, onCopy, copied }: { hop: LogHop; onBack: () =>
           <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
             <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">{t('logs.execution', language)}</h2>
             <div className="space-y-2 text-[11px] font-mono">
-              {hop.errorClass && <div><span className="text-olympus-text-dim">classe:</span> <span className="text-olympus-red">{hop.errorClass}</span></div>}
-              {hop.failedCheck && <div><span className="text-olympus-text-dim">check que falhou:</span> <span className="text-olympus-text">{hop.failedCheck}</span></div>}
+              {hop.errorClass && <div><span className="text-olympus-text-dim">{t('logs.classLabel', language)}</span> <span className="text-olympus-red">{hop.errorClass}</span></div>}
+              {hop.failedCheck && <div><span className="text-olympus-text-dim">{t('logs.failedCheck', language)}:</span> <span className="text-olympus-text">{hop.failedCheck}</span></div>}
               {hop.tools?.length ? (
                 <div>
-                  <span className="text-olympus-text-dim">tools:</span>
+                  <span className="text-olympus-text-dim">{t('logs.toolsLabel', language)}</span>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {hop.tools.map((t) => <span key={t.tool} className="rounded bg-olympus-bg px-1.5 py-0.5 text-[9px] text-olympus-text-dim ring-1 ring-olympus-gold/10">{t.tool} ×{t.count}</span>)}
                   </div>
                 </div>
               ) : null}
               {hop.error && <div className="rounded-md bg-olympus-red/5 p-2 text-[10px] text-olympus-red">{hop.error}</div>}
-              {hop.park && <div><span className="text-olympus-text-dim">park:</span> {hop.park.reason} · {fmtTime(hop.park.ts)}</div>}
-              {hop.recovery && <div><span className="text-olympus-text-dim">recovery:</span> {hop.recovery.kind} — {hop.recovery.message}</div>}
+              {hop.park && <div><span className="text-olympus-text-dim">{t('logs.parkLabel', language)}</span> {hop.park.reason} · {fmtTime(hop.park.ts)}</div>}
+              {hop.recovery && <div><span className="text-olympus-text-dim">{t('logs.recoveryLabel', language)}</span> {hop.recovery.kind} — {hop.recovery.message}</div>}
               {!hop.error && !hop.park && <div className="text-olympus-text-dim">{t('logs.noPark', language)}</div>}
             </div>
           </section>
@@ -880,11 +880,11 @@ function WalkDetail({ walk, onBack, onHop }: { walk: LogWalk; onBack: () => void
           </section>
           <div className="flex flex-col gap-3">
             <section className="rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
-              <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">Parks / quarentena</h2>
+              <h2 className="mb-2 text-[12px] font-semibold text-olympus-text">{t('logs.quarantineTitle', language)}</h2>
               {walk.parked && <div className="mb-1 text-[11px] font-mono text-olympus-red">parked: {walk.parked}</div>}
               {walk.quarantined.length > 0
                 ? <div className="flex flex-wrap gap-1.5">{walk.quarantined.map((id) => <span key={id} className="rounded bg-olympus-amber-soft/10 px-1.5 py-0.5 text-[10px] font-mono text-olympus-amber-soft">{id}</span>)}</div>
-                : <div className="text-[11px] font-mono text-olympus-text-dim">nenhuma quarentena</div>}
+                : <div className="text-[11px] font-mono text-olympus-text-dim">{t('logs.noQuarantine', language)}</div>}
               {Object.entries(walk.parks).slice(0, 8).map(([id, p]) => (
                 <div key={id} className="mt-1 text-[10px] font-mono text-olympus-text-dim">{id}: {p.reason} · {p.failureClass ?? '—'}</div>
               ))}

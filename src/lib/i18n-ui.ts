@@ -219,3 +219,7 @@ export const UI_DICTS: Record<string, Record<string, string>> = {
     'strategy.local': 'OLYMPUS 完全运行在你的硬件上 — 零云端令牌。',
   },
 };
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+UI_DICTS.ko = koDictFor(UI_DICTS.en);

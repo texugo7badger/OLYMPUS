@@ -18,7 +18,7 @@ const InteractiveTerminal = dynamic(() => import('./interactive-terminal'), { ss
 const LivePreview = dynamic(() => import('./live-preview'), { ssr: false, loading: () => <Loading label="Preview" /> });
 const CostDashboard = dynamic(() => import('./cost-dashboard'), { ssr: false, loading: () => <Loading label="Cost" /> });
 const BenchmarksPanel = dynamic(() => import('./benchmarks-panel'), { ssr: false, loading: () => <Loading label="Benchmarks" /> });
-const BrowserBox = dynamic(() => import('./browser-box'), { ssr: false, loading: () => <Loading label="Navegador" /> });
+const BrowserBox = dynamic(() => import('./browser-box'), { ssr: false, loading: () => <Loading label="Browser" /> });
 
 function Loading({ label }: { label: string }) {
   return <div className="flex h-full w-full items-center justify-center bg-olympus-bg"><OlympusLoader size={36} label={label} /></div>;
@@ -39,9 +39,10 @@ function DashboardPane() {
   );
 }
 
-function Pane({ title, icon: Icon, focused, onSelect, children }: {
-  title: string; icon: any; focused: boolean; onSelect: () => void; children: React.ReactNode;
+function Pane({ heading, icon: Icon, focused, onSelect, children }: {
+  heading: string; icon: any; focused: boolean; onSelect: () => void; children: React.ReactNode;
 }) {
+  const language = useLanguage();
   return (
     <section className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-olympus-panel/20 ${focused ? 'border-olympus-gold/35' : 'border-olympus-gold/10'}`}>
       <button
@@ -49,10 +50,10 @@ function Pane({ title, icon: Icon, focused, onSelect, children }: {
         onClick={onSelect}
         onDoubleClick={(e) => { e.preventDefault(); }}
         className="flex h-9 shrink-0 items-center gap-2 border-b border-olympus-gold/10 px-3 text-left text-[10px] font-mono text-olympus-text-dim transition-colors hover:text-olympus-gold"
-        title="Clique para expandir esta tela; clique de novo para dividir"
+        data-tip={t('stage.expandScreen', language)}
       >
         <Icon size={12} className="shrink-0 text-olympus-gold" />
-        <span className="truncate">{title}</span>
+        <span className="truncate">{heading}</span>
         <Maximize2 size={11} className="ml-auto opacity-60" />
       </button>
       <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
@@ -63,22 +64,23 @@ function Pane({ title, icon: Icon, focused, onSelect, children }: {
 function SplitScreen({ left, right, leftTitle, rightTitle, leftIcon, rightIcon }: {
   left: React.ReactNode; right: React.ReactNode; leftTitle: string; rightTitle: string; leftIcon: any; rightIcon: any;
 }) {
+  const language = useLanguage();
   const [focus, setFocus] = useState<'both' | 'left' | 'right'>('both');
   const toggle = () => setFocus((f) => (f === 'both' ? 'left' : 'both'));
   return (
     <div className="flex h-full w-full min-h-0 flex-col p-2 md:p-3" data-screen-split={focus}>
       <div className="mb-2 flex h-8 shrink-0 items-center gap-2 px-1 text-[10px] font-mono text-olympus-text-dim">
         <Columns2 size={12} className="text-olympus-gold" />
-        <span>{focus === 'both' ? 'Tela dividida' : focus === 'left' ? 'Tela esquerda ampliada' : 'Tela direita ampliada'}</span>
+        <span>{focus === 'both' ? t('stage.split', language) : focus === 'left' ? t('stage.leftExpanded', language) : t('stage.rightExpanded', language)}</span>
         <button
           type="button"
           onClick={toggle}
           onDoubleClick={() => setFocus('both')}
-          aria-label="Tab: juntar ou dividir a tela"
-          title="Tab: juntar/dividir (duplo clique restaura)"
+          aria-label={t('stage.tabSplit', language)}
+          data-tip={t('stage.tabSplitTitle', language)}
           className="ml-auto rounded-md border border-olympus-gold/20 bg-olympus-gold/5 px-2 py-1 text-[9px] text-olympus-gold hover:bg-olympus-gold/15"
         >
-          Tab · {focus === 'both' ? 'juntar' : 'dividir'}
+          Tab · {focus === 'both' ? t('stage.join', language) : t('stage.divide', language)}
         </button>
         {focus !== 'both' && (
           <button type="button" onClick={() => setFocus('both')} className="rounded-md border border-olympus-gold/15 px-2 py-1 text-[9px] hover:text-olympus-gold">
@@ -88,12 +90,12 @@ function SplitScreen({ left, right, leftTitle, rightTitle, leftIcon, rightIcon }
       </div>
       <div className={`grid min-h-0 flex-1 gap-2 ${focus === 'both' ? (left && right ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1') : 'grid-cols-1'}`}>
         {focus !== 'right' && (
-          <Pane title={leftTitle} icon={leftIcon} focused={focus === 'left'} onSelect={() => setFocus((f) => (f === 'left' ? 'both' : 'left'))}>
+          <Pane heading={leftTitle} icon={leftIcon} focused={focus === 'left'} onSelect={() => setFocus((f) => (f === 'left' ? 'both' : 'left'))}>
             {left}
           </Pane>
         )}
         {focus !== 'left' && (
-          <Pane title={rightTitle} icon={rightIcon} focused={focus === 'right'} onSelect={() => setFocus((f) => (f === 'right' ? 'both' : 'right'))}>
+          <Pane heading={rightTitle} icon={rightIcon} focused={focus === 'right'} onSelect={() => setFocus((f) => (f === 'right' ? 'both' : 'right'))}>
             {right}
           </Pane>
         )}
@@ -119,7 +121,7 @@ export default function ScreenStage() {
   if (screen.kind === 'dashboard') return <div className="h-full w-full"><DashboardPane /></div>;
   if (screen.kind === 'browser') return <div className="h-full w-full p-1 md:p-2"><BrowserBox /></div>;
   if (screen.kind === 'split-terminal-preview') {
-    return <SplitScreen left={<TerminalPane />} right={<PreviewPane />} leftTitle="Terminal" rightTitle="Preview do projeto" leftIcon={TerminalIcon} rightIcon={Eye} />;
+    return <SplitScreen left={<TerminalPane />} right={<PreviewPane />} leftTitle="Terminal" rightTitle={t('ab.preview', language)} leftIcon={TerminalIcon} rightIcon={Eye} />;
   }
   return <SplitScreen left={<TerminalPane />} right={<DashboardPane />} leftTitle="Terminal" rightTitle="Dashboard" leftIcon={TerminalIcon} rightIcon={LayoutDashboard} />;
 }

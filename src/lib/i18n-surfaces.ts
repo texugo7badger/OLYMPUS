@@ -475,3 +475,7 @@ export const SURFACE_DICTS: Record<string, Record<string, string>> = {
 export function surfaceText(key: string, lang: string): string {
   return SURFACE_DICTS[lang]?.[key] ?? SURFACE_DICTS.en[key] ?? key;
 }
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+SURFACE_DICTS.ko = koDictFor(SURFACE_DICTS.en);

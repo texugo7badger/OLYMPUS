@@ -239,7 +239,30 @@ const ar: IntelText = {
   passComplete: 'اكتمل التمرير الحتمي', modelStarted: 'بدأ تمرير نموذج كاليماخوس',
 };
 
-const DICT: Record<string, IntelText> = { en, 'pt-BR': pt, es, fr, de, ja, zh, ar };
+const ko: IntelText = {
+  title: '신 인텔리전스 대시보드', loading: '브레인 통계 불러오는 중',
+  failed: '브레인 통계를 불러오지 못했습니다: {error}',
+  vaultHint: '(금고가 초기화되었나요? `python3 scripts/seed-vault.py`를 실행한 뒤 작업을 보내세요.)',
+  liveCampaign: '진행 중인 캠페인', starting: '캠페인 시작 중 — 아직 진행 중인 홉이 없습니다.',
+  hitRate: '단축 회로 적중률', totalDispatches: '총 디스패치',
+  orphans: '고아', contradictions: '모순', pendingEvolutions: '대기 중인 진화',
+  totalInstincts: '총 인스팅트', callimachus: 'Callimachus · VaultBrain 유지보수',
+  curatingNow: '지금 큐레이션 중', watching: '관찰 중', curateNow: '지금 큐레이션', curating: '큐레이션 중…', running: '실행 중',
+  retrieval: '검색 · 로컬 하이브리드', paused: '일시 중지', ready: '준비됨', ftsOnly: 'FTS만',
+  refresh: '새로고침', buildIndex: '인덱스 구축', hitRate14: '단축 회로 적중률 (14일)',
+  smarter: '신들이 더 똑똑해지고 있습니다', learning: '브레인이 학습 중입니다', cold: '브레인이 아직 콜드 스타트 중입니다',
+  today: '오늘', healthTitle: '단축 회로 상태 (실시간 텔레메트리)',
+  shortCircuits: '단축 회로', hitRateLabel: '적중률', tokensSaved: '절약한 토큰',
+  avgConfidence: '평균 신뢰도', classifierAgreement: '분류기 일치율',
+  topInstincts: '상위 인스팅트 (발동 횟수순)', perGodBreakdown: '신별 분석 ({n}명)',
+  perGod: '신별 인텔리전스', expand: '펼치기', gods: '신',
+  lastPass: '마지막 패스 {n}분 전', noPass: '기록된 패스 없음', next: '다음 {time}',
+  noGlobal: '아직 교차 프로젝트 검증을 통과한 전역 단축 회로가 없습니다. 프로젝트 기억은 범위가 유지됩니다 — 일반화된 환각을 막는 가드입니다.',
+  lastDeterministic: '마지막 결정론적 패스: 보관 {archived} · 프로젝트 범위 {scoped} · 승격 {promoted} · 후보 {candidates}',
+  passComplete: '결정론적 패스 완료', modelStarted: 'Callimachus 모델 패스 시작됨',
+};
+
+const DICT: Record<string, IntelText> = { en, 'pt-BR': pt, es, fr, de, ja, zh, ar, ko };
 
 export function intelText(lang: string): IntelText {
   return DICT[lang] ?? en;

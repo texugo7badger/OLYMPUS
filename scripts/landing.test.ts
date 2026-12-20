@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** v0.1.58 — Landing v3: APK card, Web Connect (QR from installed OLYMPUS only), Continue/Explore, accessible copy buttons, 8-language parity, build-site injection. */
+/** v0.1.58 — Landing v3: APK card, Web Connect (QR from installed OLYMPUS only), Continue/Explore, accessible copy buttons, 9-language parity, build-site injection. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,7 +57,7 @@ const missingEn = uniqueKeys.filter((k) => !i18n.t(k));
 assert.deepEqual(missingEn, [], 'every data-i18n key has an English string');
 const newKeys = uniqueKeys.filter((k) => /^(nav_mobile|mob_|more_|explore_|ex_\d+[tp]$)/.test(k));
 assert.equal(newKeys.length, 45, `expected 45 new v0.1.58 HTML keys, got ${newKeys.length}`);
-for (const lang of ['en', 'pt', 'es', 'fr', 'de', 'ja', 'zh', 'ar']) {
+for (const lang of ['en', 'pt', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko']) {
   i18n.apply(lang);
   for (const key of newKeys) {
     const value = i18n.t(key);
@@ -85,7 +85,7 @@ assert.ok(out.includes(android.url) && out.includes(android.sha256) && out.inclu
 assert.equal(out.includes('/qr.js'), false, 'no public QR script shipped');
 assert.equal(fs.existsSync(path.join(ROOT, 'dist-site/qr.js')), false, 'qr.js not copied to dist-site');
 assert.ok(out.includes('id="continue-btn"') && out.includes('id="explore"'), 'unfold section shipped');
-assert.match(out, /<li><b>v0\.1\.61<\/b>/, 'next versions list injected from guide roadmap');
+assert.match(out, /<li><b>v0\.1\.62<\/b>/, 'next versions list injected from guide roadmap');
 assert.match(out, /<li><b>v0\.1\.64<\/b>/, 'S10 v0.1.64 roadmap row injected');
 assert.ok(fs.existsSync(path.join(ROOT, 'dist-site/mission/index.html')), 'mission copied');
 

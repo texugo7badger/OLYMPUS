@@ -441,3 +441,7 @@ const APOLLO_V0145: Record<string, Record<string, string>> = {
 for (const [lang, dict] of Object.entries(APOLLO_V0145)) {
   SHELL_GAPS[lang] = { ...(SHELL_GAPS[lang] ?? {}), ...dict };
 }
+
+// v0.1.61 — Korean (9th language): complete dictionary.
+import { koDictFor } from './i18n-ko';
+SHELL_GAPS.ko = koDictFor(SHELL_GAPS.en);

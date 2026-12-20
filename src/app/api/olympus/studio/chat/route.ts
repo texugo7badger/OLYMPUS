@@ -22,7 +22,7 @@ import { godIntro, godFallback, godThanks, isIntroIntent, isThanksIntent } from 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-type Lang = 'en' | 'pt-BR' | 'es' | 'fr' | 'de' | 'ja' | 'zh' | 'ar';
+type Lang = 'en' | 'pt-BR' | 'es' | 'fr' | 'de' | 'ja' | 'zh' | 'ar' | 'ko';
 
 const TEXT: Record<Lang, {
   noWalk: string;
@@ -87,11 +87,18 @@ const TEXT: Record<Lang, {
     deeper: 'أستطيع تلخيص الـ walk المباشر هنا. لخطة أعمق أو تغيير كود، اسأل في الطرفية — هناك تعمل الآلهة.',
     youAsked: 'سألت',
   },
+  ko: {
+    noWalk: '지금 실행 중인 walk가 없습니다. 터미널에서 캠페인을 시작하면 각 hop이 여기에 생각 노드로 나타납니다.',
+    summary: (p) => `Walk ${p.campaign || '—'} · 프로젝트 ${p.project || '—'}: ${p.completed}/${p.total} hops 완료, ${p.inflight} 진행 중. 마지막: ${p.last}.`,
+    recent: '최근 생각',
+    deeper: '여기서는 실시간 walk를 요약할 수 있습니다. 더 깊은 계획이나 코드 변경은 터미널에서 요청하세요 — 신들이 행동하는 곳입니다.',
+    youAsked: '질문',
+  },
 };
 
 function langOf(raw: unknown): Lang {
   const v = String(raw || 'en');
-  return (['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'] as Lang[]).includes(v as Lang) ? (v as Lang) : 'en';
+  return (['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'] as Lang[]).includes(v as Lang) ? (v as Lang) : 'en';
 }
 
 export async function POST(req: NextRequest) {

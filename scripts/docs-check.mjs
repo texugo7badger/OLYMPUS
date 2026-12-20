@@ -97,14 +97,14 @@ if (st.suites) {
 }
 
 // D-11 — the eight READMEs and their self-hosted language buttons.
-const LANG_CODES = ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+const LANG_CODES = ['pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
 const missingReadmes = LANG_CODES.filter((c) => !fs.existsSync(path.join(ROOT, `README.${c}.md`)));
 const missingSvgs = LANG_CODES.filter((c) => !fs.existsSync(path.join(ROOT, 'public', 'diagrams', `lang-${c}.svg`)));
-const hasSwitcher = readme.includes('README.ar.md') && readme.includes('public/diagrams/lang-ar.svg');
+const hasSwitcher = readme.includes('README.ar.md') && readme.includes('public/diagrams/lang-ar.svg') && readme.includes('README.ko.md') && readme.includes('public/diagrams/lang-ko.svg');
 const hasEconomy = fs.existsSync(path.join(ROOT, 'public', 'diagrams', 'economy-flow.svg')) && readme.includes('economy-flow.svg');
 check(
   'D-11',
-  'the eight READMEs, language buttons and economy flowchart exist',
+  'the nine READMEs, language buttons and economy flowchart exist',
   missingReadmes.length === 0 && missingSvgs.length === 0 && hasSwitcher && hasEconomy,
   `readmes=${missingReadmes.join(',') || 'ok'} svgs=${missingSvgs.join(',') || 'ok'} switcher=${hasSwitcher} economy=${hasEconomy}`,
 );
@@ -145,7 +145,7 @@ for (const svg of ['header.svg', 'languages.svg']) {
   const body = read(`public/${svg === 'header.svg' ? '' : 'diagrams/'}${svg}`) || '';
   if (!body.includes(`v${version}`) && !body.includes(`>v${version}<`)) docProblems.push(`${svg} is not v${version}`);
 }
-check('D-12', 'all eight READMEs are complete and the English guide/screens SVGs carry the current version', docProblems.length === 0, docProblems.join(' · '));
+check('D-12', 'all nine READMEs are complete and the English guide/screens SVGs carry the current version', docProblems.length === 0, docProblems.join(' · '));
 
 // D-13 — "Latest" keeps only the newest release (the full history lives in
 // CHANGELOG.md). One bold release headline inside the English Latest block.
@@ -199,7 +199,7 @@ checkWarn(
 // an explicit removal of an old one.
 const ROOT_DOCS = new Set([
   'README.md', 'README.pt-BR.md', 'README.es.md', 'README.fr.md',
-  'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md',
+  'README.de.md', 'README.ja.md', 'README.zh.md', 'README.ar.md', 'README.ko.md',
   'CHANGELOG.md', 'ROADMAP.md', 'CONTRIBUTING.md', 'SECURITY.md',
   'AGENTS.md', 'CREDITS.md', 'CLA.md',
 ]);
@@ -211,7 +211,7 @@ const isGitIgnored = (file) => {
   } catch { return false; }
 };
 const extraDocs = fs.readdirSync(ROOT).filter((f) => f.endsWith('.md') && !ROOT_DOCS.has(f) && !isGitIgnored(f));
-check('D-17', 'the root doc set is the 15-doc minimum', extraDocs.length === 0, `unexpected root docs: ${extraDocs.join(', ')}`);
+check('D-17', 'the root doc set is the 16-doc minimum', extraDocs.length === 0, `unexpected root docs: ${extraDocs.join(', ')}`);
 
 let stable = {};
 try { stable = JSON.parse(read('public/stable.json') || '{}'); } catch { stable = {}; }

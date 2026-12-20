@@ -101,7 +101,7 @@ function ProviderCard({ provider, now, lang }: { provider: SubscriptionLimit; no
         </div>
       )}
       {provider.message && (
-        <p className="mt-1 line-clamp-2 text-[7.5px] font-mono leading-relaxed text-olympus-text-dim" title={provider.message}>{provider.message}</p>
+        <p className="mt-1 line-clamp-2 text-[7.5px] font-mono leading-relaxed text-olympus-text-dim" data-tip={provider.message}>{provider.message}</p>
       )}
     </div>
   );
@@ -157,7 +157,7 @@ export default function SubscriptionLimits({ token }: { token?: string | null } 
             {data.combined.worstRemainingPct != null ? ` · ${t('limits.worst', language, { pct: fmtPct(data.combined.worstRemainingPct) })}` : ''}
           </span>
         )}
-        <button type="button" onClick={() => void load(true)} aria-label={t('limits.refresh', language)} title={t('limits.refresh', language)} className="ml-auto rounded p-0.5 text-olympus-text-dim hover:text-olympus-gold">
+        <button type="button" onClick={() => void load(true)} aria-label={t('limits.refresh', language)} data-tip={t('limits.refresh', language)} className="ml-auto rounded p-0.5 text-olympus-text-dim hover:text-olympus-gold">
           <RefreshCw size={10} className={busy ? 'animate-spin' : ''} />
         </button>
       </div>

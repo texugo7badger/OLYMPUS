@@ -359,10 +359,10 @@ await okAsync('P1: a preflight-completed hop cannot leave a phantom park', async
   assert.ok(!state.quarantined.includes('a'));
 });
 
-ok('PN1: OpenCode 2.5.1 is pinned and the patch-notes surface is wired', () => {
+ok('PN1: OpenCode 2.6.6 is pinned and the patch-notes surface is wired', () => {
   const pkg = JSON.parse(src('package.json'));
-  assert.equal(pkg.dependencies['@opencode/cli'], '2.5.1');
-  assert.equal(pkg.dependencies['@opencode/plugin'], '2.5.1');
+  assert.equal(pkg.dependencies['@opencode/cli'], '2.6.6');
+  assert.equal(pkg.dependencies['@opencode/plugin'], '2.6.6');
   const notes = JSON.parse(src('public/patch-notes.json'));
   assert.equal(notes.current, pkg.version);
   assert.equal(notes.opencode.tested, pkg.dependencies['@opencode/cli']);
@@ -803,7 +803,7 @@ ok('PN20: v0.1.24 media matrix, hardware tiers and growth guardrails', () => {
 ok('PN21: Arabic is first-class in the language, studio-chat, converse and god-name paths', () => {
   assert.match(src('src/app/api/olympus/language/route.ts'), /'ar'/);
   assert.match(src('src/app/api/olympus/studio/chat/route.ts'), /ar: \{/);
-  assert.match(src('src/app/api/olympus/studio/chat/route.ts'), /'ar'\] as Lang/);
+  assert.match(src('src/app/api/olympus/studio/chat/route.ts'), /'ar'[^\]]*\] as Lang/);
   assert.match(src('src/app/api/olympus/studio/converse/route.ts'), /ar: \{ name: 'Arabic'/);
   assert.equal(godNames.godDisplayName('apollo', 'ar'), 'أبولو');
   assert.match(godNames.godDomainText('athena', 'ar'), /الواجهة/);
@@ -883,8 +883,8 @@ ok('PN24: ComfyUI local and Muapi BYOK are real ladder rungs, honest before a ke
   assert.match(src('src/components/olympus/api-config-dialog.tsx'), /MUAPI_KEY/);
 });
 
-ok('PN25: God Intelligence and Recent Activity are localized in all eight languages', () => {
-  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+ok('PN25: God Intelligence and Recent Activity are localized in all nine languages', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
   for (const lang of langs) {
     const i = intelI18n.intelText(lang);
     const a = activityI18n.activityText(lang);
@@ -894,6 +894,7 @@ ok('PN25: God Intelligence and Recent Activity are localized in all eight langua
   assert.notEqual(intelI18n.intelText('pt-BR').title, intelI18n.intelText('en').title);
   assert.match(intelI18n.intelText('ar').title, /[\u0600-\u06ff]/);
   assert.match(activityI18n.activityText('pt-BR').empty, /atividade/i);
+  assert.match(intelI18n.intelText('ko').title, /[\uac00-\ud7af]/);
   assert.match(src('src/components/olympus/god-intelligence-dashboard.tsx'), /useLanguage/);
   assert.match(src('src/components/olympus/god-intelligence-dashboard.tsx'), /intelText\(language\)/);
   assert.match(src('src/components/olympus/activity-timeline.tsx'), /useLanguage/);
@@ -901,7 +902,7 @@ ok('PN25: God Intelligence and Recent Activity are localized in all eight langua
   assert.match(src('src/components/olympus/activity-timeline.tsx'), /timeAgo\(ep\.ts, language\)/);
 });
 
-ok('PN26: the image ladder exposes quality, cost AND time; the interview has all eight locales', () => {
+ok('PN26: the image ladder exposes quality, cost AND time; the interview has all nine locales', () => {
   assert.ok(imageProviders.IMAGE_MODELS.length >= 11);
   for (const m of imageProviders.IMAGE_MODELS) {
     assert.ok(typeof m.timeHint === 'string' && m.timeHint.length > 1, `${m.id} timeHint`);
@@ -909,7 +910,7 @@ ok('PN26: the image ladder exposes quality, cost AND time; the interview has all
   assert.match(src('src/components/olympus/atelier-panel.tsx'), /timeHint/);
   assert.match(src('src/app/api/olympus/atelier/models/route.ts'), /timeHint/);
   const interview = src('src/components/olympus/apollo-interview-card.tsx');
-  for (const lang of ["en:", "'pt-BR':", "es:", "fr:", "de:", "ja:", "zh:", "ar:"]) {
+  for (const lang of ["en:", "'pt-BR':", "es:", "fr:", "de:", "ja:", "zh:", "ar:", "ko:"]) {
     assert.ok(interview.includes(lang), `interview locale ${lang}`);
   }
   assert.match(interview, /start: 'Começar'/);
@@ -926,7 +927,7 @@ ok('PN27: the Arabic language card is anchored inside its card (no clip over the
 
 
 ok('PN28: one English core-flow infographic is linked from every README', () => {
-  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
   const version = (JSON.parse(src('package.json'))).version;
   const svgPath = 'public/diagrams/core-flow-en.svg';
   assert.ok(fs.existsSync(path.join(ROOT, svgPath)), svgPath);
@@ -944,8 +945,8 @@ ok('PN28: one English core-flow infographic is linked from every README', () => 
 });
 
 
-ok('PN29: the v0.1.25 high-traffic surfaces are localized in eight languages', () => {
-  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+ok('PN29: the v0.1.25 high-traffic surfaces are localized in nine languages', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
   const enKeys = Object.keys(surfacesI18n.SURFACE_DICTS.en).sort();
   for (const lang of langs) {
     const dict = surfacesI18n.SURFACE_DICTS[lang];
@@ -961,8 +962,8 @@ ok('PN29: the v0.1.25 high-traffic surfaces are localized in eight languages', (
 });
 
 
-ok('PN30: Patch notes and every dashboard menu are localized in eight languages', () => {
-  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar'];
+ok('PN30: Patch notes and every dashboard menu are localized in nine languages', () => {
+  const langs = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
   for (const [name, dicts] of [['patch', patchI18n.PATCH_DICTS], ['menu', menusI18n.MENU_DICTS]]) {
     const enKeys = Object.keys(dicts.en).sort();
     assert.ok(enKeys.length > 20, `${name} key count`);

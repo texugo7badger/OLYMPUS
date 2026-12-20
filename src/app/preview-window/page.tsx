@@ -451,7 +451,7 @@ export default function PreviewWindowPage() {
             )}
             <PreviewSurface
               src={frameUrl}
-              title={`${title} live preview`}
+              frameTitle={`${title} live preview`}
               reloadKey={reloadKey}
               forceBrowser
               onLoad={() => setLoaded(true)}

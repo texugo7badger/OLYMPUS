@@ -15,9 +15,9 @@
  */
 import { deflateSync } from 'node:zlib';
 
-export type NotifyType = 'ready' | 'error' | 'design' | 'walk' | 'compact' | 'curate';
+export type NotifyType = 'ready' | 'error' | 'design' | 'walk' | 'compact' | 'curate' | 'learning';
 
-export const NOTIFY_TYPES: NotifyType[] = ['ready', 'error', 'design', 'walk', 'compact', 'curate'];
+export const NOTIFY_TYPES: NotifyType[] = ['ready', 'error', 'design', 'walk', 'compact', 'curate', 'learning'];
 
 /** The OLYMPUS palette (src/app/globals.css) — no invented colors. */
 export const NOTIFY_COLORS: Record<NotifyType, string> = {
@@ -27,6 +27,7 @@ export const NOTIFY_COLORS: Record<NotifyType, string> = {
   walk: '#6BAEB5',    // olympus-cyan — the walk is (re)starting
   compact: '#C4A265', // olympus-amber-soft — chat/terminal compacting
   curate: '#D4A574',  // olympus-gold — Callimachus curating
+  learning: '#9B7BAE', // olympus-purple — a new proven instinct
 };
 
 export const NOTIFY_LABELS: Record<NotifyType, string> = {
@@ -36,6 +37,7 @@ export const NOTIFY_LABELS: Record<NotifyType, string> = {
   walk: 'walk',
   compact: 'compact',
   curate: 'curate',
+  learning: 'learning',
 };
 
 export function isNotifyType(value: unknown): value is NotifyType {

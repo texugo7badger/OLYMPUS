@@ -28,6 +28,8 @@ export const LANGUAGES = [
   { id: 'zh', label: '中文', native: '中文', speech: 'zh-CN' },
   // v0.1.23 — Arabic first-class, RTL. Palestine is the priority locale.
   { id: 'ar', label: 'العربية', native: 'العربية', speech: 'ar-SA', dir: 'rtl' },
+  // v0.1.61 — Korean is the ninth language.
+  { id: 'ko', label: '한국어', native: '한국어', speech: 'ko-KR' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['id'];
@@ -259,6 +261,12 @@ const SEARCH_ALIASES: Record<Language, Record<string, string[]>> = {
     حركة: ['animation'], جسيمات: ['particle'], مؤشر: ['cursor'], تحميل: ['loader'], إطار: ['border'],
     صورة: ['image'], لعبة: ['game'], فريق: ['team'], تلميح: ['tooltip'], رمز: ['token'], إشعار: ['notification'],
   },
+  ko: {
+    버튼: ['button'], 갤러리: ['gallery'], 캐러셀: ['gallery', 'carousel'], 텍스트: ['text'], 타이포그래피: ['text'],
+    배경: ['background', 'animation'], 애니메이션: ['animation'], 입자: ['particle'], 커서: ['cursor'],
+    로더: ['loader'], 테두리: ['border'], 이미지: ['image'], 사진: ['image'], 게임: ['game'], 팀: ['team'],
+    툴팁: ['tooltip'], 토큰: ['token'], 알림: ['notification'],
+  },
 };
 
 /** Expand a query into English search terms for the current language. */
@@ -424,7 +432,7 @@ for (const [lang, dict] of Object.entries(COST_DICTS)) {
 // v0.1.23 — Arabic is one overlay carrying the desktop-core keys; any key
 // it does not carry falls back to English through t(), never to a blank.
 import { AR_DICT, AR_MOBILE } from './i18n-ar';
-DICTS.ar = { ...en, ...AR_DICT };
+DICTS.ar = { ...(DICTS.en ?? en), ...AR_DICT };
 MOBILE_DICTS.ar = { ...(MOBILE_DICTS.en ?? {}), ...AR_MOBILE };
 
 // v0.1.25 — the remaining high-traffic surfaces (Strategy, statusbar, Parthenon, Settings, notifications).
@@ -485,3 +493,8 @@ export function godDomain(god: string | null | undefined, lang: Language = getLa
   }
   return godDomainText(god, lang as GodLanguage);
 }
+
+// v0.1.61 — Korean overlay: real Korean for the shell/new surfaces + English fallback for legacy deep keys.
+import { KO_DICT, koDictFor } from './i18n-ko';
+DICTS.ko = { ...(DICTS.en ?? en), ...KO_DICT };
+MOBILE_DICTS.ko = koDictFor(MOBILE_DICTS.en);

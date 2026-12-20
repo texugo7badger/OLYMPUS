@@ -62,6 +62,28 @@ const results = [
   sync(path.join(ROOT, '.next', 'static'), path.join(STANDALONE, '.next', 'static'), '.next/static'),
   sync(path.join(ROOT, 'public'), path.join(STANDALONE, 'public'), 'public'),
 ];
+// v0.1.61 — the opt-in MCP kit ships inside the standalone tree: the guide
+// server + lib + guide data + skill source. The clean install still declares
+// 0 MCP and 0 skills; the kit is opt-in at runtime (npm run guide:install).
+for (const rel of [
+  'scripts/mcp-guide-server.mjs',
+  'scripts/olympus-guide-lib.mjs',
+  'scripts/guide-data.mjs',
+  'scripts/install-olympus-guide.mjs',
+  'scripts/mcp-craft-server.mjs',
+  'kits/olympus-guide/SKILL.md',
+  'kits/olympus-guide/PROMPTS.md',
+  'docs/guide.html',
+  'docs/guide.manifest.json',
+  'VERSION',
+]) {
+  const from = path.join(ROOT, rel);
+  const to = path.join(STANDALONE, rel);
+  if (!fs.existsSync(from)) continue;
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
+  results.push('packaged MCP kit ' + rel);
+}
 // Turbopack's standalone tracer ignores outputFileTracingExcludes in some
 // Next 16 builds and copies previous release artifacts (dist-electron/) into
 // the standalone tree. Never ship the previous package inside the next one.

@@ -2,7 +2,7 @@
  * i18n-limits.ts — v0.1.59: live limits window (favorites + free lanes) in 8 languages.
  * License: AGPL-3.0-or-later.
  */
-export const LIMITS_DICTS = {
+export const LIMITS_DICTS: Record<string, Record<string, string>> = {
   en: {
     'limits.title': 'Subscriptions · live limits', 'limits.favorites': 'Favorites', 'limits.free': 'Free lanes',
     'limits.connected': '{connected}/{total} connected', 'limits.worst': 'lowest {pct}',
@@ -84,3 +84,7 @@ export const LIMITS_DICTS = {
     'limits.connectHint': 'اربط المزوّدين داخل OpenCode (olympus opencode → /connect).',
   },
 } as const;
+
+// v0.1.61 — Korean (9th language): real overrides over the English fallback.
+import { koDictFor } from './i18n-ko';
+LIMITS_DICTS.ko = koDictFor(LIMITS_DICTS.en);
