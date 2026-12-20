@@ -2,6 +2,12 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.76] — 2026-12-20
+
+- **Symphony 2026 (`src/lib/symphony-2026.ts`):** pure coordination rules closing Sprint 2 — `returnTo(god, slice)` builds a bounded hand-back to one god for one artifact slice (rejects unknown gods, empty/broad slices and cycles above 2); `claimSurface` enforces **one writer per surface** with explicit `releaseSurface`/`releaseWriter`; `layeredReview` runs deterministic gates → cheap rubric → expensive judgment only for survivors and only while judgment spend stays within the **30% quality cap** of the slice budget; `checkSymphonyBudget` enforces the **≤2 cycles** limit and the **≥89.7% cache hit floor**.
+- **API (`/api/olympus/symphony`):** read-auth config/constants and write-auth pure validation for `return_to`, `claim`, `review` and `budget` — never mutates plans or writes files.
+- **Evidence:** new `scripts/v0176-features.test.mjs` (12 checks covering the constants, return_to bounds, writer exclusivity, layered review, budget/cap/cycle/cache boundaries and route purity); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.75] — 2026-12-20
 
 - **Landing v4 (`landing/index.html`, `landing/i18n.js`):** compact by default with the same visual language; the full guide unfolds on hover/pointer (also tap/focus; Escape collapses) — no Continue/Collapse buttons. The unfolded guide is large: 18 feature cards, each with an illustrative screen print and a plain-language config tip, plus the dynamic next-versions list.

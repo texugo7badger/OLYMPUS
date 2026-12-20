@@ -1746,6 +1746,18 @@
   }
 };
   Object.keys(V0175).forEach(function(l){ if(I[l]) Object.keys(V0175[l]).forEach(function(k){ I[l][k]=V0175[l][k]; }); });
+  var V0176 = {
+    "en": { ex_12p: "v0.1.76 closes Sprint 2 with Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap and 89.7% cache floor." },
+    "pt": { ex_12p: "A v0.1.76 fecha o Sprint 2 com Symphony 2026: return_to(god, slice), um escritor por superfície, revisão em camadas, ≤2 ciclos, teto de qualidade de 30% e piso de cache de 89,7%." },
+    "es": { ex_12p: "v0.1.76 cierra el Sprint 2 con Symphony 2026: return_to(god, slice), un escritor por superficie, revisión por capas, ≤2 ciclos, tope de calidad del 30% y piso de caché del 89,7%." },
+    "fr": { ex_12p: "v0.1.76 clôt le Sprint 2 avec Symphony 2026 : return_to(god, slice), un écrivain par surface, revue en couches, ≤2 cycles, plafond de qualité 30% et plancher de cache 89,7%." },
+    "de": { ex_12p: "v0.1.76 schließt Sprint 2 mit Symphony 2026 ab: return_to(god, slice), ein Schreiber pro Oberfläche, geschichtetes Review, ≤2 Zyklen, 30% Qualitätsdeckel und 89,7% Cache-Untergrenze." },
+    "ja": { ex_12p: "v0.1.76 は Symphony 2026 で Sprint 2 を締めくくります：return_to(god, slice)、サーフェスごとに 1 ライター、層別レビュー、≤2 サイクル、品質上限 30%、キャッシュ下限 89.7%。" },
+    "zh": { ex_12p: "v0.1.76 以 Symphony 2026 结束 Sprint 2：return_to(god, slice)、每个界面一个写者、分层评审、≤2 个循环、30% 质量上限与 89.7% 缓存下限。" },
+    "ar": { ex_12p: "يُغلق v0.1.76 السبرنت الثاني بـ Symphony 2026: return_to(god, slice)، كاتب واحد لكل سطح، مراجعة طبقية، ≤2 دورات، سقف جودة 30% وحد أدنى للتخزين المؤقت 89.7%." },
+    "ko": { ex_12p: "v0.1.76은 Symphony 2026으로 Sprint 2를 마무리합니다: return_to(god, slice), 표면당 작성자 1명, 계층 리뷰, ≤2 사이클, 품질 상한 30%, 캐시 하한 89.7%." },
+  };
+  Object.keys(V0176).forEach(function(l){ if(I[l]) Object.keys(V0176[l]).forEach(function(k){ I[l][k]=V0176[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.75 · README.md</sub>
+<sub>OLYMPUS v0.1.76 · README.md</sub>
 
-> **v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
+> **v0.1.76 — Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
+**v0.1.76 — Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 

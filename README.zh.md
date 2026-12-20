@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.75 · README.zh.md</sub>
+<sub>OLYMPUS v0.1.76 · README.zh.md</sub>
 
-> **v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
+> **v0.1.76 — Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor**
 >
 > [打开活的指南 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 最新版本
 
-**v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
+**v0.1.76 — Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor**
 
 **模式：** ECO（默认）· BALANCED · BURN。BURN 需明确确认、按会话启用，由 `olympus.json` 守护且绝不绕过支出上限。干净安装包含 0 个 MCP 和 0 个技能，工具从 Market 延迟按需安装。
 
