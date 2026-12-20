@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:36:32.665Z",
-  "current": "0.1.99",
+  "updatedAt": "2026-12-20T21:38:06.515Z",
+  "current": "0.2.0",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-20",
+      "title": "OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy",
+      "highlights": [
+        "OLYMPUS v0.2.0: full release with AppImage + latest-linux.yml + signed APK + SHA256SUMS, annotated tag and regenerated docs/9 READMEs/guide.",
+        "Builds A–D tested fallback matrix: subscription-safe or local fallback, never automatic pay-as-you-go.",
+        "Self-dev branch policy (olympus/self-dev-*, review before main) and release verification API."
+      ]
+    },
     {
       "version": "0.1.99",
       "date": "2026-12-20",

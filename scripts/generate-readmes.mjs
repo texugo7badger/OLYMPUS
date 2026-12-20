@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.99 — Final calibration, pruning and feature freeze`;
+const LATEST = `v0.2.0 — OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy`;
 
 const T = {
   en: {

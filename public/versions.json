@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.99",
-    "tag": "v0.1.99",
+    "version": "0.2.0",
+    "tag": "v0.2.0",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T21:36:32.669Z",
+    "releasedAt": "2026-12-20T21:38:06.519Z",
     "commit": "ad2420ad",
-    "note": "Final calibration, pruning and feature freeze before v0.2.0. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "OLYMPUS v0.2.0 release: Landing v4, Symphony 2026, artifact dispatch + MCP canary, sealed vault, community exchange capsules, Callimachus score/discovery/price ledger, A/B/C/D+F experiment baseline, calibration/pruning/freeze, release verification, builds A–D tested fallback and self-dev branch policy. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.2.0",
+      "tag": "v0.2.0",
+      "stable": true
+    },
+    {
       "version": "0.1.99",
       "tag": "v0.1.99",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.95",

@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.99 — v0.1.99 freezes the surface list before v0.2.0: a freeze guard allows only bugfix/docs/tests/release-engineering/security/calibration changes and refuses new/frozen surfaces; pruning keeps protected areas and used items, turns unused default-on items into opt-in and only prunes unused opt-in items; calibration orders lanes by composite score with fresh prices only.**
+> **v0.2.0 — OLYMPUS v0.2.0 is the release that closes the road from v0.1.75: Landing v4, Symphony 2026, artifact dispatch + routed previews + MCP canary, sealed vault, community exchange capsules, Callimachus composite score/daily discovery/price ledger, the A/B/C/D+F fixed-task experiment, final calibration/pruning/feature freeze, and now release verification, the tested builds A–D fallback matrix and the self-dev branch policy — with regenerated docs, 9 READMEs, guide and builds.**
 
 ## The pantheon
 

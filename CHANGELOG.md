@@ -2,6 +2,18 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.0] — 2026-12-20
+
+## v0.2.0 — the release
+
+- **Release verification (`src/lib/release-020.ts`):** `verifyRelease` checks version 0.2.0, tag v0.2.0, the four required assets (AppImage, latest-linux.yml, APK, SHA256SUMS), SHA-256 format, regenerated docs (9 READMEs + guide) and that builds A–D were tested before a release may be marked stable.
+- **Builds A–D tested fallback matrix:** A = OpenCode Go → local; B = ChatGPT Plus (Codex OAuth) → local; C = OpenCode Go Plus only → local; D = Go Plus + ChatGPT Plus → Go Plus → ChatGPT Plus → local. Every fallback is subscription-safe or local — **never automatic pay-as-you-go**.
+- **Self-development branch policy:** OLYMPUS working on itself must use an `olympus/self-dev-*` branch, never push directly to `main`; merging to `main` requires explicit review, with the last stable tag as fallback.
+- **API (`/api/olympus/release`):** read-auth config/matrix; write-auth `verify`, `self-dev` and `fallback` — pure validation, no I/O.
+- **Release artifacts:** Linux x86_64 AppImage + `latest-linux.yml` updater metadata, signed Android APK (v2/v3), `SHA256SUMS`, annotated tag `v0.2.0`, regenerated guide/DTA, ROADMAP, CHANGELOG, patch notes, stable/releases/android JSON, screenshots manifest, landing v4 notes and 9 READMEs.
+- **Also in this release (v0.1.75 → v0.1.99):** Landing v4 (hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages incl. Korean); Symphony 2026 (`return_to(god, slice)`, one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor); artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary (opt-in, default-off, kill switch); sealed vault (per-category compression, verify-before-discard, memory fallback, AES-256-GCM/scrypt export/import); community exchange encrypted capsules (secret refusal, review quarantine, approved import); Callimachus composite score, deterministic daily discovery, post-canary quick-circuits, benchmark intake and price ledger; A/B/C/D+F experiment on a fixed six-task set with a deterministic published baseline; final calibration, pruning and feature freeze.
+- **Evidence:** new `scripts/v0200-features.test.mjs` plus v0176/v0180/v0185/v0188/v0190/v0195/v0199 suites; `tsc`, docs, guide, landing, menu audit and hygiene gates green. Kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim.
+
 ## [v0.1.99] — 2026-12-20
 
 - **Feature freeze (`src/lib/freeze-2026.ts`):** from v0.1.99 the primary surfaces and secondary panes are frozen until after v0.2.0; `guardChange` allows only `bugfix`, `docs`, `tests`, `release-engineering`, `security` and `calibration` changes and refuses new or frozen surfaces with a named reason.

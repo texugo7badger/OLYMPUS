@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.99** — v0.1.99 freezes the surface list before v0.2.0: a freeze guard allows only bugfix/docs/tests/release-engineering/security/calibration changes and refuses new/frozen surfaces; pruning keeps protected areas and used items, turns unused default-on items into opt-in and only prunes unused opt-in items; calibration orders lanes by composite score with fresh prices only.
+**v0.2.0** — OLYMPUS v0.2.0 is the release that closes the road from v0.1.75: Landing v4, Symphony 2026, artifact dispatch + routed previews + MCP canary, sealed vault, community exchange capsules, Callimachus composite score/daily discovery/price ledger, the A/B/C/D+F fixed-task experiment, final calibration/pruning/feature freeze, and now release verification, the tested builds A–D fallback matrix and the branch policy for self work — with regenerated docs, 9 READMEs, guide and builds.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -54,7 +54,7 @@ the post-v0.1.0 community work.
 | v0.1.90 | S2 | Callimachus: composite score + daily discovery + quick-circuits + benchmark intake + price ledger | Pure callimachus-2026 module + auth-gated API · composite weights 50/20/15/15 · daily discovery · quick-circuit floors · benchmark intake · price ledger · 8 checks | E1/E2/E4 | measured |
 | v0.1.95 | S2 | Experiment 2026: A/B/C/D+F fixed task set + published baseline | Pure experiment-2026 module + auth-gated API · 5 builds · 6 fixed tasks · deterministic baselineId · comparability verification · 9 checks | E1/E2/E4 | measured |
 | v0.1.99 | S2 | Final calibration + pruning + feature freeze | Pure freeze-2026 module + auth-gated API · freeze guard allowlist · protected-area pruning · calibration with stale-price exclusion · 7 checks | E1/E2/E4 | measured |
-| v0.2.0 | S4 | release: annotated tag, changelog, regenerated docs, builds A–D with tested fallback, self-dev branch policy | all acceptances green · release published with approved push | all | planned |
+| v0.2.0 | S2 | OLYMPUS v0.2.0 — release: verification + builds A–D tested fallback + branch policy for self work | Annotated tag v0.2.0 · AppImage + latest-linux.yml + APK + SHA256SUMS · 9 READMEs + guide regenerated · builds A–D fallback matrix (never automatic pay-as-you-go) · branch policy for self work · release verification API · 6 checks | E1/E2/E3/E4/i18n | measured |
 
 <!-- OLYMPUS:FORWARD:END -->
 
