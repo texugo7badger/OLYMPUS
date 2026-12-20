@@ -1,23 +1,28 @@
 {
   "stable": {
-    "version": "0.1.66",
-    "tag": "v0.1.66",
+    "version": "0.1.67",
+    "tag": "v0.1.67",
     "stable": true,
     "tests": {
-      "pass": 243,
+      "pass": 249,
       "fail": 0,
       "skip": 1,
-      "suites": 244
+      "suites": 250
     },
-    "releasedAt": "2026-12-20T19:45:59.359Z",
-    "commit": "68ec8a6a",
-    "note": "Optional recommended isolation profiles (default off) with visible policy, documented limits and kill switch. Advisory permission policy, not an OS sandbox; kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "releasedAt": "2026-12-20T19:54:32.967Z",
+    "commit": "ad2420ad",
+    "note": "Release hardening for v0.1.61–v0.1.67: Korean 9th language, OpenCode 2.6.6, curated MCP kit, curation flows, controlled MCP dispatch/resume, free-lanes canary + Build F, optional run ledger and isolation profiles. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.67",
+      "tag": "v0.1.67",
+      "stable": true
+    },
+    {
       "version": "0.1.66",
       "tag": "v0.1.66",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.65",
@@ -162,36 +167,6 @@
     {
       "version": "0.1.37",
       "tag": "v0.1.37",
-      "stable": false
-    },
-    {
-      "version": "0.1.36",
-      "tag": "v0.1.36",
-      "stable": false
-    },
-    {
-      "version": "0.1.35",
-      "tag": "v0.1.35",
-      "stable": false
-    },
-    {
-      "version": "0.1.34",
-      "tag": "v0.1.34",
-      "stable": false
-    },
-    {
-      "version": "0.1.33",
-      "tag": "v0.1.33",
-      "stable": false
-    },
-    {
-      "version": "0.1.32",
-      "tag": "v0.1.32",
-      "stable": false
-    },
-    {
-      "version": "0.1.31",
-      "tag": "v0.1.31",
       "stable": false
     }
   ]

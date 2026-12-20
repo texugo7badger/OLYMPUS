@@ -1152,6 +1152,18 @@
     "ko": { ex_12p: "v0.1.66은 선택형 권장 격리 프로필(기본 꺼짐)을 추가합니다: 가시적 권한 정책, 문서화된 한계, 킬 스위치 — OS 샌드박스가 아닌 권고 정책입니다." },
   };
   Object.keys(V0166).forEach(function(l){ if(I[l]) Object.keys(V0166[l]).forEach(function(k){ I[l][k]=V0166[l][k]; }); });
+  var V0167 = {
+    "en": { ex_12p: "v0.1.67 hardens the v0.1.62–v0.1.67 cycle and publishes the roadmap to v0.2.0: curation flows, controlled MCP dispatch/resume, free-lanes canary + Build F, optional run ledger and isolation profiles." },
+    "pt": { ex_12p: "A v0.1.67 consolida o ciclo v0.1.62–v0.1.67 e publica o roadmap até v0.2.0: fluxos de curadoria, dispatch/resume MCP controlado, canary free-lanes + Build F, run ledger opcional e perfis de isolamento." },
+    "es": { ex_12p: "v0.1.67 consolida el ciclo v0.1.62–v0.1.67 y publica la hoja de ruta hasta v0.2.0: flujos de curación, dispatch/resume MCP controlado, canary free-lanes + Build F, run ledger opcional y perfiles de aislamiento." },
+    "fr": { ex_12p: "v0.1.67 consolide le cycle v0.1.62–v0.1.67 et publie la feuille de route jusqu'à v0.2.0 : flux de curation, dispatch/reprise MCP contrôlés, canary free-lanes + Build F, run ledger optionnel et profils d'isolation." },
+    "de": { ex_12p: "v0.1.67 festigt den Zyklus v0.1.62–v0.1.67 und veröffentlicht die Roadmap bis v0.2.0: Kurationsflüsse, kontrolliertes MCP-Dispatch/Resume, Free-Lane-Canary + Build F, optionales Run-Ledger und Isolationsprofile." },
+    "ja": { ex_12p: "v0.1.67 は v0.1.62–v0.1.67 サイクルを固め、v0.2.0 までのロードマップを公開：キュレーションフロー、制御された MCP dispatch/resume、無料レーン canary + Build F、任意 run ledger、隔離プロファイル。" },
+    "zh": { ex_12p: "v0.1.67 巩固 v0.1.62–v0.1.67 周期并发布至 v0.2.0 的路线图：策展流程、受控 MCP 调度/恢复、免费通道 canary + Build F、可选运行账本与隔离配置。" },
+    "ar": { ex_12p: "يرسّخ v0.1.67 دورة v0.1.62–v0.1.67 وينشر خارطة الطريق إلى v0.2.0: مسارات التنسيق، الإرسال/الاستئناف المتحكَّم عبر MCP، canary المسارات المجانية + Build F، سجل التشغيل الاختياري وملفات العزل." },
+    "ko": { ex_12p: "v0.1.67은 v0.1.62–v0.1.67 주기를 다지고 v0.2.0까지의 로드맵을 발행합니다: 큐레이션 흐름, 제어된 MCP 디스패치/재개, 무료 레인 canary + Build F, 선택형 실행 원장, 격리 프로필." },
+  };
+  Object.keys(V0167).forEach(function(l){ if(I[l]) Object.keys(V0167[l]).forEach(function(k){ I[l][k]=V0167[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

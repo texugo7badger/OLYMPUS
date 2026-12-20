@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.66 · README.ja.md</sub>
+<sub>OLYMPUS v0.1.67 · README.ja.md</sub>
 
-> **v0.1.66 — Optional recommended isolation profiles with visible policy and kill switch**
+> **v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.1.66 — Optional recommended isolation profiles with visible policy and kill switch**
+**v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 
@@ -78,7 +78,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## テストと証拠
 
-**243 PASS / 0 FAIL / 1 declared skip across 244 suites**
+**249 PASS / 0 FAIL / 1 declared skip across 250 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

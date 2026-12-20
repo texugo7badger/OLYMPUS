@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.67] — 2026-12-20
+
+- **Release hardening (`scripts/v0167-features.test.mjs`):** verifies VERSION 0.1.67 across package/manifests/READMEs/landing/screen, guide DTA blocks v0161..v0167, the measured roadmap v0.1.61..v0.1.67 with v0.1.70..v0.2.0 planned, all shipped feature modules/Build F, and the packaged opt-in MCP kit gate.
+- **Roadmap to v0.2.0 (`docs/guide.html`, `ROADMAP.md`):** Sprint 2 rows v0.1.62 (curation/simulations/discoveries), v0.1.63 (controlled MCP dispatch/resume), v0.1.64 (free-lanes canary R3 + Build F + DEGRADAÇÃO), v0.1.65 (run ledger/telemetry flag), v0.1.66 (isolation profiles) and v0.1.67 (hardening) are marked measured; v0.1.70 Symphony 2026, v0.1.80 artifact dispatch, v0.1.85 sealed vault, v0.1.88 community exchange, v0.1.90 Callimachus/price ledger, v0.1.95 A/B/C/D+F experiment, v0.1.99 calibration and v0.2.0 release remain planned.
+- **Docs/assets:** living guide DTA + manifest, 9 READMEs (incl. Korean), landing copy/next-version list, patch notes, releases/stable/versions manifests, Android APK 0.1.67, screen/SVG asset manifest and version stamps regenerated in the same release.
+- **Evidence:** full battery green at release time, docs:check/docs:regen:check/guide:check/assets-check/policy-check/repo:privacy green, tsc clean. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.66] — 2026-12-20
 
 - **Isolation profiles (`src/lib/isolation-profiles.ts`):** optional recommended profiles for desktop and VPS (inspired by ai-jail). Default OFF: with the profile disabled every action is allowed unchanged (`isolation-disabled-default-off`). When enabled, default-deny sensitive paths (`~/.ssh`, `~/.aws`, `~/.gnupg`, session token, `.env*`, `*.pem`, `*.key`, `/etc/shadow`, `/etc/sudoers`) and destructive commands (`rm -rf /`, `sudo`, `curl`, `chmod 777`, `git push --force`, `dd`, plus `apt`/`systemctl` on VPS), with allow lists and documented limits (advisory policy, not an OS sandbox).

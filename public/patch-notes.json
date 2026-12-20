@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:45:59.355Z",
-  "current": "0.1.66",
+  "updatedAt": "2026-12-20T19:46:26.961Z",
+  "current": "0.1.67",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.67",
+      "date": "2026-12-20",
+      "title": "Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0",
+      "highlights": [
+        "Release hardening across v0.1.62–v0.1.67: roadmap measured through 0.1.67 and published to v0.2.0.",
+        "Korean landing/mission parity, packaged MCP kit audit and HOME-isolated tests verified.",
+        "Living guide, 9 READMEs, landing, patch notes, releases/stable/versions, Android APK and asset stamps regenerated together."
+      ]
+    },
     {
       "version": "0.1.66",
       "date": "2026-12-20",

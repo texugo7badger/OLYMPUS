@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.66 — Optional recommended isolation profiles (default off), inspired by ai-jail: visible permission policy for desktop and VPS, default-deny sensitive paths and commands, documented limits and a kill switch.**
+> **v0.1.67 — Release hardening: Korean landing/mission parity, packaged MCP kit audit, curated and isolation/telemetry flags verified, full docs regen and the published roadmap to v0.2.0.**
 
 ## The pantheon
 

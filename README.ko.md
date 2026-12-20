@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.66 · README.ko.md</sub>
+<sub>OLYMPUS v0.1.67 · README.ko.md</sub>
 
-> **v0.1.66 — Optional recommended isolation profiles with visible policy and kill switch**
+> **v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0**
 >
 > [살아 있는 가이드 열기 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD가 기준이며 모든 숫자에는 태그가 붙습니다. 가이드에 측
 
 ## 최신 버전
 
-**v0.1.66 — Optional recommended isolation profiles with visible policy and kill switch**
+**v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0**
 
 **모드:** ECO(기본) · BALANCED · BURN. BURN은 명시적이며 세션 범위이고 `olympus.json`이 보호하며 지출 상한을 절대 우회하지 않습니다. 클린 설치는 MCP 0개와 스킬 0개를 포함하며, 도구는 Market에서 지연 선택 설치합니다.
 
@@ -78,7 +78,7 @@ USD가 기준이며 모든 숫자에는 태그가 붙습니다. 가이드에 측
 
 ## 테스트 및 증거
 
-**243 PASS / 0 FAIL / 1 declared skip across 244 suites**
+**249 PASS / 0 FAIL / 1 declared skip across 250 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
