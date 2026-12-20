@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.90** — Callimachus 2026 adds a composite score (quality 50%, cost 20%, latency 15%, success 15%), deterministic daily discovery kept in quarantine until approved, post-canary quick-circuits gated on passed canary plus sample/confidence floors, validated opt-in benchmark intake with MEASURED provenance, and a price ledger with blended cost, staleness and sorting.
+**v0.1.95** — Experiment 2026 validates A/B/C/D+F runs against a fixed six-task set: every build must report every task with the MEASURED tag and provenance, per-build pass rate/cost/duration are summarized, and a deterministic baselineId plus task-set hash make published baselines comparable.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -52,7 +52,7 @@ the post-v0.1.0 community work.
 | v0.1.85 | S2 | Sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | Pure sealed-vault module + auth-gated API · 5 categories · archive verify-before-discard · memory fallback · AES-256-GCM/scrypt envelope · 11 checks | E2/E4 | measured |
 | v0.1.88 | S2 | Community exchange: encrypted capsules | Pure community-exchange module + auth-gated API · secret refusal · review quarantine · explicit approval import · 11 checks | E3/E4 | measured |
 | v0.1.90 | S2 | Callimachus: composite score + daily discovery + quick-circuits + benchmark intake + price ledger | Pure callimachus-2026 module + auth-gated API · composite weights 50/20/15/15 · daily discovery · quick-circuit floors · benchmark intake · price ledger · 8 checks | E1/E2/E4 | measured |
-| v0.1.95 | S4 | A/B/C/D+F experiment on one fixed task set + published baseline | 4 builds + F on the same tasks · metrics in the living guide benchmark format · S10 premises replaced by measured rates | E1/E2 | planned |
+| v0.1.95 | S2 | Experiment 2026: A/B/C/D+F fixed task set + published baseline | Pure experiment-2026 module + auth-gated API · 5 builds · 6 fixed tasks · deterministic baselineId · comparability verification · 9 checks | E1/E2/E4 | measured |
 | v0.1.99 | S4 | final calibration, pruning done, feature freeze | acceptance score green · 0 critical items open | E2/hygiene | planned |
 | v0.2.0 | S4 | release: annotated tag, changelog, regenerated docs, builds A–D with tested fallback, self-dev branch policy | all acceptances green · release published with approved push | all | planned |
 

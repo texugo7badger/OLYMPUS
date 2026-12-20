@@ -2,6 +2,15 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.95] — 2026-12-20
+
+- **Fixed task set (`src/lib/experiment-2026.ts`):** six tasks (fix a failing test, add a validated API route, audit a dependency, refactor a duplicated component, write a deterministic E2E check, update docs) with categories and acceptance criteria, hashed by `taskSetHash()` so every build runs the same set.
+- **Builds A/B/C/D+F:** A = OpenCode Go, B = ChatGPT Plus (Codex OAuth), C = OpenCode Go Plus only, D = Go Plus + ChatGPT Plus, F = free-lanes canary (opt-in, default off).
+- **Validated runs:** a run is accepted only when all five builds report all six tasks with outcome pass/fail/parked, the `MEASURED` tag, an http(s) provenance URL and non-negative cost/duration; otherwise named problems are returned.
+- **Published baseline:** per-build pass rate, cost and average duration plus a deterministic 16-char `baselineId`; `verifyBaseline` checks schema, task-set hash, task ids, build coverage and ranges for apples-to-apples comparison.
+- **API (`/api/olympus/experiment`):** read-auth config/tasks; write-auth `run` and `verify` — pure validation, no I/O.
+- **Evidence:** new `scripts/v0195-features.test.mjs` (9 checks); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.90] — 2026-12-20
 
 - **Composite score (`src/lib/callimachus-2026.ts`):** one 0..100 score per lane/artifact combining quality (50%), cost (20%), latency (15%) and success rate (15%), with configurable cost/latency ceilings and bands (excellent/good/fair/poor).

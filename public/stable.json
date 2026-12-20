@@ -1,6 +1,6 @@
 {
-  "version": "0.1.90",
-  "tag": "v0.1.90",
+  "version": "0.1.95",
+  "tag": "v0.1.95",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-20T21:33:55.771Z",
+  "releasedAt": "2026-12-20T21:35:13.274Z",
   "commit": "ad2420ad",
-  "note": "Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }
