@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0`;
+const LATEST = `v0.1.68 — UX refinement I: Settings, persistent Mission passphrase, presets, unified Brain, Create Screen`;
 
 const T = {
   en: {

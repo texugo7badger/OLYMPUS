@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.67 — Release hardening: Korean landing/mission parity, packaged MCP kit audit, curated and isolation/telemetry flags verified, full docs regen and the published roadmap to v0.2.0.**
+> **v0.1.68 — UX/UI refinement I: OpenCode latest preflight, Settings cleanup (Mission last, persistent/generated passphrase, editable presets, unified Brain, no Version/Autonomy/Fast hops), diagnostic bundle removed, unique icons and fluid Create Screen.**
 
 ## The pantheon
 

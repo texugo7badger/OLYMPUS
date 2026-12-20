@@ -150,8 +150,8 @@ check('A1: Settings drops strategy presets, per-god model grid, budget/project l
   !/STRATEGY_MODELS|perGodModel|Per-God|LLM Strategy|settings\.budgetTitle|StrategyBuilder|setBuilderOpen|budget-guard|spend-guard|startStrategyTrial/.test(settings)
   && /settings\.autoTitle/.test(settings) && /settings\.autoBody/.test(settings) && /data-auto-routing/.test(settings),
   'manual preset controls remain in Settings');
-check('A2: Settings keeps Mission & privacy, Appearance and the collapsed Advanced cards',
-  /data-mission-settings/.test(settings) && /settings\.appearance/.test(settings) && /VersionChannelCard/.test(settings) && /AutonomyCard/.test(settings) && /SystemHealthCard/.test(settings) && /BrainV2Card/.test(settings) && /ResourceGovernorCard/.test(settings),
+check('A2: Settings keeps Mission & privacy, Appearance, presets, Brain and the collapsed Advanced cards',
+  /data-mission-settings/.test(settings) && /settings\.appearance/.test(settings) && /data-presets-section/.test(settings) && /data-brain-section/.test(settings) && /SystemHealthCard/.test(settings) && /BrainV2Card/.test(settings) && /ResourceGovernorCard/.test(settings),
   'required settings sections missing');
 const stage = read('src/components/olympus/surface-stage.tsx');
 check('A3: Market no longer opens/embeds the browser and drops preset Builds/Settings cards',

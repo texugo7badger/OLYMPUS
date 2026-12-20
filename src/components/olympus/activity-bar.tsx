@@ -12,7 +12,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useOlympus, type SurfaceId, type CustomScreenKind } from '@/lib/olympus-store';
 import { useLanguage, t } from '@/lib/i18n';
 import {
@@ -67,6 +67,15 @@ export default function ActivityBar() {
   const removeCustomScreen = useOlympus(s => s.removeCustomScreen);
   const setActiveScreen = useOlympus(s => s.setActiveScreen);
   const [createOpen, setCreateOpen] = useState(false);
+  const createRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!createOpen) return;
+    const onDown = (e: MouseEvent) => { if (createRef.current && !createRef.current.contains(e.target as Node)) setCreateOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setCreateOpen(false); };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [createOpen]);
 
   useEffect(() => {
     try {
@@ -141,7 +150,7 @@ export default function ActivityBar() {
           );
         })}
 
-        <div className="relative">
+        <div className="relative" ref={createRef}>
           <button
             type="button"
             aria-label={t('ab.createScreen', language)}
@@ -179,17 +188,19 @@ export default function ActivityBar() {
                 <div className="mt-2 border-t border-olympus-gold/10 pt-1.5">
                   <div className="px-1 pb-1 text-[8.5px] font-mono uppercase text-olympus-text-dim">{t('ab.openScreens', language)}</div>
                   {customScreens.map((screen) => (
-                    <div key={screen.id} className="flex items-center gap-1">
+                    <div key={screen.id} className="group flex items-center gap-1 rounded hover:bg-olympus-gold/5">
                       <button
                         type="button"
                         onClick={() => { setActiveScreen(screen.id); setCreateOpen(false); }}
-                        className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-[10px] font-mono text-olympus-text hover:bg-olympus-gold/10"
+                        onKeyDown={(e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeCustomScreen(screen.id); } }}
+                        className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-[10px] font-mono text-olympus-text hover:bg-olympus-gold/10 focus:outline-none focus-visible:ring-1 focus-visible:ring-olympus-gold/50"
                       >{screen.title}</button>
                       <button
                         type="button"
                         aria-label={t('ab.closeScreen', language, { title: screen.title })}
                         onClick={() => removeCustomScreen(screen.id)}
-                        className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); removeCustomScreen(screen.id); } }}
+                        className="rounded p-1 text-olympus-text-dim opacity-0 transition-opacity hover:text-olympus-red focus:opacity-100 focus-visible:ring-1 focus-visible:ring-olympus-red/50 group-hover:opacity-100"
                       ><X size={10} /></button>
                     </div>
                   ))}

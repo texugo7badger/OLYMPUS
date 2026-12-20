@@ -1,6 +1,6 @@
 {
-  "version": "0.1.67",
-  "tag": "v0.1.67",
+  "version": "0.1.68",
+  "tag": "v0.1.68",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-20T19:54:32.967Z",
+  "releasedAt": "2026-12-20T20:41:14.119Z",
   "commit": "ad2420ad",
-  "note": "Release hardening for v0.1.61–v0.1.67: Korean 9th language, OpenCode 2.6.6, curated MCP kit, curation flows, controlled MCP dispatch/resume, free-lanes canary + Build F, optional run ledger and isolation profiles. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "UX refinement I: preflight, Settings cleanup, persistent Mission passphrase, editable presets, unified Brain, unique icons and fluid Create Screen. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

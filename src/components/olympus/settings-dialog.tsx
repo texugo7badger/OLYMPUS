@@ -16,11 +16,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import VersionChannelCard from './version-channel-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useOlympus } from '@/lib/olympus-store';
-import { Settings, Loader2, Check, AlertCircle, Zap, BarChart3, Lock, Plus, Palette, RefreshCw } from 'lucide-react';
+import { Settings, Loader2, Check, AlertCircle, Zap, BarChart3, Lock, Plus, Palette, RefreshCw, Brain, Copy, Wand2, Trash2 } from 'lucide-react';
 import { THEME_PRESETS } from '@/lib/theme';
 import { MoonModeIcon, SunModeIcon } from './theme-mode-icons';
 import { generateThemePalette, randomSeed, type PaletteLabSeed } from '@/lib/theme-generator';
@@ -32,9 +31,8 @@ import { toast } from 'sonner';
 import ResourceGovernorCard from './resource-governor-card';
 import SystemHealthCard from './system-health-card';
 import BrainHealthCard from './brain-health-card';
-import HopVariantControl from './hop-variant-control';
 import BrainV2Card from './brain-v2-card';
-import AutonomyCard from './autonomy-card';
+import CompactBrainButton from './compact-brain-button';
 
 export default function SettingsDialog() {
   const open = useOlympus(s => s.settingsOpen);
@@ -58,6 +56,13 @@ export default function SettingsDialog() {
   const [labSeed, setLabSeed] = useState<PaletteLabSeed>({ hue: 32, scheme: 'analogous', mode: 'dark' });
   const labPalette = useMemo(() => generateThemePalette(labSeed), [labSeed]);
   const [benchSaving, setBenchSaving] = useState(false);
+  const [passBusy, setPassBusy] = useState(false);
+  const [presetsDoc, setPresetsDoc] = useState<any>(null);
+  const [presetName, setPresetName] = useState('');
+  const [presetBasedOn, setPresetBasedOn] = useState<'eco' | 'balanced' | 'burn' | 'custom'>('balanced');
+  const [presetModels, setPresetModels] = useState<Record<string, string>>({});
+  const [presetBusy, setPresetBusy] = useState(false);
+  const [presetOpen, setPresetOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +85,17 @@ export default function SettingsDialog() {
         const mr = await fetch('/api/olympus/mission', { cache: 'no-store' });
         if (mr.ok && !cancelled) setMission(await mr.json());
       } catch { /* settings still render */ }
+      try {
+        const pr = await fetch('/api/olympus/presets', { cache: 'no-store' });
+        if (pr.ok && !cancelled) setPresetsDoc(await pr.json());
+      } catch { /* defaults */ }
+      try {
+        const ps = await fetch('/api/olympus/mission/passphrase', { cache: 'no-store' });
+        if (ps.ok && !cancelled) {
+          const pd = await ps.json();
+          if (pd?.passphrase) setMissionPassphrase(pd.passphrase);
+        }
+      } catch { /* optional */ }
       if (!cancelled) setReady(true);
     })();
     return () => { cancelled = true; };
@@ -165,6 +181,38 @@ export default function SettingsDialog() {
   };
 
 
+  const presetsAction = async (body: Record<string, unknown>) => {
+    setPresetBusy(true);
+    try {
+      const r = await fetch('/api/olympus/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || 'HTTP ' + r.status);
+      setPresetsDoc(d);
+      return d;
+    } catch (e: any) {
+      toast.error(e?.message || 'Preset action failed');
+      return null;
+    } finally { setPresetBusy(false); }
+  };
+  const savePreset = async () => {
+    const id = presetName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    if (!id) { toast.error('Preset name is required'); return; }
+    const models = Object.fromEntries(Object.entries(presetModels).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+    const d = await presetsAction({ action: 'save', preset: { id, name: presetName.trim(), basedOn: presetBasedOn, models } });
+    if (d) { setPresetName(''); setPresetModels({}); setPresetOpen(false); toast.success('Preset saved'); }
+  };
+  const passphraseAction = async (action: 'regenerate' | 'set') => {
+    setPassBusy(true);
+    try {
+      const r = await fetch('/api/olympus/mission/passphrase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action === 'set' ? { action, passphrase: missionPassphrase } : { action }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || 'HTTP ' + r.status);
+      setMissionPassphrase(d.passphrase);
+      toast.success(action === 'regenerate' ? 'New passphrase generated' : 'Passphrase saved');
+    } catch (e: any) { toast.error(e?.message || 'Passphrase action failed'); }
+    finally { setPassBusy(false); }
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="bg-olympus-panel border-olympus-gold/20 text-olympus-text max-w-xl">
@@ -183,7 +231,7 @@ export default function SettingsDialog() {
             <span className="text-[10px] font-mono text-olympus-text-dim">{t('settings.loading', language)}</span>
           </div>
         ) : (
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto custom-scroll pr-1">
+          <div className="space-y-5 max-h-[62vh] overflow-y-auto custom-scroll pr-2">
             {/* v0.1.60 — automatic routing: no presets to manage. */}
             <section className="rounded-lg border border-olympus-green/20 bg-olympus-green/5 p-3" data-auto-routing>
               <div className="flex items-center gap-2">
@@ -196,92 +244,6 @@ export default function SettingsDialog() {
               <p className="mt-1 text-[9px] leading-relaxed font-mono text-olympus-text-dim">
                 {t('settings.autoBody', language)}
               </p>
-            </section>
-
-            {/* v0.1.53 — Mission & privacy: simple local controls, encrypted at rest. */}
-            <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3" data-mission-settings>
-              <div className="flex items-center gap-2">
-                <Lock size={12} className="text-olympus-gold" />
-                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('ms.title', language)}</h3>
-                <span className={cn('ml-auto text-[9px] font-mono', mission?.kit?.enabled ? 'text-olympus-green' : 'text-olympus-text-dim')}>
-                  {mission?.kit?.enabled ? t('ms.kitOn', language) : t('ms.kitOptIn', language)}
-                </span>
-              </div>
-              <p className="mt-1 text-[9px] leading-relaxed font-mono text-olympus-text-dim">
-                {t('ms.note', language)}
-              </p>
-              {mission ? (
-                <div className="mt-2 space-y-2">
-                  <div className="flex items-center gap-2 text-[10px] font-mono">
-                    <span className="flex-1">{t('ms.autoProject', language)}</span>
-                    <Switch
-                      checked={mission.preferences?.autoBenchmark !== false}
-                      onCheckedChange={(v) => void missionAction('save', { autoBenchmark: v, autoSession: mission.preferences?.autoSession !== false })}
-                      aria-label={t('ms.autoProject', language)}
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 text-[10px] font-mono">
-                    <span className="flex-1">{t('ms.autoSession', language)}</span>
-                    <Switch
-                      checked={mission.preferences?.autoSession !== false}
-                      onCheckedChange={(v) => void missionAction('save', { autoSession: v, autoBenchmark: mission.preferences?.autoBenchmark !== false })}
-                      aria-label={t('ms.autoSession', language)}
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[9px] font-mono text-olympus-text-dim">
-                    <span>{t('ms.projects', language, { count: mission.projects?.length ?? 0 })}</span>
-                    <span>·</span>
-                    <span>{t('ms.events', language, { count: mission.global?.events ?? 0 })}</span>
-                    <span>·</span>
-                    <span>{t('ms.contexts', language, { count: mission.contexts?.length ?? 0 })}</span>
-                  </div>
-                  {mission.contexts?.length > 0 && (
-                    <div className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-2 text-[9px] font-mono text-olympus-text-dim">
-                      {mission.contexts.slice(0, 5).map((c: any) => (
-                        <div key={c.id} className="flex items-center gap-2">
-                          <span className="min-w-0 flex-1 truncate">↳ {c.slug}{c.title ? ` · ${c.title}` : ''} · {c.createdAt?.slice(0, 10)}</span>
-                          <button type="button" onClick={() => void missionAction('context', { id: c.id })} className="shrink-0 rounded border border-olympus-gold/20 px-1.5 py-0.5 text-[8px] text-olympus-gold hover:bg-olympus-gold/10">ver</button>
-                        </div>
-                      ))}
-                      {missionContextView && (
-                        <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded border border-olympus-gold/10 bg-olympus-bg p-1.5 text-[8px] leading-relaxed text-olympus-text-dim">{JSON.stringify(missionContextView.content ?? missionContextView, null, 2).slice(0, 4000)}</pre>
-                      )}
-                    </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('refresh')}
-                      className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
-                      {missionBusy === 'refresh' ? <Loader2 size={10} className="mr-1 animate-spin" /> : <RefreshCw size={10} className="mr-1" />} {t('ms.refresh', language)}
-                    </Button>
-                    <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('approve-benchmark')}
-                      className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
-                      <Check size={10} className="mr-1" /> {t('ms.approve', language)}
-                    </Button>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      type="password" value={missionPassphrase} onChange={(e) => setMissionPassphrase(e.target.value)}
-                      placeholder={t('ms.passphrasePlaceholder', language)} aria-label={t('ms.passphraseAria', language)}
-                      className="h-7 bg-olympus-bg border-olympus-gold/20 text-[10px] font-mono"
-                    />
-                    <Button size="sm" disabled={missionPassphrase.length < 8 || missionBusy !== null}
-                      onClick={async () => { const r = await missionAction('capsule', { passphrase: missionPassphrase }); if (r?.ok) setMissionPassphrase(''); }}
-                      className="h-7 bg-olympus-gold/15 text-olympus-gold border border-olympus-gold/30 text-[9px] font-mono hover:bg-olympus-gold/25">
-                      <Lock size={10} className="mr-1" /> {t('ms.capsule', language)}
-                    </Button>
-                  </div>
-                  {missionResult?.path && (
-                    <div className="break-all rounded border border-olympus-green/20 bg-olympus-green/5 p-2 text-[9px] font-mono text-olympus-green">
-                      {missionResult.path} · digest {String(missionResult.digest || missionResult.approved?.candidate?.id || '').slice(0, 16)}
-                    </div>
-                  )}
-                  <p className="text-[8.5px] leading-relaxed font-mono text-olympus-text-dim">
-                    {t('ms.capsuleNote', language)}
-                  </p>
-                </div>
-              ) : (
-                <p className="mt-2 text-[9px] font-mono text-olympus-text-dim">{t('ms.loading', language)}</p>
-              )}
             </section>
 
             {/* v0.0.32 — Appearance: mode, 12 presets, accent, icon, stable. */}
@@ -427,6 +389,87 @@ export default function SettingsDialog() {
               </div>
             </section>
 
+            {/* v0.1.68 — editable presets (automatic stays default). */}
+            <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3 space-y-2" data-presets-section>
+              <div className="flex items-center gap-2">
+                <Zap size={12} className="text-olympus-gold" />
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Routing presets</h3>
+                <span className="ml-auto rounded bg-olympus-green/10 px-1.5 py-0.5 text-[8px] font-mono uppercase text-olympus-green ring-1 ring-olympus-green/20">
+                  {presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'AUTO (default)' : 'USER PRESET'}
+                </span>
+              </div>
+              <p className="text-[9px] leading-relaxed font-mono text-olympus-text-dim">
+                Automatic routing is the default: OLYMPUS picks the best connected lane and follows new models. You can optionally adjust the three modes below or create your own preset mapping gods to specific models.
+              </p>
+              <div className="grid gap-1.5 sm:grid-cols-3">
+                {(['eco', 'balanced', 'burn'] as const).map((mode) => (
+                  <div key={mode} className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-2">
+                    <div className="text-[9px] font-mono uppercase tracking-wide text-olympus-gold">{mode}</div>
+                    <textarea
+                      defaultValue={presetsDoc?.modeNotes?.[mode] || ''}
+                      key={(presetsDoc?.updatedAt || '') + mode + (presetsDoc?.modeNotes?.[mode] || '')}
+                      onBlur={(e) => { if (presetsDoc && e.target.value.trim() !== (presetsDoc.modeNotes?.[mode] || '')) void presetsAction({ action: 'mode-note', mode, note: e.target.value }); }}
+                      rows={2}
+                      className="mt-1 w-full resize-none rounded bg-olympus-bg border border-olympus-gold/15 px-1.5 py-1 text-[8.5px] font-mono text-olympus-text outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-1">
+                <button type="button" onClick={() => void presetsAction({ action: 'set-active', id: 'auto' })}
+                  className={cn('w-full flex items-center gap-2 rounded border px-2 py-1.5 text-[9px] font-mono text-left', (presetsDoc?.activePresetId || 'auto') === 'auto' ? 'border-olympus-green/40 bg-olympus-green/5 text-olympus-green' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-olympus-green" /> Automatic (recommended)
+                </button>
+                {(presetsDoc?.presets || []).map((p: any) => (
+                  <div key={p.id} className="flex items-center gap-1">
+                    <button type="button" onClick={() => void presetsAction({ action: 'set-active', id: p.id })}
+                      className={cn('flex-1 flex items-center gap-2 rounded border px-2 py-1.5 text-[9px] font-mono text-left', presetsDoc.activePresetId === p.id ? 'border-olympus-gold/50 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
+                      <span className="h-1.5 w-1.5 rounded-full bg-olympus-gold" /> {p.name} <span className="text-[8px] opacity-70">({p.basedOn})</span>
+                    </button>
+                    <button type="button" aria-label={'Delete preset ' + p.name} onClick={() => void presetsAction({ action: 'delete', id: p.id })}
+                      className="rounded border border-olympus-gold/10 p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={9} /></button>
+                  </div>
+                ))}
+              </div>
+              <button type="button" onClick={() => setPresetOpen((v) => !v)} className="flex items-center gap-1 text-[9px] font-mono text-olympus-gold hover:underline">
+                <Plus size={9} /> {presetOpen ? 'close user preset form' : 'new user preset (models per god, opt-in)'}
+              </button>
+              {presetOpen && (
+                <div className="rounded border border-olympus-gold/15 bg-olympus-bg/40 p-2 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="Preset name" className="h-7 flex-1 min-w-[120px] bg-olympus-bg border-olympus-gold/20 text-[10px] font-mono" />
+                    <select value={presetBasedOn} onChange={(e) => setPresetBasedOn(e.target.value as any)} className="h-7 rounded bg-olympus-bg border border-olympus-gold/20 px-1 text-[9px] font-mono text-olympus-text">
+                      {['eco', 'balanced', 'burn', 'custom'].map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus'].map((god) => (
+                      <label key={god} className="flex items-center gap-1 text-[8px] font-mono text-olympus-text-dim">
+                        <span className="w-16 truncate">{god}</span>
+                        <Input value={presetModels[god] || ''} onChange={(e) => setPresetModels((m) => ({ ...m, [god]: e.target.value }))} placeholder="provider/model (optional)" className="h-6 flex-1 bg-olympus-bg border-olympus-gold/15 text-[8px] font-mono" />
+                      </label>
+                    ))}
+                  </div>
+                  <button type="button" disabled={presetBusy} onClick={() => void savePreset()} className="rounded bg-olympus-gold/15 px-2 py-1 text-[9px] font-mono text-olympus-gold ring-1 ring-olympus-gold/30 hover:bg-olympus-gold/25 disabled:opacity-40">Save preset</button>
+                </div>
+              )}
+            </section>
+
+            {/* v0.1.68 — one coherent Brain section: measured brain + health + Compact Brain. */}
+            <section className="rounded-lg border border-olympus-purple/20 bg-olympus-card/30 p-3 space-y-3" data-brain-section>
+              <div className="flex items-center gap-2">
+                <Brain size={12} className="text-olympus-purple" />
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Brain</h3>
+                <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">memory · retrieval · compaction</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <CompactBrainButton />
+                <span className="text-[8.5px] font-mono text-olympus-text-dim">Compact Brain merges duplicates, fixes links and archives noise — with a 5-minute undo window.</span>
+              </div>
+              <BrainV2Card />
+              <BrainHealthCard />
+            </section>
+
             {/* opt-in toggle for real-world
                 benchmark recording. When enabled, each finished run is logged
                 to ~/OLYMPUS-VAULT/07_Reviews/benchmarks/dispatches.jsonl as
@@ -508,14 +551,107 @@ export default function SettingsDialog() {
               </div>
             </section>
 
-            <VersionChannelCard />
-            <AutonomyCard />
             <SystemHealthCard />
-            <HopVariantControl />
-            <BrainV2Card />
-            <BrainHealthCard />
             <ResourceGovernorCard />
             </details>
+
+            {/* v0.1.53 — Mission & privacy: simple local controls, encrypted at rest. */}
+            <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3" data-mission-settings>
+              <div className="flex items-center gap-2">
+                <Lock size={12} className="text-olympus-gold" />
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('ms.title', language)}</h3>
+                <span className={cn('ml-auto text-[9px] font-mono', mission?.kit?.enabled ? 'text-olympus-green' : 'text-olympus-text-dim')}>
+                  {mission?.kit?.enabled ? t('ms.kitOn', language) : t('ms.kitOptIn', language)}
+                </span>
+              </div>
+              <p className="mt-1 text-[9px] leading-relaxed font-mono text-olympus-text-dim">
+                {t('ms.note', language)}
+              </p>
+              {mission ? (
+                <div className="mt-2 space-y-2">
+                  <div className="flex items-center gap-2 text-[10px] font-mono">
+                    <span className="flex-1">{t('ms.autoProject', language)}</span>
+                    <Switch
+                      checked={mission.preferences?.autoBenchmark !== false}
+                      onCheckedChange={(v) => void missionAction('save', { autoBenchmark: v, autoSession: mission.preferences?.autoSession !== false })}
+                      aria-label={t('ms.autoProject', language)}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] font-mono">
+                    <span className="flex-1">{t('ms.autoSession', language)}</span>
+                    <Switch
+                      checked={mission.preferences?.autoSession !== false}
+                      onCheckedChange={(v) => void missionAction('save', { autoSession: v, autoBenchmark: mission.preferences?.autoBenchmark !== false })}
+                      aria-label={t('ms.autoSession', language)}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[9px] font-mono text-olympus-text-dim">
+                    <span>{t('ms.projects', language, { count: mission.projects?.length ?? 0 })}</span>
+                    <span>·</span>
+                    <span>{t('ms.events', language, { count: mission.global?.events ?? 0 })}</span>
+                    <span>·</span>
+                    <span>{t('ms.contexts', language, { count: mission.contexts?.length ?? 0 })}</span>
+                  </div>
+                  {mission.contexts?.length > 0 && (
+                    <div className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-2 text-[9px] font-mono text-olympus-text-dim">
+                      {mission.contexts.slice(0, 5).map((c: any) => (
+                        <div key={c.id} className="flex items-center gap-2">
+                          <span className="min-w-0 flex-1 truncate">↳ {c.slug}{c.title ? ` · ${c.title}` : ''} · {c.createdAt?.slice(0, 10)}</span>
+                          <button type="button" onClick={() => void missionAction('context', { id: c.id })} className="shrink-0 rounded border border-olympus-gold/20 px-1.5 py-0.5 text-[8px] text-olympus-gold hover:bg-olympus-gold/10">ver</button>
+                        </div>
+                      ))}
+                      {missionContextView && (
+                        <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded border border-olympus-gold/10 bg-olympus-bg p-1.5 text-[8px] leading-relaxed text-olympus-text-dim">{JSON.stringify(missionContextView.content ?? missionContextView, null, 2).slice(0, 4000)}</pre>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('refresh')}
+                      className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
+                      {missionBusy === 'refresh' ? <Loader2 size={10} className="mr-1 animate-spin" /> : <RefreshCw size={10} className="mr-1" />} {t('ms.refresh', language)}
+                    </Button>
+                    <Button size="sm" variant="outline" disabled={missionBusy !== null} onClick={() => void missionAction('approve-benchmark')}
+                      className="h-7 border-olympus-gold/25 bg-transparent text-[9px] font-mono text-olympus-gold">
+                      <Check size={10} className="mr-1" /> {t('ms.approve', language)}
+                    </Button>
+                  </div>
+                  <div className="rounded-md border border-olympus-gold/15 bg-olympus-bg/40 p-2 space-y-1.5" data-mission-passphrase>
+                    <div className="flex items-center gap-1.5">
+                      <Input
+                        type="text" value={missionPassphrase} onChange={(e) => setMissionPassphrase(e.target.value)}
+                        placeholder={t('ms.passphrasePlaceholder', language)} aria-label={t('ms.passphraseAria', language)}
+                        className="h-7 bg-olympus-bg border-olympus-gold/20 text-[10px] font-mono"
+                      />
+                      <button type="button" aria-label="Copy passphrase" onClick={() => { void navigator.clipboard?.writeText(missionPassphrase); toast.success('Passphrase copied'); }}
+                        className="h-7 px-1.5 rounded border border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold"><Copy size={10} /></button>
+                      <button type="button" aria-label="Save passphrase" disabled={passBusy || missionPassphrase.length < 8} onClick={() => void passphraseAction('set')}
+                        className="h-7 px-1.5 rounded border border-olympus-gold/20 text-olympus-gold disabled:opacity-40"><Check size={10} /></button>
+                      <button type="button" aria-label="Generate a new passphrase" disabled={passBusy} onClick={() => void passphraseAction('regenerate')}
+                        className="h-7 px-1.5 rounded border border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold"><Wand2 size={10} /></button>
+                    </div>
+                    <p className="text-[8px] font-mono text-olympus-text-dim">Saved locally (0600) and reused automatically for capsule encryption. Change it or generate a new one any time; never sent over the network.</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button size="sm" disabled={missionPassphrase.length < 8 || missionBusy !== null}
+                      onClick={async () => { await missionAction('capsule', { passphrase: missionPassphrase }); }}
+                      className="h-7 bg-olympus-gold/15 text-olympus-gold border border-olympus-gold/30 text-[9px] font-mono hover:bg-olympus-gold/25">
+                      <Lock size={10} className="mr-1" /> {t('ms.capsule', language)}
+                    </Button>
+                  </div>
+                  {missionResult?.path && (
+                    <div className="break-all rounded border border-olympus-green/20 bg-olympus-green/5 p-2 text-[9px] font-mono text-olympus-green">
+                      {missionResult.path} · digest {String(missionResult.digest || missionResult.approved?.candidate?.id || '').slice(0, 16)}
+                    </div>
+                  )}
+                  <p className="text-[8.5px] leading-relaxed font-mono text-olympus-text-dim">
+                    {t('ms.capsuleNote', language)}
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-2 text-[9px] font-mono text-olympus-text-dim">{t('ms.loading', language)}</p>
+              )}
+            </section>
+
 
             {error && (
               <div className="flex items-center gap-1.5 text-[10px] font-mono text-olympus-red">

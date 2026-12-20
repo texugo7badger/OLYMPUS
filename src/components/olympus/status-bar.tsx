@@ -9,7 +9,7 @@ import { useOlympus } from '@/lib/olympus-store';
 import {
  Wifi, WifiOff, Key,
  Minus, Square, X, Copy,
- Sparkles, Sparkles as StudioIcon, Mic, Smartphone, Gem, Ellipsis,
+ Sparkles, BookOpen, RefreshCw, Mic, Smartphone, Gem, Ellipsis,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -33,7 +33,6 @@ class StudioBoundary extends Component<{ children: ReactNode; onClose: () => voi
   }
 }
 
-const CompactBrainButton = dynamic(() => import('./compact-brain-button'), { ssr: false });
 const ProjectSwitcher = dynamic(() => import('./project-switcher'), { ssr: false });
 const ApiConfigDialog = dynamic(() => import('./api-config-dialog'), { ssr: false });
 const SupportButton = dynamic(() => import('./support-button'), { ssr: false });
@@ -134,7 +133,7 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.67'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.1.68'}
             </span>
           )}
         </div>
@@ -161,13 +160,12 @@ export default function StatusBar() {
             <>
               <div className="fixed inset-0 z-40" aria-hidden onClick={() => setMoreOpen(false)} />
               <div role="menu" aria-label={t('surface.moreTitle', language)} className="absolute left-0 top-6 z-50 w-64 rounded-xl border border-olympus-gold/15 bg-olympus-panel p-1.5 shadow-2xl">
-                <div className="flex items-center gap-1 px-1.5 py-1"><CompactBrainButton /></div>
                 <div className="flex items-center gap-1 px-1.5 py-1"><FollowAgent /></div>
                 <button
                   onClick={() => { setStudio(true); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >
-                  <StudioIcon size={14} /> {t('status.artStudio', language)} <Mic size={11} className="ml-auto text-olympus-cyan" />
+                  <Sparkles size={14} /> {t('status.artStudio', language)} <Mic size={11} className="ml-auto text-olympus-cyan" />
                 </button>
                 <button
                   onClick={() => { setMobilePair(true); setMoreOpen(false); }}
@@ -182,31 +180,17 @@ export default function StatusBar() {
                   <Gem size={14} /> {t('status.talent', language)}
                 </button>
                 <button
-                  onClick={async () => {
-                    try {
-                      const r = await fetch('/api/olympus/diagnostic', { cache: 'no-store' });
-                      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                      const d = await r.json();
-                      await navigator.clipboard.writeText(JSON.stringify(d, null, 2));
-                    } catch (e) { console.warn('diagnostic copy failed:', e); }
-                    setMoreOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
-                >
-                  <Key size={14} /> Diagnostic bundle
-                </button>
-                <button
                   onClick={() => { window.dispatchEvent(new CustomEvent('olympus:open-guide')); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                   data-guide-access
                 >
-                  <Sparkles size={14} /> {t('wiz.guide', language)}
+                  <BookOpen size={14} /> {t('wiz.guide', language)}
                 </button>
                 <button
                   onClick={() => { window.dispatchEvent(new CustomEvent('olympus:open-patch-notes')); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >
-                  <ScrollTextIcon /> {t('surface.patchNotes', language)}
+                  <RefreshCw size={14} /> {t('surface.patchNotes', language)}
                 </button>
               </div>
             </>
@@ -265,9 +249,7 @@ export default function StatusBar() {
   );
 }
 
-function ScrollTextIcon() {
-  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 7h6M10 11h6M10 15h4"/></svg>;
-}
+
 
 /* ------------------------------------------------------------------ */
 /* RunStatePill — "RUNNING / PARKED / IDLE / UNVERIFIED" with evidence. */

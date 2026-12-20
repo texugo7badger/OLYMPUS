@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.67** — Release hardening: Korean landing/mission parity, packaged MCP kit audit, curated and isolation/telemetry flags verified, full docs regen and the published roadmap to v0.2.0.
+**v0.1.68** — UX/UI refinement I: OpenCode latest preflight, Settings cleanup (Mission last, persistent/generated passphrase, editable presets, unified Brain, no Version/Autonomy/Fast hops), diagnostic bundle removed, unique icons and fluid Create Screen.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -39,6 +39,7 @@ the post-v0.1.0 community work.
 | v0.1.65 | S2 | Optional run ledger + free-lane telemetry behind a flag (default off) | Flag off → byte-identical routing to v0.1.60 · consent round-trip · allowlisted bounded JSONL · routing/budget modules never import the ledger | E2/E3 | measured |
 | v0.1.66 | S2 | Optional recommended isolation profiles (default off): visible permission policy + kill switch | Default off (disabled profiles allow every action unchanged) · desktop/vps profiles deny sensitive paths and commands · visible policy with limits · kill switch (env + API) tested | E2/E3/security | measured |
 | v0.1.67 | S2 | Release hardening: Korean landing/mission parity, packaged kit audit, full battery + docs regen, roadmap to v0.2.0 | Battery green · docs:check/regen/f0 green · v0.1.61..v0.1.67 measured in guide road · v0.1.70..v0.2.0 planned · packaged MCP kit + HOME isolation verified | E2/E4 | measured |
+| v0.1.68 | S2 | UX refinement I — OpenCode latest preflight, Settings (Mission last, persistent passphrase, editable presets, unified Brain), unique icons, diagnostic bundle removed, Create Screen fluidity | Preflight script + npm lane · passphrase generated/saved 0600 and auto-used · presets auto default + user god->model presets · Mission at end · unified Brain with Compact Brain · no Diagnostic bundle · outside-click/Escape Create Screen · tsc/docs green | E2/E4/i18n | measured |
 | v0.1.70 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review — closes Sprint 2 | ≤2 cycles · quality cap 30% · cache ≥89.7% | E1/E2/E4 | planned |
 | v0.1.80 | S3 | artifact dispatch + routed previews + Blender/Godot/Playwright MCPs in canary — closes Sprint 3 | preview opens the delta on 5 surfaces · escape hatch and file fallback | E4/E3 | planned |
 | v0.1.85 | S3 | sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | round-trip verified before any discard · quota failure degrades to memory with a visible badge | E1/E2 | planned |

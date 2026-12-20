@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:46:26.961Z",
-  "current": "0.1.67",
+  "updatedAt": "2026-12-20T20:41:14.116Z",
+  "current": "0.1.68",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.68",
+      "date": "2026-12-20",
+      "title": "UX refinement I: Settings, persistent Mission passphrase, presets, unified Brain, Create Screen",
+      "highlights": [
+        "OpenCode latest preflight lane (npm latest vs pins + isolated gate report).",
+        "Settings: Mission & privacy last, persistent/generated passphrase, editable ECO/BALANCED/BURN notes + optional user presets, unified Brain section.",
+        "Removed Version, Autonomy, Fast hops, Diagnostic bundle and Compact Brain from the dots; unique icons; Create Screen closes outside/Escape and deletes by keyboard."
+      ]
+    },
     {
       "version": "0.1.67",
       "date": "2026-12-20",

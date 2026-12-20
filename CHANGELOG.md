@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.68] — 2026-12-20
+
+- **OpenCode latest preflight (`scripts/opencode-preflight.mjs`, `npm run opencode:preflight`):** checks `npm view @opencode/cli version` against the pinned CLI/plugin versions and the isolated gate report; `--check` exits non-zero when behind or ungated.
+- **Settings cleanup (`src/components/olympus/settings-dialog.tsx`):** Mission & privacy moved to the end; Version, Autonomy · unattended and Fast hops removed from Settings; spacing improved; Brain unified into one section with measured Brain v2, Brain health and Compact Brain; editable routing presets section (automatic remains the default, ECO/BALANCED/BURN notes editable, optional user presets mapping gods to models) backed by `src/lib/user-presets.ts` and `/api/olympus/presets`.
+- **Persistent Mission passphrase (`src/lib/mission-passphrase.ts`, `/api/olympus/mission/passphrase`):** a strong passphrase is generated once and stored at `~/.olympus/mission-passphrase` (0600), prefilled and used automatically for capsule encryption, with copy/save/regenerate controls; never sent over the network or logged.
+- **Status bar + Create Screen (`status-bar.tsx`, `activity-bar.tsx`):** Diagnostic bundle button removed from the UI (API kept), Compact Brain moved out of the dots menu into Settings → Brain, unique icons (creativity Sparkles, guide BookOpen, updater RefreshCw); Create Screen closes on outside click and Escape, custom screens delete with Delete/Backspace and reveal the remove button on hover/focus.
+- **Evidence:** new `scripts/v0168-features.test.mjs`; `tsc` and docs checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.67] — 2026-12-20
 
 - **Release hardening (`scripts/v0167-features.test.mjs`):** verifies VERSION 0.1.67 across package/manifests/READMEs/landing/screen, guide DTA blocks v0161..v0167, the measured roadmap v0.1.61..v0.1.67 with v0.1.70..v0.2.0 planned, all shipped feature modules/Build F, and the packaged opt-in MCP kit gate.

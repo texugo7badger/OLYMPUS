@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.67 · README.fr.md</sub>
+<sub>OLYMPUS v0.1.68 · README.fr.md</sub>
 
-> **v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0**
+> **v0.1.68 — UX refinement I: Settings, persistent Mission passphrase, presets, unified Brain, Create Screen**
 >
 > [Ouvrir le guide vivant →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD est canonique et chaque nombre porte une étiquette. Le guide contient le le
 
 ## Dernière version
 
-**v0.1.67 — Release hardening: v0.1.62–v0.1.67 verified, roadmap to v0.2.0**
+**v0.1.68 — UX refinement I: Settings, persistent Mission passphrase, presets, unified Brain, Create Screen**
 
 **Modes :** ECO (par défaut) · BALANCED · BURN. BURN est explicite, limité à une session, gardé par `olympus.json` et ne contourne jamais les plafonds. L’installation propre fournit 0 MCP et 0 skill ; les outils sont opt-in paresseux depuis le Market.
 

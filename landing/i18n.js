@@ -1164,6 +1164,18 @@
     "ko": { ex_12p: "v0.1.67은 v0.1.62–v0.1.67 주기를 다지고 v0.2.0까지의 로드맵을 발행합니다: 큐레이션 흐름, 제어된 MCP 디스패치/재개, 무료 레인 canary + Build F, 선택형 실행 원장, 격리 프로필." },
   };
   Object.keys(V0167).forEach(function(l){ if(I[l]) Object.keys(V0167[l]).forEach(function(k){ I[l][k]=V0167[l][k]; }); });
+  var V0168 = {
+    "en": { ex_12p: "v0.1.68 refines Settings and the shell: OpenCode preflight, Mission & privacy last, persistent passphrase, editable presets, unified Brain, unique icons and a fluid Create Screen." },
+    "pt": { ex_12p: "A v0.1.68 refina Settings e o shell: preflight do OpenCode, Mission & privacy no final, senha persistente, presets editáveis, Brain unificado, ícones únicos e Create Screen fluido." },
+    "es": { ex_12p: "v0.1.68 refina Settings y el shell: preflight de OpenCode, Mission & privacy al final, contraseña persistente, presets editables, Brain unificado, iconos únicos y Create Screen fluido." },
+    "fr": { ex_12p: "v0.1.68 affine Settings et le shell : preflight OpenCode, Mission & privacy en dernier, phrase secrète persistante, presets éditables, Brain unifié, icônes uniques et Create Screen fluide." },
+    "de": { ex_12p: "v0.1.68 verfeinert Settings und die Shell: OpenCode-Preflight, Mission & privacy zuletzt, persistente Passphrase, editierbare Presets, vereintes Brain, eindeutige Icons und flüssiger Create Screen." },
+    "ja": { ex_12p: "v0.1.68 は Settings とシェルを改善：OpenCode プリフライト、Mission & privacy を最後に、永続パスフレーズ、編集可能なプリセット、統合 Brain、固有アイコン、流動的な Create Screen。" },
+    "zh": { ex_12p: "v0.1.68 优化 Settings 与外壳：OpenCode 预检、Mission & privacy 置底、持久口令、可编辑预设、统一 Brain、唯一图标与流畅的 Create Screen。" },
+    "ar": { ex_12p: "يحسّن v0.1.68 الإعدادات والواجهة: فحص OpenCode المسبق، Mission & privacy في النهاية، عبارة مرور دائمة، إعدادات قابلة للتعديل، Brain موحّد، أيقونات فريدة وCreate Screen سلس." },
+    "ko": { ex_12p: "v0.1.68은 설정과 셸을 다듬습니다: OpenCode 사전 점검, Mission & privacy 맨 끝, 영구 암호, 편집 가능한 프리셋, 통합 Brain, 고유 아이콘, 유연한 Create Screen." },
+  };
+  Object.keys(V0168).forEach(function(l){ if(I[l]) Object.keys(V0168[l]).forEach(function(k){ I[l][k]=V0168[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
