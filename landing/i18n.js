@@ -1200,6 +1200,18 @@
     "ko": { ex_12p: "v0.1.70은 브라우저, 미리보기, 터미널을 다듬습니다: 빈 브라우저와 실시간 URL 동기화, 안전 플래그로 GPU 기본 활성화, 자유 채팅 터미널, 프로젝트/전역 자율성." },
   };
   Object.keys(V0170).forEach(function(l){ if(I[l]) Object.keys(V0170[l]).forEach(function(k){ I[l][k]=V0170[l][k]; }); });
+  var V0171 = {
+    "en": { ex_12p: "v0.1.71 makes the Gods pages explain base vs acquired arsenals and the local brain loops, adds Logs outcome filters and organizes notifications in four categories." },
+    "pt": { ex_12p: "A v0.1.71 explica nas páginas dos deuses o arsenal base vs adquirido e os loops locais do cérebro, adiciona filtros de resultado nos Logs e organiza notificações em quatro categorias." },
+    "es": { ex_12p: "v0.1.71 explica en las páginas de los dioses el arsenal base vs adquirido y los bucles locales del cerebro, añade filtros de resultado en Logs y organiza notificaciones en cuatro categorías." },
+    "fr": { ex_12p: "v0.1.71 explique sur les pages des dieux l'arsenal de base vs acquis et les boucles locales du cerveau, ajoute des filtres de résultat dans Logs et classe les notifications en quatre catégories." },
+    "de": { ex_12p: "v0.1.71 erklärt auf den Götter-Seiten Basis- vs. erworbenes Arsenal und die lokalen Gehirn-Schleifen, ergänzt Logs-Ergebnisfilter und ordnet Benachrichtigungen in vier Kategorien." },
+    "ja": { ex_12p: "v0.1.71 は神々のページで基本/獲得アーセナルとローカル脳ループを説明し、Logs に結果フィルターを追加、通知を4カテゴリに整理します。" },
+    "zh": { ex_12p: "v0.1.71 在神祇页面说明基础/获得军械库与本地大脑循环，为 Logs 添加结果筛选，并将通知分为四类。" },
+    "ar": { ex_12p: "يشرح v0.1.71 في صفحات الآلهة الترسانة الأساسية مقابل المكتسبة وحلقات الدماغ المحلية، ويضيف مرشحات النتائج في السجلات وينظّم الإشعارات في أربع فئات." },
+    "ko": { ex_12p: "v0.1.71은 신 페이지에서 기본/획득 무기고와 로컬 뇌 루프를 설명하고, 로그에 결과 필터를 추가하며 알림을 네 범주로 정리합니다." },
+  };
+  Object.keys(V0171).forEach(function(l){ if(I[l]) Object.keys(V0171[l]).forEach(function(k){ I[l][k]=V0171[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

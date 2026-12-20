@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.71] — 2026-12-20
+
+- **Gods (`god-detail.tsx`, `god-intelligence-dashboard.tsx`):** new plain-language legend separating the **base arsenal** (shipped demigod routes, skills, MCPs) from the **acquired arsenal** (proven skills/MCPs/demigods learned from dispatches via the resonance loop, plus learned instincts), and explaining Callimachus' VaultBrain maintenance loop and the local hybrid retrieval (FTS5 + 768d dense vectors + RRF, incremental, on-machine).
+- **Logs (`logs-dashboard.tsx`):** hops get outcome filter chips (all / completed / parked / running) with live counts; detail views close with Escape; export and incremental pagination kept.
+- **Notifications (`notification-center.tsx`):** every event now belongs to one of four families — **Instincts** (learning, curation), **Knowledge** (compaction), **Tools** (design, errors) and **Talents** (ready, walks) — with icons, filter chips, counts and a category badge on each row.
+- **Evidence:** new `scripts/v0171-features.test.mjs`; `tsc`, docs and landing checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.70] — 2026-12-20
 
 - **BrowserBox (`browser-box.tsx`):** starts truly blank (`BROWSER_BOOKMARK_DEFAULTS = []`) — the user defines favorites with pin/unpin. Webviews listen to `did-navigate` / `did-navigate-in-page` and same-origin iframes sync on load, updating the address bar and per-tab history; webviews run with `backgroundThrottling=no`.

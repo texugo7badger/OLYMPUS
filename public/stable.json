@@ -1,6 +1,6 @@
 {
-  "version": "0.1.70",
-  "tag": "v0.1.70",
+  "version": "0.1.71",
+  "tag": "v0.1.71",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-20T20:49:38.509Z",
+  "releasedAt": "2026-12-20T20:51:52.343Z",
   "commit": "ad2420ad",
-  "note": "UX refinement III: Browser/Live Preview URL sync + GPU defaults, blank browser start, free terminal and project/global autonomy. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "UX refinement IV: Gods legend + base/acquired split, Logs filters, notification taxonomy. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

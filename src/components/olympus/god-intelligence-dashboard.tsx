@@ -361,6 +361,18 @@ export default function GodIntelligenceDashboard({ health }: { health?: any }) {
  </div>
  )}
 
+ {/* v0.1.71 — plain-language legend for the two loops below. */}
+ <section className="mb-4 grid gap-2 sm:grid-cols-2" data-god-loops-legend>
+   <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card/50 p-2.5 text-[9px] font-mono leading-relaxed text-olympus-text-dim">
+     <div className="mb-0.5 text-[10px] font-semibold text-olympus-gold">Callimachus · VaultBrain maintenance</div>
+     Curates the brain in a loop: deterministic passes every heartbeat plus a budgeted model pass only when cross-project evidence exists. He observes, distills, injects, prunes, compacts, evolves and takes stock — no human needed.
+   </div>
+   <div className="rounded-lg border border-olympus-cyan/15 bg-olympus-card/50 p-2.5 text-[9px] font-mono leading-relaxed text-olympus-text-dim">
+     <div className="mb-0.5 text-[10px] font-semibold text-olympus-cyan">Local hybrid retrieval</div>
+     Keyword search (FTS5) + dense vectors (768d) fused with RRF. Indexing is incremental by content hash, runs on your machine (optional local embeddings) and pauses safely on hibernate. Base knowledge ships with OLYMPUS; acquired knowledge and instincts grow from your dispatches.
+   </div>
+ </section>
+
  {/* Callimachus — the curator is a LIVE loop, not a static row. */}
  <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 mb-4" data-testid="callimachus-live">
   <div className="flex items-center gap-2">

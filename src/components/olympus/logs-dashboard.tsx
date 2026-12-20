@@ -124,6 +124,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
   const [selectedHop, setSelectedHop] = useState<LogHop | null>(null);
   const [selectedWalk, setSelectedWalk] = useState<LogWalk | null>(null);
   const [visible, setVisible] = useState(120);
+  const [hopStatus, setHopStatus] = useState<'all' | 'completed' | 'parked' | 'running'>('all');
   const [copied, setCopied] = useState(false);
   // v0.1.22 — SSE invalidation: the hops stream says "something changed";
   // the dashboard coalesces one refetch per ~1s. The 30s poll is the fallback.
@@ -191,10 +192,22 @@ export default function LogsDashboard({ project = null }: { project?: string | n
     const q = query.trim().toLowerCase();
     return (data?.hops ?? []).filter((h) => {
       if (lane && h.slug !== lane) return false;
+      if (hopStatus === 'parked' && !h.status.startsWith('parked')) return false;
+      if (hopStatus === 'completed' && !h.status.startsWith('completed') && h.status !== 'done') return false;
+      if (hopStatus === 'running' && !(h.status.startsWith('running') || h.status.startsWith('waiting'))) return false;
       if (!q) return true;
       return `${h.hop} ${h.god} ${h.model} ${h.status} ${h.failureClass ?? ''} ${h.error ?? ''} ${h.slug}`.toLowerCase().includes(q);
     });
-  }, [data, lane, query]);
+  }, [data, lane, query, hopStatus]);
+  const hopCounts = useMemo(() => {
+    const rows = (data?.hops ?? []).filter((h) => !lane || h.slug === lane);
+    return {
+      all: rows.length,
+      completed: rows.filter((h) => h.status.startsWith('completed') || h.status === 'done').length,
+      parked: rows.filter((h) => h.status.startsWith('parked')).length,
+      running: rows.filter((h) => h.status.startsWith('running') || h.status.startsWith('waiting')).length,
+    };
+  }, [data, lane]);
 
   const walks = useMemo(() => (data?.walks ?? []).filter((w) => !lane || w.slug === lane), [data, lane]);
 
@@ -247,6 +260,12 @@ export default function LogsDashboard({ project = null }: { project?: string | n
 
   const summary = data?.summary;
   const economy = data?.economy;
+
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setSelectedHop(null); setSelectedWalk(null); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   if (selectedHop) {
     return <HopDetail hop={selectedHop} onBack={() => setSelectedHop(null)} onCopy={copy} copied={copied} />;
@@ -382,8 +401,17 @@ export default function LogsDashboard({ project = null }: { project?: string | n
 
         {tab === 'hops' && (
           <section className="mt-4 rounded-xl border border-olympus-gold/15 bg-olympus-card p-4">
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[13px] font-semibold text-olympus-text">Hops <span className="text-olympus-text-dim">({hops.length})</span></h2>
+              <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter hops by outcome" data-logs-category-filter>
+                {(['all', 'completed', 'parked', 'running'] as const).map((k) => (
+                  <button key={k} type="button" onClick={() => { setHopStatus(k); setVisible(120); }} aria-pressed={hopStatus === k}
+                    className={cn('rounded-md border px-1.5 py-0.5 text-[9px] font-mono capitalize transition-colors',
+                      hopStatus === k ? 'border-olympus-gold/40 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
+                    {k} <span className="tabular-nums opacity-70">{hopCounts[k]}</span>
+                  </button>
+                ))}
+              </div>
               <span className="text-[10px] font-mono text-olympus-text-dim">{t('logs.clickDetail', language)}</span>
             </div>
             <HopsTable rows={hops.slice(0, visible)} onPick={setSelectedHop} />

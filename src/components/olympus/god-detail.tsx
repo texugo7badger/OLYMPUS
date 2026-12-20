@@ -317,6 +317,14 @@ export default function GodDetail() {
  </div>
 
  <div className="p-3 space-y-3">
+ {/* v0.1.71 — legend: base (shipped) vs acquired (learned) + VaultBrain/retrieval */}
+ <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/50 p-2.5 text-[9px] leading-relaxed font-mono text-olympus-text-dim" data-god-legend>
+   <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-olympus-gold"><BookOpenText size={11} /> How to read this god</div>
+   <p><span className="text-olympus-text">Base arsenal</span> — shipped with OLYMPUS: the demigod routes, skills and MCPs this god starts with (they work with zero setup).</p>
+   <p><span className="text-olympus-cyan">Acquired arsenal</span> — learned from real dispatches (the arsenal-resonance loop): skills, MCPs and demigods that proved themselves, ranked by samples × success. New instincts also land here as the brain matures.</p>
+   <p><span className="text-olympus-purple">Callimachus · VaultBrain</span> — the curator runs the maintenance loop (observe, distill, inject, prune, compact, evolve, stocktake) and keeps the <span className="text-olympus-text">local hybrid retrieval</span> index healthy: FTS5 + dense vectors (768d) fused with RRF, all on your machine.</p>
+ </section>
+
  {/* Live stats — all 9 gods (including Callimachus, which now dispatches) */}
  {stats && (
  <div className="grid grid-cols-2 gap-1.5">
@@ -346,9 +354,7 @@ export default function GodDetail() {
 
  {god && <GodLiveActivity god={god} projectSlug={activeProject?.slug ?? null} />}
 
- {/* Callimachus info panel — kept as a brief description, but he
- now dispatches to demigods like any other god. The demigods
- section below shows his dispatch routes. */}
+ {/* v0.1.71 — base vs acquired split legend for the lists below. */}
 
  {/* v0.0.32 — PLANNING & ATTENTION. The gap between dispatches had no
      place for the human's intent; a note parks it on the god's desk. */}
@@ -409,11 +415,14 @@ export default function GodDetail() {
 
  {god === 'callimachus' && (
  <div className="space-y-2">
-   <div className="rounded-lg border border-olympus-purple/20 bg-olympus-purple/5 p-3 text-[11px] font-mono text-olympus-text leading-relaxed">
+   <div className="rounded-lg border border-olympus-purple/20 bg-olympus-purple/5 p-3 text-[11px] font-mono text-olympus-text leading-relaxed" data-callimachus-legend>
    Vault curator — runs the 7-stage brain maintenance loop (observe, distill, inject,
    prune, compact, evolve, stocktake) AND dispatches to demigods for vault work
    (instinct curation, backup, restore, docs verification). Use{' '}
    <code className="text-olympus-gold">Compact Brain</code> for on-demand deep cleanup.
+   <div className="mt-1.5 text-[9px] leading-relaxed text-olympus-text-dim">
+     Local hybrid retrieval: keyword search (FTS5) + dense vectors (768d) fused with RRF, built incrementally on this machine. Nothing leaves your computer.
+   </div>
    </div>
    <div className="rounded-lg border border-olympus-green/20 bg-olympus-green/5 p-3">
      <div className="flex items-center gap-1.5 mb-2">
@@ -463,9 +472,9 @@ export default function GodDetail() {
  {/* demigods */}
  {dispatch && dispatch.demigods.length > 0 && (
  <div>
- <div className="flex items-center gap-1.5 mb-2 text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide">
+ <div className="flex items-center gap-1.5 mb-2 text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide" data-arsenal="base">
  <Cpu size={11} className="text-olympus-gold" />
- {t('god.demigods', language)} ({dispatch.demigods.length})
+ Base {t('god.demigods', language)} ({dispatch.demigods.length})
  </div>
  <div className="space-y-1">
  {dispatch.demigods.map((a, i) => {
@@ -521,7 +530,7 @@ export default function GodDetail() {
  {/* Skills arsenal — clickable chips */}
  {dispatch && dispatch.skills.length > 0 && (
  <div>
- <div className="text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide mb-1.5">{t('god.skills', language)}</div>
+ <div className="text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide mb-1.5" data-arsenal="base">Base {t('god.skills', language)}</div>
  <div className="flex flex-wrap gap-1">
  {dispatch.skills.map(s => (
  <span
@@ -538,7 +547,7 @@ export default function GodDetail() {
  {/* MCPs — clickable chips */}
  {dispatch && dispatch.mcps.length > 0 && (
  <div>
- <div className="text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide mb-1.5">{t('god.mcps', language)}</div>
+ <div className="text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide mb-1.5" data-arsenal="base">Base {t('god.mcps', language)}</div>
  <div className="flex flex-wrap gap-1">
  {dispatch.mcps.map(m => (
  <span
@@ -565,10 +574,10 @@ export default function GodDetail() {
 	 the skills/MCPs/demigods that ACTUALLY worked for this god, ranked by
 	 samples x confidence. The honest empty: no dispatches, no section. */}
  {resonance && resonance.dispatches > 0 && (
- <div className="mb-4">
+ <div className="mb-4" data-arsenal="acquired">
  <div className="flex items-center gap-1.5 mb-1.5 text-[10px] font-semibold text-olympus-text-dim uppercase tracking-wide">
  <FlaskConical size={11} className="text-olympus-cyan" />
- Proven arsenal ({resonance.dispatches} dispatches logged)
+ Acquired arsenal · proven ({resonance.dispatches} dispatches logged)
  </div>
  <div className="flex flex-wrap gap-1">
  {[

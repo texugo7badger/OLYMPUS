@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.70 — UX/UI refinement III: BrowserBox starts truly blank with user-defined favorites and live URL/history sync; Live Preview syncs in-page navigation; GPU/WebGL/VA-API enabled by default with safe flags and software only as crash recovery; terminal free chat with project + Apollo Global autonomy.**
+> **v0.1.71 — UX/UI refinement IV: Gods pages explain base vs acquired arsenals, Callimachus/VaultBrain and local hybrid retrieval; Logs adds outcome filters with counts and Escape-to-close detail; notifications gain four categories (instincts, knowledge, tools, talents) with filter chips and badges.**
 
 ## The pantheon
 

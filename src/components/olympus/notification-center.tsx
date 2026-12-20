@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, ChevronRight, Loader2, Moon, Sparkles, X } from 'lucide-react';
+import { Bell, ChevronRight, Loader2, Moon, Sparkles, X, Brain, BookOpen, Wrench, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
 import type { NotifyType } from '@/lib/desktop-notify';
@@ -41,6 +41,20 @@ const TONE: Record<NotifyType, { dot: string; text: string; pane: 'timeline' | '
 
 const SEEN_KEY = 'olympus:notify-seen';
 
+/** v0.1.71 — notification taxonomy: every event belongs to one of four families. */
+export const NOTIFY_CATEGORY: Record<NotifyType, 'instincts' | 'knowledge' | 'tools' | 'talents'> = {
+  learning: 'instincts', curate: 'instincts',
+  compact: 'knowledge',
+  error: 'tools', design: 'tools',
+  ready: 'talents', walk: 'talents',
+};
+export const NOTIFY_CATEGORIES = [
+  { id: 'instincts', icon: Brain, label: 'Instincts' },
+  { id: 'knowledge', icon: BookOpen, label: 'Knowledge' },
+  { id: 'tools', icon: Wrench, label: 'Tools' },
+  { id: 'talents', icon: Award, label: 'Talents' },
+] as const;
+
 function relTime(iso: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
@@ -54,6 +68,7 @@ function relTime(iso: string): string {
 export default function NotificationCenter() {
   const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<NotifyEvent[]>([]);
+  const [category, setCategory] = useState<'all' | 'instincts' | 'knowledge' | 'tools' | 'talents'>('all');
   const [learnings, setLearnings] = useState<LearningItem[]>([]);
   const [selectedLearning, setSelectedLearning] = useState<LearningItem | null>(null);
   const [learningLive, setLearningLive] = useState(false);
@@ -240,6 +255,18 @@ export default function NotificationCenter() {
             <button onClick={() => setOpen(false)} aria-label={t('status.close', language)} className="text-olympus-text-dim hover:text-olympus-red"><X size={11} /></button>
           </header>
 
+          <div className="flex flex-wrap items-center gap-1 border-b border-olympus-gold/10 px-2 py-1" role="group" aria-label="Notification categories" data-notif-categories>
+            <button type="button" onClick={() => setCategory('all')} aria-pressed={category === 'all'} className={cn('rounded px-1.5 py-0.5 text-[8px] font-mono', category === 'all' ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-text')}>all</button>
+            {NOTIFY_CATEGORIES.map((c) => {
+              const Icon = c.icon;
+              const count = events.filter((e) => NOTIFY_CATEGORY[e.type] === c.id).length;
+              return (
+                <button key={c.id} type="button" onClick={() => setCategory(c.id)} aria-pressed={category === c.id} data-notif-category={c.id} className={cn('flex items-center gap-1 rounded px-1.5 py-0.5 text-[8px] font-mono', category === c.id ? 'bg-olympus-gold/15 text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-text')}>
+                  <Icon size={9} /> {c.label} {count > 0 && <span className="tabular-nums opacity-70">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
           <div className="flex-1 min-h-0 overflow-auto custom-scroll">
             {learnings.length > 0 && (
               <div className="border-b border-olympus-green/15 bg-olympus-green/5">
@@ -279,7 +306,7 @@ export default function NotificationCenter() {
             {events.length === 0 && (
               <p className="px-2.5 py-6 text-center text-[9px] font-mono text-olympus-text-dim">nothing yet — the tray will color when something happens</p>
             )}
-            {events.map((e, i) => {
+            {events.filter((e) => category === 'all' || NOTIFY_CATEGORY[e.type] === category).map((e, i) => {
               const tone = TONE[e.type] ?? TONE.walk;
               return (
                 <button
@@ -291,6 +318,7 @@ export default function NotificationCenter() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1">
                       <span className={cn('text-[9px] font-mono font-semibold truncate', tone.text)}>{e.title}</span>
+                      <span className="shrink-0 rounded bg-olympus-gold/10 px-1 text-[7px] font-mono uppercase text-olympus-text-dim">{NOTIFY_CATEGORY[e.type]}</span>
                       <span className="ml-auto text-[8px] font-mono text-olympus-text-dim shrink-0">{relTime(e.ts)}</span>
                     </span>
                     <span className="block text-[9px] font-mono text-olympus-text-dim truncate">{e.body}</span>

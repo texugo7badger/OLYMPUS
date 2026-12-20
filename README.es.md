@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.70 · README.es.md</sub>
+<sub>OLYMPUS v0.1.71 · README.es.md</sub>
 
-> **v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy**
+> **v0.1.71 — UX refinement IV: Gods legend + base/acquired arsenals, Logs filters, notification taxonomy**
 >
 > [Abrir la guía viva →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger med
 
 ## Última versión
 
-**v0.1.70 — UX refinement III: Browser/Live Preview URL sync + GPU, clean blank browser, free terminal with project/global autonomy**
+**v0.1.71 — UX refinement IV: Gods legend + base/acquired arsenals, Logs filters, notification taxonomy**
 
 **Modos:** ECO (predeterminado) · BALANCED · BURN. BURN es explícito, por sesión, protegido por `olympus.json` y nunca omite los límites de gasto. La instalación limpia trae 0 MCP y 0 skills; las herramientas son opt-in lazy del Market.
 

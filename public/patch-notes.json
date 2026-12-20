@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T20:49:38.506Z",
-  "current": "0.1.70",
+  "updatedAt": "2026-12-20T20:51:52.340Z",
+  "current": "0.1.71",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.71",
+      "date": "2026-12-20",
+      "title": "UX refinement IV: Gods legend + base/acquired arsenals, Logs filters, notification taxonomy",
+      "highlights": [
+        "Gods legend: base (shipped) vs acquired (learned) arsenal + Callimachus/VaultBrain and local hybrid retrieval explained in plain language.",
+        "Logs outcome filter chips with counts and Escape-to-close detail.",
+        "Notifications organized in four categories (instincts, knowledge, tools, talents) with filter chips and badges."
+      ]
+    },
     {
       "version": "0.1.70",
       "date": "2026-12-20",
