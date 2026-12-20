@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.74 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.75 · README.ar.md</sub>
 
-> **v0.1.74 — UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR**
+> **v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.74 — UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR**
+**v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 

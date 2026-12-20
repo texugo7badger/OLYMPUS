@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.74 — Mobile companion overhaul: direct APK pairing to desktop/VPS over HTTP or HTTPS with a one-use QR code in the URL fragment (never a query), revocable device credential in Android Keystore, persistent web/PWA credential (no reconnect each open), Apollo-only web companion and full god-switching APK experience.**
+> **v0.1.75 — Landing v4 is compact by default and unfolds on hover/pointer (no Continue/Collapse buttons) into a huge simple-language guide: 18 feature cards each with a visual print and a config tip, sequential 00–07 numbering, latest-only download, APK-only mobile section, 9 languages including Korean; docs, screenshots manifest, 9 READMEs, guide DTA and Mission are regenerated for the release.**
 
 ## The pantheon
 

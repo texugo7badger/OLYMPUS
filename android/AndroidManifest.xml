@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  OLYMPUS Android companion — v0.1.74.
+  OLYMPUS Android companion — v0.1.75.
   Minimal WebView wrapper around the user's own OLYMPUS host (/m).
   v0.1.74 — HTTPS is optional: the APK can connect directly to the desktop
   or VPS over HTTP (LAN/local) or HTTPS (tunnel) with a one-use QR pairing

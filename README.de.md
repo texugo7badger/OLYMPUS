@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.74 · README.de.md</sub>
+<sub>OLYMPUS v0.1.75 · README.de.md</sub>
 
-> **v0.1.74 — UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR**
+> **v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
 >
 > [Den lebenden Guide öffnen →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemes
 
 ## Neueste Version
 
-**v0.1.74 — UX refinement VII: mobile companion — HTTPS-optional APK direct pairing, persistent PWA, Apollo-only web, one QR**
+**v0.1.75 — Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages**
 
 **Modi:** ECO (Standard) · BALANCED · BURN. BURN ist explizit, sitzungsgebunden, durch `olympus.json` geschützt und umgeht nie die Ausgabengrenzen. Die saubere Installation liefert 0 MCPs und 0 Skills; Tools sind lazy opt-in aus dem Market.
 

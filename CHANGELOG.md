@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.75] — 2026-12-20
+
+- **Landing v4 (`landing/index.html`, `landing/i18n.js`):** compact by default with the same visual language; the full guide unfolds on hover/pointer (also tap/focus; Escape collapses) — no Continue/Collapse buttons. The unfolded guide is large: 18 feature cards, each with an illustrative screen print and a plain-language config tip, plus the dynamic next-versions list.
+- **Sequential numbering:** 00 Install, 00 Connect, 01 Walk, 02 Pantheon, 03 Brain, 04 Mission, 04 Curation, 05 Mobile, 06 Receipts, 07 Features — sections reordered to match.
+- **Latest-only download:** removed the version dropdown; the page always offers the latest AppImage with SHA-256.
+- **APK-only mobile:** removed the public web-connect/QR box; the mobile section offers only the signed APK download with HTTP/HTTPS direct pairing, one-use QR (inside the app) and revocable Keystore credential.
+- **9 languages:** added `hreflang="ko"`; all new v4 keys (numbering, unfold, mobile copy, 6 new feature cards, 12 config tips) translated in en, pt-BR, es, fr, de, ja, zh, ar (RTL) and ko.
+- **Docs/screens/README/Mission:** regenerated 9 READMEs, guide data/manifest, ROADMAP, CHANGELOG, patch notes, stable/releases/android JSON, screenshots manifest and landing metadata; landing.test rewritten for v4.
+- **Evidence:** `scripts/landing.test.ts`, `scripts/v0175-features.test.mjs`, `tsc`, docs/guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.74] — 2026-12-20
 
 - **HTTPS optional (`auth.ts`, `PairingClient.java`, `CredentialVault.java`, `OlympusActivity.java`, `AndroidManifest.xml`):** direct pairing/companion over `http://` or `https://` is accepted outside tunnel mode (LAN/VPS direct connection); tunnel mode still requires forwarded HTTPS and refuses downgrades. The APK allows cleartext only for the user-paired origin (manifest `usesCleartextTraffic="true"`, WebView intercepts only the paired origin).

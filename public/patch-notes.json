@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T20:58:34.075Z",
-  "current": "0.1.74",
+  "updatedAt": "2026-12-20T21:02:27.068Z",
+  "current": "0.1.75",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.75",
+      "date": "2026-12-20",
+      "title": "Landing v4 + docs/screens/README/Mission: hover-unfold huge guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages",
+      "highlights": [
+        "Landing v4 unfolds on hover/pointer into 18 feature cards with visual prints and config tips — no Continue/Collapse buttons.",
+        "Standardized sequential numbering 00–07, latest-only download, APK-only mobile section.",
+        "9 languages including Korean, with docs/screens/README/Mission regenerated for v0.1.75."
+      ]
+    },
     {
       "version": "0.1.74",
       "date": "2026-12-20",
