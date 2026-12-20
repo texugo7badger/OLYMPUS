@@ -1,0 +1,29 @@
+{
+  "schema": "olympus.build/1",
+  "version": 1,
+  "id": "f",
+  "name": "F — Free lanes (opt-in)",
+  "base": "A",
+  "strategy": "go-eco",
+  "requires": [],
+  "clean": true,
+  "mcp": { "enabled": [] },
+  "skills": { "enabled": [] },
+  "instincts": {
+    "seed": [
+      "plan-first",
+      "gates-first",
+      "one-writer-per-surface",
+      "park-and-resume",
+      "number-carries-a-tag"
+    ]
+  },
+  "optIn": {
+    "install": "lazy",
+    "market": "not-in-core",
+    "freeLanes": "explicit-consent",
+    "freeContinuation": "opt-in",
+    "judgmentAllowed": false
+  },
+  "note": "Build F (free): opt-in free lanes only (write/QA/eco writers; judgment is never free). A PREVIEW MVP must complete with 0 paid calls; secret data never uses free lanes, internal data requires training=no, public data shows a training warning. All-dead or failed canary parks — never falls back to paid. Requires explicit consent and the kill switch stays available."
+}

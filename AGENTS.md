@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.63 — Controlled dispatch and resume via MCP: authenticated explicit execution, idempotent replay under the existing lane, pause, lock, budget, spend and quota guards.**
+> **v0.1.64 — Free-lanes canary R3 (opt-in), Build F (free), opt-in free continuation UX and DEGRADAÇÃO blocks: consent + data-class gate, ≥ baseline−2pp, all-dead parks and never falls back to paid.**
 
 ## The pantheon
 

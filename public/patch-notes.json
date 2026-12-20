@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:43:13.532Z",
-  "current": "0.1.63",
+  "updatedAt": "2026-12-20T19:44:39.749Z",
+  "current": "0.1.64",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.64",
+      "date": "2026-12-20",
+      "title": "Free-lanes canary R3, Build F (free) and DEGRADAÇÃO blocks",
+      "highlights": [
+        "Free-lanes canary R3: consent + data-class gate, ≥ baseline−2pp, all-dead/failed parks and never falls back to paid.",
+        "Build F (free): clean opt-in build with no paid subscription, 0 MCP, 0 skills and judgment never free.",
+        "Opt-in free continuation API default off with kill switch; DEGRADAÇÃO blocks carry reason, cause, fallback and paidCalls 0."
+      ]
+    },
     {
       "version": "0.1.63",
       "date": "2026-12-20",

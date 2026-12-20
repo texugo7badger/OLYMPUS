@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.63** — Controlled dispatch and resume via MCP: authenticated explicit execution, idempotent replay under the existing lane, pause, lock, budget, spend and quota guards.
+**v0.1.64** — Free-lanes canary R3 (opt-in), Build F (free), opt-in free continuation UX and DEGRADAÇÃO blocks: consent + data-class gate, ≥ baseline−2pp, all-dead parks and never falls back to paid.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -35,7 +35,7 @@ the post-v0.1.0 community work.
 | v0.1.61 | S2 | Korean (9th language) & OpenCode 2.6.6: complete ko dictionary across app, landing, READMEs, Android and diagrams; --probe mock gate + pins; leaked-PT cleanup; packaged opt-in MCP kit + HOME-isolated tests; minimal AGENTS/CONTRIBUTING | Battery green · hygiene all PASS · tsc clean · i18n-audit + strict 9 languages · OpenCode 2.6.6 gate approved with mock probe · 0 hardcoded PT · MCP kit packaged · README.ko.md | E2/E4/i18n | measured |
 | v0.1.62 | S2 | Landing + Mission expanded for humans and agents: weekly curation, simulations and discoveries flow | Public pages carry provenance · private workspace separated · contribution prompts verified · 9-language landing · curation API read-auth | E3/E4 | measured |
 | v0.1.63 | S2 | Controlled dispatch and resume via MCP | Authenticated explicit execution · confirm=true mandatory · idempotent replay · dispatch enqueues only (0 paid calls) · resume delegates to startDetachedWalk guards | E2/E3 | measured |
-| v0.1.64 | S2 | Free-lanes canary R3 (Cloudflare Workers AI opt-in) + Build F (free) + opt-in free continuation UX GA + DEGRADAÇÃO fields | ≥1 free lane passes canary (gate-green ≥ baseline−2pp); Build F completes a PREVIEW MVP with 0 paid calls; all-dead → park, never paid; consent + data-class gate | E1/E2/E3/security | planned |
+| v0.1.64 | S2 | Free-lanes canary R3 (Cloudflare Workers AI opt-in) + Build F (free) + opt-in free continuation UX GA + DEGRADAÇÃO fields | Canary passes only with consent + data-class gate and gate-green ≥ baseline−2pp · Build F clean opt-in with 0 paid calls · all-dead/failed parks never paid · DEGRADAÇÃO schema with paidCalls 0 | E1/E2/E3/security | measured |
 | v0.1.65 | S2 | Optional run ledger + free-lane telemetry behind a flag (default off) | Flag off → byte-identical routing · consent round-trip · telemetry opt-in only | E2/E3 | planned |
 | v0.1.66 | S2 | Optional recommended isolation profiles (default off): visible permission policy + kill switch | Default off · visible policy · kill switch tested · documented limits | E2/E3/security | planned |
 | v0.1.67 | S2 | Release hardening: Korean landing/mission parity, packaged kit audit, full battery + docs regen, roadmap to v0.2.0 | Battery green · docs:check/regen/f0 green · roadmap to v0.2.0 published | E2/E4 | planned |

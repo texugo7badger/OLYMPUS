@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.63",
-    "tag": "v0.1.63",
+    "version": "0.1.64",
+    "tag": "v0.1.64",
     "stable": true,
     "tests": {
       "pass": 243,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 244
     },
-    "releasedAt": "2026-12-20T19:43:13.535Z",
+    "releasedAt": "2026-12-20T19:44:39.752Z",
     "commit": "68ec8a6a",
-    "note": "Controlled dispatch and resume via MCP: authenticated explicit execution, idempotency and existing guards preserved. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Free-lanes canary R3 + Build F (free) + opt-in free continuation + DEGRADAÇÃO fields. Default off, consent + data-class gate, never paid fallback; kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.64",
+      "tag": "v0.1.64",
+      "stable": true
+    },
+    {
       "version": "0.1.63",
       "tag": "v0.1.63",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.62",

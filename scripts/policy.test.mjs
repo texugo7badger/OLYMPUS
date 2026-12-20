@@ -57,13 +57,14 @@ expect('P-4: invalid policy is rejected (BURN default on, reserve drift, >3 mode
 
 // ── P-5..P-7: builds are valid policy data, strict whitelist ────────────────
 const records = policy.readBuildRecords(ROOT);
-const expectedBuilds = ['clean.json', 'a.json', 'b.json', 'c.json', 'd.json', 'e.json', 'g.json'];
-expect('P-5: every shipped build validates (clean + A/B/C/D + E/G = 7)', records.length === 7 && expectedBuilds.every((f) => records.some((r) => r.file === f)) && records.every((r) => r.valid && r.hash), JSON.stringify(records.map((r) => ({ f: r.file, ok: r.valid, p: r.problems }))));
+const expectedBuilds = ['clean.json', 'a.json', 'b.json', 'c.json', 'd.json', 'e.json', 'f.json', 'g.json'];
+expect('P-5: every shipped build validates (clean + A/B/C/D + E/F/G = 8)', records.length === 8 && expectedBuilds.every((f) => records.some((r) => r.file === f)) && records.every((r) => r.valid && r.hash), JSON.stringify(records.map((r) => ({ f: r.file, ok: r.valid, p: r.problems }))));
 const buildE = records.find((r) => r.file === 'e.json')?.build;
 const buildG = records.find((r) => r.file === 'g.json')?.build;
 expect('P-5b: Go Plus-only (E) and Go Plus + ChatGPT Plus (G) builds carry the subscription-first wallet', buildE?.requires?.join(',') === 'go_plus' && modes.normalizeStrategyId(buildE?.strategy) === 'go-balanced' && buildE?.clean === true && ['A', 'B', 'C', 'D'].includes(buildE?.base)
   && buildG?.requires?.join(',') === 'go_plus,chatgpt_plus' && modes.normalizeStrategyId(buildG?.strategy) === 'go-balanced' && buildG?.clean === true && ['A', 'B', 'C', 'D'].includes(buildG?.base)
-  && buildE?.mcp?.enabled?.length === 0 && buildG?.skills?.enabled?.length === 0 && !records.some((r) => r.file === 'f.json'), JSON.stringify({ e: buildE, g: buildG }));
+  && buildE?.mcp?.enabled?.length === 0 && buildG?.skills?.enabled?.length === 0
+  && records.find((r) => r.file === 'f.json')?.build?.requires?.length === 0 && records.find((r) => r.file === 'f.json')?.build?.optIn?.judgmentAllowed === false, JSON.stringify({ e: buildE, g: buildG }));
 const cleanRec = records.find((r) => r.file === 'clean.json');
 expect('P-6: clean build is 10 gods / 61 demigods / 0 MCP / 0 skills / no subscription', cleanRec?.build?.agents?.gods === 10 && cleanRec?.build?.agents?.demigods === 61 && cleanRec.build.mcp.enabled.length === 0 && cleanRec.build.skills.enabled.length === 0 && cleanRec.build.requires.length === 0 && cleanRec.build.clean === true, JSON.stringify(cleanRec?.build));
 const allBuildStrategies = records.map((r) => modes.normalizeStrategyId(r.build?.strategy));

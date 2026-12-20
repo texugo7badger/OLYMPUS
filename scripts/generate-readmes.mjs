@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.63 — Controlled dispatch and resume via MCP`;
+const LATEST = `v0.1.64 — Free-lanes canary R3, Build F (free) and DEGRADAÇÃO blocks`;
 
 const T = {
   en: {

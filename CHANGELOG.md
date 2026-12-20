@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.64] — 2026-12-20
+
+- **Free-lanes canary R3 (`src/lib/free-lanes-canary.ts`):** pure evaluation with explicit consent + opt-in, data-class gate (secret never uses free lanes; internal requires `training=no`; public shows a training warning), at least one measured sample, and gate-green within 2pp of the baseline. Failed or all-dead lanes park (`next: 'park-never-paid'`, `paidCalls: 0`) — never a paid fallback. The kill switch (`OLYMPUS_FREE_CANARY=0`, `OLYMPUS_FREE_CANARY_KILL=1`, or API kill) blocks immediately.
+- **Opt-in free continuation API (`src/app/api/olympus/free-lanes/canary/route.ts`):** GET is read-auth and reports `defaultOff: true`; POST is write-auth with `confirm: true` and supports grant/revoke/kill, storing consent in `~/.olympus/free-lanes-consent.json` (0600).
+- **Build F (free) (`builds/f.json`):** clean opt-in build with base A, `go-eco`, no required subscription, 0 MCP, 0 skills, `freeLanes: explicit-consent`, `freeContinuation: opt-in`, `judgmentAllowed: false`. The policy bundle now ships 8 builds (clean + A/B/C/D + E/F/G).
+- **DEGRADAÇÃO fields:** `buildDegradationBlock()` emits `olympus.degradation/1` with degraded, reason, cause, fallback (`park`/`free-only`/`local-only`) and `paidCalls: 0`.
+- **Evidence:** new `scripts/v0164-features.test.mjs`; updated `scripts/policy.test.mjs` (8 builds); docs/tsc green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.63] — 2026-12-20
 
 - **Controlled MCP execution (`src/lib/mcp-control.ts`, `src/app/api/olympus/mcp/control/route.ts`):** new write-auth POST endpoint with strict validation (safe slug, bounded prompt, `confirm: true`, idempotency key), a bounded 0600 idempotency cache (`~/.olympus/mcp-control-idempotency.json`) that replays the same result for a repeated key, and resume guards (lane exists, `dispatch-plan.json` exists, not paused, no live lock/supervisor).

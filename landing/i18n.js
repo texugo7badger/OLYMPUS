@@ -1116,6 +1116,18 @@
     "ko": { ex_12p: "v0.1.63은 MCP를 통한 제어된 디스패치와 재개를 추가합니다: 인증, 명시적 confirm=true, 멱등 재생, 기존 레인·일시 중지·잠금·예산·지출·할당량 가드를 유지합니다." },
   };
   Object.keys(V0163).forEach(function(l){ if(I[l]) Object.keys(V0163[l]).forEach(function(k){ I[l][k]=V0163[l][k]; }); });
+  var V0164 = {
+    "en": { ex_12p: "v0.1.64 adds the free-lanes canary R3, Build F (free), opt-in free continuation and DEGRADAÇÃO blocks: consent + data-class gate, never a paid fallback." },
+    "pt": { ex_12p: "A v0.1.64 adiciona o canary free-lanes R3, Build F (grátis), continuação livre opt-in e blocos DEGRADAÇÃO: consentimento + gate de classe de dados, nunca fallback pago." },
+    "es": { ex_12p: "v0.1.64 añade el canary free-lanes R3, Build F (gratis), continuación libre opt-in y bloques DEGRADAÇÃO: consentimiento + puerta de clase de datos, nunca fallback de pago." },
+    "fr": { ex_12p: "v0.1.64 ajoute le canary free-lanes R3, Build F (gratuit), la continuation libre opt-in et les blocs DEGRADAÇÃO : consentement + porte de classe de données, jamais de repli payant." },
+    "de": { ex_12p: "v0.1.64 ergänzt Free-Lane-Canary R3, Build F (kostenlos), opt-in freie Fortsetzung und DEGRADAÇÃO-Blöcke: Zustimmung + Datenklassen-Gate, niemals bezahlter Fallback." },
+    "ja": { ex_12p: "v0.1.64 は無料レーン canary R3、Build F（無料）、オプトインの無料継続、DEGRADAÇÃO ブロックを追加：同意 + データ分類ゲート、有料フォールバックなし。" },
+    "zh": { ex_12p: "v0.1.64 增加免费通道 canary R3、Build F（免费）、可选免费续跑与 DEGRADAÇÃO 块：需同意 + 数据分类门禁，绝不回退到付费。" },
+    "ar": { ex_12p: "يضيف v0.1.64 canary المسارات المجانية R3 وBuild F (مجاني) والاستمرار المجاني الاختياري وكتل DEGRADAÇÃO: موافقة + بوابة تصنيف البيانات، وبلا رجوع مدفوع أبدًا." },
+    "ko": { ex_12p: "v0.1.64는 무료 레인 canary R3, Build F(무료), 선택형 무료 계속 실행, DEGRADAÇÃO 블록을 추가합니다: 동의 + 데이터 분류 게이트, 유료 폴백 없음." },
+  };
+  Object.keys(V0164).forEach(function(l){ if(I[l]) Object.keys(V0164[l]).forEach(function(k){ I[l][k]=V0164[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
