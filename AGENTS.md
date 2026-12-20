@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.75 — Landing v4 is compact by default and unfolds on hover/pointer (no Continue/Collapse buttons) into a huge simple-language guide: 18 feature cards each with a visual print and a config tip, sequential 00–07 numbering, latest-only download, APK-only mobile section, 9 languages including Korean; docs, screenshots manifest, 9 READMEs, guide DTA and Mission are regenerated for the release.**
+> **v0.1.76 — Symphony 2026 closes Sprint 2: bounded return_to(god, slice) targeting one artifact slice, one writer per surface with explicit release, layered review (gates → rubric → judgment), at most 2 cycles per slice, judgment spend capped at 30% of the slice budget and a cache hit floor of 89.7%.**
 
 ## The pantheon
 

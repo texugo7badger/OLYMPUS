@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.75",
-    "tag": "v0.1.75",
+    "version": "0.1.76",
+    "tag": "v0.1.76",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T21:02:27.071Z",
+    "releasedAt": "2026-12-20T21:22:04.639Z",
     "commit": "ad2420ad",
-    "note": "Landing v4 + docs/screens/README/Mission: hover-unfold guide with prints and config tips, 00–07 numbering, latest-only download, APK-only mobile, 9 languages. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Symphony 2026 closes Sprint 2: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap and 89.7% cache floor. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.76",
+      "tag": "v0.1.76",
+      "stable": true
+    },
+    {
       "version": "0.1.75",
       "tag": "v0.1.75",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.74",

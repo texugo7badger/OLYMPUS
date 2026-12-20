@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:02:27.068Z",
-  "current": "0.1.75",
+  "updatedAt": "2026-12-20T21:22:04.636Z",
+  "current": "0.1.76",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.76",
+      "date": "2026-12-20",
+      "title": "Symphony 2026: return_to(god, slice), one writer per surface, layered review, ≤2 cycles, 30% quality cap, 89.7% cache floor",
+      "highlights": [
+        "Symphony 2026: return_to(god, slice) bounded to one god and one artifact slice.",
+        "One writer per surface with explicit release; layered review gates → rubric → judgment.",
+        "≤2 cycles per slice, 30% quality cap on judgment spend, 89.7% cache hit floor."
+      ]
+    },
     {
       "version": "0.1.75",
       "date": "2026-12-20",
