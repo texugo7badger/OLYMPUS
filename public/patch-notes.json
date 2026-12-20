@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T20:51:52.340Z",
-  "current": "0.1.71",
+  "updatedAt": "2026-12-20T20:53:46.538Z",
+  "current": "0.1.72",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.72",
+      "date": "2026-12-20",
+      "title": "UX refinement V: Cost transparency — provider pins/links, opt-in local averages, dynamic chart, default-off free endpoints",
+      "highlights": [
+        "Cost providers: pin to top + external dashboard links.",
+        "Dynamic usage chart (bars/area/line) with plain-language explanations beside it.",
+        "Telemetry averages opt-in and local-only; free endpoints default-off opt-in showing exact model, tokens/s and training warning."
+      ]
+    },
     {
       "version": "0.1.71",
       "date": "2026-12-20",

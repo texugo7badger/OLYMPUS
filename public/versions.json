@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.71",
-    "tag": "v0.1.71",
+    "version": "0.1.72",
+    "tag": "v0.1.72",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T20:51:52.343Z",
+    "releasedAt": "2026-12-20T20:53:46.541Z",
     "commit": "ad2420ad",
-    "note": "UX refinement IV: Gods legend + base/acquired split, Logs filters, notification taxonomy. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "UX refinement V: Cost transparency (provider pins/links, opt-in local averages, dynamic chart) and default-off free endpoints with exact model, tokens/s and training warning. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.72",
+      "tag": "v0.1.72",
+      "stable": true
+    },
+    {
       "version": "0.1.71",
       "tag": "v0.1.71",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.70",

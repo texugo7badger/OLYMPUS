@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.71 · README.de.md</sub>
+<sub>OLYMPUS v0.1.72 · README.de.md</sub>
 
-> **v0.1.71 — UX refinement IV: Gods legend + base/acquired arsenals, Logs filters, notification taxonomy**
+> **v0.1.72 — UX refinement V: Cost transparency — provider pins/links, opt-in local averages, dynamic chart, default-off free endpoints**
 >
 > [Den lebenden Guide öffnen →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD ist kanonisch und jede Zahl trägt ein Etikett. Der Guide enthält das gemes
 
 ## Neueste Version
 
-**v0.1.71 — UX refinement IV: Gods legend + base/acquired arsenals, Logs filters, notification taxonomy**
+**v0.1.72 — UX refinement V: Cost transparency — provider pins/links, opt-in local averages, dynamic chart, default-off free endpoints**
 
 **Modi:** ECO (Standard) · BALANCED · BURN. BURN ist explizit, sitzungsgebunden, durch `olympus.json` geschützt und umgeht nie die Ausgabengrenzen. Die saubere Installation liefert 0 MCPs und 0 Skills; Tools sind lazy opt-in aus dem Market.
 

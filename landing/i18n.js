@@ -1212,6 +1212,18 @@
     "ko": { ex_12p: "v0.1.71은 신 페이지에서 기본/획득 무기고와 로컬 뇌 루프를 설명하고, 로그에 결과 필터를 추가하며 알림을 네 범주로 정리합니다." },
   };
   Object.keys(V0171).forEach(function(l){ if(I[l]) Object.keys(V0171[l]).forEach(function(k){ I[l][k]=V0171[l][k]; }); });
+  var V0172 = {
+    "en": { ex_12p: "v0.1.72 brings cost transparency: provider pins and links, opt-in local averages, a dynamic usage chart with explanations, and default-off free endpoints showing exact model, tokens/s and training warning." },
+    "pt": { ex_12p: "A v0.1.72 traz transparência de custos: fixar provedores e links, médias locais opcionais, gráfico dinâmico com explicações e endpoints gratuitos desligados por padrão com modelo exato, tokens/s e aviso de treinamento." },
+    "es": { ex_12p: "v0.1.72 aporta transparencia de costos: fijar proveedores y enlaces, promedios locales opcionales, gráfico dinámico con explicaciones y endpoints gratuitos desactivados por defecto con modelo exacto, tokens/s y aviso de entrenamiento." },
+    "fr": { ex_12p: "v0.1.72 apporte la transparence des coûts : épinglage et liens des fournisseurs, moyennes locales optionnelles, graphique dynamique avec explications et endpoints gratuits désactivés par défaut avec modèle exact, tokens/s et avertissement d'entraînement." },
+    "de": { ex_12p: "v0.1.72 bringt Kostentransparenz: Provider-Pins und Links, optionale lokale Durchschnitte, dynamisches Diagramm mit Erklärungen und standardmäßig deaktivierte kostenlose Endpunkte mit exaktem Modell, Tokens/s und Trainingswarnung." },
+    "ja": { ex_12p: "v0.1.72 はコストの透明性を高めます：プロバイダーのピンとリンク、任意のローカル平均、説明付きの動的チャート、既定オフの無料エンドポイント（正確なモデル、tok/s、学習警告付き）。" },
+    "zh": { ex_12p: "v0.1.72 提升成本透明度：提供商固定与链接、可选的本地平均值、带说明的动态图表，以及默认关闭的免费端点（显示确切模型、tok/s 与训练警告）。" },
+    "ar": { ex_12p: "يجلب v0.1.72 شفافية التكلفة: تثبيت المزودين وروابطهم، متوسطات محلية اختيارية، مخطط ديناميكي مع شرح، ونقاط نهاية مجانية معطلة افتراضيًا تعرض النموذج الدقيق والرموز/ث وتحذير التدريب." },
+    "ko": { ex_12p: "v0.1.72는 비용 투명성을 높입니다: 제공자 고정과 링크, 선택적 로컬 평균, 설명이 있는 동적 차트, 기본 꺼짐인 무료 엔드포인트(정확한 모델, tok/s, 학습 경고)." },
+  };
+  Object.keys(V0172).forEach(function(l){ if(I[l]) Object.keys(V0172[l]).forEach(function(k){ I[l][k]=V0172[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

@@ -13,12 +13,22 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SubscriptionLimits from './subscription-limits';
+import FreeLanesOptIn from './free-lanes-optin';
 import BudgetBrokerPanel from './budget-broker-panel';
-import { Activity, BarChart3, CheckCircle2, DollarSign, RefreshCw, Server, Zap } from 'lucide-react';
+import { Activity, BarChart3, CheckCircle2, DollarSign, ExternalLink, Gauge, Pin, RefreshCw, Server, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguage, t } from '@/lib/i18n';
 import OlympusLoader from './olympus-loader';
 import { useDocVisible } from '@/lib/use-doc-visible';
+
+const PROVIDER_LINKS: Record<string, string> = {
+  'opencode-go': 'https://opencode.ai/',
+  chatgpt: 'https://chatgpt.com/',
+  openai: 'https://platform.openai.com/usage',
+  cloudflare: 'https://dash.cloudflare.com/',
+  openrouter: 'https://openrouter.ai/activity',
+  nvidia: 'https://build.nvidia.com/',
+};
 
 interface GodCost {
   god: string;
@@ -77,6 +87,27 @@ export default function CostDashboard({ active = true, project = null }: { activ
   const [busy, setBusy] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [costWindow, setCostWindow] = useState<CostWindow>('5h');
+  const [chartMode, setChartMode] = useState<'bars' | 'area' | 'line'>('bars');
+  const [pinnedProviders, setPinnedProviders] = useState<string[]>(() => {
+    try { const raw = JSON.parse(localStorage.getItem('olympus:cost-provider-pins') || '[]'); return Array.isArray(raw) ? raw.filter((x: any) => typeof x === 'string') : []; } catch { return []; }
+  });
+  const [telemetry, setTelemetry] = useState<boolean>(() => {
+    try { return localStorage.getItem('olympus:cost-telemetry') === '1'; } catch { return false; }
+  });
+  const toggleProviderPin = (id: string) => {
+    setPinnedProviders((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try { localStorage.setItem('olympus:cost-provider-pins', JSON.stringify(next)); } catch { /* private */ }
+      return next;
+    });
+  };
+  const toggleTelemetry = () => {
+    setTelemetry((prev) => {
+      const next = !prev;
+      try { localStorage.setItem('olympus:cost-telemetry', next ? '1' : '0'); } catch { /* private */ }
+      return next;
+    });
+  };
   const inFlight = useRef(false);
   const costFailRef = useRef(0);
 
@@ -165,6 +196,7 @@ export default function CostDashboard({ active = true, project = null }: { activ
       {/* Live connections + limits — the single source of truth for quota. */}
       <div className="mb-3 space-y-2">
         <SubscriptionLimits />
+        <FreeLanesOptIn />
         <BudgetBrokerPanel />
       </div>
 
@@ -246,9 +278,15 @@ export default function CostDashboard({ active = true, project = null }: { activ
                 <span className="text-[10px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('cost.ledgerProviders', language)}</span>
               </div>
               <div className="space-y-1">
-                {providers.map((p) => (
+                {[...providers].sort((a, b) => Number(pinnedProviders.includes(b.id)) - Number(pinnedProviders.includes(a.id))).map((p) => (
                   <div key={p.id} className="flex items-center gap-2 text-[9.5px] font-mono" data-provider-row={p.id}>
+                    <button type="button" onClick={() => toggleProviderPin(p.id)} aria-pressed={pinnedProviders.includes(p.id)} aria-label={(pinnedProviders.includes(p.id) ? 'Unpin ' : 'Pin ') + p.id} data-pin-provider={p.id} className={cn('shrink-0 rounded p-0.5', pinnedProviders.includes(p.id) ? 'text-olympus-gold' : 'text-olympus-text-dim hover:text-olympus-gold')}>
+                      <Pin size={10} />
+                    </button>
                     <span className="truncate text-olympus-text flex-1">{p.id}</span>
+                    {PROVIDER_LINKS[p.id] && (
+                      <a href={PROVIDER_LINKS[p.id]} target="_blank" rel="noreferrer noopener" aria-label={`Open ${p.id} dashboard`} data-provider-link={p.id} className="shrink-0 rounded p-0.5 text-olympus-text-dim hover:text-olympus-gold"><ExternalLink size={10} /></a>
+                    )}
                     <span className="text-olympus-cyan tabular-nums">{p.requests} req</span>
                     <span className="text-olympus-text-dim tabular-nums">{fmt(p.input + p.output)} tok</span>
                     <span className="text-olympus-gold tabular-nums">{fmtUsd(p.stepUsd)} step</span>
@@ -260,35 +298,86 @@ export default function CostDashboard({ active = true, project = null }: { activ
           )}
 
           {hasData && hourlyHasActivity && (
-            <div className="mb-3 rounded-lg border border-olympus-gold/15 bg-olympus-card p-3">
-              <div className="mb-2 flex items-center gap-2">
-                <BarChart3 size={12} className="text-olympus-cyan" />
-                <span className="text-[10px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('cost.usage', language)} · {costWindow}</span>
-                <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">
-                  {fmt(hourly.reduce((n, h) => n + h.input + h.output, 0))} tokens · {hourly.reduce((n, h) => n + h.requests, 0)} step(s)
-                </span>
-              </div>
-              {(() => {
-                const max = Math.max(1, ...hourly.map((h) => h.input + h.output));
-                return (
-                  <div className="flex h-14 items-end gap-0.5" role="img" aria-label="Token usage over time">
-                    {hourly.map((h) => {
-                      const total = h.input + h.output;
-                      const pct = Math.max(total > 0 ? 3 : 1, Math.round((total / max) * 100));
-                      return (
-                        <div
-                          key={h.ts}
-                          className={cn('flex-1 rounded-t-sm transition-all duration-300', total > 0 ? 'bg-olympus-cyan/60 hover:bg-olympus-cyan' : 'bg-olympus-gold/10')}
-                          style={{ height: `${pct}%` }}
-                          data-tip={`${new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${h.input} in / ${h.output} out · ${h.requests} req`}
-                        />
-                      );
-                    })}
+            <div className="mb-3 grid gap-2 lg:grid-cols-[1.4fr_1fr]">
+              <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3" data-cost-chart>
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <BarChart3 size={12} className="text-olympus-cyan" />
+                  <span className="text-[10px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('cost.usage', language)} · {costWindow}</span>
+                  <div className="flex items-center gap-0.5 rounded border border-olympus-gold/15 p-0.5" role="group" aria-label="Chart style">
+                    {(['bars', 'area', 'line'] as const).map((m) => (
+                      <button key={m} type="button" onClick={() => setChartMode(m)} aria-pressed={chartMode === m} data-chart-mode={m}
+                        className={cn('rounded px-1.5 py-0.5 text-[8px] font-mono', chartMode === m ? 'bg-olympus-cyan/15 text-olympus-cyan' : 'text-olympus-text-dim hover:text-olympus-text')}>{m}</button>
+                    ))}
                   </div>
-                );
-              })()}
+                  <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">
+                    {fmt(hourly.reduce((n, h) => n + h.input + h.output, 0))} tokens · {hourly.reduce((n, h) => n + h.requests, 0)} step(s)
+                  </span>
+                </div>
+                {(() => {
+                  const max = Math.max(1, ...hourly.map((h) => h.input + h.output));
+                  const pts = hourly.map((h, i) => {
+                    const total = h.input + h.output;
+                    const x = hourly.length > 1 ? (i / (hourly.length - 1)) * 100 : 50;
+                    const y = 100 - Math.max(total > 0 ? 3 : 1, Math.round((total / max) * 100));
+                    return { x, y, h, total };
+                  });
+                  if (chartMode === 'bars') {
+                    return (
+                      <div className="flex h-16 items-end gap-0.5" role="img" aria-label="Token usage over time (bars)">
+                        {hourly.map((h) => {
+                          const total = h.input + h.output;
+                          const pct = Math.max(total > 0 ? 3 : 1, Math.round((total / max) * 100));
+                          return (
+                            <div key={h.ts} className={cn('flex-1 rounded-t-sm transition-all duration-300', total > 0 ? 'bg-olympus-cyan/60 hover:bg-olympus-cyan' : 'bg-olympus-gold/10')}
+                              style={{ height: `${pct}%` }} data-tip={`${new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${h.input} in / ${h.output} out · ${h.requests} req`} />
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+                  const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
+                  const area = `${line} L100,100 L0,100 Z`;
+                  return (
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-16 w-full" role="img" aria-label={`Token usage over time (${chartMode})`}>
+                      {chartMode === 'area' && <path d={area} fill="currentColor" className="text-olympus-cyan/20" />}
+                      <path d={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="text-olympus-cyan" />
+                      {pts.map((p) => <circle key={p.h.ts} cx={p.x} cy={p.y} r="1.4" className={p.total > 0 ? 'fill-olympus-cyan' : 'fill-olympus-gold/30'}><title>{`${p.h.input + p.h.output} tokens · ${p.h.requests} req`}</title></circle>)}
+                    </svg>
+                  );
+                })()}
+              </div>
+              <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim" data-cost-explanations>
+                <div className="mb-1 text-[10px] uppercase tracking-wide text-olympus-gold">How to read this</div>
+                <p><span className="text-olympus-text">Step cost</span> — what the ledger actually charged per request (real usage).</p>
+                <p><span className="text-olympus-text">List value</span> — what the same tokens would cost at the provider's list price; useful to compare lanes.</p>
+                <p><span className="text-olympus-text">Invoice unknown</span> — OLYMPUS never guesses your invoice; it shows measured steps and list value, not a bill.</p>
+                <p><span className="text-olympus-text">Chart</span> — switch bars/area/line to see token volume; hover a bar for exact in/out and requests.</p>
+                <p><span className="text-olympus-text">Free endpoints</span> — off by default; opt in above to see the exact model, tokens/s and training warning.</p>
+              </div>
             </div>
           )}
+
+          <div className="mb-3 rounded-lg border border-olympus-gold/15 bg-olympus-card p-3" data-cost-telemetry>
+            <div className="flex flex-wrap items-center gap-2">
+              <Gauge size={12} className="text-olympus-cyan" />
+              <span className="text-[10px] font-mono uppercase tracking-wide text-olympus-text-dim">Telemetry averages (opt-in, local only)</span>
+              <button type="button" onClick={toggleTelemetry} aria-pressed={telemetry} data-telemetry-toggle
+                className={cn('ml-auto rounded border px-2 py-0.5 text-[9px] font-mono', telemetry ? 'border-olympus-green/40 bg-olympus-green/10 text-olympus-green' : 'border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold')}>
+                {telemetry ? 'on — local averages' : 'off'}
+              </button>
+            </div>
+            <p className="mt-1 text-[8.5px] font-mono leading-relaxed text-olympus-text-dim">
+              Off by default. When on, OLYMPUS computes averages from your own ledger on this machine (average cost and tokens per request, average tokens per provider). Nothing is uploaded.
+            </p>
+            {telemetry && data.totalReqs > 0 && (
+              <div className="mt-2 grid grid-cols-2 gap-2 text-[9px] font-mono sm:grid-cols-4">
+                <div className="rounded border border-olympus-gold/10 bg-olympus-bg/30 p-1.5"><div className="text-olympus-text-dim">avg step / req</div><div className="text-olympus-gold tabular-nums">{fmtUsd(stepUsd / data.totalReqs)}</div></div>
+                <div className="rounded border border-olympus-gold/10 bg-olympus-bg/30 p-1.5"><div className="text-olympus-text-dim">avg tokens / req</div><div className="text-olympus-cyan tabular-nums">{fmt(Math.round(totalTokens / data.totalReqs))}</div></div>
+                <div className="rounded border border-olympus-gold/10 bg-olympus-bg/30 p-1.5"><div className="text-olympus-text-dim">avg in / out</div><div className="text-olympus-text tabular-nums">{fmt(Math.round(data.totalInput / data.totalReqs))} / {fmt(Math.round(data.totalOutput / data.totalReqs))}</div></div>
+                <div className="rounded border border-olympus-gold/10 bg-olympus-bg/30 p-1.5"><div className="text-olympus-text-dim">providers</div><div className="text-olympus-text tabular-nums">{providers.length}</div></div>
+              </div>
+            )}
+          </div>
 
           {data.recent && data.recent.length > 0 && (
             <div className="rounded-lg border border-olympus-gold/15 bg-olympus-card p-3">

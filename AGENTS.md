@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.71 — UX/UI refinement IV: Gods pages explain base vs acquired arsenals, Callimachus/VaultBrain and local hybrid retrieval; Logs adds outcome filters with counts and Escape-to-close detail; notifications gain four categories (instincts, knowledge, tools, talents) with filter chips and badges.**
+> **v0.1.72 — Cost & free-lanes transparency: provider rows get pin + dashboard links, telemetry averages are opt-in and local-only (off by default), the usage chart switches bars/area/line with plain-language explanations beside it, and free endpoints have an explicit default-off opt-in panel showing exact model, tokens/s and training warning.**
 
 ## The pantheon
 

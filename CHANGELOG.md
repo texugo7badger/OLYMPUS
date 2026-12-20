@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.72] — 2026-12-20
+
+- **Cost dashboard (`cost-dashboard.tsx`):** provider rows gain a persisted pin (`olympus:cost-provider-pins`, pinned first) and an external link to the provider's own dashboard; the usage chart is dynamic (bars / area / line) and sits beside a plain-language explanation of step cost, list value, invoice unknown, chart and free endpoints.
+- **Opt-in local telemetry averages:** off by default (`olympus:cost-telemetry`); when enabled, OLYMPUS computes average step cost, tokens per request and in/out averages from your own ledger on this machine — nothing is uploaded.
+- **Free endpoints panel (`free-lanes-optin.tsx`, `/api/olympus/free-lanes`):** default-off, explicit opt-in with revoke and kill switch; each lane shows the exact model/lane, measured tokens/s (or "not measured"), quota, roles and the training warning (unknown counts as YES). Read-only API, secrets never sent, paid calls stay 0.
+- **Evidence:** new `scripts/v0172-features.test.mjs`; `tsc`, docs and landing checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.71] — 2026-12-20
 
 - **Gods (`god-detail.tsx`, `god-intelligence-dashboard.tsx`):** new plain-language legend separating the **base arsenal** (shipped demigod routes, skills, MCPs) from the **acquired arsenal** (proven skills/MCPs/demigods learned from dispatches via the resonance loop, plus learned instincts), and explaining Callimachus' VaultBrain maintenance loop and the local hybrid retrieval (FTS5 + 768d dense vectors + RRF, incremental, on-machine).
