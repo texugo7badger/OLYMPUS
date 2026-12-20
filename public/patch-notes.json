@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:29:23.683Z",
-  "current": "0.1.80",
+  "updatedAt": "2026-12-20T21:30:48.221Z",
+  "current": "0.1.85",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.85",
+      "date": "2026-12-20",
+      "title": "Sealed vault: per-category compression, verify-before-discard, memory fallback, encrypted export/import",
+      "highlights": [
+        "Sealed vault: per-category compression with confidence floors and entry caps.",
+        "Verify-before-discard: archive checksum must verify before pruning; failures retain everything.",
+        "Memory fallback on storage failure and AES-256-GCM + scrypt encrypted export/import."
+      ]
+    },
     {
       "version": "0.1.80",
       "date": "2026-12-20",

@@ -2,6 +2,15 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.85] — 2026-12-20
+
+- **Per-category compression (`src/lib/sealed-vault.ts`):** instincts, knowledge, patterns, benchmarks and sessions each have a confidence floor and entry cap; entries rank by confidence (60%), hits (20%) and recency (20%).
+- **Verify-before-discard:** pruned entries are archived first; the archived copy checksum must verify before anything is dropped. Archive failure or checksum mismatch retains every entry with a named reason.
+- **Memory fallback:** when persistent storage throws, the sealed snapshot stays in memory with a warning instead of failing.
+- **Encrypted export/import:** the vault exports as an AES-256-GCM envelope with a scrypt-derived key (N=16384) and a schema + checksum; import fails closed on wrong passphrase, tampering or checksum mismatch.
+- **API (`/api/olympus/vault/sealed`):** read-auth config; write-auth `compress`, `seal` and `unseal` — pure computation, no disk writes.
+- **Evidence:** new `scripts/v0185-features.test.mjs` (11 checks); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.80] — 2026-12-20
 
 - **Artifact dispatch (`src/lib/artifact-dispatch.ts`):** classifies every artifact (web, image, doc, 3D model, game project, E2E trace) and routes it to an isolated preview lane with a validated same-origin proxy route (`/api/olympus/artifacts/preview?lane=…&path=…`).
