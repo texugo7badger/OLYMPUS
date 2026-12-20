@@ -33,7 +33,7 @@ export interface PromptQueueItem {
   /** v0.0.92 — when the drain claimed the item; stale claims are reconciled. */
   claimedAt?: string;
   /** v0.0.81 — where the prompt was composed. Markview is a first-class lane. */
-  source?: 'terminal' | 'creative' | 'phone' | 'markview';
+  source?: 'terminal' | 'creative' | 'phone' | 'markview' | 'mcp';
   /** The god whose creative session produced it (creative items only). */
   god?: string;
   /** v0.0.82 — high items are drained first and auto-sent when the terminal is idle. */
@@ -83,7 +83,7 @@ function cleanReference(r: any): PromptReference | undefined {
   return out;
 }
 
-export function enqueuePrompt(project: string, text: string, now = Date.now(), meta: { source?: 'terminal' | 'creative' | 'phone' | 'markview'; god?: string; priority?: PromptPriority; reference?: PromptReference } = {}): PromptQueueItem | null {
+export function enqueuePrompt(project: string, text: string, now = Date.now(), meta: { source?: 'terminal' | 'creative' | 'phone' | 'markview' | 'mcp'; god?: string; priority?: PromptPriority; reference?: PromptReference } = {}): PromptQueueItem | null {
   const clean = String(text || '').trim().slice(0, 4000);
   if (!clean) return null;
   // v0.0.77 — THE DEDUPE. Before a god's suggestion is queued, the queue is

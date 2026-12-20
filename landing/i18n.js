@@ -1104,6 +1104,18 @@
     "ko": { ex_12p: "v0.1.62는 사람과 에이전트를 위해 Mission과 랜딩을 확장합니다: 출처가 있는 주간 큐레이션, 시뮬레이션, 발견, 분리된 비공개 작업 공간, 검증된 기여 프롬프트." },
   };
   Object.keys(V0162).forEach(function(l){ if(I[l]) Object.keys(V0162[l]).forEach(function(k){ I[l][k]=V0162[l][k]; }); });
+  var V0163 = {
+    "en": { ex_12p: "v0.1.63 adds controlled dispatch and resume via MCP: authenticated, explicit confirm=true, idempotent replay and the existing lane, pause, lock, budget, spend and quota guards." },
+    "pt": { ex_12p: "A v0.1.63 adiciona dispatch e resume controlados via MCP: autenticados, confirm=true explícito, replay idempotente e as guardas existentes de lane, pausa, lock, orçamento, gasto e cota." },
+    "es": { ex_12p: "v0.1.63 añade dispatch y resume controlados vía MCP: autenticados, confirm=true explícito, replay idempotente y las guardas existentes de carril, pausa, lock, presupuesto, gasto y cuota." },
+    "fr": { ex_12p: "v0.1.63 ajoute dispatch et reprise contrôlés via MCP : authentifiés, confirm=true explicite, rejeu idempotent et les garde-fous existants de voie, pause, verrou, budget, dépense et quota." },
+    "de": { ex_12p: "v0.1.63 ergänzt kontrolliertes Dispatch und Resume per MCP: authentifiziert, explizites confirm=true, idempotenter Replay und die bestehenden Guards für Spur, Pause, Lock, Budget, Ausgaben und Quota." },
+    "ja": { ex_12p: "v0.1.63 は MCP 経由の制御された dispatch と resume を追加：認証、明示的 confirm=true、冪等リプレイ、既存のレーン・一時停止・ロック・予算・支出・クォータガードを維持します。" },
+    "zh": { ex_12p: "v0.1.63 增加通过 MCP 的受控调度与恢复：需认证、显式 confirm=true、幂等重放，并保留现有的通道、暂停、锁、预算、支出与配额守卫。" },
+    "ar": { ex_12p: "يضيف v0.1.63 الإرسال والاستئناف المتحكَّم عبر MCP: مصادقة، confirm=true صريح، إعادة تشغيل متساوية، وحراس المسار والإيقاف والقفل والميزانية والإنفاق والحصة الحاليين." },
+    "ko": { ex_12p: "v0.1.63은 MCP를 통한 제어된 디스패치와 재개를 추가합니다: 인증, 명시적 confirm=true, 멱등 재생, 기존 레인·일시 중지·잠금·예산·지출·할당량 가드를 유지합니다." },
+  };
+  Object.keys(V0163).forEach(function(l){ if(I[l]) Object.keys(V0163[l]).forEach(function(k){ I[l][k]=V0163[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

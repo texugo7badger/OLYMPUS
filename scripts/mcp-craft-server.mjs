@@ -141,6 +141,33 @@ const TOOLS = [
     annotations: {readOnlyHint:true, openWorldHint:false},
   },
   {
+    name: 'olympus_dispatch',
+    description: 'Queue a prompt for one local OLYMPUS project (source mcp). Requires explicit confirm=true and an idempotencyKey; enqueues only — never calls a model or bypasses budget/quota guards.',
+    inputSchema: {
+      type: 'object', additionalProperties: false, required: ['slug', 'prompt', 'confirm', 'idempotencyKey'],
+      properties: {
+        slug: { type: 'string', maxLength: 128, pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$' },
+        prompt: { type: 'string', maxLength: 4000 },
+        confirm: { type: 'boolean', const: true, description: 'Caller confirms explicit execution of this dispatch.' },
+        idempotencyKey: { type: 'string', minLength: 8, maxLength: 128 },
+      },
+    },
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  },
+  {
+    name: 'olympus_resume',
+    description: 'Resume a parked local OLYMPUS walk through the existing guards (lane, dispatch-plan, pause, lock, budget, spend, quota). Requires explicit confirm=true and an idempotencyKey.',
+    inputSchema: {
+      type: 'object', additionalProperties: false, required: ['slug', 'confirm', 'idempotencyKey'],
+      properties: {
+        slug: { type: 'string', maxLength: 128, pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$' },
+        confirm: { type: 'boolean', const: true, description: 'Caller confirms explicit execution of this resume.' },
+        idempotencyKey: { type: 'string', minLength: 8, maxLength: 128 },
+      },
+    },
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  },
+  {
     name: 'craft_catalog',
     description: 'The 13 vendored Craft Apps (ArtCraft suite — image/video/vector/PDF/word/audio/CAD/spreadsheets). Lists what is vendored, the installed + latest versions, the native lane state, and the serve URL each embedded app runs on. No login anywhere — the web builds are self-hosted inside OLYMPUS.',
     inputSchema: { type: 'object', properties: {} },
@@ -285,6 +312,27 @@ async function callTool(name, args) {
     if (!data.ok || !data.readOnly || data.schema !== 'olympus.visible-thinking/1' || data.blocks?.length !== 7) {
       throw new Error('unexpected progress response');
     }
+    return JSON.stringify(data);
+  }
+  if (name === 'olympus_dispatch' || name === 'olympus_resume') {
+    const a = args ?? {};
+    if (a.confirm !== true) throw new Error('confirm=true is required (explicit execution)');
+    const action = name === 'olympus_dispatch' ? 'dispatch' : 'resume';
+    if (typeof a.slug !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(a.slug) || a.slug.includes('..')) throw new Error('invalid slug');
+    if (typeof a.idempotencyKey !== 'string' || !/^[a-zA-Z0-9._:-]{8,128}$/.test(a.idempotencyKey)) throw new Error('idempotencyKey must be 8-128 safe characters');
+    if (action === 'dispatch' && (typeof a.prompt !== 'string' || !a.prompt.trim() || a.prompt.length > 4000)) throw new Error('prompt is required for dispatch (max 4000)');
+    let token = process.env.OLYMPUS_SESSION_TOKEN;
+    if (!token) {
+      try { token = fs.readFileSync(path.join(OLYMPUS_HOME, 'session-token'), 'utf8').trim(); } catch { /* local mode */ }
+    }
+    const payload = { action, slug: a.slug, confirm: true, idempotencyKey: a.idempotencyKey, ...(action === 'dispatch' ? { prompt: a.prompt } : {}) };
+    const response = await fetch(`http://127.0.0.1:${PORT}/api/olympus/mcp/control`, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || `control request failed (HTTP ${response.status})`);
     return JSON.stringify(data);
   }
   if (name === 'craft_catalog') {

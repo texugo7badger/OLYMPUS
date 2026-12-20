@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T19:41:53.661Z",
-  "current": "0.1.62",
+  "updatedAt": "2026-12-20T19:43:13.532Z",
+  "current": "0.1.63",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.63",
+      "date": "2026-12-20",
+      "title": "Controlled dispatch and resume via MCP",
+      "highlights": [
+        "Controlled dispatch and resume via MCP with explicit confirm=true and idempotencyKey.",
+        "Dispatch enqueues into the shared prompt queue only (0 paid calls); resume delegates to existing lane/plan/pause/lock/budget/spend/quota guards.",
+        "Repeated idempotency keys replay the cached result; MCP calls without confirm are refused before any network call."
+      ]
+    },
     {
       "version": "0.1.62",
       "date": "2026-12-20",

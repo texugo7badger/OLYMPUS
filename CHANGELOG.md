@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.63] — 2026-12-20
+
+- **Controlled MCP execution (`src/lib/mcp-control.ts`, `src/app/api/olympus/mcp/control/route.ts`):** new write-auth POST endpoint with strict validation (safe slug, bounded prompt, `confirm: true`, idempotency key), a bounded 0600 idempotency cache (`~/.olympus/mcp-control-idempotency.json`) that replays the same result for a repeated key, and resume guards (lane exists, `dispatch-plan.json` exists, not paused, no live lock/supervisor).
+- **Dispatch enqueues only:** `dispatch` writes to the shared prompt queue with `source: 'mcp'` (deduped, no model call, 0 paid calls). `resume` delegates to `startDetachedWalk({ resume: true })`, so budget, spend and quota guards stay untouched.
+- **MCP tools (`scripts/mcp-craft-server.mjs`):** `olympus_dispatch` and `olympus_resume` with `confirm: { const: true }` and required `idempotencyKey`; a call without explicit confirm is refused before any network request. The server forwards the local session bearer token to `/api/olympus/mcp/control`.
+- **Evidence:** new `scripts/v0163-features.test.mjs` (validation, idempotency replay, resume guards, route pins, stdio tools/list, confirm refusal); tsc + docs checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.62] — 2026-12-20
 
 - **Weekly curation, simulations and discoveries (`data/curation-flows.json`, `src/lib/curation-flows.ts`):** new `olympus.curation-flows/1` document defines the weekly cadence (Monday 08:00 UTC), three flows (curation, simulation, discovery) with https provenance (source, checkedAt, tag) and explicit approval, plus three contribution prompts (benchmark, instinct, knowledge crystal). Every contribution is schema-checked, enters quarantine, requires provenance and explicit approval.

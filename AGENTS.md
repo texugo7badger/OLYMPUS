@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.62 — Landing + Mission expanded for humans and agents: weekly curation, simulations and discoveries flow with provenance, a separated private workspace and verified contribution prompts.**
+> **v0.1.63 — Controlled dispatch and resume via MCP: authenticated explicit execution, idempotent replay under the existing lane, pause, lock, budget, spend and quota guards.**
 
 ## The pantheon
 

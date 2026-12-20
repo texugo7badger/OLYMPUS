@@ -1,4 +1,4 @@
-# OLYMPUS Android companion (v0.1.62)
+# OLYMPUS Android companion (v0.1.63)
 
 A minimal, dependency-free WebView wrapper (`ai.olympus.mobile`) around the
 user's own OLYMPUS host (`/m`). No Gradle, no AndroidX: the release APK is

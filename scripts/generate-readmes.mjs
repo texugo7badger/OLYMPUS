@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.62 — Mission & landing expanded: weekly curation, simulations and discoveries`;
+const LATEST = `v0.1.63 — Controlled dispatch and resume via MCP`;
 
 const T = {
   en: {
