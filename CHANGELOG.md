@@ -2,6 +2,14 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.99] — 2026-12-20
+
+- **Feature freeze (`src/lib/freeze-2026.ts`):** from v0.1.99 the primary surfaces and secondary panes are frozen until after v0.2.0; `guardChange` allows only `bugfix`, `docs`, `tests`, `release-engineering`, `security` and `calibration` changes and refuses new or frozen surfaces with a named reason.
+- **Pruning:** `planPruning` never touches protected areas (kernel, gates, cost caps, quota, privacy, security, auth); used or explicitly kept items stay; unused default-on items become **opt-in** (never deleted); only unused non-protected opt-in items are marked prune candidates.
+- **Calibration:** `calibrateLanes` orders lanes by composite score (price tie-break), excludes stale prices, and derives `minQualityScore` and `maxBlendedPriceUsd` thresholds from fresh medians.
+- **API (`/api/olympus/freeze`):** read-auth config; write-auth `guard`, `prune` and `calibrate` — pure validation, no I/O.
+- **Evidence:** new `scripts/v0199-features.test.mjs` (7 checks); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.95] — 2026-12-20
 
 - **Fixed task set (`src/lib/experiment-2026.ts`):** six tasks (fix a failing test, add a validated API route, audit a dependency, refactor a duplicated component, write a deterministic E2E check, update docs) with categories and acceptance criteria, hashed by `taskSetHash()` so every build runs the same set.

@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.95 — Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline`;
+const LATEST = `v0.1.99 — Final calibration, pruning and feature freeze`;
 
 const T = {
   en: {

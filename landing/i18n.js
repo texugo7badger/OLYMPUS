@@ -1818,6 +1818,18 @@
     "ko": { ex_12p: "v0.1.95는 고정 6개 과제 세트에서 A/B/C/D+F 실험과 검증된 결정적 공개 기준선을 추가합니다." },
   };
   Object.keys(V0195).forEach(function(l){ if(I[l]) Object.keys(V0195[l]).forEach(function(k){ I[l][k]=V0195[l][k]; }); });
+  var V0199 = {
+    "en": { ex_12p: "v0.1.99 freezes features before v0.2.0, protects critical areas during pruning and calibrates lanes with fresh prices only." },
+    "pt": { ex_12p: "A v0.1.99 congela recursos antes da v0.2.0, protege áreas críticas na poda e calibra lanes só com preços frescos." },
+    "es": { ex_12p: "v0.1.99 congela funciones antes de v0.2.0, protege áreas críticas en la poda y calibra lanes solo con precios frescos." },
+    "fr": { ex_12p: "v0.1.99 gèle les fonctionnalités avant v0.2.0, protège les zones critiques lors de l'élagage et calibre les lanes avec des prix frais uniquement." },
+    "de": { ex_12p: "v0.1.99 friert Funktionen vor v0.2.0 ein, schützt kritische Bereiche beim Beschneiden und kalibriert Lanes nur mit frischen Preisen." },
+    "ja": { ex_12p: "v0.1.99 は v0.2.0 前に機能を凍結し、剪定で重要領域を保護し、新鮮な価格のみでレーンを調整します。" },
+    "zh": { ex_12p: "v0.1.99 在 v0.2.0 前冻结功能，在修剪中保护关键领域，并仅用最新价格校准通道。" },
+    "ar": { ex_12p: "يجمّد v0.1.99 الميزات قبل v0.2.0، ويحمي المجالات الحرجة أثناء التقليم، ويعاير المسارات بالأسعار الحديثة فقط." },
+    "ko": { ex_12p: "v0.1.99는 v0.2.0 전에 기능을 동결하고, 정리 시 핵심 영역을 보호하며, 최신 가격으로만 레인을 보정합니다." },
+  };
+  Object.keys(V0199).forEach(function(l){ if(I[l]) Object.keys(V0199[l]).forEach(function(k){ I[l][k]=V0199[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
