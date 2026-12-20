@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.85 — The sealed vault bounds brain/vault categories without losing data: per-category ranking with confidence floors, verify-before-discard (archive checksum must verify first), memory fallback on storage failure, and AES-256-GCM + scrypt sealed export/import with schema and checksum verification.**
+> **v0.1.88 — Community exchange ships encrypted capsules: AES-256-GCM + scrypt sealed units of curated knowledge with pseudonymous metadata, provenance and license; creation refuses payloads containing secrets, review quarantines malformed capsules, and import requires explicit approval and full verification.**
 
 ## The pantheon
 

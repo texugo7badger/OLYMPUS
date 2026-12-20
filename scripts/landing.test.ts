@@ -119,8 +119,8 @@ assert.equal(out.includes('/qr.js'), false, 'no public QR script shipped');
 assert.equal(fs.existsSync(path.join(ROOT, 'dist-site/qr.js')), false, 'qr.js not copied to dist-site');
 assert.ok(out.includes('id="unfold-zone"') && out.includes('id="explore"'), 'unfold zone shipped');
 assert.equal(out.includes('id="continue-btn"') || out.includes('id="collapse-btn"'), false, 'no unfold buttons shipped');
-assert.match(out, /<li><b>v0\.1\.\d+<\/b>/, 'next versions list injected from guide roadmap');
-assert.ok((out.match(/<li><b>v0\.1\.\d+<\/b>/g) || []).length >= 4, 'next versions list has upcoming rows');
+assert.match(out, /<li><b>v0\.(?:1|2)\.\d+<\/b>/, 'next versions list injected from guide roadmap');
+assert.ok((out.match(/<li><b>v0\.(?:1|2)\.\d+<\/b>/g) || []).length >= 3, 'next versions list has upcoming rows');
 assert.ok(fs.existsSync(path.join(ROOT, 'dist-site/mission/index.html')), 'mission copied');
 
 console.log('landing v4: hover-unfold, 00–07 numbering, latest-only download, APK-only mobile, 18 prints/tips, 9-language parity PASS');

@@ -2,6 +2,15 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.1.88] — 2026-12-20
+
+- **Encrypted capsules (`src/lib/community-exchange.ts`):** portable sealed units of curated knowledge (instinct, skill, knowledge doc or benchmark summary) encrypted with AES-256-GCM and a scrypt-derived key; the envelope carries schema, id, payload checksum, pseudonymous author, provenance URL, license and tags. Nothing is published automatically.
+- **Secret refusal:** creating a capsule refuses payloads that look like private keys, provider API keys, bearer tokens or AWS keys.
+- **Review before import:** `reviewCapsule` inspects schema, metadata, license, required fields and size before any decryption; problems quarantine the capsule with named reasons.
+- **Approved import:** `importCapsule` requires explicit approval, verifies authentication + payload checksum + metadata match, and re-scans the decrypted payload for secrets; unapproved or tampered capsules are quarantined.
+- **API (`/api/olympus/exchange/capsules`):** read-auth config; write-auth `create`, `open`, `review` and `import` — pure computation, no disk writes or publishing.
+- **Evidence:** new `scripts/v0188-features.test.mjs` (11 checks); `tsc`, docs, landing and guide checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.1.85] — 2026-12-20
 
 - **Per-category compression (`src/lib/sealed-vault.ts`):** instincts, knowledge, patterns, benchmarks and sessions each have a confidence floor and entry cap; entries rank by confidence (60%), hits (20%) and recency (20%).

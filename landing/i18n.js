@@ -1782,6 +1782,18 @@
     "ko": { ex_12p: "v0.1.85는 봉인 보관소를 추가합니다: 범주별 압축, 폐기 전 검증, 메모리 폴백, 암호화된 내보내기/가져오기." },
   };
   Object.keys(V0185).forEach(function(l){ if(I[l]) Object.keys(V0185[l]).forEach(function(k){ I[l][k]=V0185[l][k]; }); });
+  var V0188 = {
+    "en": { ex_12p: "v0.1.88 adds community exchange: encrypted capsules with secret refusal, review quarantine and approved import." },
+    "pt": { ex_12p: "A v0.1.88 adiciona a troca comunitária: cápsulas criptografadas com recusa de segredos, quarentena na revisão e importação aprovada." },
+    "es": { ex_12p: "v0.1.88 añade intercambio comunitario: cápsulas cifradas con rechazo de secretos, cuarentena en revisión e importación aprobada." },
+    "fr": { ex_12p: "v0.1.88 ajoute l'échange communautaire : capsules chiffrées avec refus des secrets, quarantaine à la revue et import approuvé." },
+    "de": { ex_12p: "v0.1.88 ergänzt den Community-Austausch: verschlüsselte Kapseln mit Geheimnis-Ablehnung, Review-Quarantäne und genehmigtem Import." },
+    "ja": { ex_12p: "v0.1.88 はコミュニティ交換を追加：秘密情報を拒否する暗号化カプセル、レビュー隔離、承認付きインポート。" },
+    "zh": { ex_12p: "v0.1.88 增加社区交换：加密胶囊，拒绝机密内容，审核隔离，并需批准后导入。" },
+    "ar": { ex_12p: "يضيف v0.1.88 التبادل المجتمعي: كبسولات مشفّرة ترفض الأسرار، حجر أثناء المراجعة، واستيراد بموافقة صريحة." },
+    "ko": { ex_12p: "v0.1.88은 커뮤니티 교환을 추가합니다: 비밀 정보를 거부하는 암호화 캡슐, 검토 격리, 승인 후 가져오기." },
+  };
+  Object.keys(V0188).forEach(function(l){ if(I[l]) Object.keys(V0188[l]).forEach(function(k){ I[l][k]=V0188[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

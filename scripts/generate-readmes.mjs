@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.85 — Sealed vault: per-category compression, verify-before-discard, memory fallback, encrypted export/import`;
+const LATEST = `v0.1.88 — Community exchange: encrypted capsules with secret refusal, review quarantine and approved import`;
 
 const T = {
   en: {
