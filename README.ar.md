@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.90 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.95 · README.ar.md</sub>
 
-> **v0.1.90 — Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger**
+> **v0.1.95 — Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.90 — Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger**
+**v0.1.95 — Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 

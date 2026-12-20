@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.90 — Callimachus 2026 adds a composite score (quality 50%, cost 20%, latency 15%, success 15%), deterministic daily discovery kept in quarantine until approved, post-canary quick-circuits gated on passed canary plus sample/confidence floors, validated opt-in benchmark intake with MEASURED provenance, and a price ledger with blended cost, staleness and sorting.**
+> **v0.1.95 — Experiment 2026 validates A/B/C/D+F runs against a fixed six-task set: every build must report every task with the MEASURED tag and provenance, per-build pass rate/cost/duration are summarized, and a deterministic baselineId plus task-set hash make published baselines comparable.**
 
 ## The pantheon
 

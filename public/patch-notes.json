@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:33:55.768Z",
-  "current": "0.1.90",
+  "updatedAt": "2026-12-20T21:35:13.271Z",
+  "current": "0.1.95",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.95",
+      "date": "2026-12-20",
+      "title": "Experiment 2026: A/B/C/D+F on a fixed task set with a published baseline",
+      "highlights": [
+        "A/B/C/D+F experiment runs on a fixed six-task set with a stable task-set hash.",
+        "Every task result must carry MEASURED + provenance; complete runs publish a deterministic baseline.",
+        "verifyBaseline checks task-set hash, task ids, build coverage and ranges for comparability."
+      ]
+    },
     {
       "version": "0.1.90",
       "date": "2026-12-20",

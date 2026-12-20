@@ -1806,6 +1806,18 @@
     "ko": { ex_12p: "v0.1.90은 Callimachus 종합 점수, 일일 발견, 카나리 이후 퀵 서킷, 벤치마크 수집, 가격 원장을 추가합니다." },
   };
   Object.keys(V0190).forEach(function(l){ if(I[l]) Object.keys(V0190[l]).forEach(function(k){ I[l][k]=V0190[l][k]; }); });
+  var V0195 = {
+    "en": { ex_12p: "v0.1.95 adds the A/B/C/D+F experiment on a fixed six-task set with a validated, deterministic published baseline." },
+    "pt": { ex_12p: "A v0.1.95 adiciona o experimento A/B/C/D+F num conjunto fixo de seis tarefas com baseline publicada validada e determinística." },
+    "es": { ex_12p: "v0.1.95 añade el experimento A/B/C/D+F sobre un conjunto fijo de seis tareas con una línea base publicada validada y determinista." },
+    "fr": { ex_12p: "v0.1.95 ajoute l'expérience A/B/C/D+F sur un ensemble fixe de six tâches avec une base publiée validée et déterministe." },
+    "de": { ex_12p: "v0.1.95 ergänzt das A/B/C/D+F-Experiment auf einem festen Sechs-Aufgaben-Set mit validierter, deterministischer veröffentlichter Baseline." },
+    "ja": { ex_12p: "v0.1.95 は固定6タスクでの A/B/C/D+F 実験と、検証済みで決定論的な公開ベースラインを追加。" },
+    "zh": { ex_12p: "v0.1.95 增加固定六任务集上的 A/B/C/D+F 实验，以及经过验证的确定性公开基线。" },
+    "ar": { ex_12p: "يضيف v0.1.95 تجربة A/B/C/D+F على مجموعة مهام ثابتة من ست مهام مع خط أساس منشور ومُتحقَّق وحتمي." },
+    "ko": { ex_12p: "v0.1.95는 고정 6개 과제 세트에서 A/B/C/D+F 실험과 검증된 결정적 공개 기준선을 추가합니다." },
+  };
+  Object.keys(V0195).forEach(function(l){ if(I[l]) Object.keys(V0195[l]).forEach(function(k){ I[l][k]=V0195[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
