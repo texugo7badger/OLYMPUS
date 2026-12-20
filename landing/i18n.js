@@ -1830,6 +1830,18 @@
     "ko": { ex_12p: "v0.1.99는 v0.2.0 전에 기능을 동결하고, 정리 시 핵심 영역을 보호하며, 최신 가격으로만 레인을 보정합니다." },
   };
   Object.keys(V0199).forEach(function(l){ if(I[l]) Object.keys(V0199[l]).forEach(function(k){ I[l][k]=V0199[l][k]; }); });
+  var V020 = {
+    "en": { ex_12p: "OLYMPUS v0.2.0 is out: Landing v4, Symphony 2026, artifact dispatch + MCP canary, sealed vault, community capsules, Callimachus score, A/B/C/D+F baseline, calibration and release verification with tested A–D fallback." },
+    "pt": { ex_12p: "OLYMPUS v0.2.0 saiu: Landing v4, Symphony 2026, despacho de artefatos + canário MCP, cofre selado, cápsulas comunitárias, score do Callimachus, baseline A/B/C/D+F, calibração e verificação de release com fallback A–D testado." },
+    "es": { ex_12p: "OLYMPUS v0.2.0 ya está: Landing v4, Symphony 2026, despacho de artefactos + canario MCP, bóveda sellada, cápsulas comunitarias, puntuación de Calímaco, línea base A/B/C/D+F, calibración y verificación de release con fallback A–D probado." },
+    "fr": { ex_12p: "OLYMPUS v0.2.0 est sorti : Landing v4, Symphony 2026, distribution d'artefacts + canari MCP, coffre scellé, capsules communautaires, score de Callimaque, base A/B/C/D+F, calibration et vérification de release avec repli A–D testé." },
+    "de": { ex_12p: "OLYMPUS v0.2.0 ist da: Landing v4, Symphony 2026, Artefakt-Dispatch + MCP-Canary, versiegelter Tresor, Community-Kapseln, Callimachus-Score, A/B/C/D+F-Baseline, Kalibrierung und Release-Prüfung mit getestetem A–D-Fallback." },
+    "ja": { ex_12p: "OLYMPUS v0.2.0 リリース：Landing v4、Symphony 2026、成果物ディスパッチ + MCP カナリア、封印保管庫、コミュニティカプセル、Callimachus スコア、A/B/C/D+F ベースライン、調整、A–D フォールバック検証付きリリース確認。" },
+    "zh": { ex_12p: "OLYMPUS v0.2.0 发布：Landing v4、Symphony 2026、产物调度 + MCP 金丝雀、密封保险库、社区胶囊、Callimachus 评分、A/B/C/D+F 基线、校准以及带 A–D 回退测试的发布验证。" },
+    "ar": { ex_12p: "صدر OLYMPUS v0.2.0: Landing v4، Symphony 2026، إرسال المخرجات + كاناري MCP، الخزنة المختومة، كبسولات المجتمع، درجة Callimachus، خط أساس A/B/C/D+F، المعايرة والتحقق من الإصدار مع اختبار تراجع A–D." },
+    "ko": { ex_12p: "OLYMPUS v0.2.0 출시: Landing v4, Symphony 2026, 산출물 디스패치 + MCP 카나리, 봉인 보관소, 커뮤니티 캡슐, Callimachus 점수, A/B/C/D+F 기준선, 보정 및 A–D 폴백 테스트가 포함된 릴리스 검증." },
+  };
+  Object.keys(V020).forEach(function(l){ if(I[l]) Object.keys(V020[l]).forEach(function(k){ I[l][k]=V020[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
