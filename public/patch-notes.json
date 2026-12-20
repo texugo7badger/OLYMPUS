@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:30:48.221Z",
-  "current": "0.1.85",
+  "updatedAt": "2026-12-20T21:32:20.909Z",
+  "current": "0.1.88",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.1.88",
+      "date": "2026-12-20",
+      "title": "Community exchange: encrypted capsules with secret refusal, review quarantine and approved import",
+      "highlights": [
+        "Community exchange via AES-256-GCM + scrypt encrypted capsules with pseudonymous metadata and provenance.",
+        "Secret refusal at seal; review quarantine with named reasons before import.",
+        "Import requires explicit approval and full authentication + checksum verification."
+      ]
+    },
     {
       "version": "0.1.85",
       "date": "2026-12-20",

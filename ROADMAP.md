@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.85** — The sealed vault bounds brain/vault categories without losing data: per-category ranking with confidence floors, verify-before-discard (archive checksum must verify first), memory fallback on storage failure, and AES-256-GCM + scrypt sealed export/import with schema and checksum verification.
+**v0.1.88** — Community exchange ships encrypted capsules: AES-256-GCM + scrypt sealed units of curated knowledge with pseudonymous metadata, provenance and license; creation refuses payloads containing secrets, review quarantines malformed capsules, and import requires explicit approval and full verification.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -50,7 +50,7 @@ the post-v0.1.0 community work.
 | v0.1.76 | S2 | Symphony 2026: return_to(god, slice), one writer per surface, layered review | Pure symphony-2026 module + auth-gated API · ≤2 cycles · quality cap 30% · cache ≥89.7% · 12 behavioural checks | E1/E2/E4 | measured |
 | v0.1.80 | S2 | Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary | Pure artifact-dispatch module + auth-gated API · 5 lanes · canary MCPs default-off with consent + kill switch · 9 checks | E3/E4 | measured |
 | v0.1.85 | S2 | Sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | Pure sealed-vault module + auth-gated API · 5 categories · archive verify-before-discard · memory fallback · AES-256-GCM/scrypt envelope · 11 checks | E2/E4 | measured |
-| v0.1.88 | S3 | community exchange: encrypted capsules for benchmarks, instinct candidates and knowledge crystals | AES-256-GCM round-trip · tamper and wrong-passphrase rejected · imports land in quarantine, never execute | E2/E3/community | planned |
+| v0.1.88 | S2 | Community exchange: encrypted capsules | Pure community-exchange module + auth-gated API · secret refusal · review quarantine · explicit approval import · 11 checks | E3/E4 | measured |
 | v0.1.90 | S3 | Callimachus + composite score + daily discovery + post-canary quick-circuits + benchmark intake + price ledger | 1 recommendation/week with evidence · privacy gate live · daily price provenance recorded | E3/E4/ports | planned |
 | v0.1.95 | S4 | A/B/C/D+F experiment on one fixed task set + published baseline | 4 builds + F on the same tasks · metrics in the living guide benchmark format · S10 premises replaced by measured rates | E1/E2 | planned |
 | v0.1.99 | S4 | final calibration, pruning done, feature freeze | acceptance score green · 0 critical items open | E2/hygiene | planned |

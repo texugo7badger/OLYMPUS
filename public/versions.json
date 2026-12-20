@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.85",
-    "tag": "v0.1.85",
+    "version": "0.1.88",
+    "tag": "v0.1.88",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T21:30:48.225Z",
+    "releasedAt": "2026-12-20T21:32:20.913Z",
     "commit": "ad2420ad",
-    "note": "Sealed vault: per-category compression, verify-before-discard, memory fallback, encrypted export/import. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Community exchange: encrypted capsules with secret refusal, review quarantine and approved import. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.88",
+      "tag": "v0.1.88",
+      "stable": true
+    },
+    {
       "version": "0.1.85",
       "tag": "v0.1.85",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.80",
