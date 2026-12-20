@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.1.80",
-    "tag": "v0.1.80",
+    "version": "0.1.85",
+    "tag": "v0.1.85",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-20T21:29:23.686Z",
+    "releasedAt": "2026-12-20T21:30:48.225Z",
     "commit": "ad2420ad",
-    "note": "Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary (opt-in, default-off, kill switch). Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Sealed vault: per-category compression, verify-before-discard, memory fallback, encrypted export/import. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.1.85",
+      "tag": "v0.1.85",
+      "stable": true
+    },
+    {
       "version": "0.1.80",
       "tag": "v0.1.80",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.1.76",

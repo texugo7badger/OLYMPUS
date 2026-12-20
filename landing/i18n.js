@@ -1770,6 +1770,18 @@
     "ko": { ex_12p: "v0.1.80은 라우팅된 미리보기가 있는 산출물 디스패치와 Blender/Godot/Playwright MCP 카나리(선택, 기본 꺼짐, 킬 스위치)를 추가합니다." },
   };
   Object.keys(V0180).forEach(function(l){ if(I[l]) Object.keys(V0180[l]).forEach(function(k){ I[l][k]=V0180[l][k]; }); });
+  var V0185 = {
+    "en": { ex_12p: "v0.1.85 adds the sealed vault: per-category compression, verify-before-discard, memory fallback and encrypted export/import." },
+    "pt": { ex_12p: "A v0.1.85 adiciona o cofre selado: compressão por categoria, verificação antes de descartar, fallback em memória e exportação/importação criptografada." },
+    "es": { ex_12p: "v0.1.85 añade la bóveda sellada: compresión por categoría, verificación antes de descartar, respaldo en memoria y exportación/importación cifrada." },
+    "fr": { ex_12p: "v0.1.85 ajoute le coffre scellé : compression par catégorie, vérification avant rejet, repli mémoire et export/import chiffré." },
+    "de": { ex_12p: "v0.1.85 ergänzt den versiegelten Tresor: Kompression pro Kategorie, Prüfung vor dem Verwerfen, Speicher-Fallback und verschlüsselter Export/Import." },
+    "ja": { ex_12p: "v0.1.85 は封印保管庫を追加：カテゴリ別圧縮、破棄前検証、メモリフォールバック、暗号化エクスポート/インポート。" },
+    "zh": { ex_12p: "v0.1.85 增加密封保险库：按类别压缩、丢弃前校验、内存回退以及加密导出/导入。" },
+    "ar": { ex_12p: "يضيف v0.1.85 الخزنة المختومة: ضغط حسب الفئة، تحقق قبل الحذف، احتياطي في الذاكرة، وتصدير/استيراد مشفّر." },
+    "ko": { ex_12p: "v0.1.85는 봉인 보관소를 추가합니다: 범주별 압축, 폐기 전 검증, 메모리 폴백, 암호화된 내보내기/가져오기." },
+  };
+  Object.keys(V0185).forEach(function(l){ if(I[l]) Object.keys(V0185[l]).forEach(function(k){ I[l][k]=V0185[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

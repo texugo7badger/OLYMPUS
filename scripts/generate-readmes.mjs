@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.1.80 — Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary`;
+const LATEST = `v0.1.85 — Sealed vault: per-category compression, verify-before-discard, memory fallback, encrypted export/import`;
 
 const T = {
   en: {
