@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.1.88 — Community exchange ships encrypted capsules: AES-256-GCM + scrypt sealed units of curated knowledge with pseudonymous metadata, provenance and license; creation refuses payloads containing secrets, review quarantines malformed capsules, and import requires explicit approval and full verification.**
+> **v0.1.90 — Callimachus 2026 adds a composite score (quality 50%, cost 20%, latency 15%, success 15%), deterministic daily discovery kept in quarantine until approved, post-canary quick-circuits gated on passed canary plus sample/confidence floors, validated opt-in benchmark intake with MEASURED provenance, and a price ledger with blended cost, staleness and sorting.**
 
 ## The pantheon
 

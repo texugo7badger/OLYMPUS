@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.1.88 · README.ar.md</sub>
+<sub>OLYMPUS v0.1.90 · README.ar.md</sub>
 
-> **v0.1.88 — Community exchange: encrypted capsules with secret refusal, review quarantine and approved import**
+> **v0.1.90 — Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.1.88 — Community exchange: encrypted capsules with secret refusal, review quarantine and approved import**
+**v0.1.90 — Callimachus: composite score, daily discovery, post-canary quick-circuits, benchmark intake and price ledger**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 

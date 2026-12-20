@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-**v0.1.88** — Community exchange ships encrypted capsules: AES-256-GCM + scrypt sealed units of curated knowledge with pseudonymous metadata, provenance and license; creation refuses payloads containing secrets, review quarantines malformed capsules, and import requires explicit approval and full verification.
+**v0.1.90** — Callimachus 2026 adds a composite score (quality 50%, cost 20%, latency 15%, success 15%), deterministic daily discovery kept in quarantine until approved, post-canary quick-circuits gated on passed canary plus sample/confidence floors, validated opt-in benchmark intake with MEASURED provenance, and a price ledger with blended cost, staleness and sorting.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -51,7 +51,7 @@ the post-v0.1.0 community work.
 | v0.1.80 | S2 | Artifact dispatch + routed previews + Blender/Godot/Playwright MCP canary | Pure artifact-dispatch module + auth-gated API · 5 lanes · canary MCPs default-off with consent + kill switch · 9 checks | E3/E4 | measured |
 | v0.1.85 | S2 | Sealed vault: per-category compression, verify-before-discard, memory fallback, export/import | Pure sealed-vault module + auth-gated API · 5 categories · archive verify-before-discard · memory fallback · AES-256-GCM/scrypt envelope · 11 checks | E2/E4 | measured |
 | v0.1.88 | S2 | Community exchange: encrypted capsules | Pure community-exchange module + auth-gated API · secret refusal · review quarantine · explicit approval import · 11 checks | E3/E4 | measured |
-| v0.1.90 | S3 | Callimachus + composite score + daily discovery + post-canary quick-circuits + benchmark intake + price ledger | 1 recommendation/week with evidence · privacy gate live · daily price provenance recorded | E3/E4/ports | planned |
+| v0.1.90 | S2 | Callimachus: composite score + daily discovery + quick-circuits + benchmark intake + price ledger | Pure callimachus-2026 module + auth-gated API · composite weights 50/20/15/15 · daily discovery · quick-circuit floors · benchmark intake · price ledger · 8 checks | E1/E2/E4 | measured |
 | v0.1.95 | S4 | A/B/C/D+F experiment on one fixed task set + published baseline | 4 builds + F on the same tasks · metrics in the living guide benchmark format · S10 premises replaced by measured rates | E1/E2 | planned |
 | v0.1.99 | S4 | final calibration, pruning done, feature freeze | acceptance score green · 0 critical items open | E2/hygiene | planned |
 | v0.2.0 | S4 | release: annotated tag, changelog, regenerated docs, builds A–D with tested fallback, self-dev branch policy | all acceptances green · release published with approved push | all | planned |
