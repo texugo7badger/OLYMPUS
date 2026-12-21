@@ -267,7 +267,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send
             </button>
           </div>
-          <p className="mt-1.5 text-[10px] font-mono text-olympus-text-dim">{pt ? 'Enviar inicia o Apollo. Selecione os destinos para textos longos ou múltiplos projetos.' : 'Send starts Apollo. Select destinations for long messages or multiple projects.'} · {selected.join(', ') || activeSlug || '—'}</p>
+          <p className="mt-1.5 text-[10px] font-mono text-olympus-text-dim">Send starts Apollo. Select destinations for long messages or multiple projects. · {selected.join(', ') || activeSlug || '—'}</p>
         </footer>
     </>
   );
