@@ -1,14 +1,14 @@
 {
-  "version": "0.2.1",
-  "tag": "v0.2.1",
+  "version": "0.2.2",
+  "tag": "v0.2.2",
   "date": "2026-12-20",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.2.1-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.1/OLYMPUS-0.2.1-android.apk",
+  "asset": "OLYMPUS-0.2.2-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.2/OLYMPUS-0.2.2-android.apk",
   "size": 45594,
-  "sha256": "5831415cbf5a2b3d8bf53329a8981c3fabb801c7cab3252840854b44d75b3956",
+  "sha256": "0a0a2dc4d2a1c60c19de1ddfe8b502c5212162fb56cc2f09f8a64766f6cded9d",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "APK 0.2.1 built and verified with apksigner/aapt2 (v2/v3, versionCode derived from VERSION); setup screen 9 languages incl. Korean; emulator install + screenshots verified on 0.1.59; physical-device pairing pending"
+  "deviceTest": "APK 0.2.2 built and verified with apksigner/aapt2 (v2/v3, versionCode derived from VERSION); setup screen 9 languages incl. Korean; emulator install + screenshots verified on 0.1.59; physical-device pairing pending"
 }

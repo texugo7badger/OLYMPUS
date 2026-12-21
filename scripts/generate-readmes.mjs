@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo`;
+const LATEST = `v0.2.2 — Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect`;
 
 const T = {
   en: {

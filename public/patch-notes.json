@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T02:29:53.765Z",
-  "current": "0.2.1",
+  "updatedAt": "2026-12-21T02:56:38.737Z",
+  "current": "0.2.2",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.2",
+      "date": "2026-12-20",
+      "title": "Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect",
+      "highlights": [
+        "Landing v5 unslop: real English screenshots of every menu, feature, app and mobile webview — 18 cards + full gallery.",
+        "Real brain simulation from the running app's graph (163 nodes · 160 links) with Pure / Medium / Wise / Addicted states.",
+        "Button unfold/compact, unique 00–07 numbering, minimalist download, Mobile APK beside Download, Go/GPT/Cloudflare/Local connect, 9 languages, roadmap to v0.3.0."
+      ]
+    },
     {
       "version": "0.2.1",
       "date": "2026-12-20",

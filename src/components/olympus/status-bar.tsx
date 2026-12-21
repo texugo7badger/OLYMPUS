@@ -134,7 +134,7 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.1'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.2'}
             </span>
           )}
         </div>
@@ -164,24 +164,28 @@ export default function StatusBar() {
               <div role="menu" aria-label={t('surface.moreTitle', language)} className="absolute left-0 top-6 z-50 w-64 rounded-xl border border-olympus-gold/15 bg-olympus-panel p-1.5 shadow-2xl">
                 <div className="flex items-center gap-1 px-1.5 py-1"><FollowAgent /></div>
                 <button
+                  data-status-menu="creativity"
                   onClick={() => { setStudio(true); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >
                   <Sparkles size={14} /> {t('status.artStudio', language)} <Mic size={11} className="ml-auto text-olympus-cyan" />
                 </button>
                 <button
+                  data-status-menu="mobile"
                   onClick={() => { setMobilePair(true); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >
                   <Smartphone size={14} /> {t('status.mobilePair', language)}
                 </button>
                 <button
+                  data-status-menu="talent"
                   onClick={() => { router.push('/talent'); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >
                   <Gem size={14} /> {t('status.talent', language)}
                 </button>
                 <button
+                  data-status-menu="guide"
                   onClick={() => { window.dispatchEvent(new CustomEvent('olympus:open-guide')); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                   data-guide-access
@@ -189,6 +193,7 @@ export default function StatusBar() {
                   <BookOpen size={14} /> {t('wiz.guide', language)}
                 </button>
                 <button
+                  data-status-menu="patch"
                   onClick={() => { window.dispatchEvent(new CustomEvent('olympus:open-patch-notes')); setMoreOpen(false); }}
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[11px] font-mono text-left text-olympus-text-dim hover:text-olympus-text hover:bg-olympus-gold/5"
                 >

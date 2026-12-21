@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.1 · README.es.md</sub>
+<sub>OLYMPUS v0.2.2 · README.es.md</sub>
 
-> **v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo**
+> **v0.2.2 — Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect**
 >
 > [Abrir la guía viva →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger med
 
 ## Última versión
 
-**v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo**
+**v0.2.2 — Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect**
 
 **Modos:** ECO (predeterminado) · BALANCED · BURN. BURN es explícito, por sesión, protegido por `olympus.json` y nunca omite los límites de gasto. La instalación limpia trae 0 MCP y 0 skills; las herramientas son opt-in lazy del Market.
 

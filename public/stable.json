@@ -1,6 +1,6 @@
 {
-  "version": "0.2.1",
-  "tag": "v0.2.1",
+  "version": "0.2.2",
+  "tag": "v0.2.2",
   "stable": true,
   "tests": {
     "pass": 249,
@@ -8,7 +8,7 @@
     "skip": 1,
     "suites": 250
   },
-  "releasedAt": "2026-12-21T02:29:53.772Z",
+  "releasedAt": "2026-12-21T02:56:38.741Z",
   "commit": "ad2420ad",
-  "note": "UX fixes + Apollo Global pinned + Skills & Demigods + Apollo-only Creativity with animated logo and Global mode. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "note": "Landing v5 unslop: button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique 00–07 numbering, minimalist download, Mobile APK next to Download, updated Go/GPT/Cloudflare/Local connect and roadmap to v0.3.0. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }
