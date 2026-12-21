@@ -150,9 +150,9 @@ for (const [from, to] of [
   ['landing/orbit.svg', 'orbit.svg'],
   ['landing/install.svg', 'install.svg'],
   ['landing/olympus-loader.svg', 'olympus-loader.svg'],
-  ['landing/texugo.js', 'texugo.js'],
-  ['landing/texugo-icon.svg', 'texugo-icon.svg'],
   ['landing/i18n.js', 'i18n.js'],
+  ['landing/brain-data.js', 'brain-data.js'],
+  ['landing/brain-sim.js', 'brain-sim.js'],
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],
   ['landing/site.webmanifest', 'site.webmanifest'],
   ['public/releases.json', 'releases.json'],
@@ -169,6 +169,8 @@ writeFileSync(
   path.join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://olympus.7badger.com/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://olympus.7badger.com/mission/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>\n  <url><loc>https://olympus.7badger.com/privacy/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>\n</urlset>\n`,
 );
+
+cpSync(path.join(root, 'landing/screens'), path.join(out, 'screens'), { recursive: true });
 
 const guideBytes = statSync(path.join(root, 'docs/guide.html')).size;
 const bundle = buildDataBundle({ root, out: path.join(out, 'data') });

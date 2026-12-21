@@ -2,6 +2,20 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.2] — 2026-12-20
+
+- **Landing v5 — unslop (`landing/index.html`, `landing/i18n.js`):** removed the overlay mascot canvas/script and the fake skeleton prints; tightened copy and layout.
+- **Button unfold/compact:** the guide opens with the **Unfold the whole machine** button and closes with **Compact** (no hover auto-unfold); the unfolded guide grows to every feature card plus a full real-screen gallery.
+- **Real screenshots everywhere:** 31 clean English screenshots captured from the running OLYMPUS with no project (`landing/screens/*.png`): Apollo, Terminal, Brain, Live Preview, Gods, Cost, More, LLM Strategy, Skills, Demigods, Benchmarks, Vault, Activity, Logs, Craft, References, MCP, Market, Market Agents, Settings, Routing presets, Apollo Global, Guide, Guide presets, BURN warning, What's new, Pattern Studio, Pattern Studio Global, Mobile APK, Mobile Web (Apollo-only) and APK pairing. They appear in the main sections (install, walk, pantheon, mission, mobile, receipts), on all 18 feature cards and in the **Every screen, real** gallery. Mobile webview + APK screens show how the app and the webview look.
+- **Real brain simulation (`landing/brain-data.js`, `landing/brain-sim.js`):** the Brain section now renders the real graph snapshot captured from the running app (`/api/olympus/graph`: 163 nodes · 160 links, gods/skills/knowledge/instincts) with simulated **Pure / Medium / Wise / Addicted** states and the Compact Brain target; theme-aware canvas, stable/reduced-motion respected.
+- **Unique sequential numbering:** 00 Install, 01 Walk, 02 Pantheon, 03 Brain, 04 Mission, 05 Mobile, 06 Receipts, 07 Features — connect and curation no longer repeat numbers.
+- **Minimalist download:** the desktop release card is focused on the Download AppImage action (version + release notes/all releases only); SHA blocks, copy commands and verbose notes were removed from the desktop and mobile cards.
+- **Mobile next to Download at the top:** a Mobile APK button sits beside Download in the header and beside Download the latest release in the hero.
+- **Updated connect:** removed OpenCode Zen; tabs are now **OpenCode Go**, **ChatGPT Plus (Codex OAuth)**, **Cloudflare Workers AI** (API token + account id) and **Local** — in 9 languages.
+- **Roadmap to v0.3.0:** guide/ROADMAP forward plan now carries v0.2.2, v0.2.3 (global orchestration hardening + mobile/APK/webview validation) and v0.3.0 (research-driven next horizon).
+- **Docs/screens/README/Mission:** landing test rewritten for v5; build-site copies real screens + brain simulation scripts (no texugo overlay); docs, 9 READMEs, guide/DTA, patch notes, stable/releases/android JSON regenerated; `landing/screens` hashes added to the assets manifest.
+- **Evidence:** `scripts/landing.test.ts` (v5), `scripts/v0201-features.test.mjs`, `scripts/v0202-features.test.mjs`; `tsc`, docs, guide, menu audit and landing checks green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.2.1] — 2026-12-20
 
 - **Tooltips (`global-tooltip.tsx`):** theme-driven surface (uses the active theme's CSS variables for background, border, text, glow and accent bar), a pointer arrow, and a 16px gap so tips stay clear of icons.

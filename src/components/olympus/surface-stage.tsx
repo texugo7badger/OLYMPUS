@@ -271,6 +271,7 @@ function MoreStage() {
               <div key={item.id} className="relative">
                 <button
                   type="button"
+                  data-more-pane={item.id}
                   onClick={() => setLeftPane(item.id as any)}
                   className="group flex min-h-20 w-full flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
                 >

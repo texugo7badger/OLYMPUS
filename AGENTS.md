@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.1 — v0.2.1 fixes the reported app UX issues and adds the global orchestration layer: theme-aware tooltips farther from icons, unique icons (Vault books, Talents gem), Strategy+Skills pinned, Skills & Demigods workspace with evidence-gated authoring, single-X open-book guide, clickable routing presets locked during campaigns with themed BURN confirmation, live versioned model badge, Apollo Global pinned in the status bar orchestrating across projects, and an Apollo-only creative studio with animated center logo and Global multi-project mode.**
+> **v0.2.2 — Landing v5 removes the slop: real English screenshots of every menu and feature (desktop app, mobile APK, webview and pairing) in every section and a full screen gallery, a real brain simulation built from the running app's graph snapshot (Pure / Medium / Wise / Addicted), button-based unfold/compact, unique 00–07 numbering, minimalist download focused on the action, mobile APK next to Download at the top, updated connect tabs (OpenCode Go, ChatGPT Plus, Cloudflare Workers AI, Local), no overlay mascot, and a roadmap to v0.3.0.**
 
 ## The pantheon
 
@@ -43,3 +43,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
