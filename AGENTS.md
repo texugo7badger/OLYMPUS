@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.2 — Landing v5 removes the slop: real English screenshots of every menu and feature (desktop app, mobile APK, webview and pairing) in every section and a full screen gallery, a real brain simulation built from the running app's graph snapshot (Pure / Medium / Wise / Addicted), button-based unfold/compact, unique 00–07 numbering, minimalist download focused on the action, mobile APK next to Download at the top, updated connect tabs (OpenCode Go, ChatGPT Plus, Cloudflare Workers AI, Local), no overlay mascot, and a roadmap to v0.3.0.**
+> **v0.2.3 — v0.2.3 hardens the multi-project global layer and closes the release lane: Apollo Global routing/queue verified end-to-end (open first target, queue one [Apollo Global] prompt per project, persisted conversation), Skills/Demigods evidence-gated authoring, mobile/APK/webview checks, README hero + 31 real landing screens hashed in the assets manifest, docs/9 READMEs/guide/DTA/patch-notes/stable/releases/android regenerated, and the mission roadmap updated through v0.3.0 — with a fresh AppImage (latest-linux.yml) and signed APK.**
 
 ## The pantheon
 

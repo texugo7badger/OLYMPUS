@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.2 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.2.3 · README.pt-BR.md</sub>
 
-> **v0.2.2 — Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect**
+> **v0.2.3 — Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0**
 >
 > [Abrir o guia vivo →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido
 
 ## Última versão
 
-**v0.2.2 — Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect**
+**v0.2.3 — Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0**
 
 **Modos:** ECO (padrão) · BALANCED · BURN. BURN é explícito, por sessão, guardado por `olympus.json` e nunca fura os tetos de gasto. A instalação limpa traz 0 MCP e 0 skills; ferramentas são opt-in lazy do Market.
 

@@ -2,6 +2,15 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.3] — 2026-12-21
+
+- **Global orchestration validation:** exercised `/api/olympus/global/chat` with two projects — Apollo Global routed the prompt by project mention, opened the first target, queued one `[Apollo Global]` prompt per project, persisted the global conversation and left project terminals without any per-project global toggle. Global stays pinned in the status bar and inside Creativity's Global view.
+- **Mobile / APK / webview validation:** signed APK rebuilt from the release tree; `/m` web companion remains Apollo-only with persistent localStorage credential, APK UA gets the full mobile deck, and the pairing setup screen stays 9-language. Physical-device pairing test remains pending.
+- **Real screens & README:** README hero replaced with the clean real OLYMPUS capture (`screenshots/olympus.png`); all 31 landing screens are hashed in `screenshots/assets.manifest.json`.
+- **Docs / README / Mission regenerated:** 9 READMEs, guide + DTA, ROADMAP forward plan, CHANGELOG, patch notes, stable/releases/android JSON and landing metadata updated; roadmap mission now runs through **v0.3.0** (v0.2.2 Landing v5, v0.2.3 global/mobile validation, v0.3.0 research-driven next horizon).
+- **Release artifacts:** Linux x86_64 AppImage + `latest-linux.yml` updater metadata, signed Android APK (v2/v3) and `SHA256SUMS`.
+- **Evidence:** new `scripts/v0203-release.test.mjs` plus v0201/v0202 suites and landing v5 test; `tsc`, docs, guide, menu audit and hygiene 13/13 green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.2.2] — 2026-12-20
 
 - **Landing v5 — unslop (`landing/index.html`, `landing/i18n.js`):** removed the overlay mascot canvas/script and the fake skeleton prints; tightened copy and layout.
