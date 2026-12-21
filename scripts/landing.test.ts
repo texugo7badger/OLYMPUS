@@ -45,7 +45,9 @@ for (const required of ['hero-apollo.png', 'terminal.png', 'brain.png', 'preview
 }
 assert.equal((html.match(/<article class="ex-card"/g) || []).length, 18, '18 feature cards');
 assert.equal((html.match(/class="real-shot"/g) || []).length, 18, 'each feature card uses a real screenshot');
-assert.ok(html.includes('data-real-screens') && (html.match(/data-real-screens[\s\S]*?<\/section>/)?.[0].match(/<figure/g) || []).length >= 28, 'screen gallery shows every real screen');
+const galleryHtml = html.match(/data-real-screens[\s\S]*?<\/section>/)?.[0] || '';
+assert.ok(html.includes('data-real-screens') && (galleryHtml.match(/<figure/g) || []).length >= 28, 'screen gallery shows every desktop screen');
+assert.equal(/mobile-apk\.png|mobile-web\.png|apk-setup\.png/.test(galleryHtml), false, 'mobile screens are not repeated in the desktop screen gallery');
 assert.ok(html.includes('/screens/mobile-apk.png') && html.includes('/screens/mobile-web.png') && html.includes('/screens/apk-setup.png'), 'mobile webview + APK screens');
 assert.ok(html.includes('/screens/hero-apollo.png') && html.includes('data-release-min'), 'install section has real app screen');
 
