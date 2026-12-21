@@ -36,6 +36,7 @@ const PUBLIC_DOCS = new Set([
   // v0.1.48 — the portfolio security baseline is a public gate doc (moved
   // here from the root by the merged security baseline).
   'docs/PORTFOLIO-SECURITY.md',
+  'docs/HYGIENE.md',
 ]);
 
 const GUIDE_CONTENT_RULES = [

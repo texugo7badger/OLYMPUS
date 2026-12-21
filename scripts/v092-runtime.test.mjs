@@ -1044,7 +1044,7 @@ ok('PN33: the Optimization hop variant persists and the env still wins', () => {
   assert.equal(walk.writeHopVariantPreference('standard', tmp), null);
   assert.equal(walk.readHopVariantPreference(tmp), null);
   assert.match(src('src/app/api/olympus/hop-variant/route.ts'), /writeHopVariantPreference/);
-  assert.match(src('src/components/olympus/hop-variant-control.tsx'), /surface\.hopFast/);
+  assert.doesNotMatch(src('src/components/olympus/settings-dialog.tsx'), /HopVariantControl/);
   assert.match(src('src/lib/hop-runtime/walker.ts'), /resolveWalkHopVariant\(\)/);
 });
 

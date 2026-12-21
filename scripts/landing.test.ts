@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** v0.2.2 — Landing v5 (unslop): button unfold/compact, real English screenshots of every menu + app + webview, real brain graph simulation (pure/medium/wise/addicted), unique 00–07 numbering, minimalist download, mobile next to download, Go/GPT/Cloudflare/Local connect, 9 languages. */
+/** v0.2.2 — Landing v5 (unslop): button unfold/compact, real English screenshots of every menu + app + webview, real brain graph simulation (pure/medium/wise/addicted), unique 00–07 numbering, latest-only download, APK-only mobile next to download, Go/GPT/Cloudflare/Local connect, 9 languages. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,9 +90,22 @@ assert.ok(brainData.nodes.length >= 100 && brainData.links.length >= 100, 'real 
 assert.ok(['god', 'skill', 'knowledge', 'instinct'].every((t: string) => brainData.nodes.some((n: any) => n.type === t)), 'real graph keeps all four node types');
 assert.ok(brainSim.includes("state === 'addicted'") && brainSim.includes('visibleSet') && brainSim.includes('OLY_BRAIN_DATA'), 'brain simulation states implemented');
 
-// ── Unslop: no texugo overlay canvas/script ─────────────────────────────────
-assert.equal(html.includes('texugo-canvas'), false, 'no texugo overlay canvas');
-assert.equal(html.includes('/texugo.js'), false, 'no texugo overlay script');
+// ── Theme-aware real screenshots (v0.2.4) ───────────────────────────────────
+assert.ok(html.includes('function themeScreens') && html.includes('/screens/themes/'), 'landing swaps screens with the selected theme');
+for (const themeId of ['olympus', 'vampire', 'celestial', 'paper', 'bloom', 'mint']) {
+  const dir = path.join(screensDir, 'themes', themeId);
+  assert.ok(fs.existsSync(dir), `theme screens ${themeId}`);
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.png'));
+  assert.ok(files.length >= 28, `${themeId}: expected real theme screenshots, got ${files.length}`);
+  for (const required of ['hero-apollo.png', 'terminal.png', 'brain.png', 'gods.png', 'settings.png', 'mobile-apk.png']) {
+    assert.ok(files.includes(required), `${themeId} missing ${required}`);
+  }
+}
+
+// ── TEXUGO signature restored (belongs to the vault projects) ────────────────
+assert.ok(html.includes('data-texugo-canvas') && html.includes('/texugo.js'), 'TEXUGO overlay canvas + script restored');
+assert.ok(html.includes('class="texugo-sig"') && html.includes('Texugo Signature'), 'TEXUGO footer signature restored');
+assert.ok(fs.existsSync(path.join(ROOT, 'landing/texugo.js')) && fs.existsSync(path.join(ROOT, 'landing/texugo-icon.svg')), 'TEXUGO assets live inside the project in the vault');
 
 // ── 9 languages incl. ko ────────────────────────────────────────────────────
 assert.ok(html.includes('hreflang="ko"') && html.includes('?lang=ko'), 'ko hreflang');
@@ -145,7 +158,7 @@ assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(out), false, 'no unresolved placeholders 
 assert.ok(out.includes(android.url) && out.includes(android.asset), 'APK download data injected (minimalist: no SHA copy on the landing)');
 assert.ok(fs.existsSync(path.join(ROOT, 'dist-site/screens/hero-apollo.png')) && fs.existsSync(path.join(ROOT, 'dist-site/screens/mobile-apk.png')), 'real screenshots copied to dist-site');
 assert.ok(fs.existsSync(path.join(ROOT, 'dist-site/brain-data.js')) && fs.existsSync(path.join(ROOT, 'dist-site/brain-sim.js')), 'brain simulation copied to dist-site');
-assert.equal(fs.existsSync(path.join(ROOT, 'dist-site/texugo.js')), false, 'texugo overlay script not shipped');
+assert.ok(fs.existsSync(path.join(ROOT, 'dist-site/texugo.js')) && fs.existsSync(path.join(ROOT, 'dist-site/texugo-icon.svg')), 'TEXUGO signature assets shipped');
 assert.equal(out.includes('id="unfold-btn"') && out.includes('id="compact-btn"'), true, 'button unfold shipped');
 const verNow = read('VERSION').trim();
 if (verNow === '0.2.0') {

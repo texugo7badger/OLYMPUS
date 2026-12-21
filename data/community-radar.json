@@ -1,0 +1,1209 @@
+{
+  "schema": "olympus.community-radar/1",
+  "week": "2026-W51",
+  "updatedAt": "2026-12-21",
+  "note": "Curated weekly by OLYMPUS. Chosen for maintenance, license clarity and fit with the pantheon; popular-but-archived or license-restricted projects were skipped. Every card links to its GitHub repository.",
+  "entries": [
+    {
+      "id": "github-mcp",
+      "name": "GitHub MCP Server",
+      "kind": "mcp",
+      "category": "code",
+      "maintainer": "GitHub",
+      "repo": "github/github-mcp-server",
+      "description": "Official GitHub server: repos, issues, pull requests, Actions, code search, Dependabot and code-scanning alerts, with toolsets and a read-only switch.",
+      "fit": "Hermes + Atlas — real repo, PR and CI context without pasting logs.",
+      "tags": [
+        "official",
+        "git",
+        "ci"
+      ],
+      "installed": {
+        "mcp": "github"
+      },
+      "hint": "Remote https://api.githubcopilot.com/mcp/ (OAuth or PAT) or Docker image ghcr.io/github/github-mcp-server",
+      "risk": "Use a fine-grained PAT and read-only toolsets for unattended hops.",
+      "url": "https://github.com/github/github-mcp-server",
+      "snapshot": {
+        "stars": 35448,
+        "pushedAt": "2026-12-21T13:10:41Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP",
+      "kind": "mcp",
+      "category": "browser",
+      "maintainer": "Microsoft",
+      "repo": "microsoft/playwright-mcp",
+      "description": "Browser automation driven by accessibility snapshots (no vision model needed): navigate, click, fill, test and screenshot real pages.",
+      "fit": "Dionysus + Athena — browser QA and reproducible UI checks.",
+      "tags": [
+        "browser",
+        "testing",
+        "official"
+      ],
+      "installed": {
+        "mcp": "playwright"
+      },
+      "mcp": {
+        "name": "playwright",
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@latest"
+        ]
+      },
+      "hint": "npx -y @playwright/mcp@latest",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "snapshot": {
+        "stars": 41300,
+        "pushedAt": "2026-12-21T14:50:55Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "kind": "mcp",
+      "category": "browser",
+      "maintainer": "Chrome DevTools (Google)",
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "description": "Chrome DevTools for agents: console with source maps, network inspection, performance traces and applied CSS.",
+      "fit": "Hephaestus + Prometheus — debug the real page and measure performance instead of guessing.",
+      "tags": [
+        "browser",
+        "debug",
+        "performance",
+        "official"
+      ],
+      "installed": {
+        "mcp": "chrome-devtools"
+      },
+      "mcp": {
+        "name": "chrome-devtools",
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@latest"
+        ]
+      },
+      "hint": "npx -y chrome-devtools-mcp@latest",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "snapshot": {
+        "stars": 64032,
+        "pushedAt": "2026-12-21T12:59:10Z",
+        "license": "BSD-3-Clause",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "kind": "mcp",
+      "category": "docs",
+      "maintainer": "Upstash",
+      "repo": "upstash/context7",
+      "description": "Version-specific library documentation and code examples injected into context — ends hallucinated APIs.",
+      "fit": "Hephaestus + Athena — current docs for every dependency.",
+      "tags": [
+        "docs",
+        "context",
+        "official"
+      ],
+      "installed": {
+        "mcp": "context7"
+      },
+      "mcp": {
+        "name": "context7",
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@upstash/context7-mcp"
+        ]
+      },
+      "hint": "Remote: https://mcp.context7.com/mcp · local: npx -y @upstash/context7-mcp",
+      "url": "https://github.com/upstash/context7",
+      "snapshot": {
+        "stars": 66777,
+        "pushedAt": "2026-12-21T15:45:49Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "serena",
+      "name": "Serena",
+      "kind": "mcp",
+      "category": "code",
+      "maintainer": "Oraios",
+      "repo": "oraios/serena",
+      "description": "Semantic code retrieval and editing over LSP: symbol-level find, references, diagnostics and safe edits across languages.",
+      "fit": "Athena + Hephaestus — IDE-grade code intelligence inside any agent.",
+      "tags": [
+        "code",
+        "lsp",
+        "semantic"
+      ],
+      "hint": "uv tool install -p 3.13 serena-agent",
+      "risk": "Needs a language server; GPL-3.0-or-later.",
+      "url": "https://github.com/oraios/serena",
+      "snapshot": {
+        "stars": 32423,
+        "pushedAt": "2026-12-21T14:46:58Z",
+        "license": "NOASSERTION",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "codebase-memory-mcp",
+      "name": "Codebase Memory MCP",
+      "kind": "mcp",
+      "category": "code",
+      "maintainer": "DeusData",
+      "repo": "DeusData/codebase-memory-mcp",
+      "description": "Local code intelligence graph: 17 MCP tools, 165 languages, hybrid LSP, plus docs, Docker, Kubernetes, Terraform and CI config in one persistent index.",
+      "fit": "Athena + Persephone — architecture maps and change-impact analysis without re-reading files.",
+      "tags": [
+        "code",
+        "graph",
+        "local"
+      ],
+      "hint": "curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash",
+      "risk": "Installer writes client configs — inspect it or pass --skip-config.",
+      "url": "https://github.com/DeusData/codebase-memory-mcp",
+      "snapshot": {
+        "stars": 50228,
+        "pushedAt": "2026-12-21T09:08:16Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "basic-memory",
+      "name": "Basic Memory",
+      "kind": "mcp",
+      "category": "memory",
+      "maintainer": "Basic Machines",
+      "repo": "basicmachines-co/basic-memory",
+      "description": "Local Markdown knowledge graph MCP: notes persist as plain files and sync into a queryable graph any MCP client can read.",
+      "fit": "Callimachus + Persephone — durable project memory you can read, diff and back up.",
+      "tags": [
+        "memory",
+        "markdown",
+        "local"
+      ],
+      "hint": "uv tool install basic-memory (or uvx basic-memory mcp)",
+      "risk": "AGPL-3.0; Python 3.12+.",
+      "url": "https://github.com/basicmachines-co/basic-memory",
+      "snapshot": {
+        "stars": 5045,
+        "pushedAt": "2026-12-18T18:58:40Z",
+        "license": "AGPL-3.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      },
+      "mcp": {
+        "name": "basic-memory",
+        "type": "local",
+        "command": [
+          "uvx",
+          "basic-memory",
+          "mcp"
+        ]
+      }
+    },
+    {
+      "id": "graphiti",
+      "name": "Graphiti MCP",
+      "kind": "mcp",
+      "category": "memory",
+      "maintainer": "Zep",
+      "repo": "getzep/graphiti",
+      "description": "Temporal knowledge graph framework with an MCP server: facts carry validity windows, episodes and hybrid vector + graph search.",
+      "fit": "Persephone + Callimachus — memory that records when facts change instead of overwriting them.",
+      "tags": [
+        "memory",
+        "graph",
+        "temporal"
+      ],
+      "hint": "Docker Compose with FalkorDB or Neo4j · HTTP MCP at :8000/mcp/",
+      "risk": "Reference MCP server has no auth — keep it on loopback only.",
+      "url": "https://github.com/getzep/graphiti",
+      "snapshot": {
+        "stars": 33727,
+        "pushedAt": "2026-12-21T10:05:45Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "postgres-mcp-pro",
+      "name": "Postgres MCP Pro",
+      "kind": "mcp",
+      "category": "database",
+      "maintainer": "Crystal DBA",
+      "repo": "crystaldba/postgres-mcp",
+      "description": "Configurable read/write access, EXPLAIN analysis, hypothetical index tuning and workload-driven performance advice for Postgres.",
+      "fit": "Persephone — safe database inspection and performance work.",
+      "tags": [
+        "database",
+        "postgres",
+        "performance"
+      ],
+      "hint": "pipx install postgres-mcp · postgres-mcp --access-mode=restricted",
+      "risk": "Start restricted/read-only; never point at production without a role cap.",
+      "url": "https://github.com/crystaldba/postgres-mcp",
+      "snapshot": {
+        "stars": 3561,
+        "pushedAt": "2026-11-30T06:07:31Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "supabase-mcp",
+      "name": "Supabase MCP",
+      "kind": "mcp",
+      "category": "database",
+      "maintainer": "Supabase",
+      "repo": "supabase/mcp",
+      "description": "Official Supabase MCP: tables, SQL, migrations, logs, advisors and Edge Functions with project scoping in the URL.",
+      "fit": "Persephone + Prometheus — backend operations from the agent.",
+      "tags": [
+        "database",
+        "backend",
+        "official"
+      ],
+      "hint": "Remote: https://mcp.supabase.com/mcp (OAuth; prefer read-only scoping)",
+      "risk": "OAuth remote — configure in OpenCode's MCP auth flow.",
+      "url": "https://github.com/supabase/mcp",
+      "snapshot": {
+        "stars": 3069,
+        "pushedAt": "2026-12-21T15:43:44Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "sentry-mcp",
+      "name": "Sentry MCP",
+      "kind": "mcp",
+      "category": "observability",
+      "maintainer": "Sentry",
+      "repo": "getsentry/toolkit",
+      "description": "Production errors, traces and Seer root-cause context as agent tools; hosted remote or stdio via the Sentry CLI.",
+      "fit": "Prometheus + Hephaestus — debug production failures with real traces.",
+      "tags": [
+        "observability",
+        "errors",
+        "official"
+      ],
+      "hint": "Remote: https://mcp.sentry.dev/mcp (OAuth) or `sentry mcp`",
+      "url": "https://github.com/getsentry/toolkit",
+      "snapshot": {
+        "stars": 1006,
+        "pushedAt": "2026-12-21T15:23:27Z",
+        "license": "NOASSERTION",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "cloudflare-mcp",
+      "name": "Cloudflare MCP",
+      "kind": "mcp",
+      "category": "infra",
+      "maintainer": "Cloudflare",
+      "repo": "cloudflare/mcp",
+      "description": "Token-efficient Cloudflare API MCP: 2,500 endpoints exposed through Code Mode in about 1,000 tokens.",
+      "fit": "Prometheus — DNS, Workers, R2 and account operations without 2,500 tool schemas.",
+      "tags": [
+        "cloud",
+        "infra",
+        "official"
+      ],
+      "hint": "Remote: https://mcp.cloudflare.com/mcp (Bearer Cloudflare API token)",
+      "url": "https://github.com/cloudflare/mcp",
+      "snapshot": {
+        "stars": 1295,
+        "pushedAt": "2026-12-21T12:12:01Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "notion-mcp",
+      "name": "Notion MCP",
+      "kind": "mcp",
+      "category": "docs",
+      "maintainer": "Notion",
+      "repo": "makenotion/notion-mcp-server",
+      "description": "Official Notion MCP: search pages, read and write databases, and turn docs into retrieval context.",
+      "fit": "Apollo + Callimachus — specs and team wiki as a first-class source.",
+      "tags": [
+        "docs",
+        "knowledge",
+        "official"
+      ],
+      "hint": "Remote: https://mcp.notion.com/mcp (OAuth)",
+      "url": "https://github.com/makenotion/notion-mcp-server",
+      "snapshot": {
+        "stars": 4757,
+        "pushedAt": "2026-12-18T18:30:48Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "figma-mcp",
+      "name": "Figma MCP",
+      "kind": "mcp",
+      "category": "design",
+      "maintainer": "Figma + GLips (community stdio)",
+      "repo": "GLips/Figma-Context-MCP",
+      "description": "Figma design context for coding agents: frames, variables, Code Connect mappings, screenshots and write-back via the official remote.",
+      "fit": "Athena + Hephaestus — design tokens and frames become real code.",
+      "tags": [
+        "design",
+        "frontend",
+        "figma"
+      ],
+      "hint": "Official remote: https://mcp.figma.com/mcp (Figma account) · community stdio: GLips/Figma-Context-MCP",
+      "risk": "Official write-back needs a Full seat; community server is read-only.",
+      "url": "https://github.com/GLips/Figma-Context-MCP",
+      "snapshot": {
+        "stars": 16470,
+        "pushedAt": "2026-12-20T06:26:13Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "shadcn-mcp",
+      "name": "shadcn MCP",
+      "kind": "mcp",
+      "category": "design",
+      "maintainer": "shadcn",
+      "repo": "shadcn-ui/ui",
+      "description": "Browse, search and install components from shadcn/ui and any registry declared in components.json.",
+      "fit": "Athena + Hephaestus — install real accessible components instead of hand-rolling.",
+      "tags": [
+        "frontend",
+        "components",
+        "ui"
+      ],
+      "installed": {
+        "mcp": "shadcn"
+      },
+      "hint": "npx shadcn@latest mcp init --client opencode",
+      "url": "https://github.com/shadcn-ui/ui",
+      "snapshot": {
+        "stars": 131194,
+        "pushedAt": "2026-12-19T08:16:40Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "21st-mcp",
+      "name": "21st MCP (ex-Magic)",
+      "kind": "mcp",
+      "category": "design",
+      "maintainer": "21st.dev",
+      "repo": "21st-dev/magic-mcp",
+      "description": "Search 12,000+ React/Tailwind components, themes, templates and logos, generate UI and check code against 21st design rules.",
+      "fit": "Athena — component inspiration and quick UI drafts.",
+      "tags": [
+        "frontend",
+        "components",
+        "design"
+      ],
+      "hint": "npx @21st-dev/cli@latest init --client opencode · remote https://21st.dev/api/mcp (x-api-key)",
+      "risk": "Free tier has 2 component pulls/day; old Magic keys were reset.",
+      "url": "https://github.com/21st-dev/magic-mcp",
+      "snapshot": {
+        "stars": 7163,
+        "pushedAt": "2026-12-09T21:09:03Z",
+        "license": "ISC",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "exa-mcp",
+      "name": "Exa MCP",
+      "kind": "mcp",
+      "category": "search",
+      "maintainer": "Exa",
+      "repo": "exa-labs/exa-mcp-server",
+      "description": "Neural web search, research and crawling built for agents.",
+      "fit": "Callimachus + Apollo — current research with citations.",
+      "tags": [
+        "search",
+        "web",
+        "research"
+      ],
+      "hint": "Remote: https://mcp.exa.ai/mcp · local: npx -y exa-mcp-server (EXA_API_KEY)",
+      "risk": "Needs an Exa key for meaningful quotas.",
+      "url": "https://github.com/exa-labs/exa-mcp-server",
+      "snapshot": {
+        "stars": 5359,
+        "pushedAt": "2026-12-19T03:34:34Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "firecrawl-mcp",
+      "name": "Firecrawl MCP",
+      "kind": "mcp",
+      "category": "search",
+      "maintainer": "Firecrawl",
+      "repo": "firecrawl/firecrawl-mcp-server",
+      "description": "Official Firecrawl MCP: search, scrape, crawl, map and extract structured web data as clean Markdown.",
+      "fit": "Callimachus — turn docs and sites into clean evidence.",
+      "tags": [
+        "web",
+        "scrape",
+        "search"
+      ],
+      "hint": "npx -y firecrawl-mcp (FIRECRAWL_API_KEY) · remote https://mcp.firecrawl.dev/v2/mcp",
+      "url": "https://github.com/firecrawl/firecrawl-mcp-server",
+      "snapshot": {
+        "stars": 8122,
+        "pushedAt": "2026-12-21T14:59:49Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "tavily-mcp",
+      "name": "Tavily MCP",
+      "kind": "mcp",
+      "category": "search",
+      "maintainer": "Tavily",
+      "repo": "tavily-ai/tavily-mcp",
+      "description": "Real-time search, extract, map and crawl tuned for LLM agents.",
+      "fit": "Callimachus — fast grounded web answers.",
+      "tags": [
+        "search",
+        "web"
+      ],
+      "hint": "npx -y tavily-mcp (TAVILY_API_KEY) · remote https://mcp.tavily.com/mcp/?tavilyApiKey=…",
+      "url": "https://github.com/tavily-ai/tavily-mcp",
+      "snapshot": {
+        "stars": 2542,
+        "pushedAt": "2026-12-12T17:42:03Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "anthropics-skills",
+      "name": "Anthropic Agent Skills",
+      "kind": "skill",
+      "category": "official",
+      "maintainer": "Anthropic",
+      "repo": "anthropics/skills",
+      "description": "Official reference library and spec: document skills (docx/xlsx/pptx/pdf), frontend-design, webapp-testing, mcp-builder and skill-creator.",
+      "fit": "All gods — canonical format and production-grade examples.",
+      "tags": [
+        "official",
+        "format",
+        "documents"
+      ],
+      "hint": "npx skills add anthropics/skills --skill <name>",
+      "url": "https://github.com/anthropics/skills",
+      "snapshot": {
+        "stars": 210475,
+        "pushedAt": "2026-12-17T21:38:31Z",
+        "license": null,
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "kind": "skill",
+      "category": "workflow",
+      "maintainer": "obra (Jesse Vincent)",
+      "repo": "obra/superpowers",
+      "description": "Full development methodology for coding agents: brainstorm, spec, plan, test-first build, review and subagent dispatch.",
+      "fit": "Apollo + Athena + Dionysus — disciplined plan → build → verify loop.",
+      "tags": [
+        "workflow",
+        "tdd",
+        "planning"
+      ],
+      "installed": {
+        "skill": "superpowers"
+      },
+      "hint": "Add superpowers@git+https://github.com/obra/superpowers.git to plugins (OpenCode 2 supported)",
+      "risk": "Opinionated process; heavy for tiny edits.",
+      "url": "https://github.com/obra/superpowers",
+      "snapshot": {
+        "stars": 341661,
+        "pushedAt": "2026-12-18T17:52:18Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "mattpocock-skills",
+      "name": "Matt Pocock Skills",
+      "kind": "skill",
+      "category": "workflow",
+      "maintainer": "Matt Pocock",
+      "repo": "mattpocock/skills",
+      "description": "Small composable engineering skills: grill-me, tdd, diagnosing-bugs, to-tickets, handoff and more.",
+      "fit": "Apollo + Hephaestus — crisp planning and debugging habits without a framework.",
+      "tags": [
+        "workflow",
+        "tdd",
+        "debugging"
+      ],
+      "hint": "npx skills add mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "snapshot": {
+        "stars": 354417,
+        "pushedAt": "2026-12-21T11:32:25Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "addyosmani-agent-skills",
+      "name": "Addy Osmani Agent Skills",
+      "kind": "skill",
+      "category": "workflow",
+      "maintainer": "Addy Osmani",
+      "repo": "addyosmani/agent-skills",
+      "description": "26 lifecycle skills mapped to /spec, /plan, /build, /test, /review and /ship with explicit quality gates.",
+      "fit": "Atlas + Dionysus — explicit gates from spec to ship.",
+      "tags": [
+        "workflow",
+        "quality",
+        "testing"
+      ],
+      "hint": "npx skills add addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills",
+      "snapshot": {
+        "stars": 126038,
+        "pushedAt": "2026-12-19T18:46:25Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "vercel-agent-skills",
+      "name": "Vercel Agent Skills",
+      "kind": "skill",
+      "category": "design",
+      "maintainer": "Vercel",
+      "repo": "vercel-labs/agent-skills",
+      "description": "Official skills: web-design-guidelines (100+ UI, accessibility and performance rules), React best practices, composition patterns and view transitions.",
+      "fit": "Athena + Hephaestus — catches AI-slop UI and a11y issues before merge.",
+      "tags": [
+        "frontend",
+        "a11y",
+        "official"
+      ],
+      "hint": "npx skills add vercel-labs/agent-skills --skill web-design-guidelines",
+      "url": "https://github.com/vercel-labs/agent-skills",
+      "snapshot": {
+        "stars": 36186,
+        "pushedAt": "2026-12-11T12:34:38Z",
+        "license": null,
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "kind": "skill",
+      "category": "design",
+      "maintainer": "Paul Bakaus",
+      "repo": "pbakaus/impeccable",
+      "description": "Design vocabulary for coding agents: polish, bolder, critique, audit and a deterministic AI-slop detector.",
+      "fit": "Athena — design critique and interface refinement.",
+      "tags": [
+        "design",
+        "frontend",
+        "review"
+      ],
+      "installed": {
+        "skill": "impeccable"
+      },
+      "hint": "npx skills add pbakaus/impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "snapshot": {
+        "stars": 129150,
+        "pushedAt": "2026-12-21T14:34:17Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "cloudflare-security-audit",
+      "name": "Cloudflare Security Audit",
+      "kind": "skill",
+      "category": "security",
+      "maintainer": "Cloudflare",
+      "repo": "cloudflare/security-audit-skill",
+      "description": "Multi-phase security audits with independently verified, machine-readable findings.",
+      "fit": "Artemis — structured security review with evidence.",
+      "tags": [
+        "security",
+        "audit"
+      ],
+      "hint": "npx skills add cloudflare/security-audit-skill",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "snapshot": {
+        "stars": 89347,
+        "pushedAt": "2026-12-17T12:50:39Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "trailofbits-skills",
+      "name": "Trail of Bits Skills",
+      "kind": "skill",
+      "category": "security",
+      "maintainer": "Trail of Bits",
+      "repo": "trailofbits/skills",
+      "description": "Security research, vulnerability detection, variant analysis and audit workflows from a security firm.",
+      "fit": "Artemis — professional security research patterns.",
+      "tags": [
+        "security",
+        "audit",
+        "research"
+      ],
+      "hint": "Install selected skills from the repo",
+      "risk": "CC-BY-SA-4.0 — check attribution.",
+      "url": "https://github.com/trailofbits/skills",
+      "snapshot": {
+        "stars": 9074,
+        "pushedAt": "2026-12-17T16:36:14Z",
+        "license": "CC-BY-SA-4.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "graphify",
+      "name": "Graphify",
+      "kind": "skill",
+      "category": "code",
+      "maintainer": "Graphify Labs",
+      "repo": "Graphify-Labs/graphify",
+      "description": "Turns a codebase plus docs, SQL schemas, configs and PDFs into a local deterministic knowledge graph with explained edges (no vector store).",
+      "fit": "Athena + Callimachus — query architecture instead of grepping.",
+      "tags": [
+        "code",
+        "graph",
+        "knowledge"
+      ],
+      "hint": "See repo installer; /graphify skill",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "snapshot": {
+        "stars": 163481,
+        "pushedAt": "2026-12-20T21:13:47Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "kind": "skill",
+      "category": "workflow",
+      "maintainer": "Dietrich Gebert",
+      "repo": "DietrichGebert/ponytail",
+      "description": "Makes the agent think like a lazy senior dev: reuse existing code, fewer files, minimal diffs and less ceremony.",
+      "fit": "Hephaestus — fights over-engineering and drive-by rewrites.",
+      "tags": [
+        "code",
+        "minimalism",
+        "workflow"
+      ],
+      "hint": "OpenCode plugin + skills (see repo)",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "snapshot": {
+        "stars": 217627,
+        "pushedAt": "2026-12-14T17:44:57Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "last30days",
+      "name": "Last 30 Days",
+      "kind": "skill",
+      "category": "research",
+      "maintainer": "Matt Van Horn",
+      "repo": "mvanhorn/last30days-skill",
+      "description": "Agentic social search across Reddit, X, YouTube, TikTok, Hacker News, Polymarket and 15+ sources for what people said recently.",
+      "fit": "Callimachus + Apollo — fresh real-world signal before decisions.",
+      "tags": [
+        "research",
+        "social",
+        "search"
+      ],
+      "hint": "npx skills add mvanhorn/last30days-skill",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "snapshot": {
+        "stars": 86398,
+        "pushedAt": "2026-12-21T14:21:27Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "name": "UI/UX Pro Max",
+      "kind": "skill",
+      "category": "design",
+      "maintainer": "NextLevelBuilder",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "description": "Searchable design-system intelligence: palettes, typography, UX patterns and platform guidance.",
+      "fit": "Athena — fast direction for UI work.",
+      "tags": [
+        "design",
+        "ui",
+        "frontend"
+      ],
+      "hint": "npx skills add nextlevelbuilder/ui-ux-pro-max-skill",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "snapshot": {
+        "stars": 166362,
+        "pushedAt": "2026-12-21T13:05:35Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "microsoft-skills",
+      "name": "Microsoft Skills",
+      "kind": "skill",
+      "category": "cloud",
+      "maintainer": "Microsoft",
+      "repo": "microsoft/skills",
+      "description": "Official skills, MCP servers and custom agents for Azure SDKs and Microsoft Foundry.",
+      "fit": "Prometheus + Hermes — grounded Azure and Foundry work.",
+      "tags": [
+        "azure",
+        "cloud",
+        "official"
+      ],
+      "hint": "npx skills add microsoft/skills --skill <name>",
+      "url": "https://github.com/microsoft/skills",
+      "snapshot": {
+        "stars": 3366,
+        "pushedAt": "2026-12-21T11:02:58Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "humanizer",
+      "name": "Humanizer",
+      "kind": "skill",
+      "category": "writing",
+      "maintainer": "blader",
+      "repo": "blader/humanizer",
+      "description": "Edits AI-sounding prose into plain, direct writing and removes telltale patterns.",
+      "fit": "Callimachus — docs, release notes and landing copy that read human.",
+      "tags": [
+        "writing",
+        "docs"
+      ],
+      "hint": "npx skills add blader/humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "snapshot": {
+        "stars": 83166,
+        "pushedAt": "2026-12-19T23:47:48Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "k-dense-scientific",
+      "name": "Scientific Agent Skills",
+      "kind": "skill",
+      "category": "science",
+      "maintainer": "K-Dense AI",
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "description": "177 validated science skills and 100+ databases covering biology, chemistry, medicine and drug discovery.",
+      "fit": "Athena + Callimachus — research-grade scientific workflows.",
+      "tags": [
+        "science",
+        "research"
+      ],
+      "hint": "npx skills add K-Dense-AI/scientific-agent-skills",
+      "url": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "snapshot": {
+        "stars": 61209,
+        "pushedAt": "2026-12-21T09:16:34Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "wshobson-agents",
+      "name": "wshobson/agents",
+      "kind": "agent",
+      "category": "marketplace",
+      "maintainer": "wshobson",
+      "repo": "wshobson/agents",
+      "description": "93 plugins, 199 agents, skills and commands written once in Markdown and generated for Claude Code, Codex, Cursor, OpenCode, Copilot and Pi.",
+      "fit": "All gods — role-based specialist patterns; install one plugin, not all 199 (descriptions add up in context).",
+      "tags": [
+        "agents",
+        "plugins",
+        "opencode"
+      ],
+      "hint": "Install one plugin or skill at a time; OpenCode definitions are generated in the repo",
+      "url": "https://github.com/wshobson/agents",
+      "snapshot": {
+        "stars": 44002,
+        "pushedAt": "2026-12-21T01:06:54Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "voltagent-subagents",
+      "name": "Awesome Claude Code Subagents",
+      "kind": "agent",
+      "category": "collection",
+      "maintainer": "VoltAgent",
+      "repo": "VoltAgent/awesome-claude-code-subagents",
+      "description": "161+ specialized subagents across 10 categories (core dev, languages, infra, security, data, DX and more) with an install script.",
+      "fit": "Atlas — borrow specialist prompts for demigod authoring.",
+      "tags": [
+        "agents",
+        "collection"
+      ],
+      "hint": "git clone … && ./install-agents.sh",
+      "risk": "Claude Code format — adapt the prompt into an OLYMPUS demigod with provenance.",
+      "url": "https://github.com/VoltAgent/awesome-claude-code-subagents",
+      "snapshot": {
+        "stars": 27450,
+        "pushedAt": "2026-12-21T14:07:32Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "weisser-awesome-opencode",
+      "name": "Awesome OpenCode",
+      "kind": "agent",
+      "category": "collection",
+      "maintainer": "weisser-dev",
+      "repo": "weisser-dev/awesome-opencode",
+      "description": "OpenCode-native setup: 108 agents, 15 skills, 3 skill packs and 19 curated MCP servers with an interactive CLI and model detection.",
+      "fit": "Atlas + Hephaestus — a complete OpenCode starter kit to cherry-pick from.",
+      "tags": [
+        "agents",
+        "opencode",
+        "skills"
+      ],
+      "hint": "npx @weisser-dev/awesome-opencode",
+      "url": "https://github.com/weisser-dev/awesome-opencode",
+      "snapshot": {
+        "stars": 58,
+        "pushedAt": "2026-12-18T11:13:39Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "ampedweb-awesome-subagents",
+      "name": "Awesome Subagents (OpenCode converter)",
+      "kind": "agent",
+      "category": "collection",
+      "maintainer": "ampedweb",
+      "repo": "ampedweb/awesome-subagents",
+      "description": "131+ agents with generate.sh/setup.sh converting definitions to OpenCode and Cursor formats, including read-only flags where applicable.",
+      "fit": "Atlas — conversion pipeline for OpenCode agent definitions.",
+      "tags": [
+        "agents",
+        "opencode",
+        "conversion"
+      ],
+      "hint": "git clone … && ./generate.sh && ./setup.sh project <path>",
+      "risk": "Small repo — inspect prompts before installing.",
+      "url": "https://github.com/ampedweb/awesome-subagents",
+      "snapshot": {
+        "stars": 6,
+        "pushedAt": "2026-04-07T12:14:24Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "delegate-kit",
+      "name": "Delegate Kit",
+      "kind": "agent",
+      "category": "orchestration",
+      "maintainer": "Thyra AI",
+      "repo": "Thyra-AI/delegate-kit",
+      "description": "Eight specialist subagents organized by reasoning depth and context cost (director, thinker, researcher, executer, bug-hunter and more) plus a delegation playbook.",
+      "fit": "Apollo — keeps expensive context clean by delegating cheap work; the author measured −75% lead-model tokens on a small task.",
+      "tags": [
+        "agents",
+        "orchestration",
+        "cost"
+      ],
+      "hint": "Claude Code plugin; adapt the roster into OLYMPUS demigods",
+      "risk": "Very new repo — read the prompts first.",
+      "url": "https://github.com/Thyra-AI/delegate-kit",
+      "snapshot": {
+        "stars": 2,
+        "pushedAt": "2026-12-16T21:31:02Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "opencode-dcp",
+      "name": "OpenCode DCP",
+      "kind": "tool",
+      "category": "context",
+      "maintainer": "Tarquinen",
+      "repo": "Tarquinen/opencode-dynamic-context-pruning",
+      "description": "Dynamic context pruning: compresses finished conversation stretches and prunes stale tool output as the session runs.",
+      "fit": "Apollo + Athena — saves tokens on long sessions without one giant compaction.",
+      "tags": [
+        "opencode",
+        "context",
+        "tokens"
+      ],
+      "hint": "Add @tarquinen/opencode-dcp to plugins (OpenCode 2 compatible)",
+      "risk": "AGPL-3.0; check it does not fight OLYMPUS's own context budget.",
+      "url": "https://github.com/Tarquinen/opencode-dynamic-context-pruning",
+      "snapshot": {
+        "stars": 4624,
+        "pushedAt": "2026-12-03T00:14:26Z",
+        "license": "AGPL-3.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "oh-my-opencode-slim",
+      "name": "Oh My OpenCode Slim",
+      "kind": "tool",
+      "category": "orchestration",
+      "maintainer": "alvinunreal",
+      "repo": "alvinunreal/oh-my-opencode-slim",
+      "description": "Lean multi-agent orchestration plugin for OpenCode 2: orchestrator plus specialist agents, background tasks, LSP/AST tools and the Deepwork skill.",
+      "fit": "Atlas — alternative orchestration patterns; overlaps OLYMPUS's router, enable only if you want its roster.",
+      "tags": [
+        "opencode",
+        "orchestration",
+        "agents"
+      ],
+      "hint": "bunx oh-my-opencode-slim@latest install --no-tui (requires OpenCode 2.4.3+)",
+      "risk": "Overlaps OLYMPUS orchestration — opt-in and test on a copy.",
+      "url": "https://github.com/alvinunreal/oh-my-opencode-slim",
+      "snapshot": {
+        "stars": 10620,
+        "pushedAt": "2026-12-19T08:35:04Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "opencode-mem",
+      "name": "opencode-mem",
+      "kind": "tool",
+      "category": "memory",
+      "maintainer": "tickernelz",
+      "repo": "tickernelz/opencode-mem",
+      "description": "Persistent memory backed by embedded libSQL vector search: auto-captures project memories, recalls relevant ones and learns a user profile.",
+      "fit": "Persephone + Callimachus — long-term project memory outside the session.",
+      "tags": [
+        "opencode",
+        "memory",
+        "vector"
+      ],
+      "hint": "Add \"opencode-mem@3\" to plugins (pin major 3)",
+      "risk": "Auto-capture costs tokens per idle session; local DB is plaintext unless encryption is on.",
+      "url": "https://github.com/tickernelz/opencode-mem",
+      "snapshot": {
+        "stars": 1960,
+        "pushedAt": "2026-12-21T10:24:03Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "plannotator",
+      "name": "Plannotator",
+      "kind": "tool",
+      "category": "review",
+      "maintainer": "backnotprop",
+      "repo": "backnotprop/plannotator",
+      "description": "Visual plan and code review for coding agents: annotate plans or diffs in the browser, approve or send structured feedback; OpenCode 2 plugin and Inbox.",
+      "fit": "Apollo + Athena — human-in-the-loop plan approval with diffs.",
+      "tags": [
+        "opencode",
+        "review",
+        "planning"
+      ],
+      "hint": "Add @plannotator/opencode@latest to plugins; optional installer for /plannotator-review",
+      "url": "https://github.com/backnotprop/plannotator",
+      "snapshot": {
+        "stars": 17670,
+        "pushedAt": "2026-12-21T15:43:35Z",
+        "license": "Apache-2.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "landstrip",
+      "name": "Landstrip",
+      "kind": "tool",
+      "category": "security",
+      "maintainer": "landstrip",
+      "repo": "landstrip/landstrip",
+      "description": "OS-level sandbox for coding-agent commands (Linux, macOS, Windows) with per-run JSON/YAML policy, syscall prompts and Varlink.",
+      "fit": "Prometheus + Artemis — confine shell commands and protect .env and key files.",
+      "tags": [
+        "opencode",
+        "security",
+        "sandbox"
+      ],
+      "hint": "opencode plugin install opencode-landstrip --global",
+      "risk": "Experimental 0.x — do not treat it as the only security boundary.",
+      "url": "https://github.com/landstrip/landstrip",
+      "snapshot": {
+        "stars": 104,
+        "pushedAt": "2026-12-21T08:50:02Z",
+        "license": null,
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "envsitter-guard",
+      "name": "EnvSitter Guard",
+      "kind": "tool",
+      "category": "security",
+      "maintainer": "boxpositron",
+      "repo": "boxpositron/envsitter-guard",
+      "description": "OpenCode plugin that blocks reads, edits, patches and shell commands touching .env* while exposing safe key and fingerprint tools that never print values.",
+      "fit": "Artemis + Prometheus — stops secret leaks into transcripts and logs.",
+      "tags": [
+        "opencode",
+        "security",
+        "secrets"
+      ],
+      "hint": "Add \"envsitter-guard@latest\" to plugins",
+      "risk": "Guardrail, not a sandbox — output scrubbing is best-effort.",
+      "url": "https://github.com/boxpositron/envsitter-guard",
+      "snapshot": {
+        "stars": 89,
+        "pushedAt": "2026-12-15T05:24:43Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "awesome-opencode",
+      "name": "Awesome OpenCode",
+      "kind": "tool",
+      "category": "directory",
+      "maintainer": "awesome-opencode",
+      "repo": "awesome-opencode/awesome-opencode",
+      "description": "Curated directory of OpenCode plugins, themes, agents, projects and resources (CC0).",
+      "fit": "Hermes — discovery index for the OpenCode ecosystem.",
+      "tags": [
+        "directory",
+        "opencode",
+        "resources"
+      ],
+      "hint": "Browse on GitHub",
+      "url": "https://github.com/awesome-opencode/awesome-opencode",
+      "snapshot": {
+        "stars": 11396,
+        "pushedAt": "2026-12-17T09:13:43Z",
+        "license": "CC0-1.0",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    },
+    {
+      "id": "opencode-quota",
+      "name": "OpenCode Quota",
+      "kind": "tool",
+      "category": "cost",
+      "maintainer": "slkiser",
+      "repo": "slkiser/opencode-quota",
+      "description": "Live provider rate limits, reset timers and API spend inside OpenCode (TUI, Desktop, Web, CLI) without spending context.",
+      "fit": "Prometheus + Apollo — complements OLYMPUS's quota gate with provider-side limits.",
+      "tags": [
+        "opencode",
+        "quota",
+        "cost"
+      ],
+      "hint": "Install as an OpenCode plugin (see repo)",
+      "url": "https://github.com/slkiser/opencode-quota",
+      "snapshot": {
+        "stars": 1223,
+        "pushedAt": "2026-12-21T05:22:46Z",
+        "license": "MIT",
+        "archived": false,
+        "checkedAt": "2026-12-21"
+      }
+    }
+  ]
+}

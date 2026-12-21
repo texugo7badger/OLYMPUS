@@ -19,7 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useOlympus } from '@/lib/olympus-store';
-import { Settings, Loader2, Check, AlertCircle, Zap, BarChart3, Lock, Plus, Palette, RefreshCw, Brain, Copy, Wand2, Trash2 } from 'lucide-react';
+import { Settings, Loader2, Check, AlertCircle, Zap, BarChart3, Lock, Plus, Palette, RefreshCw, Brain, Copy, Wand2, Trash2, Sparkles } from 'lucide-react';
 import { THEME_PRESETS } from '@/lib/theme';
 import { MoonModeIcon, SunModeIcon } from './theme-mode-icons';
 import { generateThemePalette, randomSeed, type PaletteLabSeed } from '@/lib/theme-generator';
@@ -34,6 +34,7 @@ import BrainHealthCard from './brain-health-card';
 import BrainV2Card from './brain-v2-card';
 import CompactBrainButton from './compact-brain-button';
 import BurnConfirmDialog from './burn-confirm-dialog';
+import StrategyBuilder from './strategy-builder';
 import { useCampaignLock } from '@/lib/campaign-lock';
 
 export default function SettingsDialog() {
@@ -68,6 +69,7 @@ export default function SettingsDialog() {
   const [activeStrategy, setActiveStrategy] = useState<string | null>(null);
   const [strategyBusy, setStrategyBusy] = useState<string | null>(null);
   const [burnOpen, setBurnOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
   const lock = useCampaignLock(open);
 
   useEffect(() => {
@@ -191,6 +193,26 @@ export default function SettingsDialog() {
   };
 
 
+  // v0.2.4 — Automatic resets both the strategy and the persisted preset id to 'auto'.
+  const applyAutomatic = async () => {
+    if (lock.locked) { toast.error(lock.reason || 'Campaign running — pause it to change presets'); return; }
+    setStrategyBusy('balanced');
+    try {
+      const r = await fetch('/api/olympus/providers/gods', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ strategy: 'go-balanced' }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || ('HTTP ' + r.status));
+      setActiveStrategy('go-balanced');
+      const pr = await fetch('/api/olympus/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'set-active', id: 'auto' }) });
+      const pd = await pr.json().catch(() => ({}));
+      if (pr.ok && pd?.ok) setPresetsDoc(pd);
+      toast.success('Automatic routing active');
+      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: 'go-balanced' } })); } catch { /* non-DOM */ }
+    } catch (e: any) { toast.error(e?.message || 'Could not reset routing'); }
+    finally { setStrategyBusy(null); }
+  };
   const applyMode = async (mode: 'eco' | 'balanced' | 'burn', burnConfirmed = false) => {
     if (mode === 'burn' && !burnConfirmed) { setBurnOpen(true); return; }
     if (lock.locked) { toast.error(lock.reason || 'Campaign running — pause it to change presets'); return; }
@@ -204,6 +226,10 @@ export default function SettingsDialog() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || ('HTTP ' + r.status));
       setActiveStrategy(strategy);
+      // v0.2.4 — clicking a mode persists the selection in the presets doc so it survives reloads.
+      const pr = await fetch('/api/olympus/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'set-active', id: mode }) });
+      const pd = await pr.json().catch(() => ({}));
+      if (pr.ok && pd?.ok) setPresetsDoc(pd);
       toast.success('Routing mode active: ' + mode.toUpperCase());
       try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy } })); } catch { /* non-DOM */ }
     } catch (e: any) { toast.error(e?.message || 'Could not change the routing mode'); }
@@ -424,7 +450,7 @@ export default function SettingsDialog() {
                 <Zap size={12} className="text-olympus-gold" />
                 <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Routing presets</h3>
                 <span className={cn('ml-auto rounded px-1.5 py-0.5 text-[8px] font-mono uppercase ring-1', lock.locked ? 'bg-olympus-amber-soft/10 text-olympus-amber-soft ring-olympus-amber-soft/25' : presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'bg-olympus-green/10 text-olympus-green ring-olympus-green/20' : 'bg-olympus-gold/10 text-olympus-gold ring-olympus-gold/25')}>
-                  {lock.locked ? 'LOCKED · campaign running' : presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'AUTO (default)' : 'USER PRESET'}
+                  {lock.locked ? 'LOCKED · campaign running' : presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'AUTO (default)' : ['eco', 'balanced', 'burn'].includes(String(presetsDoc?.activePresetId)) ? String(presetsDoc.activePresetId).toUpperCase() : 'USER PRESET'}
                 </span>
               </div>
               <div className="rounded-md border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-2 text-[9px] leading-relaxed font-mono text-olympus-text-dim" data-presets-summary>
@@ -436,7 +462,7 @@ export default function SettingsDialog() {
                   { id: 'balanced' as const, label: 'BALANCED', desc: 'Moderate · stronger lanes when needed' },
                   { id: 'burn' as const, label: 'BURN', desc: 'Explicit session-only boost · guarded by caps' },
                 ]).map((mode) => {
-                  const selected = mode.id === 'eco' ? activeStrategy === 'go-eco' : mode.id === 'balanced' ? activeStrategy === 'go-balanced' : activeStrategy === 'go-ultra';
+                  const selected = presetsDoc?.activePresetId === mode.id;
                   return (
                     <button
                       key={mode.id}
@@ -467,7 +493,7 @@ export default function SettingsDialog() {
                 })}
               </div>
               <div className="space-y-1">
-                <button type="button" disabled={lock.locked} onClick={() => void presetsAction({ action: 'set-active', id: 'auto' })}
+                <button type="button" disabled={lock.locked} onClick={() => { void applyAutomatic(); }}
                   data-preset-mode="auto"
                   className={cn('w-full flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[9px] font-mono text-left disabled:opacity-50', (presetsDoc?.activePresetId || 'auto') === 'auto' ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/30' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
                   <span className={cn('h-1.5 w-1.5 rounded-full', (presetsDoc?.activePresetId || 'auto') === 'auto' ? 'bg-olympus-gold' : 'bg-olympus-text-dim')} /> Automatic (recommended)
@@ -509,6 +535,21 @@ export default function SettingsDialog() {
               )}
             </section>
 
+            {/* v0.2.4 — Builds box restored: opens the interactive Strategy Builder (models · free · providers search). */}
+            <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3 space-y-2" data-builds-box>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide flex items-center gap-1.5"><Sparkles size={12} className="text-olympus-gold" /> Builds</span>
+                <span className="ml-auto rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] font-mono uppercase text-olympus-gold ring-1 ring-olympus-gold/20">models · free · providers</span>
+              </div>
+              <p className="text-[9px] leading-relaxed font-mono text-olympus-text-dim">
+                Open the build box to search every registered model, filter free-only / tool-calling / 32k+ context, and compose a custom per-god build with optional monthly caps.
+              </p>
+              <button type="button" onClick={() => setBuilderOpen(true)} data-open-builds-box
+                className="flex items-center gap-1.5 rounded-lg border border-olympus-gold/35 bg-olympus-gold/10 px-2.5 py-1.5 text-[10px] font-mono text-olympus-gold hover:bg-olympus-gold/20">
+                <Sparkles size={11} /> Open build box
+              </button>
+            </section>
+
             {/* v0.1.68 — one coherent Brain section: measured brain + health + Compact Brain. */}
             <section className="rounded-lg border border-olympus-purple/20 bg-olympus-card/30 p-3 space-y-3" data-brain-section>
               <div className="flex items-center gap-2">
@@ -528,9 +569,10 @@ export default function SettingsDialog() {
                 benchmark recording. When enabled, each finished run is logged
                 to ~/OLYMPUS-VAULT/07_Reviews/benchmarks/dispatches.jsonl as
                 it goes idle. The Benchmarks panel shows the running totals. */}
-            <details className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-2">
-              <summary className="cursor-pointer text-[10px] font-mono text-olympus-gold">{t('settings.advancedTools', language)}</summary>
-<section>
+            <details className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3" data-advanced-tools>
+              <summary className="cursor-pointer px-0.5 py-0.5 text-[10px] font-mono font-semibold text-olympus-gold">{t('settings.advancedTools', language)}</summary>
+<div className="mt-4 space-y-4">
+<section className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/25 p-3">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide flex items-center gap-1.5">
                   <BarChart3 size={11} className="text-olympus-gold" />
@@ -607,6 +649,7 @@ export default function SettingsDialog() {
 
             <SystemHealthCard />
             <ResourceGovernorCard />
+            </div>
             </details>
 
             {/* v0.1.53 — Mission & privacy: simple local controls, encrypted at rest. */}
@@ -725,6 +768,7 @@ export default function SettingsDialog() {
         </DialogFooter>
       </DialogContent>
       <BurnConfirmDialog open={burnOpen} busy={strategyBusy === 'burn'} onCancel={() => setBurnOpen(false)} onConfirm={() => { setBurnOpen(false); void applyMode('burn', true); }} />
+      <StrategyBuilder open={builderOpen} onClose={() => setBuilderOpen(false)} onApplied={(strategy) => { setActiveStrategy(strategy); toast.success('Build applied: ' + strategy); try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy } })); } catch { /* non-DOM */ } }} />
     </Dialog>
   );
 }

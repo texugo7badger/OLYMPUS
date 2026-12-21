@@ -43,9 +43,12 @@ const store = read('src/lib/olympus-store.ts');
 const statusBar = read('src/components/olympus/status-bar.tsx');
 const consoleSrc = read('src/components/olympus/global-console.tsx');
 const page = read('src/app/page.tsx');
-check('G1: Global is pinned in the status bar (always visible) and opens the Global console',
+check('G1: Global is pinned in the status bar and has a fixed dock entry opening the fullscreen Global stage',
   /globalOpen: boolean/.test(store) && /setGlobalOpen/.test(store) && /<GlobalPinnedButton \/>/.test(statusBar)
-  && /data-global-pinned/.test(consoleSrc) && /<GlobalConsole \/>/.test(page) && /Apollo Global — pinned global lane/.test(consoleSrc));
+  && /data-global-pinned/.test(consoleSrc) && /surface === 'global'/.test(consoleSrc)
+  && /GlobalConsole embedded/.test(read('src/components/olympus/surface-stage.tsx'))
+  && /surface: 'global'/.test(read('src/components/olympus/activity-bar.tsx'))
+  && /data-global-fullscreen/.test(consoleSrc) && /Apollo Global — pinned global lane/.test(consoleSrc));
 check('G2: Global console shows projects (select/open), history, global unattended and sends orchestration prompts',
   /data-global-console/.test(consoleSrc) && /data-global-projects/.test(consoleSrc) && /data-global-project=/.test(consoleSrc)
   && /\/api\/olympus\/global\/chat/.test(consoleSrc) && /setUnattendedEnabled\(v\)/.test(consoleSrc) && /data-global-send/.test(consoleSrc));

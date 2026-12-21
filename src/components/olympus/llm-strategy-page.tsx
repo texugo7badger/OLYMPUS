@@ -10,6 +10,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import StrategyBuilder from './strategy-builder';
 import { Compass, Zap, Shield, Flame, Layers, Plus, Check, RefreshCw, Loader2, Pin } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage, t } from '@/lib/i18n';
@@ -27,6 +28,7 @@ export default function LLMStrategyPage() {
   const [auth, setAuth] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [name, setName] = useState('');
   const [base, setBase] = useState('A');
   const [strategy, setStrategy] = useState('go-eco');
@@ -127,6 +129,7 @@ export default function LLMStrategyPage() {
             <Layers size={13} className="text-olympus-gold" />
             <h2 className="text-[12px] font-semibold text-olympus-text">Builds</h2>
             <span className="text-[9px] font-mono text-olympus-text-dim">clean + A/B/C/D + E/F/G · {builds?.subscriptions?.join(', ') || 'detecting subscriptions…'}</span>
+            <button type="button" onClick={() => setBuilderOpen(true)} data-open-builds-box className="flex items-center gap-1 rounded border border-olympus-gold/35 bg-olympus-gold/10 px-2 py-1 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/20"><Layers size={10} /> open build box</button>
             <button type="button" onClick={() => setFormOpen((v) => !v)} className="ml-auto flex items-center gap-1 rounded border border-olympus-gold/25 px-2 py-1 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/10"><Plus size={10} /> new build</button>
           </div>
           {formOpen && (
@@ -172,6 +175,7 @@ export default function LLMStrategyPage() {
           </section>
         </div>
       </div>
+      <StrategyBuilder open={builderOpen} onClose={() => setBuilderOpen(false)} onApplied={(strategy) => { toast.success('Build applied: ' + strategy); try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy } })); } catch { /* non-DOM */ } }} />
     </div>
   );
 }

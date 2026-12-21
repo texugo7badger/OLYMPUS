@@ -12,11 +12,20 @@
 import { resolvePalette } from '@/lib/theme';
 import { useTheme } from '@/lib/theme-store';
 
-export default function ThemedLogo({ iconId, size = 20 }: { iconId: string; size?: number }) {
+export default function ThemedLogo({ iconId, size = 20 }: { iconId?: string; size?: number }) {
   const [theme] = useTheme();
-  const c = resolvePalette(theme);
-  const common = { width: size, height: size, viewBox: '0 0 128 128', role: 'img' as const, 'aria-label': 'OLYMPUS' };
-  if (iconId === 'peak') {
+  // CSS variables repaint instantly when the theme changes (even before React);
+  // resolvePalette supplies the fallback values for the current theme.
+  const palette = resolvePalette(theme);
+  const c = {
+    gold: `var(--olympus-gold, ${palette.gold})`,
+    purple: `var(--olympus-purple, ${palette.purple})`,
+    cyan: `var(--olympus-cyan, ${palette.cyan})`,
+    green: `var(--olympus-green, ${palette.green})`,
+  };
+  const activeIcon = iconId || theme.iconId || 'classic';
+  const common = { width: size, height: size, viewBox: '0 0 128 128', role: 'img' as const, 'aria-label': 'OLYMPUS', 'data-themed-logo': activeIcon };
+  if (activeIcon === 'peak') {
     return (
       <svg {...common}>
         <circle cx="64" cy="64" r="52" fill="none" stroke={c.gold} strokeWidth="1.4" opacity=".35" />
@@ -25,7 +34,7 @@ export default function ThemedLogo({ iconId, size = 20 }: { iconId: string; size
       </svg>
     );
   }
-  if (iconId === 'orbit') {
+  if (activeIcon === 'orbit') {
     return (
       <svg {...common}>
         <g fill="none" stroke={c.gold}>
@@ -40,7 +49,7 @@ export default function ThemedLogo({ iconId, size = 20 }: { iconId: string; size
       </svg>
     );
   }
-  if (iconId === 'monogram') {
+  if (activeIcon === 'monogram') {
     return (
       <svg {...common}>
         <circle cx="64" cy="64" r="50" fill="none" stroke={c.gold} strokeWidth="2" opacity=".55" />

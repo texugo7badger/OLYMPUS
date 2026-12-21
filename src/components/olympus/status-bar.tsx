@@ -7,7 +7,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useOlympus } from '@/lib/olympus-store';
 import {
- Wifi, WifiOff, Key,
+ Wifi, WifiOff,
  Minus, Square, X, Copy,
  Sparkles, BookOpen, RefreshCw, Mic, Smartphone, Gem, Ellipsis,
 } from 'lucide-react';
@@ -34,7 +34,6 @@ class StudioBoundary extends Component<{ children: ReactNode; onClose: () => voi
 }
 
 const ProjectSwitcher = dynamic(() => import('./project-switcher'), { ssr: false });
-const ApiConfigDialog = dynamic(() => import('./api-config-dialog'), { ssr: false });
 const SupportButton = dynamic(() => import('./support-button'), { ssr: false });
 const MobilePairDialog = dynamic(() => import('./mobile-pair-dialog'), { ssr: false });
 import { cn } from '@/lib/utils';
@@ -47,6 +46,7 @@ import FollowAgent from './follow-agent';
 import ImmersivePanel from './immersive-panel';
 import StatusCostChip from './status-cost-chip';
 import { useLanguage, t } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme-store';
 
 
 
@@ -80,14 +80,13 @@ function shouldShowCustomWindowControls(): boolean {
 
 export default function StatusBar() {
   const language = useLanguage();
+  const [theme] = useTheme();
   const router = useRouter();
   const sseConnected = useOlympus(s => s.sseConnected);
   const eventsCount = useOlympus(s => s.events.length);
   const [studio, setStudio] = useState(false);
   const [mobilePair, setMobilePair] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [apiConfigOpen, setApiConfigOpen] = useState(false);
-  const [apiConfigsCount, setApiConfigsCount] = useState(0);
   const [winWidth, setWinWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1920);
   const [isMaximized, setIsMaximized] = useState(false);
   const [isElectron, setIsElectron] = useState(false);
@@ -107,12 +106,6 @@ export default function StatusBar() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  useEffect(() => {
-    fetch('/api/olympus/api-configs', { cache: 'no-store' }).then(r => r.json()).then(d => {
-      setApiConfigsCount(Object.values(d.configs || {}).filter(Boolean).length);
-    }).catch(() => {});
-  }, [apiConfigOpen]);
-
   const hideProject = winWidth < 900;
   const hideVersion = winWidth < 1100;
   const hideSseText = winWidth < 1240;
@@ -130,7 +123,7 @@ export default function StatusBar() {
     >
       <div className="flex flex-1 items-center gap-3 min-w-0" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
         <div className="flex items-center gap-1.5 text-olympus-gold font-semibold shrink-0">
-          <ThemedLogo iconId="classic" size={20} />
+          <ThemedLogo iconId={theme.iconId} size={20} />
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
@@ -218,18 +211,6 @@ export default function StatusBar() {
             {hideSseText ? 'SSE' : t(sseConnected ? 'status.sseLive' : 'status.sseOffline', language)} · {eventsCount}
           </span>
         </div>
-        <div className="w-px h-3 bg-olympus-gold/15" />
-        <button
-          onClick={() => setApiConfigOpen(true)}
-          aria-label={`Configure API keys — ${apiConfigsCount} configured`}
-          className="flex items-center gap-1.5 px-2 py-0.5 rounded hover:bg-olympus-gold/10 transition-colors"
-        >
-          <Key size={11} className={apiConfigsCount > 0 ? 'text-olympus-green' : 'text-olympus-gold'} />
-          <span className={cn('text-[10px]', apiConfigsCount > 0 ? 'text-olympus-green' : 'text-olympus-gold')}>
-            {hideApiText ? '' : `${apiConfigsCount} ${t('status.apis', language)}`}
-          </span>
-        </button>
-        <ApiConfigDialog open={apiConfigOpen} onClose={() => setApiConfigOpen(false)} />
         <div className="w-px h-3 bg-olympus-gold/15" />
         <SupportButton />
 

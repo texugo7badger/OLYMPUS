@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   const now = new Date().toISOString();
   if (action === 'set-active') {
     const id = String(body?.id || 'auto');
-    if (id !== 'auto' && !doc.presets.some((p) => p.id === id)) {
+    if (id !== 'auto' && !(PRESET_MODES as readonly string[]).includes(id) && !doc.presets.some((p) => p.id === id)) {
       return NextResponse.json({ ok: false, error: 'preset not found' }, { status: 404, headers: NO_CACHE_HEADERS });
     }
     doc.activePresetId = id;

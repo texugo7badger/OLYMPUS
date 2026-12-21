@@ -89,7 +89,7 @@ export function normalizeUserPresets(input: unknown): UserPresetsDoc {
       });
     }
   }
-  const active = typeof raw.activePresetId === 'string' && (raw.activePresetId === 'auto' || presets.some((p) => p.id === raw.activePresetId))
+  const active = typeof raw.activePresetId === 'string' && (raw.activePresetId === 'auto' || (PRESET_MODES as readonly string[]).includes(raw.activePresetId) || presets.some((p) => p.id === raw.activePresetId))
     ? raw.activePresetId : 'auto';
   return { schema: USER_PRESETS_SCHEMA, activePresetId: active, modeNotes, presets };
 }
@@ -118,8 +118,13 @@ export function writeUserPresets(doc: unknown, home = presetsHome()): { ok: bool
 
 /** Models active for a preset, or null when automatic routing is selected. */
 export function activePresetModels(doc: UserPresetsDoc): Record<string, string> | null {
-  if (doc.activePresetId === 'auto') return null;
+  if (doc.activePresetId === 'auto' || (PRESET_MODES as readonly string[]).includes(doc.activePresetId)) return null;
   return doc.presets.find((p) => p.id === doc.activePresetId)?.models ?? null;
+}
+
+/** Built-in mode id ('eco' | 'balanced' | 'burn') when a mode preset is selected, else null. */
+export function activePresetMode(doc: UserPresetsDoc): PresetMode | null {
+  return (PRESET_MODES as readonly string[]).includes(doc.activePresetId) ? (doc.activePresetId as PresetMode) : null;
 }
 
 /** The model a user preset pins for one god, or null when automatic is active. */

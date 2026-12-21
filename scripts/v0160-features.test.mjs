@@ -146,10 +146,11 @@ check('K5: status cost chip opens the Cost surface and shows no strategy label',
 
 // ── A — automatic settings + lean Market ────────────────────────────────────
 const settings = read('src/components/olympus/settings-dialog.tsx');
-check('A1: Settings drops strategy presets, per-god model grid, budget/project limit and Strategy Builder',
-  !/STRATEGY_MODELS|perGodModel|Per-God|LLM Strategy|settings\.budgetTitle|StrategyBuilder|setBuilderOpen|budget-guard|spend-guard|startStrategyTrial/.test(settings)
+check('A1: Settings keeps automatic routing default, drops the old per-god grid/budget wall and restores the Builds box (v0.2.4)',
+  !/STRATEGY_MODELS|perGodModel|Per-God|settings\.budgetTitle|budget-guard|spend-guard|startStrategyTrial/.test(settings)
+  && /data-builds-box/.test(settings) && /setBuilderOpen/.test(settings) && /<StrategyBuilder/.test(settings)
   && /settings\.autoTitle/.test(settings) && /settings\.autoBody/.test(settings) && /data-auto-routing/.test(settings),
-  'manual preset controls remain in Settings');
+  'automatic routing or Builds box drifted');
 check('A2: Settings keeps Mission & privacy, Appearance, presets, Brain and the collapsed Advanced cards',
   /data-mission-settings/.test(settings) && /settings\.appearance/.test(settings) && /data-presets-section/.test(settings) && /data-brain-section/.test(settings) && /SystemHealthCard/.test(settings) && /BrainV2Card/.test(settings) && /ResourceGovernorCard/.test(settings),
   'required settings sections missing');

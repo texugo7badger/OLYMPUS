@@ -530,3 +530,21 @@
 @media (prefers-reduced-motion: reduce) {
   .olympus-center-mark, .olympus-center-ring, .olympus-center-orbit { animation: none !important; }
 }
+
+/* v0.2.4 — AnimatedMark: the existing orbit SVG rings spin visibly (theme-aware). */
+@keyframes olympus-ring-a { 0% { transform: rotate(-24deg); } 100% { transform: rotate(336deg); } }
+@keyframes olympus-ring-b { 0% { transform: rotate(38deg); } 100% { transform: rotate(398deg); } }
+.oly-ring-a { transform-box: fill-box; transform-origin: center; animation: olympus-ring-a 16s linear infinite; }
+.oly-ring-b { transform-box: fill-box; transform-origin: center; animation: olympus-ring-b 24s linear infinite reverse; }
+.oly-dot-a { animation: olympus-logo-breathe 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+[data-motion="stable"] .oly-ring-a,
+[data-motion="stable"] .oly-ring-b,
+[data-motion="stable"] .oly-dot-a { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .oly-ring-a, .oly-ring-b, .oly-dot-a { animation: none !important; }
+}
+
+/* v0.2.4 — movable live-status HUD: drag the header anywhere on the PC; buttons stay clickable. */
+[data-hud="1"] header { -webkit-app-region: drag; cursor: grab; }
+[data-hud="1"] header:active { cursor: grabbing; }
+[data-hud="1"] header button, [data-hud="1"] header a, [data-hud="1"] header select, [data-hud="1"] header input { -webkit-app-region: no-drag; cursor: pointer; }

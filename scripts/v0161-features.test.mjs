@@ -80,7 +80,7 @@ check('KO6: landing carries Korean with full key parity',
   `${Object.keys(landingKo || {}).length}/${Object.keys(landingEn).length}`);
 const readmeKo = read('README.ko.md');
 check('KO7: README.ko.md exists with the full section set and version stamp',
-  /OLYMPUS v0\.1\.\d+ · README\.ko\.md/.test(readmeKo) && (readmeKo.match(/^## /gm) || []).length === (read('README.md').match(/^## /gm) || []).length
+  /OLYMPUS v0\.\d+\.\d+ · README\.ko\.md/.test(readmeKo) && (readmeKo.match(/^## /gm) || []).length === (read('README.md').match(/^## /gm) || []).length
   && readmeKo.includes('public/diagrams/core-flow-en.svg'));
 check('KO8: Android setup, labels and languages diagram carry Korean',
   /ko:\s*\{/.test(read('android/assets/setup.html')) && /<option value="ko">한국어<\/option>/.test(read('android/assets/setup.html'))

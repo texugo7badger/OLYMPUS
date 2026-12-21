@@ -46,7 +46,6 @@ const OPENCODE_RUN_STATE = join(ROOT, '.opencode', 'package.json');
 /** The suites that read environment state beyond the repo, with the
  *  DECLARED reason a fresh clone would see as a named skip. */
 const ENV_DEPENDENT = new Map([
-  ['generation-contract.test.mjs', `needs ${BENCH_DIR} (the F2 sandbox driver: madruga-2/driver.mjs — the bench generator) + reads REAL vault state (the LIVE-VS-VAULT surface — N29 class; green on the user's box by design)`],
   ['parallel-pantheon.test.mjs', 'reads REAL vault state (the LIVE-VS-VAULT surface — N29 class; green on the user\'s box by design)'],
 ]);
 

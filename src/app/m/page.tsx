@@ -24,12 +24,13 @@ import {
   MousePointerClick, Radio, RefreshCw, Settings2, Smartphone, Sparkles, Square, SquareTerminal, Volume2, X, MonitorUp,
 } from 'lucide-react';
 import PlasmaRing from '@/components/olympus/plasma-ring';
+import AnimatedMark from '@/components/olympus/animated-mark';
 import TaskSheetModal from '@/components/olympus/task-sheet-modal';
 import SubscriptionLimits from '@/components/olympus/subscription-limits';
 import MobileParthenon from '@/components/olympus/mobile-parthenon';
 import MobileTerminalSheet from '@/components/olympus/mobile-terminal-sheet';
 import PreviewSurface from '@/components/olympus/preview-surface';
-import { THEME_PRESETS, applyTheme, normalizeThemeState, resolvePalette, type ThemeState } from '@/lib/theme';
+import { THEME_PRESETS, applyTheme, normalizeThemeState, resolvePalette, themedFaviconSvg, type ThemeState } from '@/lib/theme';
 import { getPerformanceMode, setPerformanceMode } from '@/lib/performance-mode';
 import { LANGUAGES, godName, setLanguage, t, useLanguage, type Language } from '@/lib/i18n';
 import { speakAs, unlockVoice } from '@/lib/voice';
@@ -280,6 +281,21 @@ export default function MobileCompanion() {
   const palette = useMemo(() => resolvePalette(normalizeThemeState(theme)), [theme]);
   const tint = godTintHex(palette, god);
 
+  // v0.2.4 — the mobile tab/PWA favicon follows the active theme (violet, ...).
+  useEffect(() => {
+    if (!theme) return;
+    try {
+      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.type = 'image/svg+xml';
+      link.href = 'data:image/svg+xml,' + encodeURIComponent(themedFaviconSvg(normalizeThemeState(theme)));
+    } catch { /* no head */ }
+  }, [theme]);
+
   const pullTheme = useCallback(async () => {
     try {
       const r = await mobileFetch('/api/olympus/theme', { cache: 'no-store' });
@@ -320,6 +336,16 @@ export default function MobileCompanion() {
       setError(e?.message || t('m.connectionFailed', language));
     }
   }, [token, headers, language]);
+
+  useEffect(() => {
+    void pullTheme();
+    const onVis = () => { if (document.visibilityState === 'visible') void pullTheme(); };
+    document.addEventListener('visibilitychange', onVis);
+    const themeTimer = setInterval(() => {
+      if (document.visibilityState !== 'hidden') void pullTheme();
+    }, 15_000);
+    return () => { document.removeEventListener('visibilitychange', onVis); clearInterval(themeTimer); };
+  }, [pullTheme]);
 
   useEffect(() => {
     if (!token) return;
@@ -662,7 +688,9 @@ export default function MobileCompanion() {
       <main onPointerDownCapture={unlockVoice} className="relative flex min-h-dvh flex-col items-center justify-center bg-olympus-bg px-6 py-10 text-olympus-text">
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-olympus-gold/40 text-xl font-semibold tracking-[0.2em] text-olympus-gold">O</div>
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center" data-mobile-logo>
+              <AnimatedMark size={64} />
+            </div>
             <h1 className="text-xl font-semibold tracking-[0.18em]">OLYMPUS</h1>
             <p className="mt-2 text-xs leading-relaxed text-olympus-text-dim">{t('m.connectHint', language)}</p>
           </div>
@@ -696,7 +724,7 @@ export default function MobileCompanion() {
       <header className="relative z-10 flex items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-1">
         <span className="h-2 w-2 shrink-0 rounded-full bg-olympus-green shadow-[0_0_8px_var(--olympus-green)]" />
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] font-semibold tracking-[0.22em]">OLYMPUS</div>
+          <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.22em]"><AnimatedMark size={18} /> <span>OLYMPUS</span></div>
           <div className="truncate text-[10px] text-olympus-text-dim">{active || t('m.noProject', language)} · {campaignLabel}</div>
         </div>
         <Link href="/m/widget" aria-label={t('m.openWidget', language)} className="flex h-11 w-11 items-center justify-center rounded-full border border-olympus-gold/20 text-olympus-gold">
@@ -776,6 +804,7 @@ export default function MobileCompanion() {
             onPointerUp={(e) => { e.preventDefault(); hold.stop(false); }}
             onPointerCancel={() => hold.stop(true)}
             onContextMenu={(e) => e.preventDefault()}
+            data-mobile-ring
             aria-label={t('m.holdToTalk', language)}
             aria-pressed={hold.recording}
             className="flex h-28 w-28 select-none items-center justify-center rounded-full border"
@@ -804,7 +833,7 @@ export default function MobileCompanion() {
           </p>
         )}
         {isApk && (
-        <div className="mt-1 flex w-full max-w-lg gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        <div data-mobile-god-row className="mt-1 flex w-full max-w-lg gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {GOD_IDS.map((g) => {
             const gt = godTintHex(palette, g);
             const on = g === god;
@@ -825,7 +854,7 @@ export default function MobileCompanion() {
         </div>
         )}
 
-        <p className="text-[9px] font-mono text-olympus-text-dim">
+        <p data-mobile-campaign-state className="text-[9px] font-mono text-olympus-text-dim">
           {total > 0 ? `${pct}% · ${completed}/${total} ${t('m.hops', language)}` : campaignLabel}
           {run?.hops?.parked?.hopId ? ` · ${t('m.parkedAt', language)} ${run.hops.parked.hopId}` : ''}
         </p>

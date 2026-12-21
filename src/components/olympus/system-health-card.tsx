@@ -53,7 +53,7 @@ export default function SystemHealthCard() {
   const battery = hygiene?.battery;
 
   return (
-    <section>
+    <section className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/25 p-3">
       <div className="flex items-center gap-1.5 mb-2">
         <Activity size={11} className="text-olympus-gold" />
         <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">{t('settings.systemRelease', language)}</h3>

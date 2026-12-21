@@ -188,7 +188,7 @@ export default function ApiConfigDialog({ open, onClose }: { open: boolean; onCl
 
         {/* Info banner */}
         <div className="px-5 py-2 bg-olympus-gold/5 border-b border-olympus-gold/10 text-[10px] font-mono text-olympus-text-dim leading-relaxed">
-          Keys are saved in <code style={{ color: GOD_COLOR }}>.env</code> — only MCPs that need them receive the APIs.
+          Keys are stored locally in <code style={{ color: GOD_COLOR }}>~/.olympus/api-configs.json</code> (0600) — only the MCPs/Atelier lanes that need them receive the values. Provider keys live in OpenCode's own auth store.
         </div>
 
         {/* Section tabs — MCP keys + the Atelier semantic key (GO plan API key configured in OpenCode) */}

@@ -16,8 +16,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Coins, Download, Gauge, Maximize2, Minimize2, Palette, Radio, RefreshCw, Send, Smartphone, Zap } from 'lucide-react';
-import { applyTheme, normalizeThemeState, resolvePalette, THEME_PRESETS, type ThemeState } from '@/lib/theme';
+import { Bell, Coins, Download, Gauge, GripVertical, Maximize2, Minimize2, Palette, Radio, RefreshCw, Send, Smartphone, Zap } from 'lucide-react';
+import AnimatedMark from '@/components/olympus/animated-mark';
+import { applyTheme, normalizeThemeState, resolvePalette, themedFaviconSvg, THEME_PRESETS, type ThemeState } from '@/lib/theme';
 import { mobileFetch } from '@/lib/mobile-fetch';
 import { useMobilePwa } from '@/lib/use-mobile-pwa';
 import { useLanguage, t } from '@/lib/i18n';
@@ -151,6 +152,12 @@ export default function LiveWidgetPage() {
   useEffect(() => {
     if (!theme) return;
     try { applyTheme(theme, document.documentElement); } catch { /* non-DOM */ }
+    try {
+      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+      if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+      link.type = 'image/svg+xml';
+      link.href = 'data:image/svg+xml,' + encodeURIComponent(themedFaviconSvg(normalizeThemeState(theme)));
+    } catch { /* no head */ }
   }, [theme]);
 
   const headers = useMemo<Record<string, string>>(() => {
@@ -326,8 +333,9 @@ export default function LiveWidgetPage() {
 
   if (compact) {
     return (
-      <main className="mx-auto flex h-dvh w-full flex-col gap-1.5 p-2.5" style={{ background: palette.bg, color: palette.text }}>
-        <header className="flex items-center gap-1.5">
+      <main data-hud={hudMode ? '1' : undefined} className="mx-auto flex h-dvh w-full flex-col gap-1.5 p-2.5" style={{ background: palette.bg, color: palette.text }}>
+        <header className="flex items-center gap-1.5" onDoubleClick={() => { if (hudMode) toggleCompact(); }}>
+          {hudMode && <span aria-label="Drag to move" data-tip="Drag anywhere on the PC · double-click to expand/minimize" className="shrink-0 opacity-60" style={{ color: palette.gold }}><GripVertical size={11} /></span>}
           <span className="text-[10px] font-semibold tracking-[0.24em]" style={{ color: palette.gold }}>OLYMPUS</span>
           <span className="text-[8px] font-mono uppercase" style={{ color: state === 'running' ? palette.green : palette.gold }}>{state}</span>
           <span className="ml-auto text-[8px] font-mono" style={dim}>{updatedAt || '—'}</span>
@@ -353,8 +361,10 @@ export default function LiveWidgetPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]" style={{ background: palette.bg, color: palette.text }}>
-      <header className="flex items-center gap-2">
+    <main data-hud={hudMode ? '1' : undefined} className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-3 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]" style={{ background: palette.bg, color: palette.text }}>
+      <header className="flex items-center gap-2" onDoubleClick={() => { if (hudMode) toggleCompact(); }}>
+        {hudMode && <span aria-label="Drag to move" data-tip="Drag anywhere on the PC · double-click to expand/minimize" className="shrink-0 opacity-60" style={{ color: palette.gold }}><GripVertical size={12} /></span>}
+        <AnimatedMark size={18} />
         <span className="text-[12px] font-semibold tracking-[0.28em]" style={{ color: palette.gold }}>OLYMPUS</span>
         <span className="flex items-center gap-1 text-[9px] font-mono uppercase" style={{ color: palette.green }}>
           <Radio size={9} className={busy ? 'animate-pulse' : ''} /> live

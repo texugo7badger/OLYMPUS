@@ -1,16 +1,11 @@
 /**
- * global-tooltip.tsx — ONE portal tooltip for every `data-tip` (v0.0.24).
+ * global-tooltip.tsx — ONE portal tooltip for every `data-tip` (v0.0.24; v0.2.4).
  *
- * THE SPECIMEN: the old global rule rendered `[data-tip]::after` with
- * `position:absolute; left:50%; max-width:256px` INSIDE an 8px-wide health
- * dot. An absolutely positioned box shrink-to-fits its containing block, so
- * every character wrapped onto its own line — the vertical "timeout after
- * 5000ms" the user saw on every MCP dot and god card.
- *
- * The fix is not another width override: a pseudo-element cannot escape a
- * scroll container, an overflow-hidden card, or a tiny positioned parent.
- * This component renders ONE tooltip into <body> with `position: fixed`,
- * delegated listeners, edge detection, and horizontal wrapping.
+ * Renders ONE tooltip into <body> with `position: fixed`, delegated listeners,
+ * edge detection, horizontal wrapping and **actual-size clamping** so narrow
+ * tooltips on the left dock sit next to their icon instead of being pushed
+ * to the center of the screen (the old clamp assumed MAX_W for every tip).
+ * Themed with the active theme's CSS variables; 16px gap from the target.
  *
  * Contract:
  *   - any element with `data-tip="text"` gets a tooltip;
@@ -26,49 +21,46 @@
 import { useEffect, useRef, useState } from 'react';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
+type Rect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 
 interface TipState {
   text: string;
   side: Side;
+  rect: Rect;
   x: number;
   y: number;
+  arrow: number;
   visible: boolean;
+  placed: boolean;
 }
 
 const DELAY_MS = 400;
-const GAP = 16; // v0.2.1 — keep tips clear of icons and tiny hit areas
+const GAP = 16;
 const MAX_W = 320;
+const EDGE = 8;
 
-function place(rect: DOMRect, preferred: Side): { side: Side; x: number; y: number } {
+function place(rect: Rect, preferred: Side, w: number, h: number): { side: Side; x: number; y: number; arrow: number } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   let side = preferred;
 
-  // Vertical flip.
-  if (side === 'top' && rect.top < 56) side = 'bottom';
-  else if (side === 'bottom' && vh - rect.bottom < 56) side = 'top';
+  if (side === 'top' && rect.top - GAP - h < EDGE) side = 'bottom';
+  else if (side === 'bottom' && rect.bottom + GAP + h > vh - EDGE) side = 'top';
+  else if (side === 'left' && rect.left - GAP - w < EDGE) side = 'right';
+  else if (side === 'right' && rect.right + GAP + w > vw - EDGE) side = 'left';
 
-  let x = rect.left + rect.width / 2;
-  let y = side === 'bottom' ? rect.bottom + GAP : rect.top - GAP;
-
-  // Horizontal flip for left/right.
-  if (side === 'left' && rect.left < MAX_W + GAP) side = 'right';
-  else if (side === 'right' && vw - rect.right < MAX_W + GAP) side = 'left';
-
-  if (side === 'left') {
-    x = rect.left - GAP;
-    y = rect.top + rect.height / 2;
-  } else if (side === 'right') {
-    x = rect.right + GAP;
-    y = rect.top + rect.height / 2;
-  } else {
-    // Clamp a centered top/bottom tip into the viewport.
-    const half = MAX_W / 2;
-    if (x - half < GAP) x = half + GAP;
-    else if (x + half > vw - GAP) x = vw - half - GAP;
+  if (side === 'left' || side === 'right') {
+    const anchorY = rect.top + rect.height / 2;
+    const x = side === 'left' ? rect.left - GAP : rect.right + GAP;
+    const half = h / 2;
+    const y = Math.min(Math.max(anchorY, half + EDGE), vh - half - EDGE);
+    return { side, x, y, arrow: Math.max(6, Math.min(h - 6, anchorY - (y - half))) };
   }
-
-  return { side, x, y };
+  const anchorX = rect.left + rect.width / 2;
+  const y = side === 'top' ? rect.top - GAP : rect.bottom + GAP;
+  const half = w / 2;
+  const x = Math.min(Math.max(anchorX, half + EDGE), vw - half - EDGE);
+  return { side, x, y, arrow: Math.max(6, Math.min(w - 6, anchorX - (x - half))) };
 }
 
 function transformFor(side: Side): string {
@@ -82,6 +74,18 @@ export default function GlobalTooltip() {
   const [tip, setTip] = useState<TipState | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const targetRef = useRef<Element | null>(null);
+  const tipRef = useRef<HTMLDivElement | null>(null);
+
+  // Measure the real tooltip box, then clamp it against the viewport edges.
+  useEffect(() => {
+    if (!tip || tip.placed) return;
+    const el = tipRef.current;
+    if (!el) return;
+    const w = el.offsetWidth || 160;
+    const h = el.offsetHeight || 32;
+    const next = place(tip.rect, tip.side, w, h);
+    setTip((cur) => (cur ? { ...cur, ...next, placed: true, visible: true } : cur));
+  }, [tip]);
 
   useEffect(() => {
     const clearTimer = () => {
@@ -108,12 +112,11 @@ export default function GlobalTooltip() {
       const preferred = (target.getAttribute('data-tip-side') as Side | null) || 'top';
 
       timerRef.current = setTimeout(() => {
-        // The target may have left the DOM while the delay ran.
         if (!target.isConnected) return;
-        const rect = target.getBoundingClientRect();
-        if (rect.width === 0 && rect.height === 0) return;
-        const { side, x, y } = place(rect, preferred);
-        setTip({ text, side, x, y, visible: true });
+        const r = target.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) return;
+        const rect: Rect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        setTip({ text, side: preferred, rect, x: -9999, y: -9999, arrow: 16, visible: false, placed: false });
       }, DELAY_MS);
     };
 
@@ -146,9 +149,17 @@ export default function GlobalTooltip() {
   }, []);
 
   if (!tip) return null;
+  const arrowStyle: React.CSSProperties = tip.side === 'top'
+    ? { left: tip.arrow - 4, bottom: -5, borderTop: 'none', borderInlineStart: 'none' }
+    : tip.side === 'bottom'
+      ? { left: tip.arrow - 4, top: -5, borderBottom: 'none', borderInlineEnd: 'none' }
+      : tip.side === 'left'
+        ? { top: tip.arrow - 4, right: -5, borderBottom: 'none', borderInlineStart: 'none' }
+        : { top: tip.arrow - 4, left: -5, borderTop: 'none', borderInlineEnd: 'none' };
 
   return (
     <div
+      ref={tipRef}
       aria-hidden="true"
       className="olympus-tooltip fixed z-[300] pointer-events-none rounded-lg px-3 py-2 text-[10px] font-mono shadow-2xl"
       data-tooltip-side={tip.side}
@@ -190,10 +201,7 @@ export default function GlobalTooltip() {
           background: 'var(--olympus-panel, #111622)',
           border: '1px solid color-mix(in oklab, var(--olympus-gold, #D4A574) 48%, transparent)',
           transform: 'rotate(45deg)',
-          ...(tip.side === 'top' ? { left: 'calc(50% - 4px)', bottom: -5, borderTop: 'none', borderInlineStart: 'none' }
-            : tip.side === 'bottom' ? { left: 'calc(50% - 4px)', top: -5, borderBottom: 'none', borderInlineEnd: 'none' }
-            : tip.side === 'left' ? { right: -5, top: 'calc(50% - 4px)', borderBottom: 'none', borderInlineStart: 'none' }
-            : { left: -5, top: 'calc(50% - 4px)', borderTop: 'none', borderInlineEnd: 'none' }),
+          ...arrowStyle,
         }}
       />
       {tip.text}

@@ -24,6 +24,16 @@ import type { LogHop, LogWalk, LogsPayload } from '@/lib/logs-index';
 
 type Tab = 'overview' | 'hops' | 'walks' | 'issues' | 'models' | 'economy';
 
+// v0.2.4 (#374) — hop class derived from the existing LogHop fields (no API change).
+export type HopClass = 'verification' | 'script' | 'llm' | 'parked';
+export function hopClassOf(h: Pick<LogHop, 'hop' | 'status' | 'checks' | 'promptExcerpt' | 'errorClass' | 'failureClass'>): HopClass {
+  if (h.status.startsWith('parked')) return 'parked';
+  if (/^(qa|gate|design-gate)[-_]/i.test(String(h.hop || ''))
+    || ((h.checks?.length ?? 0) >= 3 && /(HARD GATE|CHECKS:|Overall:\s*PASS|PASS\s*\/\s*FAIL)/i.test(String(h.promptExcerpt || '')))) return 'verification';
+  if (/Run the deterministic script:/i.test(String(h.promptExcerpt || '')) || h.failureClass === 'script' || /^script/i.test(String(h.errorClass || ''))) return 'script';
+  return 'llm';
+}
+
 // v0.1.6 — six runtime tabs, not twelve. Boot health belongs to
 // Settings → System; Hygiene is a release gate (Settings → About), not a
 // runtime log; Portfolio lives in Projects; Plan is part of Campaigns;
@@ -125,6 +135,7 @@ export default function LogsDashboard({ project = null }: { project?: string | n
   const [selectedWalk, setSelectedWalk] = useState<LogWalk | null>(null);
   const [visible, setVisible] = useState(120);
   const [hopStatus, setHopStatus] = useState<'all' | 'completed' | 'parked' | 'running'>('all');
+  const [hopClass, setHopClass] = useState<'all' | HopClass>('all');
   const [copied, setCopied] = useState(false);
   // v0.1.22 — SSE invalidation: the hops stream says "something changed";
   // the dashboard coalesces one refetch per ~1s. The 30s poll is the fallback.
@@ -195,10 +206,11 @@ export default function LogsDashboard({ project = null }: { project?: string | n
       if (hopStatus === 'parked' && !h.status.startsWith('parked')) return false;
       if (hopStatus === 'completed' && !h.status.startsWith('completed') && h.status !== 'done') return false;
       if (hopStatus === 'running' && !(h.status.startsWith('running') || h.status.startsWith('waiting'))) return false;
+      if (hopClass !== 'all' && hopClassOf(h) !== hopClass) return false;
       if (!q) return true;
       return `${h.hop} ${h.god} ${h.model} ${h.status} ${h.failureClass ?? ''} ${h.error ?? ''} ${h.slug}`.toLowerCase().includes(q);
     });
-  }, [data, lane, query, hopStatus]);
+  }, [data, lane, query, hopStatus, hopClass]);
   const hopCounts = useMemo(() => {
     const rows = (data?.hops ?? []).filter((h) => !lane || h.slug === lane);
     return {
@@ -207,6 +219,13 @@ export default function LogsDashboard({ project = null }: { project?: string | n
       parked: rows.filter((h) => h.status.startsWith('parked')).length,
       running: rows.filter((h) => h.status.startsWith('running') || h.status.startsWith('waiting')).length,
     };
+  }, [data, lane]);
+
+  const hopClassCounts = useMemo(() => {
+    const rows = (data?.hops ?? []).filter((h) => !lane || h.slug === lane);
+    const counts: Record<'all' | HopClass, number> = { all: rows.length, verification: 0, script: 0, llm: 0, parked: 0 };
+    for (const h of rows) counts[hopClassOf(h)]++;
+    return counts;
   }, [data, lane]);
 
   const walks = useMemo(() => (data?.walks ?? []).filter((w) => !lane || w.slug === lane), [data, lane]);
@@ -414,13 +433,23 @@ export default function LogsDashboard({ project = null }: { project?: string | n
               </div>
               <span className="text-[10px] font-mono text-olympus-text-dim">{t('logs.clickDetail', language)}</span>
             </div>
+            <div className="mb-3 flex flex-wrap items-center gap-1" role="group" aria-label="Filter hops by class" data-logs-class-filter>
+              <span className="me-1 text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">class</span>
+              {(['all', 'verification', 'script', 'llm', 'parked'] as const).map((k) => (
+                <button key={k} type="button" data-hop-class={k} onClick={() => { setHopClass(k); setVisible(120); }} aria-pressed={hopClass === k}
+                  className={cn('rounded-md border px-1.5 py-0.5 text-[9px] font-mono capitalize transition-colors',
+                    hopClass === k ? 'border-olympus-gold/40 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
+                  {k} <span className="tabular-nums opacity-70">{hopClassCounts[k]}</span>
+                </button>
+              ))}
+            </div>
             <HopsTable rows={hops.slice(0, visible)} onPick={setSelectedHop} />
             {hops.length > visible && (
               <button onClick={() => setVisible((n) => n + 120)} className="mt-3 w-full rounded-md border border-olympus-gold/15 py-2 text-[11px] font-mono text-olympus-text-dim hover:text-olympus-gold">
                 {t('logs.showMore', language, { n: hops.length - visible })}
               </button>
             )}
-            {!hops.length && <Empty text={t('logs.noneFound', language)} />}
+            {!hops.length && <Empty text={(data?.hops ?? []).length > 0 ? 'No hops match the current filters.' : t('logs.noneFound', language)} />}
           </section>
         )}
 

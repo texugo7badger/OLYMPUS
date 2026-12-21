@@ -1,7 +1,9 @@
 /**
  * ScreenStage — v0.1.53: user-created fullscreen screens.
- * One primary action per screen; split screens can maximize either side and
- * join/split with the Tab control or a double click. Static CSS grid only.
+ * One primary action per screen; split screens can maximize any pane and
+ * join/split with the Tab control or a double click. v0.2.4 — custom splits
+ * compose 2–4 panes (terminal, preview, dashboard, browser) in a row or
+ * stacked layout, from the Create screen builder or a saved preset.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
@@ -9,8 +11,8 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Columns2, Eye, LayoutDashboard, Maximize2, Terminal as TerminalIcon, X } from 'lucide-react';
-import { useOlympus } from '@/lib/olympus-store';
+import { Columns2, Eye, Globe2, LayoutDashboard, Maximize2, Terminal as TerminalIcon, X } from 'lucide-react';
+import { useOlympus, type ScreenPaneKind, type ScreenLayout } from '@/lib/olympus-store';
 import { t, useLanguage } from '@/lib/i18n';
 import OlympusLoader from './olympus-loader';
 
@@ -38,13 +40,28 @@ function DashboardPane() {
     </div>
   );
 }
+function BrowserPane() { return <div className="h-full w-full"><BrowserBox /></div>; }
+
+const PANE_META: Record<ScreenPaneKind, { key: string; icon: any }> = {
+  terminal: { key: 'ab.terminal', icon: TerminalIcon },
+  preview: { key: 'ab.preview', icon: Eye },
+  dashboard: { key: 'ab.dashboard', icon: LayoutDashboard },
+  browser: { key: 'ab.browser', icon: Globe2 },
+};
+
+function renderPane(kind: ScreenPaneKind) {
+  if (kind === 'terminal') return <TerminalPane />;
+  if (kind === 'preview') return <PreviewPane />;
+  if (kind === 'dashboard') return <DashboardPane />;
+  return <BrowserPane />;
+}
 
 function Pane({ heading, icon: Icon, focused, onSelect, children }: {
   heading: string; icon: any; focused: boolean; onSelect: () => void; children: React.ReactNode;
 }) {
   const language = useLanguage();
   return (
-    <section className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-olympus-panel/20 ${focused ? 'border-olympus-gold/35' : 'border-olympus-gold/10'}`}>
+    <section data-screen-pane className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-olympus-panel/20 ${focused ? 'border-olympus-gold/35' : 'border-olympus-gold/10'}`}>
       <button
         type="button"
         onClick={onSelect}
@@ -61,20 +78,42 @@ function Pane({ heading, icon: Icon, focused, onSelect, children }: {
   );
 }
 
-function SplitScreen({ left, right, leftTitle, rightTitle, leftIcon, rightIcon }: {
-  left: React.ReactNode; right: React.ReactNode; leftTitle: string; rightTitle: string; leftIcon: any; rightIcon: any;
-}) {
+function SplitScreen({ panes, layout }: { panes: ScreenPaneKind[]; layout: ScreenLayout }) {
   const language = useLanguage();
-  const [focus, setFocus] = useState<'both' | 'left' | 'right'>('both');
-  const toggle = () => setFocus((f) => (f === 'both' ? 'left' : 'both'));
+  const [focus, setFocus] = useState<'both' | number>('both');
+  const items = panes.map((kind) => ({
+    kind,
+    heading: t(PANE_META[kind].key, language),
+    icon: PANE_META[kind].icon,
+    node: renderPane(kind),
+  }));
+  const focused = typeof focus === 'number' ? focus : -1;
+  const cycle = () => setFocus((f) => {
+    if (typeof f !== 'number') return 0;
+    return f + 1 < items.length ? f + 1 : 'both';
+  });
+  const label = focus === 'both'
+    ? t('stage.split', language)
+    : items.length === 2
+      ? (focus === 0 ? t('stage.leftExpanded', language) : t('stage.rightExpanded', language))
+      : t('stage.paneExpanded', language);
+  const gridClass = focus !== 'both'
+    ? 'grid-cols-1'
+    : layout === 'column'
+      ? (items.length === 2 ? 'grid-cols-1 grid-rows-2' : items.length === 3 ? 'grid-cols-1 grid-rows-3' : 'grid-cols-1 grid-rows-4')
+      : items.length === 2
+        ? 'grid-cols-1 lg:grid-cols-2'
+        : items.length === 3
+          ? 'grid-cols-1 lg:grid-cols-3'
+          : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4';
   return (
-    <div className="flex h-full w-full min-h-0 flex-col p-2 md:p-3" data-screen-split={focus}>
+    <div className="flex h-full w-full min-h-0 flex-col p-2 md:p-3" data-screen-split={focus === 'both' ? 'both' : String(focus)} data-screen-panes={panes.join(',')} data-screen-layout={layout}>
       <div className="mb-2 flex h-8 shrink-0 items-center gap-2 px-1 text-[10px] font-mono text-olympus-text-dim">
         <Columns2 size={12} className="text-olympus-gold" />
-        <span>{focus === 'both' ? t('stage.split', language) : focus === 'left' ? t('stage.leftExpanded', language) : t('stage.rightExpanded', language)}</span>
+        <span>{label}</span>
         <button
           type="button"
-          onClick={toggle}
+          onClick={cycle}
           onDoubleClick={() => setFocus('both')}
           aria-label={t('stage.tabSplit', language)}
           data-tip={t('stage.tabSplitTitle', language)}
@@ -88,17 +127,21 @@ function SplitScreen({ left, right, leftTitle, rightTitle, leftIcon, rightIcon }
           </button>
         )}
       </div>
-      <div className={`grid min-h-0 flex-1 gap-2 ${focus === 'both' ? (left && right ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1') : 'grid-cols-1'}`}>
-        {focus !== 'right' && (
-          <Pane heading={leftTitle} icon={leftIcon} focused={focus === 'left'} onSelect={() => setFocus((f) => (f === 'left' ? 'both' : 'left'))}>
-            {left}
-          </Pane>
-        )}
-        {focus !== 'left' && (
-          <Pane heading={rightTitle} icon={rightIcon} focused={focus === 'right'} onSelect={() => setFocus((f) => (f === 'right' ? 'both' : 'right'))}>
-            {right}
-          </Pane>
-        )}
+      <div className={`grid min-h-0 flex-1 gap-2 ${gridClass}`}>
+        {items.map((item, i) => {
+          if (focus !== 'both' && focus !== i) return null;
+          return (
+            <Pane
+              key={`${item.kind}:${i}`}
+              heading={item.heading}
+              icon={item.icon}
+              focused={focus === i}
+              onSelect={() => setFocus((f) => (f === i ? 'both' : i))}
+            >
+              {item.node}
+            </Pane>
+          );
+        })}
       </div>
     </div>
   );
@@ -120,8 +163,13 @@ export default function ScreenStage() {
   if (screen.kind === 'preview') return <div className="h-full w-full p-1 md:p-2"><div className="h-full overflow-hidden rounded-xl border border-olympus-gold/10"><PreviewPane /></div></div>;
   if (screen.kind === 'dashboard') return <div className="h-full w-full"><DashboardPane /></div>;
   if (screen.kind === 'browser') return <div className="h-full w-full p-1 md:p-2"><BrowserBox /></div>;
+  const customPanes = Array.isArray(screen.panes) && screen.panes.length >= 2 ? screen.panes : null;
+  const layout: ScreenLayout = screen.layout === 'column' ? 'column' : 'row';
   if (screen.kind === 'split-terminal-preview') {
-    return <SplitScreen left={<TerminalPane />} right={<PreviewPane />} leftTitle="Terminal" rightTitle={t('ab.preview', language)} leftIcon={TerminalIcon} rightIcon={Eye} />;
+    return <SplitScreen panes={customPanes ?? ['terminal', 'preview']} layout={layout} />;
   }
-  return <SplitScreen left={<TerminalPane />} right={<DashboardPane />} leftTitle="Terminal" rightTitle="Dashboard" leftIcon={TerminalIcon} rightIcon={LayoutDashboard} />;
+  if (screen.kind === 'split-terminal-dashboard') {
+    return <SplitScreen panes={customPanes ?? ['terminal', 'dashboard']} layout={layout} />;
+  }
+  return <SplitScreen panes={customPanes ?? ['terminal', 'preview']} layout={layout} />;
 }

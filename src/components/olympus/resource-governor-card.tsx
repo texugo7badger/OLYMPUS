@@ -119,7 +119,7 @@ export default function ResourceGovernorCard() {
       : 'bg-olympus-green';
 
   return (
-    <section>
+    <section className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/25 p-3">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide flex items-center gap-1.5">
           <Activity size={11} className="text-olympus-gold" />

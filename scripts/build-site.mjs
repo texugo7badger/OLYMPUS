@@ -151,6 +151,8 @@ for (const [from, to] of [
   ['landing/install.svg', 'install.svg'],
   ['landing/olympus-loader.svg', 'olympus-loader.svg'],
   ['landing/i18n.js', 'i18n.js'],
+  ['landing/texugo.js', 'texugo.js'],
+  ['landing/texugo-icon.svg', 'texugo-icon.svg'],
   ['landing/brain-data.js', 'brain-data.js'],
   ['landing/brain-sim.js', 'brain-sim.js'],
   ['landing/privacy-i18n.js', 'privacy-i18n.js'],

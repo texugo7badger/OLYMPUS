@@ -15,13 +15,14 @@ import { useMemo, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Brain, Filter, Users, X, ChevronRight,
-  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Compass, Pin, Puzzle, Check, Library,
+  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Compass, Pin, Check, Library, LayoutGrid,
 } from 'lucide-react';
 import { useOlympus, GOD_ICONS, GOD_IDS, type SurfaceId } from '@/lib/olympus-store';
 import { useLanguage, t, godName, godDomain } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { SECONDARY } from './activity-bar';
 import OlympusLoader from './olympus-loader';
+import CommunityRadar from './community-radar';
 import TerminalBox from './terminal-box';
 import BrowserBox from './browser-box';
 
@@ -33,6 +34,7 @@ const GodIntelligenceDashboard = dynamic(() => import('./god-intelligence-dashbo
 const GodDetail = dynamic(() => import('./god-detail'), { ssr: false, loading: () => <StageLoading label="God" /> });
 const CostDashboard = dynamic(() => import('./cost-dashboard'), { ssr: false, loading: () => <StageLoading label="Cost" /> });
 const DesignBuildsPanel = dynamic(() => import('./design-builds-panel'), { ssr: false, loading: () => <StageLoading label="Builds" /> });
+const GlobalConsole = dynamic(() => import('./global-console'), { ssr: false, loading: () => <StageLoading label="Global" /> });
 
 function StageLoading({ label }: { label: string }) {
   return (
@@ -228,32 +230,6 @@ const SECONDARY_ICONS: Record<string, any> = {
   'mcp-config': Plug,
 };
 
-function ExtensionsCard() {
-  const extensions = [
-    { name: 'VS Code / VSCodium / Cursor', status: 'bridge packaged (olympus-bridge .vsix)' },
-    { name: 'Zed', status: 'editor bridge via Editor Bridge tab · native extension on roadmap' },
-    { name: 'JetBrains', status: 'on roadmap' },
-  ];
-  return (
-    <section className="mt-3 rounded-xl border border-olympus-gold/15 bg-olympus-card/30 p-3" data-extensions-card>
-      <div className="flex items-center gap-2">
-        <Puzzle size={14} className="text-olympus-gold" />
-        <h2 className="text-[12px] font-semibold text-olympus-text">Editor extensions</h2>
-        <span className="ml-auto text-[9px] font-mono text-olympus-text-dim">Editor Bridge · roadmap</span>
-      </div>
-      <p className="mt-1 text-[9.5px] font-mono leading-relaxed text-olympus-text-dim">OLYMPUS does not ship a built-in editor: gods edit code in your preferred editor through the Editor Bridge. The VS Code bridge is packaged; Zed and JetBrains extensions are on the roadmap.</p>
-      <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
-        {extensions.map((e) => (
-          <div key={e.name} className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/30 p-2">
-            <div className="text-[10px] font-mono text-olympus-text">{e.name}</div>
-            <div className="mt-0.5 text-[8.5px] font-mono text-olympus-text-dim">{e.status}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function MoreStage() {
   const language = useLanguage();
   const setLeftPane = useOlympus(s => s.setLeftPane);
@@ -261,7 +237,7 @@ function MoreStage() {
   const togglePinPane = useOlympus(s => s.togglePinPane);
   return (
     <StageBox>
-      <StageHeader icon={Boxes} heading={t('surface.moreTitle', language)} meta="dashboard · pin any pane to the dock" />
+      <StageHeader icon={LayoutGrid} heading={t('surface.moreTitle', language)} meta="dashboard · pin any pane to the dock" />
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {SECONDARY.map(item => {
@@ -273,10 +249,10 @@ function MoreStage() {
                   type="button"
                   data-more-pane={item.id}
                   onClick={() => setLeftPane(item.id as any)}
-                  className="group flex min-h-20 w-full flex-col items-start justify-between rounded-lg border border-olympus-gold/10 bg-olympus-card/30 p-3 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
+                  className="group flex min-h-12 w-full items-center gap-2.5 rounded-lg border border-olympus-gold/10 bg-olympus-card/30 px-3 py-2.5 pe-8 text-left transition-colors hover:border-olympus-gold/25 hover:bg-olympus-gold/5"
                 >
                   <Icon size={17} strokeWidth={1.75} className="text-olympus-text-dim group-hover:text-olympus-gold" />
-                  <span className="mt-3 text-[11px] font-mono text-olympus-text">{t(item.key, language)}</span>
+                  <span className="text-[11px] font-mono leading-tight text-olympus-text">{t(item.key, language)}</span>
                 </button>
                 <button
                   type="button"
@@ -284,13 +260,13 @@ function MoreStage() {
                   aria-pressed={pinned}
                   data-pin-pane={item.id}
                   onClick={(e) => { e.stopPropagation(); togglePinPane(item.id); }}
-                  className={cn('absolute end-1.5 top-1.5 rounded p-1 transition-colors', pinned ? 'text-olympus-gold' : 'text-olympus-text-dim opacity-60 hover:text-olympus-gold hover:opacity-100')}
+                  className={cn('absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 transition-colors', pinned ? 'text-olympus-gold' : 'text-olympus-text-dim opacity-60 hover:text-olympus-gold hover:opacity-100')}
                 ><Pin size={11} /></button>
               </div>
             );
           })}
         </div>
-        <ExtensionsCard />
+        <CommunityRadar />
       </div>
     </StageBox>
   );
@@ -505,6 +481,7 @@ export default function SurfaceStage({
   if (surface === 'preview') return <PreviewStage />;
   if (surface === 'gods') return <GodsStage health={brainHealth ?? health} />;
   if (surface === 'cost') return <CostStage active={active} />;
+  if (surface === 'global') return <div className="h-full w-full overflow-hidden" data-global-stage><GlobalConsole embedded /></div>;
   if (surface === 'more') return <MoreStage />;
   if (surface === 'market') return <MarketStage />;
   if (surface === 'skills') return <SkillsStage />;

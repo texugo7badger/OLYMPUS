@@ -16,7 +16,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, Send, Sparkles, Volume2, X, Waypoints, Globe2 } from 'lucide-react';
+import { Mic, Send, Sparkles, Volume2, X, Waypoints, Workflow } from 'lucide-react';
 import { resolvePalette } from '@/lib/theme';
 import { useTheme } from '@/lib/theme-store';
 import { useOlympus, GOD_IDS, GOD_ICONS } from '@/lib/olympus-store';
@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { speakAs } from '@/lib/voice';
 import { godIntro } from '@/lib/god-personas';
 import ThemedLogo from './themed-logo';
+import AnimatedMark from './animated-mark';
 import PlasmaRing from './plasma-ring';
 import ProgressStrip from './progress-strip';
 import TaskSheetModal from './task-sheet-modal';
@@ -746,7 +747,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
           className="flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[9px] font-mono uppercase transition-colors"
           style={{ borderColor: scope === 'global' ? palette.gold : `${palette.gold}33`, color: scope === 'global' ? palette.gold : palette.textDim, background: scope === 'global' ? `${palette.gold}14` : 'transparent' }}
         >
-          <Globe2 size={10} /> Global <span className="opacity-70">{globalProjects.length}</span>
+          <Workflow size={10} /> Global <span className="opacity-70">{globalProjects.length}</span>
         </button>
         {projectTabs.length > 0 && (
           <div className="ml-3 flex min-w-0 items-center gap-1 overflow-x-auto custom-scroll" role="tablist" aria-label={t('tabs.open', language)}>
@@ -782,7 +783,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         <aside className="rounded-xl border p-3 overflow-auto custom-scroll" style={{ borderColor: `${palette.gold}22`, background: `${palette.panel}99` }}>
           {scope === 'global' && (
             <div className="mb-3 pb-2 border-b" style={{ borderColor: `${palette.gold}22` }} data-creativity-project-list>
-              <div className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-wide mb-1.5" style={{ color: palette.gold }}><Globe2 size={10} /> Global · projects ({globalProjects.length})</div>
+              <div className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-wide mb-1.5" style={{ color: palette.gold }}><Workflow size={10} /> Global · projects ({globalProjects.length})</div>
               {globalProjects.length === 0 && <p className="text-[8px] font-mono" style={{ color: palette.textDim }}>No projects yet.</p>}
               {globalProjects.map((p) => (
                 <button key={p.slug} type="button" onClick={() => { void setActiveProjectBySlug(p.slug); setProjectSlug(p.slug); setScope('project'); }} data-tip={`Open ${p.slug}`}
@@ -865,7 +866,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         {/* the mark + the title + the THOUGHT CONSTELLATION */}
         <main className="relative flex flex-col items-center justify-center">
           <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            {thoughts.map((th) => {
+            {scope === 'project' && thoughts.map((th) => {
               const nx = 50 + Math.cos(th.angle) * th.radius * 100;
               const ny = 50 + Math.sin(th.angle) * th.radius * 80;
               return (
@@ -880,7 +881,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               );
             })}
           </svg>
-          {thoughts.map((th, i) => {
+          {scope === 'project' && thoughts.map((th, i) => {
             const nx = 50 + Math.cos(th.angle) * th.radius * 100;
             const ny = 50 + Math.sin(th.angle) * th.radius * 80;
             const latest = i === thoughts.length - 1;
@@ -929,7 +930,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               <span className="olympus-center-ring ring-b" style={{ borderColor: `${palette.cyan}33` }} />
               <span className="olympus-center-orbit orbit-a"><span className="olympus-center-dot" style={{ background: palette.gold }} /></span>
               <span className="olympus-center-orbit orbit-b"><span className="olympus-center-dot" style={{ background: palette.cyan }} /></span>
-              <span className="olympus-center-mark relative z-10"><ThemedLogo iconId={iconId} size={132} /></span>
+              <span className="olympus-center-mark relative z-10"><AnimatedMark size={132} /></span>
             </div>
 
           </div>
@@ -1059,7 +1060,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               active god, and speaks the answer when voice is on. */}
           <div className="w-full mt-1 pt-2 border-t" style={{ borderColor: `${palette.gold}22` }}>
             <div className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide mb-1" style={{ color: orbTint }}>
-              {scope === 'global' ? <Globe2 size={9} /> : <Waypoints size={9} />} {scope === 'global' ? 'Apollo Global · chat' : t('studio.chat', language) + ' · Apollo'}
+              {scope === 'global' ? <Workflow size={9} /> : <Waypoints size={9} />} {scope === 'global' ? 'Apollo Global · chat' : t('studio.chat', language) + ' · Apollo'}
               <button
                 onClick={() => void askStudio(t('imm.summaryPrompt', language))}
                 className="ml-auto text-[7px] font-mono px-1.5 py-0.5 rounded normal-case tracking-normal"

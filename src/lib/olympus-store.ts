@@ -115,27 +115,85 @@ export interface CompactPhase {
 type CompactState = 'idle' | 'cooldown' | 'in-progress' | 'undo-window';
 
 /** v0.1.45 — the primary fullscreen surfaces of the Shell 2.0 stage. */
-export type SurfaceId = 'apollo' | 'terminal' | 'brain' | 'preview' | 'gods' | 'cost' | 'more' | 'market' | 'skills' | 'builds' | 'legacy' | 'screen';
+export type SurfaceId = 'apollo' | 'terminal' | 'global' | 'brain' | 'preview' | 'gods' | 'cost' | 'more' | 'market' | 'skills' | 'builds' | 'legacy' | 'screen';
 
-export type CustomScreenKind = 'terminal' | 'preview' | 'dashboard' | 'browser' | 'split-terminal-preview' | 'split-terminal-dashboard';
+export type CustomScreenKind = 'terminal' | 'preview' | 'dashboard' | 'browser' | 'split-terminal-preview' | 'split-terminal-dashboard' | 'split-custom';
+/** v0.2.4 — the panes a user can combine in a custom split screen. */
+export type ScreenPaneKind = 'terminal' | 'preview' | 'dashboard' | 'browser';
+export type ScreenLayout = 'row' | 'column';
+export const SCREEN_PANE_KINDS: ScreenPaneKind[] = ['terminal', 'preview', 'dashboard', 'browser'];
+export const CUSTOM_SCREEN_KINDS: CustomScreenKind[] = ['terminal', 'preview', 'dashboard', 'browser', 'split-terminal-preview', 'split-terminal-dashboard', 'split-custom'];
 export interface CustomScreen {
   id: string;
   kind: CustomScreenKind;
   title: string;
   createdAt: string;
+  /** v0.2.4 — custom split panes (2–4) and layout. */
+  panes?: ScreenPaneKind[];
+  layout?: ScreenLayout;
+}
+/** v0.2.4 — reusable split-screen presets composed by the user. */
+export interface ScreenPreset {
+  id: string;
+  name: string;
+  panes: ScreenPaneKind[];
+  layout: ScreenLayout;
+  createdAt: string;
 }
 const SCREENS_KEY = 'olympus-custom-screens-v1';
+const SCREEN_PRESETS_KEY = 'olympus-screen-presets-v1';
+function normalizeScreenPanes(input: unknown): ScreenPaneKind[] | null {
+  if (!Array.isArray(input)) return null;
+  const out: ScreenPaneKind[] = [];
+  for (const raw of input) {
+    if (typeof raw !== 'string') continue;
+    const pane = raw as ScreenPaneKind;
+    if (SCREEN_PANE_KINDS.includes(pane) && !out.includes(pane)) out.push(pane);
+  }
+  return out.length >= 2 ? out.slice(0, 4) : null;
+}
 function readPersistedScreens(): CustomScreen[] {
   try {
     if (typeof window === 'undefined') return [];
     const raw = JSON.parse(window.localStorage.getItem(SCREENS_KEY) || '[]');
     if (!Array.isArray(raw)) return [];
-    const valid = new Set<CustomScreenKind>(['terminal', 'preview', 'dashboard', 'browser', 'split-terminal-preview', 'split-terminal-dashboard']);
-    return raw.filter((s: any) => s && typeof s.id === 'string' && typeof s.title === 'string' && valid.has(s.kind)).slice(-20);
+    const valid = new Set<CustomScreenKind>(CUSTOM_SCREEN_KINDS);
+    return raw
+      .filter((s: any) => s && typeof s.id === 'string' && typeof s.title === 'string' && valid.has(s.kind))
+      .map((s: any) => {
+        const panes = normalizeScreenPanes(s.panes);
+        return {
+          ...s,
+          ...(panes ? { panes, layout: s.layout === 'column' ? 'column' : 'row' } : {}),
+        };
+      })
+      .slice(-20);
   } catch { return []; }
 }
 function persistScreens(screens: CustomScreen[]): void {
   try { if (typeof window !== 'undefined') window.localStorage.setItem(SCREENS_KEY, JSON.stringify(screens.slice(-20))); } catch { /* private */ }
+}
+function readPersistedScreenPresets(): ScreenPreset[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const raw = JSON.parse(window.localStorage.getItem(SCREEN_PRESETS_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    const out: ScreenPreset[] = [];
+    for (const p of raw) {
+      if (!p || typeof p.id !== 'string' || typeof p.name !== 'string') continue;
+      const panes = normalizeScreenPanes(p.panes);
+      if (!panes) continue;
+      out.push({
+        id: p.id, name: p.name, panes,
+        layout: p.layout === 'column' ? 'column' : 'row',
+        createdAt: typeof p.createdAt === 'string' ? p.createdAt : new Date().toISOString(),
+      });
+    }
+    return out.slice(-20);
+  } catch { return []; }
+}
+function persistScreenPresets(presets: ScreenPreset[]): void {
+  try { if (typeof window !== 'undefined') window.localStorage.setItem(SCREEN_PRESETS_KEY, JSON.stringify(presets.slice(-20))); } catch { /* private */ }
 }
 const PINS_KEY = 'olympus:pinned-panes-v1';
 // v0.2.1 — LLM Strategy and Skills are pinned by default (the user can still toggle).
@@ -288,9 +346,14 @@ interface OlympusStore {
   /** v0.1.69 — secondary panes the user pinned to the left dock (persisted). */
   pinnedPanes: string[];
   togglePinPane: (id: string) => void;
-  addCustomScreen: (kind: CustomScreenKind) => void;
+  addCustomScreen: (kind: CustomScreenKind, opts?: { title?: string; panes?: ScreenPaneKind[]; layout?: ScreenLayout }) => void;
   removeCustomScreen: (id: string) => void;
   setActiveScreen: (id: string) => void;
+  /** v0.2.4 — user-defined split-screen presets (persisted). */
+  screenPresets: ScreenPreset[];
+  saveScreenPreset: (input: { name?: string; panes: ScreenPaneKind[]; layout?: ScreenLayout }) => void;
+  removeScreenPreset: (id: string) => void;
+  applyScreenPreset: (id: string) => void;
   /**
    * v0.1.27 — per-tab pane memory. Switching projects restores the pane and
    * right tab that tab was last using; a background tab's Cost/Logs/Activity
@@ -502,6 +565,7 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   }),
   customScreens: [],
   activeScreenId: null,
+  screenPresets: readPersistedScreenPresets(),
   pinnedPanes: readPinnedPanes(),
   togglePinPane: (id) => set((state) => {
     const has = state.pinnedPanes.includes(id);
@@ -509,22 +573,65 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
     persistPinnedPanes(pinnedPanes);
     return { pinnedPanes };
   }),
-  addCustomScreen: (kind) => set((state) => {
+  addCustomScreen: (kind, opts) => set((state) => {
     const titles: Record<CustomScreenKind, string> = {
       terminal: 'Terminal', preview: 'Preview',
       dashboard: 'Dashboard', browser: 'Navegador',
       'split-terminal-preview': 'Terminal + Preview',
       'split-terminal-dashboard': 'Terminal + Dashboard',
+      'split-custom': 'Custom split',
     };
+    const paneLabels: Record<ScreenPaneKind, string> = {
+      terminal: 'Terminal', preview: 'Preview', dashboard: 'Dashboard', browser: 'Browser',
+    };
+    const isSplit = kind === 'split-terminal-preview' || kind === 'split-terminal-dashboard' || kind === 'split-custom';
+    const fallbackPanes: ScreenPaneKind[] = kind === 'split-terminal-dashboard' ? ['terminal', 'dashboard'] : ['terminal', 'preview'];
+    const panes = isSplit ? (normalizeScreenPanes(opts?.panes) ?? fallbackPanes) : undefined;
+    const layout: ScreenLayout | undefined = isSplit ? (opts?.layout === 'column' ? 'column' : 'row') : undefined;
+    const customTitle = typeof opts?.title === 'string' ? opts.title.trim() : '';
+    const baseTitle = customTitle
+      || (kind === 'split-custom' && panes ? panes.map((pane) => paneLabels[pane]).join(' + ') : titles[kind]);
     const same = state.customScreens.filter((s) => s.kind === kind).length;
     const screen: CustomScreen = {
       id: `scr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-      kind, title: `${titles[kind]}${same ? ` ${same + 1}` : ''}`, createdAt: new Date().toISOString(),
+      kind,
+      title: `${baseTitle}${same && !customTitle ? ` ${same + 1}` : ''}`,
+      createdAt: new Date().toISOString(),
+      ...(panes ? { panes, layout } : {}),
     };
     const customScreens = [...state.customScreens, screen].slice(-20);
     persistScreens(customScreens);
     return { customScreens, activeScreenId: screen.id, surface: 'screen' as SurfaceId };
   }),
+  saveScreenPreset: (input) => set((state) => {
+    const panes = normalizeScreenPanes(input.panes);
+    if (!panes) return {};
+    const paneLabels: Record<ScreenPaneKind, string> = {
+      terminal: 'Terminal', preview: 'Preview', dashboard: 'Dashboard', browser: 'Browser',
+    };
+    const layout: ScreenLayout = input.layout === 'column' ? 'column' : 'row';
+    const name = (typeof input.name === 'string' ? input.name.trim() : '') || panes.map((pane) => paneLabels[pane]).join(' + ');
+    const existing = state.screenPresets.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+    const preset: ScreenPreset = {
+      id: existing >= 0 ? state.screenPresets[existing].id : `spr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      name, panes, layout, createdAt: new Date().toISOString(),
+    };
+    const screenPresets = existing >= 0
+      ? state.screenPresets.map((p, i) => (i === existing ? preset : p))
+      : [...state.screenPresets, preset].slice(-20);
+    persistScreenPresets(screenPresets);
+    return { screenPresets };
+  }),
+  removeScreenPreset: (id) => set((state) => {
+    const screenPresets = state.screenPresets.filter((p) => p.id !== id);
+    persistScreenPresets(screenPresets);
+    return { screenPresets };
+  }),
+  applyScreenPreset: (id) => {
+    const preset = get().screenPresets.find((p) => p.id === id);
+    if (!preset) return;
+    get().addCustomScreen('split-custom', { title: preset.name, panes: preset.panes, layout: preset.layout });
+  },
   removeCustomScreen: (id) => set((state) => {
     const customScreens = state.customScreens.filter((s) => s.id !== id);
     persistScreens(customScreens);

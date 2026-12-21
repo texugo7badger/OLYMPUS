@@ -34,9 +34,21 @@ const moreStage = stage.slice(stage.indexOf('function MoreStage'), stage.indexOf
 check('D3: MoreStage removes Market, Settings and God Intelligence duplicates',
   moreStage.length > 100 && !/setSurface\('market'\)/.test(moreStage) && !/setSettingsOpen/.test(moreStage) && !/god-intelligence/.test(moreStage)
   && /function MoreStage/.test(stage));
-check('D4: MoreStage offers pin toggles and the extensions card',
-  /data-pin-pane/.test(stage) && /togglePinPane/.test(stage) && /data-extensions-card/.test(stage)
-  && /VS Code/.test(stage) && /Zed/.test(stage) && /Editor Bridge/.test(stage));
+check('D4: MoreStage offers pin toggles and the weekly community radar (editor extensions retired)',
+  /data-pin-pane/.test(stage) && /togglePinPane/.test(stage) && /CommunityRadar/.test(stage)
+  && !/Editor extensions/.test(stage) && !/data-extensions-card/.test(stage)
+  && /data-community-radar/.test(read('src/components/olympus/community-radar.tsx'))
+  && /data\/community-radar\.json/.test(read('src/app/api/olympus/community/radar/route.ts')));
+const radar = JSON.parse(read('data/community-radar.json'));
+const radarUi = read('src/components/olympus/community-radar.tsx');
+const radarRoute = read('src/app/api/olympus/community/radar/route.ts');
+check('D4b: weekly community radar is curated, live-enriched and installable',
+  Array.isArray(radar.entries) && radar.entries.length >= 35
+  && ['mcp', 'skill', 'agent', 'tool'].every((k) => radar.entries.some((e) => e.kind === k))
+  && radar.entries.every((e) => /^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(e.url) && e.description && e.fit && e.snapshot)
+  && /api\.github\.com\/repos\//.test(radarRoute) && /community-radar-live\.json/.test(radarRoute) && /installedSet/.test(radarRoute)
+  && /data-radar-entry=/.test(radarUi) && /data-radar-add=/.test(radarUi) && /data-radar-repo=/.test(radarUi)
+  && /data-radar-copy=/.test(radarUi) && /\/api\/olympus\/mcp\/add/.test(radarUi) && /olympus:radar-picks-v1/.test(radarUi));
 const strategy = read('src/components/olympus/llm-strategy-page.tsx');
 check('D5: LLM Strategy is an explanatory page with modes, builds, presets and providers',
   /data-llm-strategy-page/.test(strategy) && /Automatic routing is the default/.test(strategy)

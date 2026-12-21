@@ -673,8 +673,12 @@ function ensureLinuxDesktopEntry(): void {
         ? `${process.execPath} --no-sandbox ${ozone} --class=olympus %F`
         : `${process.execPath} --no-sandbox ${ozone} --class=olympus ${appRoot}`;
 
-    // Use a stable fallback before the window sets its content-addressed
-    // icon. Both paths must outlive the AppImage mount.
+    // v0.2.4 — the launcher icon follows the active theme too (violet, paper,
+    // ...), never the static gold PNG. Write the themed PNG to the stable path
+    // and let syncLinuxDesktopIcon point the .desktop at a content-addressed
+    // copy after the entry is written.
+    let themedPng: Buffer | null = null;
+    try { themedPng = themeIconPng(); writeStableThemeIcon(themedPng); } catch { themedPng = null; }
     const stableIcon = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
     if (!existsSync(stableIcon)) {
       try {
@@ -705,6 +709,9 @@ function ensureLinuxDesktopEntry(): void {
       console.log(`[olympus:electron] wrote .desktop entry: ${desktopFile}`);
       console.log(`[olympus:electron] Icon path: ${iconPath}`);
       console.log(`[olympus:electron] To apply icon changes, run: update-desktop-database ~/.local/share/applications/`);
+    }
+    if (themedPng) {
+      try { syncLinuxDesktopIcon(themedPng, readThemePalette()); } catch { /* content-addressed icon optional */ }
     }
   } catch (err) {
     // Non-fatal — the app still works, just with a generic taskbar icon.
@@ -866,8 +873,9 @@ function notifyDesktop(type: NotifyType, title: string, body: string): void {
   }
   try {
     if (!Notification.isSupported()) return;
+    const themed = themedWindowIcon();
     const iconPath = join(appRoot, 'public', 'logo-256x256.png');
-    const n = new Notification({ title, body, ...(existsSync(iconPath) ? { icon: iconPath } : {}) });
+    const n = new Notification({ title, body, ...(themed && !themed.isEmpty() ? { icon: themed } : existsSync(iconPath) ? { icon: iconPath } : {}) });
     activeNativeNotifications.add(n);
     const forget = () => { activeNativeNotifications.delete(n); };
     n.on('close', forget);
@@ -1104,6 +1112,31 @@ async function hibernateNow(forceFree = false): Promise<void> {
  * session token, so the user can see progress, spend and hops on the PC
  * without waking the app. The same `/m` is reachable from the phone.
  */
+/** v0.2.4 — movable/dockable HUD: remember the user's last position/size. */
+function hudBoundsFile(): string { return join(nodeOs.homedir(), '.olympus', 'hud-bounds.json'); }
+function readHudBounds(): { x: number; y: number; width: number; height: number } | null {
+  try {
+    const raw = JSON.parse(readFileSync(hudBoundsFile(), 'utf-8'));
+    if (!raw || ![raw.x, raw.y, raw.width, raw.height].every((n: any) => Number.isFinite(n))) return null;
+    const width = Math.max(300, Math.min(900, Math.round(raw.width)));
+    const height = Math.max(160, Math.min(1400, Math.round(raw.height)));
+    const visible = screen.getAllDisplays().some((d) => {
+      const a = d.workArea;
+      return raw.x + width > a.x + 40 && raw.x < a.x + a.width - 40 && raw.y + 20 > a.y && raw.y < a.y + a.height - 40;
+    });
+    return visible ? { x: Math.round(raw.x), y: Math.round(raw.y), width, height } : null;
+  } catch { return null; }
+}
+function saveHudBounds(): void {
+  if (!hudWindow || hudWindow.isDestroyed()) return;
+  try {
+    const b = hudWindow.getBounds();
+    const dir = join(nodeOs.homedir(), '.olympus');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(hudBoundsFile(), JSON.stringify({ x: b.x, y: b.y, width: b.width, height: b.height, compact: b.width <= 360, savedAt: new Date().toISOString() }, null, 2) + '\n', { mode: 0o600 });
+  } catch { /* best effort */ }
+}
+
 function showHud(hibernateMode = false): void {
   if (hudWindow && !hudWindow.isDestroyed()) {
     try {
@@ -1126,6 +1159,8 @@ function showHud(hibernateMode = false): void {
     x = area.x + area.width - width - 12;
     y = area.y + area.height - height - 12;
   } catch { /* screen before ready — Electron centres it */ }
+  const saved = readHudBounds();
+  if (saved) { width = saved.width; height = saved.height; x = saved.x; y = saved.y; }
   hudWindow = new BrowserWindow({
     width, height: hibernateMode ? Math.min(440, height) : height, x, y,
     frame: false,
@@ -1153,7 +1188,12 @@ function showHud(hibernateMode = false): void {
   hudWindow.webContents.on('before-input-event', (_e, input) => {
     if (input.type === 'keyDown' && input.key === 'Escape') { try { hudWindow?.hide(); } catch { /* gone */ } }
   });
-  hudWindow.on('closed', () => { hudWindow = null; });
+  let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  const scheduleSave = () => { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; saveHudBounds(); }, 250); };
+  hudWindow.on('moved', scheduleSave);
+  hudWindow.on('resized', scheduleSave);
+  hudWindow.on('close', () => saveHudBounds());
+  hudWindow.on('closed', () => { if (saveTimer) clearTimeout(saveTimer); hudWindow = null; });
   try { hudWindow.showInactive(); } catch { /* the window may be gone */ }
 }
 
@@ -1169,13 +1209,13 @@ function setHudCompact(compact: boolean): void {
   const width = compact ? 340 : 420;
   const height = compact ? 190 : 720;
   try {
-    const area = screen.getDisplayMatching(hudWindow.getBounds()).workArea;
-    hudWindow.setBounds({
-      x: area.x + area.width - width - 12,
-      y: area.y + area.height - height - 12,
-      width,
-      height,
-    }, true);
+    const cur = hudWindow.getBounds();
+    const area = screen.getDisplayMatching(cur).workArea;
+    // Keep the user's chosen spot (clamped into the display); never snap back to a corner.
+    const x = Math.min(Math.max(cur.x, area.x), area.x + area.width - width);
+    const y = Math.min(Math.max(cur.y, area.y), area.y + area.height - height);
+    hudWindow.setBounds({ x, y, width, height }, true);
+    saveHudBounds();
   } catch { /* window gone */ }
 }
 
@@ -1233,8 +1273,12 @@ let themedIcon: Electron.NativeImage | null = null;
 /** The palette the user picked in Settings → Appearance (theme.json). */
 /** The icon family the user picked (classic | orbit | peak | monogram). */
 function readThemeIconId(): string {
-  // v0.0.34 — the original mark is the only identity; the selector is gone.
-  return 'classic';
+  // v0.2.4 — follow the icon family saved in theme.json (classic by default).
+  try {
+    const raw = JSON.parse(readFileSync(THEME_FILE, 'utf-8'));
+    const id = typeof raw?.iconId === 'string' ? raw.iconId : 'classic';
+    return ['classic', 'orbit', 'peak', 'monogram'].includes(id) ? id : 'classic';
+  } catch { return 'classic'; }
 }
 
 function readThemePalette(): typeof DEFAULT_PALETTE {
@@ -1311,25 +1355,38 @@ function syncLinuxDesktopIcon(png: Buffer, palette: typeof DEFAULT_PALETTE): voi
   } catch { /* icon caching is optional */ }
 }
 
-/** The window/taskbar icon, generated in the user's palette (cached). */
+/** The themed OLYMPUS mark as a 256px PNG (classic or chosen icon family). */
+function themeIconPng(): Buffer {
+  const palette = readThemePalette();
+  return themeMarkPng({
+    accent: palette.accent, purple: palette.purple, bg: palette.bg,
+    cyan: palette.cyan, green: palette.green, red: palette.red,
+    amber: palette.amber, blue: palette.blue, teal: palette.teal,
+  }, 256, readThemeIconId());
+}
+
+/** Keep ~/.olympus/theme-icon.png current (used by launchers that pin it). */
+function writeStableThemeIcon(png: Buffer): string {
+  const file = join(nodeOs.homedir(), '.olympus', 'theme-icon.png');
+  try {
+    mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+    let current: Buffer | null = null;
+    try { current = readFileSync(file); } catch { current = null; }
+    if (!current || !current.equals(png)) {
+      const tmp = `${file}.${process.pid}.tmp`;
+      writeFileSync(tmp, png, { mode: 0o644 });
+      renameSync(tmp, file);
+    }
+  } catch { /* best effort */ }
+  return file;
+}
+
+/** The window/taskbar icon, generated in the user's palette. */
 function themedWindowIcon(): Electron.NativeImage | null {
   try {
     const palette = readThemePalette();
-    // Classic is the canonical flat gold mark: use the packaged ICO/PNG
-    // verbatim instead of re-rasterizing the retired chameleon geometry.
-    if (readThemeIconId() === 'classic') {
-      const staticIcon = resolveIcon();
-      if (!staticIcon.isEmpty()) {
-        themedIcon = staticIcon;
-        syncLinuxDesktopIcon(staticIcon.toPNG(), palette);
-        return staticIcon;
-      }
-    }
-    const png = themeMarkPng({
-      accent: palette.accent, purple: palette.purple, bg: palette.bg,
-      cyan: palette.cyan, green: palette.green, red: palette.red,
-      amber: palette.amber, blue: palette.blue, teal: palette.teal,
-    }, 256, readThemeIconId());
+    const png = themeIconPng();
+    writeStableThemeIcon(png);
     themedIcon = nativeImage.createFromBuffer(png);
     syncLinuxDesktopIcon(png, palette);
     return themedIcon;

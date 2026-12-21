@@ -137,6 +137,8 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
       });
       const d = await r.json().catch(() => null);
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      const modeId = id === 'go-eco' ? 'eco' : id === 'go-ultra' ? 'burn' : 'balanced';
+      await fetch('/api/olympus/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'set-active', id: modeId }) }).catch(() => null);
       setApplied(id);
       toast.success(`${t('wiz.applied', language)} · ${id}`);
       window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: id } }));

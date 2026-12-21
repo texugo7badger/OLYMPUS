@@ -230,7 +230,6 @@ const VaultSummary = dynamic(() => import('@/components/olympus/vault-summary'),
 const EditorBridgePanel = dynamic(() => import('@/components/olympus/editor-bridge-panel'), { ssr: false, loading: () => <PanelLoading label="EditorBridgePanel" /> });
 // Onboarding wizard (first-run experience).
 const OnboardingWizard = dynamic(() => import('@/components/olympus/onboarding-wizard'), { ssr: false, loading: () => null });
-const GlobalConsole = dynamic(() => import('@/components/olympus/global-console'), { ssr: false, loading: () => null });
 // HITL DAG gate toast (approval prompts).
 const HitlGateToast = dynamic(() => import('@/components/olympus/hitl-gate-toast'), { ssr: false, loading: () => null });
 // Quick Open fuzzy file finder (Cmd/Ctrl+P).
@@ -975,7 +974,6 @@ export default function OlympusWorkspace() {
 
       {/* First-run onboarding wizard. */}
       {!booting && <OnboardingWizard open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />}
-      {!booting && <GlobalConsole />}
 
       {/* HITL DAG gate toast (approval prompts). */}
       {!booting && <HitlGateToast />}

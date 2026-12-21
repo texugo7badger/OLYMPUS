@@ -5,20 +5,28 @@
  *
  * The old rail exposed four primary icons plus Gods/More flyouts, and the
  * Parthenon/filters/metric wall competed with the work. The dock is now the
- * quietest possible navigation: six fullscreen surfaces (terminal, brain,
- * preview, gods, cost, more) and Settings. On a phone it becomes a bottom
- * bar with the same items; the stage above it is identical.
+ * quietest possible navigation: fullscreen surfaces (terminal, global, brain,
+ * preview, gods, cost, more) and Settings. On a phone it becomes a bottom bar
+ * with the same items; the stage above it is identical.
+ *
+ * v0.2.4 — Create screens gives the user full freedom: combine 2–4 panes
+ * (terminal, preview, dashboard, browser) side by side or stacked, name the
+ * screen and save it as a reusable split preset.
  */
 
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useOlympus, type SurfaceId, type CustomScreenKind } from '@/lib/olympus-store';
+import {
+  useOlympus, type SurfaceId, type CustomScreenKind, type ScreenPaneKind, type ScreenLayout,
+  SCREEN_PANE_KINDS,
+} from '@/lib/olympus-store';
 import { useLanguage, t } from '@/lib/i18n';
 import {
   BarChart3, Brain, DollarSign, Eye, History, ScrollText, Boxes,
   Lightbulb, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
-  Plus, Columns2, LayoutDashboard, X, Globe2, Compass, Pin, Library, BookOpen,
+  Plus, Columns2, LayoutDashboard, X, Globe2, Compass, Pin, Library, BookOpen, Workflow,
+  Check, Rows2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -38,6 +46,7 @@ export const SECONDARY = [
 const PRIMARY: Array<{ surface: SurfaceId; icon: any; key: string; pane?: string }> = [
   { surface: 'apollo', icon: MessageSquare, key: 'nav.apollo' },
   { surface: 'terminal', icon: Terminal, key: 'nav.terminal' },
+  { surface: 'global', icon: Workflow, key: 'nav.global' },
   { surface: 'brain', icon: Brain, key: 'nav.brain', pane: 'brain' },
   { surface: 'preview', icon: Eye, key: 'nav.preview', pane: 'live-preview' },
   { surface: 'gods', icon: Users, key: 'nav.gods', pane: 'god-detail' },
@@ -47,7 +56,7 @@ const PRIMARY: Array<{ surface: SurfaceId; icon: any; key: string; pane?: string
 
 const SCREEN_ICONS: Record<CustomScreenKind, any> = {
   terminal: Terminal, preview: Eye, dashboard: LayoutDashboard, browser: Globe2,
-  'split-terminal-preview': Columns2, 'split-terminal-dashboard': Columns2,
+  'split-terminal-preview': Columns2, 'split-terminal-dashboard': Columns2, 'split-custom': Columns2,
 };
 const SCREEN_CREATE: Array<{ kind: CustomScreenKind; key: string }> = [
   { kind: 'terminal', key: 'ab.terminal' },
@@ -68,9 +77,17 @@ export default function ActivityBar() {
   const addCustomScreen = useOlympus(s => s.addCustomScreen);
   const removeCustomScreen = useOlympus(s => s.removeCustomScreen);
   const setActiveScreen = useOlympus(s => s.setActiveScreen);
+  const screenPresets = useOlympus(s => s.screenPresets || []);
+  const saveScreenPreset = useOlympus(s => s.saveScreenPreset);
+  const removeScreenPreset = useOlympus(s => s.removeScreenPreset);
+  const applyScreenPreset = useOlympus(s => s.applyScreenPreset);
   const setLeftPane = useOlympus(s => s.setLeftPane);
   const pinnedPanes = useOlympus(s => s.pinnedPanes || []);
   const [createOpen, setCreateOpen] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
+  const [splitPanes, setSplitPanes] = useState<ScreenPaneKind[]>(['terminal', 'preview']);
+  const [splitLayout, setSplitLayout] = useState<ScreenLayout>('row');
+  const [splitName, setSplitName] = useState('');
   const createRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!createOpen) return;
@@ -85,12 +102,19 @@ export default function ActivityBar() {
     try {
       const raw = JSON.parse(localStorage.getItem('olympus-custom-screens-v1') || '[]');
       if (Array.isArray(raw) && useOlympus.getState().customScreens.length === 0) {
-        const valid = new Set(SCREEN_CREATE.map((x) => x.kind));
+        const valid = new Set<string>([...SCREEN_CREATE.map((x) => x.kind), 'split-custom']);
         const stored = raw.filter((s: any) => s && typeof s.id === 'string' && typeof s.title === 'string' && valid.has(s.kind)).slice(-20);
         if (stored.length) useOlympus.setState({ customScreens: stored });
       }
     } catch { /* private mode */ }
   }, []);
+
+  const toggleSplitPane = (pane: ScreenPaneKind) => {
+    setSplitPanes((prev) => prev.includes(pane)
+      ? prev.filter((p) => p !== pane)
+      : prev.length >= 4 ? prev : [...prev, pane]);
+  };
+  const splitReady = splitPanes.length >= 2;
 
   return (
     <nav
@@ -111,8 +135,8 @@ export default function ActivityBar() {
           <button
             key={item.surface}
             type="button"
-            aria-label={t(item.key, language)}
-            data-tip={t(item.key, language)}
+            aria-label={item.surface === 'global' ? 'Global' : t(item.key, language)}
+            data-tip={item.surface === 'global' ? 'Global — Apollo orchestrates across projects' : t(item.key, language)}
             aria-current={active ? 'page' : undefined}
             data-surface={item.surface}
             data-pane={item.pane}
@@ -195,7 +219,7 @@ export default function ActivityBar() {
             <Plus size={18} strokeWidth={1.77} />
           </button>
           {createOpen && (
-            <div className="absolute bottom-12 left-0 z-50 w-64 rounded-xl border border-olympus-gold/20 bg-olympus-panel p-2 shadow-xl md:bottom-2 md:left-14">
+            <div className="absolute bottom-12 left-0 z-50 max-h-[min(76vh,620px)] w-[min(21rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border border-olympus-gold/20 bg-olympus-panel p-2 shadow-xl custom-scroll md:bottom-2 md:left-14">
               <div className="mb-1 flex items-center justify-between px-1 text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">
                 <span>{t('ab.createScreen', language)}</span>
                 <button type="button" aria-label={t('ab.close', language)} onClick={() => setCreateOpen(false)} className="hover:text-olympus-gold"><X size={11} /></button>
@@ -213,6 +237,141 @@ export default function ActivityBar() {
                   </button>
                 );
               })}
+
+              {/* v0.2.4 — custom split builder: pick panes, layout, name, save preset */}
+              <div className="mt-1.5 border-t border-olympus-gold/10 pt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSplitOpen((o) => !o)}
+                  aria-expanded={splitOpen}
+                  data-action="custom-split"
+                  className={cn(
+                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[10px] font-mono transition-colors',
+                    splitOpen ? 'bg-olympus-cyan/10 text-olympus-cyan' : 'text-olympus-text hover:bg-olympus-gold/10 hover:text-olympus-gold',
+                  )}
+                >
+                  <Columns2 size={12} className="shrink-0 text-olympus-cyan" /> {t('ab.customSplit', language)}
+                  <span className="ml-auto text-[9px] opacity-60">{splitOpen ? '−' : '+'}</span>
+                </button>
+                {splitOpen && (
+                  <div className="mt-1 space-y-2 rounded-lg border border-olympus-gold/15 bg-olympus-bg/50 p-2" data-split-builder>
+                    <div>
+                      <div className="mb-1 text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('ab.pickPanes', language)}</div>
+                      <div className="flex flex-wrap gap-1">
+                        {SCREEN_PANE_KINDS.map((pane) => {
+                          const on = splitPanes.includes(pane);
+                          const Icon = SCREEN_ICONS[pane];
+                          return (
+                            <button
+                              key={pane}
+                              type="button"
+                              onClick={() => toggleSplitPane(pane)}
+                              aria-pressed={on}
+                              data-split-pane={pane}
+                              className={cn(
+                                'flex items-center gap-1 rounded-md border px-1.5 py-1 text-[9px] font-mono transition-colors',
+                                on ? 'border-olympus-gold/50 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/10 text-olympus-text-dim hover:border-olympus-gold/30 hover:text-olympus-text',
+                              )}
+                            >
+                              {on && <Check size={9} />} <Icon size={10} /> {t(`ab.${pane}`, language)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('ab.layout', language)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSplitLayout('row')}
+                        aria-pressed={splitLayout === 'row'}
+                        data-split-layout="row"
+                        className={cn('flex items-center gap-1 rounded-md border px-1.5 py-1 text-[9px] font-mono', splitLayout === 'row' ? 'border-olympus-cyan/50 bg-olympus-cyan/10 text-olympus-cyan' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}
+                      >
+                        <Columns2 size={10} /> {t('ab.sideBySide', language)}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSplitLayout('column')}
+                        aria-pressed={splitLayout === 'column'}
+                        data-split-layout="column"
+                        className={cn('flex items-center gap-1 rounded-md border px-1.5 py-1 text-[9px] font-mono', splitLayout === 'column' ? 'border-olympus-cyan/50 bg-olympus-cyan/10 text-olympus-cyan' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}
+                      >
+                        <Rows2 size={10} /> {t('ab.stacked', language)}
+                      </button>
+                    </div>
+                    <input
+                      value={splitName}
+                      onChange={(e) => setSplitName(e.target.value)}
+                      placeholder={t('ab.screenName', language)}
+                      aria-label={t('ab.screenName', language)}
+                      data-split-name
+                      maxLength={48}
+                      className="w-full rounded-md border border-olympus-gold/15 bg-olympus-bg px-2 py-1.5 text-[9.5px] font-mono text-olympus-text outline-none placeholder:text-olympus-text-dim focus:border-olympus-gold/45"
+                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={!splitReady}
+                        data-split-create
+                        onClick={() => {
+                          if (!splitReady) return;
+                          addCustomScreen('split-custom', { title: splitName.trim() || undefined, panes: splitPanes, layout: splitLayout });
+                          setSplitName('');
+                          setCreateOpen(false);
+                        }}
+                        className="flex items-center gap-1 rounded-md border border-olympus-gold/35 bg-olympus-gold/10 px-2 py-1 text-[9px] font-mono text-olympus-gold hover:bg-olympus-gold/20 disabled:opacity-40"
+                      >
+                        <Plus size={10} /> {t('ab.createScreen', language)}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!splitReady}
+                        data-split-save-preset
+                        onClick={() => {
+                          if (!splitReady) return;
+                          saveScreenPreset({ name: splitName.trim() || undefined, panes: splitPanes, layout: splitLayout });
+                          setSplitName('');
+                        }}
+                        className="flex items-center gap-1 rounded-md border border-olympus-cyan/30 bg-olympus-cyan/10 px-2 py-1 text-[9px] font-mono text-olympus-cyan hover:bg-olympus-cyan/20 disabled:opacity-40"
+                      >
+                        <BookOpen size={10} /> {t('ab.savePreset', language)}
+                      </button>
+                    </div>
+                    {!splitReady && <p className="text-[8px] font-mono text-olympus-amber-soft">{t('ab.pickPanes', language)}</p>}
+                  </div>
+                )}
+              </div>
+
+              {screenPresets.length > 0 && (
+                <div className="mt-2 border-t border-olympus-gold/10 pt-1.5" data-screen-presets>
+                  <div className="px-1 pb-1 text-[8.5px] font-mono uppercase text-olympus-text-dim">{t('ab.presets', language)} ({screenPresets.length})</div>
+                  {screenPresets.map((preset) => (
+                    <div key={preset.id} className="group flex items-center gap-1 rounded hover:bg-olympus-gold/5">
+                      <button
+                        type="button"
+                        onClick={() => { applyScreenPreset(preset.id); setCreateOpen(false); }}
+                        data-screen-preset={preset.id}
+                        className="min-w-0 flex-1 rounded px-2 py-1 text-left text-[10px] font-mono text-olympus-text hover:bg-olympus-gold/10 focus:outline-none focus-visible:ring-1 focus-visible:ring-olympus-gold/50"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <Columns2 size={10} className="shrink-0 text-olympus-cyan" />
+                          <span className="truncate">{preset.name}</span>
+                          <span className="ml-auto shrink-0 text-[7.5px] text-olympus-text-dim">{preset.panes.length}p · {preset.layout === 'column' ? 'stack' : 'row'}</span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t('ab.closeScreen', language, { title: preset.name })}
+                        onClick={() => removeScreenPreset(preset.id)}
+                        data-screen-preset-remove={preset.id}
+                        className="rounded p-1 text-olympus-text-dim opacity-0 transition-opacity hover:text-olympus-red focus:opacity-100 group-hover:opacity-100"
+                      ><X size={10} /></button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {customScreens.length > 0 && (
                 <div className="mt-2 border-t border-olympus-gold/10 pt-1.5">
                   <div className="px-1 pb-1 text-[8.5px] font-mono uppercase text-olympus-text-dim">{t('ab.openScreens', language)}</div>

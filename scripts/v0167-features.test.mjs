@@ -20,14 +20,15 @@ function check(name, ok, detail = '') {
 
 const version = read('VERSION').trim();
 const pkg = JSON.parse(read('package.json'));
-check('R1: VERSION is 0.1.67 and package.json agrees', version === '0.1.67' && pkg.version === version, `${version} / ${pkg.version}`);
+check('R1: VERSION is semver and package.json agrees', /^\d+\.\d+\.\d+$/.test(version) && pkg.version === version, `${version} / ${pkg.version}`);
 const guide = readGuide().data;
 const road = guide.road || [];
 const measured = ['v0.1.61', 'v0.1.62', 'v0.1.63', 'v0.1.64', 'v0.1.65', 'v0.1.66', 'v0.1.67'];
-check('R2: the roadmap marks v0.1.61..v0.1.67 measured and keeps v0.1.70..v0.2.0 planned',
+check('R2: the roadmap marks v0.1.61..v0.1.67 and the road through v0.2.0 measured, keeping v0.3.0 planned',
   measured.every((v) => road.some((r) => r[0] === v && r[5] === 'measured'))
-  && ['v0.1.70', 'v0.1.80', 'v0.1.95', 'v0.1.99', 'v0.2.0'].every((v) => road.some((r) => r[0] === v && r[5] === 'planned'))
-  && guide.ver?.t === 'v0.2.0', road.map((r) => `${r[0]}:${r[5]}`).join(' '));
+  && ['v0.1.70', 'v0.1.80', 'v0.1.95', 'v0.1.99', 'v0.2.0'].every((v) => road.some((r) => r[0] === v && r[5] === 'measured'))
+  && road.some((r) => r[0] === 'v0.3.0' && r[5] === 'planned')
+  && guide.ver?.a === 'v' + version, road.map((r) => `${r[0]}:${r[5]}`).join(' '));
 check('R3: every v0.1.62..v0.1.67 data block is present in the guide',
   ['v0162', 'v0163', 'v0164', 'v0165', 'v0166', 'v0167'].every((k) => guide[k] && guide[k].status === 'measured'),
   Object.keys(guide).filter((k) => /^v016/.test(k)).join(','));

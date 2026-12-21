@@ -10,20 +10,22 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Globe2, Loader2, Send, Trash2, X, Check, FolderOpen } from 'lucide-react';
+import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
 import { setUnattendedEnabled, unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
 import { Switch } from '@/components/ui/switch';
-import ThemedLogo from './themed-logo';
+import AnimatedMark from './animated-mark';
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
 interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[] }
 
 export function GlobalPinnedButton() {
-  const open = useOlympus((s) => s.globalOpen);
-  const setOpen = useOlympus((s) => s.setGlobalOpen);
+  const surface = useOlympus((s) => s.surface);
+  const setSurface = useOlympus((s) => s.setSurface);
+  const open = surface === 'global';
+  const setOpen = (v: boolean) => setSurface(v ? 'global' : 'apollo');
   const [unattended, setUnattended] = useState(false);
   useEffect(() => {
     const sync = () => setUnattended(unattendedEnabled());
@@ -48,16 +50,18 @@ export function GlobalPinnedButton() {
           : 'border-olympus-gold/25 text-olympus-gold/85 hover:border-olympus-gold/50 hover:bg-olympus-gold/10',
       )}
     >
-      <Globe2 size={11} />
+      <Workflow size={11} />
       <span>Global</span>
       {unattended && <span className="h-1.5 w-1.5 rounded-full bg-olympus-purple animate-pulse" aria-hidden />}
     </button>
   );
 }
 
-export default function GlobalConsole() {
-  const open = useOlympus((s) => s.globalOpen);
-  const setOpen = useOlympus((s) => s.setGlobalOpen);
+export default function GlobalConsole({ embedded = false }: { embedded?: boolean } = {}) {
+  const surface = useOlympus((s) => s.surface);
+  const setSurface = useOlympus((s) => s.setSurface);
+  const open = embedded || surface === 'global';
+  const setOpen = (v: boolean) => { if (!embedded) setSurface(v ? 'global' : 'apollo'); };
   const setActiveProjectBySlug = useOlympus((s) => s.setActiveProjectBySlug);
   const [projects, setProjects] = useState<GlobalProject[]>([]);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
@@ -144,17 +148,15 @@ export default function GlobalConsole() {
   };
 
   if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-[440] flex items-center justify-center bg-black/65 p-3" role="dialog" aria-modal="true" aria-label="Apollo Global" data-global-console onMouseDown={() => setOpen(false)}>
-      <div className="flex h-[min(86vh,760px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-olympus-gold/30 bg-olympus-panel text-olympus-text shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+  const body = (
+    <>
         <header className="flex shrink-0 items-center gap-3 border-b border-olympus-gold/15 bg-olympus-card/40 px-4 py-3">
           <div className="relative flex h-9 w-9 items-center justify-center">
             <span className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-olympus-gold/30" style={{ animation: 'olympus-plasma 24s linear infinite' }} />
-            <ThemedLogo iconId="classic" size={24} />
+            <AnimatedMark size={26} />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[12px] font-mono font-semibold uppercase tracking-[0.16em] text-olympus-gold"><Globe2 size={12} /> Apollo Global</div>
+            <div className="flex items-center gap-1.5 text-[12px] font-mono font-semibold uppercase tracking-[0.16em] text-olympus-gold"><Workflow size={12} /> Apollo Global</div>
             <div className="text-[9px] font-mono text-olympus-text-dim">One global lane · opens projects and orchestrates across them</div>
           </div>
           <label className="ml-auto flex items-center gap-1.5 rounded-lg border border-olympus-purple/25 bg-olympus-purple/5 px-2 py-1 text-[8px] font-mono text-olympus-purple" data-tip="Global unattended: applies across all projects (no per-project global)">
@@ -162,7 +164,7 @@ export default function GlobalConsole() {
             <Switch checked={unattended} onCheckedChange={(v) => { setUnattended(v); setUnattendedEnabled(v); }} aria-label="Global unattended" />
           </label>
           <button type="button" onClick={clear} aria-label="Clear global conversation" data-tip="Clear global conversation" className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={12} /></button>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close Apollo Global" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><X size={14} /></button>
+          {!embedded && <button type="button" onClick={() => setOpen(false)} aria-label="Close Apollo Global" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><X size={14} /></button>}
         </header>
 
         <div className="shrink-0 border-b border-olympus-gold/10 px-4 py-2.5">
@@ -204,7 +206,7 @@ export default function GlobalConsole() {
           {messages.map((m, i) => (
             <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
               <div className={cn('max-w-[85%] rounded-xl border px-3 py-2 text-[10px] font-mono leading-relaxed whitespace-pre-wrap', m.role === 'user' ? 'border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text' : 'border-olympus-cyan/20 bg-olympus-cyan/5 text-olympus-text')}>
-                {m.role === 'apollo' && <div className="mb-1 flex items-center gap-1 text-[8px] uppercase tracking-wide text-olympus-gold"><Globe2 size={9} /> Apollo Global</div>}
+                {m.role === 'apollo' && <div className="mb-1 flex items-center gap-1 text-[8px] uppercase tracking-wide text-olympus-gold"><Workflow size={9} /> Apollo Global</div>}
                 {m.text}
                 {Array.isArray(m.queued) && m.queued.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -234,6 +236,19 @@ export default function GlobalConsole() {
           </div>
           <p className="mt-1.5 text-[8px] font-mono text-olympus-text-dim">Apollo Global opens the target project(s) and queues one prompt per project. Project terminals never carry a global toggle.</p>
         </footer>
+    </>
+  );
+  if (embedded) {
+    return (
+      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-olympus-bg text-olympus-text" data-global-console data-global-fullscreen>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <div className="fixed inset-0 z-[440] flex items-center justify-center bg-black/65 p-3" role="dialog" aria-modal="true" aria-label="Apollo Global" data-global-console onMouseDown={() => setOpen(false)}>
+      <div className="flex h-[min(86vh,760px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-olympus-gold/30 bg-olympus-panel text-olympus-text shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+        {body}
       </div>
     </div>
   );

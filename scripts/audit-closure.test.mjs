@@ -32,9 +32,9 @@ const rawAudit = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'men
 const audit = JSON.parse(rawAudit);
 const c = audit.counts || {};
 const manifest = JSON.parse(read('scripts/f0-menu-manifest.json'));
-expect('A-1: menu-audit counts come from the deduped map: 11 guide + 11 panes + 1 modal = 23 = manifest',
-  audit.ok === true && c.guide_views === 11 && c.app_panes === 11 && c.app_modals === 1 && c.manifest_items === 23
-  && c.guide_views + c.app_panes + c.app_modals === c.manifest_items && (manifest.items || []).length === 23,
+expect('A-1: menu-audit counts come from the deduped map: 11 guide + 13 panes + 1 modal = 25 = manifest',
+  audit.ok === true && c.guide_views === 11 && c.app_panes === 13 && c.app_modals === 1 && c.manifest_items === 25
+  && c.guide_views + c.app_panes + c.app_modals === c.manifest_items && (manifest.items || []).length === 25,
   JSON.stringify(c));
 const menuSrc = read('scripts/menu-audit.mjs');
 expect('A-2: menu-audit derives counts from actualMap and fails on sum mismatch', /countBy\('guide', 'view'\)/.test(menuSrc) && /countBy\('app', 'pane'\)/.test(menuSrc) && /countBy\('app', 'modal'\)/.test(menuSrc) && /count mismatch:/.test(menuSrc), 'count derivation missing');

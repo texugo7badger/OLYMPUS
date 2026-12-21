@@ -43,7 +43,6 @@ check('T2: Terminal has no project/global autonomy toggles (global is pinned in 
   !/AutonomyControls/.test(term) && !/unattendedEnabled\(projectSlug/.test(term) && /unattendedEnabled\(\)/.test(term)
   && /GlobalPinnedButton/.test(read('src/components/olympus/status-bar.tsx')));
 const auto = read('src/lib/autonomy.ts');
-const ac = read('src/components/olympus/autonomy-controls.tsx');
 check('T3: global unattended is a single global lane persisted in localStorage (no per-project global)',
   /olympus:unattended/.test(auto) && /keyFor/.test(auto) && /Apollo Global/.test(read('src/components/olympus/global-console.tsx'))
   && /setUnattendedEnabled\(v\)/.test(read('src/components/olympus/global-console.tsx')));
