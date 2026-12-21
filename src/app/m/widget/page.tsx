@@ -228,9 +228,10 @@ export default function LiveWidgetPage() {
     finally { setBriefingBusy(false); }
   }, [token, headers]);
 
-  const speak = useCallback((text: string, god = 'apollo') => {
+  const speak = useCallback((text: string, _god = 'apollo') => {
     if (!text) return;
-    void speakAs(text, god, language);
+    // Mobile voice is Apollo-only on web and APK (like OLYMPUS itself).
+    void speakAs(text, 'apollo', language);
   }, [language]);
 
   // The widget is also a theme remote: one tap cycles the preset and writes

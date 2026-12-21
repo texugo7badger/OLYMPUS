@@ -40,13 +40,13 @@ assert.equal(html.includes('Illustrative screen print'), false, 'no illustrative
 const screensDir = path.join(ROOT, 'landing/screens');
 const pngs = fs.readdirSync(screensDir).filter((f) => f.endsWith('.png'));
 assert.ok(pngs.length >= 28, `expected real screenshots, got ${pngs.length}`);
-for (const required of ['hero-apollo.png', 'terminal.png', 'brain.png', 'preview.png', 'gods.png', 'cost.png', 'more.png', 'strategy.png', 'skills.png', 'demigods.png', 'benchmarks.png', 'vault.png', 'logs.png', 'craft.png', 'references.png', 'mcp.png', 'market.png', 'market-agents.png', 'settings.png', 'settings-presets.png', 'global.png', 'guide.png', 'burn-warning.png', 'whats-new.png', 'creativity.png', 'creativity-global.png', 'mobile-apk.png', 'mobile-web.png', 'apk-setup.png']) {
+for (const required of ['hero-apollo.png', 'terminal.png', 'brain.png', 'preview.png', 'gods.png', 'cost.png', 'more.png', 'strategy.png', 'skills.png', 'demigods.png', 'benchmarks.png', 'vault.png', 'logs.png', 'craft.png', 'references.png', 'mcp.png', 'market.png', 'market-agents.png', 'settings.png', 'settings-presets.png', 'global.png', 'guide.png', 'whats-new.png', 'creativity.png', 'creativity-global.png', 'mobile-apk.png', 'mobile-web.png', 'apk-setup.png']) {
   assert.ok(pngs.includes(required), `missing real screenshot ${required}`);
 }
 assert.equal((html.match(/<article class="ex-card"/g) || []).length, 18, '18 feature cards');
 assert.equal((html.match(/class="real-shot"/g) || []).length, 18, 'each feature card uses a real screenshot');
 const galleryHtml = html.match(/data-real-screens[\s\S]*?<\/section>/)?.[0] || '';
-assert.ok(html.includes('data-real-screens') && (galleryHtml.match(/<figure/g) || []).length >= 28, 'screen gallery shows every desktop screen');
+assert.ok(html.includes('data-real-screens') && (galleryHtml.match(/<figure/g) || []).length >= 27, 'screen gallery shows every desktop screen');
 assert.equal(/mobile-apk\.png|mobile-web\.png|apk-setup\.png/.test(galleryHtml), false, 'mobile screens are not repeated in the desktop screen gallery');
 assert.ok(html.includes('/screens/mobile-apk.png') && html.includes('/screens/mobile-web.png') && html.includes('/screens/apk-setup.png'), 'mobile webview + APK screens');
 assert.ok(html.includes('/screens/hero-apollo.png') && html.includes('data-release-min'), 'install section has real app screen');

@@ -8,28 +8,26 @@
   <style>
     :root {
       color-scheme: dark light;
-      --bg: #0A0E16;
-      --bg-soft: #0E1420;
-      --panel: #111827;
-      --text: #E8E4DC;
+      --bg: #080B12;
+      --panel: #0E1422;
+      --panel-2: #121A2B;
+      --text: #E8E6E1;
       --dim: #9AA0AA;
-      --muted: #6B7280;
+      --muted: #6F7785;
       --gold: #D4A574;
       --gold-soft: rgba(212, 165, 116, 0.12);
-      --cyan: #5FC9D8;
-      --green: #22C55E;
-      --green-soft: rgba(34, 197, 94, 0.08);
-      --red: #EF4444;
-      --red-soft: rgba(239, 68, 68, 0.10);
-      --border: rgba(212, 165, 116, 0.22);
-      --border-strong: rgba(212, 165, 116, 0.55);
-      --input: #0C1220;
+      --cyan: #6BAEB5;
+      --green: #7BAE8E;
+      --red: #C4756A;
+      --line: rgba(212, 165, 116, 0.16);
+      --line-strong: rgba(212, 165, 116, 0.42);
+      --input: #0A0F1B;
     }
     @media (prefers-color-scheme: light) {
       :root:not([data-theme="dark"]) {
-        --bg: #F4EFE6;
-        --bg-soft: #EDE5D8;
+        --bg: #F5F1E8;
         --panel: #FBF8F2;
+        --panel-2: #F1EBDF;
         --text: #1A1510;
         --dim: #5E5548;
         --muted: #857A6A;
@@ -37,18 +35,16 @@
         --gold-soft: rgba(138, 90, 34, 0.10);
         --cyan: #1F7F8C;
         --green: #15803D;
-        --green-soft: rgba(21, 128, 61, 0.08);
         --red: #B91C1C;
-        --red-soft: rgba(185, 28, 28, 0.08);
-        --border: rgba(138, 90, 34, 0.22);
-        --border-strong: rgba(138, 90, 34, 0.55);
+        --line: rgba(138, 90, 34, 0.18);
+        --line-strong: rgba(138, 90, 34, 0.45);
         --input: #FFFDF9;
       }
     }
     :root[data-theme="light"] {
-      --bg: #F4EFE6;
-      --bg-soft: #EDE5D8;
+      --bg: #F5F1E8;
       --panel: #FBF8F2;
+      --panel-2: #F1EBDF;
       --text: #1A1510;
       --dim: #5E5548;
       --muted: #857A6A;
@@ -56,11 +52,9 @@
       --gold-soft: rgba(138, 90, 34, 0.10);
       --cyan: #1F7F8C;
       --green: #15803D;
-      --green-soft: rgba(21, 128, 61, 0.08);
       --red: #B91C1C;
-      --red-soft: rgba(185, 28, 28, 0.08);
-      --border: rgba(138, 90, 34, 0.22);
-      --border-strong: rgba(138, 90, 34, 0.55);
+      --line: rgba(138, 90, 34, 0.18);
+      --line-strong: rgba(138, 90, 34, 0.45);
       --input: #FFFDF9;
     }
     * { box-sizing: border-box; }
@@ -72,76 +66,73 @@
     }
     body {
       background:
-        radial-gradient(120% 70% at 50% -10%, var(--gold-soft), transparent 60%),
+        radial-gradient(90% 55% at 50% -8%, var(--gold-soft), transparent 64%),
+        radial-gradient(60% 40% at 100% 100%, rgba(107, 174, 181, 0.06), transparent 70%),
         var(--bg);
     }
-    main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 22px 18px 36px; max-width: 520px; margin: 0 auto; }
-    header { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
-    .mark {
-      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
-      border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--gold); font-weight: 700; font-size: 18px; letter-spacing: 0.04em;
-      box-shadow: 0 0 0 6px var(--gold-soft);
+    main { min-height: 100dvh; display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+    .top { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    select.lang, button.icon {
+      background: color-mix(in srgb, var(--panel) 80%, transparent);
+      color: var(--dim); border: 1px solid var(--line); border-radius: 999px;
+      padding: 7px 10px; font-size: 11px; font-family: inherit; outline: none;
     }
-    .brand { min-width: 0; flex: 1; }
-    h1 { margin: 0; font-size: 17px; letter-spacing: 0.2em; font-weight: 600; }
-    .sub { margin: 3px 0 0; color: var(--dim); font-size: 11px; line-height: 1.45; }
-    select.lang {
-      flex-shrink: 0; background: var(--panel); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 8px; font-size: 11px; font-family: inherit;
-    }
-    button.icon {
-      flex-shrink: 0; width: 34px; height: 34px; margin: 0; padding: 0;
-      display: inline-flex; align-items: center; justify-content: center;
-      border-radius: 10px; background: var(--panel); color: var(--gold);
-      border: 1px solid var(--border); font-size: 15px; line-height: 1;
-    }
+    button.icon { width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); font-size: 14px; cursor: pointer; }
+    select.lang:focus-visible, button.icon:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 0 26px; }
+    .brand { text-align: center; margin-bottom: 26px; }
+    .mark-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto 16px; display: grid; place-items: center; }
+    .orbit { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed var(--line-strong); animation: spin 28s linear infinite; }
+    .orbit.b { inset: 11px; border-style: solid; border-color: var(--line); animation: spin 20s linear infinite reverse; }
+    .mark { width: 46px; height: 46px; display: grid; place-items: center; position: relative; z-index: 1; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .orbit { animation: none; } * { transition: none !important; } }
+    h1 { margin: 0; font-size: 16px; letter-spacing: 0.24em; font-weight: 600; }
+    .kicker { margin: 7px 0 0; font: 500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .sub { margin: 10px auto 0; max-width: 300px; color: var(--dim); font-size: 11.5px; line-height: 1.6; }
     .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      border: 1px solid var(--line); border-radius: 24px; padding: 16px;
+      box-shadow: 0 18px 50px -30px rgba(0, 0, 0, 0.65);
     }
-    label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); margin-bottom: 8px; }
+    label { display: block; font: 500 9px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.16em; color: var(--dim); margin-bottom: 8px; }
     textarea {
-      width: 100%; min-height: 92px; resize: vertical; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--input); color: var(--text);
-      padding: 12px; font-size: 13px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      width: 100%; min-height: 92px; resize: vertical; border-radius: 16px;
+      border: 1px solid var(--line); background: var(--input); color: var(--text);
+      padding: 13px; font-size: 13px; line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       outline: none; direction: ltr;
     }
-    textarea:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--gold-soft); }
+    textarea:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px var(--gold-soft); }
     textarea::placeholder { color: var(--muted); }
-    button {
-      width: 100%; border: 0; border-radius: 12px; padding: 13px 14px;
-      font-size: 14px; font-weight: 600; margin-top: 10px; font-family: inherit; cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
-    }
+    button { width: 100%; border: 0; border-radius: 16px; padding: 13px 14px; font-size: 13.5px; font-weight: 600; margin-top: 10px; font-family: inherit; cursor: pointer; transition: transform .12s ease, opacity .12s ease, background .12s ease; }
     button:active { transform: scale(0.99); }
     button.primary { background: var(--gold); color: var(--bg); }
-    button.secondary { background: transparent; color: var(--dim); border: 1px solid var(--border); font-weight: 500; font-size: 12.5px; padding: 11px 14px; }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 500; font-size: 12px; padding: 12px 14px; }
+    button.ghost { background: transparent; color: var(--dim); border: 0; font-weight: 500; font-size: 11px; padding: 8px 10px; margin-top: 6px; }
     button:disabled { opacity: 0.5; cursor: default; }
-    button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-    #message { margin-top: 14px; border-radius: 12px; padding: 11px 12px; font-size: 12px; line-height: 1.55; display: none; overflow-wrap: anywhere; }
-    #message.warn { display: block; background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold); }
-    #message.err { display: block; background: var(--red-soft); border: 1px solid var(--red); color: var(--red); }
-    #message.info { display: block; background: var(--green-soft); border: 1px solid var(--green); color: var(--green); }
-    .steps { margin: 18px 0 0; padding: 0; list-style: none; color: var(--dim); font-size: 12px; line-height: 1.65; }
-    .steps li { padding-inline-start: 18px; position: relative; margin-bottom: 7px; }
-    .steps li::before { content: "›"; position: absolute; inset-inline-start: 0; color: var(--gold); font-weight: 700; }
-    .foot { margin-top: 20px; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
-    [dir="rtl"] .steps li { padding-inline-start: 18px; }
-    [dir="rtl"] .steps li::before { content: "‹"; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    #message { margin-top: 12px; border-radius: 14px; padding: 11px 12px; font-size: 11.5px; line-height: 1.55; display: none; overflow-wrap: anywhere; }
+    #message.warn { display: block; background: var(--gold-soft); border: 1px solid var(--line-strong); color: var(--gold); }
+    #message.err { display: block; background: rgba(196, 117, 106, 0.10); border: 1px solid var(--red); color: var(--red); }
+    #message.info { display: block; background: rgba(123, 174, 142, 0.10); border: 1px solid var(--green); color: var(--green); }
+    .steps { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; color: var(--dim); font-size: 11px; line-height: 1.55; }
+    .steps li { display: flex; gap: 10px; align-items: flex-start; }
+    .steps b { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font: 600 8px ui-monospace, monospace; color: var(--gold); }
+    .foot { margin: 20px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; text-align: center; }
+    .scan-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(4, 6, 10, 0.96); display: flex; flex-direction: column; color: #fff; }
+    .scan-overlay[hidden] { display: none !important; }
+    .scan-head { display: flex; align-items: center; justify-content: space-between; padding: max(14px, env(safe-area-inset-top)) 18px 10px; font: 500 11px ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+    .scan-head button { width: auto; margin: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: rgba(255,255,255,.8); font-size: 10px; }
+    .scan-stage { position: relative; flex: 1; display: grid; place-items: center; padding: 18px; overflow: hidden; }
+    .scan-stage video { width: 100%; max-width: 360px; max-height: 62dvh; border-radius: 24px; background: #000; object-fit: cover; border: 1px solid rgba(255,255,255,.1); }
+    .scan-frame { position: absolute; width: 210px; height: 210px; border-radius: 26px; border: 2px solid var(--gold); box-shadow: 0 0 0 999px rgba(0, 0, 0, .38); pointer-events: none; }
+    .scan-hint { padding: 0 24px max(20px, env(safe-area-inset-bottom)); text-align: center; font-size: 10.5px; line-height: 1.6; color: rgba(255,255,255,.6); }
+    [dir="rtl"] .steps li { direction: rtl; }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 128 128" width="26" height="26"><g fill="none" stroke="var(--gold)"><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="5" opacity=".45" transform="rotate(-24 64 64)"/><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="4" opacity=".28" transform="rotate(38 64 64)"/></g><path d="M64 37.5 L88 90.5 L75 90.5 L64 69.5 L53 90.5 L40 90.5 Z" fill="var(--gold)"/><circle cx="64" cy="28" r="7" fill="var(--cyan)"/><circle cx="112" cy="52.5" r="7.5" fill="var(--cyan)"/><circle cx="16" cy="82.5" r="7" fill="var(--green)"/></svg></div>
-      <div class="brand">
-        <h1>OLYMPUS</h1>
-        <p class="sub" data-i18n="subtitle">Pair this device with your own OLYMPUS host over HTTP or HTTP(S).</p>
-      </div>
+    <div class="top">
       <button class="icon" id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Theme" title="Theme" data-i18n-aria="theme">☾</button>
       <select class="lang" id="lang" aria-label="Language">
         <option value="en">English</option>
@@ -154,28 +145,55 @@
         <option value="ar">العربية</option>
         <option value="ko">한국어</option>
       </select>
-    </header>
+    </div>
 
-    <section class="card">
-      <label for="link" data-i18n="linkLabel">Pairing link</label>
-      <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http(s)://your-olympus-host/m#pair=…"></textarea>
-      <button class="primary" id="pairBtn" type="button" onclick="pair()" data-i18n="pair">Pair device</button>
-      <button class="secondary" id="disconnectBtn" type="button" onclick="disconnect()" data-i18n="disconnect">Disconnect this device</button>
-      <div id="message" role="status" aria-live="polite"></div>
-    </section>
+    <div class="hero">
+      <div class="brand">
+        <div class="mark-wrap" aria-hidden="true">
+          <span class="orbit"></span><span class="orbit b"></span>
+          <div class="mark"><svg viewBox="0 0 128 128" width="46" height="46"><g fill="none" stroke="var(--gold)"><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="4" opacity=".45" transform="rotate(-24 64 64)"/><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="3.5" opacity=".28" transform="rotate(38 64 64)"/><circle cx="64" cy="64" r="38" stroke-width="3" opacity=".2"/></g><path d="M64 37.5 L88 90.5 L75 90.5 L64 69.5 L53 90.5 L40 90.5 Z" fill="var(--gold)"/><circle cx="64" cy="28" r="6" fill="var(--cyan)"/><circle cx="112" cy="52.5" r="6.5" fill="var(--cyan)"/><circle cx="16" cy="82.5" r="6" fill="var(--green)"/></svg></div>
+        </div>
+        <h1>OLYMPUS</h1>
+        <p class="kicker" data-i18n="kicker">Pair this device</p>
+        <p class="sub" data-i18n="subtitle">Pair this device with your own OLYMPUS host over HTTP or HTTPS.</p>
+      </div>
 
-    <ul class="steps">
-      <li data-i18n="step1">On the desktop, open OLYMPUS → Mobile companion and start the LAN or tunnel.</li>
-      <li data-i18n="step2">Copy the Pairing link shown with the QR code.</li>
-      <li data-i18n="step3">Paste it above and tap Pair device.</li>
-    </ul>
-    <p class="foot" data-i18n="foot">Cleartext HTTP is refused. The desktop session token is never stored on this device.</p>
+      <section class="card">
+        <label for="link" data-i18n="linkLabel">Pairing link</label>
+        <textarea id="link" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http(s)://your-olympus-host/m#pair=…"></textarea>
+        <button class="primary" id="pairBtn" type="button" onclick="pair()" data-i18n="pair">Pair device</button>
+        <button class="secondary" id="scanBtn" type="button" onclick="scanQr()" data-i18n="scanQr">Scan QR</button>
+        <button class="ghost" id="disconnectBtn" type="button" onclick="disconnect()" data-i18n="disconnect">Disconnect this device</button>
+        <div id="message" role="status" aria-live="polite"></div>
+      </section>
+
+      <ul class="steps">
+        <li><b>01</b><span data-i18n="step1">On the desktop, open OLYMPUS → Mobile companion and start the LAN or tunnel.</span></li>
+        <li><b>02</b><span data-i18n="step2">Copy the Pairing link shown with the QR code.</span></li>
+        <li><b>03</b><span data-i18n="step3">Paste it above and tap Pair device.</span></li>
+      </ul>
+      <p class="foot" data-i18n="foot">Cleartext HTTP is optional for your own LAN host. The desktop session token is never stored on this device.</p>
+    </div>
   </main>
+
+  <div class="scan-overlay" id="scanOverlay" hidden role="dialog" aria-modal="true" aria-label="Scan QR">
+    <div class="scan-head">
+      <span data-i18n="scanQr">Scan QR</span>
+      <button type="button" onclick="cancelScan()" data-i18n="scanCancel">Cancel</button>
+    </div>
+    <div class="scan-stage">
+      <video id="scanVideo" playsinline muted></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+    </div>
+    <p class="scan-hint" data-i18n="scanHint">Point the camera at the pairing QR on your desktop.</p>
+  </div>
+
   <script>
     (function () {
       var I18N = {
         en: {
-          subtitle: 'Pair this device with your own OLYMPUS host over HTTP or HTTP(S).',
+          kicker: 'Pair this device',
+          subtitle: 'Pair this device with your own OLYMPUS host over HTTP or HTTPS.',
           theme: 'Theme',
           linkLabel: 'Pairing link',
           pair: 'Pair device',
@@ -184,164 +202,219 @@
           step1: 'On the desktop, open OLYMPUS → Mobile companion and start the LAN or tunnel.',
           step2: 'Copy the Pairing link shown with the QR code.',
           step3: 'Paste it above and tap Pair device.',
-          foot: 'Cleartext HTTP is refused. The desktop session token is never stored on this device.',
+          foot: 'Cleartext HTTP is optional for your own LAN host. The desktop session token is never stored on this device.',
           emptyLink: 'Paste the Pairing link from OLYMPUS desktop.',
           httpsOnly: 'Pairing requires an HTTP(S) link (start the LAN or tunnel on the desktop).',
           bridge: 'Native pairing bridge is unavailable.',
-          redeeming: 'Redeeming the one-use pairing code over HTTP or HTTP(S)…',
+          redeeming: 'Redeeming the one-use pairing code over HTTP or HTTPS…',
           paired: 'Paired. Opening OLYMPUS…',
-          failed: 'Pairing failed.'
+          failed: 'Pairing failed.',
+          scanQr: 'Scan QR',
+          scanCancel: 'Cancel',
+          scanHint: 'Point the camera at the pairing QR on your desktop.',
+          scanUnsupported: 'Camera QR is not available on this device — paste the pairing link instead.',
+          scanCameraError: 'Camera permission is needed to scan the QR.'
         },
         'pt-BR': {
-          subtitle: 'Pareie este aparelho com o seu próprio host OLYMPUS via HTTP or HTTP(S).',
+          kicker: 'Parear este aparelho',
+          subtitle: 'Pareie este aparelho com o seu próprio host OLYMPUS via HTTP ou HTTPS.',
           theme: 'Tema',
-          linkLabel: 'Link de pareamento HTTP(S)',
+          linkLabel: 'Link de pareamento',
           pair: 'Parear aparelho',
           pairing: 'Pareando…',
           disconnect: 'Desconectar este aparelho',
-          step1: 'No desktop, abra OLYMPUS → Mobile companion e inicie o túnel HTTP(S).',
-          step2: 'Copie o link HTTP(S) de pareamento mostrado com o QR code.',
+          step1: 'No desktop, abra OLYMPUS → Mobile companion e inicie a LAN ou o túnel.',
+          step2: 'Copie o link de pareamento mostrado com o QR code.',
           step3: 'Cole acima e toque em Parear aparelho.',
-          foot: 'HTTP sem criptografia é recusado. O token de sessão do desktop nunca é guardado neste aparelho.',
-          emptyLink: 'Cole o link HTTP(S) de pareamento do OLYMPUS desktop.',
-          httpsOnly: 'O pareamento exige um link HTTP(S) (inicie o túnel HTTP(S) no desktop).',
+          foot: 'HTTP sem criptografia é opcional para o seu próprio host na LAN. O token de sessão do desktop nunca é guardado neste aparelho.',
+          emptyLink: 'Cole o link de pareamento do OLYMPUS desktop.',
+          httpsOnly: 'O pareamento exige um link HTTP(S) (inicie a LAN ou o túnel no desktop).',
           bridge: 'A ponte nativa de pareamento não está disponível.',
-          redeeming: 'Resgatando o código de pareamento de uso único via HTTP or HTTP(S)…',
+          redeeming: 'Resgatando o código de pareamento de uso único via HTTP ou HTTPS…',
           paired: 'Pareado. Abrindo OLYMPUS…',
-          failed: 'Falha no pareamento.'
+          failed: 'Falha no pareamento.',
+          scanQr: 'Escanear QR',
+          scanCancel: 'Cancelar',
+          scanHint: 'Aponte a câmera para o QR de pareamento no desktop.',
+          scanUnsupported: 'QR por câmera não está disponível neste aparelho — cole o link de pareamento.',
+          scanCameraError: 'É preciso permissão da câmera para escanear o QR.'
         },
         es: {
-          subtitle: 'Vincula este dispositivo con tu propio host OLYMPUS por HTTP(S).',
+          kicker: 'Vincular este dispositivo',
+          subtitle: 'Vincula este dispositivo con tu propio host OLYMPUS por HTTP o HTTPS.',
           theme: 'Tema',
-          linkLabel: 'Enlace de vinculación HTTP(S)',
+          linkLabel: 'Enlace de vinculación',
           pair: 'Vincular dispositivo',
           pairing: 'Vinculando…',
           disconnect: 'Desconectar este dispositivo',
-          step1: 'En el escritorio, abre OLYMPUS → Mobile companion e inicia el túnel HTTP(S).',
-          step2: 'Copia el enlace HTTP(S) de vinculación que aparece con el código QR.',
+          step1: 'En el escritorio, abre OLYMPUS → Mobile companion e inicia la LAN o el túnel.',
+          step2: 'Copia el enlace de vinculación que aparece con el código QR.',
           step3: 'Pégalo arriba y toca Vincular dispositivo.',
-          foot: 'Se rechaza HTTP sin cifrar. El token de sesión del escritorio nunca se guarda en este dispositivo.',
-          emptyLink: 'Pega el enlace HTTP(S) de vinculación desde OLYMPUS escritorio.',
-          httpsOnly: 'La vinculación requiere un enlace HTTP(S) (inicia el túnel HTTP(S) en el escritorio).',
+          foot: 'HTTP sin cifrar es opcional para tu propio host en la LAN. El token de sesión del escritorio nunca se guarda en este dispositivo.',
+          emptyLink: 'Pega el enlace de vinculación desde OLYMPUS escritorio.',
+          httpsOnly: 'La vinculación requiere un enlace HTTP(S) (inicia la LAN o el túnel en el escritorio).',
           bridge: 'El puente nativo de vinculación no está disponible.',
-          redeeming: 'Canjeando el código de vinculación de un solo uso por HTTP(S)…',
+          redeeming: 'Canjeando el código de vinculación de un solo uso por HTTP o HTTPS…',
           paired: 'Vinculado. Abriendo OLYMPUS…',
-          failed: 'Falló la vinculación.'
+          failed: 'Falló la vinculación.',
+          scanQr: 'Escanear QR',
+          scanCancel: 'Cancelar',
+          scanHint: 'Apunta la cámara al QR de vinculación en el escritorio.',
+          scanUnsupported: 'El QR por cámara no está disponible en este dispositivo — pega el enlace de vinculación.',
+          scanCameraError: 'Se necesita permiso de cámara para escanear el QR.'
         },
         fr: {
-          subtitle: 'Associez cet appareil à votre propre hôte OLYMPUS via HTTP or HTTP(S).',
+          kicker: 'Associer cet appareil',
+          subtitle: 'Associez cet appareil à votre propre hôte OLYMPUS via HTTP ou HTTPS.',
           theme: 'Thème',
-          linkLabel: 'Lien d’appairage HTTP(S)',
+          linkLabel: 'Lien d’appairage',
           pair: 'Associer l’appareil',
           pairing: 'Appairage…',
           disconnect: 'Déconnecter cet appareil',
-          step1: 'Sur le bureau, ouvrez OLYMPUS → Mobile companion et lancez le tunnel HTTP(S).',
-          step2: 'Copiez le lien HTTP(S) d’appairage affiché avec le QR code.',
+          step1: 'Sur le bureau, ouvrez OLYMPUS → Mobile companion et lancez le LAN ou le tunnel.',
+          step2: 'Copiez le lien d’appairage affiché avec le QR code.',
           step3: 'Collez-le ci-dessus et touchez Associer l’appareil.',
-          foot: 'HTTP en clair est refusé. Le jeton de session du bureau n’est jamais stocké sur cet appareil.',
-          emptyLink: 'Collez le lien HTTP(S) d’appairage depuis OLYMPUS bureau.',
-          httpsOnly: 'L’appairage exige un lien HTTP(S) (lancez le tunnel HTTP(S) sur le bureau).',
+          foot: 'HTTP en clair est optionnel pour votre propre hôte LAN. Le jeton de session du bureau n’est jamais stocké sur cet appareil.',
+          emptyLink: 'Collez le lien d’appairage depuis OLYMPUS bureau.',
+          httpsOnly: 'L’appairage exige un lien HTTP(S) (lancez le LAN ou le tunnel sur le bureau).',
           bridge: 'Le pont natif d’appairage est indisponible.',
-          redeeming: 'Échange du code d’appairage à usage unique via HTTP or HTTP(S)…',
+          redeeming: 'Échange du code d’appairage à usage unique via HTTP ou HTTPS…',
           paired: 'Associé. Ouverture d’OLYMPUS…',
-          failed: 'Échec de l’appairage.'
+          failed: 'Échec de l’appairage.',
+          scanQr: 'Scanner le QR',
+          scanCancel: 'Annuler',
+          scanHint: 'Pointez la caméra vers le QR d’appairage sur le bureau.',
+          scanUnsupported: 'Le QR par caméra n’est pas disponible sur cet appareil — collez le lien d’appairage.',
+          scanCameraError: 'L’autorisation de la caméra est requise pour scanner le QR.'
         },
         de: {
-          subtitle: 'Kopple dieses Gerät über HTTP(S) mit deinem eigenen OLYMPUS-Host.',
+          kicker: 'Gerät koppeln',
+          subtitle: 'Kopple dieses Gerät über HTTP oder HTTPS mit deinem eigenen OLYMPUS-Host.',
           theme: 'Design',
-          linkLabel: 'HTTP(S)-Kopplungslink',
+          linkLabel: 'Kopplungslink',
           pair: 'Gerät koppeln',
           pairing: 'Kopple…',
           disconnect: 'Dieses Gerät trennen',
-          step1: 'Öffne auf dem Desktop OLYMPUS → Mobile companion und starte den HTTP(S)-Tunnel.',
-          step2: 'Kopiere den HTTP(S)-Kopplungslink, der beim QR-Code angezeigt wird.',
+          step1: 'Öffne auf dem Desktop OLYMPUS → Mobile companion und starte LAN oder Tunnel.',
+          step2: 'Kopiere den Kopplungslink, der beim QR-Code angezeigt wird.',
           step3: 'Füge ihn oben ein und tippe auf Gerät koppeln.',
-          foot: 'Unverschlüsseltes HTTP wird abgelehnt. Das Desktop-Sitzungstoken wird nie auf diesem Gerät gespeichert.',
-          emptyLink: 'Füge den HTTP(S)-Kopplungslink aus OLYMPUS Desktop ein.',
-          httpsOnly: 'Kopplung erfordert einen HTTP(S)-Link (starte den HTTP(S)-Tunnel auf dem Desktop).',
+          foot: 'Unverschlüsseltes HTTP ist für deinen eigenen LAN-Host optional. Das Desktop-Sitzungstoken wird nie auf diesem Gerät gespeichert.',
+          emptyLink: 'Füge den Kopplungslink aus OLYMPUS Desktop ein.',
+          httpsOnly: 'Kopplung erfordert einen HTTP(S)-Link (starte LAN oder Tunnel auf dem Desktop).',
           bridge: 'Die native Kopplungsbrücke ist nicht verfügbar.',
-          redeeming: 'Einmaliger Kopplungscode wird über HTTP(S) eingelöst…',
+          redeeming: 'Einmaliger Kopplungscode wird über HTTP oder HTTPS eingelöst…',
           paired: 'Gekoppelt. OLYMPUS wird geöffnet…',
-          failed: 'Kopplung fehlgeschlagen.'
+          failed: 'Kopplung fehlgeschlagen.',
+          scanQr: 'QR scannen',
+          scanCancel: 'Abbrechen',
+          scanHint: 'Richte die Kamera auf den Kopplungs-QR-Code am Desktop.',
+          scanUnsupported: 'Kamera-QR ist auf diesem Gerät nicht verfügbar — füge den Kopplungslink ein.',
+          scanCameraError: 'Für den QR-Scan ist Kamerazugriff erforderlich.'
         },
         ja: {
-          subtitle: 'この端末を HTTP(S) 経由で自分の OLYMPUS ホストとペアリングします。',
+          kicker: 'この端末をペアリング',
+          subtitle: 'この端末を HTTP または HTTPS で自分の OLYMPUS ホストとペアリングします。',
           theme: 'テーマ',
-          linkLabel: 'HTTP(S) ペアリングリンク',
+          linkLabel: 'ペアリングリンク',
           pair: '端末をペアリング',
           pairing: 'ペアリング中…',
           disconnect: 'この端末を切断',
-          step1: 'デスクトップで OLYMPUS → Mobile companion を開き、HTTP(S) トンネルを開始します。',
-          step2: 'QR コードと一緒に表示される HTTP(S) ペアリングリンクをコピーします。',
+          step1: 'デスクトップで OLYMPUS → Mobile companion を開き、LAN またはトンネルを開始します。',
+          step2: 'QR コードと一緒に表示されるペアリングリンクをコピーします。',
           step3: '上に貼り付けて「端末をペアリング」をタップします。',
-          foot: '平文 HTTP は拒否されます。デスクトップのセッショントークンはこの端末に保存されません。',
-          emptyLink: 'OLYMPUS デスクトップの HTTP(S) ペアリングリンクを貼り付けてください。',
-          httpsOnly: 'ペアリングには HTTP(S) リンクが必要です（デスクトップで HTTP(S) トンネルを開始）。',
+          foot: '自分の LAN ホストでは平文 HTTP も任意で使えます。デスクトップのセッショントークンはこの端末に保存されません。',
+          emptyLink: 'OLYMPUS デスクトップのペアリングリンクを貼り付けてください。',
+          httpsOnly: 'ペアリングには HTTP(S) リンクが必要です（デスクトップで LAN またはトンネルを開始）。',
           bridge: 'ネイティブのペアリングブリッジは利用できません。',
-          redeeming: 'ワンタイムのペアリングコードを HTTP(S) で交換中…',
+          redeeming: 'ワンタイムのペアリングコードを HTTP または HTTPS で交換中…',
           paired: 'ペアリング完了。OLYMPUS を開いています…',
-          failed: 'ペアリングに失敗しました。'
+          failed: 'ペアリングに失敗しました。',
+          scanQr: 'QR をスキャン',
+          scanCancel: 'キャンセル',
+          scanHint: 'デスクトップのペアリング QR にカメラを向けてください。',
+          scanUnsupported: 'この端末ではカメラ QR を利用できません — ペアリングリンクを貼り付けてください。',
+          scanCameraError: 'QR をスキャンするにはカメラの許可が必要です。'
         },
         zh: {
-          subtitle: '通过 HTTP(S) 将此设备与你自己的 OLYMPUS 主机配对。',
+          kicker: '配对此设备',
+          subtitle: '通过 HTTP 或 HTTPS 将此设备与你自己的 OLYMPUS 主机配对。',
           theme: '主题',
-          linkLabel: 'HTTP(S) 配对链接',
+          linkLabel: '配对链接',
           pair: '配对设备',
           pairing: '配对中…',
           disconnect: '断开此设备',
-          step1: '在桌面上打开 OLYMPUS → Mobile companion 并启动 HTTP(S) 隧道。',
-          step2: '复制与二维码一起显示的 HTTP(S) 配对链接。',
+          step1: '在桌面上打开 OLYMPUS → Mobile companion 并启动 LAN 或隧道。',
+          step2: '复制与二维码一起显示的配对链接。',
           step3: '粘贴到上方并点击“配对设备”。',
-          foot: '拒绝明文 HTTP。桌面会话令牌永远不会存储在此设备上。',
-          emptyLink: '请粘贴 OLYMPUS 桌面的 HTTP(S) 配对链接。',
-          httpsOnly: '配对需要 HTTP(S) 链接（请在桌面启动 HTTP(S) 隧道）。',
+          foot: '对于你自己的 LAN 主机，明文 HTTP 是可选的。桌面会话令牌永远不会存储在此设备上。',
+          emptyLink: '请粘贴 OLYMPUS 桌面的配对链接。',
+          httpsOnly: '配对需要 HTTP(S) 链接（请在桌面启动 LAN 或隧道）。',
           bridge: '原生配对桥不可用。',
-          redeeming: '正在通过 HTTP(S) 兑换一次性配对码…',
+          redeeming: '正在通过 HTTP 或 HTTPS 兑换一次性配对码…',
           paired: '已配对。正在打开 OLYMPUS…',
-          failed: '配对失败。'
+          failed: '配对失败。',
+          scanQr: '扫描二维码',
+          scanCancel: '取消',
+          scanHint: '将摄像头对准桌面上的配对二维码。',
+          scanUnsupported: '此设备不支持相机二维码 — 请粘贴配对链接。',
+          scanCameraError: '扫描二维码需要相机权限。'
         },
         ar: {
-          subtitle: 'اقترن هذا الجهاز بمضيف OLYMPUS الخاص بك عبر HTTP(S).',
+          kicker: 'اقتران هذا الجهاز',
+          subtitle: 'اقترن هذا الجهاز بمضيف OLYMPUS الخاص بك عبر HTTP أو HTTPS.',
           theme: 'السمة',
-          linkLabel: 'رابط الاقتران HTTP(S)',
+          linkLabel: 'رابط الاقتران',
           pair: 'اقتران الجهاز',
           pairing: 'جارٍ الاقتران…',
           disconnect: 'فصل هذا الجهاز',
-          step1: 'على سطح المكتب، افتح OLYMPUS → Mobile companion وابدأ نفق HTTP(S).',
-          step2: 'انسخ رابط الاقتران HTTP(S) الظاهر مع رمز QR.',
+          step1: 'على سطح المكتب، افتح OLYMPUS → Mobile companion وابدأ LAN أو النفق.',
+          step2: 'انسخ رابط الاقتران الظاهر مع رمز QR.',
           step3: 'الصقه أعلاه واضغط اقتران الجهاز.',
-          foot: 'يُرفض HTTP غير المشفّر. لا تُخزَّن أبدًا رمز جلسة سطح المكتب على هذا الجهاز.',
-          emptyLink: 'الصق رابط الاقتران HTTP(S) من OLYMPUS سطح المكتب.',
-          httpsOnly: 'يتطلب الاقتران رابط HTTP(S) (ابدأ نفق HTTP(S) على سطح المكتب).',
+          foot: 'HTTP غير المشفّر اختياري لمضيف LAN الخاص بك. لا تُخزَّن أبدًا رمز جلسة سطح المكتب على هذا الجهاز.',
+          emptyLink: 'الصق رابط الاقتران من OLYMPUS سطح المكتب.',
+          httpsOnly: 'يتطلب الاقتران رابط HTTP(S) (ابدأ LAN أو النفق على سطح المكتب).',
           bridge: 'جسر الاقتران الأصلي غير متاح.',
-          redeeming: 'جارٍ استبدال رمز الاقتران أحادي الاستخدام عبر HTTP(S)…',
+          redeeming: 'جارٍ استبدال رمز الاقتران أحادي الاستخدام عبر HTTP أو HTTPS…',
           paired: 'تم الاقتران. جارٍ فتح OLYMPUS…',
-          failed: 'فشل الاقتران.'
+          failed: 'فشل الاقتران.',
+          scanQr: 'مسح QR',
+          scanCancel: 'إلغاء',
+          scanHint: 'وجّه الكاميرا نحو رمز QR للاقتران على سطح المكتب.',
+          scanUnsupported: 'مسح QR بالكاميرا غير متاح على هذا الجهاز — الصق رابط الاقتران بدلاً من ذلك.',
+          scanCameraError: 'يلزم إذن الكاميرا لمسح رمز QR.'
         },
         ko: {
-          subtitle: 'HTTP(S)를 통해 이 기기를 내 OLYMPUS 호스트와 페어링하세요.',
+          kicker: '이 기기 페어링',
+          subtitle: 'HTTP 또는 HTTPS를 통해 이 기기를 내 OLYMPUS 호스트와 페어링하세요.',
           theme: '테마',
-          linkLabel: 'HTTP(S) 페어링 링크',
+          linkLabel: '페어링 링크',
           pair: '기기 페어링',
           pairing: '페어링 중…',
           disconnect: '이 기기 연결 해제',
-          step1: '데스크톱에서 OLYMPUS → Mobile companion을 열고 HTTP(S) 터널을 시작하세요.',
-          step2: 'QR 코드와 함께 표시된 HTTP(S) 페어링 링크를 복사하세요.',
+          step1: '데스크톱에서 OLYMPUS → Mobile companion을 열고 LAN 또는 터널을 시작하세요.',
+          step2: 'QR 코드와 함께 표시된 페어링 링크를 복사하세요.',
           step3: '위에 붙여넣고 기기 페어링을 누르세요.',
-          foot: '암호화되지 않은 HTTP는 거부됩니다. 데스크톱 세션 토큰은 이 기기에 저장되지 않습니다.',
-          emptyLink: 'OLYMPUS 데스크톱의 HTTP(S) 페어링 링크를 붙여넣으세요.',
-          httpsOnly: '페어링에는 HTTP(S) 링크가 필요합니다(데스크톱에서 HTTP(S) 터널을 시작하세요).',
+          foot: '자체 LAN 호스트에서는 평문 HTTP도 선택 사항입니다. 데스크톱 세션 토큰은 이 기기에 저장되지 않습니다.',
+          emptyLink: 'OLYMPUS 데스크톱의 페어링 링크를 붙여넣으세요.',
+          httpsOnly: '페어링에는 HTTP(S) 링크가 필요합니다(데스크톱에서 LAN 또는 터널을 시작하세요).',
           bridge: '네이티브 페어링 브리지를 사용할 수 없습니다.',
-          redeeming: 'HTTP(S)로 일회용 페어링 코드를 교환하는 중…',
+          redeeming: 'HTTP 또는 HTTPS로 일회용 페어링 코드를 교환하는 중…',
           paired: '페어링 완료. OLYMPUS를 여는 중…',
-          failed: '페어링에 실패했습니다.'
+          failed: '페어링에 실패했습니다.',
+          scanQr: 'QR 스캔',
+          scanCancel: '취소',
+          scanHint: '데스크톱의 페어링 QR에 카메라를 향하세요.',
+          scanUnsupported: '이 기기에서는 카메라 QR을 사용할 수 없습니다 — 페어링 링크를 붙여넣으세요.',
+          scanCameraError: 'QR을 스캔하려면 카메라 권한이 필요합니다.'
         }
       };
       var LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'ko'];
       var msg = document.getElementById('message');
       var pairBtn = document.getElementById('pairBtn');
+      var scanBtn = document.getElementById('scanBtn');
       var langSel = document.getElementById('lang');
       var current = 'en';
+      var scanStream = null, scanRaf = 0, scanAlive = false;
 
       function normLang(raw) {
         var l = String(raw || '').toLowerCase();
@@ -366,9 +439,7 @@
         document.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
         document.title = 'OLYMPUS — ' + t('pair');
         var nodes = document.querySelectorAll('[data-i18n]');
-        for (var i = 0; i < nodes.length; i++) {
-          nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
-        }
+        for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
         var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
         for (var j = 0; j < ariaNodes.length; j++) {
           var label = t(ariaNodes[j].getAttribute('data-i18n-aria'));
@@ -377,9 +448,8 @@
         }
         langSel.value = current;
         pairBtn.textContent = pairBtn.disabled ? t('pairing') : t('pair');
-        if (msg.className && msg.getAttribute('data-key')) {
-          msg.textContent = t(msg.getAttribute('data-key'));
-        }
+        if (scanBtn) scanBtn.textContent = t('scanQr');
+        if (msg.className && msg.getAttribute('data-key')) msg.textContent = t(msg.getAttribute('data-key'));
       }
       function setMessage(text, kind, key) {
         if (!text) { msg.className = ''; msg.textContent = ''; msg.removeAttribute('data-key'); return; }
@@ -391,38 +461,72 @@
         pairBtn.disabled = !!busy;
         pairBtn.textContent = busy ? t('pairing') : t('pair');
       }
-      window.__olympusSetupMessage = function (text) {
-        if (text) setMessage(text, 'warn');
-      };
+      window.__olympusSetupMessage = function (text) { if (text) setMessage(text, 'warn'); };
       window.__olympusPairResult = function (raw) {
         setBusy(false);
         try {
           var result = typeof raw === 'string' ? JSON.parse(raw) : raw;
-          if (result && result.ok) {
-            setMessage(t('paired'), 'info', 'paired');
-          } else {
-            setMessage((result && result.error) || t('failed'), 'err');
-          }
-        } catch (e) {
-          setMessage(t('failed'), 'err');
-        }
+          if (result && result.ok) setMessage(t('paired'), 'info', 'paired');
+          else setMessage((result && result.error) || t('failed'), 'err');
+        } catch (e) { setMessage(t('failed'), 'err'); }
       };
       window.pair = function () {
         var link = document.getElementById('link').value.trim();
         if (!link) { setMessage(t('emptyLink'), 'warn', 'emptyLink'); return; }
-        if (!/^https:\/\//i.test(link)) { setMessage(t('httpsOnly'), 'err', 'httpsOnly'); return; }
-        if (!window.OlympusApp || typeof window.OlympusApp.redeem !== 'function') {
-          setMessage(t('bridge'), 'err', 'bridge');
-          return;
-        }
+        if (!/^https?:\/\//i.test(link)) { setMessage(t('httpsOnly'), 'err', 'httpsOnly'); return; }
+        if (!window.OlympusApp || typeof window.OlympusApp.redeem !== 'function') { setMessage(t('bridge'), 'err', 'bridge'); return; }
         setBusy(true);
         setMessage(t('redeeming'), 'info', 'redeeming');
         window.OlympusApp.redeem(link);
       };
       window.disconnect = function () {
-        if (window.OlympusApp && typeof window.OlympusApp.disconnect === 'function') {
-          window.OlympusApp.disconnect();
+        if (window.OlympusApp && typeof window.OlympusApp.disconnect === 'function') window.OlympusApp.disconnect();
+      };
+      function stopScan() {
+        scanAlive = false;
+        try { cancelAnimationFrame(scanRaf); } catch (e) {}
+        try { if (scanStream) scanStream.getTracks().forEach(function (track) { track.stop(); }); } catch (e) {}
+        scanStream = null;
+        var overlay = document.getElementById('scanOverlay');
+        if (overlay) overlay.hidden = true;
+        var video = document.getElementById('scanVideo');
+        if (video) { try { video.pause(); } catch (e) {} video.srcObject = null; }
+      }
+      window.cancelScan = stopScan;
+      window.scanQr = function () {
+        var Detector = window.BarcodeDetector;
+        if (!Detector || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          setMessage(t('scanUnsupported'), 'warn', 'scanUnsupported');
+          return;
         }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+          scanStream = stream;
+          scanAlive = true;
+          var overlay = document.getElementById('scanOverlay');
+          var video = document.getElementById('scanVideo');
+          if (overlay) overlay.hidden = false;
+          if (video) { video.srcObject = stream; try { video.play(); } catch (e) {} }
+          var detector = new Detector({ formats: ['qr_code'] });
+          var tick = function () {
+            if (!scanAlive) return;
+            if (video && video.readyState >= 2) {
+              detector.detect(video).then(function (codes) {
+                if (!scanAlive) return;
+                if (codes && codes.length && codes[0].rawValue) {
+                  var raw = String(codes[0].rawValue);
+                  stopScan();
+                  document.getElementById('link').value = raw;
+                  window.pair();
+                  return;
+                }
+                scanRaf = requestAnimationFrame(tick);
+              }).catch(function () { scanRaf = requestAnimationFrame(tick); });
+            } else {
+              scanRaf = requestAnimationFrame(tick);
+            }
+          };
+          scanRaf = requestAnimationFrame(tick);
+        }).catch(function () { setMessage(t('scanCameraError'), 'err', 'scanCameraError'); });
       };
       var themeBtn = document.getElementById('themeBtn');
       function applyTheme(theme) {
@@ -437,9 +541,7 @@
       };
       var savedTheme = null;
       try { savedTheme = localStorage.getItem('olympus.setup.theme'); } catch (e) {}
-      if (!savedTheme && window.matchMedia) {
-        savedTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      }
+      if (!savedTheme && window.matchMedia) savedTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       applyTheme(savedTheme || 'dark');
       var saved = null;
       try { saved = localStorage.getItem('olympus.setup.lang'); } catch (e) {}

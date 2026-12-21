@@ -13,6 +13,7 @@ const MOBILE_DEVICE_ROUTES: Readonly<Record<string, ReadonlySet<string>>> = {
     '/api/olympus/costs',
     '/api/olympus/go-usage',
     '/api/olympus/global/resume',
+    '/api/olympus/global/state',
     '/api/olympus/mobile/presence',
     '/api/olympus/notify',
     '/api/olympus/projects',
@@ -62,7 +63,7 @@ export function isMobileDeviceActionAllowed(method: string, pathname: string, ac
     return action === 'request-resume-all' || action === 'approve-resume';
   }
   if (method.toUpperCase() === 'POST' && pathname === '/api/olympus/global/chat') {
-    return action === 'prompt';
+    return action === 'prompt' || action === 'clear';
   }
   return true;
 }

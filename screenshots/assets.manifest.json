@@ -15,10 +15,9 @@
     "screenshots/olympus.png": "0f5b86e8b46a11d0045c324c2ac84c0b84d412308a8310abc4391487ce2460c3"
   },
   "landing_screens": {
-    "apk-setup.png": "85931f0814b379fb9bc0819ad071998da67e3fe00b73e43887be4e648831e1a3",
+    "apk-setup.png": "859e37e27d076d1a0dab4c2c1c0515131a27ddc0b11470c5be571cd9e13d2a0a",
     "benchmarks.png": "1ea5a42dee2931e1b5732c29c96490e109be0b12310afbf9a779ee8816a86735",
     "brain.png": "923aec5b54e730e77800f11c1cb06a5ae167e6f47d56a737061265ebe12b51ec",
-    "burn-warning.png": "01cbd96ede9b4f9730c1911eced888a1ea650891e89c390401d16c5f41c6ec94",
     "cost.png": "fae38a234d9e0fd2015d672d8f33b51a5e1dba38107aacf4028a1edb37723cd4",
     "craft.png": "c3c74ba2dc5ba963cbc4960242a20013c6f99a0b2fb99f9efc26e11fe6f659af",
     "creativity-global.png": "25331cc33f324aa8b6a01733bf388e9dd8a4e89887676da80835f8fbc637b8ac",
@@ -33,8 +32,8 @@
     "market-agents.png": "30ce5d351060377e8f6aabcaa596260f3e2effed3315cd32a67f03a210dc7a34",
     "market.png": "30b411627ff52f3361729ea78f9c5429cacbc01d75c4c634e810eaef2eac6b7b",
     "mcp.png": "61ecd48ab353b1aa7fb775d4a7007e2e4ba6176a2ec4217fb6ff0ae891218d5c",
-    "mobile-apk.png": "0c5370d68beff98ab59a4618a22e0842c6b29266d67923671a5ce9110db8fac0",
-    "mobile-web.png": "77e7fdec900e82f5b0bfa4ce85b01f76ae3924bd8f3cac2d7988133c0e2cd5e8",
+    "mobile-apk.png": "77de19c7995766dd245dc27f94551493b8f2513b8142909272bcdc30ef1cf51c",
+    "mobile-web.png": "907008b88eff15b0cae768dce9cea3fb62aabe814bbfa6f2ad41769672909b4a",
     "more.png": "89e3efdf38c249d79436000dd0cb894ded428c88fe9f4374573c35af03967567",
     "preview.png": "e218edca11c1f7f3b5fb00df1bfa47e1279c7ed9a25ce01989f6cac85105a7db",
     "references.png": "a845271eeca9cd44fc16208d091a2c26d7e824426e024fd8ed274d0e5ee59952",

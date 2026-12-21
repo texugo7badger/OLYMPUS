@@ -5,10 +5,10 @@
   "package": "ai.olympus.mobile",
   "asset": "OLYMPUS-0.2.3-android.apk",
   "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.3/OLYMPUS-0.2.3-android.apk",
-  "size": 45594,
-  "sha256": "da21d587c88d4228fce1637407231308cc705e217538626380a01c6b56609805",
+  "size": 49690,
+  "sha256": "743ca4e9bac34fd67d0d1ef595fd917e4a5838f40c5505b20e46553013d1fd05",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "APK 0.2.3 built and verified with apksigner/aapt2 (v2/v3, versionCode derived from VERSION); setup screen 9 languages incl. Korean; emulator install + screenshots verified on 0.1.59; physical-device pairing pending"
+  "deviceTest": "APK 0.2.3 rebuilt with the v0.2.4 mobile overhaul (Apollo Global first, Apollo-only web/APK, new setup screen with camera QR permission); apksigner/aapt2 verified v2/v3; physical-device pairing pending"
 }

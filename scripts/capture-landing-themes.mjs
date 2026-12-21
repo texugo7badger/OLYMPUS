@@ -167,11 +167,43 @@ async function clickDock(surface) {
   await sleep(250);
 }
 
+async function captureMobile(theme) {
+  const token = readToken();
+  const frag = token ? `#t=${encodeURIComponent(token)}` : '';
+  await setPhone();
+  await send('Page.navigate', { url: `${APP}/m?apk=1${frag}` });
+  await waitFor(`document.querySelector('[data-mobile-ring]')`, 20000);
+  await sleep(1600);
+  await shot(theme.id, 'mobile-apk');
+  await send('Page.navigate', { url: `${APP}/m${frag}` });
+  await waitFor(`document.querySelector('[data-mobile-ring]')`, 20000);
+  await sleep(1400);
+  await shot(theme.id, 'mobile-web');
+  if (theme.id === 'olympus' && process.env.ONLY_MOBILE === '1') {
+    // Pairing setup screen (local APK asset) — base landing screenshot.
+    await send('Page.navigate', { url: `file://${ROOT}/android/assets/setup.html` });
+    await sleep(1000);
+    await ev(`(()=>{try{localStorage.removeItem('olympus.setup.theme');}catch(e){}return true;})()`);
+    await send('Page.reload');
+    await sleep(900);
+    const res = await send('Page.captureScreenshot', { format: 'png' });
+    fs.mkdirSync(path.join(ROOT, 'landing', 'screens'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'landing', 'screens', 'apk-setup.png'), Buffer.from(res.data, 'base64'));
+    shotCount += 1;
+    console.log('  apk-setup.png');
+  }
+  await setDesktop();
+}
+
 async function captureTheme(theme) {
   console.log(`theme ${theme.id} (${theme.preset}/${theme.mode})`);
   await setTheme(theme);
   await bootClean(theme);
 
+  if (process.env.ONLY_MOBILE === '1') {
+    await captureMobile(theme);
+    return;
+  }
   // 1 · Apollo hero (empty clean install)
   await waitFor(`document.querySelector('[data-apollo-empty]') || document.querySelector('[data-terminal-box]')`, 12000);
   await sleep(1200);
@@ -317,19 +349,7 @@ async function captureTheme(theme) {
   await waitFor(`!document.querySelector('[aria-label="OLYMPUS pattern studio"]')`, 8000);
   await sleep(300);
 
-  // 15 · Mobile companion (APK deck + Apollo-only web) — real /m route
-  const token = readToken();
-  const frag = token ? `#t=${encodeURIComponent(token)}` : '';
-  await setPhone();
-  await send('Page.navigate', { url: `${APP}/m?apk=1${frag}` });
-  await waitFor(`document.querySelector('[data-mobile-ring]')`, 20000);
-  await sleep(1600);
-  await shot(theme.id, 'mobile-apk');
-  await send('Page.navigate', { url: `${APP}/m${frag}` });
-  await waitFor(`document.querySelector('[data-mobile-ring]')`, 20000);
-  await sleep(1400);
-  await shot(theme.id, 'mobile-web');
-  await setDesktop();
+  await captureMobile(theme);
 }
 
 try {

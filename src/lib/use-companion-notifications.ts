@@ -240,7 +240,8 @@ export function useCompanionNotifications(opts: { token: string | null; language
   }, []);
 
   const speak = useCallback((event: CompanionEvent) => {
-    void speakAs(`${event.title}. ${event.body}`, event.god || 'apollo', language);
+    // Mobile voice is Apollo-only on web and APK (like OLYMPUS itself).
+    void speakAs(`${event.title}. ${event.body}`, 'apollo', language);
   }, [language]);
 
   return {

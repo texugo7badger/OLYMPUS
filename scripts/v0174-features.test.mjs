@@ -31,9 +31,9 @@ const m = read('src/app/m/page.tsx');
 check('W1: web companion pairs over http(s) and persists the credential',
   /window\.location\.protocol !== 'https:' && window\.location\.protocol !== 'http:'/.test(m)
   && /writeMobileCredential\(window\.localStorage, credential\)/.test(m) && !/Secure HTTPS is required to pair/.test(m));
-check('W2: web companion talks only with Apollo; APK gets god switching',
-  /data-mobile-apollo-only/.test(m) && /Web companion · you talk only with Apollo/.test(m) && /isApk && typeof d\.god/.test(m)
-  && /\{isApk && \(/.test(m));
+check('W2: web and APK companions talk only with Apollo (no god switching on mobile)',
+  /data-mobile-apollo-only/.test(m) && /you talk only with Apollo/.test(m) && /m\.apolloOnly/.test(m)
+  && !/data-mobile-god-row/.test(m) && !/setGod\(/.test(m) && !/pushStudio\(/.test(m));
 const widget = read('src/app/m/widget/page.tsx');
 check('W3: widget pairs over http(s) and persists the credential',
   /window\.location\.protocol !== 'https:' && window\.location\.protocol !== 'http:'/.test(widget)

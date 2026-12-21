@@ -61,16 +61,16 @@ export default function MobileTerminalSheet({
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-olympus-bg" role="dialog" aria-modal="true" aria-label={t('m.terminal', language)}>
-      <header className="flex items-center gap-2 border-b border-olympus-gold/15 px-3 pt-[calc(env(safe-area-inset-top)+8px)] pb-2">
+      <header className="flex items-center gap-2 border-b border-olympus-gold/10 px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-2.5">
         <SquareTerminal size={15} className="text-olympus-gold" />
-        <span className="text-[12px] font-semibold text-olympus-gold">{t('m.terminal', language)}</span>
+        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-olympus-gold">{t('m.terminal', language)}</span>
         {report && <span className="ml-2 min-w-0 truncate text-[9px] font-mono text-olympus-text-dim">{report}</span>}
         <button onClick={onClose} aria-label={t('m.close', language)} className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-olympus-gold/20 text-olympus-text-dim">
           <X size={16} />
         </button>
       </header>
 
-      <div className="flex gap-1 overflow-x-auto custom-scroll border-b border-olympus-gold/10 px-2 py-1.5" role="tablist" aria-label={t('tabs.open', language)}>
+      <div className="flex gap-1.5 overflow-x-auto custom-scroll border-b border-olympus-gold/10 px-4 py-2" role="tablist" aria-label={t('tabs.open', language)}>
         {projects.map((p) => {
           const st = stateOf(p);
           const selected = p.slug === active;
@@ -82,8 +82,8 @@ export default function MobileTerminalSheet({
               aria-selected={selected}
               onClick={() => onSwitch(p.slug)}
               className={cn(
-                'flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-[10px] font-mono',
-                selected ? 'border-olympus-gold/50 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/15 text-olympus-text-dim',
+                'flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-mono',
+                selected ? 'border-olympus-gold/50 bg-olympus-gold/12 text-olympus-gold' : 'border-olympus-gold/12 bg-olympus-panel/40 text-olympus-text-dim',
               )}
             >
               <span className={cn('h-1.5 w-1.5 rounded-full', st.dot)} />
@@ -97,19 +97,19 @@ export default function MobileTerminalSheet({
         })}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {log.length === 0 && !streamText && (
           <p className="mt-6 text-center text-[11px] font-mono text-olympus-text-dim">{t('m.noMessages', language)}</p>
         )}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {log.map((line, i) => {
             const mine = line.startsWith(`${t('m.you', language)}:`);
             return (
               <div
                 key={`${i}-${line.slice(0, 12)}`}
                 className={cn(
-                  'rounded-xl border px-2.5 py-2 text-[12px] leading-relaxed whitespace-pre-wrap break-words',
-                  mine ? 'ml-6 border-olympus-gold/20 bg-olympus-gold/5 text-olympus-text' : 'mr-3 border-olympus-gold/10 bg-olympus-card text-olympus-text',
+                  'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12px] leading-relaxed whitespace-pre-wrap break-words',
+                  mine ? 'ml-auto rounded-br-md border border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text' : 'rounded-bl-md border border-olympus-gold/10 bg-olympus-panel/60 text-olympus-text-dim',
                 )}
               >
                 {line}
@@ -117,7 +117,7 @@ export default function MobileTerminalSheet({
             );
           })}
           {streamText && (
-            <div className="mr-3 rounded-xl border border-olympus-gold/15 bg-olympus-card px-2.5 py-2 text-[12px] leading-relaxed whitespace-pre-wrap text-olympus-text">
+            <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-olympus-cyan/20 bg-olympus-cyan/5 px-3.5 py-2.5 text-[12px] leading-relaxed whitespace-pre-wrap text-olympus-text">
               {streamText}
             </div>
           )}
@@ -125,7 +125,7 @@ export default function MobileTerminalSheet({
         </div>
       </div>
 
-      <div className="border-t border-olympus-gold/15 px-2 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2">
+      <div className="border-t border-olympus-gold/10 bg-olympus-bg/95 px-4 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5">
         <div className="flex items-center gap-1.5">
           <input
             value={draft}
@@ -133,7 +133,7 @@ export default function MobileTerminalSheet({
             onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
             placeholder={t('m.typeRequest', language)}
             aria-label={t('m.typeRequest', language)}
-            className="min-w-0 flex-1 rounded-xl border border-olympus-gold/20 bg-olympus-panel px-3 py-2.5 text-[13px] outline-none placeholder:text-olympus-text-dim"
+            className="min-w-0 flex-1 rounded-2xl border border-olympus-gold/15 bg-olympus-panel/60 px-3.5 py-2.5 text-[13px] outline-none placeholder:text-olympus-text-dim focus:border-olympus-gold/40"
           />
           {busy ? (
             <button onClick={onStop} aria-label={t('m.stop', language)} className="flex h-10 w-10 items-center justify-center rounded-xl bg-olympus-red/15 text-olympus-red ring-1 ring-olympus-red/30">

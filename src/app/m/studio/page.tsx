@@ -30,7 +30,6 @@ import { mobileFetch } from '@/lib/mobile-fetch';
 import { createAnswerAccumulator } from '@/lib/stream-answer';
 import { useHoldToTalk } from '@/lib/use-hold-to-talk';
 
-const GOD_IDS = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus'];
 
 const TOKEN_KEY = 'olympus:mobile-token';
 const THEME_KEY = 'olympus:mobile-theme';
@@ -66,7 +65,8 @@ export default function MobileStudio() {
   const language = useLanguage();
   const [token, setToken] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeState | null>(null);
-  const [god, setGod] = useState('apollo');
+  // v0.2.4 — mobile conversation/voice is Apollo-only (web and APK), like OLYMPUS itself.
+  const god = 'apollo';
   const [run, setRun] = useState<RunState | null>(null);
   const [voice, setVoice] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -139,12 +139,11 @@ export default function MobileStudio() {
       const stamp = String(d.updatedAt || '');
       if (stamp && stamp === studioStampRef.current) return;
       studioStampRef.current = stamp;
-      if (typeof d.god === 'string' && GOD_IDS.includes(d.god)) setGod(d.god);
       if (typeof d.voice === 'boolean') { setVoice(d.voice); setVoiceEnabled(d.voice); }
     } catch { /* offline */ }
   }, [headers]);
 
-  const pushStudio = useCallback(async (patch: { god?: string; voice?: boolean }) => {
+  const pushStudio = useCallback(async (patch: { voice?: boolean }) => {
     try {
       const r = await fetch('/api/olympus/studio/state', {
         method: 'POST', headers, body: JSON.stringify(patch),
@@ -253,9 +252,9 @@ export default function MobileStudio() {
   }, [chat, busy]);
 
   const palette = useMemo(() => resolvePalette(normalizeThemeState(theme)), [theme]);
-  const tint = godTint(palette, god);
-  const persona = godPersona(god, language === 'ar' ? 'en' : language);
-  const voiceProfile = GOD_VOICE[god] ?? GOD_VOICE.apollo;
+  const tint = godTint(palette, 'apollo');
+  const persona = godPersona('apollo', language === 'ar' ? 'en' : language);
+  const voiceProfile = GOD_VOICE.apollo;
 
   const onLevel = useCallback((v: number) => {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -265,8 +264,8 @@ export default function MobileStudio() {
   }, []);
 
   const speak = useCallback((text: string) => {
-    void speakAs(text, god, language, setSpeaking, onLevel);
-  }, [god, language, onLevel]);
+    void speakAs(text, 'apollo', language, setSpeaking, onLevel);
+  }, [language, onLevel]);
 
   const toggleVoice = () => {
     setVoice((v) => {
@@ -441,47 +440,27 @@ export default function MobileStudio() {
               recording={hold.recording}
               size={220}
             >
-              {god === 'apollo' ? (
-                <button
-                  onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); void hold.start(); }}
-                  onPointerUp={(e) => { e.preventDefault(); hold.stop(false); }}
-                  onPointerCancel={() => hold.stop(true)}
-                  onContextMenu={(e) => e.preventDefault()}
-                  aria-label="Hold to speak with Apollo — queues a high-priority idea for the terminal"
-                  aria-pressed={hold.recording}
-                  className="flex h-24 w-24 select-none items-center justify-center rounded-full border"
-                  style={{
-                    touchAction: 'none',
-                    borderColor: hold.recording ? palette.red : `${tint}55`,
-                    background: `radial-gradient(circle at 50% 45%, ${tint}22, transparent 72%)`,
-                    boxShadow: `0 0 ${hold.recording ? 46 : 26}px ${hold.recording ? palette.red : tint}44`,
-                  }}
-                >
-                  {hold.transcribing ? <Loader2 size={22} className="animate-spin" style={{ color: tint }} /> : <Mic size={24} style={{ color: hold.recording ? palette.red : tint }} />}
-                </button>
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex h-24 w-24 select-none items-center justify-center rounded-full border"
-                  style={{
-                    borderColor: `${tint}55`,
-                    background: `radial-gradient(circle at 50% 45%, ${tint}22, transparent 72%)`,
-                    boxShadow: `0 0 26px ${tint}44`,
-                  }}
-                >
-                  <Sparkles size={26} style={{ color: tint }} />
-                </div>
-              )}
+              <button
+                onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); void hold.start(); }}
+                onPointerUp={(e) => { e.preventDefault(); hold.stop(false); }}
+                onPointerCancel={() => hold.stop(true)}
+                onContextMenu={(e) => e.preventDefault()}
+                aria-label="Hold to speak with Apollo — queues a high-priority idea for the terminal"
+                aria-pressed={hold.recording}
+                className="flex h-24 w-24 select-none items-center justify-center rounded-full border"
+                style={{
+                  touchAction: 'none',
+                  borderColor: hold.recording ? palette.red : `${tint}55`,
+                  background: `radial-gradient(circle at 50% 45%, ${tint}22, transparent 72%)`,
+                  boxShadow: `0 0 ${hold.recording ? 46 : 26}px ${hold.recording ? palette.red : tint}44`,
+                }}
+              >
+                {hold.transcribing ? <Loader2 size={22} className="animate-spin" style={{ color: tint }} /> : <Mic size={24} style={{ color: hold.recording ? palette.red : tint }} />}
+              </button>
             </PlasmaRing>
-            {god === 'apollo' ? (
-              <p className="mt-1 text-center text-[9px] font-mono" style={{ color: hold.recording ? palette.red : palette.textDim }}>
-                {hold.recording ? t('mob.holdSend', language) : hold.transcribing ? t('mob.transcribing', language) : t('mob.holdSpeak', language)}
-              </p>
-            ) : (
-              <p className="mt-1 text-center text-[9px] font-mono" style={{ color: palette.textDim }}>
-                {t('mob.voiceApollo', language)}
-              </p>
-            )}
+            <p className="mt-1 text-center text-[9px] font-mono" style={{ color: hold.recording ? palette.red : palette.textDim }}>
+              {hold.recording ? t('mob.holdSend', language) : hold.transcribing ? t('mob.transcribing', language) : t('mob.holdSpeak', language)}
+            </p>
             {voiceNote && <p className="text-center text-[9px] font-mono text-olympus-cyan">{voiceNote}</p>}
             <div className="mt-2 grid w-full grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
               <span className="text-olympus-text-dim">{t('m.domain', language)}</span>
@@ -489,17 +468,13 @@ export default function MobileStudio() {
               <span className="text-olympus-text-dim">{t('m.tone', language)}</span>
               <span className="text-olympus-text">{persona.tone}</span>
             </div>
-            <select
-              value={god}
-              onChange={(e) => { setGod(e.target.value); void pushStudio({ god: e.target.value }); }}
-              aria-label={t('m.studioGods', language)}
-              className="mt-3 w-full rounded-xl border border-olympus-gold/20 bg-olympus-bg px-3 py-2.5 text-sm outline-none"
-              style={{ borderColor: `${tint}44` }}
+            <div
+              data-studio-apollo-only
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-olympus-gold/15 bg-olympus-bg/40 px-3 py-2.5 text-[10px] font-mono text-olympus-gold"
+              style={{ borderColor: `${tint}33` }}
             >
-              {GOD_IDS.map((g) => (
-                <option key={g} value={g}>{godName(g, language)}</option>
-              ))}
-            </select>
+              <Sparkles size={12} /> {godName('apollo', language)} · {t('m.apolloOnly', language)}
+            </div>
             <p className="mt-2 text-center text-[10px] text-olympus-text-dim">
               {voice ? t('m.studioSpeak', language) : t('m.studioHint', language)} · {voiceProfile.rate.toFixed(2)}× / {voiceProfile.pitch.toFixed(2)}
             </p>
