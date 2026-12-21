@@ -35,29 +35,37 @@ export default function ProjectStrategyBadge({
   god?: string;
   className?: string;
 }) {
-  const [data, setData] = useState<{ strategy?: string; models?: Record<string, string>; scoped?: boolean } | null>(null);
+  const [data, setData] = useState<{ strategy?: string; models?: Record<string, string>; displayModels?: Record<string, string>; scoped?: boolean } | null>(null);
   useEffect(() => {
     let live = true;
-    if (!projectSlug) { setData(null); return; }
-    fetch(`/api/olympus/strategy?project=${encodeURIComponent(projectSlug)}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (live && d?.ok) setData(d); })
-      .catch(() => { /* the badge hides */ });
-    return () => { live = false; };
+    const load = () => {
+      const url = projectSlug ? `/api/olympus/strategy?project=${encodeURIComponent(projectSlug)}` : '/api/olympus/strategy';
+      fetch(url, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (live && d?.ok) setData(d); })
+        .catch(() => { /* the badge hides */ });
+    };
+    load();
+    const iv = setInterval(() => { if (typeof document === 'undefined' || document.visibilityState !== 'hidden') load(); }, 15000);
+    const onStrategy = () => load();
+    window.addEventListener('olympus:strategy-changed', onStrategy);
+    return () => { live = false; clearInterval(iv); window.removeEventListener('olympus:strategy-changed', onStrategy); };
   }, [projectSlug]);
   if (!data?.strategy) return null;
   const tier = tierOf(data.strategy);
-  const model = shortModel(data.models?.[god] ?? data.models?.apollo);
-  const all = Object.entries(data.models || {}).map(([g, m]) => `${g}: ${shortModel(m)}`).join('\n');
+  const display = data.displayModels || data.models || {};
+  const model = shortModel(display[god] ?? display.apollo ?? data.models?.[god]);
+  const all = Object.entries(display).map(([g, m]) => `${g}: ${shortModel(m)}`).join('\n');
   return (
     <span
       className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[8px] font-mono ring-1 ${tier.cls} ${className}`}
-      data-tip={`Project strategy: ${data.strategy}${data.scoped ? ' (project override)' : ' (global)'}\n${all}`}
+      data-model-live={model}
+      data-tip={`Live model · ${data.strategy}${data.scoped ? ' (project override)' : ' (global)'}\n${all}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${tier.dot}`} />
       {tier.label}
       <span className="opacity-60">·</span>
-      <span className="max-w-[150px] truncate">{god} {model}</span>
+      <span className="whitespace-nowrap">{god} {model}</span>
     </span>
   );
 }

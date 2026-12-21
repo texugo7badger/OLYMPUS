@@ -83,8 +83,8 @@ check('U2: Mission & privacy moved to the end (after presets/brain/appearance)',
   && settings.indexOf('data-mission-settings') > settings.indexOf("t('settings.appearance'"));
 check('U3: Settings has a unified Brain section with measured brain, health and Compact Brain',
   /data-brain-section/.test(settings) && /<CompactBrainButton/.test(settings) && /<BrainV2Card/.test(settings) && /<BrainHealthCard/.test(settings));
-check('U4: Settings has editable presets (automatic default + user presets + mode notes)',
-  /data-presets-section/.test(settings) && /Routing presets/.test(settings) && /mode-note/.test(settings) && /new user preset/.test(settings));
+check('U4: Settings has clickable routing modes (automatic default + user presets + concise summary)',
+  /data-presets-section/.test(settings) && /Routing presets/.test(settings) && /data-preset-mode=/.test(settings) && /new user preset/.test(settings) && /data-presets-summary/.test(settings));
 check('U5: persistent passphrase is prefilled, copy/save/regenerate actions exist',
   /data-mission-passphrase/.test(settings) && /\/api\/olympus\/mission\/passphrase/.test(settings) && /Generate a new passphrase/.test(settings) && /Copy passphrase/.test(settings));
 

@@ -211,6 +211,19 @@
       }
     },
     {
+      "id": "skills",
+      "surface": "app",
+      "kind": "pane",
+      "declares": {
+        "pillar": "E2"
+      },
+      "modes": [
+        "simple",
+        "advanced"
+      ],
+      "defaultMode": "simple"
+    },
+    {
       "id": "vault",
       "surface": "app",
       "kind": "pane",

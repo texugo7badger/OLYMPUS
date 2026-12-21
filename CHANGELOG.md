@@ -2,6 +2,18 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.1] — 2026-12-20
+
+- **Tooltips (`global-tooltip.tsx`):** theme-driven surface (uses the active theme's CSS variables for background, border, text, glow and accent bar), a pointer arrow, and a 16px gap so tips stay clear of icons.
+- **Icons & pinned panes (`activity-bar.tsx`, `surface-stage.tsx`, `olympus-store.ts`):** Vault uses the Library (books) icon everywhere and Talents keeps the Gem (jewel); secondary icons are unique; LLM Strategy and Skills are pinned in the dock by default; the Skills pane is back.
+- **Skills & Demigods (`skills-demigods-pane.tsx`, `/api/olympus/skills`, `/api/olympus/demigods`, `authoring.ts`):** verify every skill and demigod prompt, preview them and author new ones with a mandatory provenance URL + websearch evidence URL and quality gates (kebab names, headings/sections, no path traversal). Creation syncs the demigod registry. The `olympus-skill-author` and `olympus-demigod-author` tools now require websearch `sources` and refuse ungrounded entries.
+- **Guide / What's new (`onboarding-wizard.tsx`):** single close X (default dialog close disabled), open-book icon matching the three-dots menu, selected options highlighted in the current OLYMPUS theme colour, and BURN confirmed through the themed interactive dialog instead of window.confirm.
+- **Settings presets (`settings-dialog.tsx`, `burn-confirm-dialog.tsx`, `campaign-lock.ts`):** ECO / BALANCED / BURN are concise clickable boxes (no scrolling textareas) that activate the real strategy through `/api/olympus/providers/gods`; the selected box uses the theme colour; changes are locked while a campaign is running (lock badge + tooltip; pause to change) and the lock also applies to the onboarding presets. BURN requires an explicit acknowledgement checkbox in the themed dialog.
+- **Live model badge (`project-strategy-badge.tsx`, `model-display.ts`, `/api/olympus/strategy`):** the terminal chip shows the live model with its version suffix (e.g. `deepseek-v4.1-flash-1214`), polls and listens to strategy changes, and no longer truncates the version.
+- **Apollo Global (`global-console.tsx`, `global-orchestrator.ts`, `/api/olympus/global/state|chat|resume`):** pinned in the status bar as the single global lane (no project terminal autonomy toggles). Apollo Global receives the intent, selects targets (explicit selection → mentioned project → all projects → active project), opens the first target, queues one `[Apollo Global]` prompt per project and keeps a local conversation history. Global unattended lives in the Global console.
+- **Creativity (`immersive-panel.tsx`, `studio/converse`):** only Apollo is selectable — the god selector and god switching are gone and the server enforces Apollo with a warmer, human/organic prompt. The center OLYMPUS logo is animated (breathing mark, rotating rings and orbiting dots; disabled under stable/reduced motion). A Global toggle in the studio shows every project as a constellation/list and routes the conversation through Apollo Global; project tabs still switch to project view dynamically.
+- **Evidence:** new `scripts/v0201-features.test.mjs` and `scripts/v0202-features.test.mjs`; `tsc`, docs, landing, menu audit and i18n audit green. Kernel, gates, cost caps and quota policy untouched.
+
 ## [v0.2.0] — 2026-12-20
 
 ## v0.2.0 — the release

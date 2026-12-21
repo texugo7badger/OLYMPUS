@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.2.0 — OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy`;
+const LATEST = `v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo`;
 
 const T = {
   en: {

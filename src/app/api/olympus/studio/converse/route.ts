@@ -90,7 +90,8 @@ export async function POST(req: NextRequest) {
   try { body = await req.json(); } catch { /* empty */ }
   const message = String(body?.message || '').slice(0, 1200).trim();
   if (!message) return NextResponse.json({ ok: false, error: 'message is required' }, { status: 400 });
-  const god = String(body?.god || 'apollo').toLowerCase();
+  // v0.2.2 — the creative studio only talks with Apollo (no god switching).
+  const god = 'apollo';
   const langKey = String(body?.language || 'en');
   const lang = LANG[langKey] ?? LANG.en;
   const persona = GOD_PERSONAS[god] ?? GOD_PERSONAS.apollo;
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
 You are ${name} — ${character.epithet}. ${domain}.
 Your tone: ${character.tone}.
 ${langKey === 'pt-BR' ? persona.temperament.pt : persona.temperament.en}
-Speak naturally in ${lang.name}, first person, warm, calm and concise (at most 90 words).
+Speak naturally in ${lang.name}, first person, warm, human and organic like a trusted friend — calm and concise (at most 90 words).
 Do NOT use any tool. Do NOT read, write or edit files. Do NOT start a campaign or dispatch.
 Do NOT repeat the user's message verbatim and do NOT read a report like a robot: understand it and answer in your own words, with one natural follow-up when useful.
 Live walk context (use only if relevant): ${liveContext()}

@@ -508,3 +508,25 @@
 [dir="rtl"] pre,
 [dir="rtl"] .olympus-ltr { direction: ltr; unicode-bidi: embed; text-align: left; }
 [dir="rtl"] .custom-scroll { direction: rtl; }
+
+/* v0.2.2 — Pattern Studio: animated OLYMPUS center logo + Global project constellation */
+@keyframes olympus-logo-breathe {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px color-mix(in oklab, var(--olympus-gold) 30%, transparent)); }
+  50% { transform: scale(1.045); filter: drop-shadow(0 0 22px color-mix(in oklab, var(--olympus-gold) 55%, transparent)); }
+}
+@keyframes olympus-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes olympus-orbit-rev { to { transform: rotate(-360deg); } }
+.olympus-center-logo { position: relative; display: flex; align-items: center; justify-content: center; }
+.olympus-center-logo > .olympus-center-mark { animation: olympus-logo-breathe 4.2s ease-in-out infinite; display: inline-flex; }
+.olympus-center-ring { position: absolute; inset: 2px; border-radius: 9999px; border: 1px solid transparent; pointer-events: none; }
+.olympus-center-ring.ring-a { border-style: dashed; animation: olympus-orbit-spin 34s linear infinite; }
+.olympus-center-ring.ring-b { inset: 14px; animation: olympus-orbit-rev 22s linear infinite; border-style: dotted; }
+.olympus-center-orbit { position: absolute; inset: 0; pointer-events: none; animation: olympus-orbit-spin 12s linear infinite; }
+.olympus-center-orbit.orbit-b { animation: olympus-orbit-rev 18s linear infinite; }
+.olympus-center-dot { position: absolute; top: 6%; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 9999px; box-shadow: 0 0 10px currentColor; }
+[data-motion="stable"] .olympus-center-mark,
+[data-motion="stable"] .olympus-center-ring,
+[data-motion="stable"] .olympus-center-orbit { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .olympus-center-mark, .olympus-center-ring, .olympus-center-orbit { animation: none !important; }
+}

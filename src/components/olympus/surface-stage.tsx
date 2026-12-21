@@ -15,7 +15,7 @@ import { useMemo, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Brain, Filter, Users, X, ChevronRight,
-  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Compass, Pin, Puzzle, Check,
+  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Compass, Pin, Puzzle, Check, Library,
 } from 'lucide-react';
 import { useOlympus, GOD_ICONS, GOD_IDS, type SurfaceId } from '@/lib/olympus-store';
 import { useLanguage, t, godName, godDomain } from '@/lib/i18n';
@@ -217,8 +217,9 @@ function GodsStage({ health }: { health: any }) {
 
 const SECONDARY_ICONS: Record<string, any> = {
   strategy: Compass,
+  skills: BookOpen,
   benchmarks: BarChart3,
-  vault: Brain,
+  vault: Library,
   timeline: History,
   logs: ScrollText,
   'craft-apps': Boxes,
@@ -346,7 +347,7 @@ function MarketStage() {
   const [tab, setTab] = useState<'catalog' | 'browse' | 'agents'>('catalog');
   const cards = [
     { id: 'mcp-config', icon: Plug, label: t('market.mcp', language), hint: 'external tool servers (stdio/HTTP) with health + allowlist', action: () => setLeftPane('mcp-config') },
-    { id: 'skills', icon: BookOpen, label: t('market.skills', language), hint: 'reusable playbooks the gods load at dispatch time', action: () => setSurface('skills') },
+    { id: 'skills', icon: BookOpen, label: t('market.skills', language), hint: 'verify all skills + demigods, create new ones with web evidence', action: () => setLeftPane('skills') },
     { id: 'references', icon: Lightbulb, label: t('nav.references', language), hint: 'design inspiration catalog + web search + saved links', action: () => setLeftPane('references') },
     { id: 'craft-apps', icon: Boxes, label: t('nav.craft', language), hint: 'vendored local web apps (no login) + live fallback', action: () => setLeftPane('craft-apps') },
   ];

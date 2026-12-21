@@ -46,7 +46,7 @@ const RELOAD_SENTINEL = path.join(os.homedir(), ".olympus", "skills-registry.rel
 
 const skillAuthorTool: ToolDefinition = tool({
   description:
-    "Create a new skill for yourself or your demigods. Use this when you discover a recurring pattern that no existing skill covers AND an empirical instinct with confidence >= 0.85 confirms the pattern works (a 'quick circuit'). The tool creates the SKILL.md + a seed instinct + registers the skill in opencode.json + touches the skills-registry reload sentinel so the skill is available in the current session without a restart.",
+    "Create a new skill for yourself or your demigods. QUALITY LAW (v0.2.1): research the topic with websearch first and pass at least one https:// source URL in sources; the tool refuses ungrounded skills. Use this when you discover a recurring pattern that no existing skill covers AND an empirical instinct with confidence >= 0.85 confirms the pattern works (a 'quick circuit'). The tool creates the SKILL.md + a seed instinct + registers the skill in opencode.json + touches the skills-registry reload sentinel so the skill is available in the current session without a restart.",
   args: {
     god: tool.schema
       .string()
@@ -72,13 +72,16 @@ const skillAuthorTool: ToolDefinition = tool({
     examples: tool.schema
       .array(tool.schema.string())
       .describe("Code examples (as strings). Each example should be self-contained."),
+    sources: tool.schema
+      .array(tool.schema.string())
+      .describe("REQUIRED websearch grounding: at least one https:// source URL that backs the patterns and best practices."),
     for_demigod: tool.schema
       .string()
       .optional()
       .describe("If this skill is for a specific demigod, the demigod's name (e.g., 'systems-reviewer'). Optional."),
   },
   execute: async (args, _context): Promise<any> => {
-    const { god, skill_name, domain, trigger, action, patterns, best_practices, examples, for_demigod } = args;
+    const { god, skill_name, domain, trigger, action, patterns, best_practices, examples, sources, for_demigod } = args;
 
     // --- Validate inputs -------------------------------------------------
     if (!god || !skill_name || !domain || !trigger || !action) {
@@ -86,6 +89,10 @@ const skillAuthorTool: ToolDefinition = tool({
         ok: false,
         error: "Missing required field. Required: god, skill_name, domain, trigger, action.",
       };
+    }
+    const cleanSources = (Array.isArray(sources) ? sources : []).map((u: any) => String(u || "").trim()).filter((u: string) => /^https:\/\//i.test(u));
+    if (cleanSources.length < 1) {
+      return { ok: false, error: "Websearch grounding is required: research with websearch first and pass at least one https:// source URL in sources." };
     }
     if (!/^[a-z][a-z0-9-]*$/.test(skill_name)) {
       return {
@@ -106,7 +113,7 @@ const skillAuthorTool: ToolDefinition = tool({
 
     const skillContent = renderSkillMd({
       god, skill_name, domain, trigger, action,
-      patterns, best_practices, examples, for_demigod,
+      patterns, best_practices, examples, sources: cleanSources, for_demigod,
     });
 
     try {
@@ -219,9 +226,11 @@ function renderSkillMd(params: {
   patterns: string[];
   best_practices: string[];
   examples: string[];
+  sources?: string[];
   for_demigod?: string;
 }): string {
   const { god, skill_name, domain, trigger, action, patterns, best_practices, examples, for_demigod } = params;
+  const sourcesMd = (params.sources || []).map((u) => `- ${u}`).join("\n");
   const now = new Date().toISOString();
 
   const patternsMd = patterns.map((p, i) => `${i + 1}. ${p}`).join("\n");
@@ -265,6 +274,10 @@ ${bestPracticesMd}
 ## Examples
 
 ${examplesMd || "(no examples yet — add them as the skill evolves)"}
+
+## Evidence (websearch-grounded)
+
+${sourcesMd || "- (no sources recorded)"}
 
 ## clv2 Integration
 

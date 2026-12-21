@@ -15,13 +15,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Rocket, Check, Loader2, ChevronRight, ChevronLeft, X, Terminal, Zap, ShieldCheck, Smartphone, RefreshCw, Sparkles,
+  Rocket, Check, Loader2, ChevronRight, ChevronLeft, X, Terminal, Zap, ShieldCheck, Smartphone, RefreshCw, Sparkles, BookOpen, Lock,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { t, useLanguage } from '@/lib/i18n';
+import BurnConfirmDialog from './burn-confirm-dialog';
+import { useCampaignLock } from '@/lib/campaign-lock';
 
 interface OnboardingState {
   completed: boolean;
@@ -58,6 +60,8 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [applied, setApplied] = useState<string | null>(null);
+  const [burnOpen, setBurnOpen] = useState(false);
+  const lock = useCampaignLock(open && step === 2);
 
   const loadAuth = useCallback(async () => {
     try {
@@ -121,11 +125,9 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
     onClose();
   }, [onClose, persist, state]);
 
-  const applyPreset = useCallback(async (id: string) => {
-    if (id === 'go-ultra') {
-      const ok = window.confirm(`${t('wiz.autoBurn', language)}\n\n${t('wiz.autoBody', language)}`);
-      if (!ok) return;
-    }
+  const applyPreset = useCallback(async (id: string, burnConfirmed = false) => {
+    if (id === 'go-ultra' && !burnConfirmed) { setBurnOpen(true); return; }
+    if (lock.locked) { toast.error(lock.reason || 'Campaign running — pause it to change presets'); return; }
     setBusy(true);
     try {
       const r = await fetch('/api/olympus/providers/gods', {
@@ -143,7 +145,7 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
     } finally {
       setBusy(false);
     }
-  }, [language]);
+  }, [language, lock.locked, lock.reason]);
 
   const totalSteps = 4;
   const goConnected = auth?.go_plan?.configured === true;
@@ -153,10 +155,10 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) void close(mode === 'updates'); }}>
-      <DialogContent className="max-w-[520px] border-olympus-gold/25 bg-olympus-panel p-0 text-olympus-text" data-onboarding-wizard>
+      <DialogContent showCloseButton={false} className="max-w-[520px] border-olympus-gold/25 bg-olympus-panel p-0 text-olympus-text" data-onboarding-wizard>
         <DialogHeader className="border-b border-olympus-gold/10 px-4 py-3">
           <DialogTitle className="flex items-center gap-2 text-[12px] font-mono font-semibold text-olympus-gold">
-            <Sparkles size={13} /> {mode === 'updates' ? labelVars('wiz.updatesTitle', { version: state?.currentVersion || '' }) : label('wiz.title')}
+            <BookOpen size={13} /> {mode === 'updates' ? labelVars('wiz.updatesTitle', { version: state?.currentVersion || '' }) : label('wiz.title')}
             <button type="button" onClick={() => void close(mode === 'updates')} aria-label={label('wiz.close')} className="ml-auto rounded p-0.5 text-olympus-text-dim hover:text-olympus-red">
               <X size={13} />
             </button>
@@ -261,19 +263,24 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
                       <button
                         key={preset.id}
                         type="button"
-                        disabled={busy}
+                        disabled={busy || lock.locked}
+                        data-preset-option={preset.id}
+                        data-tip={lock.locked ? lock.reason || 'Campaign running — pause it to change presets' : label(preset.key)}
                         onClick={() => void applyPreset(preset.id)}
                         className={cn(
-                          'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-[10px] font-mono transition-colors',
-                          applied === preset.id ? 'border-olympus-green/40 bg-olympus-green/10 text-olympus-green' : 'border-olympus-gold/15 bg-olympus-bg/40 text-olympus-text hover:border-olympus-gold/35 hover:bg-olympus-gold/5',
+                          'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-[10px] font-mono transition-colors disabled:cursor-not-allowed disabled:opacity-55',
+                          applied === preset.id
+                            ? 'border-olympus-gold/70 bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/35'
+                            : 'border-olympus-gold/15 bg-olympus-bg/40 text-olympus-text hover:border-olympus-gold/40 hover:bg-olympus-gold/5',
                         )}
                       >
                         {applied === preset.id ? <Check size={11} className="shrink-0" /> : <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-olympus-gold/50" />}
                         <span className="flex-1">{label(preset.key)}</span>
-                        {busy && <Loader2 size={10} className="animate-spin" />}
+                        {lock.locked ? <Lock size={10} className="shrink-0 opacity-70" /> : busy && <Loader2 size={10} className="animate-spin" />}
                       </button>
                     ))}
                   </div>
+                  {lock.locked && <p className="text-[9px] font-mono text-olympus-amber-soft" data-campaign-lock>Campaign running — pause the campaign to change presets.</p>}
                   <p className="text-[9px] font-mono text-olympus-text-dim">{label('wiz.optional')}</p>
                 </div>
               )}
@@ -317,6 +324,7 @@ export default function OnboardingWizard({ open, onClose }: { open: boolean; onC
           )}
         </div>
       </DialogContent>
+      <BurnConfirmDialog open={burnOpen} busy={busy} onCancel={() => setBurnOpen(false)} onConfirm={() => { setBurnOpen(false); void applyPreset('go-ultra', true); }} />
     </Dialog>
   );
 }
