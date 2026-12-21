@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.0 · README.ar.md</sub>
+<sub>OLYMPUS v0.2.1 · README.ar.md</sub>
 
-> **v0.2.0 — OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy**
+> **v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo**
 >
 > [افتح الدليل الحيّ →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ All themes: [screenshots/THEMES.md](screenshots/THEMES.md).
 
 ## أحدث إصدار
 
-**v0.2.0 — OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy**
+**v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo**
 
 **الأوضاع:** ECO (افتراضي) · BALANCED · BURN. وضع BURN صريح ومحدود بالجلسة، يحرسه `olympus.json` ولا يتجاوز حدود الإنفاق أبدًا. التثبيت النظيف يحمل 0 MCP و0 مهارات؛ الأدوات تُثبَّت اختياريًا وكسولًا من Market.
 

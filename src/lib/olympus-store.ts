@@ -138,11 +138,15 @@ function persistScreens(screens: CustomScreen[]): void {
   try { if (typeof window !== 'undefined') window.localStorage.setItem(SCREENS_KEY, JSON.stringify(screens.slice(-20))); } catch { /* private */ }
 }
 const PINS_KEY = 'olympus:pinned-panes-v1';
+// v0.2.1 — LLM Strategy and Skills are pinned by default (the user can still toggle).
+const DEFAULT_PINNED_PANES = ['strategy', 'skills'];
 function readPinnedPanes(): string[] {
   try {
-    if (typeof window === 'undefined') return [];
-    const raw = JSON.parse(window.localStorage.getItem(PINS_KEY) || '[]');
-    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string').slice(0, 8) : [];
+    if (typeof window === 'undefined') return [...DEFAULT_PINNED_PANES];
+    const stored = window.localStorage.getItem(PINS_KEY);
+    if (stored == null) return [...DEFAULT_PINNED_PANES];
+    const raw = JSON.parse(stored || '[]');
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string').slice(0, 8) : [...DEFAULT_PINNED_PANES];
   } catch { return []; }
 }
 function persistPinnedPanes(list: string[]): void {
@@ -266,7 +270,7 @@ interface OlympusStore {
   leftPane:
     | 'brain' | 'god-intelligence' | 'cost' | 'timeline' | 'provider-settings'
     | 'god-detail' | 'live-preview' | 'mcp-config' | 'benchmarks' | 'atelier'
-    | 'craft-apps' | 'references' | 'logs' | 'strategy' | 'vault';
+    | 'craft-apps' | 'references' | 'logs' | 'strategy' | 'vault' | 'skills';
   setLeftPane: (p: OlympusStore['leftPane']) => void;
   /**
    * v0.1.45 — Shell 2.0: one fullscreen surface at a time.
@@ -343,6 +347,9 @@ interface OlympusStore {
   setActiveTab: (path: string) => void;
   settingsOpen: boolean;
   setSettingsOpen: (b: boolean) => void;
+  /** v0.2.2 — Apollo Global console (pinned in the status bar). */
+  globalOpen: boolean;
+  setGlobalOpen: (b: boolean) => void;
   editorPath: string | null;
   setEditorPath: (p: string | null) => void;
   sseConnected: boolean;
@@ -602,6 +609,8 @@ export const useOlympus = create<OlympusStore>((set, get) => ({
   setActiveTab: (path) => set({ ideFilePath: path, rightTab: 'ide' }),
   settingsOpen: false,
   setSettingsOpen: (b) => set({ settingsOpen: b }),
+  globalOpen: false,
+  setGlobalOpen: (b) => set({ globalOpen: b }),
   editorPath: null,
   setEditorPath: (p) => set({ editorPath: p, rightTab: 'editor' }),
   sseConnected: false,

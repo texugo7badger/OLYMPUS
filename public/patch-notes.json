@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T21:38:06.515Z",
-  "current": "0.2.0",
+  "updatedAt": "2026-12-21T02:29:53.765Z",
+  "current": "0.2.1",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.1",
+      "date": "2026-12-20",
+      "title": "UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo",
+      "highlights": [
+        "Theme-aware tooltips, unique icons (Vault books, Talents gem), Strategy + Skills pinned, Skills & Demigods workspace with evidence-gated authoring.",
+        "Clickable ECO/BALANCED/BURN presets locked during campaigns, selected state in theme colour, themed interactive BURN confirmation, live versioned model badge.",
+        "Apollo Global pinned in the status bar orchestrating across projects; Apollo-only creative studio with animated logo and Global multi-project view."
+      ]
+    },
     {
       "version": "0.2.0",
       "date": "2026-12-20",

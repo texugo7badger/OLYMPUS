@@ -1842,6 +1842,18 @@
     "ko": { ex_12p: "OLYMPUS v0.2.0 출시: Landing v4, Symphony 2026, 산출물 디스패치 + MCP 카나리, 봉인 보관소, 커뮤니티 캡슐, Callimachus 점수, A/B/C/D+F 기준선, 보정 및 A–D 폴백 테스트가 포함된 릴리스 검증." },
   };
   Object.keys(V020).forEach(function(l){ if(I[l]) Object.keys(V020[l]).forEach(function(k){ I[l][k]=V020[l][k]; }); });
+  var V021 = {
+    "en": { ex_12p: "v0.2.1 fixes tooltips, icons, presets and the guide, adds evidence-gated Skills & Demigods authoring, pins Apollo Global in the status bar and makes Creativity Apollo-only with an animated logo and Global multi-project view." },
+    "pt": { ex_12p: "A v0.2.1 corrige tooltips, ícones, presets e o guia, adiciona autoria de Skills & Demigods com evidências, fixa o Apollo Global na barra de status e deixa o Criativo só com Apollo, logo animada e visão Global multiprojetos." },
+    "es": { ex_12p: "v0.2.1 corrige tooltips, iconos, presets y la guía, añade autoría de Skills y Demigods con evidencia, fija Apollo Global en la barra de estado y deja Creatividad solo con Apolo, logo animado y vista Global multiproyecto." },
+    "fr": { ex_12p: "v0.2.1 corrige les infobulles, icônes, presets et le guide, ajoute l'écriture de Skills & Demigods avec preuves, épingle Apollo Global dans la barre d'état et rend la Créativité réservée à Apollon avec logo animé et vue Global multi-projets." },
+    "de": { ex_12p: "v0.2.1 behebt Tooltips, Icons, Presets und den Guide, ergänzt evidenzbasierte Skills- & Demigods-Autorenschaft, pinnt Apollo Global in die Statusleiste und macht Kreativität Apollo-only mit animiertem Logo und Global-Multi-Projekt-Ansicht." },
+    "ja": { ex_12p: "v0.2.1 はツールチップ、アイコン、プリセット、ガイドを修正し、根拠付きの Skills & Demigods 作成、ステータスバーの Apollo Global 固定、Apollo 専用クリエイティブ（アニメロゴ + Global マルチプロジェクト表示）を追加。" },
+    "zh": { ex_12p: "v0.2.1 修复工具提示、图标、预设与指南，新增带证据的 Skills 与 Demigods 编写，将 Apollo Global 固定在状态栏，并让创意界面仅使用 Apollo（动画标志 + Global 多项目视图）。" },
+    "ar": { ex_12p: "يصلح v0.2.1 التلميحات والأيقونات والإعدادات والدليل، ويضيف تأليف Skills وDemigods بأدلة، ويثبّت Apollo Global في شريط الحالة، ويجعل الإبداع لأبولو فقط بشعار متحرك وعرض Global متعدد المشاريع." },
+    "ko": { ex_12p: "v0.2.1은 툴팁, 아이콘, 프리셋, 가이드를 수정하고 근거 기반 Skills & Demigods 작성, 상태바에 Apollo Global 고정, Apollo 전용 크리에이티브(애니메이션 로고 + Global 다중 프로젝트 뷰)를 추가합니다." },
+  };
+  Object.keys(V021).forEach(function(l){ if(I[l]) Object.keys(V021[l]).forEach(function(k){ I[l][k]=V021[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

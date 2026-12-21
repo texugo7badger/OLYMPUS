@@ -105,7 +105,7 @@ function expected() {
   // 3. SVGs
   for (const rel of SVGS) {
     const body = read(rel);
-    let stamped = body.replace(/v0\.1\.[0-9]{2}/g, `v${VERSION}`);
+    let stamped = body.replace(/v\d+\.\d+\.\d+/g, `v${VERSION}`);
     if (rel === 'public/badge-bar.svg') {
       stamped = stamped.replace(/(data-field="version">)[^<]*(<)/, (_, start, end) => `${start}${VERSION}${end}`);
     }

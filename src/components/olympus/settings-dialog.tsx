@@ -33,6 +33,8 @@ import SystemHealthCard from './system-health-card';
 import BrainHealthCard from './brain-health-card';
 import BrainV2Card from './brain-v2-card';
 import CompactBrainButton from './compact-brain-button';
+import BurnConfirmDialog from './burn-confirm-dialog';
+import { useCampaignLock } from '@/lib/campaign-lock';
 
 export default function SettingsDialog() {
   const open = useOlympus(s => s.settingsOpen);
@@ -63,6 +65,10 @@ export default function SettingsDialog() {
   const [presetModels, setPresetModels] = useState<Record<string, string>>({});
   const [presetBusy, setPresetBusy] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
+  const [activeStrategy, setActiveStrategy] = useState<string | null>(null);
+  const [strategyBusy, setStrategyBusy] = useState<string | null>(null);
+  const [burnOpen, setBurnOpen] = useState(false);
+  const lock = useCampaignLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -89,6 +95,10 @@ export default function SettingsDialog() {
         const pr = await fetch('/api/olympus/presets', { cache: 'no-store' });
         if (pr.ok && !cancelled) setPresetsDoc(await pr.json());
       } catch { /* defaults */ }
+      try {
+        const sr = await fetch('/api/olympus/strategy', { cache: 'no-store' });
+        if (sr.ok && !cancelled) { const sd = await sr.json(); if (sd?.strategy) setActiveStrategy(String(sd.strategy)); }
+      } catch { /* optional */ }
       try {
         const ps = await fetch('/api/olympus/mission/passphrase', { cache: 'no-store' });
         if (ps.ok && !cancelled) {
@@ -180,6 +190,25 @@ export default function SettingsDialog() {
     }
   };
 
+
+  const applyMode = async (mode: 'eco' | 'balanced' | 'burn', burnConfirmed = false) => {
+    if (mode === 'burn' && !burnConfirmed) { setBurnOpen(true); return; }
+    if (lock.locked) { toast.error(lock.reason || 'Campaign running — pause it to change presets'); return; }
+    const strategy = mode === 'eco' ? 'go-eco' : mode === 'balanced' ? 'go-balanced' : 'go-ultra';
+    setStrategyBusy(mode);
+    try {
+      const r = await fetch('/api/olympus/providers/gods', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ strategy, ...(mode === 'burn' ? { burnConfirm: true } : {}) }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || ('HTTP ' + r.status));
+      setActiveStrategy(strategy);
+      toast.success('Routing mode active: ' + mode.toUpperCase());
+      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy } })); } catch { /* non-DOM */ }
+    } catch (e: any) { toast.error(e?.message || 'Could not change the routing mode'); }
+    finally { setStrategyBusy(null); }
+  };
 
   const presetsAction = async (body: Record<string, unknown>) => {
     setPresetBusy(true);
@@ -273,7 +302,7 @@ export default function SettingsDialog() {
                     <button
                       key={preset.id}
                       onClick={() => setTheme({ presetId: preset.id })}
-                      className={cn('rounded border px-2 py-1.5 text-left transition-colors', selected ? 'border-olympus-gold/60 bg-olympus-gold/10' : 'border-olympus-gold/15 hover:border-olympus-gold/40')}
+                      className={cn('rounded border px-2 py-1.5 text-left transition-colors', selected ? 'border-olympus-gold/80 bg-olympus-gold/10 ring-1 ring-olympus-gold/40' : 'border-olympus-gold/15 hover:border-olympus-gold/40')}
                       aria-pressed={selected}
                     >
                       <span className="flex items-center gap-1">
@@ -389,45 +418,70 @@ export default function SettingsDialog() {
               </div>
             </section>
 
-            {/* v0.1.68 — editable presets (automatic stays default). */}
+            {/* v0.2.1 — routing presets: concise boxes, click to activate (ECO / BALANCED / BURN), locked while a campaign runs. */}
             <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3 space-y-2" data-presets-section>
               <div className="flex items-center gap-2">
                 <Zap size={12} className="text-olympus-gold" />
                 <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">Routing presets</h3>
-                <span className="ml-auto rounded bg-olympus-green/10 px-1.5 py-0.5 text-[8px] font-mono uppercase text-olympus-green ring-1 ring-olympus-green/20">
-                  {presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'AUTO (default)' : 'USER PRESET'}
+                <span className={cn('ml-auto rounded px-1.5 py-0.5 text-[8px] font-mono uppercase ring-1', lock.locked ? 'bg-olympus-amber-soft/10 text-olympus-amber-soft ring-olympus-amber-soft/25' : presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'bg-olympus-green/10 text-olympus-green ring-olympus-green/20' : 'bg-olympus-gold/10 text-olympus-gold ring-olympus-gold/25')}>
+                  {lock.locked ? 'LOCKED · campaign running' : presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'AUTO (default)' : 'USER PRESET'}
                 </span>
               </div>
-              <p className="text-[9px] leading-relaxed font-mono text-olympus-text-dim">
-                Automatic routing is the default: OLYMPUS picks the best connected lane and follows new models. You can optionally adjust the three modes below or create your own preset mapping gods to specific models.
-              </p>
+              <div className="rounded-md border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-2 text-[9px] leading-relaxed font-mono text-olympus-text-dim" data-presets-summary>
+                Automatic routing picks the best connected lane. Click a mode to activate it; changes are locked while a campaign is running (pause the campaign first).
+              </div>
               <div className="grid gap-1.5 sm:grid-cols-3">
-                {(['eco', 'balanced', 'burn'] as const).map((mode) => (
-                  <div key={mode} className="rounded border border-olympus-gold/10 bg-olympus-bg/40 p-2">
-                    <div className="text-[9px] font-mono uppercase tracking-wide text-olympus-gold">{mode}</div>
-                    <textarea
-                      defaultValue={presetsDoc?.modeNotes?.[mode] || ''}
-                      key={(presetsDoc?.updatedAt || '') + mode + (presetsDoc?.modeNotes?.[mode] || '')}
-                      onBlur={(e) => { if (presetsDoc && e.target.value.trim() !== (presetsDoc.modeNotes?.[mode] || '')) void presetsAction({ action: 'mode-note', mode, note: e.target.value }); }}
-                      rows={2}
-                      className="mt-1 w-full resize-none rounded bg-olympus-bg border border-olympus-gold/15 px-1.5 py-1 text-[8.5px] font-mono text-olympus-text outline-none"
-                    />
-                  </div>
-                ))}
+                {([
+                  { id: 'eco' as const, label: 'ECO', desc: 'Lowest cost · open-weight lanes' },
+                  { id: 'balanced' as const, label: 'BALANCED', desc: 'Moderate · stronger lanes when needed' },
+                  { id: 'burn' as const, label: 'BURN', desc: 'Explicit session-only boost · guarded by caps' },
+                ]).map((mode) => {
+                  const selected = mode.id === 'eco' ? activeStrategy === 'go-eco' : mode.id === 'balanced' ? activeStrategy === 'go-balanced' : activeStrategy === 'go-ultra';
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      disabled={lock.locked || strategyBusy !== null}
+                      onClick={() => void applyMode(mode.id)}
+                      data-preset-mode={mode.id}
+                      data-selected={selected ? 'true' : 'false'}
+                      aria-pressed={selected}
+                      data-tip={lock.locked ? lock.reason || 'Campaign running — pause it to change presets' : 'Click to activate ' + mode.label}
+                      className={cn(
+                        'relative rounded-lg border p-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+                        selected
+                          ? 'border-olympus-gold/70 bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/35'
+                          : 'border-olympus-gold/10 bg-olympus-bg/40 text-olympus-text hover:border-olympus-gold/35 hover:bg-olympus-gold/5',
+                      )}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <span className={cn('text-[10px] font-mono font-semibold uppercase tracking-wide', selected ? 'text-olympus-gold' : 'text-olympus-text')}>{mode.label}</span>
+                        {selected && <Check size={11} className="text-olympus-gold" />}
+                        <span className="ml-auto flex items-center gap-1 text-[8px] font-mono text-olympus-text-dim">
+                          {lock.locked ? <Lock size={9} /> : strategyBusy === mode.id ? <Loader2 size={9} className="animate-spin" /> : null}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-[8.5px] font-mono leading-snug text-olympus-text-dim">{mode.desc}</span>
+                    </button>
+                  );
+                })}
               </div>
               <div className="space-y-1">
-                <button type="button" onClick={() => void presetsAction({ action: 'set-active', id: 'auto' })}
-                  className={cn('w-full flex items-center gap-2 rounded border px-2 py-1.5 text-[9px] font-mono text-left', (presetsDoc?.activePresetId || 'auto') === 'auto' ? 'border-olympus-green/40 bg-olympus-green/5 text-olympus-green' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
-                  <span className="h-1.5 w-1.5 rounded-full bg-olympus-green" /> Automatic (recommended)
+                <button type="button" disabled={lock.locked} onClick={() => void presetsAction({ action: 'set-active', id: 'auto' })}
+                  data-preset-mode="auto"
+                  className={cn('w-full flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[9px] font-mono text-left disabled:opacity-50', (presetsDoc?.activePresetId || 'auto') === 'auto' ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/30' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
+                  <span className={cn('h-1.5 w-1.5 rounded-full', (presetsDoc?.activePresetId || 'auto') === 'auto' ? 'bg-olympus-gold' : 'bg-olympus-text-dim')} /> Automatic (recommended)
+                  {(presetsDoc?.activePresetId || 'auto') === 'auto' && <Check size={10} className="ml-auto" />}
                 </button>
                 {(presetsDoc?.presets || []).map((p: any) => (
                   <div key={p.id} className="flex items-center gap-1">
-                    <button type="button" onClick={() => void presetsAction({ action: 'set-active', id: p.id })}
-                      className={cn('flex-1 flex items-center gap-2 rounded border px-2 py-1.5 text-[9px] font-mono text-left', presetsDoc.activePresetId === p.id ? 'border-olympus-gold/50 bg-olympus-gold/10 text-olympus-gold' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
-                      <span className="h-1.5 w-1.5 rounded-full bg-olympus-gold" /> {p.name} <span className="text-[8px] opacity-70">({p.basedOn})</span>
+                    <button type="button" disabled={lock.locked} onClick={() => void presetsAction({ action: 'set-active', id: p.id })}
+                      className={cn('flex-1 flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[9px] font-mono text-left disabled:opacity-50', presetsDoc.activePresetId === p.id ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/30' : 'border-olympus-gold/10 text-olympus-text-dim hover:text-olympus-text')}>
+                      <span className={cn('h-1.5 w-1.5 rounded-full', presetsDoc.activePresetId === p.id ? 'bg-olympus-gold' : 'bg-olympus-text-dim')} /> {p.name} <span className="text-[8px] opacity-70">({p.basedOn})</span>
+                      {presetsDoc.activePresetId === p.id && <Check size={10} className="ml-auto" />}
                     </button>
-                    <button type="button" aria-label={'Delete preset ' + p.name} onClick={() => void presetsAction({ action: 'delete', id: p.id })}
-                      className="rounded border border-olympus-gold/10 p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={9} /></button>
+                    <button type="button" disabled={lock.locked} aria-label={'Delete preset ' + p.name} onClick={() => void presetsAction({ action: 'delete', id: p.id })}
+                      className="rounded border border-olympus-gold/10 p-1 text-olympus-text-dim hover:text-olympus-red disabled:opacity-40"><Trash2 size={9} /></button>
                   </div>
                 ))}
               </div>
@@ -670,6 +724,7 @@ export default function SettingsDialog() {
           </Button>
         </DialogFooter>
       </DialogContent>
+      <BurnConfirmDialog open={burnOpen} busy={strategyBusy === 'burn'} onCancel={() => setBurnOpen(false)} onConfirm={() => { setBurnOpen(false); void applyMode('burn', true); }} />
     </Dialog>
   );
 }

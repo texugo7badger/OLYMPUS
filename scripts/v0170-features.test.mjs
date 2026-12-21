@@ -39,12 +39,14 @@ check('L2: Live Preview keeps its memoized surface and bounded probe',
 const term = read('src/components/olympus/interactive-terminal.tsx');
 check('T1: Terminal empty state removes Plan/Fix/Open-the-brain prompt buttons (free chat)',
   !/apollo\.planPrompt/.test(term) && !/apollo\.fixPrompt/.test(term) && !/apollo\.brain'/.test(term) && /apollo\.emptyTitle/.test(term));
-check('T2: Terminal hosts project + Apollo Global autonomy controls',
-  /AutonomyControls/.test(term) && /projectSlug=\{projectSlug\}/.test(term) && /unattendedEnabled\(projectSlug \? \{ project: projectSlug \}/.test(term));
+check('T2: Terminal has no project/global autonomy toggles (global is pinned in the status bar)',
+  !/AutonomyControls/.test(term) && !/unattendedEnabled\(projectSlug/.test(term) && /unattendedEnabled\(\)/.test(term)
+  && /GlobalPinnedButton/.test(read('src/components/olympus/status-bar.tsx')));
 const auto = read('src/lib/autonomy.ts');
 const ac = read('src/components/olympus/autonomy-controls.tsx');
-check('T3: autonomy is scoped per project and global (Apollo Global), persisted in localStorage',
-  /olympus:unattended:project:/.test(auto) && /keyFor/.test(auto) && /projectSlug/.test(ac) && /Apollo Global/.test(ac) && /setUnattendedEnabled\(v, \{ project: projectSlug \}\)/.test(ac));
+check('T3: global unattended is a single global lane persisted in localStorage (no per-project global)',
+  /olympus:unattended/.test(auto) && /keyFor/.test(auto) && /Apollo Global/.test(read('src/components/olympus/global-console.tsx'))
+  && /setUnattendedEnabled\(v\)/.test(read('src/components/olympus/global-console.tsx')));
 
 const main = read('electron/main.ts');
 check('G1: hardware acceleration stays the default with safe GPU/WebGL/VA-API flags',

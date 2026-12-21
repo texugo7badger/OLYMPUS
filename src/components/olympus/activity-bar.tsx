@@ -18,15 +18,16 @@ import { useLanguage, t } from '@/lib/i18n';
 import {
   BarChart3, Brain, DollarSign, Eye, History, ScrollText, Boxes,
   Lightbulb, Plug, Settings, Users, LayoutGrid, Terminal, MessageSquare,
-  Plus, Columns2, LayoutDashboard, X, Globe2, Compass, Pin,
+  Plus, Columns2, LayoutDashboard, X, Globe2, Compass, Pin, Library, BookOpen,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /** The secondary panes live in the More screen, never in the dock. */
 export const SECONDARY = [
   { id: 'strategy', icon: Compass, key: 'nav.strategy' },
+  { id: 'skills', icon: BookOpen, key: 'market.skills' },
   { id: 'benchmarks', icon: BarChart3, key: 'nav.benchmarks' },
-  { id: 'vault', icon: Brain, key: 'terminal.tab.vault' },
+  { id: 'vault', icon: Library, key: 'terminal.tab.vault' },
   { id: 'timeline', icon: History, key: 'nav.activity' },
   { id: 'logs', icon: ScrollText, key: 'nav.logs' },
   { id: 'craft-apps', icon: Boxes, key: 'nav.craft' },

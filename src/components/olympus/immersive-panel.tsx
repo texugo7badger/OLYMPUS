@@ -16,10 +16,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, Send, Sparkles, Volume2, X, Waypoints } from 'lucide-react';
+import { Mic, Send, Sparkles, Volume2, X, Waypoints, Globe2 } from 'lucide-react';
 import { resolvePalette } from '@/lib/theme';
 import { useTheme } from '@/lib/theme-store';
 import { useOlympus, GOD_IDS, GOD_ICONS } from '@/lib/olympus-store';
+import { setUnattendedEnabled, unattendedEnabled } from '@/lib/autonomy';
 import { useLanguage, t, godName, godDomain, getLanguage } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { speakAs } from '@/lib/voice';
@@ -81,8 +82,15 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   const burstRef = useRef<((at?: { x: number; y: number }) => void) | null>(null);
   const thoughtSeq = useRef(0);
   const language = useLanguage();
-  const [activeGod, setActiveGod] = useState('apollo');
+  // v0.2.2 — in the creative studio we only talk with Apollo (no god selector).
+  const activeGod = 'apollo';
   const [projectSlug, setProjectSlug] = useState('');
+  const [scope, setScope] = useState<'project' | 'global'>('project');
+  const [globalProjects, setGlobalProjects] = useState<Array<{ slug: string; name: string; brief?: { status?: string; completed?: number; total?: number } | null }>>([]);
+  const [globalActiveSlug, setGlobalActiveSlug] = useState<string | null>(null);
+  const [globalChat, setGlobalChat] = useState<Array<{ role: 'user' | 'apollo'; text: string; queued?: string[] }>>([]);
+  const [globalBusy, setGlobalBusy] = useState(false);
+  const setActiveProjectBySlug = useOlympus((st) => st.setActiveProjectBySlug);
   const studioStampRef = useRef('');
   // v0.0.34 — the studio opens with voice on (unless the user turned it off):
   // a chat answer is also spoken with the active god's voice.
@@ -183,9 +191,29 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
     void speakAs(text, god || activeGod, language, setSpeaking, onVoiceLevel);
   }, [language, activeGod, onVoiceLevel]);
 
+  const askGlobal = useCallback(async (question: string) => {
+    const prompt = question.trim();
+    if (!prompt || globalBusy) return;
+    setChatInput('');
+    setGlobalChat((prev) => [...prev, { role: 'user' as const, text: prompt }].slice(-12));
+    setGlobalBusy(true);
+    try {
+      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prompt', text: prompt }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || 'HTTP ' + r.status);
+      const reply = String(d.reply || 'Apollo Global could not route that intent.');
+      setGlobalChat((prev) => [...prev, { role: 'apollo' as const, text: reply, queued: Array.isArray(d.queued) ? d.queued : undefined }].slice(-12));
+      if (d.opened) { setGlobalActiveSlug(d.opened); await setActiveProjectBySlug(d.opened); }
+      if (voice) void speakAs(reply, 'apollo', language, setSpeaking, onVoiceLevel);
+    } catch (e: any) {
+      setGlobalChat((prev) => [...prev, { role: 'apollo' as const, text: e?.message || 'Apollo Global could not reach the projects.' }].slice(-12));
+    } finally { setGlobalBusy(false); }
+  }, [globalBusy, setActiveProjectBySlug, voice, language, onVoiceLevel]);
+
   const askStudio = useCallback(async (override?: string) => {
     const question = (override ?? chatInput).trim();
-    if (!question || chatBusy) return;
+    if (!question || chatBusy || globalBusy) return;
+    if (scope === 'global') { await askGlobal(question); return; }
     setChatInput('');
     setChat((prev) => [...prev, { role: 'user' as const, text: question }].slice(-8));
     setChatBusy(true);
@@ -220,7 +248,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
     } finally {
       setChatBusy(false);
     }
-  }, [chatInput, chatBusy, activeGod, language, voice, speak]);
+  }, [chatInput, chatBusy, activeGod, language, voice, speak, scope, askGlobal, globalBusy]);
 
 
   const godTint = useCallback((god?: string) => {
@@ -298,7 +326,6 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         const stamp = String(d.updatedAt || '');
         if (stamp && stamp === studioStampRef.current) return;
         studioStampRef.current = stamp;
-        if (typeof d.god === 'string' && GOD_IDS.includes(d.god)) setActiveGod(d.god);
         if (typeof d.voice === 'boolean') setVoice(d.voice);
       } catch { /* offline */ }
     };
@@ -346,19 +373,32 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
   }, []);
 
   const explainLearning = useCallback((l: LearningItem) => {
-    const g = GOD_IDS.includes(l.god) ? l.god : activeGod;
-    setActiveGod(g);
+    const g = 'apollo';
     const text = `${t('learning.learned', language)} ${l.name}. ${l.summary}. ${t('learning.improved', language, { domain: godDomain(g, language) })}`;
     setChat((prev) => [...prev, { role: 'god' as const, text, god: g }].slice(-8));
     if (voice) speak(text, g);
   }, [activeGod, language, voice, speak]);
-  const introduceGod = useCallback((g: string) => {
-    setActiveGod(g);
-    void pushStudio({ god: g });
-    const intro = godIntro(g, language);
-    setChat((prev) => [...prev, { role: 'god' as const, text: intro, god: g }].slice(-8));
-    if (voice) speak(intro, g);
-  }, [language, voice, speak]);
+  // v0.2.2 — Global mode: Apollo Global sees every project and orchestrates across them.
+  useEffect(() => {
+    let live = true;
+    const load = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const r = await fetch('/api/olympus/global/state', { cache: 'no-store' });
+        const d = await r.json().catch(() => null);
+        if (live && d?.ok) {
+          setGlobalProjects(Array.isArray(d.projects) ? d.projects : []);
+          setGlobalActiveSlug(d.activeSlug ?? null);
+          if (Array.isArray(d.messages) && d.messages.length) {
+            setGlobalChat((prev) => prev.length ? prev : d.messages.slice(-8).map((m: any) => ({ role: m.role === 'user' ? 'user' as const : 'apollo' as const, text: String(m.text || ''), queued: m.queued })));
+          }
+        }
+      } catch { /* offline */ }
+    };
+    void load();
+    const iv = setInterval(load, 10000);
+    return () => { live = false; clearInterval(iv); };
+  }, []);
 
   const toggleMic = useCallback(async () => {
     if (recording) {
@@ -697,6 +737,17 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
         <Sparkles size={13} style={{ color: palette.gold }} />
         <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.22em]" style={{ color: palette.gold }}>{t('studio.title', language)}</span>
         <span className="text-[9px] font-mono" style={{ color: palette.textDim }}>{t('studio.subtitle', language)}</span>
+        <button
+          type="button"
+          data-creativity-global-toggle
+          aria-pressed={scope === 'global'}
+          onClick={() => setScope((v) => (v === 'global' ? 'project' : 'global'))}
+          data-tip="Global: Apollo Global orchestrates across every project"
+          className="flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[9px] font-mono uppercase transition-colors"
+          style={{ borderColor: scope === 'global' ? palette.gold : `${palette.gold}33`, color: scope === 'global' ? palette.gold : palette.textDim, background: scope === 'global' ? `${palette.gold}14` : 'transparent' }}
+        >
+          <Globe2 size={10} /> Global <span className="opacity-70">{globalProjects.length}</span>
+        </button>
         {projectTabs.length > 0 && (
           <div className="ml-3 flex min-w-0 items-center gap-1 overflow-x-auto custom-scroll" role="tablist" aria-label={t('tabs.open', language)}>
             {projectTabs.filter((tab) => tab?.project?.slug).map((tab) => {
@@ -707,7 +758,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => { setActiveProjectTab(tab.id); setProjectSlug(tab.id); }}
+                  onClick={() => { setScope('project'); setActiveProjectTab(tab.id); setProjectSlug(tab.id); }}
                   className="shrink-0 rounded px-2 py-0.5 text-[9px] font-mono transition-colors"
                   style={{
                     border: `1px solid ${selected ? palette.gold : `${palette.gold}33`}`,
@@ -729,6 +780,22 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
       <div className="relative z-10 h-[calc(100%-52px)] grid grid-cols-[240px_1fr_380px] gap-3 px-4 pb-4">
         {/* the gods at work */}
         <aside className="rounded-xl border p-3 overflow-auto custom-scroll" style={{ borderColor: `${palette.gold}22`, background: `${palette.panel}99` }}>
+          {scope === 'global' && (
+            <div className="mb-3 pb-2 border-b" style={{ borderColor: `${palette.gold}22` }} data-creativity-project-list>
+              <div className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-wide mb-1.5" style={{ color: palette.gold }}><Globe2 size={10} /> Global · projects ({globalProjects.length})</div>
+              {globalProjects.length === 0 && <p className="text-[8px] font-mono" style={{ color: palette.textDim }}>No projects yet.</p>}
+              {globalProjects.map((p) => (
+                <button key={p.slug} type="button" onClick={() => { void setActiveProjectBySlug(p.slug); setProjectSlug(p.slug); setScope('project'); }} data-tip={`Open ${p.slug}`}
+                  className="mb-1 flex w-full items-center gap-1.5 rounded px-1 py-1 text-left hover:bg-white/5" style={{ background: p.slug === globalActiveSlug ? `${palette.gold}14` : 'transparent' }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: p.slug === globalActiveSlug ? palette.gold : palette.cyan }} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[9px] font-mono" style={{ color: palette.text }}>{p.name || p.slug}</span>
+                    <span className="block truncate text-[7px] font-mono" style={{ color: palette.textDim }}>{p.brief?.status || 'idle'}{p.brief?.total ? ` · ${p.brief.completed ?? 0}/${p.brief.total}` : ''}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="text-[9px] font-mono uppercase tracking-wide mb-2" style={{ color: palette.gold }}>{t('studio.gods', language)}</div>
           {inflight.length === 0 && <p className="text-[9px] font-mono" style={{ color: palette.textDim }}>{t('studio.idle', language)}</p>}
           {inflight.map((h) => (
@@ -821,7 +888,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
             return (
               <div
                 key={th.id}
-                onClick={() => { setActiveGod(th.god || 'apollo'); setSelectedThought(th); }}
+                onClick={() => setSelectedThought(th)}
                 onMouseEnter={() => setHoveredThought(th.id)}
                 onMouseLeave={() => setHoveredThought(null)}
                 className="absolute pointer-events-auto cursor-pointer rounded-lg border px-2 py-1 max-w-[150px] transition-opacity duration-500 hover:scale-[1.03]"
@@ -857,37 +924,14 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
                 animation: theme.motion === 'stable' ? undefined : 'olympus-plasma 18s linear infinite',
               }}
             />
-            {GOD_IDS.map((g, i) => {
-              const a = (i / GOD_IDS.length) * Math.PI * 2 - Math.PI / 2;
-              const x = Math.cos(a) * 126;
-              const y = Math.sin(a) * 126;
-              const Icon = GOD_ICONS[g] ?? Sparkles;
-              const tint = godTint(g);
-              return (
-                <button
-                  key={g}
-                  onClick={() => introduceGod(g)}
-                  data-tip={godName(g, language)}
-                  aria-label={godName(g, language)}
-                  aria-pressed={activeGod === g}
-                  className="absolute w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:brightness-125"
-                  style={{
-                    left: `calc(50% + ${x}px)`,
-                    top: `calc(50% + ${y}px)`,
-                    transform: 'translate(-50%, -50%)',
-                    background: `${tint}14`,
-                    border: `1px solid ${tint}${activeGod === g ? 'AA' : '44'}`,
-                    color: tint,
-                    boxShadow: activeGod === g ? `0 0 16px ${tint}55` : undefined,
-                  }}
-                >
-                  <Icon size={13} />
-                </button>
-              );
-            })}
-            <div className="rounded-full p-6" style={{ background: `radial-gradient(circle, ${orbTint}1F, transparent 70%)` }}>
-              <ThemedLogo iconId={iconId} size={132} />
+            <div className="olympus-center-logo rounded-full p-7" data-creativity-logo style={{ background: `radial-gradient(circle, ${orbTint}1F, transparent 70%)` }}>
+              <span className="olympus-center-ring ring-a" style={{ borderColor: `${palette.gold}44` }} />
+              <span className="olympus-center-ring ring-b" style={{ borderColor: `${palette.cyan}33` }} />
+              <span className="olympus-center-orbit orbit-a"><span className="olympus-center-dot" style={{ background: palette.gold }} /></span>
+              <span className="olympus-center-orbit orbit-b"><span className="olympus-center-dot" style={{ background: palette.cyan }} /></span>
+              <span className="olympus-center-mark relative z-10"><ThemedLogo iconId={iconId} size={132} /></span>
             </div>
+
           </div>
           <h2 className="mt-3 text-[18px] font-mono font-semibold tracking-[0.30em]" style={{ color: palette.gold }}>OLYMPUS</h2>
           <p className="mt-1 text-[9px] font-mono text-center" style={{ color: palette.textDim }}>
@@ -900,6 +944,20 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               : t('studio.startWalk', language)}
           </p>
           <p className="mt-0.5 text-[7px] font-mono" style={{ color: palette.textDim }}>{t('imm.canvasHint', language)}</p>
+          {scope === 'global' && (
+            <div className="mt-3 flex max-w-2xl flex-wrap items-center justify-center gap-1.5" data-creativity-global-projects>
+              {globalProjects.map((p) => (
+                <button key={p.slug} type="button" onClick={() => { void setActiveProjectBySlug(p.slug); setProjectSlug(p.slug); setScope('project'); }} data-global-project-node={p.slug}
+                  className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-mono transition-colors"
+                  style={{ borderColor: p.slug === globalActiveSlug ? palette.gold : `${palette.gold}33`, background: p.slug === globalActiveSlug ? `${palette.gold}16` : `${palette.panel}AA`, color: p.slug === globalActiveSlug ? palette.gold : palette.text }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: p.slug === globalActiveSlug ? palette.gold : palette.cyan }} />
+                  {p.name || p.slug}
+                  {p.brief?.status && <span className="text-[7px] uppercase opacity-70">{p.brief.status}</span>}
+                </button>
+              ))}
+              {globalProjects.length === 0 && <span className="text-[9px] font-mono" style={{ color: palette.textDim }}>No projects yet — Apollo Global will orchestrate once projects exist.</span>}
+            </div>
+          )}
         </main>
 
         {/* the voice orb */}
@@ -941,15 +999,10 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               <ActiveGodIcon size={40} style={{ color: orbTint }} />
             </PlasmaRing>
           </button>
-          <select
-            value={activeGod}
-            onChange={(e) => introduceGod(e.target.value)}
-            className="w-full rounded px-1.5 py-1 text-[9px] font-mono outline-none"
-            style={{ background: palette.bg, color: palette.text, border: `1px solid ${orbTint}44` }}
-            aria-label="God voice"
-          >
-            {GOD_IDS.map((g) => <option key={g} value={g}>{godName(g, language)}</option>)}
-          </select>
+          <div className="flex w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[9px] font-mono" data-creativity-apollo-only style={{ borderColor: `${orbTint}44`, background: `${orbTint}0D`, color: orbTint }}>
+            <ActiveGodIcon size={12} /> Apollo · creative conversation only
+          </div>
+
 
           <div className="w-full flex items-center gap-1">
             <select
@@ -1006,7 +1059,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               active god, and speaks the answer when voice is on. */}
           <div className="w-full mt-1 pt-2 border-t" style={{ borderColor: `${palette.gold}22` }}>
             <div className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide mb-1" style={{ color: orbTint }}>
-              <Waypoints size={9} /> {t('studio.chat', language)} · {godName(activeGod, language)}
+              {scope === 'global' ? <Globe2 size={9} /> : <Waypoints size={9} />} {scope === 'global' ? 'Apollo Global · chat' : t('studio.chat', language) + ' · Apollo'}
               <button
                 onClick={() => void askStudio(t('imm.summaryPrompt', language))}
                 className="ml-auto text-[7px] font-mono px-1.5 py-0.5 rounded normal-case tracking-normal"
@@ -1014,9 +1067,19 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
               >{t('studio.projectSummary', language)}</button>
             </div>
             <div className="max-h-56 overflow-y-auto custom-scroll space-y-1.5 mb-2 pr-0.5">
-              {chat.length === 0 ? (
+              {scope === 'global' ? (
+                globalChat.length === 0 ? (
+                  <p className="text-[8px] font-mono leading-relaxed" style={{ color: palette.textDim }}>
+                    Tell Apollo Global what to orchestrate across projects — it opens the projects and routes the work.
+                  </p>
+                ) : globalChat.map((m, i) => (
+                  <div key={`g:${i}`} className={m.role === 'user' ? 'text-right' : 'text-left'}>
+                    <span className="inline-block rounded-lg px-2 py-1.5 text-[9px] font-mono whitespace-pre-wrap text-left max-w-full leading-relaxed" style={{ background: m.role === 'user' ? `${palette.gold}18` : `${palette.cyan}14`, border: `1px solid ${m.role === 'user' ? palette.gold : palette.cyan}33` }}>{m.text}</span>
+                  </div>
+                ))
+              ) : chat.length === 0 ? (
                 <p className="text-[8px] font-mono leading-relaxed" style={{ color: palette.textDim }}>
-                  ask “summarize what is being done” — the answer comes from the live walk, in your language.
+                  Talk to Apollo — a natural conversation grounded in the live walk, in your language.
                 </p>
               ) : chat.map((m, i) => (
                 <div key={`${m.role}:${i}`} className={m.role === 'user' ? 'text-right' : 'text-left'}>
@@ -1036,12 +1099,12 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void askStudio(); } }}
-                placeholder={t('terminal.placeholder', language)}
+                placeholder={scope === 'global' ? 'Tell Apollo Global what to orchestrate across projects…' : 'Talk to Apollo…'}
                 className="flex-1 min-w-0 rounded px-2 py-1.5 text-[9px] font-mono outline-none"
                 style={{ background: palette.bg, color: palette.text, border: `1px solid ${orbTint}33` }}
               />
-              <button onClick={() => void askStudio()} disabled={chatBusy || !chatInput.trim()} aria-label="Ask the studio" className="rounded p-1 disabled:opacity-40" style={{ color: orbTint }}>
-                {chatBusy ? <span className="text-[9px] animate-pulse">…</span> : <Send size={11} />}
+              <button onClick={() => void askStudio()} disabled={chatBusy || globalBusy || !chatInput.trim()} aria-label="Ask Apollo" className="rounded p-1 disabled:opacity-40" style={{ color: orbTint }}>
+                {(chatBusy || globalBusy) ? <span className="text-[9px] animate-pulse">…</span> : <Send size={11} />}
               </button>
             </div>
           </div>

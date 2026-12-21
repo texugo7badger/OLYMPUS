@@ -23,6 +23,7 @@ import { effectiveProjectStrategy, projectGodMap } from '@/lib/project-strategie
 import { findOlympusRoot } from '@/lib/opencode-spawn';
 import { normalizeStrategyId } from '@/lib/policy-modes';
 import { activateBurn, burnGuardBlock, burnGuardStatus, deactivateBurn, effectivePolicyStrategy, migrateLegacyStrategyState } from '@/lib/burn-guard';
+import { displayModelMap } from '@/lib/model-display';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -54,6 +55,7 @@ export async function GET(req: NextRequest) {
         scoped: eff.scoped,
         plan: eff.plan,
         models: projectGodMap(project),
+        displayModels: displayModelMap(projectGodMap(project)),
         burnGuard: burnGuardStatus(),
       });
     }
@@ -66,6 +68,8 @@ export async function GET(req: NextRequest) {
       degradedReason: effective.reason,
       appliedAt: state.appliedAt,
       agentCount: state.agentCount,
+      models: projectGodMap(null),
+      displayModels: displayModelMap(projectGodMap(null)),
       burnGuard: burnGuardStatus(),
     });
   } catch (e: any) {

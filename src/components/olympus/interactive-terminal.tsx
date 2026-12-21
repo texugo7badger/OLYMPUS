@@ -18,7 +18,6 @@ import { useLanguage, t, getLanguage } from '@/lib/i18n';
 import { WalkProgress } from './walk-progress';
 import { speakAs, voiceEnabled } from '@/lib/voice';
 import { unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
-import AutonomyControls from './autonomy-controls';
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip';
 // ContextIndicator polls /api/olympus/context-usage every 5s and shows
@@ -1571,7 +1570,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
       actionAbortRef.current = controller;
       const res = await fetch('/api/olympus/action', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-olympus-language': getLanguage() },
-        body: JSON.stringify({ action: 'prompt', text: fullText, context: contextText?.trim() || undefined, conversationId: conversationIdRef.current, project: projectSlug ?? undefined, unattended: unattendedEnabled(projectSlug ? { project: projectSlug } : undefined) || unattendedEnabled() }),
+        body: JSON.stringify({ action: 'prompt', text: fullText, context: contextText?.trim() || undefined, conversationId: conversationIdRef.current, project: projectSlug ?? undefined, unattended: unattendedEnabled() }),
         signal: controller.signal,
       });
       if (!res.body) { addMessage({ type: 'error', text: 'No response stream returned.' }); return; }
@@ -1788,12 +1787,12 @@ export default function InteractiveTerminal({ project = null, active = true, com
 
   // v0.0.47 — the unattended switch is read at SEND time; the chip reflects it.
   useEffect(() => {
-    const readAutonomy = () => unattendedEnabled(projectSlug ? { project: projectSlug } : undefined) || unattendedEnabled();
+    const readAutonomy = () => unattendedEnabled();
     setUnattended(readAutonomy());
     const sync = () => setUnattended(readAutonomy());
     window.addEventListener(UNATTENDED_EVENT, sync);
     return () => window.removeEventListener(UNATTENDED_EVENT, sync);
-  }, [projectSlug]);
+  }, []);
 
   // #210: queue persistence (per conversation) — hydrate on mount and write
   // on every change. A restart resumes exactly what was pending.
@@ -2504,7 +2503,6 @@ export default function InteractiveTerminal({ project = null, active = true, com
               unattended
             </span>
           )}
-          <div className="hidden sm:flex"><AutonomyControls projectSlug={projectSlug} compact /></div>
           {/* Compact "ctx N%" + bar.
               Placed next to the title so it reads as a session-state
               indicator (like a status LED) rather than a control. The

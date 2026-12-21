@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.0 — OLYMPUS v0.2.0 is the release that closes the road from v0.1.75: Landing v4, Symphony 2026, artifact dispatch + routed previews + MCP canary, sealed vault, community exchange capsules, Callimachus composite score/daily discovery/price ledger, the A/B/C/D+F fixed-task experiment, final calibration/pruning/feature freeze, and now release verification, the tested builds A–D fallback matrix and the self-dev branch policy — with regenerated docs, 9 READMEs, guide and builds.**
+> **v0.2.1 — v0.2.1 fixes the reported app UX issues and adds the global orchestration layer: theme-aware tooltips farther from icons, unique icons (Vault books, Talents gem), Strategy+Skills pinned, Skills & Demigods workspace with evidence-gated authoring, single-X open-book guide, clickable routing presets locked during campaigns with themed BURN confirmation, live versioned model badge, Apollo Global pinned in the status bar orchestrating across projects, and an Apollo-only creative studio with animated center logo and Global multi-project mode.**
 
 ## The pantheon
 

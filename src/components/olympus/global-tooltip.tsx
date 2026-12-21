@@ -36,7 +36,7 @@ interface TipState {
 }
 
 const DELAY_MS = 400;
-const GAP = 8;
+const GAP = 16; // v0.2.1 — keep tips clear of icons and tiny hit areas
 const MAX_W = 320;
 
 function place(rect: DOMRect, preferred: Side): { side: Side; x: number; y: number } {
@@ -150,20 +150,52 @@ export default function GlobalTooltip() {
   return (
     <div
       aria-hidden="true"
-      className="fixed z-[300] pointer-events-none rounded-md border border-olympus-gold/20 bg-olympus-card px-2.5 py-1.5 text-[10px] font-mono text-olympus-text shadow-md"
+      className="olympus-tooltip fixed z-[300] pointer-events-none rounded-lg px-3 py-2 text-[10px] font-mono shadow-2xl"
+      data-tooltip-side={tip.side}
       style={{
         left: tip.x,
         top: tip.y,
         transform: transformFor(tip.side),
         width: 'max-content',
-        maxWidth: `min(${MAX_W}px, calc(100vw - 16px))`,
+        maxWidth: `min(${MAX_W}px, calc(100vw - 24px))`,
         whiteSpace: 'normal',
         overflowWrap: 'break-word',
-        lineHeight: 1.45,
+        lineHeight: 1.5,
+        color: 'var(--olympus-text, #E8E4DC)',
+        background: 'linear-gradient(180deg, color-mix(in oklab, var(--olympus-panel, #111622) 94%, var(--olympus-gold, #D4A574) 6%), color-mix(in oklab, var(--olympus-bg, #0A0E16) 92%, var(--olympus-gold, #D4A574) 8%))',
+        border: '1px solid color-mix(in oklab, var(--olympus-gold, #D4A574) 48%, transparent)',
+        boxShadow: '0 12px 34px -12px rgba(0,0,0,.65), 0 0 0 1px color-mix(in oklab, var(--olympus-gold, #D4A574) 10%, transparent) inset, 0 0 22px -10px color-mix(in oklab, var(--olympus-gold, #D4A574) 55%, transparent)',
         opacity: tip.visible ? 1 : 0,
         transition: 'opacity 120ms ease',
       }}
     >
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          insetInlineStart: 10,
+          top: 0,
+          height: 2,
+          width: 22,
+          borderRadius: 2,
+          background: 'linear-gradient(90deg, var(--olympus-gold, #D4A574), color-mix(in oklab, var(--olympus-cyan, #6BAEB5) 70%, transparent))',
+        }}
+      />
+      <span
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 8,
+          height: 8,
+          background: 'var(--olympus-panel, #111622)',
+          border: '1px solid color-mix(in oklab, var(--olympus-gold, #D4A574) 48%, transparent)',
+          transform: 'rotate(45deg)',
+          ...(tip.side === 'top' ? { left: 'calc(50% - 4px)', bottom: -5, borderTop: 'none', borderInlineStart: 'none' }
+            : tip.side === 'bottom' ? { left: 'calc(50% - 4px)', top: -5, borderBottom: 'none', borderInlineEnd: 'none' }
+            : tip.side === 'left' ? { right: -5, top: 'calc(50% - 4px)', borderBottom: 'none', borderInlineStart: 'none' }
+            : { left: -5, top: 'calc(50% - 4px)', borderTop: 'none', borderInlineEnd: 'none' }),
+        }}
+      />
       {tip.text}
     </div>
   );

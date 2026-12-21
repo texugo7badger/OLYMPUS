@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.0 · README.ja.md</sub>
+<sub>OLYMPUS v0.2.1 · README.ja.md</sub>
 
-> **v0.2.0 — OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy**
+> **v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -70,7 +70,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.2.0 — OLYMPUS v0.2.0 — release: release verification, builds A–D tested fallback, self-dev branch policy**
+**v0.2.1 — UX fixes + Apollo Global pinned + Skills & Demigods workspace + Apollo-only Creativity with animated logo**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 

@@ -1,6 +1,8 @@
 # OLYMPUS Roadmap
 
-**v0.2.0** — OLYMPUS v0.2.0 is the release that closes the road from v0.1.75: Landing v4, Symphony 2026, artifact dispatch + routed previews + MCP canary, sealed vault, community exchange capsules, Callimachus composite score/daily discovery/price ledger, the A/B/C/D+F fixed-task experiment, final calibration/pruning/feature freeze, and now release verification, the tested builds A–D fallback matrix and the branch policy for self work — with regenerated docs, 9 READMEs, guide and builds.
+> Mission through v0.3.0: v0.2.2 delivers Landing v5 (real screens, real brain, unslop), v0.2.3 hardens global orchestration + mobile/APK/webview validation and regenerates docs, and v0.3.0 opens the research-driven next horizon (websearch-grounded self-improvement base, multi-project orchestration, skill/demigod ecosystem, mobile parity).
+
+**v0.2.1** — v0.2.1 fixes the reported app UX issues and adds the global orchestration layer: theme-aware tooltips farther from icons, unique icons (Vault books, Talents gem), Strategy+Skills pinned, Skills & Demigods workspace with evidence-gated authoring, single-X open-book guide, clickable routing presets locked during campaigns with themed BURN confirmation, live versioned model badge, Apollo Global pinned in the status bar orchestrating across projects, and an Apollo-only creative studio with animated center logo and Global multi-project mode.
 
 The full release history lives in [CHANGELOG.md](CHANGELOG.md). This page is
 the forward-looking plan: the score, the ladder, the rules of the climb and
@@ -55,6 +57,10 @@ the post-v0.1.0 community work.
 | v0.1.95 | S2 | Experiment 2026: A/B/C/D+F fixed task set + published baseline | Pure experiment-2026 module + auth-gated API · 5 builds · 6 fixed tasks · deterministic baselineId · comparability verification · 9 checks | E1/E2/E4 | measured |
 | v0.1.99 | S2 | Final calibration + pruning + feature freeze | Pure freeze-2026 module + auth-gated API · freeze guard allowlist · protected-area pruning · calibration with stale-price exclusion · 7 checks | E1/E2/E4 | measured |
 | v0.2.0 | S2 | OLYMPUS v0.2.0 — release: verification + builds A–D tested fallback + branch policy for self work | Annotated tag v0.2.0 · AppImage + latest-linux.yml + APK + SHA256SUMS · 9 READMEs + guide regenerated · builds A–D fallback matrix (never automatic pay-as-you-go) · branch policy for self work · release verification API · 6 checks | E1/E2/E3/E4/i18n | measured |
+| v0.2.1 | S2 | UX fixes + Apollo Global pinned + Skills & Demigods + Apollo-only Creativity | Theme tooltips · Vault Library/Talent Gem · Strategy+Skills pinned · evidence-gated skills/demigods · clickable presets + campaign lock · themed BURN dialog · live versioned model · Global pinned + orchestrator · Apollo-only studio + animated logo + Global creativity | E2/E3/E4 | measured |
+| v0.2.2 | S3 | Landing v5 unslop: button unfold/compact, real English screenshots of every menu + app + webview, real brain simulation (pure/medium/wise/addicted), unique 00–07 numbering, minimalist download, mobile next to download, Go/GPT/Cloudflare/Local connect | button unfold · real screens everywhere · real brain states · unique numbering · minimalist download · updated connect · 9 languages | E3/E4/i18n | planned |
+| v0.2.3 | S3 | Global orchestration hardening + mobile/APK/webview validation + roadmap to v0.3.0: docs, screens, READMEs, Mission regenerated | multi-project global checks · APK/webview validation · docs/readmes/roadmap v0.3.0 · release AppImage+APK | E2/E4/mobile | planned |
+| v0.3.0 | S3 | OLYMPUS v0.3.0 — research-driven next horizon: websearch-grounded self-improvement base, multi-project orchestration, skill/demigod ecosystem, mobile parity | new-session websearch study · roadmap v0.3.0 · measured baseline | E1/E2/E3/E4 | planned |
 
 <!-- OLYMPUS:FORWARD:END -->
 

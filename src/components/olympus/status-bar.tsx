@@ -42,6 +42,7 @@ import OlympusTooltip from './olympus-tooltip';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import ThemedLogo from './themed-logo';
 import NotificationCenter from './notification-center';
+import { GlobalPinnedButton } from './global-console';
 import FollowAgent from './follow-agent';
 import ImmersivePanel from './immersive-panel';
 import StatusCostChip from './status-cost-chip';
@@ -133,11 +134,12 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.0'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.1'}
             </span>
           )}
         </div>
 
+        <GlobalPinnedButton />
         <NotificationCenter />
         <RunStatePill />
         {!hideProject && <ProjectSwitcher />}

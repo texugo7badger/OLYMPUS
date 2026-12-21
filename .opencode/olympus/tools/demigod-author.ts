@@ -60,7 +60,7 @@ const DEFAULT_DEMIGOD_MODEL = "opencode-go/deepseek-v4-flash";
 
 const demigodAuthorTool: ToolDefinition = tool({
   description:
-    "Create a new demigod for a recurring task type that no existing demigod covers. Use this when you (a god) discover a gap in the demigod fleet — e.g., a recurring task pattern that doesn't fit any of the 118 existing demigods. The tool creates the demigod prompt file, registers the demigod in opencode.demigods.json, and (if a GO strategy is active) injects it into opencode.json so it's immediately dispatchable. The new demigod is auto-injected on-demand by the dispatch tool in free-tier mode.",
+    "Create a new demigod for a recurring task type that no existing demigod covers. QUALITY LAW (v0.2.1): you MUST research the topic with websearch first and pass at least one https:// source URL in sources; the tool refuses ungrounded demigods. The tool creates the demigod prompt file, registers it in opencode.demigods.json and injects it into opencode.json when a GO strategy is active.",
   args: {
     god: tool.schema
       .string()
@@ -83,6 +83,9 @@ const demigodAuthorTool: ToolDefinition = tool({
     collaboration_signatures: tool.schema
       .string()
       .describe("How the demigod collaborates with the parent god + other demigods (e.g., 'Receives build-failure reports from Hephaestus. Returns the fix + root cause + prevention note.')"),
+    sources: tool.schema
+      .array(tool.schema.string())
+      .describe("REQUIRED websearch grounding: at least one https:// source URL that backs the demigod specialty, quality gates and best practices."),
     model: tool.schema
       .string()
       .optional()
@@ -97,6 +100,7 @@ const demigodAuthorTool: ToolDefinition = tool({
       specialty,
       quality_gates,
       collaboration_signatures,
+      sources,
       model,
     } = args;
 
@@ -113,6 +117,10 @@ const demigodAuthorTool: ToolDefinition = tool({
         ok: false,
         error: `Unknown god: "${god}". Valid gods: ${validGods}.`,
       };
+    }
+    const cleanSources = (Array.isArray(sources) ? sources : []).map((u: any) => String(u || "").trim()).filter((u: string) => /^https:\/\//i.test(u));
+    if (cleanSources.length < 1) {
+      return { ok: false, error: "Websearch grounding is required: research with websearch first and pass at least one https:// source URL in sources." };
     }
     if (!/^[a-z][a-z0-9-]*$/.test(demigod_name)) {
       return {
@@ -153,6 +161,7 @@ const demigodAuthorTool: ToolDefinition = tool({
       specialty,
       quality_gates,
       collaboration_signatures,
+      sources: cleanSources,
     });
 
     try {
@@ -303,8 +312,10 @@ function renderDemigodPrompt(params: {
   specialty: string;
   quality_gates: string[];
   collaboration_signatures: string;
+  sources?: string[];
 }): string {
   const { god, demigod_name, identity, cognitive_style, specialty, quality_gates, collaboration_signatures } = params;
+  const sourcesMd = (params.sources || []).map((u) => `- ${u}`).join("\n");
   const now = new Date().toISOString();
   const displayName = demigod_name.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 
@@ -337,6 +348,12 @@ ${qualityGatesMd}
 ## Collaboration Signatures
 
 ${collaboration_signatures}
+
+## Evidence (websearch-grounded)
+
+The following websearch sources ground this demigod. Verify versions/APIs against them; never invent facts.
+
+${sourcesMd || "- (no sources recorded)"}
 
 ## Forbidden
 

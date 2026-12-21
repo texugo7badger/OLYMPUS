@@ -219,6 +219,7 @@ const CostDashboard = dynamic(() => import('@/components/olympus/cost-dashboard'
 // via Settings → Benchmark Recording.
 const BenchmarksPanel = dynamic(() => import('@/components/olympus/benchmarks-panel'), { ssr: false, loading: () => <PanelLoading label="BenchmarksPanel" /> });
 const LLMStrategyPage = dynamic(() => import('@/components/olympus/llm-strategy-page'), { ssr: false, loading: () => <PanelLoading label="LLMStrategyPage" /> });
+const SkillsDemigodsPane = dynamic(() => import('@/components/olympus/skills-demigods-pane'), { ssr: false, loading: () => <PanelLoading label="SkillsDemigodsPane" /> });
 const ActivityTimeline = dynamic(() => import('@/components/olympus/activity-timeline'), { ssr: false, loading: () => <PanelLoading label="ActivityTimeline" /> });
 const GodDetail = dynamic(() => import('@/components/olympus/god-detail'), { ssr: false, loading: () => <PanelLoading label="GodDetail" /> });
 // Vault Summary replaces Vault Editor (read-only).
@@ -229,6 +230,7 @@ const VaultSummary = dynamic(() => import('@/components/olympus/vault-summary'),
 const EditorBridgePanel = dynamic(() => import('@/components/olympus/editor-bridge-panel'), { ssr: false, loading: () => <PanelLoading label="EditorBridgePanel" /> });
 // Onboarding wizard (first-run experience).
 const OnboardingWizard = dynamic(() => import('@/components/olympus/onboarding-wizard'), { ssr: false, loading: () => null });
+const GlobalConsole = dynamic(() => import('@/components/olympus/global-console'), { ssr: false, loading: () => null });
 // HITL DAG gate toast (approval prompts).
 const HitlGateToast = dynamic(() => import('@/components/olympus/hitl-gate-toast'), { ssr: false, loading: () => null });
 // Quick Open fuzzy file finder (Cmd/Ctrl+P).
@@ -360,6 +362,7 @@ function SecondaryStage({ leftPane, craftAppFocus, health, active, projectSlug }
         {leftPane === 'references' && <ChunkErrorBoundary><CraftAppsPanel key="references-surface" initialTab="references" /></ChunkErrorBoundary>}
         {leftPane === 'benchmarks' && <ChunkErrorBoundary><BenchmarksPanel project={projectSlug} /></ChunkErrorBoundary>}
         {leftPane === 'strategy' && <ChunkErrorBoundary><LLMStrategyPage /></ChunkErrorBoundary>}
+        {leftPane === 'skills' && <ChunkErrorBoundary><SkillsDemigodsPane /></ChunkErrorBoundary>}
         {leftPane === 'vault' && <ChunkErrorBoundary><VaultSummary active={active} /></ChunkErrorBoundary>}
         {leftPane === 'timeline' && <ChunkErrorBoundary><ActivityTimeline project={projectSlug} /></ChunkErrorBoundary>}
         {leftPane === 'logs' && <ChunkErrorBoundary><LogsDashboard project={projectSlug} /></ChunkErrorBoundary>}
@@ -972,6 +975,7 @@ export default function OlympusWorkspace() {
 
       {/* First-run onboarding wizard. */}
       {!booting && <OnboardingWizard open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />}
+      {!booting && <GlobalConsole />}
 
       {/* HITL DAG gate toast (approval prompts). */}
       {!booting && <HitlGateToast />}

@@ -1,0 +1,240 @@
+/**
+ * global-console.tsx — v0.2.2: Apollo Global — the single global lane.
+ *
+ * Pinned in the status bar (always visible, not removable). Global is not a
+ * per-project toggle: Apollo Global receives the intent, opens the target
+ * project(s), queues one prompt per project and orchestrates the workspace.
+ *
+ * License: AGPL-3.0-or-later (original OLYMPUS code).
+ */
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Globe2, Loader2, Send, Trash2, X, Check, FolderOpen } from 'lucide-react';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { useOlympus } from '@/lib/olympus-store';
+import { setUnattendedEnabled, unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
+import { Switch } from '@/components/ui/switch';
+import ThemedLogo from './themed-logo';
+
+interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
+interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[] }
+
+export function GlobalPinnedButton() {
+  const open = useOlympus((s) => s.globalOpen);
+  const setOpen = useOlympus((s) => s.setGlobalOpen);
+  const [unattended, setUnattended] = useState(false);
+  useEffect(() => {
+    const sync = () => setUnattended(unattendedEnabled());
+    sync();
+    window.addEventListener(UNATTENDED_EVENT, sync);
+    return () => window.removeEventListener(UNATTENDED_EVENT, sync);
+  }, []);
+  return (
+    <button
+      type="button"
+      data-global-pinned
+      data-global-open={open ? 'true' : 'false'}
+      data-unattended={unattended ? 'true' : 'false'}
+      onClick={() => setOpen(!open)}
+      aria-pressed={open}
+      aria-label="Apollo Global — orchestrate across projects"
+      data-tip="Apollo Global — pinned global lane: opens projects and orchestrates across them"
+      className={cn(
+        'flex h-5 shrink-0 items-center gap-1 rounded-md border px-1.5 text-[9px] font-mono transition-colors',
+        open
+          ? 'border-olympus-gold/60 bg-olympus-gold/15 text-olympus-gold'
+          : 'border-olympus-gold/25 text-olympus-gold/85 hover:border-olympus-gold/50 hover:bg-olympus-gold/10',
+      )}
+    >
+      <Globe2 size={11} />
+      <span>Global</span>
+      {unattended && <span className="h-1.5 w-1.5 rounded-full bg-olympus-purple animate-pulse" aria-hidden />}
+    </button>
+  );
+}
+
+export default function GlobalConsole() {
+  const open = useOlympus((s) => s.globalOpen);
+  const setOpen = useOlympus((s) => s.setGlobalOpen);
+  const setActiveProjectBySlug = useOlympus((s) => s.setActiveProjectBySlug);
+  const [projects, setProjects] = useState<GlobalProject[]>([]);
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [messages, setMessages] = useState<GlobalMessage[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [unattended, setUnattended] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const r = await fetch('/api/olympus/global/state', { cache: 'no-store' });
+      const d = await r.json().catch(() => null);
+      if (d?.ok) {
+        setProjects(Array.isArray(d.projects) ? d.projects : []);
+        setActiveSlug(d.activeSlug ?? null);
+        setMessages(Array.isArray(d.messages) ? d.messages : []);
+      }
+    } catch { /* offline */ }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    setUnattended(unattendedEnabled());
+    void load();
+    const sync = () => setUnattended(unattendedEnabled());
+    window.addEventListener(UNATTENDED_EVENT, sync);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener(UNATTENDED_EVENT, sync); window.removeEventListener('keydown', onKey); };
+  }, [open, load, setOpen]);
+
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [messages.length, open]);
+
+  const toggleProject = (slug: string) => {
+    setSelected((prev) => prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]);
+  };
+
+  const openProject = async (slug: string) => {
+    try {
+      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'open-project', slug }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      await setActiveProjectBySlug(slug);
+      setActiveSlug(slug);
+      toast.success(`Opened ${slug}`);
+    } catch (e: any) { toast.error(e?.message || 'Could not open project'); }
+  };
+
+  const send = async () => {
+    const prompt = text.trim();
+    if (!prompt || busy) return;
+    setBusy(true);
+    try {
+      const r = await fetch('/api/olympus/global/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'prompt', text: prompt, projects: selected }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      setText('');
+      setMessages(Array.isArray(d.messages) ? d.messages : []);
+      if (d.opened) {
+        setActiveSlug(d.opened);
+        await setActiveProjectBySlug(d.opened);
+      }
+      if (Array.isArray(d.queued) && d.queued.length > 0) toast.success(`Apollo Global queued ${d.queued.length} project(s)`);
+      void load();
+    } catch (e: any) { toast.error(e?.message || 'Apollo Global could not route the prompt'); }
+    finally { setBusy(false); }
+  };
+
+  const clear = async () => {
+    try {
+      await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'clear' }) });
+      setMessages([]);
+    } catch { /* ignore */ }
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[440] flex items-center justify-center bg-black/65 p-3" role="dialog" aria-modal="true" aria-label="Apollo Global" data-global-console onMouseDown={() => setOpen(false)}>
+      <div className="flex h-[min(86vh,760px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-olympus-gold/30 bg-olympus-panel text-olympus-text shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+        <header className="flex shrink-0 items-center gap-3 border-b border-olympus-gold/15 bg-olympus-card/40 px-4 py-3">
+          <div className="relative flex h-9 w-9 items-center justify-center">
+            <span className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-olympus-gold/30" style={{ animation: 'olympus-plasma 24s linear infinite' }} />
+            <ThemedLogo iconId="classic" size={24} />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono font-semibold uppercase tracking-[0.16em] text-olympus-gold"><Globe2 size={12} /> Apollo Global</div>
+            <div className="text-[9px] font-mono text-olympus-text-dim">One global lane · opens projects and orchestrates across them</div>
+          </div>
+          <label className="ml-auto flex items-center gap-1.5 rounded-lg border border-olympus-purple/25 bg-olympus-purple/5 px-2 py-1 text-[8px] font-mono text-olympus-purple" data-tip="Global unattended: applies across all projects (no per-project global)">
+            unattended
+            <Switch checked={unattended} onCheckedChange={(v) => { setUnattended(v); setUnattendedEnabled(v); }} aria-label="Global unattended" />
+          </label>
+          <button type="button" onClick={clear} aria-label="Clear global conversation" data-tip="Clear global conversation" className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={12} /></button>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close Apollo Global" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><X size={14} /></button>
+        </header>
+
+        <div className="shrink-0 border-b border-olympus-gold/10 px-4 py-2.5">
+          <div className="mb-1.5 flex items-center gap-2 text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">
+            <span>Projects ({projects.length})</span>
+            <span className="text-olympus-text-dim/70">· select targets or let Apollo decide from your message</span>
+            {selected.length > 0 && (
+              <button type="button" onClick={() => setSelected([])} className="ml-auto text-[8px] font-mono text-olympus-gold hover:underline">clear selection ({selected.length})</button>
+            )}
+            <button type="button" onClick={() => void load()} className="ml-auto text-[8px] font-mono text-olympus-text-dim hover:text-olympus-gold" aria-label="Refresh projects">refresh</button>
+          </div>
+          {loading && projects.length === 0 && <div className="text-[9px] font-mono text-olympus-text-dim">reading projects…</div>}
+          {!loading && projects.length === 0 && <div className="text-[9px] font-mono text-olympus-text-dim">No projects yet — create or import a project, then ask Apollo Global to orchestrate.</div>}
+          <div className="flex flex-wrap gap-1.5" data-global-projects>
+            {projects.map((p) => {
+              const on = selected.includes(p.slug);
+              const isActive = p.slug === activeSlug;
+              return (
+                <div key={p.slug} className={cn('flex items-center gap-1 rounded-lg border px-1.5 py-1 text-[9px] font-mono transition-colors', on ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold' : isActive ? 'border-olympus-cyan/40 bg-olympus-cyan/5 text-olympus-cyan' : 'border-olympus-gold/15 text-olympus-text-dim')}>
+                  <button type="button" onClick={() => toggleProject(p.slug)} data-global-project={p.slug} aria-pressed={on} className="flex items-center gap-1.5">
+                    <span className={cn('flex h-3 w-3 items-center justify-center rounded border', on ? 'border-olympus-gold bg-olympus-gold/20' : 'border-olympus-gold/25')}>{on && <Check size={8} />}</span>
+                    <span className="max-w-[120px] truncate">{p.name || p.slug}</span>
+                    {p.brief?.status && <span className="text-[7px] uppercase opacity-70">{p.brief.status}</span>}
+                  </button>
+                  <button type="button" onClick={() => void openProject(p.slug)} aria-label={`Open ${p.slug}`} data-tip={isActive ? 'Active project' : `Open ${p.slug} as the active project`} className="rounded p-0.5 hover:text-olympus-gold"><FolderOpen size={10} /></button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3 custom-scroll">
+          {messages.length === 0 && (
+            <div className="mx-auto max-w-md py-6 text-center text-[10px] font-mono leading-relaxed text-olympus-text-dim">
+              Send one intent. Apollo Global decides which project(s) to open, queues the work across them and reports back here.
+              Try: “fix the failing tests in <span className="text-olympus-gold">project-a</span> and update docs in <span className="text-olympus-gold">project-b</span>”.
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
+              <div className={cn('max-w-[85%] rounded-xl border px-3 py-2 text-[10px] font-mono leading-relaxed whitespace-pre-wrap', m.role === 'user' ? 'border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text' : 'border-olympus-cyan/20 bg-olympus-cyan/5 text-olympus-text')}>
+                {m.role === 'apollo' && <div className="mb-1 flex items-center gap-1 text-[8px] uppercase tracking-wide text-olympus-gold"><Globe2 size={9} /> Apollo Global</div>}
+                {m.text}
+                {Array.isArray(m.queued) && m.queued.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {m.queued.map((s) => <span key={s} className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] text-olympus-gold">queued · {s}</span>)}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <footer className="shrink-0 border-t border-olympus-gold/15 bg-olympus-card/30 px-4 py-3">
+          <div className="flex items-end gap-2">
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
+              rows={2}
+              placeholder="Tell Apollo Global what to orchestrate across projects…"
+              aria-label="Message Apollo Global"
+              className="min-h-[44px] flex-1 resize-none rounded-lg border border-olympus-gold/20 bg-olympus-bg px-2.5 py-2 text-[10px] font-mono text-olympus-text outline-none placeholder:text-olympus-text-dim focus:border-olympus-gold/50"
+            />
+            <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} data-global-send
+              className="flex h-10 items-center gap-1.5 rounded-lg bg-olympus-gold/15 px-3 text-[10px] font-mono text-olympus-gold ring-1 ring-olympus-gold/35 hover:bg-olympus-gold/25 disabled:opacity-40">
+              {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send
+            </button>
+          </div>
+          <p className="mt-1.5 text-[8px] font-mono text-olympus-text-dim">Apollo Global opens the target project(s) and queues one prompt per project. Project terminals never carry a global toggle.</p>
+        </footer>
+      </div>
+    </div>
+  );
+}
