@@ -69,7 +69,7 @@ the post-v0.1.0 community work.
 | v0.2.6 | S2 | Apollo Global execution and Companion recovery | SOURCE · project-scoped turns, visible results, long drafts and one-use links; physical Android verification pending | E2/E3/E4 | built |
 | v0.2.7 | S3 | Global continuity and approvals | SEED · Restart and question flows | E2/E3/E4 | planned |
 | v0.2.8 | S3 | Companion on physical devices | SEED · Pair, revoke and reconnect | E2/E3/E4 | planned |
-| v0.2.9 | S3 | Self-development recovery | SEED · Review and rollback rehearsal | E2/E3/E4 | planned |
+| v0.2.9 | S3 | Workspace recovery | SEED · Review and rollback rehearsal | E2/E3/E4 | planned |
 | v0.2.10 | S3 | Mission evidence | SEED · Trace release and benchmark provenance | E2/E3/E4 | planned |
 | v0.2.11 | S3 | Project history | SEED · Local context and access boundaries | E2/E3/E4 | planned |
 | v0.2.12 | S3 | Long-running campaigns | SEED · Resume and interruption tests | E2/E3/E4 | planned |
