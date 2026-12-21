@@ -1,14 +1,14 @@
 {
-  "version": "0.2.5",
-  "tag": "v0.2.5",
+  "version": "0.2.6",
+  "tag": "v0.2.6",
   "stable": true,
   "tests": {
-    "pass": 272,
+    "pass": 273,
     "fail": 0,
     "skip": 0,
-    "suites": 272
+    "suites": 273
   },
-  "releasedAt": "2026-12-21T21:23:13.089Z",
-  "commit": "4d5aba1a",
-  "note": "Companion pairing fix (LAN Host origin + bounded requests), modern minimalist OLYMPUS icon on a full-bleed midnight tile (no white border) across desktop/mobile/APK/landing/mission favicons, dynamic/all-live browser & live-preview power for 60 FPS, and dynamic Mission roadmap through v0.3.0. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "releasedAt": "2026-12-21T23:14:38.927Z",
+  "commit": "64fe3af4",
+  "note": "Apollo Global direct execution with durable status and isolated per-project conversations, Companion pairing/tunnel recovery and the restored theme-aware crossed-orbit mark; fresh signed APK and AppImage. Battery green; physical Android pairing/voice/launcher masking, live external HTTPS tunnel, real 60 FPS and a provider-backed Apollo turn remain unverified (OpenCode Go reported the 5-hour quota rate-limited at release time). Kernel, gates, cost caps and quota policy untouched."
 }

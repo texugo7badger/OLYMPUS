@@ -86,7 +86,7 @@ Histórico completo: [CHANGELOG.md](CHANGELOG.md). A mission carrega o detalhe m
 
 ## Testes e evidências
 
-**272 PASS / 0 FAIL / 0 declared skip across 272 suites**
+**273 PASS / 0 FAIL / 0 declared skip across 273 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

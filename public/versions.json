@@ -1,23 +1,28 @@
 {
   "stable": {
-    "version": "0.2.5",
-    "tag": "v0.2.5",
+    "version": "0.2.6",
+    "tag": "v0.2.6",
     "stable": true,
     "tests": {
-      "pass": 272,
+      "pass": 273,
       "fail": 0,
       "skip": 0,
-      "suites": 272
+      "suites": 273
     },
-    "releasedAt": "2026-12-21T21:23:13.089Z",
-    "commit": "4d5aba1a",
-    "note": "Companion pairing fix (LAN Host origin + bounded requests), modern minimalist OLYMPUS icon on a full-bleed midnight tile (no white border) across desktop/mobile/APK/landing/mission favicons, dynamic/all-live browser & live-preview power for 60 FPS, and dynamic Mission roadmap through v0.3.0. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "releasedAt": "2026-12-21T23:14:38.927Z",
+    "commit": "64fe3af4",
+    "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
   },
   "versions": [
     {
+      "version": "0.2.6",
+      "tag": "v0.2.6",
+      "stable": true
+    },
+    {
       "version": "0.2.5",
       "tag": "v0.2.5",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.2.4",
@@ -162,11 +167,6 @@
     {
       "version": "0.1.59",
       "tag": "v0.1.59",
-      "stable": false
-    },
-    {
-      "version": "0.1.58",
-      "tag": "v0.1.58",
       "stable": false
     }
   ]
