@@ -97,7 +97,7 @@ for (const themeId of ['olympus', 'vampire', 'celestial', 'paper', 'bloom', 'min
   assert.ok(fs.existsSync(dir), `theme screens ${themeId}`);
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.png'));
   assert.ok(files.length >= 28, `${themeId}: expected real theme screenshots, got ${files.length}`);
-  for (const required of ['hero-apollo.png', 'terminal.png', 'brain.png', 'gods.png', 'settings.png', 'mobile-apk.png']) {
+  for (const required of ['hero-apollo.png', 'terminal.png', 'brain.png', 'gods.png', 'settings.png', 'mobile-apk.png', 'mobile-web.png', 'apk-setup.png']) {
     assert.ok(files.includes(required), `${themeId} missing ${required}`);
   }
 }

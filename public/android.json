@@ -1,14 +1,14 @@
 {
-  "version": "0.2.3",
-  "tag": "v0.2.3",
+  "version": "0.2.4",
+  "tag": "v0.2.4",
   "date": "2026-12-21",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.2.3-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.3/OLYMPUS-0.2.3-android.apk",
+  "asset": "OLYMPUS-0.2.4-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.4/OLYMPUS-0.2.4-android.apk",
   "size": 49690,
-  "sha256": "743ca4e9bac34fd67d0d1ef595fd917e4a5838f40c5505b20e46553013d1fd05",
+  "sha256": "369ace895c6adcfa72af7b561e53de1da0f3a28bcaddf0ee622a6918d7ee51f6",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "APK 0.2.3 rebuilt with the v0.2.4 mobile overhaul (Apollo Global first, Apollo-only web/APK, new setup screen with camera QR permission); apksigner/aapt2 verified v2/v3; physical-device pairing pending"
+  "deviceTest": "APK 0.2.4 built and verified with apksigner/aapt2 (v2/v3, versionCode derived from VERSION); centered spinning OLYMPUS + version splash; theme-aware setup in 9 languages; QR camera permission, clipboard paste, HTTP(S) pairing; infinite/timed sessions and device management; physical-device pairing pending"
 }

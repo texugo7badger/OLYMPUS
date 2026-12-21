@@ -26,6 +26,7 @@ import {
   type NetworkMode,
 } from '@/lib/mobile-pairing';
 import { createMobileDeviceStore } from '@/lib/mobile-device-store';
+import { parseMobileSessionMode, type MobileSessionMode } from '@/lib/mobile-device-pairing';
 import { tunnelStatus } from '@/lib/mobile-tunnel';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
@@ -48,14 +49,17 @@ function pairingOrigin(req: NextRequest): string | null {
   return tunnelOrigin() || resolveMobileRequestOrigin(req, getNetworkMode());
 }
 
-async function buildSecurePairing(req: NextRequest): Promise<Record<string, unknown> | null> {
+async function buildSecurePairing(
+  req: NextRequest,
+  session: { mode: MobileSessionMode; ttlMs: number | null },
+): Promise<Record<string, unknown> | null> {
   const origin = pairingOrigin(req);
   if (!origin) return null;
   try {
     const store = createMobileDeviceStore(olympusHome());
     const now = Date.now();
-    const pairing = store.issue({ origin, now });
-    const widget = store.issue({ origin, now });
+    const pairing = store.issue({ origin, now, sessionTtlMs: session.ttlMs });
+    const widget = store.issue({ origin, now, sessionTtlMs: session.ttlMs });
     const url = new URL('/m', origin);
     url.hash = new URLSearchParams({ pair: pairing.code }).toString();
     const widgetUrl = new URL('/m/widget', origin);
@@ -77,9 +81,14 @@ async function buildSecurePairing(req: NextRequest): Promise<Record<string, unkn
       qr,
       widgetUrl: widgetUrl.toString(),
       widgetQr,
-      urlSecure: true,
-      widgetSecure: true,
-      note: 'This one-use HTTPS pairing code expires in five minutes.',
+      urlSecure: origin.startsWith('https://'),
+      widgetSecure: origin.startsWith('https://'),
+      sessionMode: session.mode,
+      sessionTtlMs: session.ttlMs,
+      sessionLabel: session.ttlMs === null ? 'Infinite' : session.mode,
+      note: session.ttlMs === null
+        ? 'This one-use pairing code expires in five minutes; the paired session stays active until you disconnect it.'
+        : `This one-use pairing code expires in five minutes; the paired session expires after ${session.mode}.`,
     };
   } catch {
     return null;
@@ -90,10 +99,23 @@ export async function GET(req: NextRequest) {
   const authError = requireAuth(req);
   if (authError) return authError;
   try {
+    const session = parseMobileSessionMode(req.nextUrl.searchParams.get('session'));
+    if (!session) {
+      return NextResponse.json(
+        { ok: false, error: 'session must be infinite | 24h | 7d | 30d' },
+        { status: 400, headers: NO_CACHE_HEADERS },
+      );
+    }
     const payload = await buildPairPayload({ hostHeader: req.headers.get('host') });
-    const securePairing = await buildSecurePairing(req);
+    const securePairing = await buildSecurePairing(req, session);
     if (!securePairing) {
-      return NextResponse.json({ ok: true, ...payload }, { headers: NO_CACHE_HEADERS });
+      return NextResponse.json({
+        ok: true,
+        ...payload,
+        sessionMode: session.mode,
+        sessionTtlMs: session.ttlMs,
+        sessionLabel: session.ttlMs === null ? 'Infinite' : session.mode,
+      }, { headers: NO_CACHE_HEADERS });
     }
     // Secure pairing is primary: the QR carries only a one-use code in the
     // fragment, never the desktop session token. The legacy token-bearing

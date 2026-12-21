@@ -88,8 +88,41 @@ assert.equal(pairing.verifyMobileDeviceCredential(state, third.credential, origi
 
 assert.throws(() => pairing.issueMobilePairing(state, { origin: 'https://user:pass@example.net', now: start }));
 assert.throws(() => pairing.issueMobilePairing(state, { origin: 'https://example.net/path', now: start }));
-assert.throws(() => pairing.issueMobilePairing(state, { origin: 'http://example.net', now: start }));
+assert.throws(() => pairing.issueMobilePairing(state, { origin: 'ftp://example.net', now: start }));
+// v0.2.4 — direct LAN pairing accepts an exact HTTP origin outside tunnel mode.
+const httpCode = pairing.issueMobilePairing(state, { origin: 'http://192.168.1.20:3737', now: start + 10 });
+const httpRedeemed = pairing.redeemMobilePairing(httpCode.state, {
+  code: httpCode.code,
+  origin: 'http://192.168.1.20:3737',
+  deviceName: 'LAN phone',
+  now: start + 11,
+});
+assert.equal(httpRedeemed.ok, true);
+assert.equal(pairing.verifyMobileDeviceCredential(httpRedeemed.state, httpRedeemed.credential, 'http://192.168.1.20:3737', start + 12)?.id, httpRedeemed.device.id);
+assert.equal(pairing.verifyMobileDeviceCredential(httpRedeemed.state, httpRedeemed.credential, 'http://192.168.1.21:3737', start + 12), null);
+
+// v0.2.4 — infinite (default) and finite sessions.
+const infiniteCode = pairing.issueMobilePairing(state, { origin, now: start + 20 });
+const infinite = pairing.redeemMobilePairing(infiniteCode.state, { code: infiniteCode.code, origin, deviceName: 'Infinite', now: start + 21 });
+assert.equal(infinite.ok, true);
+if (infinite.ok) {
+  assert.equal(infinite.device.expiresAt, null);
+  assert.equal(pairing.verifyMobileDeviceCredential(infinite.state, infinite.credential, origin, start + 999_999_999)?.id, infinite.device.id);
+}
+const finiteCode = pairing.issueMobilePairing(state, { origin, now: start + 30, sessionTtlMs: pairing.MOBILE_SESSION_MODES['24h'] });
+const finite = pairing.redeemMobilePairing(finiteCode.state, { code: finiteCode.code, origin, deviceName: 'Timed', now: start + 31 });
+assert.equal(finite.ok, true);
+if (finite.ok) {
+  assert.equal(finite.device.expiresAt, start + 31 + pairing.MOBILE_SESSION_MODES['24h']);
+  assert.equal(pairing.verifyMobileDeviceCredential(finite.state, finite.credential, origin, finite.device.expiresAt! - 1)?.id, finite.device.id);
+  assert.equal(pairing.verifyMobileDeviceCredential(finite.state, finite.credential, origin, finite.device.expiresAt!), null);
+}
+const allRevoked = pairing.revokeAllMobileDevices(state, start + 40);
+assert.equal(allRevoked.devices.every((device) => device.revokedAt !== null), true);
+assert.equal(pairing.parseMobileSessionMode('infinite')?.ttlMs, null);
+assert.equal(pairing.parseMobileSessionMode('24h')?.ttlMs, pairing.MOBILE_SESSION_MODES['24h']);
+assert.equal(pairing.parseMobileSessionMode('forever'), null);
 assert.equal(pairing.verifyMobileDeviceCredential(state, 'not-a-device-token', origin), null);
 assert.deepEqual(pairing.revokeMobileDevice(state, 'missing-device', start), state);
 
-console.log('mobile-device-pairing: one-use, origin-bound, expiring and revocable credentials PASS');
+console.log('mobile-device-pairing: one-use, origin-bound, expiring, session-length and revocable credentials PASS');

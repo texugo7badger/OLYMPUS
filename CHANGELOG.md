@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.4] — 2026-12-21
+
+- **Mobile design overhaul (`src/app/m/page.tsx`, `mobile-qr-scan.tsx`, `i18n-mobile.ts`):** new minimalist Apollo-Global-first mobile companion; Global is the default lane (Apollo Global state/chat) with per-project mode one tap away; conversation and voice are Apollo-only on both webview and APK (including `/m/studio` and companion notifications); persistent scoped credential; redesigned details/briefing/terminal/preview sheets; camera QR pairing on the connect screen.
+- **APK pairing, splash and sessions (`android/assets/setup.html`, `OlympusActivity.java`, `PairingClient.java`, `mobile-device-pairing.ts`, `mobile-device-store.ts`, `/api/olympus/mobile/*`, `mobile-pair-dialog.tsx`):** initial APK screen is the centered spinning OLYMPUS mark with no text except the version; the pairing screen is theme-aware across all 6 landing themes and 9 languages with QR scan, clipboard paste and HTTP(S) link pairing; the desktop Mobile companion chooses an infinite or timed session (24 h / 7 d / 30 d), shows the QR + copy HTTPS/HTTP link, creates new pairing codes, lists paired devices/sessions and disconnects one or all; device self-disconnect revokes the server credential; direct HTTP(S) pairing works end-to-end; APK camera permission and versioned WebView UA.
+- **Landing mobile + theme screens (`landing/index.html`, `capture-landing-themes.mjs`, `landing/screens/themes/*`):** `apk-setup.png` is captured per theme (olympus, vampire, celestial, paper, bloom, mint) and swapped by the landing theme selector; mobile web/APK screenshots refreshed; mobile copy/captions updated; BURN warning stays removed (27-figure gallery).
+- **Repository privacy / `.gitignore` audit:** `.gitignore` now ignores APK/AppImage/deb/rpm/vsix/keystore/signing/local config artifacts and restores the public quickstart docs referenced by the README (`docs/quickstart/*`, `docs/HYGIENE.md`, `docs/PORTFOLIO-SECURITY.md`); audit found no tracked secrets and `repo:privacy` stays green.
+- **Docs / Mission / release:** 9 READMEs, living guide DTA + roadmap v0.2.4, ROADMAP, CHANGELOG, patch notes, stable/releases/android/versions JSON, landing metadata, screenshots manifest and release assets refreshed; roadmap mission remains through v0.3.0.
+- **Release artifacts:** Linux x86_64 AppImage + `latest-linux.yml`, signed Android APK (v2/v3) and `SHA256SUMS`.
+- **Evidence:** new `scripts/v0204-release.test.mjs`; full battery green; hygiene 13/13; landing v5; APK verified with apksigner/aapt2; docs/guide/regen; kernel, gates, cost caps and quota policy untouched; physical-device pairing test remains pending.
+
 ## [v0.2.3] — 2026-12-21
 
 - **Global orchestration validation:** exercised `/api/olympus/global/chat` with two projects — Apollo Global routed the prompt by project mention, opened the first target, queued one `[Apollo Global]` prompt per project, persisted the global conversation and left project terminals without any per-project global toggle. Global stays pinned in the status bar and inside Creativity's Global view.

@@ -1,23 +1,28 @@
 {
   "stable": {
-    "version": "0.2.3",
-    "tag": "v0.2.3",
+    "version": "0.2.4",
+    "tag": "v0.2.4",
     "stable": true,
     "tests": {
-      "pass": 249,
+      "pass": 271,
       "fail": 0,
-      "skip": 1,
-      "suites": 250
+      "skip": 0,
+      "suites": 271
     },
-    "releasedAt": "2026-12-21T03:05:24.661Z",
-    "commit": "ad2420ad",
-    "note": "Global orchestration + mobile/APK/webview validation, docs/screens/README/Mission regenerated and roadmap through v0.3.0. Fresh AppImage + APK. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "releasedAt": "2026-12-21T19:16:53.448Z",
+    "commit": "e7da8d10",
+    "note": "Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with spinning-mark splash and QR/paste pairing, infinite/timed sessions, device/session management, landing theme screens and repository privacy/.gitignore audit. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.2.4",
+      "tag": "v0.2.4",
+      "stable": true
+    },
+    {
       "version": "0.2.3",
       "tag": "v0.2.3",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.2.2",
@@ -162,106 +167,6 @@
     {
       "version": "0.1.57",
       "tag": "v0.1.57",
-      "stable": false
-    },
-    {
-      "version": "0.1.56",
-      "tag": "v0.1.56",
-      "stable": false
-    },
-    {
-      "version": "0.1.55",
-      "tag": "v0.1.55",
-      "stable": false
-    },
-    {
-      "version": "0.1.54",
-      "tag": "v0.1.54",
-      "stable": false
-    },
-    {
-      "version": "0.1.53",
-      "tag": "v0.1.53",
-      "stable": false
-    },
-    {
-      "version": "0.1.52",
-      "tag": "v0.1.52",
-      "stable": false
-    },
-    {
-      "version": "0.1.51",
-      "tag": "v0.1.51",
-      "stable": false
-    },
-    {
-      "version": "0.1.50",
-      "tag": "v0.1.50",
-      "stable": false
-    },
-    {
-      "version": "0.1.49",
-      "tag": "v0.1.49",
-      "stable": false
-    },
-    {
-      "version": "0.1.48",
-      "tag": "v0.1.48",
-      "stable": false
-    },
-    {
-      "version": "0.1.47",
-      "tag": "v0.1.47",
-      "stable": false
-    },
-    {
-      "version": "0.1.46",
-      "tag": "v0.1.46",
-      "stable": false
-    },
-    {
-      "version": "0.1.45",
-      "tag": "v0.1.45",
-      "stable": false
-    },
-    {
-      "version": "0.1.44",
-      "tag": "v0.1.44",
-      "stable": false
-    },
-    {
-      "version": "0.1.43",
-      "tag": "v0.1.43",
-      "stable": false
-    },
-    {
-      "version": "0.1.42",
-      "tag": "v0.1.42",
-      "stable": false
-    },
-    {
-      "version": "0.1.41",
-      "tag": "v0.1.41",
-      "stable": false
-    },
-    {
-      "version": "0.1.40",
-      "tag": "v0.1.40",
-      "stable": false
-    },
-    {
-      "version": "0.1.39",
-      "tag": "v0.1.39",
-      "stable": false
-    },
-    {
-      "version": "0.1.38",
-      "tag": "v0.1.38",
-      "stable": false
-    },
-    {
-      "version": "0.1.37",
-      "tag": "v0.1.37",
       "stable": false
     }
   ]

@@ -131,4 +131,48 @@ final class PairingClient {
             if (connection != null) connection.disconnect();
         }
     }
+
+    /**
+     * v0.2.4 — revoke this device's server-side credential before clearing
+     * the local Keystore vault. Best effort: the local credential is always
+     * discarded by the caller even when the host is unreachable.
+     */
+    static boolean revoke(String origin, String credential) {
+        HttpURLConnection connection = null;
+        try {
+            if (origin == null || credential == null || !CREDENTIAL.matcher(credential).matches()) return false;
+            URL parsed = new URL(origin.trim());
+            String scheme = parsed.getProtocol() == null ? "" : parsed.getProtocol().toLowerCase();
+            if (!"https".equals(scheme) && !"http".equals(scheme)) return false;
+            if (parsed.getUserInfo() != null) return false;
+            int port = parsed.getPort();
+            String normalized = scheme + "://" + parsed.getHost().toLowerCase() + (port > 0 ? ":" + port : "");
+            if (!normalized.equals(origin.trim())) return false;
+            URL endpoint = new URL(normalized + "/api/olympus/mobile/session");
+            connection = (HttpURLConnection) endpoint.openConnection();
+            if ("https".equals(scheme) && !(connection instanceof javax.net.ssl.HttpsURLConnection)) return false;
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(8000);
+            connection.setInstanceFollowRedirects(false);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Origin", normalized);
+            connection.setRequestProperty("Authorization", "Bearer " + credential);
+            connection.setRequestProperty("Cache-Control", "no-store");
+            byte[] body = "{\"action\":\"disconnect\"}".getBytes(StandardCharsets.UTF_8);
+            OutputStream out = connection.getOutputStream();
+            try {
+                out.write(body);
+            } finally {
+                out.close();
+            }
+            return connection.getResponseCode() == 200;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
 }

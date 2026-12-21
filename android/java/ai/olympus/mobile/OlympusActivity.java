@@ -64,6 +64,7 @@ public class OlympusActivity extends Activity {
     private CredentialVault vault;
     private ExecutorService executor;
     private String pendingSetupMessage = null;
+    private String appVersion = "0.2.4";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,13 +73,17 @@ public class OlympusActivity extends Activity {
         // v0.1.59 — the data-directory suffix is set in OlympusApp.onCreate
         // before any WebView exists; calling it here can throw on API 34+
         // ("WebView already initialized") and crashed the setup screen.
+        try {
+            String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            if (name != null && !name.isEmpty()) appVersion = name;
+        } catch (Exception ignored) { /* keep fallback */ }
         vault = new CredentialVault(this);
         executor = Executors.newSingleThreadExecutor();
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(10, 14, 22));
+        root.setBackgroundColor(Color.rgb(8, 11, 18));
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(10, 14, 22));
+        webView.setBackgroundColor(Color.rgb(8, 11, 18));
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -97,7 +102,7 @@ public class OlympusActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setGeolocationEnabled(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setUserAgentString(settings.getUserAgentString() + " OlympusAndroid/0.1.74");
+        settings.setUserAgentString(settings.getUserAgentString() + " OlympusAndroid/" + appVersion);
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptThirdPartyCookies(webView, false);
@@ -341,12 +346,27 @@ public class OlympusActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String version() {
+            return appVersion;
+        }
+
+        @JavascriptInterface
         public void disconnect() {
-            runOnUiThread(new Runnable() {
+            final String origin = vault.loadOrigin();
+            final String credential = vault.loadCredential();
+            executor.execute(new Runnable() {
                 @Override
                 public void run() {
-                    vault.clear();
-                    showSetup("This device was disconnected. Pair again with a fresh HTTPS link from OLYMPUS desktop.");
+                    // v0.2.4 — revoke server-side first (best effort), then
+                    // clear the local Keystore vault.
+                    if (origin != null && credential != null) PairingClient.revoke(origin, credential);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            vault.clear();
+                            showSetup("This device was disconnected. Pair again with a fresh HTTP(S) pairing link from OLYMPUS desktop.");
+                        }
+                    });
                 }
             });
         }

@@ -39,12 +39,16 @@ export async function DELETE(req: NextRequest) {
   } catch {
     return NextResponse.json({ ok: false, error: 'Invalid device request.' }, { status: 400, headers: NO_CACHE_HEADERS });
   }
-  const deviceId = typeof body?.deviceId === 'string' ? body.deviceId : '';
-  if (!DEVICE_ID.test(deviceId)) {
-    return NextResponse.json({ ok: false, error: 'Invalid device id.' }, { status: 400, headers: NO_CACHE_HEADERS });
-  }
   try {
     const store = createMobileDeviceStore(olympusHome());
+    if (body?.all === true) {
+      const result = store.revokeAllDevices(Date.now());
+      return NextResponse.json({ ok: true, revoked: true, all: true, count: result.revoked }, { headers: NO_CACHE_HEADERS });
+    }
+    const deviceId = typeof body?.deviceId === 'string' ? body.deviceId : '';
+    if (!DEVICE_ID.test(deviceId)) {
+      return NextResponse.json({ ok: false, error: 'Invalid device id.' }, { status: 400, headers: NO_CACHE_HEADERS });
+    }
     if (!store.listDevices().some((device) => device.id === deviceId && device.revokedAt === null)) {
       return NextResponse.json({ ok: false, error: 'Device not found.' }, { status: 404, headers: NO_CACHE_HEADERS });
     }

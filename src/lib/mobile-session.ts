@@ -80,9 +80,9 @@ export async function redeemMobilePairingCode(options: {
 }): Promise<string> {
   if (!PAIRING_CODE.test(options.code)) throw new Error('Invalid pairing code.');
   let origin: URL;
-  try { origin = new URL(options.origin); } catch { throw new Error('Pairing requires HTTPS.'); }
-  if (origin.protocol !== 'https:' || origin.origin !== options.origin || origin.username || origin.password) {
-    throw new Error('Pairing requires HTTPS.');
+  try { origin = new URL(options.origin); } catch { throw new Error('Pairing requires an HTTP(S) origin.'); }
+  if ((origin.protocol !== 'https:' && origin.protocol !== 'http:') || origin.origin !== options.origin || origin.username || origin.password) {
+    throw new Error('Pairing requires an HTTP(S) origin.');
   }
 
   const response = await options.fetcher('/api/olympus/mobile/session', {

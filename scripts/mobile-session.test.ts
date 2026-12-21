@@ -53,14 +53,28 @@ assert.equal(call.init.redirect, 'error', 'pairing codes must not be sent throug
 assert.equal(JSON.parse(call.init.body).code, 'b'.repeat(43));
 assert.equal(call.init.body.includes('desktop-session-token'), false);
 
+let httpCall;
+const httpRedeemed = await mobileSession.redeemMobilePairingCode({
+  code: 'b'.repeat(43),
+  origin: 'http://192.168.1.20:3737',
+  deviceName: 'LAN phone',
+  fetcher: async (url, init) => {
+    httpCall = { url, init };
+    return { ok: true, status: 200, json: async () => ({ ok: true, credential }) };
+  },
+});
+assert.equal(httpRedeemed, credential);
+assert.equal(httpCall.url, '/api/olympus/mobile/session');
+assert.equal(httpCall.init.redirect, 'error');
+
 await assert.rejects(
   mobileSession.redeemMobilePairingCode({
     code: 'b'.repeat(43),
-    origin: 'http://companion.example.org',
+    origin: 'ftp://companion.example.org',
     deviceName: 'Test phone',
-    fetcher: async () => { throw new Error('must not fetch over HTTP'); },
+    fetcher: async () => { throw new Error('must not fetch over FTP'); },
   }),
-  /HTTPS/,
+  /HTTP\(S\)/,
 );
 
 await assert.rejects(
@@ -73,4 +87,4 @@ await assert.rejects(
   /Pairing code was rejected/,
 );
 
-console.log('mobile-session: legacy bearer migration, tab-scoped credential and HTTPS redemption PASS');
+console.log('mobile-session: legacy bearer migration, tab-scoped credential and HTTP(S) redemption PASS');

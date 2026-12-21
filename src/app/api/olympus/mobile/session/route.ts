@@ -106,6 +106,35 @@ async function redeemPairingCode(req: NextRequest, body: any): Promise<NextRespo
   }
 }
 
+/**
+ * v0.2.4 — a paired device can revoke its own credential when the user taps
+ * "Disconnect this device" (the APK clears its Keystore vault as well). The
+ * request must carry the device credential and come from the bound origin.
+ */
+async function revokeSelf(req: NextRequest): Promise<NextResponse> {
+  const auth = req.headers.get('authorization') || '';
+  const credential = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!credential.startsWith('oly_device_')) {
+    return NextResponse.json({ ok: false, error: 'A paired device credential is required.' }, { status: 401, headers: NO_CACHE_HEADERS });
+  }
+  const origin = resolveMobileRequestOrigin(req, getNetworkMode());
+  const requestOrigin = req.headers.get('origin');
+  if (!origin || (requestOrigin !== null && requestOrigin !== origin)) {
+    return NextResponse.json({ ok: false, error: 'Same-origin device request is required.' }, { status: 403, headers: NO_CACHE_HEADERS });
+  }
+  try {
+    const store = createMobileDeviceStore(olympusHome());
+    const device = store.verify(credential, origin);
+    if (!device) {
+      return NextResponse.json({ ok: false, error: 'Device credential is invalid or already revoked.' }, { status: 401, headers: NO_CACHE_HEADERS });
+    }
+    store.revokeDevice(device.id, Date.now());
+    return NextResponse.json({ ok: true, revoked: true, deviceId: device.id }, { headers: NO_CACHE_HEADERS });
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Device revocation failed.' }, { status: 503, headers: NO_CACHE_HEADERS });
+  }
+}
+
 async function exchangeLegacyToken(req: NextRequest, body: any): Promise<NextResponse> {
   const expected = expectedToken();
   if (!expected) {
@@ -136,6 +165,7 @@ export async function POST(req: NextRequest) {
   const parsed = await readJsonBody(req);
   if (!parsed.ok) return parsed.response;
   const body = parsed.body;
+  if (body?.action === 'disconnect') return revokeSelf(req);
   if (Object.prototype.hasOwnProperty.call(body, 'code') && !Object.prototype.hasOwnProperty.call(body, 'token')) {
     return redeemPairingCode(req, body);
   }

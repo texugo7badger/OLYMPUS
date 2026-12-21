@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.3 · README.es.md</sub>
+<sub>OLYMPUS v0.2.4 · README.es.md</sub>
 
-> **v0.2.3 — Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0**
+> **v0.2.4 — Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit**
 >
 > [Abrir la guía viva →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD es canónico y cada número lleva una etiqueta. La guía tiene el ledger med
 
 ## Última versión
 
-**v0.2.3 — Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0**
+**v0.2.4 — Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit**
 
 **Modos:** ECO (predeterminado) · BALANCED · BURN. BURN es explícito, por sesión, protegido por `olympus.json` y nunca omite los límites de gasto. La instalación limpia trae 0 MCP y 0 skills; las herramientas son opt-in lazy del Market.
 
@@ -86,7 +86,7 @@ Historial completo: [CHANGELOG.md](CHANGELOG.md). La misión lleva el detalle me
 
 ## Pruebas y evidencia
 
-**270 PASS / 0 FAIL / 0 declared skip across 270 suites**
+**271 PASS / 0 FAIL / 0 declared skip across 271 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

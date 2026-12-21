@@ -26,7 +26,8 @@ export function createMobilePairingRateLimiter(options: {
       if (!Number.isFinite(now)) return false;
       try {
         const parsed = new URL(origin);
-        if (parsed.protocol !== 'https:' || parsed.origin !== origin || parsed.username || parsed.password) return false;
+        const scheme = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        if (!scheme || parsed.origin !== origin || parsed.username || parsed.password) return false;
       } catch {
         return false;
       }

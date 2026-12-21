@@ -1,14 +1,14 @@
 {
-  "version": "0.2.3",
-  "tag": "v0.2.3",
+  "version": "0.2.4",
+  "tag": "v0.2.4",
   "stable": true,
   "tests": {
-    "pass": 270,
+    "pass": 271,
     "fail": 0,
     "skip": 0,
-    "suites": 270
+    "suites": 271
   },
-  "releasedAt": "2026-12-21T03:05:24.661Z",
-  "commit": "ad2420ad",
-  "note": "Global orchestration + mobile/APK/webview validation, docs/screens/README/Mission regenerated and roadmap through v0.3.0. Fresh AppImage + APK. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "releasedAt": "2026-12-21T19:16:53.448Z",
+  "commit": "e7da8d10",
+  "note": "Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with spinning-mark splash and QR/paste pairing, infinite/timed sessions, device/session management, landing theme screens and repository privacy/.gitignore audit. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

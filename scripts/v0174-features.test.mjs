@@ -56,7 +56,7 @@ check('D3: credential vault keeps AES-GCM Keystore encryption and binds http(s) 
   /AndroidKeyStore/.test(vault) && /AES\/GCM\/NoPadding/.test(vault) && /\^https\?:\/\/\[A-Za-z0-9\.-\]\+/.test(vault));
 check('D4: WebView intercepts http(s) paired origin, injects credential into session+localStorage',
   /"https"\.equals\(scheme\) && !"http"\.equals\(scheme\)/.test(act) && /localStorage\.setItem/.test(act)
-  && /sessionStorage\.setItem/.test(act) && /OlympusAndroid\/0\.1\.74/.test(act));
+  && /sessionStorage\.setItem/.test(act) && /OlympusAndroid\//.test(act));
 check('D5: APK never puts the credential in a query string',
   !/[?&]t=/.test(act) && !/pair=.*\?/.test(pair) && /isPairedOriginUrl/.test(act));
 

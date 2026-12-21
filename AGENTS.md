@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.3 — v0.2.3 hardens the multi-project global layer and closes the release lane: Apollo Global routing/queue verified end-to-end (open first target, queue one [Apollo Global] prompt per project, persisted conversation), Skills/Demigods evidence-gated authoring, mobile/APK/webview checks, README hero + 31 real landing screens hashed in the assets manifest, docs/9 READMEs/guide/DTA/patch-notes/stable/releases/android regenerated, and the mission roadmap updated through v0.3.0 — with a fresh AppImage (latest-linux.yml) and signed APK.**
+> **v0.2.4 — mobile overhaul + pairing sessions: Apollo-Global-first /m, Apollo-only webview and APK, a theme-aware APK setup screen with a centered spinning OLYMPUS mark and version-only initial screen, infinite or timed sessions, device/session management, and a repository privacy/.gitignore audit; docs/Mission/READMEs/guide/manifest/release metadata refreshed through v0.3.0 — with a fresh AppImage and signed APK.**
 
 ## The pantheon
 

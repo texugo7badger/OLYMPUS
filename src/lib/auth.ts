@@ -110,6 +110,17 @@ export function resolveMobileRequestOrigin(req: NextRequest, mode = getNetworkMo
       // Tunnel mode still requires forwarded HTTPS; downgrades are refused.
       origin = direct.origin;
       expectedHost = hostHeader;
+      // v0.2.4 — NextRequest normalizes 127.0.0.1 to localhost. When the Host
+      // header and the parsed loopback alias differ only by that alias (same
+      // port), keep the real Host origin so same-origin pairing/companion
+      // works on http://127.0.0.1 too. Any other host mismatch still fails.
+      if (hostHeader && expectedHost !== new URL(origin).host.toLowerCase()) {
+        const requested = new URL(`${direct.protocol}//${hostHeader}`);
+        if (isLocalHostname(new URL(origin).hostname) && isLocalHostname(requested.hostname)
+            && new URL(origin).port === requested.port) {
+          origin = `${direct.protocol}//${requested.host.toLowerCase()}`;
+        }
+      }
     } else {
       return null;
     }

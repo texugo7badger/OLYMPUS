@@ -43,6 +43,8 @@ const publicFiles = [
   path.join(ROOT, 'docs/guide.html'),
   path.join(ROOT, 'docs/guide.manifest.json'),
   path.join(ROOT, 'docs/PORTFOLIO-SECURITY.md'),
+  path.join(ROOT, 'docs/HYGIENE.md'),
+  ...walk(path.join(ROOT, 'docs/quickstart')),
 ].filter((f) => fs.existsSync(f));
 
 const PRIVATE_PATTERNS = [

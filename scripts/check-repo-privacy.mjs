@@ -37,6 +37,11 @@ const PUBLIC_DOCS = new Set([
   // here from the root by the merged security baseline).
   'docs/PORTFOLIO-SECURITY.md',
   'docs/HYGIENE.md',
+  // v0.2.4 — the README links these quickstart translations; they were
+  // previously swallowed by the docs/* ignore rule and missing from clones.
+  'docs/quickstart/README.md',
+  'docs/quickstart/pt-BR.md',
+  'docs/quickstart/es.md',
 ]);
 
 const GUIDE_CONTENT_RULES = [
@@ -60,6 +65,9 @@ const PUBLIC_CONTENT_FILES = new Set([
   'public/patch-notes.json',
   'public/releases.json',
   'public/stable.json',
+  'docs/quickstart/README.md',
+  'docs/quickstart/pt-BR.md',
+  'docs/quickstart/es.md',
 ]);
 
 // Personal denylist terms live only in an ignored local file, never in public
@@ -91,7 +99,7 @@ const hits = [];
 if (files.length !== candidates.length) hits.push('private project name in a candidate path (path omitted)');
 for (const f of files) {
   if (f.startsWith('docs/')) {
-    if (!PUBLIC_DOCS.has(f)) hits.push(`${f} (only guide.html, guide.manifest.json, header.svg, vercel.json and PORTFOLIO-SECURITY.md may be public)`);
+    if (!PUBLIC_DOCS.has(f)) hits.push(`${f} (only the allowlisted public docs may be public)`);
     continue;
   }
   for (const [re, label] of PRIVATE) {

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T03:05:24.657Z",
-  "current": "0.2.3",
+  "updatedAt": "2026-12-21T18:32:29.578Z",
+  "current": "0.2.4",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.4",
+      "date": "2026-12-21",
+      "title": "Mobile overhaul: Apollo-Global-first /m, Apollo-only web/APK, theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit",
+      "highlights": [
+        "Mobile overhaul: Apollo-Global-first /m with per-project mode one tap away; Apollo-only conversation and voice on webview and APK.",
+        "APK initial screen is the centered spinning OLYMPUS mark with only the version; theme-aware pairing screen with QR scan, clipboard paste, HTTP(S) link and 9 languages.",
+        "Desktop Mobile companion: infinite or 24h/7d/30d sessions, QR + copy HTTPS/HTTP link, create new pairing codes, list/disconnect devices or sessions; device self-disconnect revokes server-side.",
+        "Landing apk-setup screenshot is captured per theme (6 themes); .gitignore/privacy audit restores public quickstart docs and ignores release binaries/signing material; 0 tracked secrets.",
+        "Fresh AppImage + latest-linux.yml + signed APK + SHA256SUMS; 9 READMEs, guide/Mission, roadmap through v0.3.0 and manifests refreshed."
+      ]
+    },
     {
       "version": "0.2.3",
       "date": "2026-12-21",

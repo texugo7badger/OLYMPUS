@@ -13,7 +13,7 @@ assert.equal(limiter.allow(c, 10_004), false, 'new origins cannot evict a live l
 assert.equal(limiter.allow(a, 10_005), false, 'origin churn must not restore exhausted quota');
 assert.equal(limiter.size, 2);
 assert.equal(limiter.allow(c, 11_003), true, 'expired entries are reclaimed');
-assert.equal(limiter.allow('http://c.example.org', 11_004), false);
+assert.equal(limiter.allow('http://c.example.org', 11_004), true, 'exact HTTP origins are rate-limited too');
 assert.equal(limiter.allow('https://user:pass@c.example.org', 11_004), false);
 assert.equal(limiter.allow(c, Number.NaN), false);
 console.log('mobile pairing capacity: 11 assertions passed');

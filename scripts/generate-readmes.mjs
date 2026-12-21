@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.2.3 — Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0`;
+const LATEST = `v0.2.4 — Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit`;
 
 const T = {
   en: {

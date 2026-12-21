@@ -1,16 +1,21 @@
 /**
  * Locked local persistence for the mobile pairing protocol. State contains
  * hashes only; malformed state fails closed, never self-resets.
+ *
+ * v0.2.4 — sessions may be infinite (expiresAt: null) or finite, and the
+ * desktop can revoke one device or every paired device at once.
  * License: AGPL-3.0-or-later.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { atomicWriteJson, withFileLock } from './atomic-json';
 import {
+  MAX_SESSION_TTL_MS,
   emptyMobilePairingState,
   issueMobilePairing,
   publicMobileDevice,
   redeemMobilePairing,
+  revokeAllMobileDevices,
   revokeMobileDevice,
   revokeMobilePairing,
   verifyMobileDeviceCredential,
@@ -25,8 +30,17 @@ function validOrigin(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && url.origin === value && !url.username && !url.password;
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.origin === value && !url.username && !url.password;
   } catch { return false; }
+}
+
+function validSessionTtl(value: unknown): boolean {
+  return value === undefined || value === null
+    || (typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= MAX_SESSION_TTL_MS);
+}
+
+function validExpiry(value: unknown): boolean {
+  return value === undefined || value === null || (typeof value === 'number' && Number.isFinite(value) && value > 0);
 }
 
 function validState(value: any): value is MobilePairingState {
@@ -36,10 +50,10 @@ function validState(value: any): value is MobilePairingState {
   const validBase = (item: any) => item && typeof item.id === 'string' && UUID.test(item.id) &&
     !ids.has(item.id) && Boolean(ids.add(item.id)) && typeof item.verifier === 'string' &&
     DIGEST.test(item.verifier) && validOrigin(item.origin);
-  return value.pairings.every((item: any) => validBase(item) && Number.isFinite(item.expiresAt)) &&
+  return value.pairings.every((item: any) => validBase(item) && Number.isFinite(item.expiresAt) && validSessionTtl(item.sessionTtlMs)) &&
     value.devices.every((item: any) => validBase(item) && typeof item.name === 'string' &&
       item.name.length > 0 && item.name.length <= 80 && Number.isFinite(item.createdAt) &&
-      (item.revokedAt === null || Number.isFinite(item.revokedAt)));
+      (item.revokedAt === null || Number.isFinite(item.revokedAt)) && validExpiry(item.expiresAt));
 }
 
 export function createMobileDeviceStore(directory: string) {
@@ -62,11 +76,11 @@ export function createMobileDeviceStore(directory: string) {
   const save = (state: MobilePairingState) => atomicWriteJson(file, state, { mode: 0o600 });
 
   return {
-    issue(options: { origin: string; now: number }) {
+    issue(options: { origin: string; now: number; sessionTtlMs?: number | null }) {
       return withFileLock(lock, () => {
         const result = issueMobilePairing(load(), options);
         save(result.state);
-        return { pairingId: result.pairingId, code: result.code, expiresAt: result.expiresAt };
+        return { pairingId: result.pairingId, code: result.code, expiresAt: result.expiresAt, sessionTtlMs: result.sessionTtlMs };
       });
     },
     redeem(options: { code: string; origin: string; deviceName: string; now: number }) {
@@ -84,11 +98,19 @@ export function createMobileDeviceStore(directory: string) {
     revokeDevice(deviceId: string, now: number) {
       return withFileLock(lock, () => { save(revokeMobileDevice(load(), deviceId, now)); });
     },
+    revokeAllDevices(now: number) {
+      return withFileLock(lock, () => {
+        const state = load();
+        const active = state.devices.filter((device) => device.revokedAt === null).length;
+        save(revokeAllMobileDevices(state, now));
+        return { revoked: active };
+      });
+    },
     listDevices() {
       return load().devices.map(publicMobileDevice);
     },
-    verify(credential: string, origin: string) {
-      const device = verifyMobileDeviceCredential(load(), credential, origin);
+    verify(credential: string, origin: string, now: number = Date.now()) {
+      const device = verifyMobileDeviceCredential(load(), credential, origin, now);
       return device ? publicMobileDevice(device) : null;
     },
   };

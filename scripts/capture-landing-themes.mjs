@@ -25,6 +25,7 @@ import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf-8').trim();
 const OUT_ROOT = path.join(ROOT, 'landing', 'screens', 'themes');
 const APP = (process.env.OLYMPUS_CAPTURE_URL || 'http://127.0.0.1:3840').replace(/\/$/, '');
 const PORT = Number(process.env.CDP_PORT || 9274);
@@ -175,21 +176,24 @@ async function captureMobile(theme) {
   await waitFor(`document.querySelector('[data-mobile-ring]')`, 20000);
   await sleep(1600);
   await shot(theme.id, 'mobile-apk');
+  if (theme.id === 'olympus') {
+    fs.mkdirSync(path.join(ROOT, 'landing', 'screens'), { recursive: true });
+    fs.copyFileSync(path.join(OUT_ROOT, theme.id, 'mobile-apk.png'), path.join(ROOT, 'landing', 'screens', 'mobile-apk.png'));
+  }
   await send('Page.navigate', { url: `${APP}/m${frag}` });
   await waitFor(`document.querySelector('[data-mobile-ring]')`, 20000);
   await sleep(1400);
   await shot(theme.id, 'mobile-web');
-  if (theme.id === 'olympus' && process.env.ONLY_MOBILE === '1') {
-    // Pairing setup screen (local APK asset) — base landing screenshot.
-    await send('Page.navigate', { url: `file://${ROOT}/android/assets/setup.html` });
-    await sleep(1000);
-    await ev(`(()=>{try{localStorage.removeItem('olympus.setup.theme');}catch(e){}return true;})()`);
-    await send('Page.reload');
-    await sleep(900);
-    const res = await send('Page.captureScreenshot', { format: 'png' });
-    fs.mkdirSync(path.join(ROOT, 'landing', 'screens'), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, 'landing', 'screens', 'apk-setup.png'), Buffer.from(res.data, 'base64'));
-    shotCount += 1;
+  if (theme.id === 'olympus') {
+    fs.copyFileSync(path.join(OUT_ROOT, theme.id, 'mobile-web.png'), path.join(ROOT, 'landing', 'screens', 'mobile-web.png'));
+  }
+  // Pairing setup screen (local APK asset) — captured in every theme so the
+  // landing mobile figure always matches the selected theme (v0.2.4).
+  await send('Page.navigate', { url: `file://${ROOT}/android/assets/setup.html?theme=${encodeURIComponent(theme.id)}&mode=${encodeURIComponent(theme.mode)}&v=${encodeURIComponent(VERSION)}&nosplash=1` });
+  await sleep(1100);
+  await shot(theme.id, 'apk-setup');
+  if (theme.id === 'olympus') {
+    fs.copyFileSync(path.join(OUT_ROOT, theme.id, 'apk-setup.png'), path.join(ROOT, 'landing', 'screens', 'apk-setup.png'));
     console.log('  apk-setup.png');
   }
   await setDesktop();
