@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import StrategyBuilder from './strategy-builder';
-import { Compass, Zap, Shield, Flame, Layers, Plus, Check, RefreshCw, Loader2, Pin } from 'lucide-react';
+import { Route, Zap, Shield, Flame, Layers, Plus, Check, RefreshCw, Loader2, Pin } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -100,7 +100,7 @@ export default function LLMStrategyPage() {
     <div className="h-full w-full overflow-y-auto p-3 md:p-5" data-llm-strategy-page>
       <div className="mx-auto max-w-4xl space-y-4">
         <header className="flex flex-wrap items-center gap-2">
-          <Compass size={18} className="text-olympus-gold" />
+          <Route size={18} className="text-olympus-gold" />
           <h1 className="text-[15px] font-semibold text-olympus-text">LLM Strategy — how OLYMPUS thinks about models</h1>
           <button type="button" onClick={() => void load()} aria-label="Refresh strategy" className="ml-auto rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><RefreshCw size={13} /></button>
           <button type="button" onClick={() => togglePinPane('strategy')} aria-pressed={pinned.includes('strategy')} className={cn('flex items-center gap-1 rounded border px-2 py-1 text-[9px] font-mono', pinned.includes('strategy') ? 'border-olympus-gold/50 text-olympus-gold' : 'border-olympus-gold/15 text-olympus-text-dim')}>

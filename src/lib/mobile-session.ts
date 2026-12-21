@@ -7,7 +7,20 @@
  */
 
 export const MOBILE_CREDENTIAL_KEY = 'olympus:mobile-device-credential';
+export const MOBILE_SESSION_META_KEY = 'olympus:mobile-session-meta';
 const LEGACY_CREDENTIAL_KEY = 'olympus:mobile-token';
+
+export interface MobileSessionMeta {
+  /** null = infinite session; epoch ms = automatic expiry chosen on the desktop. */
+  expiresAt: number | null;
+  pairedAt: string;
+}
+
+export interface MobilePairedDevice {
+  id?: string;
+  name?: string;
+  expiresAt?: number | null;
+}
 const DEVICE_CREDENTIAL = /^oly_device_[A-Za-z0-9_-]{43}$/;
 const PAIRING_CODE = /^[A-Za-z0-9_-]{43}$/;
 
@@ -69,15 +82,33 @@ export function clearMobileCredential(
   try {
     sessionStorage.removeItem(LEGACY_CREDENTIAL_KEY);
     persistentStorage?.removeItem(LEGACY_CREDENTIAL_KEY);
+    sessionStorage.removeItem(MOBILE_SESSION_META_KEY);
+    persistentStorage?.removeItem(MOBILE_SESSION_META_KEY);
   } catch { /* private mode */ }
 }
 
-export async function redeemMobilePairingCode(options: {
+export function readMobileSessionMeta(storage?: MobileCredentialStorage): MobileSessionMeta | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(MOBILE_SESSION_META_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<MobileSessionMeta>;
+    const expiresAt = parsed.expiresAt === null || typeof parsed.expiresAt === 'number' ? parsed.expiresAt : null;
+    if (typeof expiresAt === 'number' && !Number.isFinite(expiresAt)) return null;
+    return { expiresAt, pairedAt: typeof parsed.pairedAt === 'string' ? parsed.pairedAt : new Date().toISOString() };
+  } catch { return null; }
+}
+
+export function writeMobileSessionMeta(storage: MobileCredentialStorage, meta: MobileSessionMeta): void {
+  try { storage.setItem(MOBILE_SESSION_META_KEY, JSON.stringify(meta)); } catch { /* private mode */ }
+}
+
+export async function redeemMobilePairingSession(options: {
   code: string;
   origin: string;
   deviceName: string;
   fetcher: MobileRedemptionFetch;
-}): Promise<string> {
+}): Promise<{ credential: string; device: MobilePairedDevice | null }> {
   if (!PAIRING_CODE.test(options.code)) throw new Error('Invalid pairing code.');
   let origin: URL;
   try { origin = new URL(options.origin); } catch { throw new Error('Pairing requires an HTTP(S) origin.'); }
@@ -97,5 +128,21 @@ export async function redeemMobilePairingCode(options: {
   if (!response.ok || body?.ok !== true || typeof body.credential !== 'string' || !DEVICE_CREDENTIAL.test(body.credential)) {
     throw new Error('Pairing code was rejected. Scan a current QR code and try again.');
   }
-  return body.credential;
+  const rawDevice = body.device && typeof body.device === 'object' ? body.device : null;
+  const device: MobilePairedDevice | null = rawDevice ? {
+    id: typeof rawDevice.id === 'string' ? rawDevice.id : undefined,
+    name: typeof rawDevice.name === 'string' ? rawDevice.name : undefined,
+    expiresAt: rawDevice.expiresAt === null || typeof rawDevice.expiresAt === 'number' ? rawDevice.expiresAt : null,
+  } : null;
+  return { credential: body.credential, device };
+}
+
+export async function redeemMobilePairingCode(options: {
+  code: string;
+  origin: string;
+  deviceName: string;
+  fetcher: MobileRedemptionFetch;
+}): Promise<string> {
+  const result = await redeemMobilePairingSession(options);
+  return result.credential;
 }

@@ -1,14 +1,14 @@
 {
-  "version": "0.2.4",
-  "tag": "v0.2.4",
+  "version": "0.2.5",
+  "tag": "v0.2.5",
   "date": "2026-12-21",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.2.4-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.4/OLYMPUS-0.2.4-android.apk",
-  "size": 49690,
-  "sha256": "369ace895c6adcfa72af7b561e53de1da0f3a28bcaddf0ee622a6918d7ee51f6",
+  "asset": "OLYMPUS-0.2.5-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.5/OLYMPUS-0.2.5-android.apk",
+  "size": 49779,
+  "sha256": "13532c429745a4d9aa475e7f1e1237267c02ce70bf72f829704782b98c238d9a",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "APK 0.2.4 built and verified with apksigner/aapt2 (v2/v3, versionCode derived from VERSION); centered spinning OLYMPUS + version splash; theme-aware setup in 9 languages; QR camera permission, clipboard paste, HTTP(S) pairing; infinite/timed sessions and device management; physical-device pairing pending"
+  "deviceTest": "APK 0.2.5 built and verified with apksigner/aapt2 (v2/v3, versionCode 205 derived from VERSION); modern minimalist OLYMPUS icon on a full-bleed midnight tile (no white border, Android 8+ adaptive icon) + splash; theme-aware setup in 9 languages; QR camera, clipboard paste, HTTP(S) pairing, infinite/timed sessions and device management; physical-device pairing pending"
 }

@@ -22,6 +22,7 @@ import OlympusTooltip from './olympus-tooltip'; // P9 — replaces native title=
 import { normalizePreviewUrl } from '@/lib/live-preview-url';
 import { capturePreviewElement, capturePreviewRecording, capturePreviewScreenshot, type PreviewElement } from '@/lib/preview-element';
 import { useDocVisible } from '@/lib/use-doc-visible';
+import { useOnScreen, useWebviewPowerMode, webviewPowerDecision } from '@/lib/webview-power';
 import PreviewSurface from './preview-surface';
 import { useHopParts } from '@/lib/hop-stream';
 
@@ -57,6 +58,9 @@ export default function LivePreview() {
   const language = useLanguage();
   // #231 — the preview probe pauses when the window is hidden.
   const docVisible = useDocVisible();
+  // v0.2.5 — dynamic power: only the visible preview runs live at 60 FPS;
+  // off-screen/minimized previews sleep and release their guest renderer RAM.
+  const powerMode = useWebviewPowerMode();
 
   const activeProject = useOlympus(s => s.activeProject);
   const pushEvent = useOlympus(s => s.pushEvent);
@@ -117,6 +121,8 @@ export default function LivePreview() {
   // coordinates come from ITS rect (not the outer container, which may be
   // wider than a phone/tablet preset).
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(surfaceRef, true);
+  const previewPower = webviewPowerDecision(powerMode, docVisible && onScreen);
   // #202: the editable URL bar. `customUrl` is a user-pinned origin/path for
   // debugging another port; null means "follow the probed dev server". The
   // choice persists per project lane.
@@ -1125,6 +1131,8 @@ export default function LivePreview() {
               src={frameSrc}
               frameTitle="Live Preview"
               reloadKey={reloadKey}
+              live={previewPower.live}
+              suspended={!previewPower.mount}
               onLoad={onSurfaceLoad}
               onFail={onSurfaceFail}
               onNavigate={(u) => { if (u && u !== urlDraft) setUrlDraft(u); }}

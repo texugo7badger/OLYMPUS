@@ -70,7 +70,7 @@ await new Promise((res, rej) => { ws.once('open', res); ws.once('error', rej); }
 
 await send('Page.enable');
 await send('Runtime.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false });
 await send('Network.enable');
 try {
   const token = fs.readFileSync(path.join(os.homedir(), '.olympus/session-token'), 'utf-8').trim();
@@ -106,8 +106,26 @@ await waitFor(`document.querySelector('[data-dock]')`);
 await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`);
 await waitFor(`document.querySelector('[data-surface="apollo"][aria-current="page"]')`);
 await sleep(3500);
-// The restore banner is honest but not part of the product shot.
-await ev(`(()=>{const b=document.querySelector('[aria-label="Dispensar aviso de restauração"]'); if(b){b.click(); return true;} return false;})()`);
+// The restore banner, the once-per-version "What's new" wizard and patch
+// notes are honest but not part of the product shot. Close them in any
+// language and retry briefly in case the async patch fetch mounts late.
+for (let attempt = 0; attempt < 4; attempt += 1) {
+  const dismissed = await ev(`(()=>{
+    let acted = false;
+    const click = (el) => { if (el) { try { el.click(); acted = true; } catch {} } };
+    for (const b of document.querySelectorAll('button[aria-label]')) {
+      const label = b.getAttribute('aria-label') || '';
+      if (/dismiss restore|dispensar aviso|descartar aviso/i.test(label)) { click(b); break; }
+    }
+    const wizard = document.querySelector('[data-onboarding-wizard]');
+    if (wizard) click(wizard.querySelector('button[aria-label]') || wizard.querySelector('[data-slot="dialog-close"]'));
+    const patch = document.querySelector('[aria-label="Close patch notes"], [aria-label="OLYMPUS patch notes and updates"]');
+    if (patch) click(patch.querySelector('[data-slot="dialog-close"]') || patch.querySelector('button[aria-label]'));
+    return acted;
+  })()`);
+  if (!dismissed) break;
+  await sleep(500);
+}
 // The boot/system lines are not the subject; the empty state is. Clear the
 // visible transcript, then hide the remaining system rows for the shot.
 await ev(`(()=>{const b=document.querySelector('[aria-label="Clear chat view (conversation preserved)"]'); if(b){b.click(); return true;} return false;})()`);
@@ -125,8 +143,8 @@ const assets = {
   build_id: boot?.buildId || boot?.build_id || boot?.version || null,
   captured_at: new Date().toISOString(),
   surface: 'apollo',
-  width: 1920,
-  height: 1080,
+  width: 1600,
+  height: 1000,
   screen_sha256: sha256(OUT),
   files: Object.fromEntries([
     'public/header.svg',

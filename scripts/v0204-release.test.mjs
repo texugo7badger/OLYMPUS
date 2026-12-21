@@ -27,8 +27,8 @@ const pkg = JSON.parse(read('package.json'));
 const manifest = JSON.parse(read('screenshots/assets.manifest.json'));
 
 // ── Release surfaces ────────────────────────────────────────────────────────
-check('V1: VERSION, package.json and status-bar fallback agree on 0.2.4',
-  ver === '0.2.4' && pkg.version === ver && read('src/components/olympus/status-bar.tsx').includes(`|| '${ver}'`));
+check('V1: VERSION, package.json and status-bar fallback agree',
+  Boolean(ver) && pkg.version === ver && read('src/components/olympus/status-bar.tsx').includes(`|| '${ver}'`));
 check('V2: landing real-screen manifest carries hashes that match every PNG on disk',
   manifest.version === `v${ver}` && manifest.landing_screens && Object.keys(manifest.landing_screens).length >= 30
   && Object.entries(manifest.landing_screens).every(([file, hash]) => fs.existsSync(path.join(ROOT, 'landing/screens', file)) && sha(`landing/screens/${file}`) === hash));

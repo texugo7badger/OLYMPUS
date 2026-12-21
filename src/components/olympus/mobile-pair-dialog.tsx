@@ -51,6 +51,19 @@ type PairedDevice = {
   expiresAt?: number | null;
 };
 
+const FETCH_TIMEOUT_MS = 12_000;
+
+/** v0.2.5 — every dialog request is bounded so a slow host can never leave the companion UI stuck on a spinner. */
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = FETCH_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const SESSION_MODES = [
   { id: 'infinite', label: 'Infinite' },
   { id: '24h', label: '24 h' },
@@ -97,7 +110,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
 
   const loadRemote = useCallback(async () => {
     try {
-      const res = await fetch('/api/olympus/mobile/tunnel', { cache: 'no-store', headers: await authHeaders() });
+      const res = await fetchWithTimeout('/api/olympus/mobile/tunnel', { cache: 'no-store', headers: await authHeaders() });
       const d = await res.json();
       if (res.ok && d?.ok) setRemote(d);
     } catch { /* no tunnel state */ }
@@ -105,7 +118,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
 
   const loadPresence = useCallback(async () => {
     try {
-      const res = await fetch('/api/olympus/mobile/presence', { cache: 'no-store', headers: await authHeaders() });
+      const res = await fetchWithTimeout('/api/olympus/mobile/presence', { cache: 'no-store', headers: await authHeaders() });
       const d = await res.json();
       if (res.ok && d?.ok) setPhone(d);
     } catch { /* no presence yet */ }
@@ -114,7 +127,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   const loadDevices = useCallback(async () => {
     setDevicesBusy(true);
     try {
-      const res = await fetch('/api/olympus/mobile/devices', { cache: 'no-store', headers: await authHeaders() });
+      const res = await fetchWithTimeout('/api/olympus/mobile/devices', { cache: 'no-store', headers: await authHeaders() });
       const d = await res.json();
       if (res.ok && d?.ok && Array.isArray(d.devices)) setDevices(d.devices);
     } catch { /* device list unavailable */ }
@@ -131,7 +144,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   const cancelPairing = useCallback(async (pairingId?: string) => {
     if (!pairingId) return;
     try {
-      await fetch('/api/olympus/mobile/pair', {
+      await fetchWithTimeout('/api/olympus/mobile/pair', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({ action: 'cancel', pairingId }),
@@ -148,7 +161,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
         await cancelPairing(previous.pairingId);
         if (previous.widgetPairingId) await cancelPairing(previous.widgetPairingId);
       }
-      const res = await fetch(`/api/olympus/mobile/pair?session=${encodeURIComponent(session)}`, { cache: 'no-store', headers: await authHeaders() });
+      const res = await fetchWithTimeout(`/api/olympus/mobile/pair?session=${encodeURIComponent(session)}`, { cache: 'no-store', headers: await authHeaders() });
       const d = await res.json();
       if (!res.ok || d?.ok === false) throw new Error(d?.error || `HTTP ${res.status}`);
       applyPair(d);
@@ -168,7 +181,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/olympus/mobile/pair', {
+      const res = await fetchWithTimeout('/api/olympus/mobile/pair', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify(body),
@@ -191,7 +204,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
     setRemoteBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/olympus/mobile/tunnel', {
+      const res = await fetchWithTimeout('/api/olympus/mobile/tunnel', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({ action }),
@@ -218,7 +231,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
     setDevicesBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/olympus/mobile/devices', {
+      const res = await fetchWithTimeout('/api/olympus/mobile/devices', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({ deviceId }),
@@ -235,7 +248,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
     setDevicesBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/olympus/mobile/devices', {
+      const res = await fetchWithTimeout('/api/olympus/mobile/devices', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({ all: true }),
@@ -353,7 +366,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
               </div>
             )}
             <p className="text-center text-[8px] font-mono leading-relaxed text-olympus-text-dim" data-pair-qr-note>
-              One QR for the APK and the web app: scan with the APK or open the link. The code is one-use, lives only in the URL fragment (never a query) and expires in 5 minutes; the device credential is revocable. HTTPS is optional for a direct LAN/VPS connection.
+              One QR for the APK and the web app: scan with the APK or open the link. The code is one-use, lives only in the URL fragment (never a query) and expires in 5 minutes; the device credential is revocable. HTTPS is optional for a direct LAN/VPS connection. The session lasts for the duration selected above; rotating the token or creating a new pairing link requires scanning the new QR again.
             </p>
             {pair && !pair.urlSecure && (
               <p className="text-center text-[8px] font-mono text-olympus-gold/80">

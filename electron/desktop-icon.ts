@@ -59,11 +59,38 @@ function pruneOldIcons(iconDir: string, currentName: string): void {
   }
 }
 
+function writeIfChanged(file: string, content: Buffer): void {
+  try {
+    if (existsSync(file) && readFileSync(file).equals(content)) return;
+  } catch { /* unreadable: rewrite */ }
+  mkdirSync(path.dirname(file), { recursive: true });
+  const temporary = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+  try {
+    writeFileSync(temporary, content, { mode: 0o644, flag: 'wx' });
+    renameSync(temporary, file);
+  } finally {
+    try { unlinkSync(temporary); } catch { /* already renamed or absent */ }
+  }
+}
+
+/**
+ * Keep the freedesktop hicolor app icon in step with the active theme.
+ * Shells and monitors that resolve `olympus` by icon name (instead of the
+ * .desktop Icon= path) read these PNGs; stale copies showed the old gold mark
+ * or a transparent tile with a white launcher frame.
+ */
+function syncHicolorIcons(png: Buffer, home: string, largePng?: Buffer): void {
+  const iconsRoot = path.join(home, '.local', 'share', 'icons', 'hicolor');
+  writeIfChanged(path.join(iconsRoot, '256x256', 'apps', 'olympus.png'), png);
+  writeIfChanged(path.join(iconsRoot, '512x512', 'apps', 'olympus.png'), largePng ?? png);
+}
+
 export function writeContentAddressedDesktopIcon(
   png: Buffer,
   home: string,
   desktopFile: string,
   paletteKey = '',
+  largePng?: Buffer,
 ): string {
   // Keep the canonical PNG unchanged while giving each palette its own cache key.
   const digest = createHash('sha256').update(paletteKey).update('\0').update(png).digest('hex').slice(0, 16);
@@ -85,6 +112,7 @@ export function writeContentAddressedDesktopIcon(
   }
 
   updateDesktopEntry(desktopFile, iconPath);
+  syncHicolorIcons(png, home, largePng);
   pruneOldIcons(iconDir, filename);
   return iconPath;
 }

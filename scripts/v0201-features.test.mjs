@@ -38,7 +38,7 @@ check('I1: Vault uses the Library (books) icon everywhere, Talents keeps the Gem
 check('I2: secondary icons are unique (no repeated icon among More/dock panes)',
   (() => {
     const icons = [...stage.matchAll(/^\s{2}(\w[\w-]*): (\w+),$/gm)].map((m) => m[2]).filter((x) => x !== 'Brain');
-    return new Set(icons).size === icons.length && /skills: BookOpen/.test(stage) && /strategy: Compass/.test(stage);
+    return new Set(icons).size === icons.length && /skills: BookOpen/.test(stage) && /strategy: Route/.test(stage);
   })());
 check('I3: LLM Strategy + Skills are pinned by default in the dock',
   /DEFAULT_PINNED_PANES = \['strategy', 'skills'\]/.test(store) && /id: 'skills', icon: BookOpen/.test(bar)

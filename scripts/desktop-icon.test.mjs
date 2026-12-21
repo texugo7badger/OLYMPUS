@@ -41,6 +41,16 @@ try {
   assert.deepEqual(readFileSync(light), canonical);
   assert.equal(writeContentAddressedDesktopIcon(canonical, home, desktopFile, 'light-palette'), light);
 
+  // Freedesktop hicolor surfaces that resolve the app by icon name also follow the theme.
+  const hicolor = path.join(home, '.local', 'share', 'icons', 'hicolor');
+  assert.deepEqual(readFileSync(path.join(hicolor, '256x256', 'apps', 'olympus.png')), canonical);
+  assert.deepEqual(readFileSync(path.join(hicolor, '512x512', 'apps', 'olympus.png')), canonical);
+  const large = Buffer.from('large 512 mark');
+  const themed = writeContentAddressedDesktopIcon(canonical, home, desktopFile, 'light-palette', large);
+  assert.equal(themed, light);
+  assert.deepEqual(readFileSync(path.join(hicolor, '512x512', 'apps', 'olympus.png')), large);
+  assert.deepEqual(readFileSync(path.join(hicolor, '256x256', 'apps', 'olympus.png')), canonical);
+
   for (let i = 0; i < 8; i += 1) {
     writeContentAddressedDesktopIcon(Buffer.from(`theme-${i}`), home, desktopFile);
   }

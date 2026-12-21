@@ -108,19 +108,19 @@ export function resolveMobileRequestOrigin(req: NextRequest, mode = getNetworkMo
       // v0.1.74 — HTTPS is optional for direct pairing/companion (desktop or
       // VPS over LAN): a direct http origin is accepted outside tunnel mode.
       // Tunnel mode still requires forwarded HTTPS; downgrades are refused.
-      origin = direct.origin;
+      //
+      // v0.2.5 — when the server binds 0.0.0.0 (LAN mode), NextRequest's
+      // nextUrl carries the server's own LAN address (e.g. 192.168.x.x) while
+      // the browser reached it via localhost/127.0.0.1 or another interface.
+      // The request's Host header is the authority the client actually used
+      // (and the Origin header must match it); validate it strictly and build
+      // the origin from Host instead of trusting Next's internal host.
+      if (!hostHeader || /[\s/@\\,]/.test(hostHeader)) return null;
+      let hostUrl: URL;
+      try { hostUrl = new URL(`${direct.protocol}//${hostHeader}`); } catch { return null; }
+      if (hostUrl.host.toLowerCase() !== hostHeader || hostUrl.username || hostUrl.password) return null;
+      origin = hostUrl.origin;
       expectedHost = hostHeader;
-      // v0.2.4 — NextRequest normalizes 127.0.0.1 to localhost. When the Host
-      // header and the parsed loopback alias differ only by that alias (same
-      // port), keep the real Host origin so same-origin pairing/companion
-      // works on http://127.0.0.1 too. Any other host mismatch still fails.
-      if (hostHeader && expectedHost !== new URL(origin).host.toLowerCase()) {
-        const requested = new URL(`${direct.protocol}//${hostHeader}`);
-        if (isLocalHostname(new URL(origin).hostname) && isLocalHostname(requested.hostname)
-            && new URL(origin).port === requested.port) {
-          origin = `${direct.protocol}//${requested.host.toLowerCase()}`;
-        }
-      }
     } else {
       return null;
     }

@@ -32,6 +32,13 @@ export interface PreviewSurfaceProps {
   /** Hidden while the branded loader owns the pane. */
   hidden?: boolean;
   /**
+   * v0.2.5 — power policy: `live=false` throttles/mutes the guest; `suspended`
+   * unmounts it entirely (dynamic mode) so its renderer process and RAM are
+   * released while the preview is off-screen or the window is hidden.
+   */
+  live?: boolean;
+  suspended?: boolean;
+  /**
    * v0.1.0 — a popup created by `window.open` does not inherit `webviewTag`;
    * a <webview> inside it renders black. The dedicated preview window opts
    * into the browser iframe (same host cookies, interactive, no black).
@@ -49,6 +56,8 @@ function PreviewSurface({
   reloadKey = 0,
   className = 'w-full h-full border-0',
   hidden = false,
+  live = true,
+  suspended = false,
   forceBrowser = false,
   onLoad,
   onFail,
@@ -73,7 +82,7 @@ function PreviewSurface({
   // session (cookies, localStorage) with the shell because it loads the SAME
   // 127.0.0.1 origin the user logged into.
   useEffect(() => {
-    if (!electron) return;
+    if (!electron || suspended) return;
     const el = wrapperRef.current?.querySelector('webview') as any;
     if (!el) return;
     const ready = () => { if (!failedRef.current) onLoadRef.current?.(); };
@@ -95,7 +104,25 @@ function PreviewSurface({
         el.removeEventListener('did-fail-load', fail);
       } catch { /* guest already gone */ }
     };
-  }, [electron]);
+  }, [electron, suspended]);
+
+  // v0.2.5 — tell the main process whether this guest is live (unthrottled)
+  // or sleeping (throttled + muted). Hidden guests are unmounted in dynamic
+  // mode; this covers the remaining transitions (e.g. all-live vs off-screen).
+  useEffect(() => {
+    if (!electron || suspended) return;
+    const el = wrapperRef.current?.querySelector('webview') as any;
+    if (!el) return;
+    const apply = () => {
+      try {
+        const id = typeof el.getWebContentsId === 'function' ? el.getWebContentsId() : 0;
+        if (id) (window as any).olympus?.setWebviewPower?.(id, live);
+      } catch { /* guest not ready */ }
+    };
+    apply();
+    el.addEventListener('dom-ready', apply);
+    return () => { try { el.removeEventListener('dom-ready', apply); } catch { /* gone */ } };
+  }, [electron, live, suspended]);
 
   // Reload without remounting the host page. The first effect pass is the
   // initial load, not a reload request.
@@ -112,18 +139,22 @@ function PreviewSurface({
   // existing guest through the src attribute.
   useEffect(() => { failedRef.current = false; }, [src, reloadKey]);
   useEffect(() => {
-    if (!electron || !onNavigate) return;
+    if (!electron || suspended || !onNavigate) return;
     const view = wrapperRef.current?.querySelector('webview') as any;
     if (!view || typeof view.addEventListener !== 'function') return;
     const onNav = (e: any) => { const u = e?.url; if (typeof u === 'string' && /^https?:\/\//i.test(u)) onNavigate(u); };
     view.addEventListener('did-navigate', onNav);
     view.addEventListener('did-navigate-in-page', onNav);
     return () => { try { view.removeEventListener('did-navigate', onNav); view.removeEventListener('did-navigate-in-page', onNav); } catch { /* gone */ } };
-  }, [electron, onNavigate, src, reloadKey]);
+  }, [electron, onNavigate, src, reloadKey, suspended]);
+
+  if (suspended) {
+    return <div ref={wrapperRef} className={className} data-preview-suspended="true" data-preview-power="sleep" style={hidden ? { display: 'none' } : undefined} />;
+  }
 
   if (electron) {
     return (
-      <div ref={wrapperRef} className={className} style={hidden ? { display: 'none' } : undefined}>
+      <div ref={wrapperRef} className={className} data-preview-power={live ? 'live' : 'sleep'} style={hidden ? { display: 'none' } : undefined}>
         {createElement('webview', {
           src,
           title: frameTitle,
@@ -131,7 +162,7 @@ function PreviewSurface({
           // Links may open a real window; the main process routes non-app
           // origins to the user's browser.
           allowpopups: 'true',
-          webpreferences: 'contextIsolation=yes, sandbox=yes, backgroundThrottling=no',
+          webpreferences: `contextIsolation=yes, sandbox=yes, backgroundThrottling=${live ? 'no' : 'yes'}`,
           style: { border: 'none' },
         })}
       </div>

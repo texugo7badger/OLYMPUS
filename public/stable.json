@@ -1,14 +1,14 @@
 {
-  "version": "0.2.4",
-  "tag": "v0.2.4",
+  "version": "0.2.5",
+  "tag": "v0.2.5",
   "stable": true,
   "tests": {
-    "pass": 271,
+    "pass": 272,
     "fail": 0,
     "skip": 0,
-    "suites": 271
+    "suites": 272
   },
-  "releasedAt": "2026-12-21T19:16:53.448Z",
-  "commit": "e7da8d10",
-  "note": "Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with spinning-mark splash and QR/paste pairing, infinite/timed sessions, device/session management, landing theme screens and repository privacy/.gitignore audit. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
+  "releasedAt": "2026-12-21T19:52:13.506Z",
+  "commit": "pending",
+  "note": "Companion pairing fix (LAN Host origin + bounded requests), modern minimalist theme-aware icon across desktop/mobile/landing/mission favicons, dynamic/all-live browser & live-preview power for 60 FPS. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
 }

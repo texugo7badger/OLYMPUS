@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.2.4 — Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit`;
+const LATEST = `v0.2.5 — Companion pairing fix (LAN Host origin + bounded requests), modern minimalist theme-aware OLYMPUS icon + favicons, and dynamic/all-live browser & live-preview power for 60 FPS`;
 
 const T = {
   en: {

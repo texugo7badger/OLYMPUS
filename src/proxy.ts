@@ -42,6 +42,11 @@ export function proxy(request: NextRequest) {
   if (pathname === '/api/olympus/ping' && (method === 'GET' || method === 'HEAD')) {
     return NextResponse.next();
   }
+  // v0.2.5 — the unpaired /m connect screen reads public APK release metadata
+  // (version, asset, size, SHA-256) and downloads it; no secret is exposed.
+  if (pathname === '/api/olympus/mobile/android' && (method === 'GET' || method === 'HEAD')) {
+    return NextResponse.next();
+  }
 
   if (!isSameOrigin(request)) {
     return NextResponse.json({ error: 'Forbidden: cross-origin API request' }, {

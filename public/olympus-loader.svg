@@ -44,14 +44,12 @@
   <circle cx="256" cy="256" r="250" fill="url(#shade)"/>
   <circle cx="256" cy="256" r="150" fill="url(#core)"/>
 
-  <!-- the mark (logo geometry, scaled 1.6x around the 256 center) -->
-  <g class="mark" filter="url(#glow)">
-    <g transform="translate(256 256) scale(1.6) translate(-128 -128)">
-      <circle class="ring" cx="128" cy="128" r="112" stroke="#D4A574" stroke-width="1.6" fill="none" opacity="0.4"/>
-      <circle cx="128" cy="128" r="96" stroke="#D4A574" stroke-width="1" fill="none" opacity="0.22"/>
-      <path d="M 128 76 L 168 168 L 144 168 L 128 132 L 112 168 L 88 168 Z" fill="#D4A574"/>
-      <circle cx="128" cy="60" r="3" fill="#9B7BAE"/>
-      <circle cx="128" cy="168" r="3" fill="#D4A574"/>
+  <!-- the mark (v0.2.5 modern minimalist icon: one ring, the peak, one dot) -->
+  <g class="mark">
+    <g transform="translate(256 256) scale(1.55) translate(-128 -128)">
+      <circle class="ring" cx="128" cy="128" r="108" stroke="#D4A574" stroke-width="5" stroke-dasharray="8 12" fill="none" opacity="0.55"/>
+      <path d="M128 48 L208 208 L162 208 L128 128 L94 208 L48 208 Z" fill="#D4A574"/>
+      <circle cx="128" cy="32" r="7" fill="#9B7BAE"/>
     </g>
   </g>
 

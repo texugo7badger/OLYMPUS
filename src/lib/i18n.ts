@@ -483,6 +483,12 @@ for (const [lang, dict] of Object.entries(CLEANUP_DICTS)) {
   DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
 }
 
+// v0.2.5 — browser & live-preview power policy (dynamic vs all-live).
+import { POWER_V025_DICTS } from './i18n-power-v025';
+for (const [lang, dict] of Object.entries(POWER_V025_DICTS)) {
+  DICTS[lang as Language] = { ...(DICTS[lang as Language] ?? en), ...dict };
+}
+
 /* ------------------------------------------------------------------ */
 /* God domains (server-safe data in god-names.ts).                     */
 /* ------------------------------------------------------------------ */

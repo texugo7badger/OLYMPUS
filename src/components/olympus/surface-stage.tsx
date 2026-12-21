@@ -15,7 +15,7 @@ import { useMemo, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Brain, Filter, Users, X, ChevronRight,
-  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Compass, Pin, Check, Library, LayoutGrid,
+  BarChart3, History, ScrollText, Boxes, Lightbulb, SlidersHorizontal, Plug, Settings, Store, BookOpen, Gem, Globe2, Route, Pin, Check, Library, LayoutGrid,
 } from 'lucide-react';
 import { useOlympus, GOD_ICONS, GOD_IDS, type SurfaceId } from '@/lib/olympus-store';
 import { useLanguage, t, godName, godDomain } from '@/lib/i18n';
@@ -218,7 +218,7 @@ function GodsStage({ health }: { health: any }) {
 }
 
 const SECONDARY_ICONS: Record<string, any> = {
-  strategy: Compass,
+  strategy: Route,
   skills: BookOpen,
   benchmarks: BarChart3,
   vault: Library,

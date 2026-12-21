@@ -20,6 +20,7 @@ import { getPanelLoadingCount, panelLoadingBump, subscribePanelLoading } from '@
 import { useLanguage, t } from '@/lib/i18n';
 import { initTheme } from '@/lib/theme-store';
 import { bootPerformanceMode } from '@/lib/performance-mode';
+import { bootWebviewPowerMode } from '@/lib/webview-power';
 
 /* ------------------------------------------------------------------ */
 /* ChunkErrorBoundary — catches ChunkLoadError from Turbopack HMR.     */
@@ -435,6 +436,7 @@ export default function OlympusWorkspace() {
   useEffect(() => {
     void initTheme();
     bootPerformanceMode();
+    bootWebviewPowerMode();
     // v0.0.61 — crash-loop SAFE MODE (?safe=1): no terminal pane, no
     // decorative surfaces. The app still walks campaigns and shows the brain.
     try {

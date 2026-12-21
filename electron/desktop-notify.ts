@@ -135,16 +135,11 @@ export interface ThemeMarkColors {
 }
 
 /**
- * v0.0.34 — the ORIGINAL OLYMPUS mark as a PNG, in the active palette.
- *
- * Geometry mirrors public/logo.svg (the 256 viewBox):
- *   background disc, outer + inner rings, the mountain peak, Callimachus
- *   floating above (purple), Atlas at the base (gold), the eight specialist
- *   gods in orbit, and the faint rays from the centre.
- *
- * Rendered 4x supersampled then box-filtered (premultiplied), so the 16px
- * tray still reads and the 256px window/dock icon stays crisp. No SVG
- * rasterizer, no dependency.
+ * v0.2.5 — the modern minimalist OLYMPUS mark as a PNG, in the active
+ * palette. Geometry mirrors public/logo.svg: a midnight disc, one thin ring,
+ * the flat peak and one orbital dot. Rendered 4x supersampled then
+ * box-filtered so the 16px tray still reads and the 256px window/dock icon
+ * stays crisp. No SVG rasterizer, no dependency.
  */
 function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
   const ss = 4;
@@ -152,47 +147,17 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
   const [ar, ag, ab] = hexToRgb(colors.accent);
   const [pr, pg, pb] = hexToRgb(colors.purple);
   const [br, bgc, bb] = hexToRgb(colors.bg);
-  const [cnr, cng, cnb] = hexToRgb(colors.cyan ?? colors.accent);
-  const [gr, gg, gb] = hexToRgb(colors.green ?? colors.accent);
-  const [rr, rg, rb] = hexToRgb(colors.red ?? colors.purple);
-  const [amr, amg, amb] = hexToRgb(colors.amber ?? colors.accent);
-  const [blr, blg, blb] = hexToRgb(colors.blue ?? colors.purple);
-  const [tr, tg, tb] = hexToRgb(colors.teal ?? colors.cyan ?? colors.accent);
-  const mix = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [
-    Math.round(a[0] + (b[0] - a[0]) * t),
-    Math.round(a[1] + (b[1] - a[1]) * t),
-    Math.round(a[2] + (b[2] - a[2]) * t),
-  ];
-  const accents: Array<[number, number, number]> = [
-    [ar, ag, ab], [rr, rg, rb], [cnr, cng, cnb], [gr, gg, gb],
-    [amr, amg, amb], [pr, pg, pb], [tr, tg, tb], [blr, blg, blb],
-  ];
-
   const P = (v: number) => v * S;
-  const cx = P(128 / 256);
-  const cy = P(128 / 256);
-  const bgR = P(124 / 256);
-  const outerR = P(112 / 256);
-  const innerR = P(96 / 256);
-  const outerHalf = P(1.5 / 256) / 2;
-  const innerHalf = P(1 / 256) / 2;
-
-  // The 8 god dots (x, y, r, opacity) — same coordinates as the logo.
-  const orbit: Array<[number, number, number, number]> = [
-    [128, 24, 4, 1],
-    [201.6, 54.4, 3.5, 0.85],
-    [232, 128, 4, 1],
-    [201.6, 201.6, 3.5, 0.85],
-    [128, 232, 4, 1],
-    [54.4, 201.6, 3.5, 0.85],
-    [24, 128, 4, 1],
-    [54.4, 54.4, 3.5, 0.85],
-  ].map(([x, y, r, o]) => [P(x / 256), P(y / 256), P(r / 256), o] as [number, number, number, number]);
-
+  const cx = P(0.5);
+  const cy = P(0.5);
+  const ringR = P(0.421875);
+  const ringHalf = P(0.009765625);
+  const dotR = P(0.02734375);
+  const dotY = P(0.125);
   const peak: Array<[number, number]> = ([
-    [128, 76], [168, 168], [144, 168], [128, 132], [112, 168], [88, 168],
-  ] as Array<[number, number]>).map(([x, y]) => [P(x / 256), P(y / 256)] as [number, number]);
-
+    [0.5, 0.1875], [0.8125, 0.8125], [0.6328125, 0.8125],
+    [0.5, 0.5], [0.3671875, 0.8125], [0.1875, 0.8125],
+  ] as Array<[number, number]>).map(([x, y]) => [P(x), P(y)] as [number, number]);
   function inPeak(x: number, y: number): boolean {
     let inside = false;
     for (let i = 0, j = peak.length - 1; i < peak.length; j = i, i += 1) {
@@ -202,16 +167,6 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
     }
     return inside;
   }
-
-  /** Squared distance from a point to the centre→orbit-dot ray. */
-  function rayDistance(x: number, y: number, tx: number, ty: number): number {
-    const dx = tx - cx;
-    const dy = ty - cy;
-    const len2 = dx * dx + dy * dy;
-    const t = Math.max(0, Math.min(1, ((x - cx) * dx + (y - cy) * dy) / len2));
-    return Math.hypot(x - (cx + t * dx), y - (cy + t * dy));
-  }
-
   const rgba = Buffer.alloc(S * S * 4);
   const blend = (i: number, r: number, g: number, b: number, a: number): void => {
     const da = rgba[i + 3] / 255;
@@ -222,42 +177,17 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
     rgba[i + 2] = Math.round((b * a + rgba[i + 2] * da * (1 - a)) / outA);
     rgba[i + 3] = Math.round(outA * 255);
   };
-
   for (let y = 0; y < S; y += 1) {
     for (let x = 0; x < S; x += 1) {
       const i = (y * S + x) * 4;
       const d = Math.hypot(x - cx, y - cy);
-      // The disc is opaque; everything else lives inside it.
-      if (d <= bgR) blend(i, br, bgc, bb, 1);
-      else continue;
-      // Faint rays from the centre to each god dot.
-      for (const [ox, oy] of orbit) {
-        if (rayDistance(x, y, ox, oy) <= P(0.5 / 256)) blend(i, ar, ag, ab, 0.15);
-      }
-      // The two rings.
-      if (Math.abs(d - outerR) <= outerHalf) blend(i, ar, ag, ab, 0.4);
-      if (Math.abs(d - innerR) <= innerHalf) blend(i, cnr, cng, cnb, 0.28);
-      // The mountain.
-      if (inPeak(x, y)) {
-        const t = Math.max(0, Math.min(1, (y - P(76 / 256)) / P(92 / 256)));
-        const peak = t < 0.5
-          ? mix([ar, ag, ab], [pr, pg, pb], t * 2)
-          : mix([pr, pg, pb], [cnr, cng, cnb], (t - 0.5) * 2);
-        blend(i, peak[0], peak[1], peak[2], 1);
-      }
-      // Callimachus above the peak (purple), Atlas at the base (gold).
-      if (Math.hypot(x - cx, y - P(60 / 256)) <= P(3 / 256)) blend(i, pr, pg, pb, 1);
-      if (Math.hypot(x - cx, y - P(168 / 256)) <= P(3 / 256)) blend(i, ar, ag, ab, 1);
-      // The eight specialist gods in orbit.
-      for (let oi = 0; oi < orbit.length; oi += 1) {
-        const [ox, oy, or, op] = orbit[oi];
-        const [dr, dg, db] = accents[oi % accents.length];
-        if (Math.hypot(x - ox, y - oy) <= or) blend(i, dr, dg, db, op);
-      }
+      // Full-bleed opaque tile: no transparent corners / white launcher frame.
+      blend(i, br, bgc, bb, 1);
+      if (Math.abs(d - ringR) <= ringHalf) blend(i, ar, ag, ab, 0.38);
+      if (inPeak(x, y)) blend(i, ar, ag, ab, 1);
+      if (Math.hypot(x - cx, y - dotY) <= dotR) blend(i, pr, pg, pb, 1);
     }
   }
-
-  // Box-filter to the requested size with premultiplied alpha (no dark halo).
   const out = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -291,12 +221,12 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
  * rasterizer. 256px by default; the taskbar downsamples cleanly.
  */
 export function themeMarkPng(colors: ThemeMarkColors, size = 256, iconId = 'classic'): Buffer {
-  // v0.0.34 — PRIORITY: the system icon carries the ORIGINAL OLYMPUS mark
-  // (two rings, the peak, the eight gods in orbit, Callimachus above and
-  // Atlas at the base), not a simplified triangle. The icon-family options
-  // still render for users who picked one, but 'classic' is the true mark
-  // everywhere: window, taskbar, tray and Linux dock.
-  if (iconId === 'classic') return originalMarkPng(colors, size);
+  // v0.2.5 — the system icon (window, taskbar, tray, Linux dock, hicolor)
+  // carries the canonical minimalist mark: one thin ring, the solid peak and
+  // a single orbital dot on a full-bleed midnight tile. The alternative icon
+  // families still render for callers that explicitly request one, but the
+  // classic mark is the true OLYMPUS icon everywhere.
+  if (iconId === 'classic' || iconId === 'peak') return originalMarkPng(colors, size);
   const [ar, ag, ab] = hexToRgb(colors.accent);
   const [pr, pg, pb] = hexToRgb(colors.purple);
   const [br, bgc, bb] = hexToRgb(colors.bg);

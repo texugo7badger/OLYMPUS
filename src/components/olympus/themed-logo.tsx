@@ -28,9 +28,9 @@ export default function ThemedLogo({ iconId, size = 20 }: { iconId?: string; siz
   if (activeIcon === 'peak') {
     return (
       <svg {...common}>
-        <circle cx="64" cy="64" r="52" fill="none" stroke={c.gold} strokeWidth="1.4" opacity=".35" />
-        <path d="M 64 30 L 98 98 L 78 98 L 64 66 L 50 98 L 30 98 Z" fill={c.gold} />
-        <circle cx="64" cy="22" r="3.2" fill={c.purple} />
+        <circle cx="64" cy="64" r="54" fill="none" stroke={c.gold} strokeWidth="2.5" opacity=".38" />
+        <path d="M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z" fill={c.gold} />
+        <circle cx="64" cy="16" r="3.5" fill={c.purple} />
       </svg>
     );
   }
@@ -59,19 +59,14 @@ export default function ThemedLogo({ iconId, size = 20 }: { iconId?: string; siz
       </svg>
     );
   }
-  // classic — the canonical flat mark (public/logo.svg): a flat gold peak,
-  // two crossed rings and three orbital dots. No gradient, no glow.
+  // classic — v0.2.5 canonical minimalist mark (public/logo.svg): one thin
+  // ring, the flat peak and one orbital dot. No gradient, no glow, no extra
+  // dots; the ring/peak follow the theme accent and the dot follows the theme.
   return (
     <svg {...common}>
-      <g fill="none" stroke={c.gold}>
-        <ellipse cx="64" cy="64" rx="56" ry="22" strokeWidth="1.6" opacity=".38" transform="rotate(-24 64 64)" />
-        <ellipse cx="64" cy="64" rx="56" ry="22" strokeWidth="1.3" opacity=".22" transform="rotate(38 64 64)" />
-        <circle cx="64" cy="64" r="37.5" strokeWidth="1.3" opacity=".22" />
-      </g>
-      <path d="M64 37.5 L88 90.5 L75 90.5 L64 69.5 L53 90.5 L40 90.5 Z" fill={c.gold} />
-      <circle cx="64" cy="28" r="2.25" fill={c.purple} />
-      <circle cx="112" cy="52.5" r="2.5" fill={c.cyan} />
-      <circle cx="16" cy="82.5" r="2.25" fill={c.green} />
+      <circle cx="64" cy="64" r="54" fill="none" stroke={c.gold} strokeWidth="2.5" opacity=".38" />
+      <path d="M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z" fill={c.gold} />
+      <circle cx="64" cy="16" r="3.5" fill={c.purple} />
     </svg>
   );
 }

@@ -39,6 +39,8 @@ import { cn } from '@/lib/utils';
 import { isValidFrameUrl, defaultSandboxFor } from '@/lib/custom-frames-engine';
 import { parseGoConsoleText } from '@/lib/go-console-read';
 import OlympusTooltip from './olympus-tooltip';
+import { useDocVisible } from '@/lib/use-doc-visible';
+import { useWebviewPowerMode } from '@/lib/webview-power';
 
 function faviconFor(url: string | undefined | null): string | null {
  if (!url) return null;
@@ -334,6 +336,10 @@ function FrameListItem({ frame, active, onClick, onDelete }: {
 function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }) {
  const language = useLanguage();
  const ref = useRef<any>(null);
+ const docVisible = useDocVisible();
+ const powerMode = useWebviewPowerMode();
+ const live = powerMode === 'all-live' || docVisible;
+ const suspended = powerMode === 'dynamic' && !docVisible;
  const [syncStatus, setSyncStatus] = useState<string | null>(null);
  const [syncTick, setSyncTick] = useState(0);
  const [isolated, setIsolated] = useState(false);
@@ -466,16 +472,23 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
  </button>
  </OlympusTooltip>
  </div>
- <div className="flex-1 min-h-0">
- {createElement('webview', {
- ref,
- src: frame.url,
- title: frame.displayName,
- className: 'w-full h-full',
- style: { border: 'none' },
- sandbox: frame.sandbox,
- allowpopups: '',
- })}
+ <div className="flex-1 min-h-0" data-frame-power={live ? 'live' : 'sleep'}>
+ {suspended ? (
+   <div className="flex h-full w-full items-center justify-center text-[10px] font-mono text-olympus-text-dim" data-frame-suspended="true">
+     {t('settings.webviewDynamic', language)}
+   </div>
+ ) : (/* eslint-disable-next-line react-hooks/refs */
+   createElement('webview', {
+   ref,
+   src: frame.url,
+   title: frame.displayName,
+   className: 'w-full h-full',
+   style: { border: 'none' },
+   sandbox: frame.sandbox,
+   allowpopups: '',
+   webpreferences: `contextIsolation=yes,sandbox=yes,backgroundThrottling=${live ? 'no' : 'yes'}`,
+   })
+ )}
  </div>
  </div>
  );

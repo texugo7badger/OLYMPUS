@@ -58,14 +58,13 @@ expect('M-5: launch is a clean home with advanced-only detail blocks',
   'launch redesign markers missing');
 expect('M-6: footer Corpus list is hidden in Simple and kept in Advanced', /body\.mode-simple footer h4:first-of-type/.test(shell) && /body\.mode-advanced/.test(shell), 'footer clean rule missing');
 
-// M-7: same animated brand mark as landing/app (orbits + pulsing dots + reduced-motion)
-expect('M-7: hero uses the canonical animated brand mark (orb-a/orb-b/bd + orbit keyframes + reduced-motion)',
-  /class="orb-a"/.test(launch) && /class="orb-b"/.test(launch) && /class="bd"/.test(launch)
+// M-7: same animated minimalist brand mark as landing/app (ring + pulsing dot + reduced-motion)
+expect('M-7: hero uses the canonical animated minimalist mark (orb-a/bd + orbit keyframes + reduced-motion)',
+  /class="orb-a"/.test(launch) && /class="bd"/.test(launch)
   && /hero-mark \.orb-a\{[^}]*animation:brandOrbitA/.test(shell)
-  && /hero-mark \.orb-b\{[^}]*animation:brandOrbitB/.test(shell)
   && /@keyframes brandOrbitA\{from\{transform:rotate\(-24deg\)\}to\{transform:rotate\(336deg\)\}\}/.test(shell)
   && /prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after[^}]*animation:none!important/.test(shell)
-  && /M256 150 L352 362 L300 362 L256 278 L212 362 L160 362 Z/.test(launch), 'brand mark/animation drift');
+  && /M256 96 L416 416 L324 416 L256 256 L188 416 L96 416 Z/.test(launch), 'brand mark/animation drift');
 
 // M-8: i18n parity for the new mode/home keys (EN ↔ PT)
 expect('M-8: EN/PT carry the mode/home keys', ['modeSimple','modeAdvanced','home_s','home_cta','home_latest','home_local','home_adv_hint'].every((k) => (shell.match(new RegExp(k + ':', 'g')) || []).length >= 2), 'missing i18n key');

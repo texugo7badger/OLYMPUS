@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.4 · README.ja.md</sub>
+<sub>OLYMPUS v0.2.5 · README.ja.md</sub>
 
-> **v0.2.4 — Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit**
+> **v0.2.5 — Companion pairing fix (LAN Host origin + bounded requests), modern minimalist theme-aware OLYMPUS icon + favicons, and dynamic/all-live browser & live-preview power for 60 FPS**
 >
 > [生きたガイドを開く →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## 最新リリース
 
-**v0.2.4 — Mobile overhaul (Apollo-Global-first /m, Apollo-only web/APK), theme-aware APK setup with splash + QR/paste, infinite/timed sessions, device/session management and repo privacy audit**
+**v0.2.5 — Companion pairing fix (LAN Host origin + bounded requests), modern minimalist theme-aware OLYMPUS icon + favicons, and dynamic/all-live browser & live-preview power for 60 FPS**
 
 **モード:** ECO（既定）· BALANCED · BURN。BURN は明示的なセッション単位で、`olympus.json` で保護され、支出上限を決して回避しません。クリーンインストールは MCP 0・スキル 0、ツールは Market から遅延オプトインです。
 
@@ -86,7 +86,7 @@ USD が正典で、すべての数字にタグが付きます。ガイドに測�
 
 ## テストと証拠
 
-**271 PASS / 0 FAIL / 0 declared skip across 271 suites**
+**272 PASS / 0 FAIL / 0 declared skip across 272 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

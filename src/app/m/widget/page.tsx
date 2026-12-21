@@ -28,7 +28,7 @@ import CompanionBriefing from '@/components/olympus/companion-briefing';
 import { CompanionNotificationsSheet, CompanionToast } from '@/components/olympus/companion-notifications';
 import type { ProjectBriefing } from '@/lib/project-briefing';
 import { briefingSpeech, isBriefingIntent } from '@/lib/companion-text';
-import { readMobileCredential, redeemMobilePairingCode, writeMobileCredential } from '@/lib/mobile-session';
+import { readMobileCredential, redeemMobilePairingSession, writeMobileCredential, writeMobileSessionMeta } from '@/lib/mobile-session';
 
 const TOKEN_KEY = 'olympus:mobile-token';
 const THEME_KEY = 'olympus:mobile-theme';
@@ -130,14 +130,15 @@ export default function LiveWidgetPage() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
         setError('Open the OLYMPUS link to pair this device.');
       } else {
-        void redeemMobilePairingCode({
+        void redeemMobilePairingSession({
           code: pairingCode,
           origin: window.location.origin,
           deviceName: 'Mobile browser',
           fetcher: (url, init) => fetch(url, init),
-        }).then((credential) => {
+        }).then(({ credential, device }) => {
           writeMobileCredential(window.sessionStorage, credential);
           try { writeMobileCredential(window.localStorage, credential); } catch { /* private */ }
+          try { writeMobileSessionMeta(window.localStorage, { expiresAt: device?.expiresAt ?? null, pairedAt: new Date().toISOString() }); } catch { /* private */ }
           setToken(credential);
           setError(null);
         }).catch((cause: unknown) => {

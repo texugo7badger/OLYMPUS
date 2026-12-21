@@ -31,7 +31,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
-import { app, BrowserWindow, ipcMain, shell, session, dialog, clipboard, nativeImage, Tray, Menu, powerMonitor, Notification, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, session, dialog, clipboard, nativeImage, Tray, Menu, powerMonitor, Notification, screen, webContents } from 'electron';
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, statSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, unlinkSync, cpSync, renameSync, copyFileSync, chmodSync, realpathSync, rmSync } from 'node:fs';
@@ -1319,11 +1319,11 @@ function brandPage(opts: { title: string; detail: string; hint?: string; button?
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:${p.bg};color:${p.text};font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color-scheme:${light ? 'light' : 'dark'}}
 .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;box-sizing:border-box;text-align:center}
-.mark{width:132px;height:132px;filter:drop-shadow(0 0 18px ${p.accent}33)}
+.mark{width:132px;height:132px}
 .orbit{transform-origin:64px 64px;animation:spin 18s linear infinite}
 .peak{transform-origin:64px 64px;animation:breathe 4.6s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes breathe{0%,100%{transform:scale(.96);opacity:.92}50%{transform:scale(1.03);opacity:1}}
+@keyframes breathe{0%,100%{transform:scale(.98);opacity:.94}50%{transform:scale(1.02);opacity:1}}
 h1{color:${p.accent};font-size:13px;margin:0;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
 p{color:${p.text};opacity:.72;font-size:11px;margin:0;line-height:1.6;max-width:560px}
 .hint{margin-top:6px;padding:12px 14px;border:1px solid ${line};background:${panel};border-radius:10px;text-align:left;font-size:10px;line-height:1.7;max-width:620px}
@@ -1332,11 +1332,9 @@ button{margin-top:4px;padding:8px 16px;background:${p.accent}22;color:${p.accent
 button:hover{background:${p.accent}33}
 </style></head><body><div class="wrap">
 <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="OLYMPUS">
-  <defs><linearGradient id="bp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${p.accent}"/><stop offset="48%" stop-color="${p.purple}"/><stop offset="100%" stop-color="${p.cyan}"/></linearGradient></defs>
-  <g class="orbit"><circle cx="64" cy="64" r="52" fill="none" stroke="${p.accent}" stroke-width="0.8" stroke-dasharray="2 6" opacity=".45"/><circle cx="64" cy="12" r="2.6" fill="${p.cyan}"/></g>
-  <circle cx="64" cy="64" r="38" fill="none" stroke="${p.purple}" stroke-width="0.7" opacity=".35"/>
-  <path class="peak" d="M 64 34 L 86 86 L 73 86 L 64 62 L 55 86 L 42 86 Z" fill="url(#bp)"/>
-  <circle cx="64" cy="64" r="3" fill="${p.bg}"/>
+  <g class="orbit"><circle cx="64" cy="64" r="54" fill="none" stroke="${p.accent}" stroke-width="2.5" stroke-dasharray="4 6" opacity=".55"/></g>
+  <path class="peak" d="M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z" fill="${p.accent}"/>
+  <circle cx="64" cy="16" r="3.5" fill="${p.purple}"/>
 </svg>
 <h1>${opts.title}</h1>
 <p>${opts.detail}</p>
@@ -1349,8 +1347,13 @@ function syncLinuxDesktopIcon(png: Buffer, palette: typeof DEFAULT_PALETTE): voi
   if (process.platform !== 'linux') return;
   try {
     const home = nodeOs.homedir();
+    let largePng: Buffer | undefined;
+    try {
+      const image = nativeImage.createFromBuffer(png);
+      if (!image.isEmpty()) largePng = image.resize({ width: 512, height: 512 }).toPNG();
+    } catch { /* keep the 256px copy in both hicolor sizes */ }
     writeContentAddressedDesktopIcon(
-      png, home, join(home, '.local', 'share', 'applications', 'olympus.desktop'), JSON.stringify(palette),
+      png, home, join(home, '.local', 'share', 'applications', 'olympus.desktop'), JSON.stringify(palette), largePng,
     );
   } catch { /* icon caching is optional */ }
 }
@@ -2030,6 +2033,26 @@ ipcMain.handle(
 /**
  * Reload a <webview> by URL hint.
  */
+/**
+ * v0.2.5 — intelligent browser / live-preview power.
+ * The renderer tells main whether a guest webview is currently live on screen.
+ * Live guests run unthrottled (60 FPS target); sleeping guests are throttled
+ * and muted. In dynamic mode the renderer also unmounts hidden guests, which
+ * destroys their renderer process and frees RAM for the visible surface.
+ */
+ipcMain.on('olympus:set-webview-power', (_event, payload: unknown) => {
+  try {
+    const data = payload as { id?: unknown; live?: unknown } | null;
+    const id = Number(data?.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return;
+    const guest = webContents.fromId(id);
+    if (!guest || guest.isDestroyed()) return;
+    const live = data?.live === true;
+    guest.setBackgroundThrottling(!live);
+    try { guest.setAudioMuted(!live); } catch { /* older Electron */ }
+  } catch { /* best effort — power policy never breaks a page */ }
+});
+
 ipcMain.handle('olympus:reload-webview', async (_e, urlHint: string) => {
   const wc = findWebContents(urlHint);
   if (!wc) return false;

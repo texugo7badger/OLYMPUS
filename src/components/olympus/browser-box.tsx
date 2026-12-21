@@ -21,6 +21,8 @@ import { createElement, memo, useCallback, useEffect, useMemo, useRef, useState 
 import { ArrowLeft, ArrowRight, ExternalLink, Globe2, Lock, Pin, PinOff, Plus, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t, useLanguage } from '@/lib/i18n';
+import { useDocVisible } from '@/lib/use-doc-visible';
+import { useOnScreen, useWebviewPowerMode, webviewPowerDecision, type WebviewPowerMode } from '@/lib/webview-power';
 
 // v0.1.70 — clean start: no preloaded sites; the user defines favorites.
 export const BROWSER_BOOKMARK_DEFAULTS: Array<{ id: string; url: string }> = [];
@@ -76,16 +78,19 @@ function readBookmarks(): Array<{ id: string; url: string }> {
 /** One mounted tab surface. Memoized so typing in the address bar never
  *  re-renders any webview/iframe. */
 const TabViewport = memo(function TabViewport({
-  tab, active, electron, frameTitle, onNavigate,
+  tab, active, electron, frameTitle, onNavigate, live = true, suspended = false, powerMode = 'dynamic',
 }: {
   tab: BrowserTab;
   active: boolean;
   electron: boolean;
   frameTitle: string;
   onNavigate?: (id: string, url: string) => void;
+  live?: boolean;
+  suspended?: boolean;
+  powerMode?: WebviewPowerMode;
 }) {
   useEffect(() => {
-    if (!electron || !onNavigate) return;
+    if (!electron || suspended || !onNavigate) return;
     const view = document.getElementById(`olympus-browser-webview-${tab.id}`) as any;
     if (!view || typeof view.addEventListener !== 'function') return;
     const onNav = (e: any) => {
@@ -101,12 +106,34 @@ const TabViewport = memo(function TabViewport({
     return () => {
       try { view.removeEventListener('did-navigate', onNav); view.removeEventListener('did-navigate-in-page', onInPage); } catch { /* gone */ }
     };
-  }, [electron, tab.id, tab.reloadKey, onNavigate]);
+  }, [electron, tab.id, tab.reloadKey, onNavigate, suspended]);
+
+  // v0.2.5 — tell main whether this browser guest is live (unthrottled) or sleeping.
+  useEffect(() => {
+    if (!electron || suspended) return;
+    const view = document.getElementById(`olympus-browser-webview-${tab.id}`) as any;
+    if (!view) return;
+    const apply = () => {
+      try {
+        const id = typeof view.getWebContentsId === 'function' ? view.getWebContentsId() : 0;
+        if (id) (window as any).olympus?.setWebviewPower?.(id, live);
+      } catch { /* not ready */ }
+    };
+    apply();
+    view.addEventListener('dom-ready', apply);
+    return () => { try { view.removeEventListener('dom-ready', apply); } catch { /* gone */ } };
+  }, [electron, live, suspended, tab.id, tab.reloadKey]);
+
+  if (suspended) {
+    return <div className="absolute inset-0 h-full w-full" data-browser-tab-suspended={tab.id} data-browser-tab-panel={tab.id} aria-hidden={!active} data-browser-tab-power="sleep" />;
+  }
   return (
     <div
       className="absolute inset-0 h-full w-full"
       style={active ? undefined : { display: 'none' }}
       data-browser-tab-panel={tab.id}
+      data-browser-tab-power={live ? 'live' : 'sleep'}
+      data-browser-power-mode={powerMode}
       aria-hidden={!active}
     >
       {electron ? (
@@ -118,7 +145,7 @@ const TabViewport = memo(function TabViewport({
           className: 'h-full w-full',
           style: { border: 'none' },
           partition: 'persist:olympus-browserbox-v1',
-          webpreferences: 'contextIsolation=yes,sandbox=yes,nodeIntegration=no,backgroundThrottling=no',
+          webpreferences: `contextIsolation=yes,sandbox=yes,nodeIntegration=no,backgroundThrottling=${live ? 'no' : 'yes'}`,
         })
       ) : (
         <iframe
@@ -142,6 +169,11 @@ const TabViewport = memo(function TabViewport({
 
 export default function BrowserBox({ compact = false, initialUrl = BLANK }: { compact?: boolean; initialUrl?: string }) {
   const language = useLanguage();
+  const powerMode = useWebviewPowerMode();
+  const docVisible = useDocVisible();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(boxRef, true);
+  const power = webviewPowerDecision(powerMode, docVisible && onScreen);
   const [tabs, setTabs] = useState<BrowserTab[]>(() => [makeTab(initialUrl)]);
   const [activeId, setActiveId] = useState<string>(() => tabs[0]?.id ?? '');
   const [mountedIds, setMountedIds] = useState<string[]>(() => (initialUrl && initialUrl !== BLANK ? [tabs[0]?.id ?? ''] : []));
@@ -267,11 +299,16 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
     });
   }, [host, url]);
 
-  const mountedTabs = tabs.filter((tab) => mountedIds.includes(tab.id) && tab.url !== BLANK);
+  // v0.2.5 — dynamic mode keeps only the active tab's guest alive; hidden
+  // tabs stay in state and remount on demand. All-live keeps every visited
+  // tab mounted (the previous behavior) for users who prefer it.
+  const mountedTabs = powerMode === 'all-live'
+    ? tabs.filter((tab) => mountedIds.includes(tab.id) && tab.url !== BLANK)
+    : tabs.filter((tab) => tab.id === active?.id && tab.url !== BLANK);
   const browserTitle = 'OLYMPUS browser';
 
   return (
-    <div className={cn('flex min-h-0 w-full flex-col overflow-hidden rounded-xl border border-olympus-gold/15 bg-olympus-panel/40', compact ? 'h-[420px]' : 'h-full')} data-browser-box>
+    <div ref={boxRef} className={cn('flex min-h-0 w-full flex-col overflow-hidden rounded-xl border border-olympus-gold/15 bg-olympus-panel/40', compact ? 'h-[420px]' : 'h-full')} data-browser-box data-browser-power={powerMode} data-browser-live={power.live ? '1' : '0'}>
       {/* Tabs */}
       <div role="tablist" aria-label={t('browser.tabsLabel', language)} className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-olympus-gold/10 bg-olympus-bg/60 px-1.5 py-1">
         {tabs.map((tab) => {
@@ -382,6 +419,9 @@ export default function BrowserBox({ compact = false, initialUrl = BLANK }: { co
             electron={electron}
             frameTitle={browserTitle}
             onNavigate={handleNavigate}
+            live={powerMode === 'all-live' ? true : power.live}
+            suspended={powerMode === 'dynamic' && !power.mount}
+            powerMode={powerMode}
           />
         ))}
       </div>

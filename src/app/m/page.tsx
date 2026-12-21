@@ -46,7 +46,7 @@ import CompanionBriefing from '@/components/olympus/companion-briefing';
 import { CompanionNotificationsSheet, CompanionToast } from '@/components/olympus/companion-notifications';
 import type { ProjectBriefing } from '@/lib/project-briefing';
 import { briefingSpeech, isBriefingIntent } from '@/lib/companion-text';
-import { readMobileCredential, redeemMobilePairingCode, writeMobileCredential } from '@/lib/mobile-session';
+import { readMobileCredential, readMobileSessionMeta, redeemMobilePairingSession, writeMobileCredential, writeMobileSessionMeta, type MobileSessionMeta } from '@/lib/mobile-session';
 
 type Project = {
   slug: string;
@@ -116,6 +116,9 @@ export default function MobileCompanion() {
   const [globalLoading, setGlobalLoading] = useState(false);
   const [composerText, setComposerText] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
+  const [sessionMeta, setSessionMeta] = useState<MobileSessionMeta | null>(null);
+  const [apkMeta, setApkMeta] = useState<{ version?: string; asset?: string; url?: string; size?: number; sha256?: string; signing?: string; minSdk?: number } | null>(null);
+  const [copiedSha, setCopiedSha] = useState(false);
   const globalListRef = useRef<HTMLDivElement | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [active, setActive] = useState('');
@@ -193,6 +196,7 @@ export default function MobileCompanion() {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
       const scoped = readMobileCredential(window.sessionStorage, window.localStorage);
+      setSessionMeta(readMobileSessionMeta(window.localStorage));
       if (scoped) {
         setToken(scoped);
       } else if (fromHash) {
@@ -208,15 +212,18 @@ export default function MobileCompanion() {
       if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') {
         setError('Open the OLYMPUS link to pair this device.');
       } else {
-        void redeemMobilePairingCode({
+        void redeemMobilePairingSession({
           code: pairingCode,
           origin: window.location.origin,
           deviceName: 'Mobile browser',
           fetcher: (url, init) => fetch(url, init),
-        }).then((credential) => {
+        }).then(({ credential, device }) => {
           writeMobileCredential(window.sessionStorage, credential);
           // v0.1.74 — persist across reopen (PWA / installed web app).
           try { writeMobileCredential(window.localStorage, credential); } catch { /* private */ }
+          const meta: MobileSessionMeta = { expiresAt: device?.expiresAt ?? null, pairedAt: new Date().toISOString() };
+          try { writeMobileSessionMeta(window.localStorage, meta); } catch { /* private */ }
+          setSessionMeta(meta);
           setToken(credential);
           setError(null);
         }).catch((cause: unknown) => {
@@ -254,6 +261,16 @@ export default function MobileCompanion() {
     } catch { /* private mode */ }
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  // v0.2.5 — fetch the signed APK metadata for the connect screen download card.
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/olympus/mobile/android', { cache: 'no-store' })
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (!cancelled && d?.ok) setApkMeta(d); })
+      .catch(() => { /* offline: the download button still points to the route */ });
+    return () => { cancelled = true; };
   }, []);
 
   const headers = useMemo<Record<string, string>>(() => {
@@ -727,12 +744,15 @@ export default function MobileCompanion() {
             setError(t('m.scanPairingLink', language));
             return;
           }
-          const credential = await redeemMobilePairingCode({
+          const { credential, device } = await redeemMobilePairingSession({
             code, origin: window.location.origin, deviceName: 'Mobile browser',
             fetcher: (url, init) => fetch(url, init),
           });
           writeMobileCredential(window.sessionStorage, credential);
           try { writeMobileCredential(window.localStorage, credential); } catch { /* private */ }
+          const meta: MobileSessionMeta = { expiresAt: device?.expiresAt ?? null, pairedAt: new Date().toISOString() };
+          try { writeMobileSessionMeta(window.localStorage, meta); } catch { /* private */ }
+          setSessionMeta(meta);
           setToken(credential);
           return;
         }
@@ -802,6 +822,9 @@ export default function MobileCompanion() {
     return [...map.values()];
   })();
 
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isIos = /iPhone|iPad|iPod/i.test(ua);
+
   if (!token) {
     return (
       <main onPointerDownCapture={unlockVoice} className="relative flex min-h-dvh flex-col overflow-hidden bg-olympus-bg text-olympus-text">
@@ -855,6 +878,74 @@ export default function MobileCompanion() {
             ><ScanLine size={14} /> {t('m.scanQr', language)}</button>
             {error && <p className="mt-3 rounded-xl border border-olympus-red/25 bg-olympus-red/5 px-3 py-2 text-[10px] leading-relaxed text-olympus-red">{error}</p>}
           </div>
+
+          {/* v0.2.5 — APK download card: signed Android companion + install permission/analysis note. */}
+          <div className="mt-3 rounded-3xl border border-olympus-gold/15 bg-olympus-panel/60 p-4" data-mobile-apk-card>
+            <div className="flex items-center gap-2">
+              <Smartphone size={14} className="text-olympus-gold" />
+              <span className="text-[11px] font-semibold tracking-[0.06em] text-olympus-text">{t('m.apkTitle', language)}</span>
+              {apkMeta?.version && <span className="ml-auto text-[9px] font-mono text-olympus-text-dim">v{apkMeta.version}{apkMeta.size ? ` · ${Math.max(1, Math.round(apkMeta.size / 1024))} KB` : ''}</span>}
+            </div>
+            {isIos ? (
+              <p className="mt-2 text-[9.5px] leading-relaxed text-olympus-text-dim">{t('m.iosApkHint', language)}</p>
+            ) : (
+              <>
+                <a
+                  href="/api/olympus/mobile/android?download=1"
+                  data-mobile-apk-download
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-olympus-gold py-3 text-[12px] font-semibold text-olympus-bg active:scale-[0.99]"
+                ><Download size={14} /> {t('m.apkDownload', language)}</a>
+                <p className="mt-2 text-[9px] leading-relaxed text-olympus-text-dim">{t('m.apkNote', language)}</p>
+                {apkMeta?.sha256 && (
+                  <details className="mt-2 rounded-xl border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-2">
+                    <summary className="cursor-pointer text-[8.5px] font-mono uppercase tracking-[0.14em] text-olympus-gold">{t('m.apkSha', language)} · {apkMeta.signing || 'v2/v3'}</summary>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <code className="min-w-0 flex-1 break-all text-[8px] font-mono text-olympus-text-dim">{apkMeta.sha256}</code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const sha = apkMeta.sha256 || '';
+                          if (!sha) return;
+                          void navigator.clipboard?.writeText(sha).then(() => { setCopiedSha(true); setTimeout(() => setCopiedSha(false), 1600); }).catch(() => {});
+                        }}
+                        className="shrink-0 rounded-lg border border-olympus-gold/25 px-2 py-1 text-[8.5px] font-mono text-olympus-gold"
+                      >{copiedSha ? t('m.apkCopied', language) : t('m.apkCopySha', language)}</button>
+                    </div>
+                  </details>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* v0.2.5 — PWA / home-screen install (themed favicon) + session lifecycle explanation. */}
+          <div className="mt-3 rounded-3xl border border-olympus-gold/15 bg-olympus-panel/60 p-4" data-mobile-install-card>
+            <div className="flex items-center gap-2">
+              <Download size={14} className="text-olympus-cyan" />
+              <span className="text-[11px] font-semibold tracking-[0.06em] text-olympus-text">{t('m.installTitle', language)}</span>
+            </div>
+            {pwa.installed ? (
+              <p className="mt-2 text-[10px] font-mono text-olympus-green">{t('m.installed', language)}</p>
+            ) : pwa.installEvent ? (
+              <button
+                type="button"
+                onClick={() => void pwa.install()}
+                data-mobile-install-pwa
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-olympus-gold/30 bg-olympus-gold/10 py-3 text-[11px] font-mono text-olympus-gold active:scale-[0.99]"
+              ><Download size={13} /> {t('m.installApp', language)}</button>
+            ) : null}
+            <p className="mt-2 text-[9px] leading-relaxed text-olympus-text-dim">{t('m.installHintLong', language)}</p>
+          </div>
+
+          <div className="mt-3 rounded-3xl border border-olympus-gold/15 bg-olympus-panel/60 p-4" data-mobile-session-card>
+            <div className="text-[9px] font-mono uppercase tracking-[0.16em] text-olympus-text-dim">{t('m.sessionTitle', language)}</div>
+            <p className="mt-1.5 text-[9.5px] leading-relaxed text-olympus-text">
+              {sessionMeta
+                ? (sessionMeta.expiresAt ? t('m.sessionExpires', language, { when: new Date(sessionMeta.expiresAt).toLocaleString() }) : t('m.sessionInfinite', language))
+                : t('m.sessionDesktopHint', language)}
+            </p>
+            <p className="mt-1 text-[9px] leading-relaxed text-olympus-text-dim">{t('m.sessionReconnect', language)}</p>
+          </div>
+
           <p className="mt-4 text-center text-[9.5px] leading-relaxed text-olympus-text-dim">{t('m.connectNote', language)}</p>
         </div>
         <MobileQrScan
@@ -1389,6 +1480,10 @@ export default function MobileCompanion() {
                 <ExternalLink size={12} />
               </a>
             )}
+            <div className="mb-2 rounded-2xl border border-olympus-gold/10 bg-olympus-card px-3 py-2 text-[9px] leading-relaxed text-olympus-text-dim" data-mobile-session-info>
+              <span className="text-olympus-text">{sessionMeta ? (sessionMeta.expiresAt ? t('m.sessionExpires', language, { when: new Date(sessionMeta.expiresAt).toLocaleString() }) : t('m.sessionInfinite', language)) : t('m.sessionDesktopHint', language)}</span>
+              <span className="block mt-0.5">{t('m.sessionReconnect', language)}</span>
+            </div>
             <div className="mb-2"><SubscriptionLimits token={token} /></div>
 
             <div className="rounded-2xl border border-olympus-gold/10 bg-olympus-card p-3">

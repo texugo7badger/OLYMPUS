@@ -25,6 +25,7 @@ import { MoonModeIcon, SunModeIcon } from './theme-mode-icons';
 import { generateThemePalette, randomSeed, type PaletteLabSeed } from '@/lib/theme-generator';
 import { useTheme } from '@/lib/theme-store';
 import { getPerformanceMode, setPerformanceMode } from '@/lib/performance-mode';
+import { setWebviewPowerMode, useWebviewPowerMode } from '@/lib/webview-power';
 import { useLanguage, setLanguage, t, LANGUAGES } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -43,6 +44,7 @@ export default function SettingsDialog() {
   const activeProject = useOlympus((st) => st.activeProject);
   const [ready, setReady] = useState(false);
   const [perfMode, setPerfMode] = useState(() => getPerformanceMode());
+  const webviewPower = useWebviewPowerMode();
   const [theme, setTheme] = useTheme();
   const language = useLanguage();
   const [error, setError] = useState<string | null>(null);
@@ -358,6 +360,36 @@ export default function SettingsDialog() {
                   onCheckedChange={(v) => { setPerfMode(v); setPerformanceMode(v); if (v) setTheme({ motion: 'stable' }); }}
                   aria-label={t('settings.perfAria', language)}
                 />
+              </div>
+
+              {/* v0.2.5 — intelligent browser / live-preview power: dynamic (on-screen only) or all live. */}
+              <div className="mt-3 rounded border border-olympus-gold/15 bg-olympus-bg/40 p-2" data-webview-power-setting>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <Zap size={10} className="text-olympus-gold" />
+                  <span className="text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim" data-tip={t('settings.webviewPowerTip', language)}>{t('settings.webviewPower', language)}</span>
+                  <span className="ml-auto text-[8px] font-mono text-olympus-gold">{webviewPower === 'all-live' ? t('settings.webviewAllLive', language) : t('settings.webviewDynamic', language)}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5" role="group" aria-label={t('settings.webviewPower', language)}>
+                  {(['dynamic', 'all-live'] as const).map((mode) => {
+                    const selected = webviewPower === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        data-webview-power-mode={mode}
+                        aria-pressed={selected}
+                        onClick={() => setWebviewPowerMode(mode)}
+                        className={cn(
+                          'rounded border px-2 py-1.5 text-[9px] font-mono transition-colors',
+                          selected ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold ring-1 ring-olympus-gold/30' : 'border-olympus-gold/15 text-olympus-text-dim hover:border-olympus-gold/35 hover:text-olympus-text',
+                        )}
+                      >
+                        {mode === 'all-live' ? t('settings.webviewAllLive', language) : t('settings.webviewDynamic', language)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1.5 text-[8px] font-mono leading-relaxed text-olympus-text-dim">{t('settings.webviewPowerTip', language)}</p>
               </div>
 
               {/* v0.0.32 — the palette lab: combinations across ALL keys. */}

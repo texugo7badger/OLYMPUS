@@ -25,13 +25,16 @@ check('B1: BrowserBox starts truly blank (no preloaded sites); favorites are use
 check('B2: BrowserBox URL bar syncs with webview navigation (did-navigate + in-page) and iframe load',
   /did-navigate/.test(browser) && /did-navigate-in-page/.test(browser) && /onNavigate/.test(browser) && /handleNavigate/.test(browser)
   && /contentWindow\?\.location\?\.href/.test(browser));
-check('B3: BrowserBox webviews disable background throttling for fluidity',
-  /backgroundThrottling=no/.test(browser));
+// v0.2.5 — dynamic power keeps the visible tab/preview unthrottled and only
+// throttles the sleeping guest (all-live keeps every mounted guest live).
+check('B3: BrowserBox webviews run unthrottled while live and throttle only when sleeping (dynamic/all-live)',
+  /backgroundThrottling=\$\{live \? 'no' : 'yes'\}/.test(browser)
+  && /webviewPowerDecision/.test(browser) && /data-browser-power/.test(browser));
 const preview = read('src/components/olympus/preview-surface.tsx');
 const live = read('src/components/olympus/live-preview.tsx');
-check('L1: Live Preview syncs in-page navigation to the URL bar and disables background throttling',
+check('L1: Live Preview syncs in-page navigation to the URL bar and follows the dynamic power policy',
   /onNavigate\?\./.test(preview) || /onNavigate\?:/.test(preview)
-  && /did-navigate/.test(preview) && /backgroundThrottling=no/.test(preview)
+  && /did-navigate/.test(preview) && /backgroundThrottling=\$\{live \? 'no' : 'yes'\}/.test(preview)
   && /onNavigate=\{\(u\) =>/.test(live) && /setUrlDraft\(u\)/.test(live));
 check('L2: Live Preview keeps its memoized surface and bounded probe',
   /export default memo\(PreviewSurface\)/.test(preview) && /useCallback/.test(live));

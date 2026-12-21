@@ -21,6 +21,8 @@ declare global {
       onGoConsoleSynced?: (cb: (anchor: unknown) => void) => () => void;
       executeWebviewJs: (urlHint: string, code: string) => Promise<unknown>;
       reloadWebview: (urlHint: string) => Promise<boolean>;
+      /** v0.2.5 — dynamic browser/preview power (live guest unthrottled, sleeping guest throttled). */
+      setWebviewPower?: (webContentsId: number, live: boolean) => void;
       /** v0.1.13 — screenshot / short recording of the preview surface. */
       captureWebview?: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }) => Promise<{ dataUrl: string; width?: number; height?: number } | null>;
       recordWebview?: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }, durationMs?: number) => Promise<{ frames: string[]; durationMs: number } | null>;

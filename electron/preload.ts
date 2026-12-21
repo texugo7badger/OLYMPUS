@@ -89,6 +89,17 @@ const olympusApi = {
   reloadWebview: (urlHint: string): Promise<boolean> =>
     ipcRenderer.invoke('olympus:reload-webview', urlHint),
 
+  /**
+   * v0.2.5 — dynamic browser/preview power: mark a guest webview live (false
+   * throttles + mutes it). Safe no-op for invalid ids.
+   */
+  setWebviewPower: (webContentsId: number, live: boolean): void => {
+    const id = Number(webContentsId);
+    if (Number.isSafeInteger(id) && id > 0) {
+      ipcRenderer.send('olympus:set-webview-power', { id, live: live === true });
+    }
+  },
+
   /** v0.1.13 — screenshot of the preview surface (PNG data URL). */
   captureWebview: (urlHint: string, rect?: { x: number; y: number; width: number; height: number }) =>
     (validUrl(urlHint) ? ipcRenderer.invoke('olympus:capture-webview', urlHint, rect) : Promise.resolve(null)),

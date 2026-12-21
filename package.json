@@ -1,7 +1,7 @@
 {
   "name": "olympus",
-  "version": "0.2.4",
-  "description": "Olympus \u2014 a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
+  "version": "0.2.5",
+  "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
   "license": "AGPL-3.0-or-later",
@@ -271,7 +271,8 @@
     },
     "app-builder-lib": {
       "semver": "7.8.6"
-    }
+    },
+    "plist": "5.2.2"
   },
   "allowScripts": {
     "@fission-ai/openspec": true,

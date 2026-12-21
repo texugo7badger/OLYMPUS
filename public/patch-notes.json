@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T18:32:29.578Z",
-  "current": "0.2.4",
+  "updatedAt": "2026-12-21T19:52:13.506Z",
+  "current": "0.2.5",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,17 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.5",
+      "date": "2026-12-21",
+      "title": "Companion pairing fix + modern minimalist theme-aware icon + dynamic browser/live-preview power (60 FPS)",
+      "highlights": [
+        "Companion pairing fixed on LAN binds: Host-header origin, one-use #pair codes, infinite/timed sessions, device management and bounded dialog requests.",
+        "New modern minimalist OLYMPUS icon (complete ring + peak + single dot on a full-bleed midnight tile, no white border) follows the theme on desktop, mobile, APK splash/setup/launcher and landing/mission favicons.",
+        "Browser & live-preview power policy: Dynamic (default, only on-screen tab/preview live at 60 FPS, hidden guests unmount and free RAM) or All live; configurable in Settings.",
+        "Fresh AppImage + latest-linux.yml + signed APK + SHA256SUMS; 9 READMEs, guide/Mission, roadmap through v0.3.0 and manifests refreshed."
+      ]
+    },
     {
       "version": "0.2.4",
       "date": "2026-12-21",
