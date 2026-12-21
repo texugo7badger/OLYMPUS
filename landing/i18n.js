@@ -2094,6 +2094,18 @@
     "ko": { ex_12p: "v0.2.2는 Landing v5를 제공합니다: 버튼 펼치기/접기, 모든 메뉴·앱·webview의 실제 영어 스크린샷, 실제 뇌 그래프 시뮬레이션, 고유 00–07 번호, 미니멀 다운로드, Download 옆 APK, Go/GPT/Cloudflare/Local 연결." },
   };
   Object.keys(V022).forEach(function(l){ if(I[l]) Object.keys(V022[l]).forEach(function(k){ I[l][k]=V022[l][k]; }); });
+  var V023 = {
+    "en": { ex_12p: "v0.2.3 validates Apollo Global orchestration across projects, refreshes docs/screens/README/Mission and extends the roadmap mission through v0.3.0, with a fresh AppImage and APK." },
+    "pt": { ex_12p: "A v0.2.3 valida a orquestração do Apollo Global entre projetos, atualiza docs/telas/README/Mission e estende a missão do roadmap até a v0.3.0, com AppImage e APK novos." },
+    "es": { ex_12p: "v0.2.3 valida la orquestación de Apolo Global entre proyectos, actualiza docs/capturas/README/Mission y extiende la misión del roadmap hasta v0.3.0, con AppImage y APK nuevos." },
+    "fr": { ex_12p: "v0.2.3 valide l'orchestration d'Apollon Global entre projets, actualise docs/captures/README/Mission et étend la mission du roadmap jusqu'à v0.3.0, avec un nouvel AppImage et un APK." },
+    "de": { ex_12p: "v0.2.3 validiert die Apollo-Global-Orchestrierung über Projekte, aktualisiert Docs/Screens/README/Mission und erweitert die Roadmap-Mission bis v0.3.0, mit neuem AppImage und APK." },
+    "ja": { ex_12p: "v0.2.3 は Apollo Global のプロジェクト横断オーケストレーションを検証し、docs/スクリーン/README/Mission を更新、ロードマップのミッションを v0.3.0 まで拡張。新しい AppImage と APK 付き。" },
+    "zh": { ex_12p: "v0.2.3 验证 Apollo Global 跨项目编排，更新文档/截图/README/Mission，并将路线图使命延伸至 v0.3.0，附全新 AppImage 与 APK。" },
+    "ar": { ex_12p: "يتحقق v0.2.3 من تنسيق Apollo Global عبر المشاريع، ويحدّث الوثائق/اللقطات/README/Mission ويمدّ مهمة خارطة الطريق حتى v0.3.0، مع AppImage وAPK جديدين." },
+    "ko": { ex_12p: "v0.2.3은 Apollo Global의 프로젝트 간 오케스트레이션을 검증하고 문서/스크린/README/Mission을 갱신하며 로드맵 미션을 v0.3.0까지 확장합니다. 새 AppImage와 APK 포함." },
+  };
+  Object.keys(V023).forEach(function(l){ if(I[l]) Object.keys(V023[l]).forEach(function(k){ I[l][k]=V023[l][k]; }); });
   var current = 'en';
   function detect() {
     try {

@@ -1,7 +1,7 @@
 {
   "stable": {
-    "version": "0.2.2",
-    "tag": "v0.2.2",
+    "version": "0.2.3",
+    "tag": "v0.2.3",
     "stable": true,
     "tests": {
       "pass": 249,
@@ -9,15 +9,20 @@
       "skip": 1,
       "suites": 250
     },
-    "releasedAt": "2026-12-21T02:56:38.741Z",
+    "releasedAt": "2026-12-21T03:05:24.661Z",
     "commit": "ad2420ad",
-    "note": "Landing v5 unslop: button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique 00–07 numbering, minimalist download, Mobile APK next to Download, updated Go/GPT/Cloudflare/Local connect and roadmap to v0.3.0. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "note": "Global orchestration + mobile/APK/webview validation, docs/screens/README/Mission regenerated and roadmap through v0.3.0. Fresh AppImage + APK. Kernel, gates and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
+      "version": "0.2.3",
+      "tag": "v0.2.3",
+      "stable": true
+    },
+    {
       "version": "0.2.2",
       "tag": "v0.2.2",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.2.1",

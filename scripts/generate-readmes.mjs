@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.2.2 — Landing v5 (unslop): button unfold/compact, real screenshots of every menu + app + webview, real brain simulation, unique numbering, minimalist download, updated connect`;
+const LATEST = `v0.2.3 — Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0`;
 
 const T = {
   en: {

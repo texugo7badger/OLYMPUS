@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T02:56:38.737Z",
-  "current": "0.2.2",
+  "updatedAt": "2026-12-21T03:05:24.657Z",
+  "current": "0.2.3",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.3",
+      "date": "2026-12-21",
+      "title": "Global orchestration + mobile/APK/webview validation + docs, screens, READMEs, Mission and roadmap to v0.3.0",
+      "highlights": [
+        "Apollo Global orchestration verified end-to-end with multiple projects (open target, queue per project, persisted chat).",
+        "Fresh AppImage + latest-linux.yml + signed APK + SHA256SUMS for testing global, mobile, webview and auto-development.",
+        "README hero + 31 landing screens hashed; 9 READMEs, guide, Mission and roadmap updated through v0.3.0."
+      ]
+    },
     {
       "version": "0.2.2",
       "date": "2026-12-20",
