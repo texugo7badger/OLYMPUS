@@ -117,18 +117,15 @@ public class OlympusActivity extends Activity {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 if (request == null) return;
-                boolean wantsVideo = false;
-                for (String resource : request.getResources()) {
-                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) { wantsVideo = true; break; }
-                }
-                if (!wantsVideo) { request.deny(); return; }
+                String permission = mediaPermission(request);
+                if (permission == null || pendingCameraRequest != null) { request.deny(); return; }
                 if (Build.VERSION.SDK_INT >= 23
-                        && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        && checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                     pendingCameraRequest = request;
-                    requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
+                    requestPermissions(new String[]{permission}, CAMERA_PERMISSION_REQUEST);
                     return;
                 }
-                request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                request.grant(request.getResources());
             }
 
             @Override
@@ -203,6 +200,21 @@ public class OlympusActivity extends Activity {
         } else {
             showSetup("");
         }
+    }
+
+    private String mediaPermission(PermissionRequest request) {
+        if (request.getResources().length != 1 || request.getOrigin() == null) return null;
+        String page = webView.getUrl();
+        String resource = request.getResources()[0];
+        if (ASSET_SETUP.equals(page) && "file".equals(request.getOrigin().getScheme())
+                && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) return Manifest.permission.CAMERA;
+        String origin = vault.loadOrigin();
+        if (origin == null || !origin.startsWith("https://") || vault.loadCredential() == null
+                || page == null || !page.startsWith(origin + "/m")
+                || !origin.equals(request.getOrigin().toString().replaceFirst("/$", ""))) return null;
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) return Manifest.permission.RECORD_AUDIO;
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) return Manifest.permission.CAMERA;
+        return null;
     }
 
     private boolean isPairedOriginUrl(String target) {
@@ -315,7 +327,7 @@ public class OlympusActivity extends Activity {
         pendingCameraRequest = null;
         if (request == null) return;
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-        if (granted) request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        if (granted && permissions.length == 1 && permissions[0].equals(mediaPermission(request))) request.grant(request.getResources());
         else request.deny();
     }
 

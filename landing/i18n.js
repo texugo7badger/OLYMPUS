@@ -2202,6 +2202,18 @@
     "ko": { ex_12p: "v0.2.5는 컴패니언 페어링을 수정하고(LAN Host 오리진 + 요청 시간 제한), 데스크톱/모바일/파비콘에서 테마를 따르는 새로운 미니멀 OLYMPUS 아이콘을 적용하며, 브라우저/라이브 미리보기의 동적 또는 모두 활성 전원 정책으로 60 FPS를 제공합니다. 새 AppImage와 APK." }
   };
   Object.keys(V025).forEach(function(l){ if(I[l]) Object.keys(V025[l]).forEach(function(k){ I[l][k]=V025[l][k]; }); });
+  var V026 = {
+    en: "Apollo Global runs requests per project and shows the replies. Companion uses one-use links. The two rotating rings follow the selected theme.",
+    pt: "O Apollo Global executa pedidos por projeto e mostra as respostas. O Companion usa links de uso único. Os dois anéis giratórios acompanham o tema escolhido.",
+    es: "Apollo Global ejecuta las solicitudes por proyecto y muestra las respuestas. Companion usa enlaces de un solo uso. Los dos anillos giratorios siguen el tema.",
+    fr: "Apollo Global exécute les demandes par projet et affiche les réponses. Companion utilise des liens à usage unique. Les deux anneaux animés suivent le thème.",
+    de: "Apollo Global führt Anfragen pro Projekt aus und zeigt Antworten an. Companion verwendet Einmallinks. Beide rotierenden Ringe folgen dem Farbschema.",
+    ja: "Apollo Global はプロジェクトごとに依頼を実行して回答を表示します。Companion はワンタイムリンクを使い、回転する二つのリングはテーマに合わせて変化します。",
+    zh: "Apollo Global 按项目执行请求并显示回复。Companion 使用一次性链接。两个旋转环随主题变色。",
+    ko: "Apollo Global이 프로젝트별로 요청을 실행하고 응답을 표시합니다. Companion은 일회용 링크를 사용하며 두 회전 고리는 테마에 맞춰 바뀝니다.",
+    ar: "ينفّذ Apollo Global الطلبات لكل مشروع ويعرض الردود. يستخدم Companion روابط لمرة واحدة وتتغير ألوان الحلقتين الدوارتين مع السمة."
+  };
+  Object.keys(V026).forEach(function(l){ if(I[l]) I[l].ex_12p='v0.2.6 · '+V026[l]; });
   var V0203B = {"en":{"explore_sub":"Every feature shows a real OLYMPUS screen and a config tip; every claim carries a tag and a link to the living guide."},"pt":{"explore_sub":"Cada recurso mostra uma tela real do OLYMPUS e uma dica de configuração; cada afirmação tem etiqueta e link para o guia vivo."},"es":{"explore_sub":"Cada función muestra una pantalla real de OLYMPUS y un consejo de configuración; cada afirmación lleva etiqueta y enlace a la guía viva."},"fr":{"explore_sub":"Chaque fonctionnalité montre un vrai écran OLYMPUS et un conseil de configuration ; chaque affirmation porte une étiquette et un lien vers le guide vivant."},"de":{"explore_sub":"Jede Funktion zeigt einen echten OLYMPUS-Bildschirm und einen Konfigurationstipp; jede Aussage trägt ein Etikett und einen Link zum lebenden Guide."},"ja":{"explore_sub":"各機能に実際の OLYMPUS 画面と設定ヒントがあり、すべての主張にタグとガイドへのリンクがあります。"},"zh":{"explore_sub":"每项功能都展示真实的 OLYMPUS 界面和配置提示；每个声明都带有标签和通往实时指南的链接。"},"ar":{"explore_sub":"كل ميزة تعرض شاشة OLYMPUS حقيقية ونصيحة إعداد؛ وكل ادعاء يحمل وسمًا ورابطًا إلى الدليل الحي."},"ko":{"explore_sub":"모든 기능은 실제 OLYMPUS 화면과 설정 팁을 보여주며, 모든 주장에는 태그와 살아 있는 가이드 링크가 있습니다."}};
   Object.keys(V0203B).forEach(function(l){ if(I[l]) Object.keys(V0203B[l]).forEach(function(k){ I[l][k]=V0203B[l][k]; }); });
   var current = 'en';

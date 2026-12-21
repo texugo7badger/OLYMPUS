@@ -11,6 +11,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Smartphone, Copy, RefreshCw, X, Loader2, Wifi, ShieldCheck, Plus, Trash2, Clock, Link2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t, useLanguage } from '@/lib/i18n';
@@ -20,7 +21,6 @@ type Pair = {
   mode?: string;
   port?: number;
   addresses?: string[];
-  token?: string;
   url?: string;
   widgetUrl?: string;
   widgetSecure?: boolean;
@@ -58,7 +58,9 @@ async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(input, { ...init, signal: controller.signal });
+    const response = await fetch(input, { ...init, signal: controller.signal });
+    const data = await response.json();
+    return Response.json(data, { status: response.status });
   } finally {
     clearTimeout(timer);
   }
@@ -82,14 +84,14 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   const [pair, setPair] = useState<Pair | null>(null);
   const pairRef = useRef<Pair | null>(null);
   const [busy, setBusy] = useState(false);
-  const [reveal, setReveal] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [modeNote, setModeNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sessionMode, setSessionMode] = useState<string>('infinite');
   const [devices, setDevices] = useState<PairedDevice[]>([]);
   const [devicesBusy, setDevicesBusy] = useState(false);
-  const [remote, setRemote] = useState<{ running?: boolean; url?: string | null; pid?: number | null; binary?: string | null } | null>(null);
+  const [remote, setRemote] = useState<{ running?: boolean; starting?: boolean; error?: string; url?: string | null; binary?: string | null } | null>(null);
+  const remoteRequest = useRef(0);
   const [remoteBusy, setRemoteBusy] = useState(false);
   // v0.0.99 — the phone's heartbeat: connected / last seen.
   const [phone, setPhone] = useState<{ connected?: boolean; lastSeen?: string | null; tokenMatches?: boolean } | null>(null);
@@ -98,7 +100,10 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   // renderer gets it from the main process over IPC (never over HTTP).
   const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
     try {
-      const token = await (window as any).olympus?.sessionToken?.();
+      const token = await Promise.race([
+        (window as any).olympus?.sessionToken?.(),
+        new Promise(resolve => setTimeout(() => resolve(null), 2500)),
+      ]);
       return token ? { Authorization: `Bearer ${token}` } : {};
     } catch { return {}; }
   }, []);
@@ -109,11 +114,12 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   }, []);
 
   const loadRemote = useCallback(async () => {
+    const current = ++remoteRequest.current;
     try {
       const res = await fetchWithTimeout('/api/olympus/mobile/tunnel', { cache: 'no-store', headers: await authHeaders() });
       const d = await res.json();
-      if (res.ok && d?.ok) setRemote(d);
-    } catch { /* no tunnel state */ }
+      if (current === remoteRequest.current && res.ok && d?.ok) setRemote(d);
+    } catch { if (current === remoteRequest.current) setError('Could not read HTTPS status.'); }
   }, [authHeaders]);
 
   const loadPresence = useCallback(async () => {
@@ -158,8 +164,8 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
     try {
       const previous = pairRef.current;
       if (cancelOld && previous?.pairingId) {
-        await cancelPairing(previous.pairingId);
-        if (previous.widgetPairingId) await cancelPairing(previous.widgetPairingId);
+        applyPair(null);
+        await Promise.all([cancelPairing(previous.pairingId), cancelPairing(previous.widgetPairingId)]);
       }
       const res = await fetchWithTimeout(`/api/olympus/mobile/pair?session=${encodeURIComponent(session)}`, { cache: 'no-store', headers: await authHeaders() });
       const d = await res.json();
@@ -177,6 +183,17 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => { void load('infinite', false); }, []);
 
+  useEffect(() => {
+    if (remoteBusy) return;
+    if (remote?.starting) {
+      const timer = setTimeout(() => void loadRemote(), 1200);
+      return () => clearTimeout(timer);
+    }
+    if (!busy && remote?.running && remote.url && !pair?.url?.startsWith(`${remote.url}/m#pair=`) && !error) {
+      void load(sessionMode, true);
+    }
+  }, [remote, remoteBusy, loadRemote, busy, pair, error, load, sessionMode]);
+
   const post = async (body: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
@@ -189,8 +206,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
       const d = await res.json();
       if (!res.ok || d?.ok === false) throw new Error(d?.error || `HTTP ${res.status}`);
       if (d?.restartRequired) setModeNote(d.note || 'Restart OLYMPUS to apply the new bind.');
-      if (body.action === 'rotate') {
-        setReveal(false);
+      if (body.action === 'rotate' || d.restartRequired) {
         await load(sessionMode, true);
       }
     } catch (e: any) {
@@ -201,6 +217,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   };
 
   const tunnelAction = async (action: 'start' | 'stop') => {
+    ++remoteRequest.current;
     setRemoteBusy(true);
     setError(null);
     try {
@@ -213,7 +230,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
       if (!res.ok || d?.ok === false) throw new Error(d?.error || `HTTP ${res.status}`);
       setRemote(d);
       // Rebuild the pair payload so the QR switches between HTTPS and LAN.
-      void load(sessionMode, true);
+      if (action === 'stop') void load(sessionMode, true);
     } catch (e: any) {
       setError(e?.message || 'tunnel failed');
     } finally { setRemoteBusy(false); }
@@ -255,7 +272,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
       });
       const d = await res.json();
       if (!res.ok || d?.ok === false) throw new Error(d?.error || `HTTP ${res.status}`);
-      await loadDevices();
+      await load(sessionMode, false);
     } catch (e: any) {
       setError(e?.message || 'device revocation failed');
     } finally { setDevicesBusy(false); }
@@ -269,8 +286,6 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
     } catch { /* clipboard denied */ }
   };
 
-  const token = pair?.token || '';
-  const masked = token ? `${token.slice(0, 6)}…${token.slice(-4)}` : '—';
   const ago = (iso?: string | null): string => {
     if (!iso) return '—';
     const at = Date.parse(iso);
@@ -284,8 +299,8 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
   const now = Date.now();
   const activeDevices = devices.filter((device) => device.revokedAt === null && (device.expiresAt == null || device.expiresAt > now));
 
-  return (
-    <div className="fixed inset-0 z-[420] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="OLYMPUS app pairing">
+  return createPortal(
+    <div style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties} className="fixed inset-0 z-[420] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="OLYMPUS app pairing">
       <div className="w-full max-w-md max-h-[94vh] overflow-y-auto rounded-2xl border border-olympus-gold/20 bg-olympus-panel shadow-2xl">
         <header className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 border-b border-olympus-gold/10 bg-olympus-panel">
           <Smartphone size={14} className="text-olympus-gold" />
@@ -457,15 +472,19 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
               <Wifi size={10} className={remote?.running ? 'text-olympus-green' : 'text-olympus-text-dim'} />
               <span className="text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">remote · internet</span>
               <span className={cn('ml-auto text-[8px] font-mono uppercase px-1.5 py-0.5 rounded-full', remote?.running ? 'bg-olympus-green/10 text-olympus-green' : 'bg-olympus-gold/10 text-olympus-text-dim')}>
-                {remote?.running ? 'online' : 'off'}
+                {remote?.running ? 'online' : remote?.starting ? 'starting…' : 'off'}
               </span>
             </div>
-            {remote?.running && remote.url ? (
+            {remote?.error && <p role="alert" className="text-xs text-olympus-red">{remote.error}</p>}
+            {remote?.starting ? (
+              <button disabled={remoteBusy} onClick={() => void tunnelAction('stop')} className="text-xs text-olympus-gold">Cancel HTTPS</button>
+            ) : remote?.running && remote.url ? (
               <>
                 <div className="flex items-center gap-1.5">
                   <code className="flex-1 min-w-0 truncate text-[9px] font-mono text-olympus-text">{remote.url}</code>
                   <button
-                    onClick={() => void copy(`${remote.url}/m#t=${encodeURIComponent(token)}`, 'remote')}
+                    disabled={busy || !pair?.url?.startsWith(`${remote.url}/m#pair=`)}
+                    onClick={() => pair?.url && void copy(pair.url, 'remote')}
                     className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-green/10 text-olympus-green"
                   >
                     <Copy size={9} /> {copied === 'remote' ? 'copied' : 'link'}
@@ -478,7 +497,7 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
             ) : (
               <>
                 <p className="text-[8px] font-mono text-olympus-text-dim leading-relaxed">
-                  A Cloudflare quick tunnel gives the phone an HTTPS link that works outside the house. The token still gates the prompts.
+                  A Cloudflare quick tunnel exposes this server to the internet. Only share the one-use link with your phone.
                 </p>
                 <button
                   onClick={() => void tunnelAction('start')}
@@ -495,19 +514,6 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
             <div className="flex items-center gap-1.5">
               <ShieldCheck size={10} className="text-olympus-green" />
               <span className="text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">session token</span>
-              <button onClick={() => setReveal((v) => !v)} className="ml-auto text-[9px] font-mono text-olympus-text-dim hover:text-olympus-text">
-                {reveal ? 'hide' : 'reveal'}
-              </button>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <code className="flex-1 min-w-0 truncate text-[9px] font-mono text-olympus-text">{reveal ? token : masked}</code>
-              <button
-                onClick={() => token && void copy(token, 'token')}
-                disabled={!token}
-                className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-olympus-gold/10 text-olympus-gold disabled:opacity-40"
-              >
-                <Copy size={9} /> {copied === 'token' ? 'copied' : 'copy'}
-              </button>
               <button
                 onClick={() => void post({ action: 'rotate' })}
                 disabled={busy}
@@ -547,6 +553,6 @@ export default function MobilePairDialog({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>
+    </div>, document.body
   );
 }

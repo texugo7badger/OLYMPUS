@@ -67,7 +67,9 @@ const android = readJson('public/android.json');
 const tag = `v${version}`;
 const patchOk = String(patch.current) === version && Array.isArray(patch.releases) && patch.releases[0]?.version === version;
 const releasesOk = String(releases.latest) === version && releases.releases?.[0]?.version === version && releases.releases?.[0]?.tag === tag && String(releases.releases?.[0]?.url || '').includes(`/download/${tag}/`);
-const stableOk = String(stable.version) === version && stable.tag === tag && stable.stable === true && stable.tests?.fail === 0;
+import { stableVersion } from './lib/stable-version.mjs';
+const expected = stableVersion(version);
+const stableOk = String(stable.version) === expected && stable.tag === `v${expected}` && stable.stable === true && stable.tests?.fail === 0;
 const androidOk = String(android.version) === version && android.tag === tag && android.asset === `OLYMPUS-${version}-android.apk` && String(android.url || '').includes(`/download/${tag}/`) && /^[a-f0-9]{64}$/.test(android.sha256 || '');
 check('F5: public manifests (patch-notes, releases, stable, android) name the current version',
   patchOk && releasesOk && stableOk && androidOk,

@@ -90,10 +90,10 @@ const nextVersions = (() => {
     }
     if (end < 0) return '';
     const data = JSON.parse(guideHtml.slice(open, end + 1));
-    const order = ['v0.1.68', 'v0.1.69', 'v0.1.70', 'v0.1.71', 'v0.1.72', 'v0.1.73', 'v0.1.74', 'v0.1.75', 'v0.1.76', 'v0.1.80', 'v0.1.85', 'v0.1.88', 'v0.1.90', 'v0.1.95', 'v0.1.99', 'v0.2.0', 'v0.2.1', 'v0.2.2', 'v0.2.3', 'v0.2.4', 'v0.2.5', 'v0.3.0'];
+    const compare = (a, b) => a.localeCompare(b, 'en', { numeric: true });
     const rows = (Array.isArray(data.road) ? data.road : [])
-      .filter((r) => Array.isArray(r) && r[0] && (r[5] === 'planned' || r[5] === 'candidate') && order.includes(r[0]))
-      .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+      .filter((r) => Array.isArray(r) && /^v\d+\.\d+\.\d+$/.test(r[0]) && ['planned', 'candidate'].includes(r[5]) && compare(r[0], data.ver.a) > 0)
+      .sort((a, b) => compare(a[0], b[0]))
       .slice(0, 8);
     return rows.map((r) => `<li><b>${esc(r[0])}</b> — ${esc(r[2])}</li>`).join('');
   } catch { return ''; }

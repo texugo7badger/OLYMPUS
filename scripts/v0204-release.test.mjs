@@ -57,12 +57,13 @@ check('V5: living guide DTA/road map carry v0.2.4 measured, v0.2.3 measured and 
   && dta.v024?.privacy_audit?.tracked_secrets === 0 && dta.v024?.landing?.setup_screens_per_theme === 6
   && row('v0.2.4')?.[5] === 'measured' && row('v0.2.3')?.[5] === 'measured' && row('v0.3.0')?.[5] === 'planned');
 
+import { stableVersion } from './lib/stable-version.mjs';
 const stable = JSON.parse(read('public/stable.json'));
 const releases = JSON.parse(read('public/releases.json'));
 const android = JSON.parse(read('public/android.json'));
 const patch = JSON.parse(read('public/patch-notes.json'));
 check('V6: stable/releases/android/patch-notes name v0.2.4',
-  stable.version === ver && stable.tag === `v${ver}` && stable.tests?.fail === 0
+  stable.version === stableVersion(ver) && stable.tag === `v${stable.version}` && stable.tests?.fail === 0
   && releases.latest === ver && releases.releases?.[0]?.version === ver && releases.releases[0].tag === `v${ver}`
   && android.version === ver && android.tag === `v${ver}` && android.asset === `OLYMPUS-${ver}-android.apk`
   && patch.current === ver && patch.releases?.[0]?.version === ver);

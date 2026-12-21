@@ -1,14 +1,14 @@
 {
-  "version": "0.2.5",
-  "tag": "v0.2.5",
+  "version": "0.2.6",
+  "tag": "v0.2.6",
   "date": "2026-12-21",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.2.5-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.5/OLYMPUS-0.2.5-android.apk",
-  "size": 49779,
-  "sha256": "13532c429745a4d9aa475e7f1e1237267c02ce70bf72f829704782b98c238d9a",
+  "asset": "OLYMPUS-0.2.6-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.6/OLYMPUS-0.2.6-android.apk",
+  "size": 57971,
+  "sha256": "c53f288c8ca47a7efa0d5befec48de44204e9b031b9e2b929ce06b3d27457917",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "APK 0.2.5 built and verified with apksigner/aapt2 (v2/v3, versionCode 205 derived from VERSION); modern minimalist OLYMPUS icon on a full-bleed midnight tile (no white border, Android 8+ adaptive icon) + splash; theme-aware setup in 9 languages; QR camera, clipboard paste, HTTP(S) pairing, infinite/timed sessions and device management; physical-device pairing pending"
+  "deviceTest": "APK 0.2.6 verified with apksigner/aapt2 (v2/v3, versionCode 206); orbital adaptive icon, theme-aware setup and HTTPS microphone permission. Physical pairing, voice and installation pending."
 }

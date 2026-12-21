@@ -40,10 +40,11 @@ check('R5: CHANGELOG has entries for v0.1.61..v0.1.67',
   ['0.1.61', '0.1.62', '0.1.63', '0.1.64', '0.1.65', '0.1.66', '0.1.67'].every((v) => changelog.includes(`## [v${v}]`)));
 const patch = JSON.parse(read('public/patch-notes.json'));
 const releases = JSON.parse(read('public/releases.json'));
+import { stableVersion } from './lib/stable-version.mjs';
 const stable = JSON.parse(read('public/stable.json'));
 const android = JSON.parse(read('public/android.json'));
 check('R6: public manifests all name 0.1.67',
-  patch.current === version && releases.latest === version && stable.version === version && android.version === version
+  patch.current === version && releases.latest === version && stable.version === stableVersion(version) && android.version === version
   && stable.tests?.fail === 0);
 check('R7: READMEs, landing and screen manifest carry the current version',
   read('README.md').includes(`OLYMPUS v${version}`) && read('README.ko.md').includes(`OLYMPUS v${version}`)

@@ -317,16 +317,16 @@ export interface ThemePayload extends ThemeState {
 }
 
 /**
- * The themed favicon — the v0.2.5 modern minimalist mark in the active
- * palette (one thin ring, the flat peak and one orbital dot), matching the
- * status bar, the mobile app icon and the system icon.
+ * The themed favicon — the ORIGINAL mark in the active palette (two rings,
+ * the peak, the eight gods in orbit, Callimachus above and Atlas at the
+ * base), matching the status bar and the system icon.
  */
 export function themedFaviconSvg(state: ThemeState): string {
   const c = resolvePalette(state);
-  // The canonical minimalist mark: one ring, the peak and one orbital dot.
+  // The canonical flat mark: the peak, two rings and three orbital dots.
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${c.bg}"/>`
-    + `<circle cx="32" cy="32" r="27" fill="none" stroke="${c.gold}" stroke-width="1.25" opacity=".38"/>`
-    + `<path d="M32 12 L52 52 L40.5 52 L32 32 L23.5 52 L12 52 Z" fill="${c.gold}"/>`
-    + `<circle cx="32" cy="8" r="1.75" fill="${c.purple}"/>`
+    + `<g fill="none" stroke="${c.gold}"><ellipse cx="32" cy="32" rx="28" ry="11" stroke-width="1.5" opacity=".7" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="11" stroke="${c.cyan}" stroke-width="1.3" opacity=".58" transform="rotate(38 32 32)"/><circle cx="32" cy="32" r="18.75" stroke-width=".7" opacity=".35"/></g>`
+    + `<path d="M32 18.75 L44 45.25 L37.5 45.25 L32 34.75 L26.5 45.25 L20 45.25 Z" fill="${c.gold}"/>`
+    + `<circle cx="32" cy="14" r="1.5" fill="${c.purple}"/><circle cx="56" cy="26.25" r="1.5" fill="${c.cyan}"/><circle cx="8" cy="41.25" r="1.5" fill="${c.green}"/>`
     + `</svg>`;
 }

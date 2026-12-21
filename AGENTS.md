@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.5 — companion pairing fix + minimalist theme-aware icon + dynamic browser/live-preview power: Host-header origin on LAN binds, bounded companion requests, the new ring + peak + dot mark across desktop/mobile/landing/mission favicons, and a user-configurable Dynamic (on-screen only, frees hidden guests) vs All-live policy with Electron guest throttling for 60 FPS.**
+> **v0.2.6 — Apollo Global project execution, Companion recovery and the original theme-aware crossed orbits.**
 
 ## The pantheon
 
@@ -29,7 +29,7 @@ Apollo is the only god who talks to the user; the other 9 are invoked by Apollo 
 - **Repo minimalism.** The root keeps only the gate docs: README (+8 localized), CHANGELOG, ROADMAP, CONTRIBUTING, SECURITY, AGENTS, CREDITS, CLA. Everything explanatory lives in the living guide.
 - **Kernel frozen.** `walker.ts`, deterministic gates, budget/quota policy and `cost-caps.ts` change only when the version explicitly says so. No automatic BURN or PAYG.
 - **Visible modes:** ECO (default), BALANCED, BURN. BURN is explicit, session-scoped, capped and kill-switchable. Clean install ships 10 gods · 61 demigods · 0 MCP · 0 skills; tools and skills are lazy opt-in.
-- **One brand mark:** `public/logo.svg` (modern minimalist: one thin ring, the flat peak and a single orbital dot on a full-bleed midnight tile — no transparent border, no white frame). Palette: `#080B12` bg, `#0D1322` panel, `#1D2740` line, `#D4A574` gold, `#E9CDA6` gold-soft, `#DDE2E9` text, `#9BA4B5` dim.
+- **One brand mark:** `public/logo.svg` (two crossed orbit rings, the flat peak and three orbital dots on a full-bleed midnight tile — no transparent border, no white frame). Palette: `#080B12` bg, `#0D1322` panel, `#1D2740` line, `#D4A574` gold, `#E9CDA6` gold-soft, `#DDE2E9` text, `#9BA4B5` dim.
 - **Issue taxonomy:** title `type(scope): title`; one type label + matching area labels at creation; closing comments link commit + test evidence.
 - **60 FPS golden rule:** animate transform/opacity only; no `backdrop-blur` on large surfaces; branded loader; stable mode stays usable.
 - **Assets move with the release:** README screen, `public/header.svg`, diagrams and manifests are version-stamped (`npm run shots`, `npm run docs:regen`, `npm run docs:check`, `npm run f0:check`).

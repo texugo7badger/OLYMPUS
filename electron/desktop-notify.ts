@@ -135,9 +135,8 @@ export interface ThemeMarkColors {
 }
 
 /**
- * v0.2.5 — the modern minimalist OLYMPUS mark as a PNG, in the active
- * palette. Geometry mirrors public/logo.svg: a midnight disc, one thin ring,
- * the flat peak and one orbital dot. Rendered 4x supersampled then
+ * Geometry mirrors public/logo.svg: two crossed orbits, a flat peak
+ * and three dots on the theme background. Rendered 4x supersampled then
  * box-filtered so the 16px tray still reads and the 256px window/dock icon
  * stays crisp. No SVG rasterizer, no dependency.
  */
@@ -150,14 +149,22 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
   const P = (v: number) => v * S;
   const cx = P(0.5);
   const cy = P(0.5);
-  const ringR = P(0.421875);
-  const ringHalf = P(0.009765625);
-  const dotR = P(0.02734375);
-  const dotY = P(0.125);
+  const [cr, cg, cb] = hexToRgb(colors.cyan ?? colors.accent);
+  const [gr, gg, gb] = hexToRgb(colors.green ?? colors.accent);
+  const half = Math.max(1.5, S * 3 / 512);
+  function orbit(angle: number) {
+    const a = angle * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const rx = S * 224 / 512, ry = S * 86 / 512;
+    return (x: number, y: number) => {
+      const u = (x * cos + y * sin) / rx, v = (y * cos - x * sin) / ry;
+      const error = u * u + v * v - 1;
+      return error * error <= 4 * half * half * (u * u / (rx * rx) + v * v / (ry * ry));
+    };
+  }
+  const ringA = orbit(-24), ringB = orbit(38);
   const peak: Array<[number, number]> = ([
-    [0.5, 0.1875], [0.8125, 0.8125], [0.6328125, 0.8125],
-    [0.5, 0.5], [0.3671875, 0.8125], [0.1875, 0.8125],
-  ] as Array<[number, number]>).map(([x, y]) => [P(x), P(y)] as [number, number]);
+    [256, 150], [352, 362], [300, 362], [256, 278], [212, 362], [160, 362],
+  ] as Array<[number, number]>).map(([x, y]) => [P(x / 512), P(y / 512)] as [number, number]);
   function inPeak(x: number, y: number): boolean {
     let inside = false;
     for (let i = 0, j = peak.length - 1; i < peak.length; j = i, i += 1) {
@@ -183,9 +190,13 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
       const d = Math.hypot(x - cx, y - cy);
       // Full-bleed opaque tile: no transparent corners / white launcher frame.
       blend(i, br, bgc, bb, 1);
-      if (Math.abs(d - ringR) <= ringHalf) blend(i, ar, ag, ab, 0.38);
+      if (Math.abs(d - P(150 / 512)) <= half * .45) blend(i, ar, ag, ab, .28);
+      if (ringA(x - cx, y - cy)) blend(i, ar, ag, ab, .62);
+      if (ringB(x - cx, y - cy)) blend(i, cr, cg, cb, .48);
       if (inPeak(x, y)) blend(i, ar, ag, ab, 1);
-      if (Math.hypot(x - cx, y - dotY) <= dotR) blend(i, pr, pg, pb, 1);
+      if ((x - cx) ** 2 + (y - P(112 / 512)) ** 2 <= P(9 / 512) ** 2) blend(i, pr, pg, pb, 1);
+      if ((x - P(448 / 512)) ** 2 + (y - P(210 / 512)) ** 2 <= P(10 / 512) ** 2) blend(i, cr, cg, cb, 1);
+      if ((x - P(64 / 512)) ** 2 + (y - P(330 / 512)) ** 2 <= P(9 / 512) ** 2) blend(i, gr, gg, gb, 1);
     }
   }
   const out = Buffer.alloc(size * size * 4);
@@ -221,12 +232,7 @@ function originalMarkPng(colors: ThemeMarkColors, size: number): Buffer {
  * rasterizer. 256px by default; the taskbar downsamples cleanly.
  */
 export function themeMarkPng(colors: ThemeMarkColors, size = 256, iconId = 'classic'): Buffer {
-  // v0.2.5 — the system icon (window, taskbar, tray, Linux dock, hicolor)
-  // carries the canonical minimalist mark: one thin ring, the solid peak and
-  // a single orbital dot on a full-bleed midnight tile. The alternative icon
-  // families still render for callers that explicitly request one, but the
-  // classic mark is the true OLYMPUS icon everywhere.
-  if (iconId === 'classic' || iconId === 'peak') return originalMarkPng(colors, size);
+  if (iconId === 'classic' || iconId === 'orbit') return originalMarkPng(colors, size);
   const [ar, ag, ab] = hexToRgb(colors.accent);
   const [pr, pg, pb] = hexToRgb(colors.purple);
   const [br, bgc, bb] = hexToRgb(colors.bg);

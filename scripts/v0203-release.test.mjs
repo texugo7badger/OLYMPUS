@@ -43,10 +43,11 @@ const android = JSON.parse(read('public/android.json'));
 check('R5: Android manifest + APK artifact match the release version',
   android.version === ver && android.asset === `OLYMPUS-${ver}-android.apk` && android.sha256.length === 64
   && fs.existsSync(path.join(ROOT, 'dist', `olympus-${ver}-android.apk`)));
+import { stableVersion } from './lib/stable-version.mjs';
 const stable = JSON.parse(read('public/stable.json'));
 const releases = JSON.parse(read('public/releases.json'));
 check('R6: stable/releases JSON name the current version and patch notes carry it',
-  stable.version === ver && releases.latest === ver && releases.releases[0].version === ver
+  stable.version === stableVersion(ver) && releases.latest === ver && releases.releases[0].version === ver
   && JSON.parse(read('public/patch-notes.json')).current === ver);
 check('R7: global orchestration + self-dev branch policy are documented in the guide data',
   /"v0?2?2?"/.test(guide) && JSON.stringify(dta).includes('v0.2.2') && read('src/lib/release-020.ts').includes("SELF_DEV_BRANCH_PREFIX = 'olympus/self-dev-'")

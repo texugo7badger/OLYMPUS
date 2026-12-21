@@ -1,4 +1,4 @@
-# OLYMPUS Android companion (v0.2.5)
+# OLYMPUS Android companion (v0.2.6)
 
 A minimal, dependency-free WebView wrapper (`ai.olympus.mobile`) around the
 user's own OLYMPUS host (`/m`). No Gradle, no AndroidX: the release APK is
@@ -73,7 +73,8 @@ Environment overrides: `OLYMPUS_ANDROID_SDK`, `JAVAC`,
   → verified with APK Signature Scheme v2/v3, signer `CN=OLYMPUS Mobile`.
 - `aapt2 dump badging` → package `ai.olympus.mobile`, minSdk 26, targetSdk 34,
   versionName `<VERSION>`, permissions `android.permission.INTERNET` and
-  `android.permission.CAMERA` (camera QR scan).
+  `android.permission.CAMERA` (camera QR scan) and `android.permission.RECORD_AUDIO`
+  (requested on demand for the paired HTTPS companion origin).
 - `aapt2 dump xmltree --file AndroidManifest.xml` → `allowBackup=false`,
   `usesCleartextTraffic=true` (HTTPS optional for direct LAN/VPS; tunnel stays HTTPS).
 
@@ -82,7 +83,7 @@ Environment overrides: `OLYMPUS_ANDROID_SDK`, `JAVAC`,
 `android/assets/setup.html` is the pairing surface shown when no credential is
 stored. On launch it first shows the centered spinning OLYMPUS mark with no
 text except the version (the initial APK screen), then reveals the pairing
-screen. The mark is the v0.2.5 modern minimalist icon (ring + peak + dot) and the pairing screen is localized in 9 languages (en, pt-BR, es, fr, de,
+screen. The mark uses two crossed orbits, a peak and three dots. The pairing screen is localized in 9 languages (en, pt-BR, es, fr, de,
 ja, zh, ar — RTL for Arabic — and ko), persists the language/theme in
 `localStorage`, follows the selected landing theme palette (olympus, vampire,
 celestial, paper, bloom, mint) via `?theme=…&mode=…` or its own theme toggle,

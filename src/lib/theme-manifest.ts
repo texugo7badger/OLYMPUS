@@ -49,7 +49,7 @@ export function themeVersion(state: ThemeState = readThemeState()): string {
   const palette = resolvePalette(state);
   return crypto
     .createHash('sha256')
-    .update(JSON.stringify({ state, palette }))
+    .update(JSON.stringify({ mark: 'crossed-orbits-v6', state, palette }))
     .digest('hex')
     .slice(0, 10);
 }

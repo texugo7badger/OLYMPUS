@@ -23,19 +23,20 @@ function check(name, ok, detail = '') {
 }
 
 const sha = 'a'.repeat(64);
+const v = read('VERSION').trim();
 const release = {
-  version: '0.2.0', tag: 'v0.2.0',
+  version: v, tag: `v${v}`,
   assets: [
-    { name: 'OLYMPUS-0.2.0-linux-x86_64.AppImage', sha256: sha },
+    { name: `OLYMPUS-${v}-linux-x86_64.AppImage`, sha256: sha },
     { name: 'latest-linux.yml' },
-    { name: 'OLYMPUS-0.2.0-android.apk', sha256: sha },
-    { name: 'SHA256SUMS-v0.2.0.txt' },
+    { name: `OLYMPUS-${v}-android.apk`, sha256: sha },
+    { name: `SHA256SUMS-v${v}.txt` },
   ],
-  docs: { version: '0.2.0', readmes: 9, guide: true },
+  docs: { version: v, readmes: 9, guide: true },
   builds: ['A', 'B', 'C', 'D'],
 };
-check('R1: target version is 0.2.0 and config pins schema, fallback matrix and self-dev policy',
-  TARGET_VERSION === '0.2.0' && RELEASE_020_SCHEMA === 'olympus.release-020/1'
+check('R1: target follows VERSION and config pins schema, fallback matrix and self-dev policy',
+  TARGET_VERSION === v && RELEASE_020_SCHEMA === 'olympus.release-020/1'
   && release020Config().fallbackMatrix.length === 4 && release020Config().selfDev.branchPrefix === 'olympus/self-dev-'
   && release020Config().selfDev.directMainPush === false && Object.keys(release020Config().rules).length === 3);
 check('R2: complete release (AppImage + latest-linux.yml + APK + SHA256SUMS + docs + builds A–D) verifies',

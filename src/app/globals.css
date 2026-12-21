@@ -533,7 +533,13 @@
 
 /* v0.2.4 — AnimatedMark: the existing orbit SVG rings spin visibly (theme-aware). */
 @keyframes olympus-ring-a { 0% { transform: rotate(-24deg); } 100% { transform: rotate(336deg); } }
-@keyframes olympus-ring-b { 0% { transform: rotate(38deg); } 100% { transform: rotate(398deg); } }
+@keyframes olympus-ring-b {
+  0% { transform: rotate(38deg) rotateX(0deg); }
+  25% { transform: rotate(128deg) rotateX(55deg); }
+  50% { transform: rotate(218deg) rotateX(0deg); }
+  75% { transform: rotate(308deg) rotateX(-55deg); }
+  100% { transform: rotate(398deg) rotateX(0deg); }
+}
 .oly-ring-a { transform-box: fill-box; transform-origin: center; animation: olympus-ring-a 16s linear infinite; }
 .oly-ring-b { transform-box: fill-box; transform-origin: center; animation: olympus-ring-b 24s linear infinite reverse; }
 .oly-dot-a { animation: olympus-logo-breathe 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }

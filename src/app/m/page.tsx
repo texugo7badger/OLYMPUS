@@ -90,6 +90,7 @@ type GlobalProject = {
   brief?: { status?: string; completed?: number; total?: number; parked?: string | null; updatedAt?: string } | null;
 };
 type GlobalMessage = {
+  status?: string;
   role: 'user' | 'apollo';
   text: string;
   ts?: string;
@@ -679,11 +680,15 @@ export default function MobileCompanion() {
   const sendGlobal = useCallback(async (text: string) => {
     const prompt = text.trim();
     if (!prompt || globalBusy || !token) return;
+    if (globalSelected.length > 1 && !window.confirm(`${language === 'pt-BR' ? 'Enviar o texto completo a' : 'Send the full text to'} ${globalSelected.join(', ')}?`)) {
+      setComposerText(prompt);
+      return;
+    }
     setGlobalBusy(true);
     setGlobalError(null);
     try {
       const r = await fetch('/api/olympus/global/chat', {
-        method: 'POST', headers,
+        method: 'POST', headers: { ...headers, 'x-olympus-language': language },
         body: JSON.stringify({ action: 'prompt', text: prompt, projects: globalSelected }),
       });
       const d = await r.json().catch(() => ({}));
@@ -704,13 +709,15 @@ export default function MobileCompanion() {
       void loadGlobal();
       void load();
     } catch (e: any) {
+      setComposerText(prev => prev || prompt);
       setGlobalError(e?.message || 'Apollo Global could not route the prompt');
     } finally { setGlobalBusy(false); }
   }, [globalBusy, token, headers, globalSelected, language, onLevel, pushLog, loadGlobal, load]);
 
   const clearGlobal = useCallback(async () => {
     try {
-      await fetch('/api/olympus/global/chat', { method: 'POST', headers, body: JSON.stringify({ action: 'clear' }) });
+      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers, body: JSON.stringify({ action: 'clear' }) });
+      if (!r.ok) { setGlobalError((await r.json()).error); return; }
       setGlobalMessages([]);
     } catch { /* keep the local list */ }
   }, [headers]);
@@ -1170,7 +1177,8 @@ export default function MobileCompanion() {
                           ? 'rounded-br-md border border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text'
                           : 'rounded-bl-md border border-olympus-gold/10 bg-olympus-panel/60 text-olympus-text',
                       )}>
-                        {m.text}
+                        {m.status && <div className="text-[10px] text-olympus-gold">{m.status}</div>}
+                        {m.role === 'user' && m.text.length > 1800 ? <details><summary>{m.text.slice(0, 150)}…</summary>{m.text}</details> : m.text}
                         {Array.isArray(m.queued) && m.queued.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-1">
                             {m.queued.map((slug) => <span key={slug} className="rounded-full border border-olympus-cyan/25 bg-olympus-cyan/5 px-1.5 py-0.5 text-[8px] font-mono text-olympus-cyan">{slug}</span>)}

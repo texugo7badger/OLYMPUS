@@ -27,7 +27,8 @@ import {
 } from '@/lib/mobile-pairing';
 import { createMobileDeviceStore } from '@/lib/mobile-device-store';
 import { parseMobileSessionMode, type MobileSessionMode } from '@/lib/mobile-device-pairing';
-import { tunnelStatus } from '@/lib/mobile-tunnel';
+import { tunnelStatus, stopTunnel } from '@/lib/mobile-tunnel';
+import { lanAddresses, resolvePort } from '@/lib/mobile-pairing';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
 export const runtime = 'nodejs';
@@ -46,7 +47,14 @@ function tunnelOrigin(): string | null {
 }
 
 function pairingOrigin(req: NextRequest): string | null {
-  return tunnelOrigin() || resolveMobileRequestOrigin(req, getNetworkMode());
+  const mode = getNetworkMode();
+  if (mode === 'local') return null;
+  const remote = tunnelOrigin();
+  if (remote) return remote;
+  const origin = resolveMobileRequestOrigin(req, mode);
+  if (mode !== 'lan' || !origin || !/^http:\/\/(localhost|127\.[\d.]+|0\.0\.0\.0|\[::1\])(:|$)/.test(origin)) return origin;
+  const address = lanAddresses()[0];
+  return address ? `http://${address}:${resolvePort(req.headers.get('host'))}` : null;
 }
 
 async function buildSecurePairing(
@@ -106,12 +114,14 @@ export async function GET(req: NextRequest) {
         { status: 400, headers: NO_CACHE_HEADERS },
       );
     }
-    const payload = await buildPairPayload({ hostHeader: req.headers.get('host') });
+    const payload = await buildPairPayload({ hostHeader: req.headers.get('host'), includeQr: false });
+    const { token: _token, url: _url, qr: _qr, widgetUrl: _widgetUrl, widgetQr: _widgetQr, ...legacySafe } = payload;
     const securePairing = await buildSecurePairing(req, session);
     if (!securePairing) {
       return NextResponse.json({
         ok: true,
-        ...payload,
+        ...legacySafe,
+        note: payload.mode === 'local' ? payload.note : 'No usable pairing origin. Check LAN or start HTTPS and try again.',
         sessionMode: session.mode,
         sessionTtlMs: session.ttlMs,
         sessionLabel: session.ttlMs === null ? 'Infinite' : session.mode,
@@ -120,7 +130,6 @@ export async function GET(req: NextRequest) {
     // Secure pairing is primary: the QR carries only a one-use code in the
     // fragment, never the desktop session token. The legacy token-bearing
     // URL/QR/token fields are stripped from this response entirely.
-    const { token: _token, url: _url, qr: _qr, widgetUrl: _widgetUrl, widgetQr: _widgetQr, ...legacySafe } = payload;
     return NextResponse.json({
       ok: true,
       ...legacySafe,
@@ -149,9 +158,9 @@ export async function POST(req: NextRequest) {
       fs.mkdirSync(olympusHome(), { recursive: true });
       const crypto = await import('node:crypto');
       const token = crypto.randomBytes(32).toString('base64url');
+      createMobileDeviceStore(olympusHome()).revokeAllDevices(Date.now());
       fs.writeFileSync(tokenPath(), `${token}\n`, { mode: 0o600 });
-      const payload = await buildPairPayload({ hostHeader: req.headers.get('host') });
-      return NextResponse.json({ ok: true, rotated: true, ...payload }, { headers: NO_CACHE_HEADERS });
+      return NextResponse.json({ ok: true, rotated: true }, { headers: NO_CACHE_HEADERS });
     }
     if (body?.action === 'set-mode') {
       const mode = String(body.mode || '') as NetworkMode;
@@ -159,6 +168,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: false, error: 'mode must be local | lan | tunnel' }, { status: 400, headers: NO_CACHE_HEADERS });
       }
       ensureSessionToken();
+      if (mode === 'local') stopTunnel();
       writeNetworkMode(mode);
       const current = readNetworkMode();
       return NextResponse.json({

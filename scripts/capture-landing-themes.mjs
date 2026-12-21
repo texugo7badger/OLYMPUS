@@ -135,6 +135,7 @@ async function shot(themeId, name) {
   const file = path.join(dir, `${name}.png`);
   const res = await send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(file, Buffer.from(res.data, 'base64'));
+  if (themeId === 'olympus') fs.copyFileSync(file, path.join(ROOT, 'landing/screens', `${name}.png`));
   shotCount += 1;
   console.log(`  ${themeId}/${name}.png`);
 }
@@ -156,10 +157,17 @@ async function bootClean(theme) {
   await waitFor(`document.querySelector('[data-dock]')`, 20000);
   await waitFor(`!document.querySelector('[aria-label="OLYMPUS is loading"]')`, 20000);
   await waitFor(`document.documentElement.getAttribute('data-theme') === ${JSON.stringify(theme.preset)}`, 15000);
-  await sleep(600);
-  // Close any first-run / patch overlay that could cover the stage.
-  await ev(`(()=>{const w=document.querySelector('[data-onboarding-wizard]'); if(w){const b=w.querySelector('button[aria-label]'); if(b) b.click();} const p=document.querySelector('[aria-label="Close patch notes"]'); if(p) p.click(); return true;})()`);
-  await sleep(300);
+  // The update wizard fetches onboarding + patch notes asynchronously, so a
+  // single early click can miss it and leave the modal over every capture.
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    await sleep(400);
+    const acted = await ev(`(()=>{let acted=false; const click=(el)=>{if(el){try{el.click();acted=true}catch{}}};
+      const w=document.querySelector('[data-onboarding-wizard]'); if(w) click(w.querySelector('button[aria-label]'));
+      const p=document.querySelector('[aria-label="OLYMPUS patch notes and updates"]'); if(p) click(p.querySelector('[data-slot="dialog-close"]')||p.querySelector('button[aria-label]'));
+      return acted;})()`);
+    if (!acted && attempt >= 3 && await ev(`!document.querySelector('[data-onboarding-wizard]')`)) break;
+  }
+  await waitFor(`!document.querySelector('[data-onboarding-wizard]')`, 5000);
 }
 
 async function clickDock(surface) {
@@ -209,7 +217,10 @@ async function captureTheme(theme) {
     return;
   }
   // 1 · Apollo hero (empty clean install)
-  await waitFor(`document.querySelector('[data-apollo-empty]') || document.querySelector('[data-terminal-box]')`, 12000);
+  await clickDock('apollo');
+  if (!await waitFor(`document.querySelector('[data-apollo-empty]') && document.body.innerText.includes('v${VERSION}')`, 12000)) {
+    throw new Error('Apollo or release version missing from capture');
+  }
   await sleep(1200);
   await shot(theme.id, 'hero-apollo');
 
@@ -263,8 +274,8 @@ async function captureTheme(theme) {
     await click(`[data-more-pane="${pane}"]`);
     if (waitExpr) await waitFor(waitExpr, 12000);
     await sleep(900);
-    if (after) await after();
     await shot(theme.id, name);
+    if (after) await after();
   };
   await secondary('strategy', 'strategy', `document.querySelector('[data-llm-strategy-page]')`);
   await secondary('skills', 'skills', `document.querySelector('[data-skills-demigods-pane]')`, async () => {

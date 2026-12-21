@@ -215,7 +215,8 @@ check('D-17', 'the root doc set is the 16-doc minimum', extraDocs.length === 0, 
 
 let stable = {};
 try { stable = JSON.parse(read('public/stable.json') || '{}'); } catch { stable = {}; }
-check('D-18', 'public/stable.json names VERSION', stable.version === version, `stable.json=${stable.version || 'missing'} VERSION=${version}`);
+import { stableVersion } from './lib/stable-version.mjs';
+check('D-18', 'public/stable.json names the expected stable version', stable.version === (process.argv.includes('--root') ? version : stableVersion(version)), `stable.json=${stable.version || 'missing'} VERSION=${version}`);
 
 const requiredKeys = ['ver', 'road', 'bench', 'det', 'policy', 'crypto', 'pages'];
 const missingKeys = requiredKeys.filter((k) => guide?.data?.[k] === undefined);

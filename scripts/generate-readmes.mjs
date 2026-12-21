@@ -41,7 +41,7 @@ const STABLE_TESTS = (() => {
   return { pass: 89, fail: 0, skip: 0, suites: 89 };
 })();
 
-const LATEST = `v0.2.5 — Companion pairing fix (LAN Host origin + bounded requests), modern minimalist theme-aware OLYMPUS icon + favicons, and dynamic/all-live browser & live-preview power for 60 FPS`;
+const LATEST = `v${VERSION} — ${JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'patch-notes.json'), 'utf8')).releases[0].title}`;
 
 const T = {
   en: {

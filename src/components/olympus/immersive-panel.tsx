@@ -199,7 +199,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
     setGlobalChat((prev) => [...prev, { role: 'user' as const, text: prompt }].slice(-12));
     setGlobalBusy(true);
     try {
-      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prompt', text: prompt }) });
+      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-olympus-language': language }, body: JSON.stringify({ action: 'prompt', text: prompt }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || 'HTTP ' + r.status);
       const reply = String(d.reply || 'Apollo Global could not route that intent.');
@@ -207,7 +207,8 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
       if (d.opened) { setGlobalActiveSlug(d.opened); await setActiveProjectBySlug(d.opened); }
       if (voice) void speakAs(reply, 'apollo', language, setSpeaking, onVoiceLevel);
     } catch (e: any) {
-      setGlobalChat((prev) => [...prev, { role: 'apollo' as const, text: e?.message || 'Apollo Global could not reach the projects.' }].slice(-12));
+      setChatInput(prompt);
+      toast.error(e?.message || 'Apollo Global could not reach the projects.');
     } finally { setGlobalBusy(false); }
   }, [globalBusy, setActiveProjectBySlug, voice, language, onVoiceLevel]);
 
@@ -391,7 +392,7 @@ export default function ImmersivePanel({ onClose }: { onClose: () => void }) {
           setGlobalProjects(Array.isArray(d.projects) ? d.projects : []);
           setGlobalActiveSlug(d.activeSlug ?? null);
           if (Array.isArray(d.messages) && d.messages.length) {
-            setGlobalChat((prev) => prev.length ? prev : d.messages.slice(-8).map((m: any) => ({ role: m.role === 'user' ? 'user' as const : 'apollo' as const, text: String(m.text || ''), queued: m.queued })));
+            setGlobalChat(d.messages.slice(-8).map((m: any) => ({ role: m.role === 'user' ? 'user' as const : 'apollo' as const, text: String(m.text || ''), queued: m.queued })));
           }
         }
       } catch { /* offline */ }

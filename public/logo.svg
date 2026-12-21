@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- OLYMPUS canonical mark (v0.2.5) — the modern minimalist icon:
-     one thin ring, the solid peak and a single orbital dot on a full-bleed
-     midnight tile (no transparent border, so launchers and favicons never
-     show a white frame). No gradient, no glow, no extra dots. -->
+<!-- OLYMPUS canonical mark — flat gold peak, two crossed rings, three orbital dots.
+     One source for the landing, the mission, the Electron window, tray, dock and
+     the packaged AppImage icons. No gradient, no glow. -->
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OLYMPUS">
   <rect width="512" height="512" fill="#080B12"/>
-  <circle cx="256" cy="256" r="216" fill="none" stroke="#D4A574" stroke-width="10" opacity=".38"/>
-  <path d="M256 96 L416 416 L324 416 L256 256 L188 416 L96 416 Z" fill="#D4A574"/>
-  <circle cx="256" cy="64" r="14" fill="#9B7BAE"/>
+  <g fill="none" stroke="#D4A574">
+    <ellipse cx="256" cy="256" rx="224" ry="86" stroke-width="6" opacity=".62" transform="rotate(-24 256 256)"/>
+    <ellipse cx="256" cy="256" rx="224" ry="86" stroke="#6BAEB5" stroke-width="5" opacity=".48" transform="rotate(38 256 256)"/>
+    <circle cx="256" cy="256" r="150" stroke-width="2.2" opacity=".22"/>
+  </g>
+  <path d="M256 150 L352 362 L300 362 L256 278 L212 362 L160 362 Z" fill="#D4A574"/>
+  <circle cx="256" cy="112" r="9" fill="#9B7BAE"/>
+  <circle cx="448" cy="210" r="10" fill="#6BAEB5"/>
+  <circle cx="64" cy="330" r="9" fill="#7BAE8E"/>
   <title>OLYMPUS</title>
-  <desc>The minimalist OLYMPUS mark: one ring, the flat peak and a single orbital dot on a full-bleed midnight tile.</desc>
+  <desc>The flat gold peak: two crossed rings and three orbital dots on a midnight tile.</desc>
 </svg>

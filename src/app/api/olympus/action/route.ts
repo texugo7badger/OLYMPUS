@@ -349,7 +349,9 @@ export async function POST(req: NextRequest) {
     // here resolves the SAME HITL gate the Pantheon toast shows (one state,
     // no bifurcation), and the approving turn WALKS the plan inline without
     // burning an LLM turn on the approval word.
-    if (action === 'prompt' || action === 'answer') {
+    // A Global follow-up belongs to the pinned conversation. A bare "yes"
+    // must never resolve the first workspace-wide approval of another project.
+    if ((action === 'prompt' || action === 'answer') && body.source !== 'global') {
       const gateAnswer = resolvePlanWalkAnswer(text);
       if (gateAnswer) {
         return gateAnswerStream({
@@ -366,6 +368,9 @@ export async function POST(req: NextRequest) {
     // that works while the provider is 429/stalled, because it never calls it.
     if (action === 'prompt') {
       const resumeSlug = parseResumeIntent(text);
+      if (resumeSlug && explicitProject && resumeSlug !== explicitProject) {
+        return NextResponse.json({ error: 'Resume target differs from the selected project.' }, { status: 409 });
+      }
       if (resumeSlug) {
         const laneRoot = join(PROJECTS_DIR, resumeSlug);
         if (fs.existsSync(join(laneRoot, 'dispatch-plan.json'))) {

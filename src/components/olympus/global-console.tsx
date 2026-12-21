@@ -17,9 +17,10 @@ import { useOlympus } from '@/lib/olympus-store';
 import { setUnattendedEnabled, unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
 import { Switch } from '@/components/ui/switch';
 import AnimatedMark from './animated-mark';
+import { useLanguage } from '@/lib/i18n';
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
-interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[] }
+interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string }
 
 export function GlobalPinnedButton() {
   const surface = useOlympus((s) => s.surface);
@@ -61,7 +62,9 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const surface = useOlympus((s) => s.surface);
   const setSurface = useOlympus((s) => s.setSurface);
   const open = embedded || surface === 'global';
-  const setOpen = (v: boolean) => { if (!embedded) setSurface(v ? 'global' : 'apollo'); };
+  const language = useLanguage();
+  const pt = language === 'pt-BR';
+  const setOpen = useCallback((v: boolean) => { if (!embedded) setSurface(v ? 'global' : 'apollo'); }, [embedded, setSurface]);
   const setActiveProjectBySlug = useOlympus((s) => s.setActiveProjectBySlug);
   const [projects, setProjects] = useState<GlobalProject[]>([]);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
@@ -72,19 +75,23 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const [loading, setLoading] = useState(false);
   const [unattended, setUnattended] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const request = useRef(0);
+  const running = messages.some(m => m.status === 'queued' || m.status === 'running');
 
   const load = useCallback(async () => {
+    const current = ++request.current;
     setLoading(true);
     try {
-      const r = await fetch('/api/olympus/global/state', { cache: 'no-store' });
+      const r = await fetch('/api/olympus/global/state', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       const d = await r.json().catch(() => null);
+      if (current !== request.current) return;
       if (d?.ok) {
         setProjects(Array.isArray(d.projects) ? d.projects : []);
         setActiveSlug(d.activeSlug ?? null);
         setMessages(Array.isArray(d.messages) ? d.messages : []);
       }
     } catch { /* offline */ }
-    finally { setLoading(false); }
+    finally { if (current === request.current) setLoading(false); }
   }, []);
 
   useEffect(() => {
@@ -97,6 +104,14 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener(UNATTENDED_EVENT, sync); window.removeEventListener('keydown', onKey); };
   }, [open, load, setOpen]);
+
+  useEffect(() => {
+    if (!open || loading || busy) return;
+    const visible = () => { if (!document.hidden) void load(); };
+    const timer = setTimeout(visible, running ? 1600 : 15000);
+    document.addEventListener('visibilitychange', visible);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', visible); };
+  }, [open, loading, busy, running, load, messages]);
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
@@ -120,15 +135,17 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const send = async () => {
     const prompt = text.trim();
     if (!prompt || busy) return;
+    if (selected.length > 1 && !window.confirm(`${pt ? 'Enviar o texto completo a' : 'Send the full text to'} ${selected.join(', ')}?`)) return;
     setBusy(true);
     try {
       const r = await fetch('/api/olympus/global/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'prompt', text: prompt, projects: selected }),
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-olympus-language': language },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ action: 'prompt', text: prompt, projects: selected, unattended }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
-      setText('');
+      setText(prev => prev.trim() === prompt ? '' : prev);
       setMessages(Array.isArray(d.messages) ? d.messages : []);
       if (d.opened) {
         setActiveSlug(d.opened);
@@ -140,9 +157,20 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     finally { setBusy(false); }
   };
 
+  const cancel = async (id: string) => {
+    try {
+      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cancel', id }) });
+      if (!r.ok) toast.error((await r.json()).error);
+    } catch { toast.error('Could not cancel'); }
+    void load();
+  };
+
   const clear = async () => {
     try {
-      await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'clear' }) });
+      const r = await fetch('/api/olympus/global/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'clear' }) });
+      if (!r.ok) { toast.error((await r.json()).error); return; }
+      ++request.current;
+      setLoading(false);
       setMessages([]);
     } catch { /* ignore */ }
   };
@@ -207,7 +235,12 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
               <div className={cn('max-w-[85%] rounded-xl border px-3 py-2 text-[10px] font-mono leading-relaxed whitespace-pre-wrap', m.role === 'user' ? 'border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text' : 'border-olympus-cyan/20 bg-olympus-cyan/5 text-olympus-text')}>
                 {m.role === 'apollo' && <div className="mb-1 flex items-center gap-1 text-[8px] uppercase tracking-wide text-olympus-gold"><Workflow size={9} /> Apollo Global</div>}
-                {m.text}
+                {m.status && <div className="mb-1 text-olympus-gold" data-turn-status={m.status}>{m.status}</div>}
+                {m.status === 'queued' && m.id && <button type="button" className="text-olympus-gold" onClick={() => void cancel(m.id!)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
+                <div className="[overflow-wrap:anywhere]">
+                  {m.role === 'user' && m.text.length > 1800 ? <details><summary>{m.text.slice(0, 150)}… ({m.text.length})</summary>{m.text}</details> : m.text}
+                </div>
+                {m.role === 'user' && <button type="button" className="mt-2 text-olympus-gold disabled:opacity-40" disabled={busy || !!text} onClick={() => { setSelected([]); setText(m.text); }}>{pt ? 'Reutilizar como rascunho' : 'Reuse as draft'}</button>}
                 {Array.isArray(m.queued) && m.queued.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {m.queued.map((s) => <span key={s} className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] text-olympus-gold">queued · {s}</span>)}
@@ -234,7 +267,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send
             </button>
           </div>
-          <p className="mt-1.5 text-[8px] font-mono text-olympus-text-dim">Apollo Global opens the target project(s) and queues one prompt per project. Project terminals never carry a global toggle.</p>
+          <p className="mt-1.5 text-[10px] font-mono text-olympus-text-dim">{pt ? 'Enviar inicia o Apollo. Selecione os destinos para textos longos ou múltiplos projetos.' : 'Send starts Apollo. Select destinations for long messages or multiple projects.'} · {selected.join(', ') || activeSlug || '—'}</p>
         </footer>
     </>
   );

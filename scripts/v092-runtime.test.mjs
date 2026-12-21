@@ -253,7 +253,8 @@ ok('T1: the tunnel is supervised when the user asked for it', () => {
   const tunnel = src('src/lib/mobile-tunnel.ts');
   assert.match(tunnel, /ensureTunnel/);
   assert.match(tunnel, /desired: true/);
-  assert.match(src('src/app/api/olympus/mobile/tunnel/route.ts'), /ensureTunnel/);
+  assert.match(src('src/instrumentation-node.ts'), /ensureTunnel/);
+  assert.match(src('src/app/api/olympus/mobile/tunnel/route.ts'), /const status = tunnelStatus\(\)/);
 });
 
 ok('PF1: loopback preview URLs move to the isolated 127.0.0.2 site', () => {

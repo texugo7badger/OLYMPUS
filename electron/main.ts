@@ -1321,6 +1321,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:${p.bg};color:${p.text
 .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;box-sizing:border-box;text-align:center}
 .mark{width:132px;height:132px}
 .orbit{transform-origin:64px 64px;animation:spin 18s linear infinite}
+.orbit.second{animation:tilt 24s linear infinite}
+@keyframes tilt{from{transform:rotate(38deg)}50%{transform:rotate(-142deg) rotateX(55deg)}to{transform:rotate(-322deg)}}
+@media(prefers-reduced-motion:reduce){.mark *{animation:none!important}}
 .peak{transform-origin:64px 64px;animation:breathe 4.6s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes breathe{0%,100%{transform:scale(.98);opacity:.94}50%{transform:scale(1.02);opacity:1}}
@@ -1332,9 +1335,10 @@ button{margin-top:4px;padding:8px 16px;background:${p.accent}22;color:${p.accent
 button:hover{background:${p.accent}33}
 </style></head><body><div class="wrap">
 <svg class="mark" viewBox="0 0 128 128" role="img" aria-label="OLYMPUS">
-  <g class="orbit"><circle cx="64" cy="64" r="54" fill="none" stroke="${p.accent}" stroke-width="2.5" stroke-dasharray="4 6" opacity=".55"/></g>
-  <path class="peak" d="M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z" fill="${p.accent}"/>
-  <circle cx="64" cy="16" r="3.5" fill="${p.purple}"/>
+  <ellipse class="orbit" cx="64" cy="64" rx="56" ry="22" transform="rotate(-24 64 64)" fill="none" stroke="${p.accent}" stroke-width="1.8" opacity=".62"/>
+  <ellipse class="orbit second" cx="64" cy="64" rx="56" ry="22" transform="rotate(38 64 64)" fill="none" stroke="${p.cyan}" stroke-width="1.4" opacity=".48"/>
+  <path class="peak" d="M64 37.5 L88 90.5 L75 90.5 L64 69.5 L53 90.5 L40 90.5 Z" fill="${p.accent}"/>
+  <circle cx="64" cy="28" r="2.6" fill="${p.purple}"/><circle cx="112" cy="52.5" r="2.8" fill="${p.cyan}"/><circle cx="16" cy="82.5" r="2.6" fill="${p.green}"/>
 </svg>
 <h1>${opts.title}</h1>
 <p>${opts.detail}</p>

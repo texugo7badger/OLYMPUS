@@ -41,7 +41,7 @@ check('P1: LAN bind (0.0.0.0) uses the validated Host header instead of Next int
 const dialog = read('src/components/olympus/mobile-pair-dialog.tsx');
 check('P2: companion dialog requests are bounded by an AbortController timeout (never stuck)',
   /async function fetchWithTimeout/.test(dialog) && /new AbortController\(\)/.test(dialog) && /controller\.abort\(\)/.test(dialog)
-  && !/await fetch\(/.test(dialog.replace(/return await fetch\(input, \{ \.\.\.init, signal: controller\.signal \}\);/, ''))
+  && !/await fetch\(/.test(dialog.replace(/const response = await fetch\(input, \{ \.\.\.init, signal: controller\.signal \}\);/, ''))
   && /data-pair-session-modes/.test(dialog) && /data-new-pairing/.test(dialog) && /data-pair-devices/.test(dialog));
 check('P3: pairing route still accepts HTTP(S) session modes and server-side self-revoke',
   /parseMobileSessionMode/.test(read('src/app/api/olympus/mobile/pair/route.ts'))
@@ -51,36 +51,33 @@ check('P3: pairing route still accepts HTTP(S) session modes and server-side sel
 // ── Modern minimalist OLYMPUS icon (full-bleed, no white border) ────────────
 const logo = read('public/logo.svg');
 const landingIcon = read('landing/icon.svg');
-const newPeak512 = /M256 96 L416 416 L324 416 L256 256 L188 416 L96 416 Z/;
-const newRing512 = /circle cx="256" cy="256" r="216"/;
-check('I1: canonical logo.svg + landing icon.svg are the full-bleed minimalist ring + peak + single dot (no gradient, no transparent corners)',
+const newPeak512 = /M256 150 L352 362 L300 362 L256 278 L212 362 L160 362 Z/;
+const newRing512 = /ellipse cx="256" cy="256" rx="224"/;
+check('I1: canonical logo.svg + landing icon.svg are the full-bleed orbital mark',
   sha('public/logo.svg') === sha('landing/icon.svg')
   && /<rect width="512" height="512" fill="#080B12"\/>/.test(logo)
-  && newPeak512.test(logo) && newRing512.test(logo) && /circle cx="256" cy="64" r="14" fill="#9B7BAE"/.test(logo)
-  && !/<ellipse|linearGradient|radialGradient|rx="/.test(logo) && (logo.match(/#9B7BAE/g) || []).length === 1);
+  && newPeak512.test(logo) && newRing512.test(logo) && /circle cx="256" cy="112" r="9" fill="#9B7BAE"/.test(logo)
+  && !/linearGradient|radialGradient|<rect[^>]*rx="/.test(logo) && (logo.match(/<ellipse/g) || []).length === 2);
 const themed = read('src/components/olympus/themed-logo.tsx');
 const animated = read('src/components/olympus/animated-mark.tsx');
 const themeLib = read('src/lib/theme.ts');
 check('I2: desktop/mobile themed marks use the complete minimalist geometry and palette variables',
-  /M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z/.test(themed) && /c\.gold/.test(themed) && /c\.purple/.test(themed)
-  && /circle cx="64" cy="16" r="3\.5" fill=\{c\.purple\}/.test(themed)
-  && /M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z/.test(animated) && /var\(--olympus-gold/.test(animated) && /var\(--olympus-purple/.test(animated)
+  [themed, animated].every(s => /M64 37.5 L88 90.5/.test(s) && /oly-ring-a/.test(s) && /oly-ring-b/.test(s)
+    && ['gold', 'purple', 'cyan', 'green'].every(c => s.includes(`c.${c}`)))
   && /<rect width="64" height="64" fill="\$\{c\.bg\}"\/>/.test(themeLib)
-  && /M32 12 L52 52 L40\.5 52 L32 32 L23\.5 52 L12 52 Z/.test(themeLib) && /c\.gold/.test(themeLib) && /c\.purple/.test(themeLib)
-  && !/rx=/.test(themeLib.slice(themeLib.indexOf('export function themedFaviconSvg'), themeLib.indexOf('export function themedFaviconSvg') + 700)));
+  && /M32 18.75 L44 45.25/.test(themeLib) && /c\.gold/.test(themeLib) && /c\.purple/.test(themeLib));
 check('I3: landing, mission and APK setup inline marks use the complete new icon',
-  /M64 24 L104 104/.test(read('landing/index.html')) && /M256 96 L416 416/.test(read('landing/index.html'))
-  && /M256 96 L416 416/.test(read('docs/guide.html')) && /M32 12 L52 52/.test(read('docs/guide.html'))
-  && /M64 24 L104 104/.test(read('android/assets/setup.html')) && /--purple:/.test(read('android/assets/setup.html'))
-  && /M64 24 L104 104/.test(read('public/header.svg')));
+  ['landing/index.html', 'docs/guide.html', 'android/assets/setup.html', 'public/header.svg']
+    .every(file => /M64 37.5 L88 90.5/.test(read(file)) && /<ellipse/.test(read(file)))
+    && /--purple:/.test(read('android/assets/setup.html')));
 check('I4: Electron theme icon + loader + error page carry the complete new icon',
-  /0\.8125/.test(read('electron/desktop-notify.ts')) && /ringR/.test(read('electron/desktop-notify.ts'))
+  /orbit\(-24\)/.test(read('electron/desktop-notify.ts')) && /orbit\(38\)/.test(read('electron/desktop-notify.ts'))
   && /Full-bleed opaque tile/.test(read('electron/desktop-notify.ts'))
-  && /M64 24 L104 104 L81 104 L64 64 L47 104 L24 104 Z/.test(read('electron/main.ts'))
-  && /M128 48 L208 208 L162 208 L128 128 L94 208 L48 208 Z/.test(read('public/olympus-loader.svg')));
+  && /M64 37.5 L88 90.5/.test(read('electron/main.ts'))
+  && newPeak512.test(read('public/olympus-loader.svg')));
 check('I5: landing and mission favicons are cache-busted and regenerated from the new icon',
-  /icon\.svg\?v=5/.test(read('landing/index.html')) && /favicon-32\.png\?v=5/.test(read('landing/index.html'))
-  && /favicon-32\.png\?v=5/.test(read('docs/guide.html')) && /data:image\/svg\+xml/.test(read('docs/guide.html'))
+  /icon\.svg\?v=6/.test(read('landing/index.html')) && /favicon-32\.png\?v=6/.test(read('landing/index.html'))
+  && /favicon-32\.png\?v=6/.test(read('docs/guide.html')) && /data:image\/svg\+xml/.test(read('docs/guide.html'))
   && fs.existsSync(path.join(ROOT, 'landing/favicon-32.png')) && fs.existsSync(path.join(ROOT, 'public/favicon.ico'))
   && fs.existsSync(path.join(ROOT, 'public/icons/olympus-192.png')) && fs.existsSync(path.join(ROOT, 'android/res/drawable/ic_launcher.png'))
   && sha('public/logo.png') === sha('landing/icon-512.png')

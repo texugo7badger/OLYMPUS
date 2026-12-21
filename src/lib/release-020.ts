@@ -16,8 +16,9 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 
+import { version } from '../../package.json';
 export const RELEASE_020_SCHEMA = 'olympus.release-020/1';
-export const TARGET_VERSION = '0.2.0';
+export const TARGET_VERSION = version;
 export const SELF_DEV_BRANCH_PREFIX = 'olympus/self-dev-';
 
 export interface BuildFallback {
@@ -89,10 +90,10 @@ export function verifyRelease(input: ReleaseInput): ReleaseCheck {
     `OLYMPUS-${TARGET_VERSION}-linux-x86_64.AppImage`,
     'latest-linux.yml',
     `OLYMPUS-${TARGET_VERSION}-android.apk`,
-    'SHA256SUMS',
+    `SHA256SUMS-v${TARGET_VERSION}.txt`,
   ];
   for (const req of requiredAssets) {
-    if (!names.some((n) => n === req || n.startsWith(req))) problems.push(`missing release asset: ${req}`);
+    if (!names.includes(req)) problems.push(`missing release asset: ${req}`);
   }
   for (const a of assets) {
     if (a.sha256 != null && !/^[a-f0-9]{64}$/.test(a.sha256)) problems.push(`invalid sha256 for ${a.name}`);
@@ -115,10 +116,10 @@ export function release020Config() {
       branchPrefix: SELF_DEV_BRANCH_PREFIX,
       directMainPush: false,
       reviewRequired: true,
-      fallback: 'last stable tag (v0.1.99 → v0.2.0)',
+      fallback: 'last stable tag',
     },
     rules: {
-      release: 'version 0.2.0 + annotated tag v0.2.0 + AppImage/latest-linux.yml/APK/SHA256SUMS + 9 READMEs + guide',
+      release: `version ${TARGET_VERSION} + annotated tag v${TARGET_VERSION} + AppImage/latest-linux.yml/APK/SHA256SUMS + 9 READMEs + guide`,
       fallback: 'builds A–D fall back to a subscription-safe lane or local — never automatic pay-as-you-go',
       selfDev: 'self-development only on olympus/self-dev-* branches with review before main',
     },

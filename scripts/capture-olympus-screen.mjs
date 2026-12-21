@@ -146,6 +146,9 @@ const assets = {
   width: 1600,
   height: 1000,
   screen_sha256: sha256(OUT),
+  landing_screens: Object.fromEntries(fs.readdirSync(path.join(ROOT, 'landing/screens'), { recursive: true })
+    .filter(file => file.endsWith('.png')).sort()
+    .map(file => [file, sha256(path.join(ROOT, 'landing/screens', file))])),
   files: Object.fromEntries([
     'public/header.svg',
     'public/diagrams/screens-en.svg',

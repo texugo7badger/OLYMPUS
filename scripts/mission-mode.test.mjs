@@ -64,7 +64,7 @@ expect('M-7: hero uses the canonical animated minimalist mark (orb-a/bd + orbit 
   && /hero-mark \.orb-a\{[^}]*animation:brandOrbitA/.test(shell)
   && /@keyframes brandOrbitA\{from\{transform:rotate\(-24deg\)\}to\{transform:rotate\(336deg\)\}\}/.test(shell)
   && /prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after[^}]*animation:none!important/.test(shell)
-  && /M256 96 L416 416 L324 416 L256 256 L188 416 L96 416 Z/.test(launch), 'brand mark/animation drift');
+  && /class="orb-b"/.test(launch) && /M256 150 L352 362 L300 362 L256 278 L212 362 L160 362 Z/.test(launch), 'brand mark/animation drift');
 
 // M-8: i18n parity for the new mode/home keys (EN ↔ PT)
 expect('M-8: EN/PT carry the mode/home keys', ['modeSimple','modeAdvanced','home_s','home_cta','home_latest','home_local','home_adv_hint'].every((k) => (shell.match(new RegExp(k + ':', 'g')) || []).length >= 2), 'missing i18n key');

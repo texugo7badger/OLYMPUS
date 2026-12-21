@@ -97,7 +97,7 @@ export function globalOrchestratorConfig() {
     rules: {
       target: 'explicit selection > mentioned project > all projects > active project > workspace',
       open: 'Apollo Global opens the first target project before orchestrating',
-      queue: 'one prompt per target project with the [Apollo Global] prefix',
+      queue: 'serial, project-scoped Apollo turns; explicit selection for multiple targets or long messages',
       pinned: 'Global lives pinned in the status bar; project terminals have no global toggle',
     },
   };

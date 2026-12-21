@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.6] — 2026-12-21
+
+- Apollo Global dispatches complete prompts through the project action runtime, retains separate sessions and shows results, interruptions and pending approvals. Select destinations for long or multi-project requests. Reuse an old message as a draft to review before sending. `/status` reads a local project brief.
+- Fixed the Global refresh loop. The Companion dialog leaves the draggable desktop bar, bounds requests, selects a LAN address and uses one-use links for HTTPS. Tunnel startup can be cancelled. Disconnecting all devices invalidates outstanding codes.
+- Android requests microphone access only for the paired HTTPS origin. Physical device verification remains pending.
+- Restored the two rotating rings, flat peak and three orbital dots. Regenerated theme captures and app icons. Mission and the landing read milestones from the guide.
+
 ## [v0.2.5] — 2026-12-21
 
 - **Companion pairing fix (`src/lib/auth.ts`, `mobile-pair-dialog.tsx`):** the LAN bind (`0.0.0.0`) makes NextRequest carry the server's own LAN host while the browser reaches it via localhost/127.0.0.1; `resolveMobileRequestOrigin` now builds the origin from the strictly validated Host header (Origin must match), so the desktop Mobile companion gets real one-use `#pair=` codes instead of the legacy token fallback — infinite/timed sessions, new pairing codes, device listing and disconnect all work. Dialog requests are bounded by a 12s AbortController timeout so a slow host can never freeze the companion UI.

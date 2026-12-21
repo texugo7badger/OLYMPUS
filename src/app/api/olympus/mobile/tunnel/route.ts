@@ -9,9 +9,9 @@
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/auth';
-import { ensureTunnel, startTunnel, stopTunnel } from '@/lib/mobile-tunnel';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { requireAuth, getNetworkMode } from '@/lib/auth';
+import { tunnelStatus, startTunnel, stopTunnel } from '@/lib/mobile-tunnel';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 
 export const runtime = 'nodejs';
@@ -20,8 +20,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const authError = requireAuth(req);
   if (authError) return authError;
-  // A supervised restart is bounded; the status poll returns the current URL.
-  const status = await ensureTunnel().catch((e: any) => ({ running: false, url: null, pid: null, startedAt: null, binary: null, error: e?.message || String(e) }));
+  const status = tunnelStatus();
   return NextResponse.json({ ok: true, ...status }, { headers: NO_CACHE_HEADERS });
 }
 
@@ -32,8 +31,9 @@ export async function POST(req: NextRequest) {
   try { body = await req.json(); } catch { body = {}; }
   try {
     if (body?.action === 'start') {
-      const status = await startTunnel();
-      return NextResponse.json({ ok: true, ...status }, { headers: NO_CACHE_HEADERS });
+      if (getNetworkMode() === 'local') return NextResponse.json({ error: 'Enable LAN and restart before starting HTTPS.' }, { status: 409 });
+      after(startTunnel().then(() => {}, () => {}));
+      return NextResponse.json({ ok: true, ...tunnelStatus() }, { status: 202, headers: NO_CACHE_HEADERS });
     }
     if (body?.action === 'stop') {
       const status = stopTunnel();

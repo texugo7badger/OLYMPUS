@@ -50,9 +50,10 @@ const pkg = JSON.parse(read('package.json'));
 check('D1: docs and 9 READMEs regenerated at the release version',
   pkg.version === ver && read('README.md').includes(ver) && read('README.ko.md').includes(ver) && read('README.pt-BR.md').includes(ver)
   && read('ROADMAP.md').includes(ver) && read('CHANGELOG.md').includes(`v${ver}`) && read('docs/guide.html').includes(ver));
+import { stableVersion } from './lib/stable-version.mjs';
 check('D2: screenshots manifest and android metadata exist for the release',
   fs.existsSync(path.join(ROOT, 'screenshots/assets.manifest.json')) && JSON.parse(read('public/android.json')).version === ver
-  && JSON.parse(read('public/stable.json')).version === ver && JSON.parse(read('public/releases.json')).latest === ver);
+  && JSON.parse(read('public/stable.json')).version === stableVersion(ver) && JSON.parse(read('public/releases.json')).latest === ver);
 const guide = read('docs/guide.html');
 check('D3: guide DTA carries v0.1.75 measured + roadmap next versions',
   /v0\.1\.75/.test(guide) && /Landing v4/.test(guide) && /v0\.1\.76/.test(guide) && /Symphony 2026/.test(guide));

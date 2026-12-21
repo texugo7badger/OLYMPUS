@@ -347,5 +347,6 @@ dist-site/
 !scripts/v0201-features.test.mjs
 !scripts/v0202-features.test.mjs
 !scripts/v0203-release.test.mjs
+!scripts/v0206-recovery.test.mjs
 !scripts/v099-preview-mobile.test.mjs
 !scripts/visible-thinking.test.mjs

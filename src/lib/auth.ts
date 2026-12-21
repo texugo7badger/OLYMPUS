@@ -25,6 +25,7 @@ import path from 'path';
 import os from 'os';
 import { createMobileDeviceStore } from './mobile-device-store';
 import { isMobileDeviceRouteAllowed } from './mobile-device-access';
+import { tunnelStatus } from './mobile-tunnel';
 
 // v0.0.85 — the dev lane sets OLYMPUS_HOME; the stable app keeps the default.
 const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
@@ -95,7 +96,11 @@ export function resolveMobileRequestOrigin(req: NextRequest, mode = getNetworkMo
     const forwardedProto = req.headers.get('x-forwarded-proto');
     const forwardedHost = (req.headers.get('x-forwarded-host') || '').trim().toLowerCase();
     const hostHeader = (req.headers.get('host') || '').trim().toLowerCase();
-    if (mode === 'tunnel' && forwardedProto === 'https' && forwardedHost) {
+    if (mode === 'lan' && forwardedProto === 'https' && hostHeader.endsWith('.trycloudflare.com')
+      && (!forwardedHost || forwardedHost === hostHeader) && tunnelStatus().url === `https://${hostHeader}`) {
+      origin = `https://${hostHeader}`;
+      expectedHost = hostHeader;
+    } else if (mode === 'tunnel' && forwardedProto === 'https' && forwardedHost) {
       if (forwardedHost.includes(',') || /[\s/@\\]/.test(forwardedHost)) return null;
       const parsedForwarded = new URL(`https://${forwardedHost}`);
       if (parsedForwarded.host.toLowerCase() !== forwardedHost || parsedForwarded.username || parsedForwarded.password) return null;

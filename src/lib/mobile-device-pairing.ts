@@ -205,6 +205,7 @@ export function revokeAllMobileDevices(state: MobilePairingState, now: number): 
   if (!Number.isFinite(now)) throw new Error('invalid time');
   return {
     ...state,
+    pairings: [],
     devices: state.devices.map((device) => device.revokedAt === null ? { ...device, revokedAt: now } : device),
   };
 }

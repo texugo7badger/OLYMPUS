@@ -55,10 +55,10 @@ check('G2: Global console shows projects (select/open), history, global unattend
 const stateRoute = read('src/app/api/olympus/global/state/route.ts');
 const chatRoute = read('src/app/api/olympus/global/chat/route.ts');
 const resumeRoute = read('src/app/api/olympus/global/resume/route.ts');
-check('G3: global APIs are auth-gated; chat opens the first target and queues one prompt per target with [Apollo Global]',
+check('G3: global APIs are auth-gated; chat opens the first target and dispatches full project turns',
   /requireReadAuth/.test(stateRoute) && /requireAuth/.test(chatRoute) && /requireAuth/.test(resumeRoute) && /requireReadAuth/.test(resumeRoute)
-  && /enqueuePrompt\(slug, `\[Apollo Global\] \$\{text\}`/.test(chatRoute) && /setActiveProject\(route\.openProject\)/.test(chatRoute)
-  && /appendGlobalChat/.test(chatRoute) && /readGlobalChat/.test(stateRoute));
+  && /dispatchGlobal\(text, queued/.test(chatRoute) && /setActiveProject\(route\.openProject\)/.test(chatRoute)
+  && /appendGlobalChat/.test(read('src/lib/global-dispatch.ts')) && /readGlobalChat/.test(stateRoute));
 
 const studio = read('src/components/olympus/immersive-panel.tsx');
 const converse = read('src/app/api/olympus/studio/converse/route.ts');

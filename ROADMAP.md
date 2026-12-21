@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0: v0.2.2 delivers Landing v5, v0.2.3 hardens global orchestration, v0.2.4 overhauls mobile/pairing sessions and audits repo privacy, v0.2.5 fixes companion pairing, ships the modern minimalist theme-aware icon + favicons and adds dynamic/all-live browser & live-preview power for 60 FPS, and v0.3.0 opens the research-driven next horizon (websearch-grounded self-improvement base, multi-project orchestration, skill/demigod ecosystem, mobile parity).
+> Mission through v0.3.0 · v0.2.6 restores Apollo Global execution, Companion interaction and the theme-aware orbital mark. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 
@@ -66,6 +66,20 @@ the post-v0.1.0 community work.
 | v0.2.3 | S2 | Global orchestration + mobile/APK/webview validation + docs/screens/README/Mission + roadmap to v0.3.0 | Global API verified with 2 projects (targets/opened/queued/messages) · 31 landing screens hashed · README hero real capture · 9 READMEs/guide/roadmap v0.3.0 · AppImage + latest-linux.yml + APK + SHA256SUMS | E1/E2/E4/i18n | measured |
 | v0.2.4 | S2 | Mobile overhaul: Apollo-Global-first /m, Apollo-only web/APK, theme-aware APK setup with splash + QR/paste, infinite/timed sessions and device/session management; repository privacy/.gitignore audit | Apollo-Global-first mobile · Apollo-only web/APK · APK splash (mark + version only) · 6 theme-aware setup screens · infinite/24h/7d/30d sessions · list/disconnect devices + new pairing · 0 tracked secrets · fresh AppImage + APK | E2/E3/E4/i18n | measured |
 | v0.2.5 | S2 | Companion pairing fix + modern minimalist theme-aware icon + dynamic browser/live-preview power (60 FPS rule) | LAN Host origin + bounded companion requests · complete ring+peak+dot mark on full-bleed midnight tile (no white border) desktop/mobile/favicons/hicolor · dynamic/all-live browser+preview policy · hidden guests freed · Electron guest throttling · dynamic roadmap through v0.3.0 · fresh AppImage + APK | E2/E3/E4/i18n | measured |
+| v0.2.6 | S2 | Apollo Global execution and Companion recovery | SOURCE · project-scoped turns, visible results, long drafts and one-use links; physical Android verification pending | E2/E3/E4 | built |
+| v0.2.7 | S3 | Global continuity and approvals | SEED · Restart and question flows | E2/E3/E4 | planned |
+| v0.2.8 | S3 | Companion on physical devices | SEED · Pair, revoke and reconnect | E2/E3/E4 | planned |
+| v0.2.9 | S3 | Self-development recovery | SEED · Review and rollback rehearsal | E2/E3/E4 | planned |
+| v0.2.10 | S3 | Mission evidence | SEED · Trace release and benchmark provenance | E2/E3/E4 | planned |
+| v0.2.11 | S3 | Project history | SEED · Local context and access boundaries | E2/E3/E4 | planned |
+| v0.2.12 | S3 | Long-running campaigns | SEED · Resume and interruption tests | E2/E3/E4 | planned |
+| v0.2.13 | S3 | Desktop and mobile baseline | SEED · Measure CPU, memory and latency | E2/E3/E4 | planned |
+| v0.2.14 | S3 | Apollo Voice | SEED · PT-BR and English latency baseline | E2/E3/E4 | planned |
+| v0.2.20 | S3 | Consent-based updates | SEED · Android and PWA rollout rehearsal | E2/E3/E4 | planned |
+| v0.2.25 | S3 | Optional assistant and teaching | SEED · Accessibility and resource measurements | E2/E3/E4 | planned |
+| v0.2.40 | S3 | Repository workflows | SEED · Project isolation and file navigation | E2/E3/E4 | planned |
+| v0.2.60 | S3 | Stabilization | SEED · Privacy, performance and usability review | E2/E3/E4 | planned |
+| v0.2.99 | S3 | Release freeze | SEED · Regression and rollback gates | E2/E3/E4 | planned |
 | v0.3.0 | S3 | OLYMPUS v0.3.0 — research-driven next horizon: websearch-grounded self-improvement base, multi-project orchestration, skill/demigod ecosystem, mobile parity | new-session websearch study · roadmap v0.3.0 · measured baseline | E1/E2/E3/E4 | planned |
 
 <!-- OLYMPUS:FORWARD:END -->

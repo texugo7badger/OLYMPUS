@@ -2,9 +2,8 @@
 /**
  * generate-icons.mjs — v0.1.45: one flat mark, every surface.
  *
- * Source of truth: public/logo.svg (v0.2.5 — the modern minimalist icon: one
- * thin ring, the flat peak and a single orbital dot on a midnight rounded
- * tile). This script rasterizes the public icons, the landing/PWA icons, the
+ * Source of truth: public/logo.svg (the crossed orbits, peak and three dots
+ * on a full-bleed tile). This script rasterizes the public icons, the landing/PWA icons, the
  * Android launcher, the favicons and the Windows ICO from that one file. Run
  * after any mark change; commit the generated files together.
  *
@@ -19,6 +18,7 @@ import sharp from 'sharp';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'public', 'logo.svg');
 const svg = fs.readFileSync(SRC);
+fs.copyFileSync(SRC, path.join(ROOT, 'landing/icon.svg'));
 const write = async (rel, size) => {
   const out = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -43,11 +43,11 @@ await write('public/icons/olympus-512.png', 512);
 await write('android/res/drawable/ic_launcher.png', 192);
 // Android 8+ adaptive icon foreground (transparent, mark inside the 66/108
 // safe zone; the background comes from @color/ic_launcher_background).
+const mark = svg.toString().match(/<g [\s\S]+?(?=\s*<title>)/)?.[0];
+if (!mark || !mark.includes('<ellipse')) throw new Error('Missing orbital mark in logo.svg');
 const adaptiveForeground = `<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
   <g transform="translate(84 84) scale(0.515625)">
-    <circle cx="256" cy="256" r="216" fill="none" stroke="#D4A574" stroke-width="10" opacity=".38"/>
-    <path d="M256 96 L416 416 L324 416 L256 256 L188 416 L96 416 Z" fill="#D4A574"/>
-    <circle cx="256" cy="64" r="14" fill="#9B7BAE"/>
+    ${mark}
   </g>
 </svg>`;
 await sharp(Buffer.from(adaptiveForeground)).resize(432, 432).png({ compressionLevel: 9 }).toFile(path.join(ROOT, 'android/res/drawable/ic_launcher_foreground.png'));
