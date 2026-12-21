@@ -87,7 +87,7 @@ for (const rel of [
 // Turbopack's standalone tracer ignores outputFileTracingExcludes in some
 // Next 16 builds and copies previous release artifacts (dist-electron/) into
 // the standalone tree. Never ship the previous package inside the next one.
-for (const stale of ['dist-electron', 'dist-electron-tsc', 'node_modules/@opencode', 'node_modules/opencode-ai', '.next/cache']) {
+for (const stale of ['dist', 'dist-electron', 'dist-electron-tsc', 'node_modules/@opencode', 'node_modules/opencode-ai', '.next/cache']) {
   const target = path.join(STANDALONE, stale);
   if (fs.existsSync(target)) {
     fs.rmSync(target, { recursive: true, force: true });

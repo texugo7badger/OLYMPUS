@@ -80,7 +80,7 @@ function rm(rel) {
 rm('.mcp.json');
 rm('.opencode/skills');
 fs.mkdirSync(path.join(STANDALONE, '.opencode', 'skills'), { recursive: true }); // empty = 0 skills
-for (const devOnly of ['.git', '.github', '.olympus', 'dist-site', 'landing', 'extensions', 'screenshots', 'tests', 'deploy', 'reports', 'research']) rm(devOnly);
+for (const devOnly of ['.git', '.github', '.olympus', 'dist', 'dist-site', 'landing', 'extensions', 'screenshots', 'tests', 'deploy', 'reports', 'research']) rm(devOnly);
 const scriptsDir = path.join(STANDALONE, 'scripts');
 if (fs.existsSync(scriptsDir)) {
   for (const file of fs.readdirSync(scriptsDir)) {

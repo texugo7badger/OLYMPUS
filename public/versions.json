@@ -9,9 +9,9 @@
       "skip": 0,
       "suites": 272
     },
-    "releasedAt": "2026-12-21T19:52:13.506Z",
-    "commit": "pending",
-    "note": "Companion pairing fix (LAN Host origin + bounded requests), modern minimalist theme-aware icon across desktop/mobile/landing/mission favicons, dynamic/all-live browser & live-preview power for 60 FPS. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
+    "releasedAt": "2026-12-21T21:23:13.089Z",
+    "commit": "4d5aba1a",
+    "note": "Companion pairing fix (LAN Host origin + bounded requests), modern minimalist OLYMPUS icon on a full-bleed midnight tile (no white border) across desktop/mobile/APK/landing/mission favicons, dynamic/all-live browser & live-preview power for 60 FPS, and dynamic Mission roadmap through v0.3.0. Fresh AppImage + APK; kernel, gates, cost caps and quota policy untouched; physical-device pairing remains pending; no quota claim."
   },
   "versions": [
     {
@@ -167,11 +167,6 @@
     {
       "version": "0.1.58",
       "tag": "v0.1.58",
-      "stable": false
-    },
-    {
-      "version": "0.1.57",
-      "tag": "v0.1.57",
       "stable": false
     }
   ]
