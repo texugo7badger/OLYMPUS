@@ -20,7 +20,15 @@ import AnimatedMark from './animated-mark';
 import { useLanguage } from '@/lib/i18n';
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
-interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string }
+interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string; legacy?: boolean }
+
+function quotaBlockHint(text: string): string | null {
+  if (!/quota-exhausted|Model routing parked/i.test(text)) return null;
+  if (/usage-window-monthly-exhausted|monthly quota exhausted/i.test(text)) {
+    return 'OpenCode Go monthly quota exhausted. Auto-routing tries ChatGPT and Cloudflare Workers AI; if none is available the turn parks without PAYG/BURN.';
+  }
+  return 'Turn blocked by the quota gate. Auto-routing tried the verified alternatives; no PAYG/BURN was used.';
+}
 
 export function GlobalPinnedButton() {
   const surface = useOlympus((s) => s.surface);
@@ -236,12 +244,18 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               <div className={cn('max-w-[85%] rounded-xl border px-3 py-2 text-[10px] font-mono leading-relaxed whitespace-pre-wrap', m.role === 'user' ? 'border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text' : 'border-olympus-cyan/20 bg-olympus-cyan/5 text-olympus-text')}>
                 {m.role === 'apollo' && <div className="mb-1 flex items-center gap-1 text-[8px] uppercase tracking-wide text-olympus-gold"><Workflow size={9} /> Apollo Global</div>}
                 {m.status && <div className="mb-1 text-olympus-gold" data-turn-status={m.status}>{m.status}</div>}
+                {m.status === 'blocked' && quotaBlockHint(m.text) && (
+                  <div className="mb-1 text-[9px] text-olympus-gold" data-quota-hint>{quotaBlockHint(m.text)}</div>
+                )}
                 {m.status === 'queued' && m.id && <button type="button" className="text-olympus-gold" onClick={() => void cancel(m.id!)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
                 <div className="[overflow-wrap:anywhere]">
                   {m.role === 'user' && m.text.length > 1800 ? <details><summary>{m.text.slice(0, 150)}… ({m.text.length})</summary>{m.text}</details> : m.text}
                 </div>
                 {m.role === 'user' && <button type="button" className="mt-2 text-olympus-gold disabled:opacity-40" disabled={busy || !!text} onClick={() => { setSelected([]); setText(m.text); }}>{pt ? 'Reutilizar como rascunho' : 'Reuse as draft'}</button>}
-                {Array.isArray(m.queued) && m.queued.length > 0 && (
+                {m.role === 'apollo' && !m.status && !m.id && (
+                  <div className="mt-1.5 text-[8px] text-olympus-text-dim" data-turn-legacy>history · old queue removed</div>
+                )}
+                {Array.isArray(m.queued) && m.queued.length > 0 && m.status && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {m.queued.map((s) => <span key={s} className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] text-olympus-gold">queued · {s}</span>)}
                   </div>

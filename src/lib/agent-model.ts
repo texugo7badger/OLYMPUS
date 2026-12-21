@@ -30,12 +30,27 @@ import { checkCostCaps } from './cost-caps';
 import { appendDecision, routerDecisionLedgerInput } from './decision-ledger';
 import { readGoQuotaAssessment, type GoQuotaAssessment, GO_QUOTA_MAX_AGE_MS } from './go-quota';
 import { readChatGptQuotaAssessment, type ChatGptQuotaAssessment, CHATGPT_QUOTA_MAX_AGE_MS } from './chatgpt-quota';
+import { readCloudflareQuotaAssessment, type CloudflareQuotaAssessment, CLOUDFLARE_QUOTA_MAX_AGE_MS } from './cloudflare-quota';
 import { pinnedModelForGod } from './model-pins';
 import { presetModelForGod } from './user-presets';
 import { readFreeRadar } from './free-api-radar-store';
 import { assessFreeRadarLane, type FreeRadarEntry } from './free-api-radar';
 
 export const VERIFIED_GO_FALLBACK = 'opencode-go/deepseek-v4.1-flash';
+
+/**
+ * Automatic provider ladder when the preferred lane is quota-blocked or
+ * unavailable. Order: the strongest subscription reasoning lane first, then
+ * the verified Workers AI DeepSeek planner and its open-weight peers. Every
+ * step still passes the same quota/connection gate; no PAYG or BURN lane is
+ * ever selected here. Disable with OLYMPUS_AUTO_PROVIDER_FALLBACK=0.
+ */
+export const AUTO_FALLBACK_LADDER = [
+  'openai/gpt-6.1-sol',
+  'cloudflare-workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214',
+  'cloudflare-workers-ai/@cf/zai-org/glm-5.3',
+  'cloudflare-workers-ai/@cf/openai/gpt-oss-120b',
+] as const;
 
 /** The model applied in opencode.json for a god, if readable. */
 export function configuredModelForGod(god: string): string | null {
@@ -185,6 +200,7 @@ export function routeGodModel(
     now?: number;
     goQuota?: GoQuotaAssessment;
     chatgptQuota?: ChatGptQuotaAssessment;
+    cloudflareQuota?: CloudflareQuotaAssessment;
     freeRadar?: readonly FreeRadarEntry[];
     /** Explicit, user-approved pay-as-you-go purchase (never automatic). */
     paygApproved?: boolean;
@@ -200,6 +216,16 @@ export function routeGodModel(
     return customAllowedDecision(god, model, phase, now, 'explicit-local-lane', { explicitLocal: true, evidenceTags: ['LOCAL'] });
   }
   if (!model.startsWith('opencode-go/')) {
+    // Cloudflare Workers AI: free hard-ceiling lane, gated by verified
+    // token + account evidence. Used only when explicitly selected or by the
+    // automatic provider ladder below.
+    if (model.startsWith('cloudflare-workers-ai/')) {
+      const reason = quotaBlockReason(opts.cloudflareQuota, CLOUDFLARE_QUOTA_MAX_AGE_MS, now);
+      if (reason) return blockedCustomDecision(god, model, phase, now, reason, ['cloudflare-evidence']);
+      return customAllowedDecision(god, model, phase, now, 'cloudflare-workers-ai-verified', {
+        evidenceTags: ['SOURCE'], prechecks: ['cloudflare-evidence'],
+      });
+    }
     // ChatGPT Plus (Codex OAuth) is a subscription lane: gate it with fresh
     // quota evidence, otherwise park with a named cause.
     if (model.startsWith('openai/')) {
@@ -255,10 +281,68 @@ function recordDecision(decision: RouteDecision, observe?: (decision: RouteDecis
   }
 }
 
+type AutoFallbackOpts = {
+  phase?: RouterPhase;
+  now: number;
+  goQuota?: GoQuotaAssessment;
+  chatgptQuota?: ChatGptQuotaAssessment;
+  cloudflareQuota?: CloudflareQuotaAssessment;
+  freeRadar?: readonly FreeRadarEntry[];
+  paygApproved?: boolean;
+  fetchImpl?: typeof fetch;
+};
+
+/**
+ * Try the explicit best-available ladder only after the preferred lane is
+ * blocked (normally by quota). Hard safety blocks (broker, cost caps, BURN)
+ * never reach this function. Each candidate passes the same gate and the
+ * returned decision carries the visible degradation from → to.
+ */
+async function tryAutoProviderFallback(
+  god: string,
+  requested: string,
+  phase: RouterPhase,
+  primary: RouteDecision,
+  opts: AutoFallbackOpts,
+): Promise<RouteDecision | null> {
+  let chatgptQuota = opts.chatgptQuota;
+  let cloudflareQuota = opts.cloudflareQuota;
+  for (const fallback of AUTO_FALLBACK_LADDER) {
+    if (fallback === requested) continue;
+    if (fallback.startsWith('openai/') && chatgptQuota === undefined) {
+      chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, opts.now);
+    }
+    if (fallback.startsWith('cloudflare-workers-ai/') && cloudflareQuota === undefined) {
+      cloudflareQuota = await readCloudflareQuotaAssessment(opts.fetchImpl, opts.now);
+    }
+    const candidate = routeGodModel(god, fallback, {
+      phase, now: opts.now, goQuota: opts.goQuota, chatgptQuota, cloudflareQuota,
+      freeRadar: opts.freeRadar, paygApproved: opts.paygApproved,
+    });
+    if (!candidate || candidate.blocked || !candidate.chosen) continue;
+    return {
+      ...candidate,
+      strategy: primary.strategy,
+      reason: `degraded:${primary.reason}`,
+      degradation: {
+        from: requested, to: candidate.chosen, reason: primary.reason,
+        avoidedCostUsd: null, tag: 'DESIGN-MATH',
+      },
+      evidenceTags: [...new Set([...(candidate.evidenceTags || []), 'DESIGN-MATH' as const])],
+      prechecks: [...new Set([...(primary.prechecks || []), ...(candidate.prechecks || [])])],
+    };
+  }
+  return null;
+}
+
 /**
  * Resolve the model with fresh live quota evidence before any dispatch. This
  * is the async runtime path; unknown/stale/exhausted quota returns a blocked
- * decision with a named cause and the caller must not call a model.
+ * decision with a named cause and the caller must not call a model. When the
+ * preferred lane is blocked by quota, the automatic provider ladder may pick
+ * the best verified alternative (ChatGPT → Cloudflare Workers AI) with a
+ * visible degradation record. Hard safety blocks (broker/caps/BURN) never
+ * fall back. Disable with OLYMPUS_AUTO_PROVIDER_FALLBACK=0.
  */
 export async function resolveGuardedModelRoute(
   god: string,
@@ -268,8 +352,10 @@ export async function resolveGuardedModelRoute(
     now?: number;
     goQuota?: GoQuotaAssessment;
     chatgptQuota?: ChatGptQuotaAssessment;
+    cloudflareQuota?: CloudflareQuotaAssessment;
     freeRadar?: readonly FreeRadarEntry[];
     paygApproved?: boolean;
+    autoProviderFallback?: boolean;
     fetchImpl?: typeof fetch;
     observe?: (decision: RouteDecision) => void;
   } = {},
@@ -279,16 +365,30 @@ export async function resolveGuardedModelRoute(
   if (!model) return null;
   let goQuota = opts.goQuota;
   let chatgptQuota = opts.chatgptQuota;
+  let cloudflareQuota = opts.cloudflareQuota;
   if (model.startsWith('opencode-go/') && goQuota === undefined) {
     goQuota = await readGoQuotaAssessment(opts.fetchImpl, now);
   }
   if (model.startsWith('openai/') && chatgptQuota === undefined) {
     chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, now);
   }
-  const decision = routeGodModel(god, model, {
-    phase: opts.phase, now, goQuota, chatgptQuota,
+  if (model.startsWith('cloudflare-workers-ai/') && cloudflareQuota === undefined) {
+    cloudflareQuota = await readCloudflareQuotaAssessment(opts.fetchImpl, now);
+  }
+  let decision = routeGodModel(god, model, {
+    phase: opts.phase, now, goQuota, chatgptQuota, cloudflareQuota,
     freeRadar: opts.freeRadar, paygApproved: opts.paygApproved,
   });
+  const fallbackEnabled = opts.autoProviderFallback !== false && process.env.OLYMPUS_AUTO_PROVIDER_FALLBACK !== '0';
+  const hardBlock = Boolean(decision?.reason && /^(burn-guard|budget-broker|cost-caps):/.test(decision.reason));
+  if (decision && fallbackEnabled && !hardBlock && (decision.blocked || !decision.chosen)) {
+    const phase = opts.phase ?? 'write';
+    const fallback = await tryAutoProviderFallback(god, model, phase, decision, {
+      phase: opts.phase, now, goQuota, chatgptQuota, cloudflareQuota,
+      freeRadar: opts.freeRadar, paygApproved: opts.paygApproved, fetchImpl: opts.fetchImpl,
+    });
+    if (fallback) decision = fallback;
+  }
   if (decision) recordDecision(decision, opts.observe);
   return decision;
 }
@@ -303,8 +403,10 @@ export async function guardedModelForGodWithQuota(
     now?: number;
     goQuota?: GoQuotaAssessment;
     chatgptQuota?: ChatGptQuotaAssessment;
+    cloudflareQuota?: CloudflareQuotaAssessment;
     freeRadar?: readonly FreeRadarEntry[];
     paygApproved?: boolean;
+    autoProviderFallback?: boolean;
     fetchImpl?: typeof fetch;
   } = {},
 ): Promise<string | null> {

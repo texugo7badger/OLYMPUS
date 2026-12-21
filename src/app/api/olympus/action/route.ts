@@ -1364,7 +1364,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         });
         if (!routedModel) {
           const cause = blockedReason ?? 'no-model-configured';
-          send({ type: 'error', msg: `Model routing parked this turn (${cause}); fresh positive subscription quota is required and no pay-as-you-go or configured-default fallback will be used.`, ts: new Date().toISOString() });
+          send({ type: 'error', msg: `Model routing parked this turn (${cause}); the preferred lane and the automatic ChatGPT/Cloudflare fallbacks are unavailable, and no pay-as-you-go or BURN fallback will be used.`, ts: new Date().toISOString() });
           send({ type: 'action_done', action: opts.meta.action, node: opts.meta.node, code: 429, ts: new Date().toISOString() });
           try { controller.close(); } catch {}
           closed = true;

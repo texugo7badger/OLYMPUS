@@ -26,8 +26,8 @@ export function assessGoQuotaSnapshot(snapshot: any, now = Date.now()): GoQuotaA
   const fetchedAtMs = fetchedAt ? Date.parse(fetchedAt) : NaN;
   if (!go || !Number.isFinite(fetchedAtMs)) return unknown('usage-evidence-missing', fetchedAt);
   if (fetchedAtMs > now || now - fetchedAtMs > GO_QUOTA_MAX_AGE_MS) return unknown('usage-evidence-stale', fetchedAt);
-  if (go.status === 'rate-limited') return { state: 'exhausted', reason: 'provider-reports-rate-limited', checkedAt: fetchedAt };
-  if (go.status !== 'live' || go.source !== 'live-api') return unknown(`usage-${go.status || 'unavailable'}`, fetchedAt);
+  if (go.status !== 'live' && go.status !== 'rate-limited') return unknown(`usage-${go.status || 'unavailable'}`, fetchedAt);
+  if (go.source !== 'live-api') return unknown(`usage-${go.status || 'unavailable'}`, fetchedAt);
 
   for (const windowId of ['h5', 'weekly', 'monthly'] as const) {
     const window = go.windows?.find((candidate: any) => candidate?.id === windowId);
@@ -39,6 +39,7 @@ export function assessGoQuotaSnapshot(snapshot: any, now = Date.now()): GoQuotaA
     }
     if (window.remainingPct > 100) return unknown(`usage-window-${windowId}-invalid`, fetchedAt);
   }
+  if (go.status === 'rate-limited') return { state: 'exhausted', reason: 'provider-reports-rate-limited', checkedAt: fetchedAt };
 
   return { state: 'available', reason: 'fresh-live-windows-positive', checkedAt: fetchedAt };
 }
