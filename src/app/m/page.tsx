@@ -124,7 +124,7 @@ export default function MobileCompanion() {
   const [god, setGod] = useState('apollo');
   // v0.1.74 — on the web the phone talks ONLY with Apollo; the APK (full
   // experience) can switch gods. Detected from the Android WebView UA.
-  const [isApk] = useState(() => typeof navigator !== 'undefined' && /OlympusAndroid/i.test(navigator.userAgent));
+  const [isApk] = useState(() => typeof navigator !== 'undefined' && (/OlympusAndroid/i.test(navigator.userAgent) || (() => { try { return new URLSearchParams(window.location.search).get('apk') === '1'; } catch { return false; } })()));
   const [log, setLog] = useState<string[]>([]);
   // The terminal keeps a usable scrollback, not only the last exchange.
   const pushLog = useCallback((line: string) => setLog((l) => [...l.slice(-49), line]), []);

@@ -2106,6 +2106,8 @@
     "ko": { ex_12p: "v0.2.3은 Apollo Global의 프로젝트 간 오케스트레이션을 검증하고 문서/스크린/README/Mission을 갱신하며 로드맵 미션을 v0.3.0까지 확장합니다. 새 AppImage와 APK 포함." },
   };
   Object.keys(V023).forEach(function(l){ if(I[l]) Object.keys(V023[l]).forEach(function(k){ I[l][k]=V023[l][k]; }); });
+  var V0203B = {"en":{"explore_sub":"Every feature shows a real OLYMPUS screen and a config tip; every claim carries a tag and a link to the living guide."},"pt":{"explore_sub":"Cada recurso mostra uma tela real do OLYMPUS e uma dica de configuração; cada afirmação tem etiqueta e link para o guia vivo."},"es":{"explore_sub":"Cada función muestra una pantalla real de OLYMPUS y un consejo de configuración; cada afirmación lleva etiqueta y enlace a la guía viva."},"fr":{"explore_sub":"Chaque fonctionnalité montre un vrai écran OLYMPUS et un conseil de configuration ; chaque affirmation porte une étiquette et un lien vers le guide vivant."},"de":{"explore_sub":"Jede Funktion zeigt einen echten OLYMPUS-Bildschirm und einen Konfigurationstipp; jede Aussage trägt ein Etikett und einen Link zum lebenden Guide."},"ja":{"explore_sub":"各機能に実際の OLYMPUS 画面と設定ヒントがあり、すべての主張にタグとガイドへのリンクがあります。"},"zh":{"explore_sub":"每项功能都展示真实的 OLYMPUS 界面和配置提示；每个声明都带有标签和通往实时指南的链接。"},"ar":{"explore_sub":"كل ميزة تعرض شاشة OLYMPUS حقيقية ونصيحة إعداد؛ وكل ادعاء يحمل وسمًا ورابطًا إلى الدليل الحي."},"ko":{"explore_sub":"모든 기능은 실제 OLYMPUS 화면과 설정 팁을 보여주며, 모든 주장에는 태그와 살아 있는 가이드 링크가 있습니다."}};
+  Object.keys(V0203B).forEach(function(l){ if(I[l]) Object.keys(V0203B[l]).forEach(function(k){ I[l][k]=V0203B[l][k]; }); });
   var current = 'en';
   function detect() {
     try {
