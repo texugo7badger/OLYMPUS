@@ -17,13 +17,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Kernel frozen gate (v0.2.9 baseline)
+      - name: Kernel frozen gate (v0.2.9 baseline; v0.2.11 walker routing pinned)
         run: |
+          # v0.2.11 explicitly changes walker routing context: project strategy and
+          # minimal-hop context for permission-first ECO/MODERATE/BURN + Free, and
+          # the GO console guard applies only to GO lanes. The reviewed file is
+          # pinned by hash; every other frozen kernel path stays at v0.2.9.
           git diff --exit-code v0.2.9..HEAD -- \
-            src/lib/hop-runtime/{walker,verify,verification-hop}.ts \
+            src/lib/hop-runtime/{verify,verification-hop}.ts \
             src/lib/hitl-gates.ts src/lib/cost-caps.ts 'src/lib/*budget*' \
             '.opencode/olympus/lib/*budget*' '.opencode/olympus/lib/*verification*' \
             'src/lib/hop-runtime/gates*' 'src/lib/hop-runtime/budget*' ':(glob)**/*p1-2*'
+          echo "1603cae25367258d8f7d2fee418e7caa198e0814a5824bf70f858eb38287326d  src/lib/hop-runtime/walker.ts" | sha256sum -c -
       - name: Seed node-gyp headers (tar@8 keeps node-gyp's download broken)
         run: node scripts/seed-node-headers.mjs
       - run: npm ci
