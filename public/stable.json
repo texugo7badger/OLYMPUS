@@ -1,14 +1,14 @@
 {
-  "version": "0.2.6",
-  "tag": "v0.2.6",
+  "version": "0.2.7",
+  "tag": "v0.2.7",
   "stable": true,
   "tests": {
-    "pass": 273,
+    "pass": 274,
     "fail": 0,
     "skip": 0,
-    "suites": 273
+    "suites": 274
   },
-  "releasedAt": "2026-12-21T23:14:38.927Z",
-  "commit": "64fe3af4",
-  "note": "Apollo Global direct execution with durable status and isolated per-project conversations, Companion pairing/tunnel recovery and the restored theme-aware crossed-orbit mark; fresh signed APK and AppImage. Battery green; physical Android pairing/voice/launcher masking, live external HTTPS tunnel, real 60 FPS and a provider-backed Apollo turn remain unverified (OpenCode Go reported the 5-hour quota rate-limited at release time). Kernel, gates, cost caps and quota policy untouched."
+  "releasedAt": "2026-12-22T00:28:21.325Z",
+  "commit": "5538636c",
+  "note": "Automatic provider ladder: when OpenCode Go is quota-blocked, Apollo selects the best verified alternative (ChatGPT if fresh quota is positive, then Cloudflare Workers AI DeepSeek V4.1 Flash 1214 / GLM 5.3 / GPT-OSS 120B) with visible degradation and no PAYG/BURN. Quota reasons now name the exhausted window (5h/weekly/monthly); Global explains blocks and hides stale v0.2.5 queue badges. Battery 274/274, hygiene 13/13; physical Android, live external HTTPS and a provider-backed Apollo turn remain to be verified after install."
 }

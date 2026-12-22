@@ -6,7 +6,9 @@
       "tag": "v0.2.7",
       "date": "2026-12-21",
       "asset": "OLYMPUS-0.2.7-linux-x86_64.AppImage",
-      "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.7/OLYMPUS-0.2.7-linux-x86_64.AppImage"
+      "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.7/OLYMPUS-0.2.7-linux-x86_64.AppImage",
+      "size": 526991080,
+      "sha256": "df126303815aa984bee98a4d8426fffd9c5c10128bcc826b4189b7438ff93b83"
     },
     {
       "version": "0.2.6",
