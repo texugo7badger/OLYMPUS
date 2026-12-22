@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0 · v0.2.8 makes the skills/MCP arsenal visible in the packaged app, restores API-key registration in the status bar and auto-equips keyed MCPs. Upcoming entries are planning targets.
+> Mission through v0.3.0 · v0.2.9 fixes Cloudflare one-shot model pinning and stale OpenCode server-lock recovery so Global turns keep moving. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 
@@ -69,7 +69,7 @@ the post-v0.1.0 community work.
 | v0.2.6 | S2 | Apollo Global execution and Companion recovery | SOURCE · project-scoped turns, visible results, long drafts and one-use links; physical Android verification pending | E2/E3/E4 | built |
 | v0.2.7 | S3 | Auto provider fallback and Global quota clarity | SOURCE · ChatGPT → Cloudflare Workers AI ladder with visible degradation; legacy queue labels and quota diagnostics; no PAYG/BURN | E2/E3/E4 | built |
 | v0.2.8 | S3 | Arsenal visibility, MCP API-key auto-equip and Mission talents | SOURCE · project/global skills + MCP visibility, status-bar API Keys with dynamic auto-enable, safe Mission community talent-sharing roadmap | E2/E3/E4 | built |
-| v0.2.9 | S3 | Workspace recovery | SEED · Review and rollback rehearsal | E2/E3/E4 | planned |
+| v0.2.9 | S3 | Cloudflare one-shot pin and server-lock recovery | SOURCE · @namespace model ids accepted in one-shot fallback; stale live lock taken over after bounded wait; duplicate-window guidance | E2/E3/E4 | built |
 | v0.2.10 | S3 | Mission evidence | SEED · Trace release and benchmark provenance | E2/E3/E4 | planned |
 | v0.2.11 | S3 | Project history | SEED · Local context and access boundaries | E2/E3/E4 | planned |
 | v0.2.12 | S3 | Long-running campaigns | SEED · Resume and interruption tests | E2/E3/E4 | planned |

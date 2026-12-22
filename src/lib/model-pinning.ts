@@ -13,8 +13,10 @@
 export type ModelPinProtocol = 'v1' | 'v2';
 
 export function isModelId(value: unknown): value is string {
+  // Provider-prefixed model ids can carry an @namespace segment and multiple
+  // slashes (Cloudflare Workers AI: cloudflare-workers-ai/@cf/deepseek-ai/...).
   return typeof value === 'string'
-    && /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._:+-]*)+(?:#[A-Za-z0-9][A-Za-z0-9._-]*)?$/.test(value);
+    && /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9@][A-Za-z0-9._:@+-]*)+(?:#[A-Za-z0-9][A-Za-z0-9._-]*)?$/.test(value);
 }
 
 /** A null result means the input is unsafe; callers must not spawn. */

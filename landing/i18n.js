@@ -2238,6 +2238,18 @@
     ar: "تظهر المهارات وMCP الآن من المشروع النشط ومن ترسانة OpenCode العالمية. زر API Keys في شريط الحالة يحفظ مفاتيح MCP محليًا ويفعّل Brave وGitHub وFigma وGrafana تلقائيًا عند إعدادها. مشاركة المواهب بأمان في Mission هي الخطوة التالية."
   };
   Object.keys(V028).forEach(function(l){ if(I[l]) I[l].ex_12p='v0.2.8 · '+V028[l]; });
+  var V029 = {
+    en: "One-shot fallback now accepts Cloudflare Workers AI model ids with @namespace segments, and a stale OpenCode server lock from a duplicate window is recovered after the bounded wait. Close duplicate OLYMPUS windows after updating.",
+    pt: "O fallback one-shot agora aceita ids do Cloudflare Workers AI com segmentos @namespace, e um lock antigo do servidor OpenCode deixado por uma janela duplicada é recuperado após a espera limitada. Feche janelas duplicadas do OLYMPUS após atualizar.",
+    es: "El fallback one-shot ahora acepta ids de Cloudflare Workers AI con segmentos @namespace, y un lock antiguo del servidor OpenCode de una ventana duplicada se recupera tras la espera limitada. Cierra ventanas duplicadas de OLYMPUS tras actualizar.",
+    fr: "Le repli one-shot accepte désormais les identifiants Cloudflare Workers AI avec segments @namespace, et un verrou OpenCode obsolète laissé par une fenêtre en double est récupéré après l’attente bornée. Fermez les fenêtres OLYMPUS en double après la mise à jour.",
+    de: "Der One-Shot-Fallback akzeptiert jetzt Cloudflare-Workers-AI-IDs mit @Namespace-Segmenten; ein veralteter OpenCode-Server-Lock eines doppelten Fensters wird nach der begrenzten Wartezeit übernommen. Schließen Sie doppelte OLYMPUS-Fenster nach dem Update.",
+    ja: "ワンショットのフォールバックが @namespace セグメント付きの Cloudflare Workers AI モデル ID を受け付けるようになり、重複ウィンドウが残した古い OpenCode サーバーロックは待機後に引き継がれます。更新後は重複した OLYMPUS ウィンドウを閉じてください。",
+    zh: "单次回退现在接受带 @namespace 段的 Cloudflare Workers AI 模型 ID，重复窗口遗留的旧 OpenCode 服务器锁会在等待后被接管。更新后请关闭重复的 OLYMPUS 窗口。",
+    ko: "원샷 폴백이 @namespace 세그먼트가 있는 Cloudflare Workers AI 모델 ID를 허용하며, 중복 창이 남긴 오래된 OpenCode 서버 잠금은 제한된 대기 후 인계됩니다. 업데이트 후 중복 OLYMPUS 창을 닫으세요.",
+    ar: "يقبل الاحتياطي أحادي المحاولة الآن معرفات نماذج Cloudflare Workers AI التي تحتوي على مقاطع @namespace، ويُستعاد قفل خادم OpenCode القديم الذي تركته نافذة مكررة بعد الانتظار المحدود. أغلق نوافذ OLYMPUS المكررة بعد التحديث."
+  };
+  Object.keys(V029).forEach(function(l){ if(I[l]) I[l].ex_12p='v0.2.9 · '+V029[l]; });
   var V0203B = {"en":{"explore_sub":"Every feature shows a real OLYMPUS screen and a config tip; every claim carries a tag and a link to the living guide."},"pt":{"explore_sub":"Cada recurso mostra uma tela real do OLYMPUS e uma dica de configuração; cada afirmação tem etiqueta e link para o guia vivo."},"es":{"explore_sub":"Cada función muestra una pantalla real de OLYMPUS y un consejo de configuración; cada afirmación lleva etiqueta y enlace a la guía viva."},"fr":{"explore_sub":"Chaque fonctionnalité montre un vrai écran OLYMPUS et un conseil de configuration ; chaque affirmation porte une étiquette et un lien vers le guide vivant."},"de":{"explore_sub":"Jede Funktion zeigt einen echten OLYMPUS-Bildschirm und einen Konfigurationstipp; jede Aussage trägt ein Etikett und einen Link zum lebenden Guide."},"ja":{"explore_sub":"各機能に実際の OLYMPUS 画面と設定ヒントがあり、すべての主張にタグとガイドへのリンクがあります。"},"zh":{"explore_sub":"每项功能都展示真实的 OLYMPUS 界面和配置提示；每个声明都带有标签和通往实时指南的链接。"},"ar":{"explore_sub":"كل ميزة تعرض شاشة OLYMPUS حقيقية ونصيحة إعداد؛ وكل ادعاء يحمل وسمًا ورابطًا إلى الدليل الحي."},"ko":{"explore_sub":"모든 기능은 실제 OLYMPUS 화면과 설정 팁을 보여주며, 모든 주장에는 태그와 살아 있는 가이드 링크가 있습니다."}};
   Object.keys(V0203B).forEach(function(l){ if(I[l]) Object.keys(V0203B[l]).forEach(function(k){ I[l][k]=V0203B[l][k]; }); });
   var current = 'en';

@@ -350,5 +350,6 @@ dist-site/
 !scripts/v0206-recovery.test.mjs
 !scripts/v0207-provider-fallback.test.mjs
 !scripts/v0208-arsenal.test.mjs
+!scripts/v0209-fixes.test.mjs
 !scripts/v099-preview-mobile.test.mjs
 !scripts/visible-thinking.test.mjs

@@ -2,6 +2,12 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.9] — 2026-12-21
+
+- Fixed the one-shot fallback rejecting Cloudflare Workers AI model ids: `isModelId` now accepts provider-prefixed ids with an `@namespace` segment and multiple slashes, so a quota-blocked GO turn pins `cloudflare-workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214` instead of reporting “no valid guarded model is available”.
+- Fixed stale OpenCode server-lock recovery: a live owner with no healthy pid-file server (typically a duplicate OLYMPUS window) is taken over after the bounded wait instead of blocking every prompt with 45 s timeouts/ECONNREFUSED. Close duplicate windows after updating.
+- New `scripts/v0209-fixes.test.mjs`; fresh APK v0.2.9 (versionCode 209) and AppImage.
+
 ## [v0.2.8] — 2026-12-21
 
 - Skills and MCP screens now read the effective arsenal: active project `.opencode/skills`, OLYMPUS root, and `~/.config/opencode/skills`, following symlinks and deduplicating by name. The AppImage no longer reports 0 skills/MCPs from its read-only clean-install template.

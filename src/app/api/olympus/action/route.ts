@@ -31,7 +31,7 @@ import { appendDesktopNotify, notifyText, readLanguage } from '@/lib/desktop-not
 import { isHibernating } from '@/lib/hibernation';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { guardedModelForGodWithQuota } from '@/lib/agent-model';
-import { pinnedModelArgs } from '@/lib/model-pinning';
+import { pinnedModelArgs, isModelId } from '@/lib/model-pinning';
 import { quotaParkInfo } from '@/lib/quota-stop';
 import { publishVisibleStage } from '@/lib/visible-thinking-store';
 import { refreshMissionBenchmarks } from '@/lib/mission-benchmarks';
@@ -1355,7 +1355,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           blockedReason = decision.blocked || !decision.chosen ? decision.reason : null;
           if (!opts.classification) return;
           const blocked = decision.blocked || !decision.chosen;
-          const model = /^[\w.-]+\/[\w.-]+$/.test(decision.chosen ?? '') ? decision.chosen : 'configured lane';
+          const model = isModelId(decision.chosen) ? decision.chosen : 'configured lane';
           publishVisibleStage({
             ...scope, stage:'route', status:blocked ? 'blocked' : 'done', tags:['SOURCE'],
             summary:blocked ? 'Router found no eligible lane.' : `Router selected ${model}${decision.degradation ? ' (fallback)' : ''}.`,

@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.8 — arsenal visibility for skills and MCPs, status-bar API Keys with dynamic auto-equip and Mission community talents roadmap.**
+> **v0.2.9 — Cloudflare Workers AI one-shot model pinning and stale OpenCode server-lock recovery.**
 
 ## The pantheon
 

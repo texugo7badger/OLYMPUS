@@ -826,6 +826,7 @@ type LockAcquisition =
  */
 async function acquireServerLockOrReuse(): Promise<LockAcquisition> {
   const deadline = Date.now() + 45_000;
+  let takeoverTried = false;
   for (;;) {
     if (writeServerLock()) return { kind: 'acquired' };
 
@@ -841,7 +842,8 @@ async function acquireServerLockOrReuse(): Promise<LockAcquisition> {
     // A live owner is starting (or already started) the server. Reuse it as
     // soon as the pid file answers; never spawn a second one.
     const pidFile = readPidFile();
-    if (pidFile && isProcessAlive(pidFile.pid)) {
+    const pidAlive = Boolean(pidFile && isProcessAlive(pidFile.pid));
+    if (pidFile && pidAlive) {
       const probe = await probeServer(pidFile.port, pidFile.password);
       if (probe.ok) {
         return {
@@ -857,7 +859,24 @@ async function acquireServerLockOrReuse(): Promise<LockAcquisition> {
       }
     }
 
-    if (Date.now() > deadline) return { kind: 'timeout', owner: lock!.pid };
+    // A second app window can leave a live next-server owning the lock while
+    // its OpenCode child is gone (or never came up). Once the owner is old
+    // and no healthy pid-file server answers, take over instead of blocking
+    // every prompt for 45s forever.
+    const startedMs = Date.parse(lock?.startedAt || '');
+    if (!pidAlive && Number.isFinite(startedMs) && Date.now() - startedMs > 60_000) {
+      try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
+      continue;
+    }
+
+    if (Date.now() > deadline) {
+      if (!takeoverTried) {
+        takeoverTried = true;
+        try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
+        continue;
+      }
+      return { kind: 'timeout', owner: lock!.pid };
+    }
     await sleep(300);
   }
 }
