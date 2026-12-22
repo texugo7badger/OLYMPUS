@@ -2,6 +2,12 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.7] — 2026-12-21
+
+- Apollo Global now auto-selects the best verified provider when the preferred lane is quota-blocked: ChatGPT (fresh positive quota) → Cloudflare Workers AI DeepSeek V4.1 Flash 1214 → GLM 5.3 → GPT-OSS 120B. The fallback is recorded as a visible degradation and never uses PAYG or BURN. Disable with `OLYMPUS_AUTO_PROVIDER_FALLBACK=0`.
+- The quota gate names the exhausted window (5 h, weekly or monthly) instead of a generic rate-limit. Global explains the block in plain language and hides stale v0.2.5 queue badges while keeping history and drafts reusable.
+- New `scripts/v0207-provider-fallback.test.mjs`; fresh APK v0.2.7 (versionCode 207) and AppImage. Cloudflare Workers AI token/account verification is the free hard-ceiling gate; ChatGPT remains gated by its own fresh quota. Physical Android and live external HTTPS remain pending.
+
 ## [v0.2.6] — 2026-12-21
 
 - Apollo Global dispatches complete prompts through the project action runtime, retains separate sessions and shows results, interruptions and pending approvals. Select destinations for long or multi-project requests. Reuse an old message as a draft to review before sending. `/status` reads a local project brief.

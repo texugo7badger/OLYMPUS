@@ -25,7 +25,7 @@
   <text x="270" y="142" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="72" font-weight="650" letter-spacing="10" fill="#DDE2E9">OLYMPUS</text>
   <text x="274" y="180" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12" letter-spacing="3" fill="#9BA4B5">TEN GODS · 61 DEMIGODS · ONE LIVING MACHINE</text>
   <text x="274" y="204" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" letter-spacing="2" fill="#79818F">AGPL-3.0 · LOCAL-FIRST · 60 FPS</text>
-  <text x="1140" y="128" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#D4A574">v0.2.6</text>
+  <text x="1140" y="128" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#D4A574">v0.2.7</text>
   <text x="1140" y="150" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#79818F">olympus.7badger.com</text>
   <text x="1140" y="172" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#9BA4B5">the living guide</text>
 </svg>

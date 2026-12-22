@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T22:30:00.000Z",
-  "current": "0.2.6",
+  "updatedAt": "2026-12-21T23:43:22.000Z",
+  "current": "0.2.7",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.7",
+      "date": "2026-12-21",
+      "title": "Automatic provider fallback (ChatGPT → Cloudflare Workers AI) and Global quota clarity",
+      "highlights": [
+        "When OpenCode Go is quota-blocked, Apollo automatically selects the best verified alternative: ChatGPT if fresh quota is positive, then Cloudflare Workers AI (DeepSeek V4.1 Flash 1214, GLM 5.3, GPT-OSS 120B). The fallback is visible in the transcript; no PAYG or BURN lane is ever chosen.",
+        "The quota gate now names the exhausted window (5 h, weekly or monthly) instead of a generic rate-limit. The Global console explains the block, hides stale queue badges from v0.2.5 history and keeps the original draft reusable.",
+        "New v0207 regression suite covers the provider ladder, the Cloudflare connection gate, the monthly-window reason and the Global clarity markers."
+      ]
+    },
     {
       "version": "0.2.6",
       "date": "2026-12-21",
