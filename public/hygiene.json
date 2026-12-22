@@ -1,72 +1,72 @@
 {
-  "version": "0.2.7",
-  "generatedAt": "2026-12-22T00:30:36.046Z",
+  "version": "0.2.8",
+  "generatedAt": "2026-12-22T01:45:09.006Z",
   "ok": true,
   "gates": [
     {
       "name": "typescript",
       "ok": true,
-      "ms": 12304
+      "ms": 9956
     },
     {
       "name": "lint",
       "ok": true,
-      "ms": 101969
+      "ms": 101912
     },
     {
       "name": "docs",
       "ok": true,
-      "ms": 936
+      "ms": 319
     },
     {
       "name": "guide",
       "ok": true,
-      "ms": 297
+      "ms": 285
     },
     {
       "name": "regen",
       "ok": true,
-      "ms": 281
+      "ms": 302
     },
     {
       "name": "menu",
       "ok": true,
-      "ms": 250
+      "ms": 252
     },
     {
       "name": "lanes",
       "ok": true,
-      "ms": 1446
+      "ms": 254
     },
     {
       "name": "strategy-sync",
       "ok": true,
-      "ms": 125
+      "ms": 66
     },
     {
       "name": "i18n",
       "ok": true,
-      "ms": 932
+      "ms": 708
     },
     {
       "name": "privacy",
       "ok": true,
-      "ms": 531
+      "ms": 332
     },
     {
       "name": "suite-manifest",
       "ok": true,
-      "ms": 4692
+      "ms": 82
     },
     {
       "name": "audit-high",
       "ok": true,
-      "ms": 2406
+      "ms": 1601
     },
     {
       "name": "extension-audit",
       "ok": true,
-      "ms": 1137
+      "ms": 860
     }
   ],
   "battery": null

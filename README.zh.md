@@ -86,7 +86,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 测试与证据
 
-**274 PASS / 0 FAIL / 0 declared skip across 274 suites**
+**275 PASS / 0 FAIL / 0 declared skip across 275 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

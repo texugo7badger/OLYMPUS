@@ -1,14 +1,14 @@
 {
-  "version": "0.2.7",
-  "tag": "v0.2.7",
+  "version": "0.2.8",
+  "tag": "v0.2.8",
   "stable": true,
   "tests": {
-    "pass": 274,
+    "pass": 275,
     "fail": 0,
     "skip": 0,
-    "suites": 274
+    "suites": 275
   },
-  "releasedAt": "2026-12-22T00:28:21.325Z",
-  "commit": "5538636c",
-  "note": "Automatic provider ladder: when OpenCode Go is quota-blocked, Apollo selects the best verified alternative (ChatGPT if fresh quota is positive, then Cloudflare Workers AI DeepSeek V4.1 Flash 1214 / GLM 5.3 / GPT-OSS 120B) with visible degradation and no PAYG/BURN. Quota reasons now name the exhausted window (5h/weekly/monthly); Global explains blocks and hides stale v0.2.5 queue badges. Battery 274/274, hygiene 13/13; physical Android, live external HTTPS and a provider-backed Apollo turn remain to be verified after install."
+  "releasedAt": "2026-12-22T01:43:04.631Z",
+  "commit": "ab821f52",
+  "note": "Arsenal visibility in the packaged app: skills are scanned from the active project, OLYMPUS root and ~/.config/opencode/skills (symlinks followed, deduped); MCP screens use the effective writable opencode.json (global user config in the AppImage). Status-bar API Keys dialog restored; saving a complete key set auto-enables Brave/GitHub/Figma/Grafana while keyless servers stay disabled. Battery 275/275, hygiene 13/13; Mission community talents sharing is the next roadmap step."
 }
