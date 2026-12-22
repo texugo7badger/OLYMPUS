@@ -12,7 +12,7 @@ on:
       - 'opencode.json'
       - '.mcp.json'
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - '.opencode/**'
       - 'src/**'
