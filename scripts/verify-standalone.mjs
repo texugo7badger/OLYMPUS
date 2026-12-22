@@ -157,6 +157,20 @@ for (const f of ['websocket.js', 'websocket-server.js', 'stream.js', 'receiver.j
   ];
   const kitMissing = kitFiles.filter((rel) => !fs.existsSync(path.join(STANDALONE, rel)));
   check('packaged MCP kit: guide server, lib, data and skill source present', kitMissing.length === 0, kitMissing.join(', ') || kitFiles.length + ' files');
+  // v0.2.10 — detached walker ships as one bundled CJS file; no tsx needed.
+  const walker = path.join(STANDALONE, 'scripts', 'walk-lane.cjs');
+  check('packaged detached walker: scripts/walk-lane.cjs present', fs.existsSync(walker) && fs.statSync(walker).size > 100_000, fs.existsSync(walker) ? `${fs.statSync(walker).size} bytes` : 'missing');
+  // v0.2.11 — runtime data tree (Free Lanes, curation, community radar, prices).
+  // The v0.2.10 AppImage omitted data/, so Free Lanes rendered empty.
+  const dataFiles = ['data/free-lanes.json', 'data/community-radar.json', 'data/curation-flows.json', 'prices/free-radar.json', 'prices/providers.json'];
+  const dataMissing = dataFiles.filter((rel) => !fs.existsSync(path.join(STANDALONE, rel)));
+  let freeLanesOk = false;
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(STANDALONE, 'data', 'free-lanes.json'), 'utf-8'));
+    freeLanesOk = doc?.schema === 'free-lanes@1' && Array.isArray(doc.lanes) && doc.lanes.length > 0;
+  } catch { freeLanesOk = false; }
+  check('packaged runtime data: Free Lanes + curation + community radar + prices present', dataMissing.length === 0 && freeLanesOk,
+    dataMissing.length ? dataMissing.join(', ') : (freeLanesOk ? 'free-lanes@1 parsed' : 'free-lanes.json invalid'));
   check('clean install: olympus.json + builds/clean.json shipped', fs.existsSync(path.join(STANDALONE, 'olympus.json')) && fs.existsSync(path.join(STANDALONE, 'builds', 'clean.json')));
   const privatePaths = ['.olympus', 'reports', 'research', '.env', '.env.local', '.env.production', '.env.production.local'];
   const included = privatePaths.filter((name) => fs.existsSync(path.join(STANDALONE, name)));

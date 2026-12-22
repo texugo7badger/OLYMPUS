@@ -1,16 +1,30 @@
 {
-  "updatedAt": "2026-12-22T06:52:10.809Z",
-  "current": "0.2.9",
+  "updatedAt": "2026-12-22T19:32:29.912Z",
+  "current": "0.2.11",
   "opencode": {
     "package": "@opencode/cli",
-    "tested": "2.6.6",
+    "tested": "2.6.7",
     "min": "2.3.0",
     "gate": "approved",
-    "gateDate": "2026-12-20",
+    "gateDate": "2026-12-22",
     "gateCommand": "npm run opencode:gate -- --version <version> --probe mock --install",
-    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
+    "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI and plugin are updated together only after the isolated conformance gate approves the exact version; 2.6.7 passed the gate on 2026-12-22 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.11",
+      "date": "2026-12-22",
+      "title": "Permission-first routing, live ECO/MODERATE/BURN and a focused Mission",
+      "highlights": [
+        "ECO, MODERATE and BURN now come from weekly BenchLM.ai + Mission Community evidence: ECO prefers Sol 6.2 plus eligible Free endpoints, MODERATE uses Astra 6.3 / Sol 6.2 by limits, and BURN is explicit and session-scoped. No automatic PAYG.",
+        "Astra always requires an explicit, expiring permission with a spend estimate. Sol 6.2 is the subscription fallback; Free lanes can never plan, review or judge.",
+        "Free eligibility checks consent, freshness, a passed canary, a connected provider, confirmed quota with known local usage, and data-training rules. Private/internal data is not sent to training lanes.",
+        "Cloudflare Workers AI dispatch stays blocked until a zero-overage limit can be verified; the local UTC-day neuron ledger remains visible for reporting and fails closed.",
+        "ECO/MODERATE/BURN and Free changes require paused execution and propagate live across Global, project terminals and other windows. Project-scoped writes, global defaults and explicit hop overrides are preserved.",
+        "Mission now keeps eight public views (Launch, Library, Costs, Benchmarks, Community, Roadmap, Flows, Simulations), removes personal Vault/Studio/Audit and local mutation controls, reads the live version from release metadata and centers the mobile hero icon.",
+        "OpenCode 2.6.7 is pinned, the packaged walker ships in the standalone build, and Model Pulse attributes dispatch to the current hop attempt rather than a prior settled row."
+      ]
+    },
     {
       "version": "0.2.9",
       "date": "2026-12-22",

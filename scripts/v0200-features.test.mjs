@@ -37,7 +37,8 @@ const release = {
 };
 check('R1: target follows VERSION and config pins schema, fallback matrix and self-dev policy',
   TARGET_VERSION === v && RELEASE_020_SCHEMA === 'olympus.release-020/1'
-  && release020Config().fallbackMatrix.length === 4 && release020Config().selfDev.branchPrefix === 'olympus/self-dev-'
+  && release020Config().fallbackMatrix.length === 4 && release020Config().selfDev.branch === 'dev'
+  && release020Config().selfDev.stableBranch === 'main' && release020Config().selfDev.backgroundTestsRequired === true
   && release020Config().selfDev.directMainPush === false && Object.keys(release020Config().rules).length === 3);
 check('R2: complete release (AppImage + latest-linux.yml + APK + SHA256SUMS + docs + builds A–D) verifies',
   verifyRelease(release).ok && verifyRelease(release).problems.length === 0);
@@ -52,12 +53,13 @@ check('R4: builds A–D always fall back to a subscription-safe lane or local, n
   FALLBACK_MATRIX.every((b) => b.payAsYouGoAutomatic === false && b.fallbacks.includes('local'))
   && fallbackFor('A').join(',') === 'local' && fallbackFor('D').join(',') === 'opencode-go-plus,chatgpt,local'
   && fallbackFor('B', false)[0] === 'chatgpt' && fallbackFor('Z').length === 0);
-check('R5: self-dev policy requires an olympus/self-dev-* branch and review before main',
-  guardSelfDev('olympus/self-dev-brain').allowed
+check('R5: self-dev policy requires the dev branch, background tests and a reviewed PR before main',
+  guardSelfDev('dev').allowed
   && !guardSelfDev('main').allowed && /never pushes directly/.test(guardSelfDev('main').reason)
   && !guardSelfDev('feature/random').allowed
-  && !guardSelfDev('olympus/self-dev-brain', { target: 'main', reviewed: false }).allowed
-  && guardSelfDev('olympus/self-dev-brain', { target: 'main', reviewed: true }).allowed);
+  && !guardSelfDev('dev', { target: 'main', reviewed: false }).allowed
+  && !guardSelfDev('dev', { target: 'main', reviewed: true, testsGreen: false }).allowed
+  && guardSelfDev('dev', { target: 'main', reviewed: true, testsGreen: true }).allowed);
 const route = read('src/app/api/olympus/release/route.ts');
 check('R6: API is auth-gated, pure (no fs writes) and exposes verify/self-dev/fallback',
   /requireReadAuth/.test(route) && /requireAuth/.test(route) && !/writeFileSync/.test(route)

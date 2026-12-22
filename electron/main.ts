@@ -2576,6 +2576,14 @@ ipcMain.handle('olympus:get-version-info', () => {
 // directories and WM_CLASS on Linux (matching StartupWMClass in the
 // .desktop entry). Must be called before app.whenReady().
 app.setName('OLYMPUS');
+// v0.2.10 — Linux/GNOME icon identity: the WM_CLASS must match the desktop
+// entry's StartupWMClass even for source/development launches (otherwise the
+// taskbar falls back to Electron's generic icon). setDesktopName ties the
+// window to olympus.desktop under Wayland/GNOME as well.
+if (process.platform === 'linux') {
+  try { app.commandLine.appendSwitch('class', 'olympus'); } catch { /* old electron */ }
+  try { app.setDesktopName('olympus.desktop'); } catch { /* old electron */ }
+}
 
 // #GPU-DISABLE (2026-10-25): the AMD Radeon RX 6600 on this machine crashes
 // Electron's GPU process on launch (error_code=1002, "GPU process isn't

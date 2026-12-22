@@ -33,6 +33,7 @@ import { Loader2, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip';
 import { useDocVisible } from '@/lib/use-doc-visible';
+import { useContextControls } from '@/lib/context-controls';
 
 export interface ContextUsage {
   used: number;
@@ -111,6 +112,7 @@ export default function ContextIndicator({
 }: ContextIndicatorProps) {
   // #231 — the 5s poll pauses in a hidden tab.
   const docVisible = useDocVisible();
+  const [controls] = useContextControls();
   const [usage, setUsage] = useState<ContextUsage | null>(null);
   // Issue #32: the reset control is NOT gated on context quality. It used to
   // be, via `showBtn` (default false), so a user stuck at 14% context with a
@@ -167,11 +169,11 @@ export default function ContextIndicator({
   }, []);
 
   useEffect(() => {
-    if (!docVisible) return;
+    if (!docVisible || !controls.indicator) return;
     poll();
     const iv = setInterval(poll, POLL_MS);
     return () => clearInterval(iv);
-  }, [poll, docVisible]);
+  }, [poll, docVisible, controls.indicator]);
 
   // When the parent rotates the conversationId (terminal reset / new
   // session), clear the displayed usage immediately so the bar resets to
@@ -220,15 +222,19 @@ export default function ContextIndicator({
   // v0.0.84 — a full window is not a surprise the user should discover from a
   // degraded answer. Offer the clean continuation once, by session id.
   useEffect(() => {
+    if (!controls.autoHandoff) return;
     if (!usage || usage.unknown) return;
     if (usage.percentage < 95) return;
     const key = usage.sessionId || 'critical';
     if (autoOfferedRef.current === key) return;
     autoOfferedRef.current = key;
     onStart?.();
-  }, [usage, onStart]);
+  }, [usage, onStart, controls.autoHandoff]);
 
   // ---- Render -----------------------------------------------------------
+  // The user can hide the whole strip from Settings → Context & limits.
+  // All hooks above still run unconditionally so toggling is safe.
+  if (!controls.indicator) return null;
   // Color falls back to a dim gray when we have no data yet — the
   // indicator is present but unobtrusive, which is the desired behavior
   // before the first poll completes.

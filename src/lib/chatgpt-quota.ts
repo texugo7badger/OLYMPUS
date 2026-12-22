@@ -8,6 +8,7 @@
  * License: AGPL-3.0-or-later.
  */
 import { parseChatGptUsageResponse, resolveSubscriptionAuth } from './subscriptions';
+import { assessChatGptBrowserUsage, readChatGptBrowserUsage } from './chatgpt-browser-usage';
 
 export const CHATGPT_QUOTA_MAX_AGE_MS = 30_000;
 
@@ -44,9 +45,16 @@ export function assessChatGptQuotaSnapshot(snapshot: any, now = Date.now()): Cha
 
 export async function readChatGptQuotaAssessment(fetchImpl: typeof fetch = fetch, now = Date.now()): Promise<ChatGptQuotaAssessment> {
   const checkedAt = new Date(now).toISOString();
+  const browserFallback = (apiReason: string, apiCheckedAt: string | null): ChatGptQuotaAssessment => {
+    const browser = assessChatGptBrowserUsage(readChatGptBrowserUsage(), now);
+    if (browser.state !== 'unknown') {
+      return { state: browser.state, reason: `${browser.reason} (api: ${apiReason})`, checkedAt: browser.checkedAt };
+    }
+    return { state: 'unknown', reason: apiReason, checkedAt: apiCheckedAt };
+  };
   try {
     const auth = resolveSubscriptionAuth().chatgpt;
-    if (!auth.token) return { state: 'unknown', reason: 'usage-credential-missing', checkedAt: null };
+    if (!auth.token) return browserFallback('usage-credential-missing', null);
     const headers: Record<string, string> = {
       Authorization: `Bearer ${auth.token}`,
       Accept: 'application/json',
@@ -64,13 +72,14 @@ export async function readChatGptQuotaAssessment(fetchImpl: typeof fetch = fetch
     if (response.status === 429) {
       return { state: 'exhausted', reason: 'provider-reports-rate-limited', checkedAt };
     }
-    if (!response.ok) return { state: 'unknown', reason: `usage-http-${response.status}`, checkedAt };
+    if (!response.ok) return browserFallback(`usage-http-${response.status}`, checkedAt);
     const parsed = parseChatGptUsageResponse(payload, Date.parse(checkedAt));
-    return assessChatGptQuotaSnapshot({
+    const live = assessChatGptQuotaSnapshot({
       fetchedAt: checkedAt,
       chatgpt: { id: 'chatgpt', status: parsed.status, source: 'live-api', windows: parsed.windows },
     }, now);
+    return live.state === 'unknown' ? browserFallback(live.reason, live.checkedAt) : live;
   } catch {
-    return { state: 'unknown', reason: 'usage-read-failed', checkedAt: null };
+    return browserFallback('usage-read-failed', null);
   }
 }

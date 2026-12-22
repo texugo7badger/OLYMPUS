@@ -1,6 +1,6 @@
 {
   "name": "olympus",
-  "version": "0.2.9",
+  "version": "0.2.11",
   "description": "Olympus — a multi-agent AI workspace built on OpenCode. 10 gods, cascading token compression, self-curating brain. Packaged as a standalone Electron desktop app.",
   "author": "OLYMPUS Contributors",
   "homepage": "https://github.com/texugo7badger/OLYMPUS",
@@ -35,9 +35,9 @@
   ],
   "scripts": {
     "dev": "npm run rebuild:native && electron . --dev",
-    "build": "next build && node scripts/sync-standalone-assets.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder",
-    "build:app": "next build && node scripts/sync-standalone-assets.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js",
-    "build:linux": "next build && node scripts/sync-standalone-assets.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder --linux",
+    "build": "next build && node scripts/sync-standalone-assets.mjs && node scripts/bundle-walker.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder",
+    "build:app": "next build && node scripts/sync-standalone-assets.mjs && node scripts/bundle-walker.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js",
+    "build:linux": "next build && node scripts/sync-standalone-assets.mjs && node scripts/bundle-walker.mjs && node scripts/prepare-standalone-clean.mjs && node scripts/verify-standalone.mjs && tsc -p electron/tsconfig.json && node scripts/electron-postcompile.js && electron-builder --linux",
     "start": "electron .",
     "lint": "eslint . --no-warn-ignored",
     "lint:fix": "eslint . --fix --no-warn-ignored",
@@ -160,8 +160,8 @@
     "@alloc/quick-lru": "^5.2.0",
     "@excalidraw/excalidraw": "^0.18.1",
     "@google/model-viewer": "^4.4.0",
-    "@opencode/cli": "2.6.6",
-    "@opencode/plugin": "2.6.6",
+    "@opencode/cli": "2.6.7",
+    "@opencode/plugin": "2.6.7",
     "@radix-ui/primitive": "^1.2.4",
     "better-sqlite3": "13.2.0",
     "chokidar": "^5.0.0",
@@ -293,5 +293,6 @@
     "opencode-pty": "^0.4.0",
     "opencode-token-monitor": "^0.5.0",
     "opencode-vibeguard": "^0.1.0"
-  }
+  },
+  "desktopName": "olympus.desktop"
 }

@@ -19,6 +19,14 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { readGoConsoleAnchor, nextWeeklyReset } from './go-console';
 import { loadIntegrationEnv } from './integration-env';
+import { assessChatGptBrowserUsage, readChatGptBrowserUsage } from './chatgpt-browser-usage';
+import {
+  buildCloudflareBudget,
+  readCloudflareDailyUsage,
+  formatCloudflareNeurons,
+  CLOUDFLARE_DAILY_NEURON_LIMIT,
+  CLOUDFLARE_OVERAGE_NOTE,
+} from './cloudflare-usage';
 
 export type SubscriptionStatus = 'live' | 'connected' | 'not-connected' | 'not-subscribed' | 'auth-expired' | 'rate-limited' | 'error' | 'unavailable';
 
@@ -526,6 +534,34 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
       };
     }
   }
+  // v0.2.10 — when the official ChatGPT usage endpoint is unavailable, the
+  // user's authenticated browser page is the fallback measurement (5h/month).
+  const browserGpt = readChatGptBrowserUsage();
+  const browserGptAssessment = assessChatGptBrowserUsage(browserGpt, now);
+  if (browserGpt && browserGptAssessment.state !== 'unknown' && chatgpt.windows.length === 0 && chatgpt.status !== 'rate-limited') {
+    const browserWindows: SubscriptionWindow[] = [];
+    const pushWindow = (id: 'h5' | 'monthly', label: string, used: number | undefined, remaining: number | undefined, seconds: number) => {
+      if (used == null && remaining == null) return;
+      browserWindows.push({
+        id, label, usedPct: used ?? null, remainingPct: remaining ?? null,
+        resetAt: null, windowSeconds: seconds, status: browserGptAssessment.state === 'exhausted' ? 'rate-limited' : 'live',
+      });
+    };
+    pushWindow('h5', '5h', browserGpt.h5UsedPct, browserGpt.h5RemainingPct, 5 * 3600);
+    pushWindow('monthly', 'Month', browserGpt.monthlyUsedPct, browserGpt.monthlyRemainingPct, 30 * 24 * 3600);
+    if (browserWindows.length > 0) {
+      chatgpt = {
+        ...chatBase,
+        status: browserGptAssessment.state === 'exhausted' ? 'rate-limited' : 'live',
+        source: 'configured',
+        authSource: 'browser measurement',
+        plan: browserGpt.plan ?? chatgpt.plan,
+        windows: browserWindows,
+        message: `Browser-measured ChatGPT usage (${browserGpt.capturedAt}) — official usage API unavailable.`,
+      };
+    }
+  }
+
   const extra = (
     id: SubscriptionLimit['id'],
     label: string,
@@ -540,9 +576,31 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
     id: 'daily', label, usedPct: null, remainingPct: null, resetAt: null, windowSeconds, status: 'estimated',
   });
 
-  // Favorites trio: Cloudflare Workers AI (10k neurons/day free, hard ceiling, no card).
+  // Favorites trio: Cloudflare Workers AI (10,000 neurons/day included; on
+  // Workers Paid, overage bills at $0.011/1k and Cloudflare has no provider
+  // hard stop — the local UTC-day ledger is for reporting; dispatch is blocked).
   let cloudflare: SubscriptionLimit;
   const cfSource = auth.extras.cloudflare.source;
+  const cfUsage = readCloudflareDailyUsage(now);
+  const cfBudget = buildCloudflareBudget(cfUsage);
+  const cfWindow = (): SubscriptionWindow => {
+    if (!cfBudget.ledgerOk || cfBudget.usedNeurons == null) return estimatedWindow('Neurons/day', 86400);
+    const rawPct = (cfBudget.usedNeurons / cfBudget.limitNeurons) * 100;
+    const usable = cfBudget.usableRemainingNeurons ?? 0;
+    return {
+      id: 'daily', label: 'Neurons/day',
+      usedPct: Math.round(Math.min(100, rawPct) * 10) / 10,
+      remainingPct: Math.round(Math.max(0, 100 - rawPct) * 10) / 10,
+      resetAt: cfBudget.resetAt, windowSeconds: 86400,
+      status: usable > 0 ? 'live' : 'rate-limited',
+    };
+  };
+  const cfMessage = (): string => {
+    if (!cfBudget.ledgerOk || cfBudget.usedNeurons == null) {
+      return `Connected, but the local usage ledger is unavailable (${cfBudget.ledgerReason || 'unknown'}); Workers AI dispatch is blocked (fail-closed). ${CLOUDFLARE_OVERAGE_NOTE}`;
+    }
+    return `Local ledger: ${formatCloudflareNeurons(cfBudget.usedNeurons)} / ${formatCloudflareNeurons(CLOUDFLARE_DAILY_NEURON_LIMIT)} estimated neurons today (${cfBudget.usedPct ?? 0}%, resets ${cfBudget.resetAt}); dispatch blocked until a zero-overage limit is verified. ${CLOUDFLARE_OVERAGE_NOTE}`;
+  };
   if (!auth.extras.cloudflare.token) {
     cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', { message: 'Connect Cloudflare Workers AI in OpenCode, wrangler login, or set CLOUDFLARE_API_TOKEN.' });
   } else {
@@ -552,10 +610,8 @@ export async function getSubscriptionSnapshot(opts: { now?: number; force?: bool
     if (res.ok && res.data?.success !== false) {
       cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', {
         status: 'live', source: 'live-api', authSource: cfSource, plan: 'Workers AI',
-        windows: [estimatedWindow('Neurons/day', 86400)],
-        message: auth.extras.cloudflare.accountId
-          ? 'Connected — free tier: 10,000 neurons/day (hard ceiling); live usage is not exposed by the API.'
-          : 'Connected — free tier: 10,000 neurons/day (hard ceiling); add CLOUDFLARE_ACCOUNT_ID for account-scoped checks.',
+        windows: [cfWindow()],
+        message: cfMessage(),
       });
     } else {
       cloudflare = extra('cloudflare', 'Cloudflare Workers AI', 'favorite', {

@@ -7,8 +7,10 @@
  * Expired or stale entries are unknown (not selectable); training unknown is
  * treated as YES; secret data never uses a free lane; internal data only uses
  * training=no lanes; public data may use training lanes with a visible
- * warning. Cloudflare Workers AI is a Tier-A lane (10k neurons/day, no card,
- * hard ceiling, cache-aware).
+ * warning. Cloudflare Workers AI is a Tier-A lane (10,000 neurons/day
+ * included, resets 00:00 UTC; on Workers Paid, overage bills at $0.011/1k
+ * with no provider hard stop — OLYMPUS enforces a local daily budget and
+ * fails closed; cache-aware).
  *
  * Pure module (no fs/network/clock/entropy). License: AGPL-3.0-or-later.
  */

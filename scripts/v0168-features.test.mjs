@@ -34,8 +34,8 @@ const preflight = read('scripts/opencode-preflight.mjs');
 check('O1: preflight script checks npm latest, pins and the isolated gate report',
   pkg.scripts['opencode:preflight'] === 'node scripts/opencode-preflight.mjs'
   && /npm.*view.*@opencode\/cli/.test(preflight) && /opencode-updates/.test(preflight) && /gateApproved/.test(preflight) && /--check/.test(preflight));
-check('O2: pins are 2.6.6 for CLI and plugin',
-  pkg.dependencies['@opencode/cli'] === '2.6.6' && pkg.dependencies['@opencode/plugin'] === '2.6.6');
+check('O2: pins are 2.6.7 for CLI and plugin',
+  pkg.dependencies['@opencode/cli'] === '2.6.7' && pkg.dependencies['@opencode/plugin'] === '2.6.7');
 
 // Mission passphrase
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-pass-'));

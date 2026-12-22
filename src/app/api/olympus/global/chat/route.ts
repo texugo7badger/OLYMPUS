@@ -10,14 +10,19 @@
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
+import fs from 'node:fs';
+import { join } from 'node:path';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
-import { listProjects, getActiveProjectSlug, setActiveProject, getProject } from '@/lib/project-context';
+import { listProjects, getActiveProjectSlug, setActiveProject, getProject, createProject, canonicalSlug } from '@/lib/project-context';
 import { activeGlobalTurns, clearGlobalChat, readGlobalChat, updateGlobalTurn } from '@/lib/global-chat-store';
 import { buildProjectBrief } from '@/lib/project-brief';
 import { dispatchGlobal, GLOBAL_MAX_BYTES } from '@/lib/global-dispatch';
 import { routeGlobalPrompt } from '@/lib/global-orchestrator';
+import { orderResumeTargets, parseGlobalOperation, readGlobalOrder, saveGlobalOrder } from '@/lib/global-operations';
+import { runApprovedResume } from '@/lib/global-resume';
+import { PROJECTS_DIR } from '@/lib/project-context';
 import { POST as runAction } from '../../action/route';
 
 export const runtime = 'nodejs';
@@ -58,9 +63,26 @@ export async function POST(req: NextRequest) {
   const text = typeof body?.text === 'string' ? body.text.trim() : '';
   if (!text) return NextResponse.json({ ok: false, error: 'text is required' }, { status: 400, headers: NO_CACHE_HEADERS });
   if (Buffer.byteLength(text) > GLOBAL_MAX_BYTES) return NextResponse.json({ error: 'Message exceeds 96 KiB. Split it into smaller messages.' }, { status: 413 });
-  const projects = safeProjects();
+  let projects = safeProjects();
   if (body.projects != null && !Array.isArray(body.projects)) return NextResponse.json({ error: 'Invalid selection.' }, { status: 400 });
-  const selected = Array.isArray(body.projects) ? body.projects : [];
+  let selected: string[] = Array.isArray(body.projects) ? body.projects : [];
+  const operation = parseGlobalOperation(text);
+  if (operation?.kind === 'create-project') {
+    const slug = canonicalSlug(operation.name);
+    const dir = join(PROJECTS_DIR, slug);
+    if (fs.existsSync(join(dir, 'project.md'))) {
+      return NextResponse.json({ error: `Project "${slug}" already exists.` }, { status: 409, headers: NO_CACHE_HEADERS });
+    }
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const created = createProject({ name: operation.name, path: dir });
+      setActiveProject(created.project.slug);
+      projects = safeProjects();
+      selected = [created.project.slug];
+    } catch (e: any) {
+      return NextResponse.json({ error: e?.message || 'create project failed' }, { status: 400, headers: NO_CACHE_HEADERS });
+    }
+  }
   if (selected.some((s: unknown) => !projects.some(p => p.slug === s))) {
     return NextResponse.json({ error: 'Unknown project. Refresh your selection.' }, { status: 400 });
   }
@@ -71,14 +93,37 @@ export async function POST(req: NextRequest) {
     selected,
     activeSlug,
   });
-  if (!route.targets.length || route.targets.some(s => !/^[a-z0-9][a-z0-9-]{0,63}$/.test(s))) {
+  const laneRootOf = (slug: string) => {
+    const target = getProject(slug);
+    return target?.path && fs.existsSync(target.path) ? target.path : join(PROJECTS_DIR, slug);
+  };
+  const allSlugs = projects.map((p) => p.slug);
+  let queued = route.targets;
+  let executionOrder: string[] = [];
+  if (operation?.kind === 'status') {
+    queued = selected.length || route.mentioned.length ? route.targets : allSlugs;
+  } else if (operation?.kind === 'resume') {
+    let resumeTargets = route.targets;
+    if (!selected.length && !route.mentioned.length) {
+      resumeTargets = projects.filter((p) => {
+        const laneRoot = laneRootOf(p.slug);
+        const brief = buildProjectBrief(laneRoot, { fresh: true });
+        return (brief.total > 0 && brief.completed < brief.total)
+          || brief.status === 'parked' || brief.status === 'running'
+          || fs.existsSync(join(laneRoot, 'dispatch-plan.next.json'));
+      }).map((p) => p.slug);
+    }
+    executionOrder = orderResumeTargets(resumeTargets, body.order ?? readGlobalOrder());
+    if (Array.isArray(body.order)) saveGlobalOrder(body.order);
+    queued = executionOrder;
+  }
+  if (!queued.length || queued.some(s => !/^[a-z0-9][a-z0-9-]{0,63}$/.test(s))) {
     return NextResponse.json({ error: 'Select a registered project first.' }, { status: 400 });
   }
-  if (!selected.length && (route.targets.length > 1 || (!activeSlug && !route.mentioned.length) || text.length > 4000)) {
+  if (!operation && !selected.length && (route.targets.length > 1 || (!activeSlug && !route.mentioned.length) || text.length > 4000)) {
     return NextResponse.json({ error: 'Select the intended project(s) before sending this message.', suggested: route.targets }, { status: 409 });
   }
-  if (activeGlobalTurns.size + route.targets.length > 20) return NextResponse.json({ error: 'Global queue full. Wait for a reply.' }, { status: 429 });
-  const queued = route.targets;
+  if (activeGlobalTurns.size + queued.length > 20) return NextResponse.json({ error: 'Global queue full. Wait for a reply.' }, { status: 429 });
   const history = readGlobalChat();
   if (history.some((m, i) => m.role === 'user' && m.text === text && history.slice(i + 1, i + 1 + (m.targets?.length ?? 0))
     .some(row => row.id && activeGlobalTurns.has(row.id) && queued.includes(row.targets?.[0] ?? '')))) {
@@ -89,36 +134,55 @@ export async function POST(req: NextRequest) {
   headers.set('content-type', 'application/json');
   const url = new URL('/api/olympus/action', req.url);
   const unattended = body.unattended === true;
-  const { messages, settled } = dispatchGlobal(text, queued, async (project, conversationId, signal) => {
+  const pt = headers.get('x-olympus-language') === 'pt-BR';
+  const { messages, settled } = dispatchGlobal(text, queued, async (project, conversationId, signal, onProgress) => {
     const target = getProject(project);
     if (!target) throw new Error('Project unavailable');
+    if (operation?.kind === 'resume') {
+      return runApprovedResume({ slug: project, laneRoot: laneRootOf(project), signal, onProgress });
+    }
+    if (operation?.kind === 'create-project') {
+      return {
+        status: 'answered' as const,
+        text: pt
+          ? `Projeto criado e aberto · ${project} · lane ${laneRootOf(project)}`
+          : `Project created and opened · ${project} · lane ${laneRootOf(project)}`,
+      };
+    }
+    if (operation?.kind === 'status' || /^\/?(status|resumo|briefing)[?.!]?$/i.test(text)) {
+      const brief = buildProjectBrief(laneRootOf(project), { fresh: true });
+      return {
+        status: 'answered' as const,
+        text: [`${pt ? 'Resumo local' : 'Local brief'} · ${brief.status}`,
+          `${brief.completed}/${brief.total} ${pt ? 'etapas concluídas' : 'steps completed'}`,
+          brief.parkedHop && `${brief.parkedHop.hopId}: ${brief.parkedHop.reason}`,
+          brief.updatedAt].filter(Boolean).join('\n'),
+      };
+    }
     // Revalidate the original caller, including mobile origin and revocation.
     const request = new NextRequest(url, {
       method: 'POST', headers, signal,
       body: JSON.stringify({ action: 'prompt', source: 'global', project, conversationId, text, unattended }),
     });
-    if (/^\/?(status|resumo|briefing)[?.!]?$/i.test(text)) {
-      const denied = requireAuth(request);
-      if (denied) return denied;
-      const brief = buildProjectBrief(target.path);
-      const pt = headers.get('x-olympus-language') === 'pt-BR';
-      return [`${pt ? 'Resumo local' : 'Local brief'} · ${brief.status}`,
-        `${brief.completed}/${brief.total} ${pt ? 'etapas concluídas' : 'steps completed'}`,
-        brief.parkedHop && `${brief.parkedHop.hopId}: ${brief.parkedHop.reason}`,
-        brief.updatedAt].filter(Boolean).join('\n');
-    }
     return runAction(request);
+  }, undefined, {
+    turnTimeoutMs: operation?.kind === 'resume' ? 5 * 60 * 60_000 : 30 * 60_000,
+    stopOnAttention: operation?.kind === 'resume',
   });
   after(settled);
   let opened: string | null = null;
   if (body?.openProject !== false && route.openProject) {
     try { setActiveProject(route.openProject); opened = route.openProject; } catch { /* keep current */ }
   }
-  const reply = `Apollo Global · queued: ${queued.join(', ')}`;
+  const reply = operation?.kind === 'resume'
+    ? `Apollo Global · retomada aprovada: ${queued.join(' → ')}`
+    : `Apollo Global · queued: ${queued.join(', ')}`;
   return NextResponse.json({
     ok: true,
     reply,
+    operation: operation?.kind ?? null,
     targets: route.targets,
+    order: executionOrder,
     reason: route.reason,
     queued,
     alreadyQueued: [],

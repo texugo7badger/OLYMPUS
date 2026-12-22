@@ -4,7 +4,7 @@
  * Two modes:
  *   - first run (onboarding not completed): 4 short steps — what OLYMPUS is,
  *     connect a provider in OpenCode (Go/Go Plus + pay-to-go, ChatGPT Plus,
- *     local; no Zen), pick the automatic preset (ECO/BALANCED/BURN), done;
+ *     local; no Zen), pick the automatic preset (ECO/MODERATE/BURN), done;
  *   - update (completed but the current version was not seen yet): "What is
  *     new in vX" from public/patch-notes.json, shown once per version.
  *

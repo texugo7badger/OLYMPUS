@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getVaultRoot } from './vault-root';
+import { readWalkLock } from './hop-runtime/walk-lock';
 
 export type BriefStatus = 'running' | 'parked' | 'done' | 'idle';
 
@@ -117,14 +118,14 @@ function docsOf(root: string): Array<{ name: string; title: string }> {
  * Build (or reuse) the brief. A missing directory is an honest empty brief,
  * never a fabricated "idle".
  */
-export function buildProjectBrief(root: string | undefined): ProjectBrief {
+export function buildProjectBrief(root: string | undefined, opts: { fresh?: boolean } = {}): ProjectBrief {
   const empty: ProjectBrief = {
     status: 'idle', campaignId: null, completed: 0, total: 0, parked: 0,
     next: [], parkedHop: null, docs: [], memory: [], scope: { instincts: 0, knowledge: 0, skills: 0 }, updatedAt: null,
   };
   if (!root || !fs.existsSync(root)) return empty;
   const cached = cache.get(root);
-  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.brief;
+  if (!opts.fresh && cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.brief;
 
   const plan = readJson(path.join(root, 'dispatch-plan.json'));
   const hops = Array.isArray(plan?.hops) ? plan.hops : [];
@@ -162,19 +163,17 @@ export function buildProjectBrief(root: string | undefined): ProjectBrief {
   }
   // A completed plan is FINISHED even when its supervisor recorded a failed
   // exit when all contracted work is complete. A paused/failed walk
-  // before completion is PARKED. Running with a live pid wins over stale
-  // inFlight entries.
-  const status: BriefStatus = supervisor?.status === 'running' && supervisorAlive
+  // before completion is PARKED. Running requires live process evidence (the
+  // supervisor pid or the lane lock); a stale inFlight entry is not running.
+  const lockAlive = (() => { try { return readWalkLock(root).alive; } catch { return false; } })();
+  const liveRunning = (supervisor?.status === 'running' && supervisorAlive) || lockAlive;
+  const status: BriefStatus = liveRunning
     ? 'running'
     : rows.length > 0 && completed >= rows.length
       ? 'done'
-      : paused || supervisor?.status === 'failed'
+      : paused || supervisor?.status === 'failed' || parked || inFlight.length > 0
         ? 'parked'
-        : inFlight.length > 0
-          ? 'running'
-          : parked
-            ? 'parked'
-            : 'idle';
+        : 'idle';
 
   const vault = getVaultRoot();
   const scope = {

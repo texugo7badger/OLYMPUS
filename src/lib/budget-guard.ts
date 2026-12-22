@@ -101,8 +101,8 @@ export function budgetGuardBlock(strategy: string | null | undefined, project?: 
   if (canonical === 'go-ultra') return null; // an allowed BURN session is explicit + guarded
   if (canonical === 'local' || canonical === 'go-eco') return null;
   if (guard.allowBalanced && canonical === 'go-balanced') return null;
-  if (canonical.startsWith('zen-')) return `Budget-only: ${strategy} is a paid ZEN tier; switch to ECO/BALANCED or start a trial.`;
-  return `Budget-only: ${strategy} is blocked. Use ECO/BALANCED, or start a time-boxed trial.`;
+  if (canonical.startsWith('zen-')) return `Budget-only: ${strategy} is a paid ZEN tier; switch to ECO/MODERATE or start a trial.`;
+  return `Budget-only: ${strategy} is blocked. Use ECO/MODERATE, or start a time-boxed trial.`;
 }
 
 /** Close an expired trial. Returns the project whose trial ended, if any. */

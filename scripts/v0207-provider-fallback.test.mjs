@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-/** v0.2.7 — automatic provider ladder (ChatGPT → Cloudflare Workers AI) and Global quota clarity. */
+/** Subscription fallback and fail-closed Workers AI inference. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { routeGodModel, resolveGuardedModelRoute, AUTO_FALLBACK_LADDER } from '../src/lib/agent-model.ts';
 import { assessGoQuotaSnapshot } from '../src/lib/go-quota.ts';
+import { evaluateFreeCandidate } from '../src/lib/free-routing.ts';
 
 // Deterministic fixture: never read the user's real lane-health or write the
 // real decision ledger. A future retryUntil in the live file would otherwise
@@ -13,6 +14,8 @@ import { assessGoQuotaSnapshot } from '../src/lib/go-quota.ts';
 const testHome = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-v0207-'));
 process.env.OLYMPUS_HOME = testHome;
 process.env.OLYMPUS_DECISION_LEDGER = '0';
+delete process.env.OLYMPUS_PHASE_ROUTING;
+delete process.env.OLYMPUS_AUTO_PROVIDER_FALLBACK;
 process.on('exit', () => { try { fs.rmSync(testHome, { recursive: true, force: true }); } catch {} });
 
 const now = Date.parse('2026-12-21T23:45:00Z');
@@ -27,29 +30,46 @@ const cfUnknown = { state: 'unknown', reason: 'usage-credential-missing', checke
 const gptAvailable = { state: 'available', reason: 'fresh-live-windows-positive', checkedAt: fresh };
 const gptUnknown = { state: 'unknown', reason: 'usage-http-401', checkedAt: fresh };
 
-// Cloudflare lane is explicitly supported and gated by connection evidence.
+// Connection and local estimates do not guarantee zero paid overage.
 const cf = routeGodModel('apollo', CF, { now, cloudflareQuota: cfAvailable });
-assert.equal(cf?.blocked, false);
-assert.equal(cf?.chosen, CF);
+assert.equal(cf?.blocked, true);
+assert.equal(cf?.reason, 'cloudflare-zero-overage-unverified');
+assert.equal(cf?.chosen, null);
+assert.equal(routeGodModel('apollo', CF, { phase: 'plan', now, cloudflareQuota: cfAvailable })?.reason, 'free-lane-cannot-plan-review-or-judge');
 assert.equal(routeGodModel('apollo', CF, { now, cloudflareQuota: cfUnknown })?.blocked, true);
 assert.equal(routeGodModel('apollo', CF, { now })?.blocked, true);
 
-// GO exhausted → strongest verified fallback wins, with a visible degradation.
+// GO exhausted and GPT unknown: no estimate-only Workers AI fallback.
 const ladder = await resolveGuardedModelRoute('apollo', GO, {
   now, goQuota: goExhausted, chatgptQuota: gptUnknown, cloudflareQuota: cfAvailable,
 });
-assert.equal(ladder?.blocked, false);
-assert.equal(ladder?.chosen, CF);
-assert.equal(ladder?.degradation?.from, GO);
-assert.equal(ladder?.degradation?.to, CF);
-assert.match(ladder?.reason ?? '', /^degraded:/);
-assert.ok(ladder?.evidenceTags.includes('DESIGN-MATH'));
+assert.equal(ladder?.blocked, true);
+assert.equal(ladder?.chosen, null);
 
 // ChatGPT wins when its fresh subscription quota is positive.
 const gpt = await resolveGuardedModelRoute('apollo', GO, {
   now, goQuota: goExhausted, chatgptQuota: gptAvailable, cloudflareQuota: cfAvailable,
 });
 assert.equal(gpt?.chosen, AUTO_FALLBACK_LADDER[0]);
+assert.equal(gpt?.degradation?.from, GO);
+assert.equal(gpt?.degradation?.to, AUTO_FALLBACK_LADDER[0]);
+assert.match(gpt?.reason ?? '', /^degraded:/);
+assert.ok(gpt?.evidenceTags.includes('DESIGN-MATH'));
+
+const freeCandidate = {
+  id: 'fixture', model: 'openrouter/example/test:free', lane: 'openrouter/example/test:free',
+  provider: 'openrouter', tier: 'A', training: 'yes', canary: 'passed', roles: ['write'],
+  quota: { unit: 'requests', day: 50, state: 'confirmed' },
+  checkedAt: fresh, expiresAt: new Date(now + 60_000).toISOString(),
+  gateGreenRate: 1, failStreak: 0, source: 'free-lanes',
+};
+const freeInput = { now, phase: 'write', mode: 'eco', freeActive: true, providersAvailable: { openrouter: true } };
+assert.equal(evaluateFreeCandidate(freeCandidate, freeInput).reason, 'free-training-blocked-for-internal');
+assert.equal(evaluateFreeCandidate(freeCandidate, { ...freeInput, dataClass: 'public' }).reason, 'free-quota-unknown');
+assert.equal(evaluateFreeCandidate(freeCandidate, {
+  ...freeInput, dataClass: 'public', quotaUsed: { openrouter: 0 },
+}).usable, true);
+assert.equal(routeGodModel('apollo', freeCandidate.model, { phase: 'plan', now })?.blocked, true);
 
 // Healthy preferred lane is never replaced.
 const preferred = await resolveGuardedModelRoute('apollo', GO, {

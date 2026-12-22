@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   try {
     projects = listProjects().map((p) => {
       let brief: any = null;
-      try { brief = buildProjectBrief(p.path); } catch { /* best effort */ }
+      try { brief = buildProjectBrief(p.path, { fresh: true }); } catch { /* best effort */ }
       return { slug: p.slug, name: p.name, path: p.path, stacks: p.stacks || [], last_active: p.last_active, brief: brief ? { status: brief.status, completed: brief.completed, total: brief.total, parked: brief.parked, updatedAt: brief.updatedAt } : null };
     });
   } catch { /* no vault yet */ }

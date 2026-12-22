@@ -10,14 +10,19 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen } from 'lucide-react';
+import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
 import { setUnattendedEnabled, unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
 import { Switch } from '@/components/ui/switch';
 import AnimatedMark from './animated-mark';
+import ModelPulse from './model-pulse';
+import GlobalParthenon from './global-parthenon';
+import OlympusDevPanel from './olympus-dev-panel';
 import { useLanguage } from '@/lib/i18n';
+import { globalV0211Strings } from '@/lib/i18n-global-v0211';
+import { speakAs, setVoiceEnabled, unlockVoice, voiceEnabled } from '@/lib/voice';
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
 interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string; legacy?: boolean }
@@ -72,6 +77,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const open = embedded || surface === 'global';
   const language = useLanguage();
   const pt = language === 'pt-BR';
+  const gt = globalV0211Strings(language);
   const setOpen = useCallback((v: boolean) => { if (!embedded) setSurface(v ? 'global' : 'apollo'); }, [embedded, setSurface]);
   const setActiveProjectBySlug = useOlympus((s) => s.setActiveProjectBySlug);
   const [projects, setProjects] = useState<GlobalProject[]>([]);
@@ -82,9 +88,18 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [unattended, setUnattended] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const lastSpokenRef = useRef('');
   const listRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const request = useRef(0);
   const running = messages.some(m => m.status === 'queued' || m.status === 'running');
+  const liveProjects = projects.filter(p => p.brief?.status === 'running');
+  const queuedTurns = messages.filter(m => m.status === 'queued').length;
 
   const load = useCallback(async () => {
     const current = ++request.current;
@@ -101,6 +116,23 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     } catch { /* offline */ }
     finally { if (current === request.current) setLoading(false); }
   }, []);
+
+  useEffect(() => {
+    setVoiceOn(voiceEnabled());
+  }, []);
+
+  // v0.2.10 — Apollo Global speaks new answers/blockers; the transcript stays
+  // the source of truth and speech is best-effort.
+  useEffect(() => {
+    if (!open || !voiceOn) return;
+    const last = [...messages].reverse().find(m => m.role === 'apollo' && m.status && ['answered', 'attention', 'blocked'].includes(m.status));
+    if (!last?.text) return;
+    const key = `${last.id || last.ts}:${last.status}:${last.text.slice(0, 80)}`;
+    if (key === lastSpokenRef.current) return;
+    lastSpokenRef.current = key;
+    const spoken = last.text.replace(/^[a-z0-9][a-z0-9-]{0,63} · /i, '');
+    void speakAs(spoken, 'apollo', language);
+  }, [open, voiceOn, messages, language]);
 
   useEffect(() => {
     if (!open) return;
@@ -140,8 +172,8 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     } catch (e: any) { toast.error(e?.message || 'Could not open project'); }
   };
 
-  const send = async () => {
-    const prompt = text.trim();
+  const send = async (override?: string) => {
+    const prompt = (override ?? text).trim();
     if (!prompt || busy) return;
     if (selected.length > 1 && !window.confirm(`${pt ? 'Enviar o texto completo a' : 'Send the full text to'} ${selected.join(', ')}?`)) return;
     setBusy(true);
@@ -163,6 +195,43 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
       void load();
     } catch (e: any) { toast.error(e?.message || 'Apollo Global could not route the prompt'); }
     finally { setBusy(false); }
+  };
+
+  const toggleMic = async () => {
+    unlockVoice();
+    if (recording) {
+      try { recorderRef.current?.stop(); } catch { /* already stopped */ }
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      recorderRef.current = rec;
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+      rec.onstop = async () => {
+        setRecording(false);
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
+        if (!blob.size) return;
+        setTranscribing(true);
+        try {
+          const fd = new FormData();
+          fd.append('audio', blob, 'mic.webm');
+          fd.append('language', language);
+          const r = await fetch('/api/olympus/voice/listen', { method: 'POST', body: fd });
+          const d = await r.json().catch(() => ({}));
+          if (d?.ok && d.text) {
+            if (voiceOn) void send(String(d.text));
+            else setText(String(d.text));
+          } else toast.error(d?.error || gt.noSpeech);
+        } catch { toast.error(gt.micUnavailable); }
+        finally { setTranscribing(false); }
+      };
+      rec.start();
+      setRecording(true);
+    } catch { toast.error(gt.micDenied); }
   };
 
   const cancel = async (id: string) => {
@@ -195,13 +264,39 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             <div className="flex items-center gap-1.5 text-[12px] font-mono font-semibold uppercase tracking-[0.16em] text-olympus-gold"><Workflow size={12} /> Apollo Global</div>
             <div className="text-[9px] font-mono text-olympus-text-dim">One global lane · opens projects and orchestrates across them</div>
           </div>
-          <label className="ml-auto flex items-center gap-1.5 rounded-lg border border-olympus-purple/25 bg-olympus-purple/5 px-2 py-1 text-[8px] font-mono text-olympus-purple" data-tip="Global unattended: applies across all projects (no per-project global)">
+          <button
+            type="button"
+            onClick={() => { const next = !voiceOn; setVoiceOn(next); setVoiceEnabled(next); unlockVoice(); }}
+            aria-pressed={voiceOn}
+            data-global-voice
+            data-tip={voiceOn ? 'Apollo Global voice on' : 'Apollo Global voice off'}
+            className={cn('ml-auto flex items-center gap-1 rounded-lg border px-2 py-1 text-[8px] font-mono transition-colors', voiceOn ? 'border-olympus-cyan/40 bg-olympus-cyan/10 text-olympus-cyan' : 'border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold')}
+          >
+            {voiceOn ? <Volume2 size={10} /> : <VolumeX size={10} />}
+            {pt ? 'voz' : 'voice'}
+          </button>
+          <label className="flex items-center gap-1.5 rounded-lg border border-olympus-purple/25 bg-olympus-purple/5 px-2 py-1 text-[8px] font-mono text-olympus-purple" data-tip="Global unattended: applies across all projects (no per-project global)">
             unattended
             <Switch checked={unattended} onCheckedChange={(v) => { setUnattended(v); setUnattendedEnabled(v); }} aria-label="Global unattended" />
           </label>
           <button type="button" onClick={clear} aria-label="Clear global conversation" data-tip="Clear global conversation" className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={12} /></button>
           {!embedded && <button type="button" onClick={() => setOpen(false)} aria-label="Close Apollo Global" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><X size={14} /></button>}
         </header>
+
+        <ModelPulse project={activeSlug} />
+
+        <GlobalParthenon
+          projects={projects}
+          activeSlug={activeSlug}
+          selected={selected}
+          queuedTurns={queuedTurns}
+          active={open}
+          onChat={() => { composerRef.current?.focus(); composerRef.current?.scrollIntoView({ block: 'nearest' }); }}
+          onOpenProject={(slug) => void openProject(slug)}
+          onChanged={() => void load()}
+        />
+
+        <OlympusDevPanel active={open} />
 
         <div className="shrink-0 border-b border-olympus-gold/10 px-4 py-2.5">
           <div className="mb-1.5 flex items-center gap-2 text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">
@@ -214,16 +309,26 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           </div>
           {loading && projects.length === 0 && <div className="text-[9px] font-mono text-olympus-text-dim">reading projects…</div>}
           {!loading && projects.length === 0 && <div className="text-[9px] font-mono text-olympus-text-dim">No projects yet — create or import a project, then ask Apollo Global to orchestrate.</div>}
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[8px] font-mono text-olympus-text-dim" data-global-execution>
+            <span className={cn('rounded px-1.5 py-0.5 ring-1', liveProjects.length ? 'bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/30' : 'bg-olympus-gold/5 text-olympus-text-dim ring-olympus-gold/15')}>
+              {liveProjects.length ? `${liveProjects.length} running · ${liveProjects.map(p => p.slug).join(', ')}` : (pt ? 'nenhum projeto em running' : 'no project running')}
+            </span>
+            {queuedTurns > 0 && <span className="text-olympus-gold">{queuedTurns} {pt ? 'na fila' : 'queued'}</span>}
+            {selected.length > 1 && <span className="text-olympus-gold">{selected.map((s, i) => `${i + 1}. ${s}`).join(' → ')}</span>}
+          </div>
           <div className="flex flex-wrap gap-1.5" data-global-projects>
             {projects.map((p) => {
               const on = selected.includes(p.slug);
               const isActive = p.slug === activeSlug;
+              const order = selected.indexOf(p.slug);
               return (
                 <div key={p.slug} className={cn('flex items-center gap-1 rounded-lg border px-1.5 py-1 text-[9px] font-mono transition-colors', on ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold' : isActive ? 'border-olympus-cyan/40 bg-olympus-cyan/5 text-olympus-cyan' : 'border-olympus-gold/15 text-olympus-text-dim')}>
                   <button type="button" onClick={() => toggleProject(p.slug)} data-global-project={p.slug} aria-pressed={on} className="flex items-center gap-1.5">
                     <span className={cn('flex h-3 w-3 items-center justify-center rounded border', on ? 'border-olympus-gold bg-olympus-gold/20' : 'border-olympus-gold/25')}>{on && <Check size={8} />}</span>
+                    {on && selected.length > 1 && <span className="text-[7px] opacity-80">{order + 1}</span>}
                     <span className="max-w-[120px] truncate">{p.name || p.slug}</span>
                     {p.brief?.status && <span className="text-[7px] uppercase opacity-70">{p.brief.status}</span>}
+                    {p.brief && p.brief.total ? <span className="text-[7px] opacity-60">{p.brief.completed}/{p.brief.total}</span> : null}
                   </button>
                   <button type="button" onClick={() => void openProject(p.slug)} aria-label={`Open ${p.slug}`} data-tip={isActive ? 'Active project' : `Open ${p.slug} as the active project`} className="rounded p-0.5 hover:text-olympus-gold"><FolderOpen size={10} /></button>
                 </div>
@@ -268,6 +373,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
         <footer className="shrink-0 border-t border-olympus-gold/15 bg-olympus-card/30 px-4 py-3">
           <div className="flex items-end gap-2">
             <textarea
+              ref={composerRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
@@ -276,6 +382,10 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               aria-label="Message Apollo Global"
               className="min-h-[44px] flex-1 resize-none rounded-lg border border-olympus-gold/20 bg-olympus-bg px-2.5 py-2 text-[10px] font-mono text-olympus-text outline-none placeholder:text-olympus-text-dim focus:border-olympus-gold/50"
             />
+            <button type="button" onClick={() => void toggleMic()} disabled={transcribing} aria-label={recording ? gt.stopRecording : gt.speakGlobal} data-tip={recording ? gt.stopTip : gt.voiceTip} data-global-mic
+              className={cn('flex h-10 w-10 items-center justify-center rounded-lg ring-1 transition-colors', recording ? 'bg-olympus-red/15 text-olympus-red ring-olympus-red/40' : 'bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 disabled:opacity-40')}>
+              {transcribing ? <Loader2 size={13} className="animate-spin" /> : <Mic size={13} />}
+            </button>
             <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} data-global-send
               className="flex h-10 items-center gap-1.5 rounded-lg bg-olympus-gold/15 px-3 text-[10px] font-mono text-olympus-gold ring-1 ring-olympus-gold/35 hover:bg-olympus-gold/25 disabled:opacity-40">
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send

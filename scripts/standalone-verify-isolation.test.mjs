@@ -103,6 +103,11 @@ try {
   put('.next/standalone/docs/guide.html', '<html>fixture</html>\n');
   put('.next/standalone/docs/guide.manifest.json', '{}');
   put('.next/standalone/VERSION', '0.0.0\n');
+  put('.next/standalone/scripts/walk-lane.cjs', '// fixture walker\n' + 'x'.repeat(100_001));
+  put('.next/standalone/data/free-lanes.json', JSON.stringify({ schema: 'free-lanes@1', lanes: [{ id: 'fixture' }] }));
+  for (const rel of ['data/community-radar.json', 'data/curation-flows.json', 'prices/free-radar.json', 'prices/providers.json']) {
+    put('.next/standalone/' + rel, '{}\n');
+  }
   fs.mkdirSync(path.join(fixture, 'public'));
   put('.next/standalone/server.js', `
 const fs = require('node:fs');

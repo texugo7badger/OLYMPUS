@@ -50,7 +50,7 @@ check('R6: stable/releases JSON name the current version and patch notes carry i
   stable.version === stableVersion(ver) && releases.latest === ver && releases.releases[0].version === ver
   && JSON.parse(read('public/patch-notes.json')).current === ver);
 check('R7: global orchestration + self-dev branch policy are documented in the guide data',
-  /"v0?2?2?"/.test(guide) && JSON.stringify(dta).includes('v0.2.2') && read('src/lib/release-020.ts').includes("SELF_DEV_BRANCH_PREFIX = 'olympus/self-dev-'")
+  /"v0?2?2?"/.test(guide) && JSON.stringify(dta).includes('v0.2.2') && read('src/lib/release-020.ts').includes("DEV_BRANCH = 'dev'")
   && fs.existsSync(path.join(ROOT, 'src/app/api/olympus/global/chat/route.ts')));
 
 console.log(failures ? `\nv0203-release: ${failures} failure(s)` : '\nv0203-release: all checks passed');

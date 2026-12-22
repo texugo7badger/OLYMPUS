@@ -63,6 +63,10 @@ const results = [
   sync(path.join(ROOT, 'public'), path.join(STANDALONE, 'public'), 'public'),
   // Runtime data read by provider-registry.ts (entitlements / judgment gates).
   sync(path.join(ROOT, 'prices'), path.join(STANDALONE, 'prices'), 'prices'),
+  // v0.2.11 — runtime data read by free-lanes-store.ts, curation API and
+  // community radar. The v0.2.10 package omitted data/, so Free Lanes showed
+  // an empty list in the AppImage.
+  sync(path.join(ROOT, 'data'), path.join(STANDALONE, 'data'), 'data'),
 ];
 // v0.1.61 — the opt-in MCP kit ships inside the standalone tree: the guide
 // server + lib + guide data + skill source. The clean install still declares

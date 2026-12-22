@@ -1,0 +1,61 @@
+{
+  "at": "2026-12-22T21:33:06.358Z",
+  "environment": "headless Chromium / SwiftShader (software) — a LOWER BOUND for the GPU window",
+  "surfaces": [
+    {
+      "surface": "brain+terminal",
+      "samples": [
+        60,
+        61,
+        60
+      ],
+      "p50": 60,
+      "p95": 61,
+      "avg": 60
+    },
+    {
+      "surface": "creative studio",
+      "samples": [
+        60,
+        60,
+        60
+      ],
+      "p50": 60,
+      "p95": 60,
+      "avg": 60
+    },
+    {
+      "surface": "creative (perf mode)",
+      "samples": [
+        60,
+        61,
+        61
+      ],
+      "p50": 61,
+      "p95": 61,
+      "avg": 61
+    },
+    {
+      "surface": "mobile creative",
+      "samples": [
+        60,
+        60,
+        60
+      ],
+      "p50": 60,
+      "p95": 60,
+      "avg": 60
+    },
+    {
+      "surface": "mobile /m",
+      "samples": [
+        60,
+        61,
+        61
+      ],
+      "p50": 61,
+      "p95": 61,
+      "avg": 61
+    }
+  ]
+}

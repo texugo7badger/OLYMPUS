@@ -38,6 +38,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { isValidFrameUrl, defaultSandboxFor } from '@/lib/custom-frames-engine';
 import { parseGoConsoleText } from '@/lib/go-console-read';
+import { parseChatGptUsageText } from '@/lib/chatgpt-usage-read';
 import OlympusTooltip from './olympus-tooltip';
 import { useDocVisible } from '@/lib/use-doc-visible';
 import { useWebviewPowerMode } from '@/lib/webview-power';
@@ -344,6 +345,7 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
  const [syncTick, setSyncTick] = useState(0);
  const [isolated, setIsolated] = useState(false);
  const isGoConsole = /opencode\.ai\/console/i.test(frame.url);
+ const isChatGpt = /(?:^|\/\/)(?:chatgpt\.com|chat\.openai\.com)\//i.test(frame.url);
 
  // v0.1.12 — the GO console is a separate BrowserWindow when Electron is
  // available. Its renderer crash cannot reload or close the main window.
@@ -413,6 +415,57 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
    };
  }, [isGoConsole, frame.url, syncTick]);
 
+ // v0.2.10 — ChatGPT usage page: read only the visible 5h/month percentages
+ // and store the browser anchor. No conversation text or credentials are sent.
+ useEffect(() => {
+  if (!isChatGpt) return;
+  let cancelled = false;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const sync = async () => {
+   const w = ref.current;
+   if (!w?.executeJavaScript || cancelled) return;
+   try {
+    const text = await w.executeJavaScript('document.body?.innerText || ""', true);
+    const parsed = parseChatGptUsageText(String(text || ''));
+    if (!parsed) {
+     if (!cancelled) setSyncStatus('GPT usage not visible');
+     return;
+    }
+    const response = await fetch('/api/olympus/chatgpt-usage/browser', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify(parsed),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (cancelled) return;
+    if (!response.ok || !data?.ok) {
+     setSyncStatus(String(data?.error || `sync HTTP ${response.status}`).slice(0, 90));
+     return;
+    }
+    setSyncStatus(`GPT 5h ${parsed.h5UsedPct != null ? `${parsed.h5UsedPct}% used` : '—'} · month ${parsed.monthlyUsedPct != null ? `${parsed.monthlyUsedPct}% used` : '—'}`);
+    try { window.dispatchEvent(new CustomEvent('olympus:chatgpt-usage-synced', { detail: parsed })); } catch { /* non-DOM */ }
+   } catch (e: any) {
+    if (!cancelled) setSyncStatus(String(e?.message || e).slice(0, 90));
+   }
+  };
+  const start = () => {
+   if (cancelled) return;
+   void sync();
+   if (timer) clearInterval(timer);
+   timer = setInterval(() => { if (document.visibilityState !== 'hidden') void sync(); }, 30_000);
+  };
+  const el = ref.current;
+  if (el) {
+   el.addEventListener('dom-ready', start);
+   try { if (el.getURL?.()) start(); } catch { /* not ready */ }
+  }
+  return () => {
+   cancelled = true;
+   if (timer) clearInterval(timer);
+   el?.removeEventListener('dom-ready', start);
+  };
+ }, [isChatGpt, frame.url, syncTick]);
+
  if (isGoConsole && isolated) {
    return (
      <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-olympus-bg px-6 text-center">
@@ -450,9 +503,9 @@ function FrameView({ frame, onRefresh }: { frame: Frame; onRefresh: () => void }
  <div className="h-7 shrink-0 flex items-center gap-2 px-3 bg-olympus-panel border-b border-olympus-gold/10 text-[10px] font-mono text-olympus-text-dim">
  <Globe size={10} />
  <span className="truncate flex-1">{frame.url}</span>
- {isGoConsole && (
+ {(isGoConsole || isChatGpt) && (
    <>
-     <span className="truncate max-w-[220px] text-[9px] text-olympus-green" data-tip={t('menu.goConsoleAnchor', language)}>{syncStatus || 'GO sync…'}</span>
+     <span className="truncate max-w-[220px] text-[9px] text-olympus-green" data-tip={isChatGpt ? 'Visible ChatGPT usage (5h/month) — browser measurement' : t('menu.goConsoleAnchor', language)}>{syncStatus || (isChatGpt ? 'GPT sync…' : 'GO sync…')}</span>
      <button onClick={() => setSyncTick((n) => n + 1)} aria-label={t('menu.syncConsole', language)} className="text-olympus-text-dim hover:text-olympus-gold transition-colors">
        <RefreshCw size={10} />
      </button>

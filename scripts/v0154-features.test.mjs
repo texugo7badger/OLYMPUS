@@ -28,9 +28,10 @@ check(
 
 const supervisor = source('src/lib/hop-runtime/supervisor.ts');
 check(
-  'packaged detached walker runs tsx cli.mjs when the executable shim is absent',
-  /node_modules', 'tsx', 'dist', 'cli\.mjs'/.test(supervisor)
-    && /hasTsxBin \? tsx : process\.execPath/.test(supervisor),
+  'packaged detached walker prefers bundled CJS and runs tsx cli.mjs when the executable shim is absent',
+  /walk-lane\.cjs/.test(supervisor)
+    && /node_modules', 'tsx', 'dist', 'cli\.mjs'/.test(supervisor)
+    && /prefix: \[tsxCli\]/.test(supervisor),
 );
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-v0154-activity-'));

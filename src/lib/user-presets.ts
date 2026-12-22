@@ -3,7 +3,7 @@
  *
  * Automatic routing stays the default (`activePresetId: 'auto'`). The user can
  * optionally create named presets that map specific gods to specific models
- * and adjust the short notes for ECO / BALANCED / BURN. The strategy engine
+ * and adjust the short notes for ECO / MODERATE / BURN. The strategy engine
  * remains the source of truth; a selected preset is applied explicitly.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
@@ -34,10 +34,18 @@ export interface UserPresetsDoc {
 }
 
 export const DEFAULT_MODE_NOTES: Record<PresetMode, string> = {
-  eco: 'Lowest cost: open-weight lanes first. Automatic routing picks the best connected lane.',
-  balanced: 'Sustainable default: stronger lanes only when the task needs them.',
-  burn: 'Explicit session-only boost, guarded by a ceiling and a kill switch. Off by default.',
+  eco: 'ECO: Sol 6.2 + best eligible free endpoints when Free is on; no PAYG.',
+  balanced: 'MODERATE: Astra 6.3 / Sol 6.2 depending on limits; free for minimal tasks when Free is on.',
+  burn: 'BURN: Astra 6.3 for strongest subscription planning/review; explicit session only, guarded by ceiling and kill switch.',
 };
+
+/** Accept the visible MODERATE name as an alias of the stored 'balanced' key. */
+export function normalizePresetMode(value: unknown): PresetMode | 'custom' | null {
+  const raw = String(value ?? '').trim().toLowerCase();
+  if (raw === 'moderate') return 'balanced';
+  if (raw === 'eco' || raw === 'balanced' || raw === 'burn' || raw === 'custom') return raw;
+  return null;
+}
 
 export function presetsHome(env: Record<string, string | undefined> = process.env): string {
   return env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
@@ -57,7 +65,7 @@ export function validatePreset(input: unknown): string[] {
   const p = input as Record<string, unknown>;
   if (typeof p.id !== 'string' || !ID_RE.test(p.id)) errors.push('id must be 2-40 lowercase letters/numbers/dashes');
   if (typeof p.name !== 'string' || !p.name.trim() || p.name.length > 60) errors.push('name is required (max 60)');
-  if (!['eco', 'balanced', 'burn', 'custom'].includes(String(p.basedOn))) errors.push('basedOn must be eco, balanced, burn or custom');
+  if (!['eco', 'balanced', 'burn', 'custom'].includes(String(p.basedOn)) && String(p.basedOn) !== 'moderate') errors.push('basedOn must be eco, moderate, burn or custom');
   if (!p.models || typeof p.models !== 'object' || Array.isArray(p.models)) errors.push('models must be an object');
   else {
     for (const [god, model] of Object.entries(p.models as Record<string, unknown>)) {
@@ -89,8 +97,9 @@ export function normalizeUserPresets(input: unknown): UserPresetsDoc {
       });
     }
   }
-  const active = typeof raw.activePresetId === 'string' && (raw.activePresetId === 'auto' || (PRESET_MODES as readonly string[]).includes(raw.activePresetId) || presets.some((p) => p.id === raw.activePresetId))
-    ? raw.activePresetId : 'auto';
+  const rawActive = raw.activePresetId === 'moderate' ? 'balanced' : raw.activePresetId;
+  const active = typeof rawActive === 'string' && (rawActive === 'auto' || (PRESET_MODES as readonly string[]).includes(rawActive) || presets.some((p) => p.id === rawActive))
+    ? rawActive : 'auto';
   return { schema: USER_PRESETS_SCHEMA, activePresetId: active, modeNotes, presets };
 }
 

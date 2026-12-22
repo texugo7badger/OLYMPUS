@@ -24,8 +24,9 @@ function check(name, ok, detail = '') {
 
 // Tooltips
 const tip = read('src/components/olympus/global-tooltip.tsx');
-check('T1: global tooltip is theme-driven (CSS variables), styled with accent + arrow and farther from icons',
-  /const GAP = 16/.test(tip) && /var\(--olympus-gold/.test(tip) && /var\(--olympus-panel/.test(tip)
+check('T1: global tooltip is theme-driven (CSS variables), styled with accent + arrow and anchors on visible text',
+  /const GAP = 8/.test(tip) && /targetRect\(/.test(tip) && /selectNodeContents/.test(tip)
+  && /var\(--olympus-gold/.test(tip) && /var\(--olympus-panel/.test(tip)
   && /var\(--olympus-text/.test(tip) && /olympus-tooltip/.test(tip) && /rotate\(45deg\)/.test(tip));
 
 // Icons + pinned
@@ -83,7 +84,7 @@ check('G2: BURN uses the themed interactive confirmation dialog (ack checkbox re
 
 // Settings
 const settings = read('src/components/olympus/settings-dialog.tsx');
-check('S1: Settings routing presets are clickable ECO/BALANCED/BURN cards with concise non-scrolling summary',
+check('S1: Settings routing presets are clickable ECO/MODERATE/BURN cards with concise non-scrolling summary',
   /data-preset-mode=\{mode\.id\}/.test(settings) && /data-presets-summary/.test(settings) && /applyMode\(mode\.id\)/.test(settings)
   && !/<textarea/.test(settings.slice(settings.indexOf('data-presets-section'), settings.indexOf('data-brain-section'))));
 check('S2: selected preset uses the current OLYMPUS theme color (gold ring) and shows a check',
@@ -94,7 +95,7 @@ check('S3: presets lock while a campaign runs (campaign-lock hook + disabled + l
   && /LOCKED · campaign running/.test(settings) && /Campaign running — pause the campaign/.test(read('src/lib/campaign-lock.ts'))
   && /useCampaignLock\(open && step === 2\)/.test(wiz));
 check('S4: activating a mode calls the real strategy endpoint with BURN confirmation',
-  /fetch\('\/api\/olympus\/providers\/gods'/.test(settings) && /strategy = mode === 'eco' \? 'go-eco' : mode === 'balanced' \? 'go-balanced' : 'go-ultra'/.test(settings)
+  /fetch\('\/api\/olympus\/strategy'/.test(settings) && /mode === 'eco' \? 'go-eco' : mode === 'balanced' \? 'go-balanced' : 'go-ultra'/.test(settings)
   && /burnConfirm: true/.test(settings));
 
 // Live model badge with version

@@ -2,7 +2,7 @@
  * llm-strategy-page.tsx — v0.1.69: explanatory LLM Strategy & Builds page.
  *
  * Not a mandatory setup screen: it explains the automatic router, the three
- * modes (ECO / BALANCED / BURN), the builds, the user presets and the
+ * modes (ECO / MODERATE / BURN), the builds, the user presets and the
  * connected providers, and lets the user create/install an optional build.
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
@@ -89,10 +89,11 @@ export default function LLMStrategyPage() {
   };
 
   const notes = presets?.modeNotes || {};
+  const weekly = presets?.weekly;
   const modes = [
-    { id: 'eco', icon: Zap, title: 'ECO (default)', text: notes.eco || 'Lowest cost: open-weight lanes first.' },
-    { id: 'balanced', icon: Shield, title: 'BALANCED', text: notes.balanced || 'Sustainable default for daily work.' },
-    { id: 'burn', icon: Flame, title: 'BURN (explicit)', text: notes.burn || 'Explicit session-only boost with a ceiling and kill switch.' },
+    { id: 'eco', icon: Zap, title: 'ECO (default)', text: weekly?.presets?.eco?.summary || notes.eco || 'Sol 6.2 + eligible free endpoints when Free is on; no PAYG.' },
+    { id: 'balanced', icon: Shield, title: 'MODERATE', text: weekly?.presets?.moderate?.summary || notes.balanced || 'Astra 6.3 / Sol 6.2 depending on limits; no PAYG.' },
+    { id: 'burn', icon: Flame, title: 'BURN (explicit)', text: weekly?.presets?.burn?.summary || notes.burn || 'Astra 6.3 strongest subscription; explicit session with ceiling and kill switch.' },
   ];
   const allBuilds = [...(builds?.shipped || []), ...(builds?.user || [])];
 

@@ -18,6 +18,8 @@ import path from 'node:path';
 import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { CANARY_SCHEMA, canaryKillSwitch, type CanaryConsent } from '@/lib/free-lanes-canary';
+import { readStrategyControls, setFreeMode } from '@/lib/strategy-controls';
+import { strategyChangeGate } from '@/lib/strategy-gate';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -69,19 +71,28 @@ export async function POST(req: NextRequest) {
   const action = String(body?.action || '');
   const now = new Date().toISOString();
   if (action === 'grant') {
+    const gate = strategyChangeGate();
+    if (!gate.allowed) {
+      return NextResponse.json({ ok: false, code: gate.code, error: gate.reason, gate }, { status: 409, headers: NO_CACHE_HEADERS });
+    }
     const consent: CanaryConsent = { granted: true, grantedAt: now, scope: body?.scope === 'free-continuation' ? 'free-continuation' : 'free-canary' };
     writeConsent(consent);
-    return NextResponse.json({ ok: true, enabled: !canaryKillSwitch(), consent }, { headers: NO_CACHE_HEADERS });
+    // v0.2.11 — enabling free lanes also turns the Free routing toggle on so
+    // the strategy policy and canary consent cannot disagree.
+    setFreeMode(true);
+    return NextResponse.json({ ok: true, enabled: !canaryKillSwitch(), consent, free: { freeMode: readStrategyControls().freeMode } }, { headers: NO_CACHE_HEADERS });
   }
   if (action === 'revoke') {
     const consent: CanaryConsent = { granted: false, revokedAt: now };
     writeConsent(consent);
-    return NextResponse.json({ ok: true, enabled: false, consent }, { headers: NO_CACHE_HEADERS });
+    setFreeMode(false);
+    return NextResponse.json({ ok: true, enabled: false, consent, free: { freeMode: false } }, { headers: NO_CACHE_HEADERS });
   }
   if (action === 'kill') {
     const consent: CanaryConsent = { granted: false, revokedAt: now, scope: 'free-canary' };
     writeConsent(consent);
-    return NextResponse.json({ ok: true, enabled: false, killSwitch: true, consent }, { headers: NO_CACHE_HEADERS });
+    setFreeMode(false);
+    return NextResponse.json({ ok: true, enabled: false, killSwitch: true, consent, free: { freeMode: false } }, { headers: NO_CACHE_HEADERS });
   }
   return NextResponse.json({ ok: false, error: "action must be 'grant', 'revoke' or 'kill'" }, { status: 400, headers: NO_CACHE_HEADERS });
 }

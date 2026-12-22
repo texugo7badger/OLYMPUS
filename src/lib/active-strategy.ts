@@ -14,8 +14,9 @@ import { useEffect, useState } from 'react';
 import { strategyEntries } from './model-strategies';
 import { policyModeFor } from './policy-modes';
 import { useOlympus } from './olympus-store';
+import { subscribeStrategyLive } from './strategy-live';
 
-/** Human label for a strategy id ('go-balanced' → 'BALANCED', 'go-ultra' → 'BURN'). */
+/** Human label for a strategy id ('go-balanced' → 'MODERATE', 'go-ultra' → 'BURN'). */
 export function strategyLabel(id: string | null | undefined): string {
   if (!id) return '—';
   const mode = policyModeFor(id);
@@ -54,11 +55,14 @@ export function useActiveStrategy(): ActiveStrategy {
         .catch(() => { /* the chip keeps its last good label */ });
     };
     load();
-    const onChange = () => load();
-    window.addEventListener('olympus:strategy-changed', onChange);
+    const unsubscribe = subscribeStrategyLive(() => load());
+    const iv = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') load();
+    }, 15_000);
     return () => {
       cancelled = true;
-      window.removeEventListener('olympus:strategy-changed', onChange);
+      unsubscribe();
+      clearInterval(iv);
     };
   }, [projectSlug]);
 

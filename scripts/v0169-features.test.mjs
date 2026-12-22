@@ -52,7 +52,7 @@ check('D4b: weekly community radar is curated, live-enriched and installable',
 const strategy = read('src/components/olympus/llm-strategy-page.tsx');
 check('D5: LLM Strategy is an explanatory page with modes, builds, presets and providers',
   /data-llm-strategy-page/.test(strategy) && /Automatic routing is the default/.test(strategy)
-  && /ECO/.test(strategy) && /BALANCED/.test(strategy) && /BURN/.test(strategy)
+  && /ECO/.test(strategy) && /MODERATE/.test(strategy) && /BURN/.test(strategy)
   && /\/api\/olympus\/policy\/builds/.test(strategy) && /\/api\/olympus\/presets/.test(strategy) && /\/api\/olympus\/auth\/status/.test(strategy)
   && /action: 'save'/.test(strategy) && /action: 'install'/.test(strategy));
 const page = read('src/app/page.tsx');

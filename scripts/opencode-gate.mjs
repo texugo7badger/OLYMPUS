@@ -11,7 +11,7 @@
  * Usage:
  *   node scripts/opencode-gate.mjs --version 2.2.5 --install
  *   node scripts/opencode-gate.mjs --version 2.2.5 --bin <path>   (no install)
- *   node scripts/opencode-gate.mjs --version 2.6.6 --probe mock  (local mock, no quota)
+ *   node scripts/opencode-gate.mjs --version 2.6.7 --probe mock  (local mock, no quota)
  *   node scripts/opencode-gate.mjs --json
  *
  * Exit 0 = approved, 1 = blocked/failed.

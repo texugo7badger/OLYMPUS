@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.9 — Global recovery, memory safety and phase routing.**
+> **v0.2.11 — Permission-first routing, live ECO/MODERATE/BURN and a focused Mission.**
 
 ## The pantheon
 
@@ -28,7 +28,7 @@ Apollo is the only god who talks to the user; the other 9 are invoked by Apollo 
 - **Docs and release notes move with the tag.** Update the living guide (`docs/guide.html` data block) and every touched `.md` in the same release. Release notes are the GitHub Release body for the tag, never a root `release-notes-vX.md`. The GitHub Release title is exactly `OLYMPUS vX.Y.Z`.
 - **Repo minimalism.** The root keeps only the gate docs: README (+8 localized), CHANGELOG, ROADMAP, CONTRIBUTING, SECURITY, AGENTS, CREDITS, CLA. Everything explanatory lives in the living guide.
 - **Kernel frozen.** `walker.ts`, deterministic gates, budget/quota policy and `cost-caps.ts` change only when the version explicitly says so. No automatic BURN or PAYG.
-- **Visible modes:** ECO (default), BALANCED, BURN. BURN is explicit, session-scoped, capped and kill-switchable. Clean install ships 10 gods · 61 demigods · 0 MCP · 0 skills; tools and skills are lazy opt-in.
+- **Visible modes:** ECO (default), MODERATE, BURN. BURN is explicit, session-scoped, capped and kill-switchable. Astra always requires explicit permission with a spend estimate; no automatic PAYG. Clean install ships 10 gods · 61 demigods · 0 MCP · 0 skills; tools and skills are lazy opt-in.
 - **One brand mark:** `public/logo.svg` (two crossed orbit rings, the flat peak and three orbital dots on a full-bleed midnight tile — no transparent border, no white frame). Palette: `#080B12` bg, `#0D1322` panel, `#1D2740` line, `#D4A574` gold, `#E9CDA6` gold-soft, `#DDE2E9` text, `#9BA4B5` dim.
 - **Issue taxonomy:** title `type(scope): title`; one type label + matching area labels at creation; closing comments link commit + test evidence.
 - **60 FPS golden rule:** animate transform/opacity only; no `backdrop-blur` on large surfaces; branded loader; stable mode stays usable.

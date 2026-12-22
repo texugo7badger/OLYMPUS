@@ -25,8 +25,12 @@ const PORT = Number(process.env.CDP_PORT || 9273);
 const OUT = path.join(ROOT, 'screenshots', 'olympus.png');
 const MANIFEST = path.join(ROOT, 'screenshots', 'assets.manifest.json');
 const VERSION = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf-8').trim();
-const CHROME = process.env.CHROME_BIN || path.join(os.homedir(), '.cache/ms-playwright/chromium-1259/chrome-linux64/chrome');
+const CHROME = process.env.CHROME_BIN || [
+  path.join(os.homedir(), '.cache/ms-playwright/chromium-1259/chrome-linux64/chrome'),
+  path.join(os.homedir(), '.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'),
+].find((file) => fs.existsSync(file)) || path.join(os.homedir(), '.cache/ms-playwright/chromium-1259/chrome-linux64/chrome');
 const APP_URL = process.env.OLYMPUS_URL || 'http://127.0.0.1:3737/?s=apollo';
+const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
@@ -73,7 +77,7 @@ await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false });
 await send('Network.enable');
 try {
-  const token = fs.readFileSync(path.join(os.homedir(), '.olympus/session-token'), 'utf-8').trim();
+  const token = fs.readFileSync(path.join(OLYMPUS_HOME, 'session-token'), 'utf-8').trim();
   await send('Network.setCookie', {
     name: 'olympus_token', value: token, domain: '127.0.0.1', path: '/', httpOnly: true, sameSite: 'Strict',
   });

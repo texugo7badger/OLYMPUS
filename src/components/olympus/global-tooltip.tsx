@@ -35,9 +35,37 @@ interface TipState {
 }
 
 const DELAY_MS = 400;
-const GAP = 16;
+const GAP = 8;
 const MAX_W = 320;
 const EDGE = 8;
+
+/**
+ * Anchor to the visible text/children, not the full hit box. A flex-1 row
+ * span can be hundreds of pixels wider than a short filename (e.g. Dockerfile)
+ * — centering the tip on the row left the label floating far away from the
+ * text the user was hovering.
+ */
+function targetRect(target: Element): Rect | null {
+  const r = target.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) return null;
+  const fallback: Rect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    const tr = range.getBoundingClientRect();
+    range.detach?.();
+    if (tr.width > 0 && tr.height > 0) {
+      const left = Math.max(r.left, tr.left);
+      const right = Math.min(r.right, tr.right);
+      const top = Math.max(r.top, tr.top);
+      const bottom = Math.min(r.bottom, tr.bottom);
+      if (right - left > 0 && bottom - top > 0) {
+        return { left, top, right, bottom, width: right - left, height: bottom - top };
+      }
+    }
+  } catch { /* non-DOM / detached */ }
+  return fallback;
+}
 
 function place(rect: Rect, preferred: Side, w: number, h: number): { side: Side; x: number; y: number; arrow: number } {
   const vw = window.innerWidth;
@@ -113,9 +141,8 @@ export default function GlobalTooltip() {
 
       timerRef.current = setTimeout(() => {
         if (!target.isConnected) return;
-        const r = target.getBoundingClientRect();
-        if (r.width === 0 && r.height === 0) return;
-        const rect: Rect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        const rect = targetRect(target);
+        if (!rect) return;
         setTip({ text, side: preferred, rect, x: -9999, y: -9999, arrow: 16, visible: false, placed: false });
       }, DELAY_MS);
     };

@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.9 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.2.11 · README.pt-BR.md</sub>
 
-> **v0.2.9 — Global recovery, memory safety and phase routing**
+> **v0.2.11 — Permission-first routing, live ECO/MODERATE/BURN and a focused Mission**
 >
 > [Abrir o guia vivo →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,15 +78,15 @@ USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido
 
 ## Última versão
 
-**v0.2.9 — Global recovery, memory safety and phase routing**
+**v0.2.11 — Permission-first routing, live ECO/MODERATE/BURN and a focused Mission**
 
-**Modos:** ECO (padrão) · BALANCED · BURN. BURN é explícito, por sessão, guardado por `olympus.json` e nunca fura os tetos de gasto. A instalação limpa traz 0 MCP e 0 skills; ferramentas são opt-in lazy do Market.
+**Modos:** ECO (padrão) · MODERATE · BURN. BURN é explícito, por sessão, guardado por `olympus.json` e nunca fura os tetos de gasto. A instalação limpa traz 0 MCP e 0 skills; ferramentas são opt-in lazy do Market.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md). A mission carrega o detalhe medido.
 
 ## Testes e evidências
 
-**277 PASS / 0 FAIL / 0 declared skip across 277 suites**
+**284 PASS / 0 FAIL / 0 declared skip across 284 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

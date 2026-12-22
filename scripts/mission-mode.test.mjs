@@ -38,7 +38,7 @@ expect('M-2: top bar carries Simple/Advanced mode switch (Simple active by defau
   && /function setMode\(m\)/.test(shell)
   && /localStorage\.setItem\("oly_mode",m\)/.test(shell)
   && /localStorage\.getItem\("oly_mode"\)/.test(shell), 'mode switch missing');
-expect('M-3: mode handler wired (click + keyboard + audit allowlist)', /if\(a==="mode"\)\{setMode\(t\.getAttribute\("data-m"\)\);return\}/.test(shell) && /e\.key==="m"\|\|e\.key==="M"/.test(shell) && /bi=\{tab:1,mode:1,/.test(shell), 'mode handler missing');
+expect('M-3: mode handler wired (click + keyboard)', /if\(a==="mode"\)\{setMode\(t\.getAttribute\("data-m"\)\);return\}/.test(shell) && /e\.key==="m"\|\|e\.key==="M"/.test(shell), 'mode handler missing');
 
 // M-4: Simple hides advanced blocks + l2/l3; Advanced shows them (two modes, no third)
 expect('M-4: CSS maps strict two modes (Simple default hides details; Advanced reveals them)',
@@ -50,11 +50,11 @@ expect('M-4: CSS maps strict two modes (Simple default hides details; Advanced r
   && !/disc-2|disc-3|data-l="1"|data-l="2"|data-l="3"/.test(shell), 'mode CSS contract broken');
 
 // M-5: clean launch — Simple has a compact home; Advanced holds the dense sections
-const launch = shell.slice(shell.indexOf('R_.launch=function()'), shell.indexOf('R_.vault=function()'));
+const launch = shell.slice(shell.indexOf('R_.launch=function()'), shell.indexOf('R_.library=function()'));
 expect('M-5: launch is a clean home with advanced-only detail blocks',
   /class="hero clean"/.test(launch) && /class="home-stats"/.test(launch) && /class="home-actions"/.test(launch)
   && /class="home-latest"/.test(launch) && /class="adv-only"/.test(launch)
-  && /home_adv_hint/.test(launch) && /prepboard/.test(launch) && /DTA\.stack/.test(launch) && /DTA\.riskl/.test(launch),
+  && /home_adv_hint/.test(launch) && !/prepboard|DTA\.stack|DTA\.riskl/.test(launch),
   'launch redesign markers missing');
 expect('M-6: footer Corpus list is hidden in Simple and kept in Advanced', /body\.mode-simple footer h4:first-of-type/.test(shell) && /body\.mode-advanced/.test(shell), 'footer clean rule missing');
 
@@ -68,7 +68,13 @@ expect('M-7: hero uses the canonical animated minimalist mark (orb-a/bd + orbit 
 
 // M-8: i18n parity for the new mode/home keys (EN ↔ PT)
 expect('M-8: EN/PT carry the mode/home keys', ['modeSimple','modeAdvanced','home_s','home_cta','home_latest','home_local','home_adv_hint'].every((k) => (shell.match(new RegExp(k + ':', 'g')) || []).length >= 2), 'missing i18n key');
-expect('M-9: mission view count/nav preserved (11 views)', guide.data.road.length > 0 && (shell.match(/data-act="tab" data-v="/g) || []).length >= 11 && (shell.match(/id="v-[a-z]+"/g) || []).length >= 11, 'nav/views changed');
+const views = ['launch', 'library', 'costs', 'bench', 'share', 'roadmap', 'flows', 'sims'];
+const nav = shell.slice(shell.indexOf('<nav id="nav"'), shell.indexOf('</nav>'));
+expect('M-9: navigation and sections retain the eight Mission views',
+  guide.data.road.length > 0
+  && [...nav.matchAll(/data-act="tab" data-v="([^"]+)"/g)].map((m) => m[1]).join(',') === views.join(',')
+  && [...shell.matchAll(/id="v-([a-z]+)"/g)].map((m) => m[1]).join(',') === views.join(','),
+  'nav/views changed');
 
 // M-10: menu contract now declares the two modes, no disclosure
 const badItems = (manifest.items || []).filter((it) => it.defaultMode !== 'simple' || !Array.isArray(it.modes) || it.modes.join(',') !== 'simple,advanced' || 'disclosure' in it);

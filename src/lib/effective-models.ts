@@ -39,7 +39,7 @@ export function getEffectiveModels(): EffectiveModels {
   const policy = readBurnPolicy();
   const decision = readBurnDecision();
   // v0.1.48 — aliases normalize; an unconfirmed/expired BURN id degrades to
-  // BALANCED for effective models instead of showing unguarded max-tier lanes.
+  // MODERATE for effective models instead of showing unguarded max-tier lanes.
   const effective = effectivePolicyStrategy(state.strategy);
   const strategyModels = (resolveStrategyGods(effective.strategy, plan) ?? {}) as Record<string, string>;
   const burnActive = policy.mode !== 'off' && decision?.active === true;

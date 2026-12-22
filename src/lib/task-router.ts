@@ -30,7 +30,7 @@ export type RouterPhase = 'plan' | 'write' | 'review' | 'judge';
 export type RouterNumberTag = 'MEASURED' | 'VERIFIED' | 'SOURCE' | 'SEED' | 'DESIGN-MATH' | 'LOCAL';
 
 /** Lanes that belong to the go-ultra (BURN) roster and are not part of ECO /
- *  BALANCED. They are only selectable inside an explicitly confirmed BURN
+ *  MODERATE. They are only selectable inside an explicitly confirmed BURN
  *  session, never as a fallback or silent upgrade. */
 export const BURN_ONLY_LANES: readonly string[] = [
   'opencode-go/kimi-k3.1-pro',
