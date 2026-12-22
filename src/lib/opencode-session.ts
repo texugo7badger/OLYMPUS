@@ -38,7 +38,7 @@ import * as http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnOpencode, freeTierPreflight, authLaneCensus, resolveWorkspaceLane, ensureOpencodeDbHealthy } from '@/lib/opencode-spawn';
+import { spawnOpencode, freeTierPreflight, authLaneCensus, resolveWorkspaceLane, resolveProjectHome, ensureOpencodeDbHealthy } from '@/lib/opencode-spawn';
 import { reapOrphanProcesses } from '@/lib/process-group';
 import { killTree, terminateTree, isAlive as isTreePidAlive } from '@/lib/process-tree';
 import { reapOrphanedMcpProcesses } from '@/lib/owned-processes';
@@ -59,7 +59,7 @@ import { suspendCovers } from './power-suspend';
 import { beginActiveTurn, endActiveTurn, heartbeatActiveTurns } from './active-turn';
 import { forgetProjectConversation, loadProjectSessions, saveProjectSessions, conversationProjectMismatch, type SessionRecord } from './session-map';
 
-const OLYMPUS_HOME = path.join(os.homedir(), '.olympus');
+const OLYMPUS_HOME = process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 // Vault root — mirrors src/app/api/olympus/upload/route.ts. Used by the
 // permission auto-approval allowlist below.
 const VAULT_ROOT = getVaultRoot();
@@ -270,7 +270,7 @@ export function languageDirective(lang: string | null): string | null {
  * #207: opts carries the conversation + the raw user turn — the language is
  * recorded (sticky) and the LANGUAGE LAW line rides every block.
  */
-export function buildStrategyContextBlock(opts?: { sessionId?: string | null; userText?: string | null }): string {
+export function buildStrategyContextBlock(opts?: { sessionId?: string | null; userText?: string | null; project?: string | null; model?: string | null }): string {
   const id = activeStrategyId();
   const builtin = LLM_STRATEGIES[id as keyof typeof LLM_STRATEGIES];
   let label = id;
@@ -306,6 +306,8 @@ export function buildStrategyContextBlock(opts?: { sessionId?: string | null; us
     `Strategy: ${id} (${label}) — ${family}${descShort ? `. ${descShort}` : ''}`,
   ];
   for (const [god, model] of Object.entries(gods)) lines.push(`  ${god}: ${model}`);
+  if (opts?.model) lines.push(`This turn uses ${opts.model}, overriding the strategy default.`);
+  if (opts?.project) lines.push(`Work only in project ${opts.project} at ${resolveProjectHome(opts.project)}. Do not access other projects.`);
   // Issue #32 (complaint 5: "vault path guessing"). The canonical root is
   // already resolved on the OLYMPUS side; without stating it here the model
   // guesses (observed: it tried ~/Projects/olympus/OLYMPUS-VAULT before the
@@ -327,7 +329,7 @@ export function buildStrategyContextBlock(opts?: { sessionId?: string | null; us
   // Atlas verdict, last recovery) and carries the steering law that stops a
   // follow-up from rewriting a live plan.
   try {
-    const campaign = campaignContextBlock();
+    const campaign = campaignContextBlock(opts?.project);
     if (campaign) lines.push('', campaign);
   } catch { /* the context never breaks a turn */ }
   const directive = languageDirective(lang);
@@ -702,7 +704,8 @@ function readPidFile(): PidFile | null {
 function writePidFile(port: number, password: string | null, pid: number) {
   try {
     fs.mkdirSync(OLYMPUS_HOME, { recursive: true });
-    fs.writeFileSync(PID_FILE, JSON.stringify({ pid, port, password }, null, 2));
+    fs.writeFileSync(PID_FILE, JSON.stringify({ pid, port, password }, null, 2), { mode: 0o600 });
+    fs.chmodSync(PID_FILE, 0o600);
   } catch {}
 }
 
@@ -777,7 +780,7 @@ function readServerLock(): ServerLockInfo | null {
 function writeServerLock(extra: { port?: number; password?: string | null } = {}): boolean {
   try {
     fs.mkdirSync(OLYMPUS_HOME, { recursive: true });
-    const fd = fs.openSync(SERVER_LOCK_FILE, 'wx');
+    const fd = fs.openSync(SERVER_LOCK_FILE, 'wx', 0o600);
     fs.writeSync(fd, JSON.stringify({
       pid: process.pid,
       startedAt: new Date().toISOString(),
@@ -802,8 +805,17 @@ function updateServerLock(port: number, password: string | null): void {
       startedAt: lock.startedAt,
       port,
       password,
-    }, null, 2), 'utf-8');
+    }, null, 2), { encoding: 'utf-8', mode: 0o600 });
+    fs.chmodSync(SERVER_LOCK_FILE, 0o600);
   } catch { /* diagnostics only */ }
+}
+
+/** An empty or malformed lock older than the atomic-create window is debris. */
+function malformedServerLockIsDebris(minAgeMs = 2_000): boolean {
+  try {
+    const st = fs.statSync(SERVER_LOCK_FILE);
+    return Date.now() - st.mtimeMs >= minAgeMs && readServerLock() === null;
+  } catch { return false; }
 }
 
 /** Remove the lock only when THIS process owns it. */
@@ -826,16 +838,29 @@ type LockAcquisition =
  */
 async function acquireServerLockOrReuse(): Promise<LockAcquisition> {
   const deadline = Date.now() + 45_000;
-  let takeoverTried = false;
   for (;;) {
     if (writeServerLock()) return { kind: 'acquired' };
 
     const lock = readServerLock();
     const state = classifyServerLock(lock, isProcessAlive);
     if (state === 'self') return { kind: 'acquired' }; // serverPromise serialises us
-    if (state !== 'live-owner') {
-      // Dead or malformed owner — take over.
-      try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
+    if (state === 'stale' || (state === 'free' && lock)) {
+      const again = readServerLock();
+      if (again && again.pid === lock?.pid && again.startedAt === lock?.startedAt) {
+        try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
+        continue;
+      }
+    }
+    if (!lock) {
+      // Atomic creation precedes the short write. Never unlink a new owner's
+      // empty file, but do reclaim an old empty/corrupt lock instead of
+      // blocking every prompt for 45 seconds.
+      if (malformedServerLockIsDebris()) {
+        try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
+        continue;
+      }
+      if (Date.now() > deadline) return { kind: 'timeout', owner: 0 };
+      await sleep(300);
       continue;
     }
 
@@ -859,24 +884,8 @@ async function acquireServerLockOrReuse(): Promise<LockAcquisition> {
       }
     }
 
-    // A second app window can leave a live next-server owning the lock while
-    // its OpenCode child is gone (or never came up). Once the owner is old
-    // and no healthy pid-file server answers, take over instead of blocking
-    // every prompt for 45s forever.
-    const startedMs = Date.parse(lock?.startedAt || '');
-    if (!pidAlive && Number.isFinite(startedMs) && Date.now() - startedMs > 60_000) {
-      try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
-      continue;
-    }
-
-    if (Date.now() > deadline) {
-      if (!takeoverTried) {
-        takeoverTried = true;
-        try { fs.unlinkSync(SERVER_LOCK_FILE); } catch { /* raced */ }
-        continue;
-      }
-      return { kind: 'timeout', owner: lock!.pid };
-    }
+    // Age alone never authorizes removal of a live owner's lock.
+    if (Date.now() > deadline) return { kind: 'timeout', owner: lock.pid };
     await sleep(300);
   }
 }
@@ -1438,12 +1447,14 @@ export function forgetConversation(conversationId: string, project?: string | nu
  */
 export async function getOrCreateSession(conversationId: string, project?: string | null): Promise<string> {
   const server = await ensureServer();
+  const directory = server.protocol === 'v2' && project ? resolveProjectHome(project) : null;
+  if (project && server.protocol === 'v2' && (!directory || !fs.existsSync(directory))) throw new Error('Project directory unavailable');
   const map = sessionMap(project);
   const existing = map[conversationId];
 
   if (existing?.sessionId) {
     // Defense in depth: a legacy/duplicated id must never cross projects.
-    if (conversationProjectMismatch(existing, project)) {
+    if (conversationProjectMismatch(existing, project) || (directory && existing.directory !== directory)) {
       delete map[conversationId];
       saveSessionMap(project, map);
     } else {
@@ -1476,7 +1487,7 @@ export async function getOrCreateSession(conversationId: string, project?: strin
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: `Olympus Terminal — ${new Date().toISOString()}` }),
+      body: JSON.stringify({ title: `Olympus Terminal — ${new Date().toISOString()}`, ...(directory ? { location: { directory } } : {}) }),
     },
     30_000,
   );
@@ -1484,6 +1495,7 @@ export async function getOrCreateSession(conversationId: string, project?: strin
     throw new Error(`create session failed (HTTP ${res.status}) [debug: port=${server.port} authed=${server.authed} proto=${server.protocol} path=${v2Path(server, '/session')}]`);
   }
   const data: any = await res.json().catch(() => null);
+  if (directory && (data?.data ?? data)?.location?.directory !== directory) throw new Error('Session project location not confirmed');
   const sessionId = typeof data?.id === 'string' ? data.id : (typeof data?.data?.id === 'string' ? data.data.id : null);
   if (!sessionId) {
     throw new Error('create session returned no id');
@@ -1494,6 +1506,7 @@ export async function getOrCreateSession(conversationId: string, project?: strin
     createdAt: new Date().toISOString(),
     lastUsedAt: new Date().toISOString(),
     project: project ?? null,
+    ...(directory ? { directory } : {}),
     serverPort: server.port,
     validatedAt: new Date().toISOString(),
   };
@@ -1529,6 +1542,8 @@ export interface WarmRunResult {
 }
 
 export interface WarmRunOptions {
+  /** A posted Global task can have side effects even before its first SSE event. */
+  preventReplay?: boolean;
   sessionId: string;
   text: string;
   /** Agent id (apollo, callimachus, ...). Defaults to the session's agent. */
@@ -1544,7 +1559,7 @@ export interface WarmRunOptions {
   complexity?: string | null;
   /** v0.0.96 — an optional per-message burn model (`provider/id`). It is
    *  selected ON THE SESSION before the prompt; the god's agent/prompt is
-   *  unchanged. Selection failure is logged and the configured model stays. */
+   *  unchanged. A failed selection stops the prompt. */
   model?: string | null;
   /** v0.1.27 — the project the turn belongs to. Used by the benchmark flush
    *  so a warm process (one fixed cwd) still attributes the row correctly. */
@@ -2431,6 +2446,7 @@ export async function runWarmMessage(opts: WarmRunOptions): Promise<WarmRunResul
     for (let attempt = 0; ; attempt++) {
       const result = await runWarmMessageAttempt(srv, opts, attempt === 0, watchResume);
       watchResume = false;
+      if (opts.preventReplay && result.postStarted && result.code !== 0) return result;
       // Issue #35/#39: the window outcome must reflect the TURN's final result,
       // and the retries themselves are already visible in the terminal log.
       // Narrowest correct clear: only the poison WE introduced (flag clean
@@ -3240,15 +3256,14 @@ async function runWarmMessageAttempt(
             10_000,
             postCtrl.signal,
           );
+          if (!modelRes.ok) throw new Error(`HTTP ${modelRes.status}`);
           opts.onEvent({
             type: 'log',
-            msg: modelRes.ok
-              ? `▶ burn policy: ${opts.model} selected for this message (the agent prompt is unchanged)`
-              : `burn policy: ${opts.model} was not selected (HTTP ${modelRes.status}); the configured model stays.`,
+            msg: `▶ Model selected: ${opts.model}`,
             ts: new Date().toISOString(),
           });
         } catch (e: any) {
-          opts.onEvent({ type: 'log', msg: `burn policy: model selection failed (${e?.message || e}); the configured model stays.`, ts: new Date().toISOString() });
+          throw new Error(`Model selection failed before prompt: ${e?.message || e}`);
         }
       }
       postStarted = true;
@@ -3291,7 +3306,7 @@ async function runWarmMessageAttempt(
         // [\"prompt\"]" / "[\"text\"]" — the user's 21:51 dispatch died
         // there. Try `{ text }` first, flip once on that exact 400, and keep
         // the response usable when the error is something else.
-        const promptText = `${buildStrategyContextBlock({ sessionId: opts.sessionId, userText: opts.text })}\n\n${opts.text}`;
+        const promptText = `${buildStrategyContextBlock({ sessionId: opts.sessionId, userText: opts.text, project: opts.project, model: opts.model })}\n\n${opts.text}`;
         const promptPath = server.protocol === 'v2'
           ? `/api/session/${opts.sessionId}/prompt`
           : `/session/${opts.sessionId}/message`;
@@ -3452,9 +3467,11 @@ async function runWarmMessageAttempt(
           state.stepStarted = true;
           state.stepFinished = true;
           const assistantId = String(assistantInfo?.id ?? 'unknown');
+          let textIndex = 0;
           for (const blk of messageParts(textWave)) {
             if (blk?.type === 'text' && typeof blk.text === 'string') {
-              mapPart({ type: 'text', id: `v2final-${assistantId}`, sessionID: opts.sessionId, messageID: assistantId, text: blk.text }, state, deliver);
+              const id = textIndex++ === 0 ? `t-${assistantId}` : `t-${assistantId}-${textIndex}`;
+              mapPart({ type: 'text', id, sessionID: opts.sessionId, messageID: assistantId, text: blk.text }, state, deliver);
             } else if (blk?.type === 'reasoning' && typeof blk.text === 'string') {
               // The final reasoning (if the pump missed the deltas).
               mapPart({ type: 'reasoning', id: `v2r-${assistantId}`, sessionID: opts.sessionId, messageID: assistantId, text: blk.text }, state, deliver);

@@ -53,7 +53,7 @@ function write(file: ActiveTurnFile): void {
 
 export function beginActiveTurn(turn: ActiveTurn): void {
   const now = new Date().toISOString();
-  const prev = readRaw();
+  const prev = readActiveTurn();
   const turns = (prev?.turns ?? []).filter((t) => t.id !== turn.id);
   turns.push({ ...turn, startedAt: turn.startedAt || now });
   write({ version: 1, count: turns.length, startedAt: prev?.startedAt || now, updatedAt: now, turns });
@@ -72,7 +72,7 @@ export function endActiveTurn(id: string): void {
 }
 
 export function heartbeatActiveTurns(): void {
-  const prev = readRaw();
+  const prev = readActiveTurn();
   if (!prev || prev.turns.length === 0) return;
   write({ ...prev, count: prev.turns.length, updatedAt: new Date().toISOString() });
 }

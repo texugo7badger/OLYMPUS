@@ -19,8 +19,11 @@ assert.equal(isModelId('no-slash'), false);
 assert.equal(pinnedModelArgs(''), null);
 
 const session = read('src/lib/opencode-session.ts');
-assert.match(session, /takeoverTried/);
-assert.match(session, /Date\.now\(\) - startedMs > 60_000/);
+assert.doesNotMatch(session, /takeoverTried/);
+assert.match(session, /state === 'stale' \|\| \(state === 'free' && lock\)/);
+assert.match(session, /malformedServerLockIsDebris/);
+assert.match(session, /location: \{ directory \}/);
+assert.match(session, /existing\.directory !== directory/);
 assert.match(session, /try \{ fs\.unlinkSync\(SERVER_LOCK_FILE\); \} catch/);
 const route = read('src/app/api/olympus/action/route.ts');
 assert.match(route, /isModelId\(decision\.chosen\)/);

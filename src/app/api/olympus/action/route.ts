@@ -11,7 +11,10 @@ import { spawnOpencode, resolveDispatchCwd } from '@/lib/opencode-spawn';
 import { resolveAndRegisterIntent, stripUploadBlock, resolveKnownTurnProject } from '@/lib/project-intent';
 import { maybeStartDevServer } from '@/lib/dev-server-trigger';
 import { maybeWalkThePlan, resolvePlanWalkAnswer } from '@/lib/hop-runtime/post-run';
-import { startDetachedWalk } from '@/lib/hop-runtime/supervisor';
+import { checkWalkStart, startDetachedWalk } from '@/lib/hop-runtime/supervisor';
+import { taskPhase } from '@/lib/phase-routing';
+import { heavyWorkBlocked, serialHost } from '@/lib/memory-pressure';
+import { effectiveProjectStrategy } from '@/lib/project-strategies';
 import { markUserActivity, clearUserActivity } from '@/lib/user-activity';
 import { writeHandoff } from '@/lib/context-handoff';
 import { parseResumeIntent } from '@/lib/hop-runtime/resume-intent';
@@ -197,6 +200,7 @@ function explicitProjectFromBody(raw: unknown): string | null {
 function resumeWalkStream(
   slug: string,
   start: () => { ok: boolean; pid?: number; reason?: string; logFile?: string },
+  inline?: { laneRoot: string; conversationId: string; global: boolean },
 ): Response {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -209,10 +213,20 @@ function resumeWalkStream(
       // live campaign the spawn + first hops can starve the event loop; the
       // phone must never wait 60s for a resume that already happened.
       send({ type: 'action_start', action: 'resume-walk', node: slug, cli: `walk-lane --slug ${slug}`, ts });
-      send({ type: 'log', msg: `resume requested · ${slug} — starting the detached walker…`, ts });
-      setImmediate(() => {
+      send({ type: 'log', msg: `resume requested · ${slug}`, ts });
+      setImmediate(async () => {
         let started: { ok: boolean; pid?: number; reason?: string; logFile?: string };
-        try { started = start(); } catch (e: any) { started = { ok: false, reason: e?.message || 'spawn failed' }; }
+        try {
+          started = inline?.global ? checkWalkStart({slug, laneRoot: inline.laneRoot}) : start();
+          if (inline && (inline.global ? started.ok : /^(runner|tsx) not found:/.test(started.reason ?? ''))) {
+            const result = await maybeWalkThePlan({ slug, laneRoot: inline.laneRoot, send,
+              sessionId: inline.conversationId, publishActivity: true });
+            if (result.awaitingApproval) send({ type: 'question', msg: result.awaitingApproval.gate.approvalPrompt, ts });
+            send({ type: 'action_done', action: 'resume-walk', node: slug, code: 0, ts: new Date().toISOString() });
+            try { controller.close(); } catch { /* client disconnected */ }
+            return;
+          }
+        } catch (e: any) { started = { ok: false, reason: e?.message || 'spawn failed' }; }
         const already = started.reason === 'already-running';
         const okay = started.ok || already;
         const msg = okay
@@ -377,7 +391,8 @@ export async function POST(req: NextRequest) {
           // The action route claimed the user lane at the top; a resume is
           // the user handing the lane BACK to the walker.
           clearUserActivity();
-          return resumeWalkStream(resumeSlug, () => startDetachedWalk({ slug: resumeSlug, laneRoot }));
+          return resumeWalkStream(resumeSlug, () => startDetachedWalk({ slug: resumeSlug, laneRoot }),
+            { laneRoot, conversationId, global: body.source === 'global' });
         }
       }
     }
@@ -515,7 +530,9 @@ export async function POST(req: NextRequest) {
       const vaultHome = join(PROJECTS_DIR, slug);
       if (fs.existsSync(vaultHome)) return vaultHome;
       const rec = reconcileProjectPath(slug);
-      const res = pickPlanRoot([resolveDispatchCwd(slug), rec?.lanePath, rec?.path]);
+      let pinned: string | null = null;
+      try { pinned = resolveDispatchCwd(slug, { strict: true }); } catch { /* project home may be created by intake */ }
+      const res = pickPlanRoot([pinned, vaultHome, rec?.lanePath, rec?.path]);
       return res.root;
     };
     const intentLaneRoot = intentStage?.slug ? walkRootFor(intentStage.slug) : null;
@@ -524,7 +541,7 @@ export async function POST(req: NextRequest) {
     // previous assets" as a planning input). composePlannerRag previously
     // existed with zero callers (dead code); it now rides the planner turn.
     // Non-fatal by contract: the RAG never breaks the plan.
-    const plannerRagBlock = action === 'prompt' && classification.needsPlanning
+    const plannerRagBlock = body.source !== 'global' && action === 'prompt' && classification.needsPlanning
       ? await composePlannerRag(promptTextClean).catch(() => '')
       : '';
     // v0.1.27 — retrieval and stacks follow the TAB's project, not whatever
@@ -602,6 +619,8 @@ ${uiReferencesBlock}`
     return streamWarm(req, {
       conversationId,
       text: runText,
+      phase: taskPhase(promptTextClean, classification.needsPlanning),
+      globalTurn: body.source === 'global',
       agent,
       extraEnv: unattended
         ? { OLYMPUS_TASK_CLASSIFICATION: classificationEnv, OLYMPUS_UNATTENDED: '1' }
@@ -963,6 +982,8 @@ function streamChild(
 // ---------------------------------------------------------------------------
 
 interface WarmStreamOptions {
+  globalTurn?: boolean;
+  phase?: ReturnType<typeof taskPhase>;
   conversationId: string;
   text: string;
   agent: string;
@@ -1020,15 +1041,20 @@ function gateAnswerStream(opts: {
         if (opts.resolution.decision === 'approve' && opts.resolution.planPath) {
           const laneRoot = dirname(opts.resolution.planPath);
           const slug = basename(laneRoot);
+          clearUserActivity();
           send({ type: 'log', msg: `Plan walk approved (gate ${opts.resolution.gateId}) — walking ${slug} now.`, ts: new Date().toISOString() });
           // v0.0.73 — the approved plan walks DETACHED: the runner owns the
           // process, so closing the app (or the server dying) does not kill
           // the campaign. Inline is the fallback and the escape hatch.
-          const detached = process.env.OLYMPUS_WALK_INLINE === '1' ? null : startDetachedWalk({ slug, laneRoot });
-          if (detached?.ok) {
+          const inline = process.env.OLYMPUS_WALK_INLINE === '1';
+          const detached = inline ? checkWalkStart({ slug, laneRoot }) : startDetachedWalk({ slug, laneRoot });
+          if (inline && !detached.ok) throw new Error(detached.reason);
+          if (!inline && detached.ok) {
             send({ type: 'log', msg: `Walk detached (pid ${detached.pid}) — it survives this window; follow the hops in God Intelligence.`, ts: new Date().toISOString() });
           } else {
-            if (detached && !detached.ok) send({ type: 'log', msg: `Detached start failed (${detached.reason}) — walking inline.`, ts: new Date().toISOString() });
+            if (!inline && !/^(runner|tsx) not found:/.test(detached.reason ?? '')) {
+              throw new Error(detached.reason || 'Walk refused');
+            }
             await maybeWalkThePlan({ slug, laneRoot, send, sessionId: opts.conversationId, publishActivity: true });
           }
         } else {
@@ -1221,6 +1247,9 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
 
       // One-shot fallback: spawn `opencode run --format json` and stream it.
       const fallbackOneShot = (sessionId?: string, attempt: number = 0) => {
+        if (closed) return;
+        if (req.signal.aborted) return fail('Request aborted. Verify the project before resending.');
+        if (heavyWorkBlocked()) return fail('Memory pressure: no additional process started.');
         // v0.1.57 — pin the guarded lane explicitly. A rejected/unverifiable
         // selection must never continue on the user's configured default lane.
         const modelArgs = pinnedModelArgs(turnModel);
@@ -1230,9 +1259,9 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         }
         // Prepend the authoritative strategy block (same as the warm path) so
         // the model never infers the strategy from model IDs.
-        const text = `${buildStrategyContextBlock({ sessionId: opts.conversationId, userText: opts.text })}\n\n${opts.text}`;
+        const text = `${buildStrategyContextBlock({ sessionId: opts.conversationId, userText: opts.text, project: opts.project ?? opts.intent?.slug, model: turnModel })}\n\n${opts.text}`;
         const args = [
-          'run', '--format', 'json',
+          'run', ...(serialHost() ? ['--standalone'] : []), '--format', 'json',
           ...(sessionId ? ['--session', sessionId] : []),
           ...modelArgs,
           '--agent', opts.agent,
@@ -1241,12 +1270,12 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         if (attempt > 0) {
           send({ type: 'log', msg: `One-shot re-attempt ${attempt} (the #91 lane cover — the nudge/class retry fires at most once).`, ts: new Date().toISOString() });
         } else {
-          send({ type: 'log', msg: `Falling back to one-shot: opencode ${args.join(' ').slice(0, 120)}…`, ts: new Date().toISOString() });
+          send({ type: 'log', msg: `Falling back to one-shot: ${turnModel}`, ts: new Date().toISOString() });
         }
         // #104 (the complete class, SERVE-1 Batch C): the one-shot fallback
         // matches the warm serve's context — the workspace lane, never the
         // repo root (the old default cwd).
-        const child = spawnOpencode(args, { cwd: resolveDispatchCwd(), extraEnv: opts.extraEnv });
+        const child = spawnOpencode(args, { cwd: resolveDispatchCwd(opts.project ?? opts.intent?.slug, { strict: true }), extraEnv: opts.extraEnv });
         // Issue #58: route one-shot output through the SAME onEvent wrapper
         // the warm path uses, so firstEventAt is set on the first streamed
         // line and the 120s startup timer becomes a true no-OUTPUT bound.
@@ -1280,7 +1309,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           });
           if (decision === 'nudge-abort' && !nudged && attempt === 0) {
             nudged = true;
-            send({ type: 'log', msg: 'One-shot stalled mid-stream (150s silent) — nudge-abort, re-attempting once.', ts: new Date().toISOString() });
+            send({ type: 'log', msg: 'One-shot stalled mid-stream (150s silent). Stopping the process.', ts: new Date().toISOString() });
             try { child.kill('SIGTERM'); } catch { /* already gone */ }
           }
         }, 15_000);
@@ -1293,7 +1322,9 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         child.stderr?.on('data', (chunk) => { lastOutputAt = Date.now(); handler.onStderr(chunk.toString()); });
         child.on('close', (code) => {
           clearInterval(stallTimer);
+          if (closed || req.signal.aborted) return;
           if (lineBuf.length) handler.onLine(lineBuf.shift()!);
+          if (opts.globalTurn && (code !== 0 || nudged)) return fail('Global turn interrupted. Verify the project before resending.');
           // W-O ORPHAN-CURE (the 16:04 specimen): the nudge re-attempt fires
           // REGARDLESS of receivedOutput — the stall hit MID-STREAM (output
           // seen, then 150s silent), and the old !receivedOutput gate skipped
@@ -1334,9 +1365,9 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           fail(`spawn error: ${err.message}`);
         });
         req.signal.addEventListener('abort', () => {
-          closed = true;
           clearInterval(stallTimer);
           try { child.kill('SIGTERM'); } catch {}
+          fail('One-shot interrupted. Verify the project before resending.');
         });
       };
 
@@ -1348,10 +1379,14 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // session, one-shot). Unknown/stale/exhausted quota parks the turn
         // with a named cause; there is no automatic PAYG/BURN fallback.
         const turnAgent = opts.agent || 'apollo';
+        if (heavyWorkBlocked()) return fail('Memory pressure: wait for available RAM and swap. No prompt sent.');
         const turnProject = opts.project ?? opts.intent?.slug ?? getActiveProjectSlug();
         const projectModel = turnProject ? projectModelForGod(turnProject, turnAgent) : null;
+        const projectStrategy = effectiveProjectStrategy(turnProject);
+        const burnModel = resolveBurnModelForGod(turnAgent);
+        const explicitOverride = Boolean(projectStrategy.overrides[turnAgent] || burnModel);
         let blockedReason: string | null = null;
-        const routedModel = await guardedModelForGodWithQuota(turnAgent, projectModel ?? resolveBurnModelForGod(turnAgent), decision => {
+        const routedModel = await guardedModelForGodWithQuota(turnAgent, projectModel ?? burnModel, decision => {
           blockedReason = decision.blocked || !decision.chosen ? decision.reason : null;
           if (!opts.classification) return;
           const blocked = decision.blocked || !decision.chosen;
@@ -1361,16 +1396,16 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
             summary:blocked ? 'Router found no eligible lane.' : `Router selected ${model}${decision.degradation ? ' (fallback)' : ''}.`,
             detail:[`Phase: ${decision.phase}`, `Decision: ${decision.reason.split(':')[0]}`],
           });
-        });
+        }, { phase: opts.phase ?? 'write',
+          autoProviderFallback: !explicitOverride });
+        if (closed || req.signal.aborted) return finish(-1);
         if (!routedModel) {
           const cause = blockedReason ?? 'no-model-configured';
           send({ type: 'error', msg: `Model routing parked this turn (${cause}); the preferred lane and the automatic ChatGPT/Cloudflare fallbacks are unavailable, and no pay-as-you-go or BURN fallback will be used.`, ts: new Date().toISOString() });
-          send({ type: 'action_done', action: opts.meta.action, node: opts.meta.node, code: 429, ts: new Date().toISOString() });
-          try { controller.close(); } catch {}
-          closed = true;
-          return;
+          return finish(429);
         }
         turnModel = routedModel;
+        if (opts.globalTurn) send({ type: 'model_selected', phase: `Router: ${opts.phase ?? 'write'}`, model: routedModel, ts: new Date().toISOString() });
 
         // W-N LANE-PROBE: one token asked of the lane the TURN will use BEFORE
         // the real turn posts — fire-and-forget (zero latency added to a healthy
@@ -1382,7 +1417,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // parked turn never spends a probe token.
         const probeAgent = opts.agent ?? 'apollo';
         const probeModel = turnModel ?? undefined;
-        void probeLane({ agent: probeAgent, model: probeModel }).then((r) => {
+        if (!opts.globalTurn && !serialHost()) void probeLane({ agent: probeAgent, model: probeModel }).then((r) => {
           if (closed || !r) return;
           if (!r.ok) {
             const err = String(r.error ?? 'no response');
@@ -1473,9 +1508,10 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // 2. Conversation → opencode session.
         let sessionId: string;
         try {
-          sessionId = await getOrCreateSession(opts.conversationId, opts.project);
+          sessionId = await getOrCreateSession(opts.conversationId, turnProject);
         } catch (err: any) {
           if (closed) return;
+          if (turnProject && /directory unavailable|location not confirmed/i.test(err?.message)) return fail('Project directory not confirmed. Prompt withheld.');
           send({ type: 'log', msg: `Session setup failed (${err?.message || 'unknown error'}) — using one-shot run.`, ts: new Date().toISOString() });
           fallbackOneShot(undefined);
           return;
@@ -1501,6 +1537,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         // by the subscription-first quota gate at the top of this turn.
         const result = await runWarmMessage({
           sessionId,
+          preventReplay: opts.globalTurn,
           text: opts.text,
           agent: opts.agent,
           // v0.0.96 — the burn roster applies at the next message; the
@@ -1547,11 +1584,28 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           // A parked plan resumes on the next successful prompt in the
           // project (the state carries the campaign). Non-fatal both.
           if (opts.intent?.slug) {
+            const slug = opts.intent.slug;
+            if (opts.globalTurn) {
+              // A Global chat reply must never restart a previous generation by accident.
+              const plan = join(PROJECTS_DIR, slug, 'dispatch-plan.json');
+              const fresh = (fs.statSync(plan, { throwIfNoEntry: false })?.mtimeMs ?? 0) >= turnStartedAt;
+              if (!fresh && !opts.classification?.needsPlanning) return finish(0);
+              if (!fresh && fs.existsSync(plan)) {
+                send({ type: 'walk_summary', total: 0, completed: 0, msg: 'No new plan written. Previous campaign left intact.', ts: new Date().toISOString() });
+                return finish(0);
+              }
+            }
             // The SAME resolver as the planner marker — the plan is read
             // where it was written (the AIME 00:00 root split, cured).
             const rec = reconcileProjectPath(opts.intent.slug);
-            const wr = pickPlanRoot([resolveDispatchCwd(opts.intent.slug), rec?.lanePath, rec?.path]);
-            const laneRoot = wr.root;
+            let pinnedRoot: string | null = null;
+            try { pinnedRoot = resolveDispatchCwd(slug, { strict: true }); } catch { /* handled below */ }
+            const wr = pickPlanRoot([pinnedRoot, join(PROJECTS_DIR, slug), rec?.lanePath, rec?.path]);
+            if (opts.globalTurn && !pinnedRoot) {
+              send({ type: 'walk_summary', total: 0, completed: 0, msg: 'Project directory unavailable. No walk started.', ts: new Date().toISOString() });
+              return finish(0);
+            }
+            const laneRoot = opts.globalTurn ? pinnedRoot! : wr.root;
             const rootNote = walkRootNote(wr);
             if (rootNote) send({ type: 'log', msg: rootNote, ts: new Date().toISOString() });
             {
@@ -1563,7 +1617,9 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
               });
             }
             try {
-              const t = await maybeStartDevServer(opts.intent.slug, laneRoot);
+              const t = opts.globalTurn || heavyWorkBlocked()
+                ? { triggered: false, reason: 'automatic preview skipped', status: null }
+                : await maybeStartDevServer(opts.intent.slug, laneRoot);
               send({
                 type: 'log',
                 msg: t.triggered
@@ -1604,15 +1660,27 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
               // process now: the app can restart and the campaign continues.
               // `OLYMPUS_WALK_INLINE=1` keeps the old in-process path (the
               // escape hatch while the soak proves the supervisor).
-              const detached = process.env.OLYMPUS_WALK_INLINE === '1'
+              const detached = opts.globalTurn || process.env.OLYMPUS_WALK_INLINE === '1'
                 ? null
                 : startDetachedWalk({ slug: opts.intent.slug, laneRoot, turnId: scope.turnId });
+              if (!detached) {
+                const admission = checkWalkStart({slug, laneRoot});
+                if (!admission.ok) {
+                  send({type:'walk_summary', total:0, completed:0, msg:admission.reason, ts:new Date().toISOString()});
+                  return finish(0);
+                }
+              }
               if (detached?.ok) {
                 walkOwnsOutcome = true;
                 send({ type: 'log', msg: `Walk detached (pid ${detached.pid}) — it survives this window; follow the hops in God Intelligence.`, ts: new Date().toISOString() });
-              } else if (detached && !detached.ok) {
-                send({ type: 'log', msg: `Detached start failed (${detached.reason}) — walking inline.`, ts: new Date().toISOString() });
+              } else if (detached && !/^(runner|tsx) not found:/.test(detached.reason ?? '')) {
+                send({ type: 'walk_summary', total: 0, completed: 0, msg: detached.reason || 'Walk refused', ts: new Date().toISOString() });
+                return finish(0);
               }
+              // A Global request is background orchestration: its own request
+              // lease must not hold every hop for 90 seconds. The approval gate
+              // still applies; only the user-lane lease is released.
+              if (opts.globalTurn) clearUserActivity();
               const walk = detached?.ok ? null : await maybeWalkThePlan({
                 turnId: scope.turnId,
                 slug: opts.intent.slug, laneRoot, send, sessionId: opts.conversationId, publishActivity: true,
@@ -1632,7 +1700,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
                 turnStillAlive: opts.conversationId ? async () => {
                   try {
                     const server = await ensureServer();
-                    const ocSession = await getOrCreateSession(opts.conversationId, opts.project);
+                    const ocSession = await getOrCreateSession(opts.conversationId, turnProject);
                     return (await isTurnAliveServerSide(server, ocSession)).alive;
                   } catch { return false; }
                 } : undefined,
@@ -1653,16 +1721,16 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
               if (walk?.walked) {
                 walkOwnsOutcome = true;
                 try {
-                  const t2 = await maybeStartDevServer(opts.intent.slug, laneRoot);
-                  if (t2.triggered) {
+                  const t2 = opts.globalTurn || heavyWorkBlocked() ? null : await maybeStartDevServer(opts.intent.slug, laneRoot);
+                  if (t2?.triggered) {
                     send({ type: 'log', msg: t2.status?.url ? `Live preview ready: ${t2.status.url} — ${t2.reason}` : `Live preview: ${t2.reason}`, ts: new Date().toISOString() });
                   }
                 } catch { /* the preview never breaks the turn */ }
               }
             } catch (e) {
               send({
-                type: 'log',
-                msg: `Plan walk failed (non-fatal): ${e instanceof Error ? e.message : String(e)}`,
+                type: 'error',
+                msg: `Plan walk failed: ${e instanceof Error ? e.message : String(e)}`,
                 ts: new Date().toISOString(),
               });
             }
@@ -1675,6 +1743,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         //    message was never posted → safe one-shot fallback (context
         //    retained via --session). API/provider errors are surfaced as-is.
         if (!result.receivedEvents && !result.postStarted) {
+          if (/model selection failed/i.test(result.error ?? '')) return fail('Model selection failed. Prompt withheld.');
           // v0.1.57 — quota/429/402 refusal parks here: no one-shot fallback.
           const park = quotaParkInfo(result.error);
           if (park.park) {

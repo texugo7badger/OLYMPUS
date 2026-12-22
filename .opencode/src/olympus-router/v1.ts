@@ -16,7 +16,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import olympusGoCache from "./go-cache.js";
-import { isScopeAllowed, getActiveScopeAndAgent, registerSessionAgent, logShortCircuitEvaluation, queryInstincts, CONFIDENCE_THRESHOLD } from "./src/instinct-gate.js";
+import { isScopeAllowed, getActiveScopeAndAgent, registerSessionAgent, logShortCircuitEvaluation, queryInstincts } from "./src/instinct-gate.js";
 import { getSkillIndex, type SkillHit } from "./src/skill-index.js";
 // Import the canonical tiered MCP map (single source of truth, shared
 // with olympus-dynamic-context and the dispatch tool).
@@ -329,7 +329,6 @@ const plugin: Plugin = async (input, options) => {
           task_signature: messageText.slice(0, 120),
           tokens_saved: 0, // the honest measured zero — the resonance loop backfills real dispatch deltas, never a fabricated estimate
         });
-        output.options = output.options ?? {};
         if (result.short_circuit && result.matching_instinct) {
           pendingInstinctHits.set(hookInput.sessionID, {
             id: result.matching_instinct.id,
@@ -337,25 +336,10 @@ const plugin: Plugin = async (input, options) => {
             confidence: result.confidence,
           });
         }
-        output.options.olympus_instinct_gate = {
-          confidence: result.confidence,
-          short_circuit: result.short_circuit,
-          verification_sample: (result as any).verification_sample === true,
-          matching_instinct: result.matching_instinct
-            ? {
-                id: result.matching_instinct.id,
-                tags: result.matching_instinct.tags,
-                confidence: result.matching_instinct.confidence,
-                body: result.matching_instinct.body,
-              }
-            : null,
-          alternatives: result.alternatives.map((i) => ({
-            id: i.id,
-            tags: i.tags,
-            confidence: i.confidence,
-          })),
-          threshold: CONFIDENCE_THRESHOLD,
-        };
+        // Do not put OLYMPUS-private telemetry into provider options:
+        // OpenAI-compatible endpoints reject unknown parameters such as
+        // `olympus_instinct_gate`. The gate effect rides the system prompt
+        // (pendingInstinctHits) and the local short-circuit log.
 
         // SEMANTIC SKILL SEARCH. When the instinct gate doesn't
         // short-circuit, search the skill index for the top-k most relevant
@@ -370,13 +354,6 @@ const plugin: Plugin = async (input, options) => {
               const skillHits: SkillHit[] = skillIndex.search(messageText, agent, 5);
               if (skillHits.length > 0) {
                 pendingSkillHits.set(hookInput.sessionID, skillHits.map((h) => ({ skill_id: h.skill_id, title: h.title, description: h.description, similarity: h.similarity })));
-                output.options.olympus_skill_search = skillHits.map(h => ({
-                  skill_id: h.skill_id,
-                  title: h.title,
-                  description: h.description,
-                  similarity: Math.round(h.similarity * 100) / 100,
-                  source_path: h.source_path,
-                }));
                 if (process.env.OLYMPUS_DEBUG === "1") {
                   console.error(
                     `[olympus-router] skill-search for ${agent}: ${skillHits.length} hits (top: ${skillHits[0].skill_id} @ ${skillHits[0].similarity.toFixed(2)})`

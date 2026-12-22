@@ -1,5 +1,7 @@
 /** Serial Apollo turns. Never replay an interrupted mutation on boot. */
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { heavyWorkBlocked } from './memory-pressure';
 import { activeGlobalTurns, appendGlobalChat, readGlobalChat, updateGlobalTurn, type GlobalChatRow } from './global-chat-store';
 
 export const GLOBAL_MAX_BYTES = 96 * 1024;
@@ -10,8 +12,9 @@ export async function readGlobalAnswer(response: Response, progress: (text: stri
   if (!response.ok || !response.body) throw new Error(`Apollo HTTP ${response.status}`);
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = '', answer = '', error = '', question = '', activity = '';
+  let buffer = '', answer = '', error = '', question = '', activity = '', summary = '', model = '';
   let doneCode: number | undefined;
+  const hops: string[] = [];
   let last = 0;
   try {
     while (true) {
@@ -27,28 +30,43 @@ export async function readGlobalAnswer(response: Response, progress: (text: stri
         if (e.type === 'error') error = String(e.msg || 'Apollo error').slice(0, 600);
         if (e.type === 'question' || e.type === 'permission') question = String(e.msg || 'Check the approval in the project.');
         if (e.type === 'tool.call') activity = String(e.tool?.name || 'tool').slice(0, 60);
+        if (e.type === 'model_selected' && typeof e.model === 'string') model = `${e.phase} · ${e.model}`;
+        if (e.type === 'hop_start' || e.type === 'hop_heartbeat') activity = `Hop: ${String(e.hop).slice(0, 80)}`;
+        if (e.type === 'hop_done') {
+          const tokens = Number.isFinite(e.tokensIn) && Number.isFinite(e.tokensOut)
+            ? `${e.tokensIn} in / ${e.tokensOut} out` : '';
+          activity = [`✓ ${String(e.hop).slice(0, 80)}`, String(e.actualLane ?? '').slice(0, 160), tokens].filter(Boolean).join(' · ');
+          hops.push(activity);
+          if (hops.length > 50) hops.shift();
+        }
+        if (e.type === 'walk_summary') {
+          summary = String(e.msg || '').slice(0, 600);
+          if (e.parked || e.completed < e.total || e.total === 0) question = summary || 'Check campaign progress.';
+        }
         if (e.type === 'log' && /^Walk detached/.test(e.msg)) activity = 'Walk detached · check project activity';
         if (e.type === 'action_done' && typeof e.code === 'number') doneCode = e.code;
-        if (Date.now() - last > 1200 && (answer || activity || question)) {
-          progress([answer.slice(-4000), question || activity].filter(Boolean).join('\n'));
+        if (Date.now() - last > 1200 && (answer || activity || question || model)) {
+          progress([model, answer.slice(-4000), question || activity].filter(Boolean).join('\n'));
           last = Date.now();
         }
       }
       if (part.done) break;
     }
   } finally { reader.releaseLock(); }
+  const hasReply = Boolean(answer.trim() || summary || hops.length);
+  answer = [model, answer.trim(), ...hops].filter(Boolean).join('\n');
   if (doneCode !== 0 || error) {
     return { status: 'blocked' as const, text: [answer, error || (doneCode === undefined ? 'Stream interrupted' : `Apollo exit ${doneCode}`)].filter(Boolean).join('\n') };
   }
   if (question) return { status: 'attention' as const, text: [answer, question].filter(Boolean).join('\n') };
-  if (!answer.trim()) return { status: 'attention' as const, text: activity.startsWith('Walk detached') ? activity : 'Turn ended without a text response. Check project activity.' };
-  return { status: 'answered' as const, text: answer.trim() };
+  if (!hasReply) return { status: 'attention' as const, text: [model, activity.startsWith('Walk detached') ? activity : 'Turn ended without a text response. Check project activity.'].filter(Boolean).join('\n') };
+  return { status: 'answered' as const, text: [answer, summary].filter(Boolean).join('\n') };
 }
 
 const laneKey = Symbol.for('olympus.global.lane');
 const lane: { tail: Promise<void> } = ((globalThis as any)[laneKey] ??= { tail: Promise.resolve() });
 
-export function dispatchGlobal(text: string, targets: string[], run: Run) {
+export function dispatchGlobal(text: string, targets: string[], run: Run, blocked = heavyWorkBlocked) {
   const ts = new Date().toISOString();
   const history = readGlobalChat().reverse();
   const turns = targets.map(project => ({
@@ -72,6 +90,15 @@ export function dispatchGlobal(text: string, targets: string[], run: Run) {
     lane.tail = lane.tail.then(async () => {
       try {
         if (!activeGlobalTurns.has(id)) return;
+        if (!/^\/?(status|resumo|briefing)[?.!]?$/i.test(text) && blocked()) {
+          updateGlobalTurn(id, 'queued', `${project} · Aguardando RAM e swap disponíveis…`);
+          for (let i = 0; i < 30 && blocked() && activeGlobalTurns.has(id); i++) await delay(2000);
+          if (!activeGlobalTurns.has(id)) return;
+          if (blocked()) {
+            updateGlobalTurn(id, 'attention', `${project} · Memória insuficiente. Turno não enviado.`);
+            return;
+          }
+        }
         updateGlobalTurn(id, 'running', `${project} · Apollo…`);
         const response = await run(project, conversationId, AbortSignal.timeout(30 * 60_000));
         if (typeof response === 'string') {

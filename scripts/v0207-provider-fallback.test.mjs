@@ -2,8 +2,18 @@
 /** v0.2.7 — automatic provider ladder (ChatGPT → Cloudflare Workers AI) and Global quota clarity. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { routeGodModel, resolveGuardedModelRoute, AUTO_FALLBACK_LADDER } from '../src/lib/agent-model.ts';
 import { assessGoQuotaSnapshot } from '../src/lib/go-quota.ts';
+
+// Deterministic fixture: never read the user's real lane-health or write the
+// real decision ledger. A future retryUntil in the live file would otherwise
+// make the fixed `now` below look like a dead GO lane.
+const testHome = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-v0207-'));
+process.env.OLYMPUS_HOME = testHome;
+process.env.OLYMPUS_DECISION_LEDGER = '0';
+process.on('exit', () => { try { fs.rmSync(testHome, { recursive: true, force: true }); } catch {} });
 
 const now = Date.parse('2026-12-21T23:45:00Z');
 const fresh = new Date(now).toISOString();

@@ -200,6 +200,13 @@ function hasActiveWalkMarker(): boolean {
   if (!d) return false;
   try { process.kill(Number(d.pid), 0); return true; } catch (e: any) { return e?.code === 'EPERM'; }
 }
+function globalQueueBusy(): boolean {
+  // Older rows belong to a previous process. They require review, never automatic replay.
+  const rows = readJsonFile(join(process.env.OLYMPUS_HOME || join(nodeOs.homedir(), '.olympus'), 'global-chat.json'))?.messages;
+  const started = Date.now() - process.uptime() * 1000;
+  return Array.isArray(rows) && rows.some(row => Date.parse(row?.ts) >= started &&
+    (row?.status === 'running' || row?.status === 'queued'));
+}
 function memoryPressureNow(): { pressure: boolean; availableMB: number; swapFreeMB: number; swapUsedPct: number; at: string } {
   try {
     const info: Record<string, number> = {};
@@ -214,7 +221,7 @@ function memoryPressureNow(): { pressure: boolean; availableMB: number; swapFree
     const availableMB = Math.round(available / 1024 / 1024);
     const swapFreeMB = Math.round(swapFree / 1024 / 1024);
     const swapUsedPct = swapTotal > 0 ? Math.round(((swapTotal - swapFree) / swapTotal) * 100) : 0;
-    return { pressure: availableMB < 1536 || swapUsedPct >= 90, availableMB, swapFreeMB, swapUsedPct, at: new Date().toISOString() };
+    return { pressure: availableMB < 3072 || swapUsedPct >= 90 || (swapUsedPct >= 80 && availableMB < 4608), availableMB, swapFreeMB, swapUsedPct, at: new Date().toISOString() };
   } catch {
     return { pressure: false, availableMB: 0, swapFreeMB: 0, swapUsedPct: 0, at: new Date().toISOString() };
   }
@@ -2530,6 +2537,9 @@ ipcMain.handle('olympus:download-update', () => {
 // IPC: quit and install the downloaded update.
 ipcMain.handle('olympus:quit-and-install', () => {
   if (!autoUpdater) return { ok: false, error: 'No update downloaded.' };
+  if (globalQueueBusy() || hasActiveTurnMarker() || hasActiveWalkMarker() || memoryPressureNow().pressure) {
+    return { ok: false, error: 'Wait for active work to finish and memory pressure to clear before installing.' };
+  }
   try {
     const custom = installDownloadedAppImage();
     if (custom.ok) {

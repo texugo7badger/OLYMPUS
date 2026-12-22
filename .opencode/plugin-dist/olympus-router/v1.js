@@ -321,7 +321,6 @@ const plugin = async (input, options) => {
                     task_signature: messageText.slice(0, 120),
                     tokens_saved: 0, // the honest measured zero — the resonance loop backfills real dispatch deltas, never a fabricated estimate
                 });
-                output.options = output.options ?? {};
                 if (result.short_circuit && result.matching_instinct) {
                     pendingInstinctHits.set(hookInput.sessionID, {
                         id: result.matching_instinct.id,
@@ -329,24 +328,10 @@ const plugin = async (input, options) => {
                         confidence: result.confidence,
                     });
                 }
-                output.options.olympus_instinct_gate = {
-                    confidence: result.confidence,
-                    short_circuit: result.short_circuit,
-                    matching_instinct: result.matching_instinct
-                        ? {
-                            id: result.matching_instinct.id,
-                            tags: result.matching_instinct.tags,
-                            confidence: result.matching_instinct.confidence,
-                            body: result.matching_instinct.body,
-                        }
-                        : null,
-                    alternatives: result.alternatives.map((i) => ({
-                        id: i.id,
-                        tags: i.tags,
-                        confidence: i.confidence,
-                    })),
-                    threshold: instinct_gate_js_1.CONFIDENCE_THRESHOLD,
-                };
+                // Do not put OLYMPUS-private telemetry into provider options:
+                // OpenAI-compatible endpoints reject unknown parameters such as
+                // `olympus_instinct_gate`. The gate effect rides the system prompt
+                // (pendingInstinctHits) and the local short-circuit log.
                 // SEMANTIC SKILL SEARCH. When the instinct gate doesn't
                 // short-circuit, search the skill index for the top-k most relevant
                 // skills for this task. These are surfaced as a hint to the god
@@ -359,13 +344,6 @@ const plugin = async (input, options) => {
                         if (skillIndex) {
                             const skillHits = skillIndex.search(messageText, agent, 5);
                             if (skillHits.length > 0) {
-                                output.options.olympus_skill_search = skillHits.map(h => ({
-                                    skill_id: h.skill_id,
-                                    title: h.title,
-                                    description: h.description,
-                                    similarity: Math.round(h.similarity * 100) / 100,
-                                    source_path: h.source_path,
-                                }));
                                 if (process.env.OLYMPUS_DEBUG === "1") {
                                     console.error(`[olympus-router] skill-search for ${agent}: ${skillHits.length} hits (top: ${skillHits[0].skill_id} @ ${skillHits[0].similarity.toFixed(2)})`);
                                 }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T02:41:14.000Z",
+  "updatedAt": "2026-12-22T06:22:09.437Z",
   "current": "0.2.9",
   "opencode": {
     "package": "@opencode/cli",
@@ -13,11 +13,14 @@
   "releases": [
     {
       "version": "0.2.9",
-      "date": "2026-12-21",
-      "title": "One-shot Cloudflare model pin and stale OpenCode server-lock recovery",
+      "date": "2026-12-22",
+      "title": "Global recovery, memory safety and phase routing",
       "highlights": [
         "One-shot fallback now accepts provider-prefixed model ids with @namespace and multiple slashes (Cloudflare Workers AI DeepSeek V4.1 Flash 1214), so blocked GO turns fall back instead of reporting \"no valid guarded model\".",
-        "The OpenCode server lock recovers from a stale live owner (for example a second OLYMPUS window whose server never came up): after the bounded wait it takes the lock over and starts a healthy server, instead of blocking every prompt with ECONNREFUSED/45s timeouts.",
+        "Global runs campaigns in sequence, binds OpenCode v2 sessions to the selected project, skips automatic previews and refuses automatic replay of an interrupted turn. Low RAM or swap delays new work.",
+        "Optional phase routing prefers GPT-6.3 Astra for planning and review, and DeepSeek V4.1 Flash 1214 for implementation. A short subscription probe confirms access only at that moment; it does not measure remaining quota. Provider limits are respected without PAYG or BURN.",
+        "OLYMPUS-private instinct and skill telemetry no longer enters provider request options, removing the unsupported-parameter rejection seen on GPT-6.3 Astra requests; local short-circuit logs and system-prompt hints remain.",
+        "OpenCode recovers malformed/dead-owner locks safely, keeps live owners, and stores server password files with owner-only permissions. Strict project cwd prevents a missing project from silently receiving a prompt in the workspace lane.",
         "Close duplicate OLYMPUS windows after updating; one instance owns port 3737 and the shared OpenCode server."
       ]
     },

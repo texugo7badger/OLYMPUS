@@ -32,6 +32,7 @@ export interface SessionRecord {
    *  one-time existence probe before reuse. */
   serverPort?: number | null;
   validatedAt?: string | null;
+  directory?: string;
 }
 
 export type SessionMap = Record<string, SessionRecord>;

@@ -35,6 +35,7 @@ import { pinnedModelForGod } from './model-pins';
 import { presetModelForGod } from './user-presets';
 import { readFreeRadar } from './free-api-radar-store';
 import { assessFreeRadarLane, type FreeRadarEntry } from './free-api-radar';
+import { ASTRA, EXECUTOR, confirmAstraReady } from './phase-routing';
 
 export const VERIFIED_GO_FALLBACK = 'opencode-go/deepseek-v4.1-flash';
 
@@ -308,6 +309,7 @@ async function tryAutoProviderFallback(
   let chatgptQuota = opts.chatgptQuota;
   let cloudflareQuota = opts.cloudflareQuota;
   for (const fallback of AUTO_FALLBACK_LADDER) {
+    if (!isLaneAvailable(fallback, undefined, opts.now)) continue;
     if (fallback === requested) continue;
     if (fallback.startsWith('openai/') && chatgptQuota === undefined) {
       chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, opts.now);
@@ -381,7 +383,31 @@ export async function resolveGuardedModelRoute(
   });
   const fallbackEnabled = opts.autoProviderFallback !== false && process.env.OLYMPUS_AUTO_PROVIDER_FALLBACK !== '0';
   const hardBlock = Boolean(decision?.reason && /^(burn-guard|budget-broker|cost-caps):/.test(decision.reason));
-  if (decision && fallbackEnabled && !hardBlock && (decision.blocked || !decision.chosen)) {
+  const quotaBlocked = /^(?:no-eligible-lane:)?quota-(?:unknown|exhausted|stale|missing)/.test(decision?.reason ?? '');
+  const byPhase = process.env.OLYMPUS_PHASE_ROUTING === '1' && opts.phase && model.startsWith('opencode-go/');
+  // An unknown GO allowance is not entitlement evidence for any other provider.
+  // The independent subscription/Workers gate below must succeed in its own right.
+  const goUnavailable = /^judgment-blocked:unknown:go:|^no-eligible-lane:lane-health:quota/.test(decision?.reason ?? '');
+  if (decision && fallbackEnabled && !hardBlock && byPhase && (!decision.blocked || quotaBlocked || goUnavailable)) {
+    const phase = opts.phase!;
+    if (phase !== 'write' && isLaneAvailable(ASTRA, undefined, now)) {
+      chatgptQuota ??= await readChatGptQuotaAssessment(opts.fetchImpl, now);
+      const canProbe = opts.chatgptQuota === undefined && !opts.fetchImpl &&
+        chatgptQuota.state === 'unknown' && chatgptQuota.reason === 'usage-http-401';
+      if (canProbe && await confirmAstraReady()) {
+        decision = customAllowedDecision(god, ASTRA, phase, now, 'astra-oauth-probe-ok-quota-unknown',
+          { evidenceTags: ['SOURCE'], prechecks: ['oauth-model-probe'] });
+      } else {
+        const gpt = routeGodModel(god, ASTRA, { phase, now, chatgptQuota });
+        if (gpt?.chosen && !gpt.blocked) decision = gpt;
+      }
+    }
+    if (decision.chosen !== ASTRA && isLaneAvailable(EXECUTOR, undefined, now)) {
+      cloudflareQuota ??= await readCloudflareQuotaAssessment(opts.fetchImpl, now);
+      const cf = routeGodModel(god, EXECUTOR, { phase, now, cloudflareQuota });
+      if (cf?.chosen && !cf.blocked) decision = cf;
+    }
+  } else if (decision && fallbackEnabled && !hardBlock && quotaBlocked && model.startsWith('opencode-go/')) {
     const phase = opts.phase ?? 'write';
     const fallback = await tryAutoProviderFallback(god, model, phase, decision, {
       phase: opts.phase, now, goQuota, chatgptQuota, cloudflareQuota,

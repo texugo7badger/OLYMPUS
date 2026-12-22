@@ -126,7 +126,7 @@ const { syncLaneFile } = await import(join(ROOT, 'src', 'lib', 'lane-config.ts')
     /syncLaneFile\(\s*join\(root, f\),\s*join\(dir, f\)\s*\)/.test(spawnSrc),
     'the workspace lane copies reverted to created-if-missing');
   check('tripwire: no created-if-missing copy loop left in opencode-spawn.ts',
-    !/existsSync\(dst\)/.test(spawnSrc),
+    !/if\s*\(\s*!existsSync\(dst\)\s*\)[\s\S]{0,200}copyFileSync/.test(spawnSrc),
     'a raw created-if-missing copy survived in the spawn lane');
   check('tripwire: ensureLaneConfig flows through the root-hash sync (the walker lane)',
     /syncLaneConfigFile\(join\(root, 'opencode\.json'\), dst, laneRoot\)/.test(walkerSrc)

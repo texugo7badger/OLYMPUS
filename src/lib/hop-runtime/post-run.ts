@@ -224,7 +224,7 @@ function bridgeEvent(ev: HopWalkEvent, laneRoot: string, send?: WalkSend, publis
     if (send) send({ type: 'log', msg, ts });
   } else if (ev.type === 'hop_done') {
     msg = `Hop '${ev.hop}' GREEN — god ${ev.god}${poolNote}, ${Math.round(ev.durationMs / 1000)}s, ${fmt(ev.tokensIn)} in / ${fmt(ev.tokensOut)} out`;
-    if (send) send({ type: 'hop_done', hop: ev.hop, god: ev.god, pool, lane: laneRoot, durationMs: ev.durationMs, tokensIn: ev.tokensIn, tokensOut: ev.tokensOut, msg, ts });
+    if (send) send({ type: 'hop_done', hop: ev.hop, god: ev.god, pool, actualLane, lane: laneRoot, durationMs: ev.durationMs, tokensIn: ev.tokensIn, tokensOut: ev.tokensOut, msg, ts });
   } else if (ev.type === 'hop_parked') {
     const errHead = (ev.error || '').slice(0, 160);
     msg = `Hop '${ev.hop}' PARKED (${ev.reason}) — god ${ev.god}${poolNote}${errHead ? `: ${errHead}` : ''}`;
@@ -665,6 +665,23 @@ export async function maybeWalkThePlan(opts: {
         }
       }
     } catch { /* absent plan falls to the no-plan branch */ }
+  }
+  // A plan may have been harvested or replaced during the freshness check.
+  // Validate the final bytes before touching campaign state or asking for approval.
+  if (!opts.dispatcher) {
+    try {
+      const raw = JSON.parse(sanitizePlanJson(readFileSync(planPath, 'utf-8')));
+      plan = normalizePlanForWalk(raw).plan;
+      if ((plan as { laneRoot?: string })?.laneRoot !== opts.laneRoot) {
+        const msg = 'Plan directory differs from the selected project. No hops dispatched.';
+        opts.send?.({ type: 'walk_summary', completed: 0, total: 0, parked: null, msg, ts: new Date().toISOString() });
+        return { walked: false, reason: 'plan-unparseable', completed: 0, total: 0, parked: null, summaryLine: msg };
+      }
+    } catch (e) {
+      const msg = `dispatch-plan.json became unparseable in '${opts.slug}' — no hops dispatched: ${e instanceof Error ? e.message : String(e)}`;
+      opts.send?.({ type: 'walk_summary', completed: 0, total: 0, parked: null, msg, ts: new Date().toISOString() });
+      return { walked: false, reason: 'plan-unparseable', completed: 0, total: 0, parked: null, summaryLine: msg };
+    }
   }
   // W-S THE STATE MACHINE (the 23:31 specimen — the hybrid "12/5 hops
   // GREEN"): the old resume doctrine keyed on the STATE FILE's existence —

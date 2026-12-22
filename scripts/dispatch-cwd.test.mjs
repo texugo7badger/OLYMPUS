@@ -115,7 +115,7 @@ if (process.argv[2] === 'child') {
   //     lane-preference resolver on its spawn.
   const sites = [
     { file: 'src/app/api/olympus/callimachus/heartbeat/route.ts', name: 'heartbeat', expect: /cwd:\s*resolveDispatchCwd\(\)/ },
-    { file: 'src/app/api/olympus/action/route.ts', name: 'action (the bookkeeping lane + the one-shot fallback)', expect: /cwd:\s*resolveDispatchCwd\(\)/, count: 2 },
+    { file: 'src/app/api/olympus/action/route.ts', name: 'action (the bookkeeping lane + the one-shot fallback)', expect: /cwd:\s*resolveDispatchCwd\((?:\)|opts\.project)/, count: 2 },
     { file: 'src/app/api/olympus/intake/route.ts', name: 'intake (the project slug threaded)', expect: /cwd:\s*resolveDispatchCwd\(result\.project\?\.slug/ },
     { file: 'src/lib/doc-summarizer.ts', name: 'doc-summarizer', expect: /cwd:\s*resolveDispatchCwd\(\)/ },
     { file: 'src/app/api/olympus/compact/route.ts', name: 'compact (the shim)', expect: /cwd:\s*resolveDispatchCwd\(\)/ },

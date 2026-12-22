@@ -301,15 +301,12 @@ export function buildOpencodeEnv(
   //   nvidia/xxx models → NVIDIA_API_KEY
   if (env.OLYMPUS_GROQ_KEY && !env.GROQ_API_KEY) {
     env.GROQ_API_KEY = env.OLYMPUS_GROQ_KEY;
-    console.log('[opencode-spawn] Mapped OLYMPUS_GROQ_KEY → GROQ_API_KEY (' + env.GROQ_API_KEY.substring(0, 8) + '...)');
   }
   if (env.OLYMPUS_OPENROUTER_KEY && !env.OPENROUTER_API_KEY) {
     env.OPENROUTER_API_KEY = env.OLYMPUS_OPENROUTER_KEY;
-    console.log('[opencode-spawn] Mapped OLYMPUS_OPENROUTER_KEY → OPENROUTER_API_KEY (' + env.OPENROUTER_API_KEY.substring(0, 8) + '...)');
   }
   if (env.OLYMPUS_NVIDIA_KEY && !env.NVIDIA_API_KEY) {
     env.NVIDIA_API_KEY = env.OLYMPUS_NVIDIA_KEY;
-    console.log('[opencode-spawn] Mapped OLYMPUS_NVIDIA_KEY → NVIDIA_API_KEY (' + env.NVIDIA_API_KEY.substring(0, 8) + '...)');
   }
 
   // Final check: log status of API keys for debugging. Only warn about
@@ -323,13 +320,7 @@ export function buildOpencodeEnv(
     } catch { return ''; }
   })();
   const isFreeStrategy = activeStrategy.startsWith('free-');
-  if (env.GROQ_API_KEY) {
-    console.log('[opencode-spawn] GROQ_API_KEY is set (' + env.GROQ_API_KEY.substring(0, 8) + '...)');
-  } else if (env.OPENROUTER_API_KEY) {
-    console.log('[opencode-spawn] OPENROUTER_API_KEY is set (' + env.OPENROUTER_API_KEY.substring(0, 8) + '...)');
-  } else if (env.NVIDIA_API_KEY) {
-    console.log('[opencode-spawn] NVIDIA_API_KEY is set (' + env.NVIDIA_API_KEY.substring(0, 8) + '...)');
-  } else if (isFreeStrategy) {
+  if (isFreeStrategy && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.NVIDIA_API_KEY) {
     // Issue #56 (BATCH 12d): the old single-line warning checked ONLY the
     // app env — a false negative whenever the key lives in OpenCode's own
     // auth.json (the 12b finding: 7x "No free-tier API keys found" while
@@ -548,6 +539,7 @@ export function resolveWorkspaceLane(): WorkspaceLane {
     try {
       const src = join(root, f);
       const dst = join(dir, f);
+      if (src === dst || (basename(root) === 'next-standalone' && existsSync(dst))) continue;
       const verdict = syncLaneFile(join(root, f), join(dir, f));
       if (verdict === 'refreshed' || verdict === 'created') {
         console.warn(`[lane-config] workspace ${f} refreshed from root (lane mirrors the root).`);
@@ -611,7 +603,7 @@ function ensureProjectGitExclude(dir: string): void {
  * workspaceLaneDir()'s never-the-repo guard makes every branch land outside
  * the OLYMPUS root — a dispatch can never write into the working tree.
  */
-export function resolveDispatchCwd(projectSlug?: string | null): string {
+export function resolveDispatchCwd(projectSlug?: string | null, opts: { strict?: boolean } = {}): string {
   // W-O ORPHAN-CURE (the 17:33 specimen — the fossil lane): the one-shot
   // dispatch read the PURE workspaceLaneDir, never the SYNCED mirror —
   // apply-strategy rewrote the ROOT opencode.json and killed the serve,
@@ -621,13 +613,16 @@ export function resolveDispatchCwd(projectSlug?: string | null): string {
   // REFRESH-ON-DRIFT law (#LANE-DRIFT: "the copies are REFRESH-ON-DRIFT,
   // operator edits belong in the root") — every dispatch serves the
   // current truth, never a fossil.
-  const laneDir = resolveWorkspaceLane().dir;
-  if (!projectSlug) return laneDir;
   // v0.0.24 — the project home is <vault>/02_Projects/<slug>. Never a
   // non-vault legacy path unless OLYMPUS_WORKSPACE explicitly overrides.
-  const projectDir = resolveProjectHome(projectSlug);
-  if (projectDir && existsSync(projectDir)) return projectDir;
-  return laneDir;
+  // A real dispatch to an explicit project uses strict mode so a missing
+  // home can never silently send the prompt to the workspace lane.
+  if (projectSlug) {
+    const projectDir = resolveProjectHome(projectSlug);
+    if (projectDir && existsSync(projectDir)) return projectDir;
+    if (opts.strict) throw new Error('Pinned project directory unavailable');
+  }
+  return resolveWorkspaceLane().dir;
 }
 
 // --- Strategy-aware config verification -----------------------------------

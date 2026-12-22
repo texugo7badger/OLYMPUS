@@ -31,7 +31,8 @@ import { syncLaneFile } from '@/lib/lane-config';
 import { resolveBurnModelForGod } from '@/lib/burn-state';
 import { projectModelForGod, effectiveProjectStrategy } from '@/lib/project-strategies';
 import { readGoConsoleAnchor } from '@/lib/go-console';
-import { guardedModelForGod } from '@/lib/agent-model';
+import { guardedModelForGodWithQuota } from '@/lib/agent-model';
+import { taskPhase } from '../phase-routing';
 import { validateDispatchPlan, DEFAULT_HOP_BUDGET_TOKENS, type DispatchPlan, type PlanHop } from './plan-schema';
 import { balancePlan } from './plan-balance';
 import { loadHopState, saveHopState, hopStatePath, pruneStaleInFlight, type HopPark } from './hop-state';
@@ -75,7 +76,7 @@ import { blockedLoopHops, clearLoopHop, isLoopClass, markLoopNotified, noteLoopF
 import { isVerificationHop, verificationDeadlineMs, verificationToolBudget } from './verification-hop';
 import { profilePlanCheck, resolveProfile } from '../delivery-profiles';
 import { resolveLaneProfile } from '../delivery-profile-store';
-import { isMemoryPressure } from '../memory-pressure';
+import { heavyWorkBlocked, isMemoryPressure, serialHost } from '../memory-pressure';
 
 /** The #106 law: never more than 3 gods riding pools at once. */
 export const MAX_HOP_CONCURRENCY = 4;
@@ -1026,6 +1027,8 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
   // lane root's basename is the project slug; a project record pins its god
   // map without rewriting the shared opencode.json.
   const projectLane = projectModelForGod(basename(ctx.laneRoot), hop.god);
+  const projectOverride = Boolean(effectiveProjectStrategy(basename(ctx.laneRoot)).overrides[hop.god]);
+  const explicitLane = Boolean(laneOverride || projectOverride || burnLane);
   const resolvedLane = laneOverride
     ?? projectLane
     ?? burnLane
@@ -1035,15 +1038,19 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
   // verified DeepSeek GO lane no matter which layer resolved it (burn, the
   // lane config, or a manual override). A qwen hop can no longer fail on
   // provider.auth while the rest of the GO account works.
-  const applied = resolvedLane ? guardedModelForGod(hop.god, resolvedLane) : null;
+  const phase = taskPhase(hop.id);
+  let reason = 'missing model';
+  const applied = resolvedLane ? await guardedModelForGodWithQuota(hop.god, resolvedLane,
+    decision => { reason = decision.reason; },
+    { phase, autoProviderFallback: !explicitLane }) : null;
   if (!applied) {
     return {
       ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
       retriesAbsorbed: 0, exhausted: false,
-      error: `no live model lane for god '${hop.god}' in opencode.json — cannot dispatch (reassignment is a table edit, the #106 doctrine)`,
+      error: `no live model lane for god '${hop.god}': ${reason}`,
     };
   }
-  const roster = laneRosterFor(hop.god);
+  const roster = !explicitLane && applied.startsWith('opencode-go/') ? laneRosterFor(hop.god) : [];
   const chain = laneChain(applied, roster);
   const deadNotes: string[] = [];
   let retriesAbsorbed = 0;
@@ -1060,6 +1067,10 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
   let timeoutFailovers = 0;
   let timeoutResult: HopDispatchResult | null = null;
   for (const lane of chain) {
+    if (heavyWorkBlocked()) return { ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
+      retriesAbsorbed, exhausted: false, error: 'memory-pressure: hop not dispatched' };
+    if (lane !== applied && (await guardedModelForGodWithQuota(hop.god, lane, undefined,
+      { phase, autoProviderFallback: false })) !== lane) continue;
     const outcome = await attemptLane(lane, hop, ctxWithTransport, retriesAbsorbed);
     if (outcome.kind === 'ok') {
       markLaneAlive(lane, undefined);
@@ -1204,6 +1215,7 @@ export function resolveHopAgentId(god: string, laneRoot: string): string {
  */
 function syncLaneConfigFile(rootCfg: string, dst: string, laneRoot: string): 'ok' | 'refreshed' | 'missing' {
   try {
+    if (rootCfg === dst || (basename(dirname(rootCfg)) === 'next-standalone' && existsSync(dst))) return 'ok';
     const rootContent = readFileSync(rootCfg, 'utf-8');
     const rootHash = createHash('sha256').update(rootContent).digest('hex');
     const markerDir = join(homedir(), '.olympus', 'lane-config');
@@ -1690,7 +1702,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
   // v0.0.83 — the user lane. While a chat/mark/voice lease is live, NEW hops
   // wait; the in-flight hop finishes, nothing is lost. The check is bounded by
   // the lease TTL (max 5 min) and the campaign deadline.
-  let userPauseTimer: ReturnType<typeof setTimeout> | null = null;
+  let waitingForCapacity = false;
   let userPauseAnnounced = false;
   /**
    * v0.0.31 (R31-02) — THE PARK CIRCUIT BREAKER.
@@ -1967,7 +1979,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
     let concurrency = resolveHopConcurrency();
     // v0.1.14 — memory-aware scheduling: never open 3-4 warm servers while
     // the host is swapping. The pressure file is refreshed by Electron.
-    if (isMemoryPressure()) concurrency = 1;
+    if (isMemoryPressure() || (!opts.dispatcher && serialHost())) concurrency = 1;
     // W-D2 (v0.0.6 MISSION-CONTROL-TRUE): the persisted RUNNING set — written
     // on every launch + settle, so the tasks sheet has GROUND TRUTH about
     // which hops are running right now (telemetry rows land only at settle;
@@ -2022,17 +2034,22 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
         persistState();
         return;
       }
-      if (!opts.unattended && !isHibernating() && userIsActive()) {
-        if (!userPauseAnnounced) {
-          userPauseAnnounced = true;
-          emit({ type: 'log', msg: 'user is active — holding NEW hops so the human turn gets the lane' } as any);
-        }
-        if (!userPauseTimer) {
-          userPauseTimer = setTimeout(() => { userPauseTimer = null; launch(); }, 1500);
-          userPauseTimer.unref?.();
-        }
+      // Do not wait for memory or the user lane when no hop is left to run.
+      const remaining = pending.some((h) => !completed.has(h.id) && !quarantined.has(h.id) && !inFlight.has(h.id));
+      if (!remaining) {
+        waitingForCapacity = false;
         return;
       }
+      const pressure = !opts.dispatcher && heavyWorkBlocked();
+      if (pressure || (!opts.unattended && !isHibernating() && userIsActive())) {
+        if (!userPauseAnnounced) {
+          userPauseAnnounced = true;
+          emit({ type: 'log', msg: pressure ? 'memory-pressure: waiting for RAM and swap' : 'user is active — holding NEW hops so the human turn gets the lane' } as any);
+        }
+        waitingForCapacity = true;
+        return;
+      }
+      waitingForCapacity = false;
       if (userPauseAnnounced) {
         userPauseAnnounced = false;
         emit({ type: 'log', msg: 'user lane idle — resuming the campaign' } as any);
@@ -2189,7 +2206,7 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
           concurrency = nextConcurrency(concurrency, result.ok
             ? 'ok'
             : (/overload|429|rate.?limit/i.test(result.error ?? '') ? 'overload' : 'hang'));
-          if (isMemoryPressure()) concurrency = Math.min(concurrency, 1);
+          if (isMemoryPressure() || (!opts.dispatcher && serialHost())) concurrency = Math.min(concurrency, 1);
           // v0.0.27 — ARTIFACT RESCUE. The 21:47 specimen: the hop wrote
           // dashboard/page.tsx, then the stream hung to the ceiling and the
           // walker parked a FINISHED hop for 10 minutes. Verify BEFORE
@@ -2257,7 +2274,12 @@ export async function walkPlan(opts: WalkOptions): Promise<WalkResult> {
       // kills the server process (the 05:42 death). The loop body never
       // throws; the walk always resolves with the truth on disk.
       try {
-      while (inFlight.size > 0) {
+      while (inFlight.size > 0 || (waitingForCapacity && !stopped)) {
+        if (!inFlight.size) {
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          launch();
+          continue;
+        }
         await Promise.race([...inFlight.values()].map((t) => t.promise));
         for (const [id, t] of [...inFlight.entries()]) {
           if (t.done) inFlight.delete(id);

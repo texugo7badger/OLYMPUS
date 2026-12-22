@@ -32,7 +32,12 @@ export async function POST(req: NextRequest) {
   if (!slug) {
     return NextResponse.json({ ok: false, error: 'slug is required' }, { status: 400 });
   }
-  const laneRoot = resolveDispatchCwd(slug);
+  let laneRoot: string;
+  try {
+    laneRoot = resolveDispatchCwd(slug, { strict: true });
+  } catch {
+    return NextResponse.json({ ok: false, error: `lane not found: ${slug}` }, { status: 404 });
+  }
 
   // Deterministic undo.
   if (body?.undo === true) {

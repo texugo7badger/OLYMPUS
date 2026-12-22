@@ -31,7 +31,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { killProcessGroup } from '../process-group';
 import { isPaused, pauseReason } from '../atlas-pause';
-import { bootIdOf, readWalkLock } from './walk-lock';
+import { heavyWorkBlocked, serialHost } from '../memory-pressure';
+import { bootIdOf, liveWalkLocks, readWalkLock } from './walk-lock';
 import { findOlympusRoot } from '../opencode-spawn';
 import { loadHopState } from './hop-state';
 import { readHibernationPlan } from '../hibernation';
@@ -152,7 +153,7 @@ export interface StartResult {
  * same slug is returned as `already-running`, never duplicated (the lane lock
  * would refuse the second walk anyway — this fails earlier and cheaper).
  */
-export function startDetachedWalk(opts: {
+interface WalkStartOptions {
   turnId?: string;
   slug: string;
   laneRoot: string;
@@ -167,11 +168,16 @@ export function startDetachedWalk(opts: {
   retryHopIds?: string[];
   /** v0.1.26 — explicit user Start clears a pause; an automatic resume does not. */
   resume?: boolean;
-}): StartResult {
+}
+
+export function checkWalkStart(opts: WalkStartOptions): StartResult {
   // v0.1.26 — a paused project never auto-starts. Only an explicit Resume
   // (clearPaused + resume:true) may start a new walk.
   if (isPaused(opts.slug) && opts.resume !== true) {
     return { ok: false, reason: `paused-by-user: ${pauseReason(opts.slug) ?? 'paused'}` };
+  }
+  if (!fs.existsSync(opts.laneRoot)) {
+    return { ok: false, reason: 'project-directory-unavailable' };
   }
   const existing = readSupervisor(opts.slug);
   if (existing.alive) return { ok: false, reason: 'already-running', pid: existing.state?.pid, logFile: existing.state?.logFile };
@@ -206,6 +212,11 @@ export function startDetachedWalk(opts: {
   // project-limit check is advisory there; only the resource floor can still
   // refuse, and the start path reports it honestly.
   const multi = readMultiProject();
+  if (heavyWorkBlocked()) return { ok: false, reason: 'memory-pressure: wait for free RAM and swap' };
+  if (serialHost() && (listSupervisors().some(v => v.alive && v.state?.slug !== opts.slug)
+    || liveWalkLocks(process.env.OLYMPUS_VAULT || path.dirname(path.dirname(opts.laneRoot))).length > 0)) {
+    return { ok: false, reason: 'project-limit: another campaign is running' };
+  }
   if (!hasExistingCampaign && multi.mode !== 'manual') {
     const activeWalks = listSupervisors().filter((v) => v.alive && v.state?.slug !== opts.slug).length;
     const limit = computeProjectLimit(activeWalks, { multi });
@@ -214,6 +225,12 @@ export function startDetachedWalk(opts: {
     }
   }
 
+  return { ok: true };
+}
+
+export function startDetachedWalk(opts: WalkStartOptions): StartResult {
+  const admission = checkWalkStart(opts);
+  if (!admission.ok) return admission;
   const root = findOlympusRoot();
   const runner = path.join(root, 'scripts', 'walk-lane.ts');
   const tsx = path.join(root, 'node_modules', '.bin', 'tsx');

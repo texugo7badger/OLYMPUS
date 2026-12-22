@@ -69,7 +69,7 @@ the post-v0.1.0 community work.
 | v0.2.6 | S2 | Apollo Global execution and Companion recovery | SOURCE · project-scoped turns, visible results, long drafts and one-use links; physical Android verification pending | E2/E3/E4 | built |
 | v0.2.7 | S3 | Auto provider fallback and Global quota clarity | SOURCE · ChatGPT → Cloudflare Workers AI ladder with visible degradation; legacy queue labels and quota diagnostics; no PAYG/BURN | E2/E3/E4 | built |
 | v0.2.8 | S3 | Arsenal visibility, MCP API-key auto-equip and Mission talents | SOURCE · project/global skills + MCP visibility, status-bar API Keys with dynamic auto-enable, safe Mission community talent-sharing roadmap | E2/E3/E4 | built |
-| v0.2.9 | S3 | Cloudflare one-shot pin and server-lock recovery | SOURCE · @namespace model ids accepted in one-shot fallback; stale live lock taken over after bounded wait; duplicate-window guidance | E2/E3/E4 | built |
+| v0.2.9 | S3 | Global recovery and phase routing | SOURCE · Cloudflare one-shot pin, dead-owner lock recovery, serial Global campaigns, RAM and swap admission, optional Astra planning and review | E2/E3/E4 | built |
 | v0.2.10 | S3 | Mission evidence | SEED · Trace release and benchmark provenance | E2/E3/E4 | planned |
 | v0.2.11 | S3 | Project history | SEED · Local context and access boundaries | E2/E3/E4 | planned |
 | v0.2.12 | S3 | Long-running campaigns | SEED · Resume and interruption tests | E2/E3/E4 | planned |

@@ -48,7 +48,7 @@ export function computeMemoryPressure(): MemoryPressure {
   const swapFreeMB = Math.round(swapFree / 1024 / 1024);
   const swapUsedPct = swapTotal > 0 ? Math.round(((swapTotal - swapFree) / swapTotal) * 100) : 0;
   return {
-    pressure: availableMB < 1536 || (swapTotal > 0 && swapUsedPct >= 90),
+    pressure: availableMB < 3072 || (swapTotal > 0 && (swapUsedPct >= 90 || (swapUsedPct >= 80 && availableMB < 4608))),
     availableMB,
     swapFreeMB,
     swapUsedPct,
@@ -77,4 +77,14 @@ export function readMemoryPressure(now = Date.now(), ttlMs = TTL_MS): MemoryPres
 
 export function isMemoryPressure(): boolean {
   return readMemoryPressure().pressure;
+}
+
+/** Read the host again at dispatch: a 15-second watchdog sample can miss a build spike. */
+export function heavyWorkBlocked(sample: Pick<MemoryPressure, 'availableMB' | 'swapUsedPct'> = computeMemoryPressure()) {
+  return sample.availableMB < 3072 || sample.swapUsedPct >= 90 ||
+    (sample.swapUsedPct >= 80 && sample.availableMB < 4608);
+}
+
+export function serialHost(): boolean {
+  return os.totalmem() <= 18 * 1024 ** 3 || process.env.OLYMPUS_HOP_CONCURRENCY === '1';
 }

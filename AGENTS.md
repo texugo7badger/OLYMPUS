@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.9 — Cloudflare Workers AI one-shot model pinning and stale OpenCode server-lock recovery.**
+> **v0.2.9 — Global recovery, memory safety and phase routing.**
 
 ## The pantheon
 

@@ -34,7 +34,7 @@ export const dynamic = 'force-dynamic';
 function laneFor(slug: string): string {
   const safe = String(slug || '').trim().replace(/[^a-zA-Z0-9._-]/g, '');
   if (!safe) return '';
-  return resolveDispatchCwd(safe) || path.join(getVaultRoot(), '02_Projects', safe);
+  try { return resolveDispatchCwd(safe, { strict: true }); } catch { return path.join(getVaultRoot(), '02_Projects', safe); }
 }
 
 export async function GET(req: NextRequest) {

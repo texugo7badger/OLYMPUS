@@ -1,11 +1,11 @@
 {
-  "version": "v0.2.8",
-  "build_id": "Vd4g--s43C-O22YUSi_av",
-  "captured_at": "2026-12-22T01:28:16.006Z",
+  "version": "v0.2.9",
+  "build_id": "Sfqb8roc9Wpqh9JRESpcp",
+  "captured_at": "2026-12-22T05:24:18.333Z",
   "surface": "apollo",
   "width": 1600,
   "height": 1000,
-  "screen_sha256": "d628ab15315681b063d1456b6f7551a2856e8a87fd3f7137aa6da209cf706fd9",
+  "screen_sha256": "605add4693c6e4e2a06491693e859f9b95ca18e90d7aede1fdbdda1b7f9c6cc7",
   "landing_screens": {
     "apk-setup.png": "666aa7a230b649316645772243107a23c8ad977d376a2512de0c33e9f795b961",
     "benchmarks.png": "4a1b1cb4d21d63295b8a02e939e88042682b0deb7ff94df22d8fa60c1c5c63dc",
@@ -226,10 +226,10 @@
     "whats-new.png": "4c5323eab2f4b1fff7adb82df029153ffb63386d7d5b1ad8e5a90769b3688477"
   },
   "files": {
-    "public/header.svg": "42c8fb615c9e8438fb0f57e0f1cd66db91fdfac7066150bde0a7b69cd48ef7bb",
-    "public/diagrams/screens-en.svg": "2c7f6e70e3ee6ded6df41a8eece5733c9fa7a11c0f771de9f3b0bdcd872ab174",
-    "public/diagrams/guide-en.svg": "7afead50c6a446c173cfb27b7835d021177c4771e8dc01cffd02d492363538b7",
-    "public/diagrams/core-flow-en.svg": "e67b8ed3d24d94b16afaca67c33c4043473c6941c75f467cf5fbdbc7834195cd",
-    "public/diagrams/languages.svg": "4a9c3cf9bf150af93505f04a8cb6a00bf664d4e959c03db2d4be5f3f3da13e82"
+    "public/header.svg": "f9b4454224d251cd08645732abdb1ba427553582da3c871d627a66d65a401122",
+    "public/diagrams/screens-en.svg": "1d9fa35b11f84d685b063695aaf31a23a1b3ed59cddf41667a2dea423bdf7133",
+    "public/diagrams/guide-en.svg": "bd26e5b181b07ece47edd80c9e84832e2fe3a3016c63c999b8eecb6629537472",
+    "public/diagrams/core-flow-en.svg": "d69e68c6543a118713b876f82bb14109c00a73062f74f23971b81e172e269d2e",
+    "public/diagrams/languages.svg": "09144aaa41cd3d5ad44989c09fd03bf7326d26a5ef45f6f5f13c333914d675f8"
   }
 }

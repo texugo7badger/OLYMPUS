@@ -87,7 +87,10 @@ const plugin = {
           const pout: any = { options: {} };
           await chatParams(pin, pout);
           if (pout.options && typeof pout.options === "object") {
-            Object.assign(sctx.options, pout.options);
+            // OLYMPUS telemetry is local-only; provider options must carry
+            // only fields the destination API understands.
+            const { olympus_instinct_gate: _gate, olympus_skill_search: _skills, ...providerOptions } = pout.options;
+            Object.assign(sctx.options, providerOptions);
           }
           if (typeof pout.reasoning_effort === "string") {
             sctx.options.reasoning_effort = pout.reasoning_effort;

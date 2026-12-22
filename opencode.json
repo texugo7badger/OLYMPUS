@@ -704,6 +704,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -739,6 +742,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -770,6 +776,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -783,7 +792,7 @@
     "athena-hop": {
       "description": "Hop executor for athena (lean toolset: file/shell only; no orchestration tools)",
       "mode": "subagent",
-      "model": "opencode-go/deepseek-v4.1-flash",
+      "model": "opencode-go/glm-5.3-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/athena.txt}",
       "tools": {
         "read": true,
@@ -801,6 +810,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -832,6 +844,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -863,6 +878,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -894,6 +912,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -925,6 +946,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -956,6 +980,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -969,7 +996,7 @@
     "callimachus-hop": {
       "description": "Hop executor for callimachus (lean toolset: file/shell only; no orchestration tools)",
       "mode": "subagent",
-      "model": "opencode-go/mimo-v2.6-flash",
+      "model": "opencode-go/hy4-flash",
       "prompt": "{file:.opencode/prompts/agents/gods/callimachus.txt}",
       "tools": {
         "read": true,
@@ -987,6 +1014,9 @@
         "olympus-instinct-query": false,
         "olympus-shortcircuit": false,
         "olympus-patterns": false,
+        "olympus-skill-search": false,
+        "olympus-retrieval-search": false,
+        "olympus-resonance": false,
         "sub-agent-instinct-query": false,
         "symphony-resonate": false,
         "symphony-harmonize": false,
@@ -1121,91 +1151,6 @@
     }
   },
   "mcp": {
-    "godot": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "npx",
-        "-y",
-        "@coding-solo/godot-mcp@0.1.1"
-      ]
-    },
-    "blender": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "uvx",
-        "mcp-for-blender"
-      ]
-    },
-    "comfyui": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "npx",
-        "-y",
-        "comfyui-mcp@0.52.206"
-      ]
-    },
-    "rea": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "npx",
-        "-y",
-        "rea-agents@6.8.0",
-        "mcp"
-      ]
-    },
-    "fal": {
-      "type": "remote",
-      "enabled": false,
-      "url": "https://mcp.fal.ai/mcp",
-      "headers": {
-        "Authorization": "Bearer {env:FAL_KEY}"
-      },
-      "oauth": false
-    },
-    "originkit": {
-      "type": "remote",
-      "enabled": false,
-      "url": "https://mcp.originkit.dev/vellumai",
-      "headers": {
-        "Authorization": "Bearer {env:ORIGINKIT_API_KEY}"
-      },
-      "oauth": false
-    },
-    "git": {
-      "type": "local",
-      "enabled": true,
-      "command": [
-        "uvx",
-        "mcp-server-git@2026.10.28",
-        "--repository",
-        "."
-      ]
-    },
-    "kubernetes": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "npx",
-        "-y",
-        "mcp-server-kubernetes@4.2.1"
-      ]
-    },
-    "grafana": {
-      "type": "local",
-      "enabled": false,
-      "command": [
-        "uvx",
-        "mcp-grafana@2.1.1"
-      ],
-      "environment": {
-        "GRAFANA_URL": "{env:GRAFANA_URL}",
-        "GRAFANA_API_KEY": "{env:GRAFANA_API_KEY}"
-      }
-    },
     "pollinations": {
       "type": "local",
       "enabled": false,
@@ -1251,7 +1196,7 @@
     },
     "github": {
       "type": "local",
-      "enabled": true,
+      "enabled": false,
       "command": [
         "npx",
         "-y",
@@ -1313,6 +1258,37 @@
         "MEMORY_FILE_PATH": "{env:HOME}/OLYMPUS-VAULT/05_Auto_Learning/kg-memory.json"
       }
     },
+    "git": {
+      "type": "local",
+      "enabled": true,
+      "command": [
+        "uvx",
+        "mcp-server-git@2026.10.28",
+        "--repository",
+        "."
+      ]
+    },
+    "kubernetes": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "npx",
+        "-y",
+        "mcp-server-kubernetes@4.2.1"
+      ]
+    },
+    "grafana": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "uvx",
+        "mcp-grafana@2.1.1"
+      ],
+      "environment": {
+        "GRAFANA_URL": "{env:GRAFANA_URL}",
+        "GRAFANA_API_KEY": "{env:GRAFANA_API_KEY}"
+      }
+    },
     "mcp-gateway": {
       "type": "local",
       "enabled": false,
@@ -1328,9 +1304,8 @@
       "command": [
         "npx",
         "-y",
-        "figma-developer-mcp@0.13.2",
-        "--figma-api-key",
-        "{env:FIGMA_API_KEY}"
+        "figma-developer-mcp@latest",
+        "--figma-api-key={env:FIGMA_API_KEY}"
       ],
       "environment": {
         "FIGMA_API_KEY": "{env:FIGMA_API_KEY}"
@@ -1363,6 +1338,60 @@
       "environment": {
         "BRAVE_API_KEY": "{env:BRAVE_API_KEY}"
       }
+    },
+    "godot": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "npx",
+        "-y",
+        "@coding-solo/godot-mcp@0.1.1"
+      ]
+    },
+    "blender": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "uvx",
+        "mcp-for-blender"
+      ]
+    },
+    "comfyui": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "npx",
+        "-y",
+        "comfyui-mcp@0.52.206"
+      ]
+    },
+    "rea": {
+      "type": "local",
+      "enabled": false,
+      "command": [
+        "npx",
+        "-y",
+        "rea-agents@6.8.0",
+        "mcp"
+      ]
+    },
+    "fal": {
+      "type": "remote",
+      "enabled": false,
+      "url": "https://mcp.fal.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer {env:FAL_KEY}"
+      },
+      "oauth": false
+    },
+    "originkit": {
+      "type": "remote",
+      "enabled": false,
+      "url": "https://mcp.originkit.dev/vellumai",
+      "headers": {
+        "Authorization": "Bearer {env:ORIGINKIT_API_KEY}"
+      },
+      "oauth": false
     }
   }
 }

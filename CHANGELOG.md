@@ -2,11 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
-## [v0.2.9] — 2026-12-21
+## [v0.2.9] — 2026-12-22
 
-- Fixed the one-shot fallback rejecting Cloudflare Workers AI model ids: `isModelId` now accepts provider-prefixed ids with an `@namespace` segment and multiple slashes, so a quota-blocked GO turn pins `cloudflare-workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214` instead of reporting “no valid guarded model is available”.
-- Fixed stale OpenCode server-lock recovery: a live owner with no healthy pid-file server (typically a duplicate OLYMPUS window) is taken over after the bounded wait instead of blocking every prompt with 45 s timeouts/ECONNREFUSED. Close duplicate windows after updating.
-- New `scripts/v0209-fixes.test.mjs`; fresh APK v0.2.9 (versionCode 209) and AppImage.
+- **Global recovery and memory safety.** Apollo Global serializes campaigns across projects, binds OpenCode v2 sessions to the selected project (requiring the API's returned `location.directory`), skips automatic previews, and requires explicit review before resending an interrupted turn. Low RAM or high swap delays new work using the shared admission thresholds. A single-host machine runs one campaign and one hop at a time; the spawn transport uses `--standalone` so a shared service does not retain one MCP fleet per project. Walker memory waits no longer hang after the final hop.
+- **Phase routing.** Optional `OLYMPUS_PHASE_ROUTING=1` prefers GPT-6.3 Astra for planning, architecture, audit, review and judgment, and Cloudflare Workers AI DeepSeek V4.1 Flash 1214 for implementation. A short isolated OAuth availability probe (5-minute cache) confirms access only; remaining quota stays unknown. Provider limits, hard budget blocks, explicit project overrides and local models are respected; there is no automatic PAYG or BURN fallback. The user launcher enables the flag by default.
+- **Provider compatibility fix.** The olympus-router plugin no longer places OLYMPUS-private `olympus_instinct_gate` / `olympus_skill_search` telemetry into provider request options (OpenAI-compatible endpoints rejected them). Local short-circuit logs and system-prompt hints remain; the v2 adapter filters internal keys defensively.
+- **Safe project and lock handling.** `resolveDispatchCwd` has strict mode for real dispatches, so a missing project directory cannot silently route a prompt into the workspace lane. OpenCode recovers dead-owner and malformed/empty lock debris after the atomic-create window, keeps live owners, and stores pid/lock files with owner-only permissions. The runtime no longer overwrites an existing project `opencode.json` from the packaged clean-install root. Model-selection failure stops the prompt instead of continuing on the default model.
+- **One-shot and lock fixes from the initial candidate.** `isModelId` accepts provider-prefixed ids with `@namespace` and multiple slashes, so a quota-blocked GO turn pins `cloudflare-workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214`. New `scripts/v0209-recovery.test.mjs`; fresh APK v0.2.9 (versionCode 209) and AppImage.
 
 ## [v0.2.8] — 2026-12-21
 

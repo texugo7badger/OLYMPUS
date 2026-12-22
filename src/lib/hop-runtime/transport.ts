@@ -14,6 +14,7 @@
 import { spawn } from 'node:child_process';
 import { spawnOpencode } from '@/lib/opencode-spawn';
 import { runWarmHop, WarmTransportUnavailable } from './warm-server';
+import { heavyWorkBlocked, serialHost } from '../memory-pressure';
 import { suspendCovers } from '@/lib/power-suspend';
 import { decideCeiling, hardCeilingMs } from './progress';
 
@@ -92,7 +93,9 @@ export class SpawnTransport implements HopTransport {
 
   run(req: HopTransportRequest): Promise<HopTransportResult> {
     return new Promise((resolve) => {
-      const child = spawnOpencode(req.args, { cwd: req.cwd, extraEnv: { OLYMPUS_LANE_GOD: req.agent } });
+      // A shared service can retain one MCP fleet per project after the CLI exits.
+      const args = serialHost() && req.args[0] === 'run' ? ['run', '--standalone', ...req.args.slice(1)] : req.args;
+      const child = spawnOpencode(args, { cwd: req.cwd, extraEnv: { OLYMPUS_LANE_GOD: req.agent } });
       let stdout = '';
       let stderr = '';
       let firstByteAt: number | null = null;
@@ -159,7 +162,7 @@ export class SpawnTransport implements HopTransport {
       armFirstByte();
       child.stdout?.on('data', (d) => {
         if (firstByteAt === null && String(d).trim()) firstByteAt = Date.now();
-        stdout += String(d);
+        stdout = (stdout + String(d)).slice(-2 * 1024 * 1024);
         if (!budgetHit && tools.feed(String(d))) {
           budgetHit = true;
           stderr += `\nhop-tool-budget-exceeded (OLYMPUS_HOP_TOOL_BUDGET ${tools.limit}): the turn kept calling tools without finishing — exploration is not progress; verify the artifacts or park`;
@@ -167,7 +170,7 @@ export class SpawnTransport implements HopTransport {
         }
         if (String(d).trim()) armSilence();
       });
-      child.stderr?.on('data', (d) => { stderr += String(d); });
+      child.stderr?.on('data', (d) => { stderr = (stderr + String(d)).slice(-65536); });
       child.on('error', (e) => {
         clearAll();
         resolve({ code: -1, stdout, stderr: stderr + String(e), transport: 'spawn' });
@@ -203,7 +206,7 @@ export class WarmHopTransport implements HopTransport {
   }
 }
 
-/** Warm first, spawn on any warm failure. The default lane. */
+/** Only fall back when setup failed before the prompt could have been sent. */
 export class AutoTransport implements HopTransport {
   readonly mode = 'warm' as const;
   private warm = new WarmHopTransport();
@@ -211,23 +214,13 @@ export class AutoTransport implements HopTransport {
 
   async run(req: HopTransportRequest): Promise<HopTransportResult> {
     try {
-      const warm = await this.warm.run(req);
-      // v0.0.30 — A WARM TURN THAT STALLS IS NOT A HOP FAILURE YET.
-      // The d3-media specimen (22:07/22:34/22:52) parked three times on a
-      // warm silence/ceiling while the spawn lane was healthy. The old
-      // fallback only covered SETUP failures; a stalled turn returned
-      // `code:null` and parked. Retry the SAME hop once on spawn, with a
-      // bounded budget, before the walker parks it.
-      const stalled = warm.code === null && /ceiling-kill|hop-first-byte-timeout|SILENT|socket hang up|timed out/i.test(warm.stderr || '');
-      if (stalled) {
-        // v0.1.57 — provider quota parks the campaign: no spawn retry.
-        if (req.shouldStopForQuota?.()) return warm;
-        req.onNotice?.('warm turn stalled — retrying the same hop on the spawn transport (bounded)');
-        return this.spawn.run({ ...req, timeoutMs: Math.min(req.timeoutMs, 10 * 60_000) });
-      }
-      return warm;
+      return await this.warm.run(req);
     } catch (e: any) {
       const reason = e instanceof WarmTransportUnavailable ? e.message : (e?.message || String(e));
+      if (!(e instanceof WarmTransportUnavailable) || !/^(could not spawn|opencode serve |create session )/.test(reason)) {
+        return { code: 1, stdout: '', stderr: 'Warm dispatch interrupted. Verify project state before resuming.', transport: 'warm' };
+      }
+      if (heavyWorkBlocked()) return { code: 1, stdout: '', stderr: 'memory-pressure: no spawn retry', transport: 'warm' };
       if (req.shouldStopForQuota?.()) return { code: 1, stdout: '', stderr: `campaign stopped for provider quota: ${reason}`, transport: 'warm' };
       req.onNotice?.(`warm transport unavailable — falling back to spawn: ${reason}`);
       return this.spawn.run(req);
@@ -236,7 +229,7 @@ export class AutoTransport implements HopTransport {
 }
 
 export function resolveHopTransportMode(env: NodeJS.ProcessEnv = process.env): HopTransportMode {
-  const v = (env.OLYMPUS_HOP_TRANSPORT ?? 'auto').trim().toLowerCase();
+  const v = (env.OLYMPUS_HOP_TRANSPORT ?? (env === process.env && serialHost() ? 'spawn' : 'auto')).trim().toLowerCase();
   return v === 'spawn' || v === 'warm' || v === 'auto' ? v : 'auto';
 }
 

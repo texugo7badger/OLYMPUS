@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
             // #104 (the complete class, SERVE-1 Batch C): the intake
             // handoff lands in the project when one is known, else the
             // lane — never the repo root.
-            cwd: resolveDispatchCwd(result.project?.slug || undefined),
+            cwd: resolveDispatchCwd(result.project?.slug || undefined, { strict: true }),
             extraEnv: {
               OLYMPUS_PROJECT_SLUG: result.project?.slug || '',
               OLYMPUS_HANDOFF_PATH: result.handoffPath,

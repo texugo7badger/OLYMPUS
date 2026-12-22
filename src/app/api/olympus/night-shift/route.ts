@@ -94,7 +94,8 @@ export async function POST(req: NextRequest) {
   }
   // The lane lock is the truth: starting a night shift on a lane that already
   // has a live walk would only spawn a runner that exits 'already-walking'.
-  const laneRoot = resolveDispatchCwd(slug) || path.join(getVaultRoot(), '02_Projects', slug);
+  let laneRoot: string;
+  try { laneRoot = resolveDispatchCwd(slug, { strict: true }); } catch { laneRoot = path.join(getVaultRoot(), '02_Projects', slug); }
   const lock = readWalkLock(laneRoot);
   if (lock.holder && lock.alive) {
     return NextResponse.json({
