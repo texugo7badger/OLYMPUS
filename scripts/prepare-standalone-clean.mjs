@@ -78,6 +78,9 @@ function rm(rel) {
   removed.push(rel);
 }
 rm('.mcp.json');
+// Webpack builds can leave a large dev cache inside the traced standalone
+// tree; it is never needed at runtime and bloated the AppImage by ~700 MB.
+rm('.next/dev');
 rm('.opencode/skills');
 fs.mkdirSync(path.join(STANDALONE, '.opencode', 'skills'), { recursive: true }); // empty = 0 skills
 for (const devOnly of ['.git', '.github', '.olympus', 'dist', 'dist-site', 'landing', 'extensions', 'screenshots', 'tests', 'deploy', 'reports', 'research']) rm(devOnly);
