@@ -139,6 +139,20 @@ function killPid(pid: number | null | undefined): boolean {
   try { process.kill(Number(pid), 'SIGTERM'); return true; } catch { return false; }
 }
 
+/** Stop the background loop with a bounded grace period, then escalate. */
+async function stopLoopPid(pid: number | null | undefined): Promise<boolean> {
+  const n = Number(pid);
+  if (!Number.isFinite(n) || n <= 0 || !pidAlive(n)) return false;
+  try { process.kill(n, 'SIGTERM'); } catch { return false; }
+  for (let i = 0; i < 30; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (!pidAlive(n)) return true;
+  }
+  try { process.kill(n, 'SIGKILL'); } catch { /* already gone */ }
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  return true;
+}
+
 function language(): string {
   return readLanguage();
 }
@@ -303,9 +317,9 @@ export async function POST(req: NextRequest) {
     const state = readDevState();
     if (!enable) {
       const unitStopped = stopUnit(DEV_WORKFLOW_UNIT);
-      const killed = killPid(state.pid);
+      const killed = await stopLoopPid(state.pid);
       updateDevState({ pid: null, loopStartedAt: null, heartbeatAt: new Date().toISOString() });
-      return json({ ok: true, config, stopped: unitStopped || killed, loopAlive: false });
+      return json({ ok: true, config, stopped: unitStopped || killed, loopAlive: pidAlive(state.pid) });
     }
     if (pidAlive(state.pid)) return json({ ok: true, config, loopAlive: true, alreadyRunning: true });
     const script = repoScript(repoRoot, 'olympus-dev-shift.ts');

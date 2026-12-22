@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   DEV_PROJECT_SLUG,
@@ -140,31 +140,69 @@ function approvedAstra(state: DevWorkflowState, now = Date.now()): AstraRequest 
     isAstraApproved(r, now) || (grant?.id === `dev:${r.id}` && !grant.estimate.payg)) ?? null;
 }
 
-function runValidation(repoRoot: string, config: DevWorkflowConfig): { ok: boolean; output: string; durationMs: number; skipped?: boolean } {
+function runValidation(
+  repoRoot: string,
+  config: DevWorkflowConfig,
+  signal?: AbortSignal,
+): Promise<{ ok: boolean; output: string; durationMs: number; skipped?: boolean }> {
   const started = Date.now();
-  if (!config.tests.enabled) return { ok: false, skipped: true, output: 'tests disabled in dev workflow config', durationMs: 0 };
+  if (!config.tests.enabled) return Promise.resolve({ ok: false, skipped: true, output: 'tests disabled in dev workflow config', durationMs: 0 });
   const tscBin = path.join(repoRoot, 'node_modules', 'typescript', 'bin', 'tsc');
-  if (!fs.existsSync(tscBin)) return { ok: false, skipped: true, output: 'typescript is not installed in the olympus checkout', durationMs: 0 };
-  try {
-    execFileSync(process.execPath, [tscBin, '--noEmit', '--pretty', 'false'], {
+  if (!fs.existsSync(tscBin)) return Promise.resolve({ ok: false, skipped: true, output: 'typescript is not installed in the olympus checkout', durationMs: 0 });
+  if (signal?.aborted) return Promise.resolve({ ok: false, output: 'validation aborted before start', durationMs: 0 });
+
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [tscBin, '--noEmit', '--pretty', 'false'], {
       cwd: repoRoot,
-      timeout: config.tests.timeoutMs,
-      encoding: 'utf-8',
-      stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, OLYMPUS_DEV_WORKFLOW: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
-    return { ok: true, output: 'tsc --noEmit passed', durationMs: Date.now() - started };
-  } catch (e: any) {
-    const raw = [e?.stdout, e?.stderr, e?.message].filter(Boolean).join('\n');
-    return {
-      ok: false,
-      output: (raw || 'tsc failed').slice(-4_000),
-      durationMs: Date.now() - started,
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let settled = false;
+    let killTimer: NodeJS.Timeout | null = null;
+
+    const finish = (ok: boolean, output: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (killTimer) clearTimeout(killTimer);
+      signal?.removeEventListener('abort', onAbort);
+      resolve({ ok, output: output.slice(-4_000), durationMs: Date.now() - started });
     };
-  }
+    const onAbort = () => {
+      try { child.kill('SIGTERM'); } catch { /* already gone */ }
+      killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* gone */ } }, 1_000);
+      killTimer.unref?.();
+    };
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      try { child.kill('SIGKILL'); } catch { /* gone */ }
+    }, config.tests.timeoutMs);
+    timeout.unref?.();
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    child.stdout?.on('data', (chunk) => { stdout += String(chunk); });
+    child.stderr?.on('data', (chunk) => { stderr += String(chunk); });
+    child.on('error', (e: any) => {
+      finish(false, [stdout, stderr, e?.message || String(e), 'tsc failed'].filter(Boolean).join('\n'));
+    });
+    child.on('close', (code) => {
+      if (signal?.aborted) return finish(false, [stdout, stderr, 'validation aborted by shutdown signal'].filter(Boolean).join('\n'));
+      if (timedOut) return finish(false, [stdout, stderr, `tsc timed out after ${config.tests.timeoutMs}ms`].filter(Boolean).join('\n'));
+      if (code === 0) return finish(true, 'tsc --noEmit passed');
+      finish(false, [stdout, stderr].filter(Boolean).join('\n') || `tsc failed (exit ${code ?? 'unknown'})`);
+    });
+  });
 }
 
-function runDaily(repoRoot: string, config: DevWorkflowConfig, kind: 'collect' | 'daily' | 'weekly'): { ok: boolean; summary: string; reportFile: string } {
+async function runDaily(
+  repoRoot: string,
+  config: DevWorkflowConfig,
+  kind: 'collect' | 'daily' | 'weekly',
+  signal?: AbortSignal,
+): Promise<{ ok: boolean; summary: string; reportFile: string }> {
   const collected = collectSnapshot(repoRoot, config);
   const { file } = writeReport(kind, collected);
 
@@ -187,7 +225,7 @@ function runDaily(repoRoot: string, config: DevWorkflowConfig, kind: 'collect' |
     astraId = approved.id;
   }
 
-  const validation = runValidation(repoRoot, config);
+  const validation = await runValidation(repoRoot, config, signal);
   const snap = readRepoSnapshot(repoRoot);
   const at = new Date().toISOString();
   updateDevState({
@@ -286,12 +324,17 @@ function launchOvernight(repoRoot: string, config: DevWorkflowConfig, astra: Ast
   }
 }
 
-function runOnce(kind: DevShiftKind, repoRoot: string, config: DevWorkflowConfig): { ok: boolean; summary: string; reportFile?: string } {
+async function runOnce(
+  kind: DevShiftKind,
+  repoRoot: string,
+  config: DevWorkflowConfig,
+  signal?: AbortSignal,
+): Promise<{ ok: boolean; summary: string; reportFile?: string }> {
   const startedAt = new Date().toISOString();
   let result: { ok: boolean; summary: string; reportFile?: string };
 
   if (kind === 'collect' || kind === 'daily' || kind === 'weekly') {
-    result = runDaily(repoRoot, config, kind);
+    result = await runDaily(repoRoot, config, kind, signal);
   } else if (kind === 'overnight') {
     const state = readDevState();
     const approved = approvedAstra(state);
@@ -348,7 +391,8 @@ async function loop(): Promise<number> {
     return 1;
   }
   let stopping = false;
-  const stop = () => { stopping = true; };
+  const abort = new AbortController();
+  const stop = () => { stopping = true; abort.abort(); };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 
@@ -372,9 +416,9 @@ async function loop(): Promise<number> {
         const mark = state.marks[lastShift.kind];
         if (isShiftDue(mark, lastShift.at)) {
           updateDevState({ marks: { ...state.marks, [lastShift.kind]: new Date().toISOString() } });
-          runOnce(lastShift.kind, repoRoot, config);
+          await runOnce(lastShift.kind, repoRoot, config, abort.signal);
         }
-        if (config.overnight.enabled && isOvernightWindow(config, now)) {
+        if (!stopping && config.overnight.enabled && isOvernightWindow(config, now)) {
           const fresh = readDevState();
           const slot = lastDailyAt(now, config.overnight.startHour);
           if (isShiftDue(fresh.marks.overnight, slot)) {
@@ -415,7 +459,7 @@ async function main(): Promise<number> {
       console.error('olympus-dev-shift: olympus git checkout not found');
       return 1;
     }
-    const result = runOnce(KIND, repoRoot, readDevConfig());
+    const result = await runOnce(KIND, repoRoot, readDevConfig());
     console.log(JSON.stringify({ kind: KIND, ...result }));
     return result.ok ? 0 : 1;
   }
@@ -423,9 +467,14 @@ async function main(): Promise<number> {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then((code) => { process.exitCode = code; }).catch((e) => {
+  main().then((code) => {
+    process.exitCode = code;
+    // The background loop must not linger on a stray handle after shutdown.
+    if (!ONCE) process.exit(code);
+  }).catch((e) => {
     console.error('olympus-dev-shift:', e?.message || e);
     process.exitCode = 1;
+    if (!ONCE) process.exit(1);
   });
 }
 
