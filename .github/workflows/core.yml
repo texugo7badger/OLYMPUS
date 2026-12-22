@@ -17,9 +17,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Kernel frozen gate (v0.1.48 baseline)
+      - name: Kernel frozen gate (v0.2.9 baseline)
         run: |
-          git diff --exit-code v0.1.48..HEAD -- \
+          git diff --exit-code v0.2.9..HEAD -- \
             src/lib/hop-runtime/{walker,verify,verification-hop}.ts \
             src/lib/hitl-gates.ts src/lib/cost-caps.ts 'src/lib/*budget*' \
             '.opencode/olympus/lib/*budget*' '.opencode/olympus/lib/*verification*' \
