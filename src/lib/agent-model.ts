@@ -30,27 +30,24 @@ import { checkCostCaps } from './cost-caps';
 import { appendDecision, routerDecisionLedgerInput } from './decision-ledger';
 import { readGoQuotaAssessment, type GoQuotaAssessment, GO_QUOTA_MAX_AGE_MS } from './go-quota';
 import { readChatGptQuotaAssessment, type ChatGptQuotaAssessment, CHATGPT_QUOTA_MAX_AGE_MS } from './chatgpt-quota';
-import { readCloudflareQuotaAssessment, type CloudflareQuotaAssessment, CLOUDFLARE_QUOTA_MAX_AGE_MS } from './cloudflare-quota';
+import { CLOUDFLARE_DISPATCH_BLOCK, type CloudflareQuotaAssessment } from './cloudflare-quota';
 import { pinnedModelForGod } from './model-pins';
 import { presetModelForGod } from './user-presets';
-import { readFreeRadar } from './free-api-radar-store';
-import { assessFreeRadarLane, type FreeRadarEntry } from './free-api-radar';
-import { ASTRA, EXECUTOR, confirmAstraReady } from './phase-routing';
+import { ASTRA, SOL } from './phase-routing';
+import { hasAstraPermission } from './astra-permission';
+import { presetModeForStrategy, type WeeklyPresetMode } from './weekly-presets';
+import { bestFreeModelFor, resolveFreeRouting, type FreeRoutingOptions } from './free-routing-store';
+import { readWeeklyPresets } from './weekly-presets-store';
 
 export const VERIFIED_GO_FALLBACK = 'opencode-go/deepseek-v4.1-flash';
 
 /**
  * Automatic provider ladder when the preferred lane is quota-blocked or
- * unavailable. Order: the strongest subscription reasoning lane first, then
- * the verified Workers AI DeepSeek planner and its open-weight peers. Every
- * step still passes the same quota/connection gate; no PAYG or BURN lane is
- * ever selected here. Disable with OLYMPUS_AUTO_PROVIDER_FALLBACK=0.
+ * unavailable. Only the verified subscription alternative participates.
+ * Disable with OLYMPUS_AUTO_PROVIDER_FALLBACK=0.
  */
 export const AUTO_FALLBACK_LADDER = [
-  'openai/gpt-6.1-sol',
-  'cloudflare-workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1214',
-  'cloudflare-workers-ai/@cf/zai-org/glm-5.3',
-  'cloudflare-workers-ai/@cf/openai/gpt-oss-120b',
+  SOL,
 ] as const;
 
 /** The model applied in opencode.json for a god, if readable. */
@@ -81,9 +78,10 @@ function routerContext(
   phase: RouterPhase,
   now: number,
   goQuota?: GoQuotaAssessment,
+  requestedStrategy?: string | null,
 ): RouteDecision | null {
   let strategy = 'go-balanced';
-  try { strategy = effectivePolicyStrategy(readStrategyState().strategy).strategy; } catch { /* default */ }
+  try { strategy = effectivePolicyStrategy(requestedStrategy ?? readStrategyState().strategy, { now }).strategy; } catch { /* default */ }
   let entitlements: ReturnType<typeof evaluateEntitlements> | null = null;
   try {
     const registry = loadProviderRegistry();
@@ -192,20 +190,30 @@ function customAllowedDecision(
   };
 }
 
+function isWorkersAiModel(model: string): boolean {
+  return /^(?:cloudflare-workers-ai|cloudflare|workers-ai|cloudflare-ai|cloudflare-ai-gateway)\//i.test(model);
+}
+
+type RouteOptions = Partial<FreeRoutingOptions> & {
+  goQuota?: GoQuotaAssessment;
+  chatgptQuota?: ChatGptQuotaAssessment;
+  cloudflareQuota?: CloudflareQuotaAssessment;
+  paygApproved?: boolean;
+  astraPermitted?: boolean;
+  strategy?: string | null;
+};
+
+function routingMode(opts: RouteOptions, now: number): WeeklyPresetMode {
+  if (opts.mode === 'eco' || opts.mode === 'moderate' || opts.mode === 'burn') return opts.mode;
+  const effective = effectivePolicyStrategy(opts.strategy ?? readStrategyState().strategy, { now, root: opts.root, home: opts.home }).strategy;
+  return presetModeForStrategy(effective);
+}
+
 /** Full routing decision for a god/lane (used by guardedModelForGod + tests). */
 export function routeGodModel(
   god: string,
   requested?: string | null,
-  opts: {
-    phase?: RouterPhase;
-    now?: number;
-    goQuota?: GoQuotaAssessment;
-    chatgptQuota?: ChatGptQuotaAssessment;
-    cloudflareQuota?: CloudflareQuotaAssessment;
-    freeRadar?: readonly FreeRadarEntry[];
-    /** Explicit, user-approved pay-as-you-go purchase (never automatic). */
-    paygApproved?: boolean;
-  } = {},
+  opts: RouteOptions = {},
 ): RouteDecision | null {
   const model = modelResolution(god, requested);
   if (!model) return null;
@@ -217,34 +225,40 @@ export function routeGodModel(
     return customAllowedDecision(god, model, phase, now, 'explicit-local-lane', { explicitLocal: true, evidenceTags: ['LOCAL'] });
   }
   if (!model.startsWith('opencode-go/')) {
-    // Cloudflare Workers AI: free hard-ceiling lane, gated by verified
-    // token + account evidence. Used only when explicitly selected or by the
-    // automatic provider ladder below.
-    if (model.startsWith('cloudflare-workers-ai/')) {
-      const reason = quotaBlockReason(opts.cloudflareQuota, CLOUDFLARE_QUOTA_MAX_AGE_MS, now);
-      if (reason) return blockedCustomDecision(god, model, phase, now, reason, ['cloudflare-evidence']);
-      return customAllowedDecision(god, model, phase, now, 'cloudflare-workers-ai-verified', {
-        evidenceTags: ['SOURCE'], prechecks: ['cloudflare-evidence'],
-      });
+    if (isWorkersAiModel(model)) {
+      const reason = phase !== 'write'
+        ? 'free-lane-cannot-plan-review-or-judge'
+        : opts.cloudflareQuota?.state === 'exhausted'
+          ? `quota-exhausted:${opts.cloudflareQuota.reason || 'provider-reports-exhausted'}`
+          : CLOUDFLARE_DISPATCH_BLOCK;
+      return blockedCustomDecision(god, model, phase, now, reason, ['cloudflare-budget']);
     }
+    const caps = checkCostCaps(undefined, now);
+    if (!caps.ok) return blockedCustomDecision(god, model, phase, now, `cost-caps:${caps.reason}`, ['cost-caps']);
     // ChatGPT Plus (Codex OAuth) is a subscription lane: gate it with fresh
-    // quota evidence, otherwise park with a named cause.
+    // quota evidence, otherwise park with a named cause. Astra additionally
+    // always requires an active, estimated user permission grant.
     if (model.startsWith('openai/')) {
+      if (model === ASTRA) {
+        const permitted = opts.astraPermitted ?? hasAstraPermission(now);
+        if (!permitted) return blockedCustomDecision(god, model, phase, now, 'astra-permission-required', ['astra-permission']);
+      }
       const reason = quotaBlockReason(opts.chatgptQuota, CHATGPT_QUOTA_MAX_AGE_MS, now);
       if (reason) return blockedCustomDecision(god, model, phase, now, reason, ['quota-evidence']);
-      return customAllowedDecision(god, model, phase, now, 'chatgpt-plus-pinned', { evidenceTags: ['SOURCE'], prechecks: ['quota-evidence'] });
+      return customAllowedDecision(god, model, phase, now, model === ASTRA ? 'astra-permitted-chatgpt-plus' : 'chatgpt-plus-pinned', {
+        evidenceTags: ['SOURCE'], prechecks: model === ASTRA ? ['quota-evidence', 'astra-permission'] : ['quota-evidence'],
+      });
     }
-    // Free lanes are allowed only while fresh in the radar and with a visible
-    // training/data warning; other remote providers (Zen PAYG, custom) fail
-    // closed instead of silently running without quota evidence.
-    if (/:free$/.test(model) || /^free\//.test(model)) {
-      const radar = opts.freeRadar ?? readFreeRadar().doc?.entries ?? [];
-      const assessment = assessFreeRadarLane(radar, model, now);
-      if (!assessment.usable) return blockedCustomDecision(god, model, phase, now, assessment.reason, ['free-radar']);
-      return customAllowedDecision(god, model, phase, now, assessment.reason, {
-        trainingWarning: assessment.trainingWarning,
-        evidenceTags: [assessment.confidence ?? 'SEED'],
-        prechecks: ['free-radar'],
+    const free = resolveFreeRouting({ ...opts, now, phase, mode: routingMode(opts, now) });
+    const assessment = free.selection.candidates.find((lane) => lane.candidate.model === model);
+    if (assessment || /(?:[:/-]free)$|^free\//.test(model)) {
+      const prechecks = ['free-toggle', 'free-eligibility'];
+      if (!assessment?.usable || !isLaneAvailable(model, undefined, now)) {
+        const reason = assessment?.usable ? 'free-lane-unhealthy' : assessment?.reason ?? 'free-lane-unlisted';
+        return blockedCustomDecision(god, model, phase, now, reason, prechecks);
+      }
+      return customAllowedDecision(god, model, phase, now, `free-routing:${assessment.reason}`, {
+        trainingWarning: assessment.trainingWarning, evidenceTags: [assessment.tag], prechecks,
       });
     }
     // OpenCode Zen / PAYG lanes are never an automatic fallback: they require
@@ -257,7 +271,7 @@ export function routeGodModel(
     }
     return blockedCustomDecision(god, model, phase, now, 'quota-evidence-unsupported-provider', ['quota-evidence']);
   }
-  return routerContext(god, model, phase, now, opts.goQuota);
+  return routerContext(god, model, phase, now, opts.goQuota, opts.strategy);
 }
 
 function recordDecision(decision: RouteDecision, observe?: (decision: RouteDecision) => void): void {
@@ -282,15 +296,10 @@ function recordDecision(decision: RouteDecision, observe?: (decision: RouteDecis
   }
 }
 
-type AutoFallbackOpts = {
-  phase?: RouterPhase;
-  now: number;
-  goQuota?: GoQuotaAssessment;
-  chatgptQuota?: ChatGptQuotaAssessment;
-  cloudflareQuota?: CloudflareQuotaAssessment;
-  freeRadar?: readonly FreeRadarEntry[];
-  paygApproved?: boolean;
+type RuntimeRouteOptions = RouteOptions & {
   fetchImpl?: typeof fetch;
+  autoProviderFallback?: boolean;
+  observe?: (decision: RouteDecision) => void;
 };
 
 /**
@@ -304,23 +313,16 @@ async function tryAutoProviderFallback(
   requested: string,
   phase: RouterPhase,
   primary: RouteDecision,
-  opts: AutoFallbackOpts,
+  opts: RuntimeRouteOptions,
 ): Promise<RouteDecision | null> {
   let chatgptQuota = opts.chatgptQuota;
-  let cloudflareQuota = opts.cloudflareQuota;
   for (const fallback of AUTO_FALLBACK_LADDER) {
     if (!isLaneAvailable(fallback, undefined, opts.now)) continue;
     if (fallback === requested) continue;
     if (fallback.startsWith('openai/') && chatgptQuota === undefined) {
       chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, opts.now);
     }
-    if (fallback.startsWith('cloudflare-workers-ai/') && cloudflareQuota === undefined) {
-      cloudflareQuota = await readCloudflareQuotaAssessment(opts.fetchImpl, opts.now);
-    }
-    const candidate = routeGodModel(god, fallback, {
-      phase, now: opts.now, goQuota: opts.goQuota, chatgptQuota, cloudflareQuota,
-      freeRadar: opts.freeRadar, paygApproved: opts.paygApproved,
-    });
+    const candidate = routeGodModel(god, fallback, { ...opts, phase, chatgptQuota });
     if (!candidate || candidate.blocked || !candidate.chosen) continue;
     return {
       ...candidate,
@@ -342,76 +344,90 @@ async function tryAutoProviderFallback(
  * is the async runtime path; unknown/stale/exhausted quota returns a blocked
  * decision with a named cause and the caller must not call a model. When the
  * preferred lane is blocked by quota, the automatic provider ladder may pick
- * the best verified alternative (ChatGPT → Cloudflare Workers AI) with a
+ * a verified subscription alternative with a
  * visible degradation record. Hard safety blocks (broker/caps/BURN) never
  * fall back. Disable with OLYMPUS_AUTO_PROVIDER_FALLBACK=0.
  */
 export async function resolveGuardedModelRoute(
   god: string,
   requested?: string | null,
-  opts: {
-    phase?: RouterPhase;
-    now?: number;
-    goQuota?: GoQuotaAssessment;
-    chatgptQuota?: ChatGptQuotaAssessment;
-    cloudflareQuota?: CloudflareQuotaAssessment;
-    freeRadar?: readonly FreeRadarEntry[];
-    paygApproved?: boolean;
-    autoProviderFallback?: boolean;
-    fetchImpl?: typeof fetch;
-    observe?: (decision: RouteDecision) => void;
-  } = {},
+  opts: RuntimeRouteOptions = {},
 ): Promise<RouteDecision | null> {
   const now = opts.now ?? Date.now();
   const model = modelResolution(god, requested);
   if (!model) return null;
   let goQuota = opts.goQuota;
   let chatgptQuota = opts.chatgptQuota;
-  let cloudflareQuota = opts.cloudflareQuota;
   if (model.startsWith('opencode-go/') && goQuota === undefined) {
     goQuota = await readGoQuotaAssessment(opts.fetchImpl, now);
   }
   if (model.startsWith('openai/') && chatgptQuota === undefined) {
     chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, now);
   }
-  if (model.startsWith('cloudflare-workers-ai/') && cloudflareQuota === undefined) {
-    cloudflareQuota = await readCloudflareQuotaAssessment(opts.fetchImpl, now);
-  }
+  const astraPermitted = opts.astraPermitted ?? hasAstraPermission(now);
   let decision = routeGodModel(god, model, {
-    phase: opts.phase, now, goQuota, chatgptQuota, cloudflareQuota,
-    freeRadar: opts.freeRadar, paygApproved: opts.paygApproved,
+    ...opts, now, goQuota, chatgptQuota, astraPermitted,
   });
   const fallbackEnabled = opts.autoProviderFallback !== false && process.env.OLYMPUS_AUTO_PROVIDER_FALLBACK !== '0';
   const hardBlock = Boolean(decision?.reason && /^(burn-guard|budget-broker|cost-caps):/.test(decision.reason));
   const quotaBlocked = /^(?:no-eligible-lane:)?quota-(?:unknown|exhausted|stale|missing)/.test(decision?.reason ?? '');
-  const byPhase = process.env.OLYMPUS_PHASE_ROUTING === '1' && opts.phase && model.startsWith('opencode-go/');
+  const byPhase = process.env.OLYMPUS_PHASE_ROUTING !== '0' && opts.phase && model.startsWith('opencode-go/');
   // An unknown GO allowance is not entitlement evidence for any other provider.
-  // The independent subscription/Workers gate below must succeed in its own right.
+  // The independent subscription gate below must succeed in its own right.
   const goUnavailable = /^judgment-blocked:|^no-eligible-lane:lane-health:quota/.test(decision?.reason ?? '');
-  if (decision && fallbackEnabled && !hardBlock && byPhase && (!decision.blocked || quotaBlocked || goUnavailable)) {
-    const phase = opts.phase!;
-    if (phase !== 'write' && isLaneAvailable(ASTRA, undefined, now)) {
-      chatgptQuota ??= await readChatGptQuotaAssessment(opts.fetchImpl, now);
-      const canProbe = opts.chatgptQuota === undefined && !opts.fetchImpl &&
-        chatgptQuota.state === 'unknown' && chatgptQuota.reason === 'usage-http-401';
-      if (canProbe && await confirmAstraReady()) {
-        decision = customAllowedDecision(god, ASTRA, phase, now, 'astra-oauth-probe-ok-quota-unknown',
-          { evidenceTags: ['SOURCE'], prechecks: ['oauth-model-probe'] });
-      } else {
-        const gpt = routeGodModel(god, ASTRA, { phase, now, chatgptQuota });
-        if (gpt?.chosen && !gpt.blocked) decision = gpt;
+  const phase: RouterPhase = opts.phase ?? 'write';
+  const mode = routingMode(opts, now);
+  // Free routing (ECO/MODERATE/BURN + Free toggle) is evaluated for write/QA
+  // only; planning/review/judge always stay on subscription lanes. Explicit
+  // local/payg/free lanes are never overridden.
+  let freeApplied = false;
+  if (decision && fallbackEnabled && !hardBlock && model.startsWith('opencode-go/') && phase === 'write') {
+    try {
+      const free = bestFreeModelFor({
+        now, phase, mode, minimal: opts.minimal === true, dataClass: opts.dataClass,
+        root: opts.root, home: opts.home,
+      });
+      const freeDecision = free.model ? routeGodModel(god, free.model, { ...opts, now, phase, mode }) : null;
+      if (freeDecision?.chosen && !freeDecision.blocked && freeDecision.reason.startsWith('free-routing:')) {
+        const prior = decision;
+        decision = {
+          ...freeDecision,
+          strategy: prior.strategy,
+          degradation: prior.chosen && prior.chosen !== freeDecision.chosen
+            ? { from: prior.chosen, to: freeDecision.chosen, reason: 'free-routing-eligible', avoidedCostUsd: null, tag: 'DESIGN-MATH' }
+            : prior.degradation,
+        };
+        freeApplied = true;
       }
+    } catch { /* free routing failure never blocks subscription routing */ }
+  }
+  if (decision && fallbackEnabled && !hardBlock && !freeApplied && byPhase && (!decision.blocked || quotaBlocked || goUnavailable)) {
+    const tryChatGptLane = async (candidateModel: string): Promise<boolean> => {
+      if ((candidateModel !== ASTRA && candidateModel !== SOL) || !isLaneAvailable(candidateModel, undefined, now)) return false;
+      if (candidateModel === ASTRA && !astraPermitted) return false;
+      chatgptQuota ??= await readChatGptQuotaAssessment(opts.fetchImpl, now);
+      const routed = routeGodModel(god, candidateModel, { phase, now, chatgptQuota, astraPermitted });
+      if (routed?.chosen && !routed.blocked) {
+        decision = (candidateModel === SOL && !astraPermitted && mode !== 'eco')
+          ? {
+            ...routed,
+            reason: `astra-permission-required:${routed.reason}`,
+            prechecks: [...new Set([...(routed.prechecks || []), 'astra-permission'])],
+          }
+          : routed;
+        return true;
+      }
+      return false;
+    };
+    const preset = readWeeklyPresets({ now, root: opts.root, home: opts.home }).presets[mode];
+    const phaseModel = { plan: preset.planningModel, write: preset.writeModel, review: preset.reviewModel, judge: preset.judgeModel }[phase];
+    for (const candidateModel of new Set([phaseModel, preset.fallbackModel])) {
+      if (await tryChatGptLane(candidateModel)) break;
     }
-    if (decision.chosen !== ASTRA && isLaneAvailable(EXECUTOR, undefined, now)) {
-      cloudflareQuota ??= await readCloudflareQuotaAssessment(opts.fetchImpl, now);
-      const cf = routeGodModel(god, EXECUTOR, { phase, now, cloudflareQuota });
-      if (cf?.chosen && !cf.blocked) decision = cf;
-    }
-  } else if (decision && fallbackEnabled && !hardBlock && quotaBlocked && model.startsWith('opencode-go/')) {
+  } else if (decision && fallbackEnabled && !hardBlock && !freeApplied && quotaBlocked && model.startsWith('opencode-go/')) {
     const phase = opts.phase ?? 'write';
     const fallback = await tryAutoProviderFallback(god, model, phase, decision, {
-      phase: opts.phase, now, goQuota, chatgptQuota, cloudflareQuota,
-      freeRadar: opts.freeRadar, paygApproved: opts.paygApproved, fetchImpl: opts.fetchImpl,
+      ...opts, now, goQuota, chatgptQuota, astraPermitted,
     });
     if (fallback) decision = fallback;
   }
@@ -424,17 +440,7 @@ export async function guardedModelForGodWithQuota(
   god: string,
   requested?: string | null,
   observe?: (decision: RouteDecision) => void,
-  opts: {
-    phase?: RouterPhase;
-    now?: number;
-    goQuota?: GoQuotaAssessment;
-    chatgptQuota?: ChatGptQuotaAssessment;
-    cloudflareQuota?: CloudflareQuotaAssessment;
-    freeRadar?: readonly FreeRadarEntry[];
-    paygApproved?: boolean;
-    autoProviderFallback?: boolean;
-    fetchImpl?: typeof fetch;
-  } = {},
+  opts: RuntimeRouteOptions = {},
 ): Promise<string | null> {
   const decision = await resolveGuardedModelRoute(god, requested, { ...opts, observe });
   if (!decision || decision.blocked || !decision.chosen) return null;

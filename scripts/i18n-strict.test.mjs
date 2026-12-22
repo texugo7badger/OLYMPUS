@@ -58,7 +58,9 @@ for (const [name, dict] of Object.entries(DICTS)) {
 
 // S2 — hardcoded Portuguese scanner
 const ACCENT = /[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/;
-const ALLOW = new Set(['apollo-interview-card.tsx', 'god-panel.tsx']);
+// olympus-dev-panel is the owner-only private workflow deck; its bilingual
+// strings live inline and never render for other users.
+const ALLOW = new Set(['apollo-interview-card.tsx', 'god-panel.tsx', 'olympus-dev-panel.tsx']);
 const files = [];
 function walk(dir, pattern = /\.(tsx|ts)$/) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

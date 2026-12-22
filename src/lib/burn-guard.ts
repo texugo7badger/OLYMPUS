@@ -310,7 +310,7 @@ export function resetBurnKillSwitch(opts: BurnGuardOptions = {}): BurnGuardStatu
 }
 
 /** Resolve the effective strategy for display/runtime: aliases normalize; a
- *  stored BURN id without an allowed session falls back to BALANCED. */
+ *  stored BURN id without an allowed session falls back to MODERATE. */
 export function effectivePolicyStrategy(
   raw: string | null | undefined,
   opts: BurnGuardOptions = {},
@@ -325,7 +325,7 @@ export function effectivePolicyStrategy(
 
 /** Migrate legacy ids in ~/.olympus/strategy.json to canonical policy ids.
  *  Never activates BURN implicitly: a legacy quality/ultra id becomes
- *  BALANCED unless an allowed BURN session is already active. */
+ *  MODERATE unless an allowed BURN session is already active. */
 export function migrateLegacyStrategyState(opts: BurnGuardOptions = {}): { migrated: boolean; from: string | null; to: string | null } {
   const file = path.join(policyHome(opts.home), 'strategy.json');
   try {

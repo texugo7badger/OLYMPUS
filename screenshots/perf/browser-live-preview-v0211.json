@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-22T21:34:54.071Z",
+  "environment": "headless Chromium / SwiftShader (software) — lower bound, not the GPU Electron window",
+  "clicked": "OLYMPUS Browser",
+  "active": {
+    "surface": "Navegador",
+    "browser": true,
+    "preview": false
+  },
+  "surfaces": [
+    {
+      "surface": "live-preview",
+      "samples": [
+        61,
+        61,
+        60
+      ],
+      "p50": 61,
+      "p95": 61,
+      "avg": 61,
+      "longTasks": [],
+      "longestTaskMs": 0,
+      "memory": {
+        "usedMB": 18,
+        "totalMB": 23
+      },
+      "gpu": "no-webgl"
+    },
+    {
+      "surface": "browser",
+      "samples": [
+        60,
+        61,
+        60
+      ],
+      "p50": 60,
+      "p95": 61,
+      "avg": 60,
+      "longTasks": [],
+      "longestTaskMs": 0,
+      "memory": {
+        "usedMB": 18,
+        "totalMB": 23
+      },
+      "gpu": "no-webgl"
+    }
+  ]
+}

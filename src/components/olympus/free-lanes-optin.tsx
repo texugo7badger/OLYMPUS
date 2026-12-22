@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Gauge, ShieldOff, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { notifyStrategyLive, subscribeStrategyLive } from '@/lib/strategy-live';
 
 type FreeLane = {
   id: string; provider: string; lane: string; model: string; tier: string; roles: string[];
@@ -25,19 +26,25 @@ type FreeLane = {
 export default function FreeLanesOptIn() {
   const [lanes, setLanes] = useState<FreeLane[]>([]);
   const [canary, setCanary] = useState<{ enabled: boolean; killSwitch: boolean; consent?: any } | null>(null);
+  const [freeStatus, setFreeStatus] = useState<{ active: boolean; reason: string; freeMode?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [lr, cr] = await Promise.all([
+      const [lr, cr, sr] = await Promise.all([
         fetch('/api/olympus/free-lanes', { cache: 'no-store' }),
         fetch('/api/olympus/free-lanes/canary', { cache: 'no-store' }),
+        fetch('/api/olympus/strategy-controls', { cache: 'no-store' }),
       ]);
       if (lr.ok) { const d = await lr.json(); if (d?.ok) setLanes(d.lanes ?? []); }
       if (cr.ok) { const d = await cr.json(); if (d?.ok) setCanary(d); }
+      if (sr.ok) { const d = await sr.json(); if (d?.ok && d.free) setFreeStatus(d.free); }
     } catch { /* offline: keep last */ }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return subscribeStrategyLive(() => { void load(); });
+  }, [load]);
 
   const act = async (action: 'grant' | 'revoke' | 'kill') => {
     setBusy(true);
@@ -49,6 +56,7 @@ export default function FreeLanesOptIn() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
       toast.success(action === 'grant' ? 'Free lanes enabled (opt-in)' : action === 'revoke' ? 'Free lanes revoked' : 'Free lanes killed');
+      notifyStrategyLive({ free: action === 'grant', revision: Date.now() });
       await load();
     } catch (e: any) { toast.error(e?.message || 'Action failed'); }
     finally { setBusy(false); }
@@ -56,13 +64,14 @@ export default function FreeLanesOptIn() {
 
   const enabled = Boolean(canary?.enabled);
   const kill = Boolean(canary?.killSwitch);
+  const active = Boolean(freeStatus?.active ?? enabled);
   return (
     <section className="mb-3 rounded-lg border border-olympus-gold/15 bg-olympus-card p-3" data-free-lanes-optin>
       <div className="flex flex-wrap items-center gap-2">
         <Zap size={12} className="text-olympus-cyan" />
         <span className="text-[10px] font-mono uppercase tracking-wide text-olympus-text-dim">Free endpoints (opt-in)</span>
-        <span className={cn('rounded px-1.5 py-0.5 text-[8px] font-mono uppercase', enabled ? 'bg-olympus-green/15 text-olympus-green' : 'bg-olympus-gold/10 text-olympus-gold')} data-free-lanes-state={enabled ? 'on' : 'off'}>
-          {enabled ? 'enabled' : 'off by default'}
+        <span className={cn('rounded px-1.5 py-0.5 text-[8px] font-mono uppercase', active ? 'bg-olympus-green/15 text-olympus-green' : 'bg-olympus-gold/10 text-olympus-gold')} data-free-lanes-state={active ? 'on' : 'off'} data-free-routing-active={active ? 'true' : 'false'}>
+          {active ? 'enabled' : 'off by default'}
         </span>
         <div className="ml-auto flex items-center gap-1">
           {!enabled && !kill && (
@@ -77,7 +86,7 @@ export default function FreeLanesOptIn() {
         </div>
       </div>
       <p className="mt-1.5 text-[9px] font-mono leading-relaxed text-olympus-text-dim">
-        Free endpoints are never used automatically. When enabled, free lanes are limited to write/QA/eco work, secrets are never sent, and unknown training policy is treated as <span className="text-olympus-amber-soft">training YES</span>. Paid calls stay 0 unless you enable a paid lane yourself.
+        Free endpoints are opt-in. When active, eligibility requires freshness, canary passed/shadow, provider availability, known quota and training policy; free lanes are limited to write/QA/eco work, secrets are never sent, and unknown training policy is treated as <span className="text-olympus-amber-soft">training YES</span>. ECO uses free first; MODERATE/BURN only minimal tasks. Free never plans, judges or reviews. Paid calls stay 0 unless you enable a paid lane yourself. <span data-free-reason>{freeStatus?.reason || ''}</span>
       </p>
       <div className="mt-2 grid gap-1.5 lg:grid-cols-2">
         {lanes.map((l) => (

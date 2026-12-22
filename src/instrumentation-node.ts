@@ -303,6 +303,17 @@ export async function registerNode() {
     }
   }
 
+  // v0.2.11 — OLYMPUS DEV STAYS ON (owner installs only). Starts the private
+  // background dev loop on `dev`; it is a no-op without the owner marker.
+  setTimeout(() => {
+    void import('./lib/olympus-dev-store')
+      .then(({ ensureDevLoopRunning }) => {
+        const r = ensureDevLoopRunning();
+        if (r.started) console.log(`[olympus-dev] background dev loop started (pid ${r.pid})`);
+      })
+      .catch(() => { /* private dev workflow is additive; boot never blocks */ });
+  }, 30_000).unref?.();
+
   // v0.0.89 — ATLAS STAYS ON. The warden is deterministic (no model, no
   // Apollo prompt): it patrols every lane, keeps opted-in campaigns walking,
   // pins Atlas to HY3 in a drifted lane config and writes ONE decision box

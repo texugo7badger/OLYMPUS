@@ -891,7 +891,11 @@ async function acquireServerLockOrReuse(): Promise<LockAcquisition> {
 }
 
 // A clean process exit must not leave the next launch waiting on a dead lock.
-try { process.once('exit', () => releaseServerLock()); } catch { /* non-node host */ }
+// A detached walker imports this module for types/helpers only: the shared
+// warm server belongs to the app process, never to the walker.
+if (process.env.OLYMPUS_DETACHED_WALK !== '1') {
+  try { process.once('exit', () => releaseServerLock()); } catch { /* non-node host */ }
+}
 
 /**
  * Drop the cached server state so the next ensureServer() re-probes and
@@ -4106,6 +4110,9 @@ let cleanupRegistered = false;
 function registerExitCleanup() {
   if (cleanupRegistered) return;
   cleanupRegistered = true;
+  // v0.2.10 — the detached walker must not tear down the app's warm server
+  // (or its MCP children) when the walker exits.
+  if (process.env.OLYMPUS_DETACHED_WALK === '1') return;
   process.on('exit', () => {
     cleanupServer();
   });

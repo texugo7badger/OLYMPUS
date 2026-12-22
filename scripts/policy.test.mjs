@@ -7,7 +7,7 @@
  *   - the hash is recorded in ~/.olympus/go-plan.json;
  *   - builds are user-editable with strict validation;
  *   - a build requiring a missing subscription is refused;
- *   - exactly three visible modes: ECO / BALANCED / BURN;
+ *   - exactly three visible modes: ECO / MODERATE / BURN;
  *   - legacy aliases normalize and migrate without implicit BURN;
  *   - BURN guard: off by default, explicit confirm, ceiling, expiry,
  *     kill switch and never bypassing cost-caps/Budget Broker;
@@ -115,11 +115,11 @@ expect('P-17: writeGoPlan keeps the policy record when the plan changes', afterP
 
 // ── P-18..P-20: exactly three visible modes + alias normalization ──────────
 const entries = strategies.strategyEntries();
-expect('P-18: strategyEntries exposes exactly ECO / BALANCED / BURN', entries.length === 3 && entries.map((e) => e.id).join(',') === 'go-eco,go-balanced,go-ultra' && entries.map((e) => e.label).join(',') === 'ECO,BALANCED,BURN', JSON.stringify(entries.map((e) => ({ id: e.id, label: e.label }))));
+expect('P-18: strategyEntries exposes exactly ECO / MODERATE / BURN', entries.length === 3 && entries.map((e) => e.id).join(',') === 'go-eco,go-balanced,go-ultra' && entries.map((e) => e.label).join(',') === 'ECO,MODERATE,BURN', JSON.stringify(entries.map((e) => ({ id: e.id, label: e.label }))));
 expect('P-19: no internal lane is exposed (zen/local/free/quality/budget/custom)', entries.every((e) => ['go-eco', 'go-balanced', 'go-ultra'].includes(e.id)) && !entries.some((e) => /zen-|local|free-|quality|budget|custom/.test(e.id)), JSON.stringify(entries.map((e) => e.id)));
 const aliasChecks = {
   'go-budget': 'go-eco', eco: 'go-eco', 'go-eco': 'go-eco',
-  balanced: 'go-balanced', 'go-balanced': 'go-balanced',
+  balanced: 'go-balanced', moderate: 'go-balanced', 'go-moderate': 'go-balanced', 'go-balanced': 'go-balanced',
   burn: 'go-ultra', 'go-burn': 'go-ultra', 'go-ultra': 'go-ultra', ultra: 'go-ultra',
   'go-quality': 'go-balanced', 'go-max-quality': 'go-balanced', quality: 'go-balanced',
   'zen-balanced': 'zen-balanced', local: 'local', 'custom-x': 'custom-x',
@@ -144,7 +144,7 @@ burn.activateBurn({ confirm: true }, { ...burnOpts, now: T0 });
 const expired = burn.burnGuardStatus(T0 + 31 * 60_000, burnOpts);
 expect('P-26: the session expires and blocks BURN again', expired.allowed === false && expired.blockedReason === 'expired' && /expired/.test(String(burn.burnGuardBlock('go-ultra', { ...burnOpts, now: T0 + 31 * 60_000 }))), JSON.stringify({ allowed: expired.allowed, reason: expired.blockedReason }));
 const effExpired = burn.effectivePolicyStrategy('go-ultra', { ...burnOpts, now: T0 + 31 * 60_000 });
-expect('P-27: an expired/unconfirmed stored go-ultra resolves to BALANCED (never implicit burn)', effExpired.strategy === 'go-balanced' && effExpired.degraded === true && effExpired.requested === 'go-ultra', JSON.stringify(effExpired));
+expect('P-27: an expired/unconfirmed stored go-ultra resolves to MODERATE (never implicit burn)', effExpired.strategy === 'go-balanced' && effExpired.degraded === true && effExpired.requested === 'go-ultra', JSON.stringify(effExpired));
 burn.activateBurn({ confirm: true, ceilingUsd: 2 }, { ...burnOpts, now: T0 });
 fs.mkdirSync(path.join(burnHome, 'metrics'), { recursive: true });
 fs.writeFileSync(path.join(burnHome, 'metrics', 'cost.jsonl'), JSON.stringify({ ts: new Date(T0 + 60_000).toISOString(), model: 'opencode-go/deepseek-v4.1-flash', spend_estimated_usd: 2.5, input_tokens: 10, output_tokens: 10 }) + '\n');
@@ -168,7 +168,7 @@ const mBudget = burn.migrateLegacyStrategyState({ home: hBudget, root: ROOT, now
 expect('P-31: legacy go-budget migrates to ECO', mBudget.migrated === true && mBudget.to === 'go-eco' && JSON.parse(fs.readFileSync(path.join(hBudget, 'strategy.json'), 'utf-8')).strategy === 'go-eco', JSON.stringify(mBudget));
 const hQuality = stateHome('go-quality');
 const mQuality = burn.migrateLegacyStrategyState({ home: hQuality, root: ROOT, now: T0 });
-expect('P-32: legacy go-quality migrates to BALANCED, never implicit BURN', mQuality.migrated === true && mQuality.to === 'go-balanced' && JSON.parse(fs.readFileSync(path.join(hQuality, 'strategy.json'), 'utf-8')).migratedFrom === 'go-quality', JSON.stringify(mQuality));
+expect('P-32: legacy go-quality migrates to MODERATE, never implicit BURN', mQuality.migrated === true && mQuality.to === 'go-balanced' && JSON.parse(fs.readFileSync(path.join(hQuality, 'strategy.json'), 'utf-8')).migratedFrom === 'go-quality', JSON.stringify(mQuality));
 
 const budgetHome = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-policy-budget-'));
 const prevHome2 = process.env.OLYMPUS_HOME;

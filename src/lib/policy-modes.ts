@@ -1,11 +1,11 @@
 /**
- * policy-modes.ts — v0.1.48: the three visible strategy modes.
+ * policy-modes.ts — v0.1.48 (v0.2.11 MODERATE naming): the three visible modes.
  *
  * The policy surface exposes exactly three user-facing modes:
- *   - ECO      (internal id go-eco)      max economy, hard caps
- *   - BALANCED (internal id go-balanced) sustainable all-day mix
- *   - BURN     (internal id go-ultra)    maximum quality for ONE explicit
- *                                        session; guarded by burn-guard.ts
+ *   - ECO      (internal id go-eco)      Sol 6.2 + eligible free endpoints
+ *   - MODERATE (internal id go-balanced) Astra 6.3 / Sol 6.2 by limits
+ *   - BURN     (internal id go-ultra)    Astra 6.3 for ONE explicit session;
+ *                                        guarded by burn-guard.ts
  *
  * Legacy ids (go-budget, go-burn, burn, quality, ultra, ...) are aliases:
  * they normalize to one of the three canonical ids so old saved states and
@@ -23,7 +23,7 @@ export type PolicyStrategyId = 'go-eco' | 'go-balanced' | 'go-ultra';
 export interface PolicyMode {
   key: PolicyModeKey;
   id: PolicyStrategyId;
-  label: 'ECO' | 'BALANCED' | 'BURN';
+  label: 'ECO' | 'MODERATE' | 'BURN';
   description: string;
   aliases: string[];
   estCostPerDay: 'low' | 'moderate' | 'extreme';
@@ -35,7 +35,7 @@ export const POLICY_MODES: readonly PolicyMode[] = [
     key: 'eco',
     id: 'go-eco',
     label: 'ECO',
-    description: 'Default. Cheapest verified lanes inside tight caps; at 80% the breaker drops to Economy Mode.',
+    description: 'Default. Sol 6.2 (GPT) + best eligible free endpoints when Free is on; no PAYG.',
     aliases: ['eco', 'go-eco', 'go-budget', 'budget'],
     estCostPerDay: 'low',
     burnGuarded: false,
@@ -43,11 +43,11 @@ export const POLICY_MODES: readonly PolicyMode[] = [
   {
     key: 'balanced',
     id: 'go-balanced',
-    label: 'BALANCED',
-    description: 'Sustainable all-day lanes with a stronger specialist mix; still inside caps and the 15/55/30 reserve.',
-    // Legacy go-quality/go-max-quality were above Balanced but not the
-    // maximum-burn tier; they migrate DOWN to BALANCED, never up to BURN.
-    aliases: ['balanced', 'go-balanced', 'go-quality', 'go-max-quality', 'quality'],
+    label: 'MODERATE',
+    description: 'Astra 6.3 / Sol 6.2 depending on limits (Astra requires explicit permission); free only for minimal tasks when Free is on; no PAYG.',
+    // Legacy go-quality/go-max-quality and the old BALANCED label migrate
+    // DOWN to MODERATE (go-balanced), never up to BURN.
+    aliases: ['balanced', 'moderate', 'go-balanced', 'go-moderate', 'go-quality', 'go-max-quality', 'quality'],
     estCostPerDay: 'moderate',
     burnGuarded: false,
   },
@@ -55,7 +55,7 @@ export const POLICY_MODES: readonly PolicyMode[] = [
     key: 'burn',
     id: 'go-ultra',
     label: 'BURN',
-    description: 'Maximum verified quality for one explicit session. Off by default; needs confirmation, expires, has a session USD ceiling and a kill switch — never bypasses cost-caps.',
+    description: 'Astra 6.3 for the strongest subscription planning/architecture/review in one explicit session. Off by default; needs confirmation, expires, has a session USD ceiling and a kill switch — never bypasses cost-caps.',
     aliases: ['burn', 'go-burn', 'go-ultra', 'ultra'],
     estCostPerDay: 'extreme',
     burnGuarded: true,
@@ -98,7 +98,7 @@ export function policyModeEntries(): PolicyMode[] {
   return POLICY_MODES.map((mode) => ({ ...mode, aliases: [...mode.aliases] }));
 }
 
-/** Human label for an id/alias: ECO / BALANCED / BURN, or the raw id. */
+/** Human label for an id/alias: ECO / MODERATE / BURN, or the raw id. */
 export function policyStrategyLabel(id: string | null | undefined): string {
   return policyModeFor(id)?.label ?? (id ? String(id) : '—');
 }

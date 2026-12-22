@@ -584,7 +584,7 @@ export interface StrategyEntry {
   caps?: StrategyCaps;
   /** v0.1.20 — this GO tier ships a distinct GO Plus map. */
   planAware?: boolean;
-  /** v0.1.48 — the three policy modes (ECO / BALANCED / BURN). */
+  /** v0.1.48 — the three policy modes (ECO / MODERATE / BURN). */
   policyMode?: 'eco' | 'balanced' | 'burn';
   /** v0.1.48 — BURN requires explicit confirmation + session guard. */
   burnGuarded?: boolean;
@@ -592,7 +592,7 @@ export interface StrategyEntry {
 
 /**
  * v0.1.48 — the visible strategy picker is EXACTLY three policy modes:
- * ECO (go-eco), BALANCED (go-balanced) and BURN (go-ultra, guarded).
+ * ECO (go-eco), MODERATE (go-balanced) and BURN (go-ultra, guarded).
  * Legacy aliases still resolve internally (normalizeStrategyId), but internal
  * lanes (zen-*, free-*, local, custom-*) and hidden legacy tiers are never
  * returned here, so every surface shows the same three buttons.

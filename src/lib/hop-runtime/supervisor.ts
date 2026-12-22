@@ -228,27 +228,48 @@ export function checkWalkStart(opts: WalkStartOptions): StartResult {
   return { ok: true };
 }
 
+export interface WalkerLaunch {
+  ok: true;
+  command: string;
+  prefix: string[];
+  runner: string;
+}
+export type WalkerLaunchResult = WalkerLaunch | { ok: false; reason: string };
+
+/**
+ * v0.2.10 — packaged apps prefer the esbuild-bundled walker and need no tsx
+ * or TypeScript sources at runtime. Source checkouts keep the tsx path.
+ */
+export function resolveWalkerLaunch(root: string): WalkerLaunchResult {
+  const bundled = path.join(root, 'scripts', 'walk-lane.cjs');
+  if (fs.existsSync(bundled)) {
+    return { ok: true, command: process.execPath, prefix: [], runner: bundled };
+  }
+  const runner = path.join(root, 'scripts', 'walk-lane.ts');
+  if (!fs.existsSync(runner)) return { ok: false, reason: `runner not found: ${runner}` };
+  const tsx = path.join(root, 'node_modules', '.bin', 'tsx');
+  const tsxCli = path.join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+  if (fs.existsSync(tsx)) return { ok: true, command: tsx, prefix: [], runner };
+  if (fs.existsSync(tsxCli)) return { ok: true, command: process.execPath, prefix: [tsxCli], runner };
+  return { ok: false, reason: `tsx not found: ${tsx}` };
+}
+
 export function startDetachedWalk(opts: WalkStartOptions): StartResult {
   const admission = checkWalkStart(opts);
   if (!admission.ok) return admission;
   const root = findOlympusRoot();
-  const runner = path.join(root, 'scripts', 'walk-lane.ts');
-  const tsx = path.join(root, 'node_modules', '.bin', 'tsx');
-  const tsxCli = path.join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-  const hasTsxBin = fs.existsSync(tsx);
-  const hasTsxCli = fs.existsSync(tsxCli);
-  if (!fs.existsSync(runner)) return { ok: false, reason: `runner not found: ${runner}` };
-  if (!hasTsxBin && !hasTsxCli) return { ok: false, reason: `tsx not found: ${tsx}` };
+  const launch = resolveWalkerLaunch(root);
+  if (!launch.ok) return { ok: false, reason: launch.reason };
 
   fs.mkdirSync(supervisorDir(), { recursive: true });
   const logFile = supervisorLogPath(opts.slug);
   const fd = fs.openSync(logFile, 'a');
   let child;
   try {
-    const command = hasTsxBin ? tsx : process.execPath;
+    const command = launch.command;
     const args = [
-      ...(hasTsxBin ? [] : [tsxCli]),
-      runner, '--lane', opts.laneRoot, '--slug', opts.slug,
+      ...launch.prefix,
+      launch.runner, '--lane', opts.laneRoot, '--slug', opts.slug,
       ...(opts.keepQuarantine ? ['--keep-quarantine'] : []),
       ...(opts.retryParkedHop ? ['--retry-parked'] : []),
       ...(opts.retryHopIds?.length ? ['--retry-hops', opts.retryHopIds.join(',')] : []),

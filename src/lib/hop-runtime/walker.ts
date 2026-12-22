@@ -1013,15 +1013,6 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
   // anchor directly, not the burn decision: the guard must hold even when Burn
   // is Off and no panel has refreshed a decision. A stale anchor is not a
   // quota claim — the window may have reset — so only a fresh one parks.
-  const anchor = readGoConsoleAnchor();
-  const anchorAgeMs = anchor ? Date.now() - Date.parse(anchor.capturedAt) : Infinity;
-  if (anchor && anchorAgeMs <= 5 * 60_000 && anchor.h5Pct >= 100) {
-    return {
-      ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
-      retriesAbsorbed: 0, exhausted: false,
-      error: `provider quota hit — the console shows the GO rolling window at 100%; GO resumes ${anchor.rollingResetAt ? new Date(anchor.rollingResetAt).toISOString() : 'at the rolling reset'}; no hop dispatched`,
-    };
-  }
   const burnLane = resolveBurnModelForGod(hop.god);
   // v0.1.26 — the project's own strategy, not the globally selected one. The
   // lane root's basename is the project slug; a project record pins its god
@@ -1034,15 +1025,31 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
     ?? burnLane
     ?? (existsSync(laneConfig) ? resolveGodModelLane(hop.god, laneConfig) : null)
     ?? resolveGodModelLane(hop.god);
+  // v0.2.10 — the GO console guard applies only to GO lanes. An explicitly
+  // approved Cloudflare Workers AI executor must not be parked by GO's rolling
+  // window (the 100% anchor belongs to a provider this hop does not use).
+  if (resolvedLane?.startsWith('opencode-go/')) {
+    const anchor = readGoConsoleAnchor();
+    const anchorAgeMs = anchor ? Date.now() - Date.parse(anchor.capturedAt) : Infinity;
+    if (anchor && anchorAgeMs <= 5 * 60_000 && anchor.h5Pct >= 100) {
+      return {
+        ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
+        retriesAbsorbed: 0, exhausted: false,
+        error: `provider quota hit — the console shows the GO rolling window at 100%; GO resumes ${anchor.rollingResetAt ? new Date(anchor.rollingResetAt).toISOString() : 'at the rolling reset'}; no hop dispatched`,
+      };
+    }
+  }
   // v0.0.97 — the exact unverified qwen3.7-plus lane is mapped to the
   // verified DeepSeek GO lane no matter which layer resolved it (burn, the
   // lane config, or a manual override). A qwen hop can no longer fail on
   // provider.auth while the rest of the GO account works.
   const phase = taskPhase(hop.id);
+  const projectStrategy = effectiveProjectStrategy(basename(ctx.laneRoot));
+  const minimalHop = /^(?:lint|format|docs?|readme|typo|comment|rename)\b/i.test(String(hop.id || ''));
   let reason = 'missing model';
   const applied = resolvedLane ? await guardedModelForGodWithQuota(hop.god, resolvedLane,
     decision => { reason = decision.reason; },
-    { phase, autoProviderFallback: !explicitLane }) : null;
+    { phase, autoProviderFallback: !explicitLane, strategy: projectStrategy.strategy, minimal: minimalHop }) : null;
   if (!applied) {
     return {
       ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
@@ -1070,7 +1077,7 @@ export const spawnHopDispatcher: HopDispatcher = async (hop, ctx) => {
     if (heavyWorkBlocked()) return { ok: false, exitCode: null, output: '', tokensIn: null, tokensOut: null,
       retriesAbsorbed, exhausted: false, error: 'memory-pressure: hop not dispatched' };
     if (lane !== applied && (await guardedModelForGodWithQuota(hop.god, lane, undefined,
-      { phase, autoProviderFallback: false })) !== lane) continue;
+      { phase, autoProviderFallback: false, strategy: projectStrategy.strategy, minimal: minimalHop })) !== lane) continue;
     const outcome = await attemptLane(lane, hop, ctxWithTransport, retriesAbsorbed);
     if (outcome.kind === 'ok') {
       markLaneAlive(lane, undefined);

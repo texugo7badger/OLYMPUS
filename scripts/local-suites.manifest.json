@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-22T05:17:53.619Z",
+  "generatedAt": "2026-12-22T21:38:06.550Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -675,6 +675,10 @@
       "reason": "reads the local app home (~/.olympus)"
     },
     {
+      "suite": "olympus-dev.test.mjs",
+      "reason": "reads local credentials/auth state"
+    },
+    {
       "suite": "opencode-gate.test.mjs",
       "reason": "development-only suite; hermetic core does not include it"
     },
@@ -851,6 +855,30 @@
       "reason": "reads the local app home (~/.olympus)"
     },
     {
+      "suite": "v0210-global-ops.test.mjs",
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
+    },
+    {
+      "suite": "v0210-model-pulse.test.mjs",
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
+    },
+    {
+      "suite": "v0211-astra-permission.test.mjs",
+      "reason": "reads local credentials/auth state"
+    },
+    {
+      "suite": "v0211-cloudflare-budget.test.mjs",
+      "reason": "reads the local OpenCode SQLite DB"
+    },
+    {
+      "suite": "v0211-model-pulse-layers.test.mjs",
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
+    },
+    {
+      "suite": "v0211-weekly-presets.test.mjs",
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
+    },
+    {
       "suite": "v1-readiness.test.mjs",
       "reason": "development-only suite; hermetic core does not include it"
     },
@@ -892,9 +920,9 @@
     }
   ],
   "count": {
-    "total": 277,
+    "total": 284,
     "public": 75,
     "trackedLocal": 69,
-    "local": 133
+    "local": 140
   }
 }

@@ -5,9 +5,10 @@
  *   - verifyRelease: checks the release identity (version/tag), asset list,
  *     SHA-256 checksums, docs version and the A–D build fallback matrix before
  *     a release may be marked stable.
- *   - selfDevPolicy: work done by OLYMPUS on itself must happen on a
- *     `olympus/self-dev-*` branch, never pushed directly to `main`; merging
- *     requires review and the last stable tag is the fallback.
+ *   - selfDevPolicy: work done by OLYMPUS on itself must happen on `dev`,
+ *     never pushed directly to `main`; merging into `main` requires
+ *     background tests and an explicit reviewed PR, and the last stable tag
+ *     is the fallback. The running app stays on the stable `main` channel.
  *   - FALLBACK_MATRIX: builds A/B/C/D always fall back to a subscription-safe
  *     lane or the local model — never automatically to pay-as-you-go.
  *
@@ -19,7 +20,10 @@
 import { version } from '../../package.json';
 export const RELEASE_020_SCHEMA = 'olympus.release-020/1';
 export const TARGET_VERSION = version;
-export const SELF_DEV_BRANCH_PREFIX = 'olympus/self-dev-';
+export const DEV_BRANCH = 'dev';
+export const STABLE_BRANCH = 'main';
+/** Canonical self-development branch (kept under the legacy export name). */
+export const SELF_DEV_BRANCH_PREFIX = DEV_BRANCH;
 
 export interface BuildFallback {
   build: 'A' | 'B' | 'C' | 'D';
@@ -48,21 +52,33 @@ export interface SelfDevVerdict {
   branch: string;
 }
 
-/** Self-dev policy: self-development only on olympus/self-dev-* branches. */
-export function guardSelfDev(branch: string, opts: { reviewed?: boolean; target?: string } = {}): SelfDevVerdict {
+/**
+ * Self-dev policy: development and testing happen on `dev`. `main` is only
+ * updated through an explicit reviewed PR from `dev` after background tests.
+ */
+export function guardSelfDev(
+  branch: string,
+  opts: { reviewed?: boolean; target?: string; testsGreen?: boolean } = {},
+): SelfDevVerdict {
   const b = String(branch || '').trim();
   if (!b) return { allowed: false, reason: 'branch name is required', branch: b };
-  if (b === 'main' || b === 'master') {
-    return { allowed: false, reason: 'self-development never pushes directly to main — open a reviewed PR from an olympus/self-dev-* branch', branch: b };
+  if (b === STABLE_BRANCH || b === 'master') {
+    return { allowed: false, reason: 'self-development never pushes directly to main — open a reviewed PR from dev', branch: b };
   }
-  if (!b.startsWith(SELF_DEV_BRANCH_PREFIX)) {
-    return { allowed: false, reason: `self-development branches must start with ${SELF_DEV_BRANCH_PREFIX}`, branch: b };
+  if (b !== DEV_BRANCH) {
+    return { allowed: false, reason: `self-development happens on ${DEV_BRANCH}; test there before opening a reviewed PR to ${STABLE_BRANCH}`, branch: b };
   }
   const target = opts.target == null ? null : String(opts.target);
-  if (target === 'main' && opts.reviewed !== true) {
-    return { allowed: false, reason: 'merging a self-dev branch into main requires explicit review', branch: b };
+  if (target != null && target !== STABLE_BRANCH && target !== DEV_BRANCH) {
+    return { allowed: false, reason: `self-dev target must be ${DEV_BRANCH} or ${STABLE_BRANCH}`, branch: b };
   }
-  return { allowed: true, reason: 'self-dev branch policy satisfied', branch: b };
+  if (target === STABLE_BRANCH && opts.reviewed !== true) {
+    return { allowed: false, reason: 'merging dev into main requires an explicit reviewed PR', branch: b };
+  }
+  if (target === STABLE_BRANCH && opts.testsGreen === false) {
+    return { allowed: false, reason: 'dev must pass background tests before merging into main', branch: b };
+  }
+  return { allowed: true, reason: 'dev branch policy satisfied', branch: b };
 }
 
 export interface ReleaseInput {
@@ -113,15 +129,18 @@ export function release020Config() {
     targetVersion: TARGET_VERSION,
     fallbackMatrix: FALLBACK_MATRIX,
     selfDev: {
+      branch: DEV_BRANCH,
       branchPrefix: SELF_DEV_BRANCH_PREFIX,
+      stableBranch: STABLE_BRANCH,
       directMainPush: false,
       reviewRequired: true,
+      backgroundTestsRequired: true,
       fallback: 'last stable tag',
     },
     rules: {
       release: `version ${TARGET_VERSION} + annotated tag v${TARGET_VERSION} + AppImage/latest-linux.yml/APK/SHA256SUMS + 9 READMEs + guide`,
       fallback: 'builds A–D fall back to a subscription-safe lane or local — never automatic pay-as-you-go',
-      selfDev: 'self-development only on olympus/self-dev-* branches with review before main',
+      selfDev: 'self-development only on dev with background tests and a reviewed PR to main',
     },
   };
 }

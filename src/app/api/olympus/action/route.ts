@@ -13,6 +13,7 @@ import { maybeStartDevServer } from '@/lib/dev-server-trigger';
 import { maybeWalkThePlan, resolvePlanWalkAnswer } from '@/lib/hop-runtime/post-run';
 import { checkWalkStart, startDetachedWalk } from '@/lib/hop-runtime/supervisor';
 import { taskPhase } from '@/lib/phase-routing';
+import { ensureAstraPermissionRequest, hasAstraPermission } from '@/lib/astra-permission';
 import { heavyWorkBlocked, serialHost } from '@/lib/memory-pressure';
 import { effectiveProjectStrategy } from '@/lib/project-strategies';
 import { markUserActivity, clearUserActivity } from '@/lib/user-activity';
@@ -616,10 +617,24 @@ ${uiReferencesBlock}`
       ? UNATTENDED_DIRECTIVE + sessionMarker + classificationMarker + addressMarker + promptTextClean + (plannerRagBlock ? `\n\n${plannerRagBlock}` : '') + (retrievalBlock ? `\n\n${retrievalBlock}` : '') + (knowledgeBlock ? `\n\n${knowledgeBlock}` : '') + statusMarker + plannerMarker + designMarker + languageMarker
       : sessionMarker + classificationMarker + addressMarker + promptTextClean + (plannerRagBlock ? `\n\n${plannerRagBlock}` : '') + (retrievalBlock ? `\n\n${retrievalBlock}` : '') + (knowledgeBlock ? `\n\n${knowledgeBlock}` : '') + statusMarker + plannerMarker + designMarker + languageMarker;
 
+    // v0.2.11 — planning/review/judge prompts can use Astra only with an
+    // explicit, estimated user grant. Without one, file a pending request so
+    // the Global console can ask; routing falls back to Sol 6.2 meanwhile.
+    const promptPhase = taskPhase(promptTextClean, classification.needsPlanning);
+    if (promptPhase !== 'write' && !hasAstraPermission()) {
+      try {
+        ensureAstraPermissionRequest({
+          task: promptTextClean.slice(0, 240),
+          phase: promptPhase,
+          reason: `Interactive ${promptPhase} request: Astra needs explicit permission with a spend estimate (Sol 6.2 fallback meanwhile).`,
+        });
+      } catch { /* request is best-effort; routing still falls back safely */ }
+    }
+
     return streamWarm(req, {
       conversationId,
       text: runText,
-      phase: taskPhase(promptTextClean, classification.needsPlanning),
+      phase: promptPhase,
       globalTurn: body.source === 'global',
       agent,
       extraEnv: unattended
@@ -1397,11 +1412,13 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
             detail:[`Phase: ${decision.phase}`, `Decision: ${decision.reason.split(':')[0]}`],
           });
         }, { phase: opts.phase ?? 'write',
-          autoProviderFallback: !explicitOverride });
+          autoProviderFallback: !explicitOverride,
+          strategy: projectStrategy.strategy,
+          minimal: opts.classification?.complexity === 'trivial' || opts.classification?.complexity === 'simple' });
         if (closed || req.signal.aborted) return finish(-1);
         if (!routedModel) {
           const cause = blockedReason ?? 'no-model-configured';
-          send({ type: 'error', msg: `Model routing parked this turn (${cause}); the preferred lane and the automatic ChatGPT/Cloudflare fallbacks are unavailable, and no pay-as-you-go or BURN fallback will be used.`, ts: new Date().toISOString() });
+          send({ type: 'error', msg: `Model routing parked this turn (${cause}); the preferred lane and the verified subscription fallback are unavailable, and no pay-as-you-go or BURN fallback will be used.`, ts: new Date().toISOString() });
           return finish(429);
         }
         turnModel = routedModel;

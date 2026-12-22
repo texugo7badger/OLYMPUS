@@ -139,6 +139,7 @@ asarUnpack:
 # ─── Linux ─────────────────────────────────────────────────────────────────
 linux:
   icon: public/logo.svg
+  syncDesktopName: true
   category: Development
   maintainer: OLYMPUS Contributors
   vendor: OLYMPUS

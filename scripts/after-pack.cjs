@@ -66,6 +66,12 @@ module.exports = async function afterPack(context) {
     'node_modules/react/package.json',
     '.next/BUILD_ID',
     '.next/static/chunks',
+    'scripts/walk-lane.cjs',
+    'data/free-lanes.json',
+    'data/community-radar.json',
+    'data/curation-flows.json',
+    'prices/free-radar.json',
+    'prices/providers.json',
   ];
   const missing = required.filter((rel) => !fs.existsSync(path.join(dst, rel)));
   if (missing.length > 0) {

@@ -234,7 +234,7 @@ export default function ProviderSettings() {
   const authKnown = authStatus !== null;
   const isOnGoStrategy = activeStrategy?.plan === 'GO';
   const isOnLocalStrategy = activeStrategy?.plan === 'LOCAL' || activeStrategy?.id === 'local';
-  // Header badge — automatic (ECO/BALANCED/BURN presets), local or custom.
+  // Header badge — automatic (ECO/MODERATE/BURN presets), local or custom.
   const activePlan = isOnGoStrategy ? 'Automatic' : isOnLocalStrategy ? 'Local' : 'Custom';
 
   // Shared strategy-apply handler (GO / Zen / Local cards)
@@ -561,7 +561,7 @@ export default function ProviderSettings() {
           )}
           {(activeAppliedStrategy?.startsWith('free-') ?? false) && (
             <div className="text-olympus-red/80">
-              This is a RETIRED free-tier id. Apply ECO/BALANCED/BURN or a custom strategy.
+              This is a RETIRED free-tier id. Apply ECO/MODERATE/BURN or a custom strategy.
             </div>
           )}
         </div>

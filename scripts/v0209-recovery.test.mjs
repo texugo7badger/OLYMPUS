@@ -11,8 +11,9 @@ process.env.OLYMPUS_HOP_CONCURRENCY = '1';
 process.env.OLYMPUS_DECISION_LEDGER = '0';
 process.env.OLYMPUS_PHASE_ROUTING = '1';
 try {
-  const { taskPhase, ASTRA, EXECUTOR, probeResult } = await import('../src/lib/phase-routing.ts');
+  const { taskPhase, ASTRA, SOL, EXECUTOR } = await import('../src/lib/phase-routing.ts');
   const { resolveGuardedModelRoute } = await import('../src/lib/agent-model.ts');
+  const { createAstraPermissionRequest, approveAstraPermission } = await import('../src/lib/astra-permission.ts');
   const { heavyWorkBlocked } = await import('../src/lib/memory-pressure.ts');
   const { dispatchGlobal, readGlobalAnswer } = await import('../src/lib/global-dispatch.ts');
   assert.equal(taskPhase('Faça uma AUDITORIA de segurança'), 'review');
@@ -29,18 +30,24 @@ try {
   const opts = {now, phase:'plan', goQuota:empty, chatgptQuota:ok, cloudflareQuota:ok};
   const route = (args, model='opencode-go/deepseek-v4.1-flash') =>
     resolveGuardedModelRoute('apollo', model, {...opts, ...args});
+  // v0.2.11 — Astra always requires explicit, estimated permission. Without it,
+  // planning/review uses Sol 6.2 on the same ChatGPT subscription quota.
+  const noPermit = await route({});
+  assert.equal(noPermit.chosen, SOL);
+  assert.match(noPermit.reason, /^astra-permission-required:/);
+  const astraReq = createAstraPermissionRequest({ task: 'recovery plan', phase: 'plan', nowMs: now });
+  assert.ok(approveAstraPermission(astraReq.id, { nowMs: now, ttlMs: 60_000 }));
   assert.equal((await route({})).chosen, ASTRA);
   assert.equal((await route({phase:'review', goQuota:ok})).chosen, ASTRA);
-  assert.equal((await route({phase:'write'})).chosen, EXECUTOR);
-  assert.equal((await route({chatgptQuota:empty})).chosen, EXECUTOR);
-  assert.equal((await route({chatgptQuota:{...ok, checkedAt:new Date(now-60000).toISOString()}})).chosen, EXECUTOR);
+  // MODERATE uses the weekly preset's write model (Sol).
+  assert.equal((await route({phase:'write'})).chosen, SOL);
+  assert.equal((await route({phase:'write', astraPermitted:false})).chosen, SOL);
+  assert.equal((await route({chatgptQuota:empty})).blocked, true);
+  assert.equal((await route({chatgptQuota:{...ok, state:'unknown', reason:'usage-http-401'}})).blocked, true);
+  assert.equal((await route({chatgptQuota:{...ok, checkedAt:new Date(now-60000).toISOString()}})).blocked, true);
   assert.equal((await route({autoProviderFallback:false})).blocked, true);
   assert.equal((await route({}, 'local/only')).chosen, 'local/only');
   assert.equal((await route({}, 'opencode/paid-model')).blocked, true);
-  const reply = '{"type":"text","part":{"text":"ASTRA_OK"}}';
-  assert.equal(probeResult(reply), true);
-  assert.equal(probeResult(reply+'\n{"type":"error"}'), false);
-  assert.equal(probeResult('{"type":"log","msg":"ASTRA_OK"}'), false);
   assert.equal(heavyWorkBlocked({availableMB:5200, swapUsedPct:65}), false);
   assert.equal(heavyWorkBlocked({availableMB:5200, swapUsedPct:95}), true);
   assert.equal(heavyWorkBlocked({availableMB:2100, swapUsedPct:0}), true);

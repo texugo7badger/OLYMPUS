@@ -10,7 +10,7 @@
  */
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
@@ -27,6 +27,7 @@ import { useTheme } from '@/lib/theme-store';
 import { getPerformanceMode, setPerformanceMode } from '@/lib/performance-mode';
 import { setWebviewPowerMode, useWebviewPowerMode } from '@/lib/webview-power';
 import { useLanguage, setLanguage, t, LANGUAGES } from '@/lib/i18n';
+import { globalV0211Extra } from '@/lib/i18n-global-v0211';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import ResourceGovernorCard from './resource-governor-card';
@@ -37,6 +38,8 @@ import CompactBrainButton from './compact-brain-button';
 import BurnConfirmDialog from './burn-confirm-dialog';
 import StrategyBuilder from './strategy-builder';
 import { useCampaignLock } from '@/lib/campaign-lock';
+import { useContextControls } from '@/lib/context-controls';
+import { notifyStrategyLive, subscribeStrategyLive } from '@/lib/strategy-live';
 
 export default function SettingsDialog() {
   const open = useOlympus(s => s.settingsOpen);
@@ -47,6 +50,7 @@ export default function SettingsDialog() {
   const webviewPower = useWebviewPowerMode();
   const [theme, setTheme] = useTheme();
   const language = useLanguage();
+  const gx = globalV0211Extra(language);
   const [error, setError] = useState<string | null>(null);
   const [benchRecording, setBenchRecording] = useState(false);
   const [benchSessionLabel, setBenchSessionLabel] = useState('');
@@ -70,9 +74,30 @@ export default function SettingsDialog() {
   const [presetOpen, setPresetOpen] = useState(false);
   const [activeStrategy, setActiveStrategy] = useState<string | null>(null);
   const [strategyBusy, setStrategyBusy] = useState<string | null>(null);
+  const [weekly, setWeekly] = useState<any>(null);
+  const [freeStatus, setFreeStatus] = useState<any>(null);
+  const [freeBusy, setFreeBusy] = useState(false);
   const [burnOpen, setBurnOpen] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
   const lock = useCampaignLock(open);
+  const [contextControls, updateContextControls] = useContextControls();
+
+  const refreshStrategyState = useCallback(async () => {
+    try {
+      const sr = await fetch('/api/olympus/strategy', { cache: 'no-store' });
+      if (sr.ok) {
+        const sd = await sr.json();
+        if (sd?.strategy) setActiveStrategy(String(sd.strategy));
+        if (sd?.weekly) setWeekly(sd.weekly);
+        if (sd?.free) setFreeStatus(sd.free);
+      }
+    } catch { /* keep last */ }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    return subscribeStrategyLive(() => { void refreshStrategyState(); });
+  }, [open, refreshStrategyState]);
 
   useEffect(() => {
     if (!open) return;
@@ -97,11 +122,21 @@ export default function SettingsDialog() {
       } catch { /* settings still render */ }
       try {
         const pr = await fetch('/api/olympus/presets', { cache: 'no-store' });
-        if (pr.ok && !cancelled) setPresetsDoc(await pr.json());
+        if (pr.ok && !cancelled) {
+          const pd = await pr.json();
+          setPresetsDoc(pd);
+          if (pd?.weekly) setWeekly(pd.weekly);
+          if (pd?.free) setFreeStatus(pd.free);
+        }
       } catch { /* defaults */ }
       try {
         const sr = await fetch('/api/olympus/strategy', { cache: 'no-store' });
-        if (sr.ok && !cancelled) { const sd = await sr.json(); if (sd?.strategy) setActiveStrategy(String(sd.strategy)); }
+        if (sr.ok && !cancelled) {
+          const sd = await sr.json();
+          if (sd?.strategy) setActiveStrategy(String(sd.strategy));
+          if (sd?.weekly) setWeekly(sd.weekly);
+          if (sd?.free) setFreeStatus(sd.free);
+        }
       } catch { /* optional */ }
       try {
         const ps = await fetch('/api/olympus/mission/passphrase', { cache: 'no-store' });
@@ -195,47 +230,68 @@ export default function SettingsDialog() {
   };
 
 
-  // v0.2.4 — Automatic resets both the strategy and the persisted preset id to 'auto'.
+  // v0.2.11 — Automatic resets strategy + persisted preset id to 'auto'.
   const applyAutomatic = async () => {
-    if (lock.locked) { toast.error(lock.reason || 'Campaign running — pause it to change presets'); return; }
+    if (lock.locked) { toast.error(lock.reason || 'Execution is active — pause it to change presets'); return; }
     setStrategyBusy('balanced');
     try {
-      const r = await fetch('/api/olympus/providers/gods', {
+      const r = await fetch('/api/olympus/strategy', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ strategy: 'go-balanced' }),
+        body: JSON.stringify({ mode: 'moderate' }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || ('HTTP ' + r.status));
-      setActiveStrategy('go-balanced');
+      setActiveStrategy(d.strategy || 'go-balanced');
+      if (d.weekly) setWeekly(d.weekly);
+      if (d.free) setFreeStatus(d.free);
       const pr = await fetch('/api/olympus/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'set-active', id: 'auto' }) });
       const pd = await pr.json().catch(() => ({}));
       if (pr.ok && pd?.ok) setPresetsDoc(pd);
-      toast.success('Automatic routing active');
-      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: 'go-balanced' } })); } catch { /* non-DOM */ }
+      toast.success('Automatic routing active (MODERATE)');
+      notifyStrategyLive({ strategy: d.strategy || 'go-balanced', revision: d.revision });
     } catch (e: any) { toast.error(e?.message || 'Could not reset routing'); }
     finally { setStrategyBusy(null); }
   };
   const applyMode = async (mode: 'eco' | 'balanced' | 'burn', burnConfirmed = false) => {
     if (mode === 'burn' && !burnConfirmed) { setBurnOpen(true); return; }
-    if (lock.locked) { toast.error(lock.reason || 'Campaign running — pause it to change presets'); return; }
+    if (lock.locked) { toast.error(lock.reason || 'Execution is active — pause it to change presets'); return; }
     const strategy = mode === 'eco' ? 'go-eco' : mode === 'balanced' ? 'go-balanced' : 'go-ultra';
+    const modeName = mode === 'eco' ? 'eco' : mode === 'balanced' ? 'moderate' : 'burn';
     setStrategyBusy(mode);
     try {
-      const r = await fetch('/api/olympus/providers/gods', {
+      const r = await fetch('/api/olympus/strategy', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ strategy, ...(mode === 'burn' ? { burnConfirm: true } : {}) }),
+        body: JSON.stringify({ mode: modeName, ...(mode === 'burn' ? { burnConfirm: true } : {}) }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || ('HTTP ' + r.status));
-      setActiveStrategy(strategy);
+      setActiveStrategy(d.strategy || strategy);
+      if (d.weekly) setWeekly(d.weekly);
+      if (d.free) setFreeStatus(d.free);
       // v0.2.4 — clicking a mode persists the selection in the presets doc so it survives reloads.
       const pr = await fetch('/api/olympus/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'set-active', id: mode }) });
       const pd = await pr.json().catch(() => ({}));
       if (pr.ok && pd?.ok) setPresetsDoc(pd);
-      toast.success('Routing mode active: ' + mode.toUpperCase());
-      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy } })); } catch { /* non-DOM */ }
+      toast.success('Routing mode active: ' + (mode === 'balanced' ? 'MODERATE' : mode.toUpperCase()));
+      notifyStrategyLive({ strategy: d.strategy || strategy, revision: d.revision });
     } catch (e: any) { toast.error(e?.message || 'Could not change the routing mode'); }
     finally { setStrategyBusy(null); }
+  };
+  const toggleFree = async (enabled: boolean) => {
+    if (lock.locked) { toast.error(lock.reason || 'Execution is active — pause it to change Free routing'); return; }
+    setFreeBusy(true);
+    try {
+      const r = await fetch('/api/olympus/strategy-controls', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set-free', enabled }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || ('HTTP ' + r.status));
+      setFreeStatus(d.free);
+      toast.success(enabled ? 'Free routing ON (eligible free endpoints only)' : 'Free routing OFF');
+      notifyStrategyLive({ free: Boolean(d.free?.active), revision: Date.now() });
+    } catch (e: any) { toast.error(e?.message || 'Could not change Free routing'); }
+    finally { setFreeBusy(false); }
   };
 
   const presetsAction = async (body: Record<string, unknown>) => {
@@ -245,6 +301,9 @@ export default function SettingsDialog() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || 'HTTP ' + r.status);
       setPresetsDoc(d);
+      if (d?.weekly) setWeekly(d.weekly);
+      if (d?.free) setFreeStatus(d.free);
+      notifyStrategyLive({ revision: Date.now(), free: d?.free?.active });
       return d;
     } catch (e: any) {
       toast.error(e?.message || 'Preset action failed');
@@ -476,7 +535,7 @@ export default function SettingsDialog() {
               </div>
             </section>
 
-            {/* v0.2.1 — routing presets: concise boxes, click to activate (ECO / BALANCED / BURN), locked while a campaign runs. */}
+            {/* v0.2.1 — routing presets: concise boxes, click to activate (ECO / MODERATE / BURN), locked while a campaign runs. */}
             <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3 space-y-2" data-presets-section>
               <div className="flex items-center gap-2">
                 <Zap size={12} className="text-olympus-gold" />
@@ -485,14 +544,14 @@ export default function SettingsDialog() {
                   {lock.locked ? 'LOCKED · campaign running' : presetsDoc?.activePresetId === 'auto' || !presetsDoc?.activePresetId ? 'AUTO (default)' : ['eco', 'balanced', 'burn'].includes(String(presetsDoc?.activePresetId)) ? String(presetsDoc.activePresetId).toUpperCase() : 'USER PRESET'}
                 </span>
               </div>
-              <div className="rounded-md border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-2 text-[9px] leading-relaxed font-mono text-olympus-text-dim" data-presets-summary>
-                Automatic routing picks the best connected lane. Click a mode to activate it; changes are locked while a campaign is running (pause the campaign first).
+              <div className="rounded-md border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-2 text-[9px] leading-relaxed font-mono text-olympus-text-dim" data-presets-summary data-weekly-week={weekly?.week || ''}>
+                Automatic routing picks the best connected lane. Weekly presets{weekly?.week ? ` (${weekly.week})` : ''}: ECO = Sol 6.2 + eligible free endpoints; MODERATE = Astra 6.3 / Sol 6.2 depending on limits; BURN = Astra 6.3. Astra always needs explicit permission with a spend estimate; no PAYG. Changes are only allowed while terminal/execution is paused.
               </div>
               <div className="grid gap-1.5 sm:grid-cols-3">
                 {([
-                  { id: 'eco' as const, label: 'ECO', desc: 'Lowest cost · open-weight lanes' },
-                  { id: 'balanced' as const, label: 'BALANCED', desc: 'Moderate · stronger lanes when needed' },
-                  { id: 'burn' as const, label: 'BURN', desc: 'Explicit session-only boost · guarded by caps' },
+                  { id: 'eco' as const, label: 'ECO', desc: weekly?.presets?.eco?.summary || 'Sol 6.2 + best eligible free endpoints when Free is on · no PAYG', model: weekly?.presets?.eco?.primaryModel },
+                  { id: 'balanced' as const, label: 'MODERATE', desc: weekly?.presets?.moderate?.summary || 'Astra 6.3 / Sol 6.2 depending on limits · free for minimal tasks · no PAYG', model: weekly?.presets?.moderate?.primaryModel },
+                  { id: 'burn' as const, label: 'BURN', desc: weekly?.presets?.burn?.summary || 'Astra 6.3 strongest subscription · explicit session · no PAYG', model: weekly?.presets?.burn?.primaryModel },
                 ]).map((mode) => {
                   const selected = presetsDoc?.activePresetId === mode.id;
                   return (
@@ -504,7 +563,7 @@ export default function SettingsDialog() {
                       data-preset-mode={mode.id}
                       data-selected={selected ? 'true' : 'false'}
                       aria-pressed={selected}
-                      data-tip={lock.locked ? lock.reason || 'Campaign running — pause it to change presets' : 'Click to activate ' + mode.label}
+                      data-tip={lock.locked ? lock.reason || 'Execution active — pause it to change presets' : 'Click to activate ' + mode.label}
                       className={cn(
                         'relative rounded-lg border p-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',
                         selected
@@ -520,9 +579,25 @@ export default function SettingsDialog() {
                         </span>
                       </span>
                       <span className="mt-1 block text-[8.5px] font-mono leading-snug text-olympus-text-dim">{mode.desc}</span>
+                      {mode.model && <span className="mt-0.5 block text-[7.5px] font-mono text-olympus-cyan">{mode.model}</span>}
                     </button>
                   );
                 })}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 rounded-md border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-2" data-free-toggle-row>
+                <span className="text-[9px] font-mono uppercase tracking-wide text-olympus-text-dim">Free endpoints</span>
+                <Switch
+                  checked={Boolean(freeStatus?.active)}
+                  disabled={lock.locked || freeBusy}
+                  onCheckedChange={(v) => void toggleFree(v)}
+                  data-free-toggle
+                />
+                <span className="text-[9px] font-mono text-olympus-text" data-free-state={freeStatus?.active ? 'on' : 'off'}>{freeStatus?.active ? 'ACTIVE' : 'OFF'}</span>
+                <span className="text-[8px] font-mono text-olympus-text-dim">
+                  {freeStatus?.active
+                    ? 'ECO: free first · MODERATE: minimal tasks · BURN: minimal only. Free never plans/judges/reviews; unknown training = YES; no PAYG.'
+                    : `Off (${freeStatus?.reason || 'free-toggle-off'}). Enabling grants canary consent; no PAYG.`}
+                </span>
               </div>
               <div className="space-y-1">
                 <button type="button" disabled={lock.locked} onClick={() => { void applyAutomatic(); }}
@@ -683,6 +758,49 @@ export default function SettingsDialog() {
             <ResourceGovernorCard />
             </div>
             </details>
+
+            {/* v0.2.11 — Context windows & limits on/off. Display-only: spend
+                guards and quota gates stay active even when panels are hidden. */}
+            <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3 space-y-2" data-context-limits-settings>
+              <div className="flex items-center gap-2">
+                <BarChart3 size={12} className="text-olympus-gold" />
+                <h3 className="text-[11px] font-semibold text-olympus-text uppercase tracking-wide">
+                  {gx.contextTitle}
+                </h3>
+                <span className="ml-auto text-[8px] font-mono text-olympus-text-dim">
+                  {gx.contextOnOff}
+                </span>
+              </div>
+              <p className="text-[9px] leading-relaxed font-mono text-olympus-text-dim">
+                {gx.contextIntro}
+              </p>
+              <div className="space-y-1.5">
+                <label className="flex items-center gap-2 rounded border border-olympus-gold/10 bg-olympus-bg/40 px-2 py-1.5 text-[10px] font-mono" data-context-control="indicator">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-olympus-text">{gx.contextIndicator}</span>
+                    <span className="block text-[8px] text-olympus-text-dim">{gx.contextIndicatorDesc}</span>
+                  </span>
+                  <Switch checked={contextControls.indicator} onCheckedChange={(v) => updateContextControls({ indicator: v })} aria-label={gx.contextIndicator} />
+                </label>
+                <label className="flex items-center gap-2 rounded border border-olympus-gold/10 bg-olympus-bg/40 px-2 py-1.5 text-[10px] font-mono" data-context-control="autoHandoff">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-olympus-text">{gx.contextAutoHandoff}</span>
+                    <span className="block text-[8px] text-olympus-text-dim">{gx.contextAutoHandoffDesc}</span>
+                  </span>
+                  <Switch checked={contextControls.autoHandoff} onCheckedChange={(v) => updateContextControls({ autoHandoff: v })} aria-label={gx.contextAutoHandoff} />
+                </label>
+                <label className="flex items-center gap-2 rounded border border-olympus-gold/10 bg-olympus-bg/40 px-2 py-1.5 text-[10px] font-mono" data-context-control="limits">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-olympus-text">{gx.contextLimits}</span>
+                    <span className="block text-[8px] text-olympus-text-dim">{gx.contextLimitsDesc}</span>
+                  </span>
+                  <Switch checked={contextControls.limits} onCheckedChange={(v) => updateContextControls({ limits: v })} aria-label={gx.contextLimits} />
+                </label>
+              </div>
+              <p className="text-[8px] font-mono text-olympus-text-dim">
+                {gx.contextFootnote}
+              </p>
+            </section>
 
             {/* v0.1.53 — Mission & privacy: simple local controls, encrypted at rest. */}
             <section className="rounded-lg border border-olympus-gold/15 bg-olympus-card/30 p-3" data-mission-settings>

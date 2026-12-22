@@ -18,20 +18,20 @@ function ok(name, fn) {
 }
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
 
-ok('O1: CLI and plugin are pinned to 2.6.6', () => {
+ok('O1: CLI and plugin are pinned to 2.6.7', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.dependencies['@opencode/cli'], '2.6.6');
-  assert.equal(pkg.dependencies['@opencode/plugin'], '2.6.6');
+  assert.equal(pkg.dependencies['@opencode/cli'], '2.6.7');
+  assert.equal(pkg.dependencies['@opencode/plugin'], '2.6.7');
 });
 
-ok('O2: the installed CLI reports 2.6.6', () => {
+ok('O2: the installed CLI reports 2.6.7', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/@opencode/cli/package.json'), 'utf-8'));
-  assert.equal(pkg.version, '2.6.6');
+  assert.equal(pkg.version, '2.6.7');
 });
 
-ok('O3: patch notes record the approved 2.6.6 gate', () => {
+ok('O3: patch notes record the approved 2.6.7 gate', () => {
   const notes = JSON.parse(read('public/patch-notes.json'));
-  assert.equal(notes.opencode.tested, '2.6.6');
+  assert.equal(notes.opencode.tested, '2.6.7');
   assert.equal(notes.opencode.gate, 'approved');
   // v0.1.38 — the gate date is release truth, not a fixture: every approved
   // gate updates it. Validate the shape and the real date instead of pinning

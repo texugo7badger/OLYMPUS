@@ -19,6 +19,7 @@ import { WalkProgress } from './walk-progress';
 import { speakAs, voiceEnabled } from '@/lib/voice';
 import { unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
 import { cn } from '@/lib/utils';
+import { notifyStrategyLive, subscribeStrategyLive } from '@/lib/strategy-live';
 import OlympusTooltip from './olympus-tooltip';
 // ContextIndicator polls /api/olympus/context-usage every 5s and shows
 // a compact "ctx N%" bar. Shows a "new session" button at warning/critical levels.
@@ -426,11 +427,16 @@ export default function InteractiveTerminal({ project = null, active = true, com
   useEffect(() => {
     let live = true;
     if (!projectSlug) { setProjectModels({}); return; }
-    fetch(`/api/olympus/strategy?project=${encodeURIComponent(projectSlug)}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (live && d?.models) setProjectModels(d.models); })
-      .catch(() => { /* the badge hides */ });
-    return () => { live = false; };
+    const loadProjectModels = () => {
+      fetch(`/api/olympus/strategy?project=${encodeURIComponent(projectSlug)}`, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (live && d?.models) setProjectModels(d.models); })
+        .catch(() => { /* the badge hides */ });
+    };
+    loadProjectModels();
+    const unsubscribe = subscribeStrategyLive(() => loadProjectModels());
+    const iv = setInterval(() => { if (document.visibilityState !== 'hidden') loadProjectModels(); }, 15_000);
+    return () => { live = false; unsubscribe(); clearInterval(iv); };
   }, [projectSlug]);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: 'sys-1', type: 'system', text: t('terminal.welcome1', getLanguage()), ts: new Date().toISOString() },
@@ -1623,14 +1629,14 @@ export default function InteractiveTerminal({ project = null, active = true, com
     if (choice.strategy && choice.strategy !== choice.activeStrategy) {
       // v0.1.26 — the interview's strategy belongs to THIS project. The
       // project-scoped route never rewrites the global opencode.json.
-      const r = await fetch('/api/olympus/providers/gods', {
+      const r = await fetch('/api/olympus/strategy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ strategy: choice.strategy, project: projectSlug || undefined }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d?.ok) throw new Error(d?.error || `strategy apply failed (HTTP ${r.status})`);
-      try { window.dispatchEvent(new CustomEvent('olympus:strategy-changed', { detail: { strategy: choice.strategy, project: projectSlug } })); } catch { /* non-DOM */ }
+      notifyStrategyLive({ strategy: choice.strategy, project: projectSlug, revision: d.revision });
     }
     independentRef.current = choice.mode === 'independent';
     const notes = choice.notes ? ` notes=${JSON.stringify(choice.notes)}` : '';

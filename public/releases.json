@@ -1,6 +1,15 @@
 {
-  "latest": "0.2.9",
+  "latest": "0.2.11",
   "releases": [
+    {
+      "version": "0.2.11",
+      "tag": "v0.2.11",
+      "date": "2026-12-22",
+      "asset": "OLYMPUS-0.2.11-linux-x86_64.AppImage",
+      "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.11/OLYMPUS-0.2.11-linux-x86_64.AppImage",
+      "size": 504347569,
+      "sha256": "79d9a123d944ce63207541613fa1736e4c072b0aac85436bb162b9c688d8f351"
+    },
     {
       "version": "0.2.9",
       "tag": "v0.2.9",

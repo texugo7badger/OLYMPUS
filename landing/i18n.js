@@ -2250,6 +2250,18 @@
     ar: "يقبل الاحتياطي أحادي المحاولة الآن معرفات نماذج Cloudflare Workers AI التي تحتوي على مقاطع @namespace، ويُستعاد قفل خادم OpenCode القديم الذي تركته نافذة مكررة بعد الانتظار المحدود. أغلق نوافذ OLYMPUS المكررة بعد التحديث."
   };
   Object.keys(V029).forEach(function(l){ if(I[l]) I[l].ex_12p='v0.2.9 · '+V029[l]; });
+  var V0211 = {
+    en: "ECO/MODERATE/BURN routing is permission-first: Astra requires explicit approval with a spend estimate, Free lanes are eligibility-gated, and Mission keeps eight public views with a live version.",
+    pt: "O roteamento ECO/MODERATE/BURN prioriza permissão: Astra exige aprovação explícita com estimativa de gasto, lanes Free passam por elegibilidade e a Mission mantém oito views públicas com versão ao vivo.",
+    es: "El enrutamiento ECO/MODERATE/BURN prioriza permisos: Astra exige aprobación explícita con estimación de gasto, las rutas Free requieren elegibilidad y Mission mantiene ocho vistas públicas con versión en vivo.",
+    fr: "Le routage ECO/MODERATE/BURN privilégie les autorisations : Astra exige une approbation explicite avec estimation du coût, les voies Free sont filtrées par éligibilité et Mission conserve huit vues publiques avec version en direct.",
+    de: "ECO/MODERATE/BURN routet mit Berechtigungen: Astra verlangt eine ausdrückliche Freigabe mit Kostenschätzung, Free-Lanes sind berechtigungsgeprüft und Mission behält acht öffentliche Ansichten mit Live-Version.",
+    ja: "ECO/MODERATE/BURN のルーティングは許可優先です。Astra は見積付きの明示的な承認が必要で、Free レーンは適格性で制限され、Mission は 8 つの公開ビューとライブ版数を保ちます。",
+    zh: "ECO/MODERATE/BURN 路由以许可为先：Astra 需要带费用估算的明确批准，Free 线路须通过资格检查，Mission 保留八个公开视图和实时版本。",
+    ko: "ECO/MODERATE/BURN 라우팅은 권한 우선입니다. Astra는 비용 추정이 포함된 명시적 승인이 필요하고, Free 레인은 자격 검사를 거치며, Mission은 8개의 공개 화면과 실시간 버전을 유지합니다.",
+    ar: "يعتمد توجيه ECO/MODERATE/BURN على الأذونات أولًا: يتطلب Astra موافقة صريحة مع تقدير التكلفة، وتمر مسارات Free بفحص الأهلية، وتحتفظ Mission بثمانية عروض عامة ونسخة حية."
+  };
+  Object.keys(V0211).forEach(function(l){ if(I[l]) I[l].ex_12p='v0.2.11 · '+V0211[l]; });
   var V0203B = {"en":{"explore_sub":"Every feature shows a real OLYMPUS screen and a config tip; every claim carries a tag and a link to the living guide."},"pt":{"explore_sub":"Cada recurso mostra uma tela real do OLYMPUS e uma dica de configuração; cada afirmação tem etiqueta e link para o guia vivo."},"es":{"explore_sub":"Cada función muestra una pantalla real de OLYMPUS y un consejo de configuración; cada afirmación lleva etiqueta y enlace a la guía viva."},"fr":{"explore_sub":"Chaque fonctionnalité montre un vrai écran OLYMPUS et un conseil de configuration ; chaque affirmation porte une étiquette et un lien vers le guide vivant."},"de":{"explore_sub":"Jede Funktion zeigt einen echten OLYMPUS-Bildschirm und einen Konfigurationstipp; jede Aussage trägt ein Etikett und einen Link zum lebenden Guide."},"ja":{"explore_sub":"各機能に実際の OLYMPUS 画面と設定ヒントがあり、すべての主張にタグとガイドへのリンクがあります。"},"zh":{"explore_sub":"每项功能都展示真实的 OLYMPUS 界面和配置提示；每个声明都带有标签和通往实时指南的链接。"},"ar":{"explore_sub":"كل ميزة تعرض شاشة OLYMPUS حقيقية ونصيحة إعداد؛ وكل ادعاء يحمل وسمًا ورابطًا إلى الدليل الحي."},"ko":{"explore_sub":"모든 기능은 실제 OLYMPUS 화면과 설정 팁을 보여주며, 모든 주장에는 태그와 살아 있는 가이드 링크가 있습니다."}};
   Object.keys(V0203B).forEach(function(l){ if(I[l]) Object.keys(V0203B[l]).forEach(function(k){ I[l][k]=V0203B[l][k]; }); });
   var current = 'en';

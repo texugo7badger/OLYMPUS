@@ -23,13 +23,13 @@ const BUILD_SCHEMA = 'olympus.build/1';
 const BUILD_VERSION = 1;
 const MODES = [
   { key: 'eco', id: 'go-eco', label: 'ECO' },
-  { key: 'balanced', id: 'go-balanced', label: 'BALANCED' },
+  { key: 'balanced', id: 'go-balanced', label: 'MODERATE' },
   { key: 'burn', id: 'go-ultra', label: 'BURN' },
 ];
 const STRATEGY_IDS = new Set(MODES.map((m) => m.id));
 const ALIASES = {
   eco: 'go-eco', 'go-eco': 'go-eco', 'go-budget': 'go-eco', budget: 'go-eco',
-  balanced: 'go-balanced', 'go-balanced': 'go-balanced', 'go-quality': 'go-balanced', 'go-max-quality': 'go-balanced', quality: 'go-balanced',
+  balanced: 'go-balanced', moderate: 'go-balanced', 'go-moderate': 'go-balanced', 'go-balanced': 'go-balanced', 'go-quality': 'go-balanced', 'go-max-quality': 'go-balanced', quality: 'go-balanced',
   burn: 'go-ultra', 'go-burn': 'go-ultra', 'go-ultra': 'go-ultra', ultra: 'go-ultra',
 };
 const SUBSCRIPTIONS = new Set(['go', 'go_plus', 'chatgpt_plus', 'zen', 'local']);
@@ -154,7 +154,7 @@ else {
     for (const p of problems) console.error(`FAIL  ${p}`);
     console.error(`policy:check FAILED — ${problems.length} problem(s)`);
   } else {
-    console.log(`policy:check PASS — ${policy.schema} v${policy.version} · 3 modes ECO/BALANCED/BURN · ${builds.length} build(s) · clean 0 MCP / 0 skills`);
+    console.log(`policy:check PASS — ${policy.schema} v${policy.version} · 3 modes ECO/MODERATE/BURN · ${builds.length} build(s) · clean 0 MCP / 0 skills`);
     console.log(`  policyHash=${policyHash}`);
     console.log(`  buildsHash=${buildsHash}`);
     console.log(`  hash=${hash}`);

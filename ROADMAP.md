@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0 · v0.2.9 fixes Cloudflare one-shot model pinning and stale OpenCode server-lock recovery so Global turns keep moving. Upcoming entries are planning targets.
+> Mission through v0.3.0 · v0.2.11 makes routing permission-first (ECO/MODERATE/BURN, explicit Astra approval, Free eligibility gates) and focuses Mission on eight public views. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 
@@ -70,8 +70,8 @@ the post-v0.1.0 community work.
 | v0.2.7 | S3 | Auto provider fallback and Global quota clarity | SOURCE · ChatGPT → Cloudflare Workers AI ladder with visible degradation; legacy queue labels and quota diagnostics; no PAYG/BURN | E2/E3/E4 | built |
 | v0.2.8 | S3 | Arsenal visibility, MCP API-key auto-equip and Mission talents | SOURCE · project/global skills + MCP visibility, status-bar API Keys with dynamic auto-enable, safe Mission community talent-sharing roadmap | E2/E3/E4 | built |
 | v0.2.9 | S3 | Global recovery and phase routing | SOURCE · Cloudflare one-shot pin, dead-owner lock recovery, serial Global campaigns, RAM and swap admission, optional Astra planning and review | E2/E3/E4 | built |
-| v0.2.10 | S3 | Mission evidence | SEED · Trace release and benchmark provenance | E2/E3/E4 | planned |
-| v0.2.11 | S3 | Project history | SEED · Local context and access boundaries | E2/E3/E4 | planned |
+| v0.2.10 | S3 | Apollo Global, Model Pulse and packaged walker | SOURCE · serial Global execution, browser GPT quota provenance, bundled walker, live operational controls | E2/E3/E4 | measured |
+| v0.2.11 | S3 | Permission-first routing and Mission focus | SOURCE · ECO/MODERATE/BURN presets, Astra permission, Free eligibility gates, simplified Mission and live version | E1/E2/E3/E4 | built |
 | v0.2.12 | S3 | Long-running campaigns | SEED · Resume and interruption tests | E2/E3/E4 | planned |
 | v0.2.13 | S3 | Desktop and mobile baseline | SEED · Measure CPU, memory and latency | E2/E3/E4 | planned |
 | v0.2.14 | S3 | Apollo Voice | SEED · PT-BR and English latency baseline | E2/E3/E4 | planned |

@@ -1,10 +1,12 @@
 /**
- * campaign-lock.ts — v0.2.1: mutable settings lock while a campaign runs.
+ * campaign-lock.ts — v0.2.1 (v0.2.11 pause gate): mutable settings lock while
+ * execution is active.
  *
- * Presets, strategies and other mutable routing choices are locked while a
- * campaign is walking (verdict RUNNING). Pausing/parking the campaign lifts
- * the lock; the server (providers/gods) still refuses live walk changes as a
- * second line of defense.
+ * Presets, strategies, Free routing and other mutable routing choices are
+ * locked while a campaign is walking (verdict RUNNING) OR a terminal turn is
+ * active (verdict PLANNING). Pausing/parking the execution lifts the lock;
+ * the server (strategy-gate.ts) still refuses changes while active as a
+ * second line of defense (no client-only bypass).
  *
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
@@ -29,11 +31,17 @@ export function useCampaignLock(active = true, intervalMs = 5000): CampaignLockS
         const d = await r.json().catch(() => null);
         if (!live || !d) return;
         const verdict = String(d.verdict || '');
+        const planning = verdict === 'PLANNING' || Boolean(d?.chatTurn);
         const running = verdict === 'RUNNING' || d?.campaign?.state === 'running';
+        const locked = running || planning;
         setState({
-          locked: running,
+          locked,
           verdict: verdict || null,
-          reason: running ? 'Campaign running — pause the campaign to change this setting' : null,
+          reason: running
+            ? 'Campaign running — pause the campaign to change this setting'
+            : planning
+              ? 'Terminal turn active — wait until execution is paused to change this setting'
+              : null,
         });
       } catch { /* keep last known state */ }
     };

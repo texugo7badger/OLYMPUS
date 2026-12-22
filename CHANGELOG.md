@@ -2,6 +2,20 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.11] — 2026-12-22
+
+- **Permission-first routing.** ECO, MODERATE and BURN are driven by weekly BenchLM.ai and Mission Community evidence. ECO prefers Sol 6.2 plus eligible Free endpoints; MODERATE uses Astra 6.3 / Sol 6.2 by limits; BURN is explicit and session-scoped. Astra always requires an explicit, expiring permission with a spend estimate, and no automatic PAYG is ever selected.
+- **Free lanes are gated end to end.** Consent, freshness, a passed canary, a connected provider, confirmed quota with known local usage and data-training rules are all required. Free lanes never plan, review or judge. Cloudflare Workers AI dispatch stays blocked until a zero-overage limit can be verified; the local UTC-day neuron ledger remains visible and fails closed.
+- **Live strategy controls.** ECO/MODERATE/BURN and Free changes require paused execution and propagate across Global, project terminals and other windows. Project-scoped writes, global defaults and explicit hop overrides are preserved.
+- **Mission focus.** Eight public views remain (Launch, Library, Costs, Benchmarks, Community, Roadmap, Flows, Simulations); personal Vault/Studio/Audit views, prepboard and local mutation/import/export controls are removed. The live version comes from release metadata and the mobile hero icon is centered.
+- **Runtime.** OpenCode 2.6.7 is pinned, the packaged walker is bundled for standalone/AppImage builds, and Model Pulse attributes dispatch to the current hop attempt instead of a prior settled telemetry row.
+
+## [v0.2.10] — 2026-12-22
+
+- **Apollo Global operacional e interativo.** Aprovação, retomada e consultas de `running` são comandos locais determinísticos; a fila é serial e ordenada, com parada em bloqueio, reconciliação de pausas/locks/`inFlight` e registro de checkpoint. O Global ganhou voz, microfone, cabeçalho de execução e **Model Pulse**: modelo ativo por deus, executor, fases de planejamento/arquitetura/revisão com Astra e fallback Cloudflare.
+- **Cota GPT via navegador.** A página autenticada do ChatGPT pode ser lida no frame; somente os percentuais de 5h e mensal são enviados ao OLYMPUS e armazenados com proveniência. Quando a API oficial falha, essa âncora alimenta a avaliação de cota do Astra.
+- **Walker empacotado e seguro.** O walker é empacotado como `scripts/walk-lane.cjs` no standalone/AppImage; o processo destacado não derruba o servidor warm compartilhado ao sair. O AppImage v0.2.10 inclui as correções de reabertura.
+
 ## [v0.2.9] — 2026-12-22
 
 - **Global recovery and memory safety.** Apollo Global serializes campaigns across projects, binds OpenCode v2 sessions to the selected project (requiring the API's returned `location.directory`), skips automatic previews, and requires explicit review before resending an interrupted turn. Low RAM or high swap delays new work using the shared admission thresholds. A single-host machine runs one campaign and one hop at a time; the spawn transport uses `--standalone` so a shared service does not retain one MCP fleet per project. Walker memory waits no longer hang after the final hop.

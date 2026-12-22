@@ -5,7 +5,8 @@ import { heavyWorkBlocked } from './memory-pressure';
 import { activeGlobalTurns, appendGlobalChat, readGlobalChat, updateGlobalTurn, type GlobalChatRow } from './global-chat-store';
 
 export const GLOBAL_MAX_BYTES = 96 * 1024;
-type Run = (project: string, conversationId: string, signal: AbortSignal) => Promise<Response | string>;
+export type GlobalRunResult = { status: 'answered' | 'attention' | 'blocked'; text: string };
+type Run = (project: string, conversationId: string, signal: AbortSignal, onProgress: (text: string) => void) => Promise<Response | string | GlobalRunResult>;
 
 // Only assistant text and status belong in history. Ignore tool payloads and reasoning.
 export async function readGlobalAnswer(response: Response, progress: (text: string) => void) {
@@ -66,8 +67,9 @@ export async function readGlobalAnswer(response: Response, progress: (text: stri
 const laneKey = Symbol.for('olympus.global.lane');
 const lane: { tail: Promise<void> } = ((globalThis as any)[laneKey] ??= { tail: Promise.resolve() });
 
-export function dispatchGlobal(text: string, targets: string[], run: Run, blocked = heavyWorkBlocked) {
+export function dispatchGlobal(text: string, targets: string[], run: Run, blocked = heavyWorkBlocked, opts: { turnTimeoutMs?: number; stopOnAttention?: boolean } = {}) {
   const ts = new Date().toISOString();
+  let halted: string | null = null;
   const history = readGlobalChat().reverse();
   const turns = targets.map(project => ({
     project, id: randomUUID(),
@@ -90,26 +92,47 @@ export function dispatchGlobal(text: string, targets: string[], run: Run, blocke
     lane.tail = lane.tail.then(async () => {
       try {
         if (!activeGlobalTurns.has(id)) return;
+        if (halted) {
+          updateGlobalTurn(id, 'interrupted', `${project} · queue stopped: ${halted}`);
+          return;
+        }
         if (!/^\/?(status|resumo|briefing)[?.!]?$/i.test(text) && blocked()) {
           updateGlobalTurn(id, 'queued', `${project} · Aguardando RAM e swap disponíveis…`);
           for (let i = 0; i < 30 && blocked() && activeGlobalTurns.has(id); i++) await delay(2000);
           if (!activeGlobalTurns.has(id)) return;
           if (blocked()) {
-            updateGlobalTurn(id, 'attention', `${project} · Memória insuficiente. Turno não enviado.`);
+            const reason = 'Memória insuficiente. Turno não enviado.';
+            updateGlobalTurn(id, 'attention', `${project} · ${reason}`);
+            if (opts.stopOnAttention) halted = reason;
             return;
           }
         }
         updateGlobalTurn(id, 'running', `${project} · Apollo…`);
-        const response = await run(project, conversationId, AbortSignal.timeout(30 * 60_000));
+        const response = await run(
+          project, conversationId,
+          AbortSignal.timeout(opts.turnTimeoutMs ?? 30 * 60_000),
+          (partial) => updateGlobalTurn(id, 'running', `${project} · ${partial}`),
+        );
         if (typeof response === 'string') {
           updateGlobalTurn(id, 'answered', `${project} · ${response}`);
           return;
         }
+        if (!(response instanceof Response)) {
+          updateGlobalTurn(id, response.status, `${project} · ${response.text}`);
+          if (opts.stopOnAttention && (response.status === 'attention' || response.status === 'blocked')) {
+            halted = `${project}: ${response.text.slice(0, 220)}`;
+          }
+          return;
+        }
         const result = await readGlobalAnswer(response, (partial) => updateGlobalTurn(id, 'running', `${project} · ${partial}`));
         updateGlobalTurn(id, result.status, `${project} · ${result.text}`);
+        if (opts.stopOnAttention && (result.status === 'attention' || result.status === 'blocked')) {
+          halted = `${project}: ${result.text.slice(0, 220)}`;
+        }
       } catch (err) {
         const reason = err instanceof Error && /^Apollo HTTP \d+$/.test(err.message) ? err.message : 'Interrupted · check the project before retrying';
         updateGlobalTurn(id, 'blocked', `${project} · ${reason}`);
+        if (opts.stopOnAttention) halted = `${project}: ${reason}`;
       } finally {
         activeGlobalTurns.delete(id);
       }

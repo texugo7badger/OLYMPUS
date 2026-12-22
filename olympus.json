@@ -5,7 +5,7 @@
   "strategies": {
     "visible": [
       { "key": "eco", "id": "go-eco", "label": "ECO", "aliases": ["eco", "go-eco", "go-budget", "budget"] },
-      { "key": "balanced", "id": "go-balanced", "label": "BALANCED", "aliases": ["balanced", "go-balanced", "go-quality", "go-max-quality", "quality"] },
+      { "key": "balanced", "id": "go-balanced", "label": "MODERATE", "aliases": ["balanced", "moderate", "go-balanced", "go-moderate", "go-quality", "go-max-quality", "quality"] },
       { "key": "burn", "id": "go-ultra", "label": "BURN", "aliases": ["burn", "go-burn", "go-ultra", "ultra"] }
     ],
     "internalOnly": ["go-budget", "go-quality", "go-max-quality", "zen-*", "free-*", "local", "custom-*"]

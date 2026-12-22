@@ -1,7 +1,7 @@
 {
   "schema": "free-lanes@1",
   "checkedAtGlobal": "2026-12-20T00:00:00Z",
-  "notice": "Volatile free-lane seed from Study S10 (2026-12-20). Free lanes are write/QA/eco writers only; judgment is never allowed on a free lane. Training unknown is treated as YES. Expired or stale entries are not selectable. Read-only seed in v0.1.58: no routing change until canary/consent in v0.1.59/v0.1.64. Cloudflare Workers AI is Tier A (owner reports it works very well).",
+  "notice": "Volatile free-lane seed from Study S10 (2026-12-20). Free lanes are write/QA/eco writers only; judgment is never allowed on a free lane. Training unknown is treated as YES. Expired or stale entries are not selectable. Read-only seed in v0.1.58: no routing change until canary/consent in v0.1.59/v0.1.64. Cloudflare Workers AI is Tier A (owner reports it works very well); 10,000 neurons/day included, overage on Workers Paid bills at $0.011/1k with no provider hard stop, so OLYMPUS enforces a local UTC-day budget and fails closed.",
   "lanes": [
     {
       "id": "cloudflare-deepseek-v4.1-flash",
@@ -48,7 +48,7 @@
       },
       "escapeHatch": "R5-flag",
       "tier": "A",
-      "notes": "Cloudflare Workers AI free tier: 10,000 neurons/day, no card, hard ceiling (never bills), cache-aware (cached input 5-20x fewer neurons). Owner reports the Cloudflare Workers AI subscription works very well. No training on API inputs per current CF policy (verify terms)."
+      "notes": "Cloudflare Workers AI includes 10,000 neurons/day (resets 00:00 UTC). On Workers Paid, overage bills at $0.011 per 1,000 neurons and Cloudflare has no provider hard stop; OLYMPUS enforces a local UTC-day neuron budget with safety margin and fails closed when usage is unknown. Cache-aware (cached input 5-20x fewer neurons). Owner reports the Cloudflare Workers AI subscription works very well. No training on API inputs per current CF policy (verify terms)."
     },
     {
       "id": "cloudflare-glm-5.3-flash",
@@ -95,7 +95,7 @@
       },
       "escapeHatch": "R5-flag",
       "tier": "A",
-      "notes": "Cache-aware Cloudflare lane (~153 neurons/hop with cache); hard ceiling, never bills."
+      "notes": "Cache-aware Cloudflare lane (~153 neurons/hop with cache). 10,000 neurons/day included; overage on Workers Paid bills at $0.011/1k with no provider hard stop; local OLYMPUS budget guard applies."
     },
     {
       "id": "cloudflare-kimi-k2.7-code",
@@ -142,7 +142,7 @@
       },
       "escapeHatch": "R5-flag",
       "tier": "A",
-      "notes": "Coding-class Cloudflare catalog model; probe /models to confirm the exact id."
+      "notes": "Coding-class Cloudflare catalog model; probe /models to confirm the exact id. 10,000 neurons/day included; overage on Workers Paid bills at $0.011/1k with no provider hard stop; local OLYMPUS budget guard applies."
     },
     {
       "id": "cloudflare-gpt-oss-120b",
@@ -189,7 +189,7 @@
       },
       "escapeHatch": "R5-flag",
       "tier": "A",
-      "notes": "Cloudflare gpt-oss-120b; ~391 neurons/hop."
+      "notes": "Cloudflare gpt-oss-120b; ~391 neurons/hop. 10,000 neurons/day included; overage on Workers Paid bills at $0.011/1k with no provider hard stop; local OLYMPUS budget guard applies."
     },
     {
       "id": "cloudflare-qwen3.8-27b",
@@ -236,7 +236,7 @@
       },
       "escapeHatch": "R5-flag",
       "tier": "A",
-      "notes": "Cloudflare qwen3.8-27b; hard ceiling, no card."
+      "notes": "Cloudflare qwen3.8-27b. 10,000 neurons/day included; overage on Workers Paid bills at $0.011/1k with no provider hard stop; local OLYMPUS budget guard applies."
     },
     {
       "id": "opencode-zen-glm-5.3-flash-free",

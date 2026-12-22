@@ -19,22 +19,22 @@ function check(name, ok, detail = '') {
   if (!ok) failures++;
 }
 
-// ── OpenCode 2.6.6 + mock gate ──────────────────────────────────────────────
+// ── OpenCode 2.6.7 + mock gate ──────────────────────────────────────────────
 const pkg = JSON.parse(read('package.json'));
-check('OC1: @opencode/cli and @opencode/plugin pinned to 2.6.6',
-  pkg.dependencies['@opencode/cli'] === '2.6.6' && pkg.dependencies['@opencode/plugin'] === '2.6.6',
+check('OC1: @opencode/cli and @opencode/plugin pinned to 2.6.7',
+  pkg.dependencies['@opencode/cli'] === '2.6.7' && pkg.dependencies['@opencode/plugin'] === '2.6.7',
   `${pkg.dependencies['@opencode/cli']} / ${pkg.dependencies['@opencode/plugin']}`);
 const gate = read('scripts/opencode-gate.mjs');
 check('OC2: gate supports --probe mock (local OpenAI-compatible, no quota)',
   /--probe mock/.test(gate) && /mockServer/.test(gate) && /chat\/completions/.test(gate) && /mock-probe/.test(gate) && /'mock\/probe'/.test(gate));
 const notes = JSON.parse(read('public/patch-notes.json'));
-check('OC3: patch notes record the approved 2.6.6 gate',
-  notes.opencode.tested === '2.6.6' && notes.opencode.gate === 'approved' && /probe mock/.test(notes.opencode.gateCommand),
+check('OC3: patch notes record the approved 2.6.7 gate',
+  notes.opencode.tested === '2.6.7' && notes.opencode.gate === 'approved' && /probe mock/.test(notes.opencode.gateCommand),
   JSON.stringify(notes.opencode).slice(0, 160));
-const reportPath = path.join(process.env.HOME || '', '.olympus', 'opencode-updates', '2.6.6', 'report.json');
+const reportPath = path.join(process.env.HOME || '', '.olympus', 'opencode-updates', '2.6.7', 'report.json');
 if (fs.existsSync(reportPath)) {
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf-8'));
-  check('OC4: 2.6.6 gate report is approved with the mock probe',
+  check('OC4: 2.6.7 gate report is approved with the mock probe',
     report.approved === true && report.probe === 'mock' && report.checks.every((c) => c.ok),
     JSON.stringify({ approved: report.approved, probe: report.probe, failed: report.checks.filter((c) => !c.ok).map((c) => c.name) }));
 }

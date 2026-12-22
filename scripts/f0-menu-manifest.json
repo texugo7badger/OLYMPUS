@@ -29,19 +29,6 @@
       "defaultMode": "simple"
     },
     {
-      "id": "vault",
-      "surface": "guide",
-      "kind": "view",
-      "declares": {
-        "pillar": "E2"
-      },
-      "modes": [
-        "simple",
-        "advanced"
-      ],
-      "defaultMode": "simple"
-    },
-    {
       "id": "library",
       "surface": "guide",
       "kind": "view",
@@ -125,32 +112,6 @@
       "kind": "view",
       "declares": {
         "pillar": "E1"
-      },
-      "modes": [
-        "simple",
-        "advanced"
-      ],
-      "defaultMode": "simple"
-    },
-    {
-      "id": "studio",
-      "surface": "guide",
-      "kind": "view",
-      "declares": {
-        "pillar": "E1"
-      },
-      "modes": [
-        "simple",
-        "advanced"
-      ],
-      "defaultMode": "simple"
-    },
-    {
-      "id": "audit",
-      "surface": "guide",
-      "kind": "view",
-      "declares": {
-        "pillar": "E2"
       },
       "modes": [
         "simple",

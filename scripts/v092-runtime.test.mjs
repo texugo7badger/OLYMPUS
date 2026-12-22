@@ -360,10 +360,10 @@ await okAsync('P1: a preflight-completed hop cannot leave a phantom park', async
   assert.ok(!state.quarantined.includes('a'));
 });
 
-ok('PN1: OpenCode 2.6.6 is pinned and the patch-notes surface is wired', () => {
+ok('PN1: OpenCode 2.6.7 is pinned and the patch-notes surface is wired', () => {
   const pkg = JSON.parse(src('package.json'));
-  assert.equal(pkg.dependencies['@opencode/cli'], '2.6.6');
-  assert.equal(pkg.dependencies['@opencode/plugin'], '2.6.6');
+  assert.equal(pkg.dependencies['@opencode/cli'], '2.6.7');
+  assert.equal(pkg.dependencies['@opencode/plugin'], '2.6.7');
   const notes = JSON.parse(src('public/patch-notes.json'));
   assert.equal(notes.current, pkg.version);
   assert.equal(notes.opencode.tested, pkg.dependencies['@opencode/cli']);
@@ -631,10 +631,10 @@ ok('PN15: v0.1.20 plan-aware GO tiers, ZEN caps and custom editing', () => {
   const entries = strategies.strategyEntries();
   const ids = entries.map((e) => e.id);
   // v0.1.48 — the picker exposes exactly the three policy modes in order:
-  // ECO / BALANCED / BURN. Legacy/internal lanes still resolve a saved state
+  // ECO / MODERATE / BURN. Legacy/internal lanes still resolve a saved state
   // but are never visible buttons.
   assert.deepEqual(ids, ['go-eco', 'go-balanced', 'go-ultra']);
-  assert.deepEqual(entries.map((e) => e.label), ['ECO', 'BALANCED', 'BURN']);
+  assert.deepEqual(entries.map((e) => e.label), ['ECO', 'MODERATE', 'BURN']);
   assert.equal(ids.includes('go-budget'), false);
   assert.equal(ids.includes('go-quality'), false);
   assert.ok(strategies.LLM_STRATEGIES['go-budget']);
@@ -818,7 +818,7 @@ ok('PN22: one active strategy everywhere, the statusbar cost comparison, and loc
   // The client law: one hook/label; Settings syncs the store, Cost labels it,
   // and the statusbar chip uses the same source.
   assert.equal(activeStrategy.strategyLabel('go-eco'), 'ECO');
-  assert.equal(activeStrategy.strategyLabel('go-balanced'), 'BALANCED');
+  assert.equal(activeStrategy.strategyLabel('go-balanced'), 'MODERATE');
   assert.equal(activeStrategy.strategyLabel('go-ultra'), 'BURN');
   assert.match(src('src/lib/active-strategy.ts'), /useActiveStrategy/);
   assert.match(src('src/components/olympus/status-bar.tsx'), /StatusCostChip/);

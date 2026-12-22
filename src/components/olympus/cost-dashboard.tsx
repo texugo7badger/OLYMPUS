@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { useLanguage, t } from '@/lib/i18n';
 import OlympusLoader from './olympus-loader';
 import { useDocVisible } from '@/lib/use-doc-visible';
+import { useContextControls } from '@/lib/context-controls';
 
 const PROVIDER_LINKS: Record<string, string> = {
   'opencode-go': 'https://opencode.ai/',
@@ -81,6 +82,7 @@ function fmt(n: number): string {
 export default function CostDashboard({ active = true, project = null }: { active?: boolean; project?: string | null }) {
   const language = useLanguage();
   const docVisible = useDocVisible();
+  const [controls] = useContextControls();
   const [data, setData] = useState<CostSummary | null>(null);
   const dataRef = useRef<CostSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -193,12 +195,16 @@ export default function CostDashboard({ active = true, project = null }: { activ
         </button>
       </div>
 
-      {/* Live connections + limits — the single source of truth for quota. */}
-      <div className="mb-3 space-y-2">
-        <SubscriptionLimits />
-        <FreeLanesOptIn />
-        <BudgetBrokerPanel />
-      </div>
+      {/* Live connections + limits — the single source of truth for quota.
+          v0.2.11 — the panels can be hidden from Settings → Context & limits;
+          the guards themselves stay on. */}
+      {controls.limits && (
+        <div className="mb-3 space-y-2" data-limits-panels>
+          <SubscriptionLimits />
+          <FreeLanesOptIn />
+          <BudgetBrokerPanel />
+        </div>
+      )}
 
       {error && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-olympus-amber-soft/30 bg-olympus-amber-soft/10 px-3 py-2 text-[10px] font-mono text-olympus-amber-soft">

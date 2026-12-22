@@ -44,6 +44,7 @@ import { effectiveProjectStrategy, projectGodMap, readProjectStrategy, writeProj
 // dead server.
 import { killWarmServerForStrategy } from '@/lib/opencode-session';
 import { normalizeStrategyId } from '@/lib/policy-modes';
+import { strategyChangeGate } from '@/lib/strategy-gate';
 import { activateBurn, burnGuardBlock, burnGuardStatus, deactivateBurn, effectivePolicyStrategy, migrateLegacyStrategyState } from '@/lib/burn-guard';
 
 export const runtime = 'nodejs';
@@ -310,6 +311,12 @@ export async function POST(req: NextRequest) {
   if (authError) return authError;
   try {
     const body = await req.json();
+    // v0.2.11 — ECO/MODERATE/BURN (and any routing change) are only allowed
+    // while terminal/execution is paused. Server-enforced, no force bypass.
+    const gate = strategyChangeGate();
+    if (!gate.allowed) {
+      return NextResponse.json({ ok: false, code: gate.code, error: gate.reason, gate }, { status: 409, headers: NO_CACHE_HEADERS });
+    }
     const { god, override, strategy: rawStrategy, defaultProvider, customStrategy, clearOverrides, resetToDefaults } = body;
     // v0.1.48 — legacy aliases normalize to the three canonical policy ids.
     const strategy = typeof rawStrategy === 'string' ? normalizeStrategyId(rawStrategy) : rawStrategy;
