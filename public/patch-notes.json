@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T23:43:22.000Z",
-  "current": "0.2.7",
+  "updatedAt": "2026-12-22T00:45:43.000Z",
+  "current": "0.2.8",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.6",
@@ -11,6 +11,16 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI is updated only after the isolated conformance gate approves the exact version; 2.6.6 passed the gate on 2026-12-20 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.8",
+      "date": "2026-12-21",
+      "title": "Arsenal visibility, MCP API-key auto-equip and status-bar API Keys",
+      "highlights": [
+        "Skills and MCP screens now read the active project and the global ~/.config/opencode arsenal, following symlinked skill directories and deduplicating by name. The packaged AppImage no longer shows 0 skills/MCPs from its read-only clean-install template.",
+        "The status bar has the API Keys button back. Saving a key writes ~/.olympus/api-configs.json (0600), injects it into spawned OpenCode processes and auto-enables the matching MCP (Brave, GitHub, Figma, Grafana). Keyless MCPs stay disabled instead of failing at startup.",
+        "MCP toggles, add, sync, health and diagnostics now operate on the effective writable opencode.json (global user config in the AppImage, repository config in development). Mission community talent sharing is recorded as the next roadmap step."
+      ]
+    },
     {
       "version": "0.2.7",
       "date": "2026-12-21",

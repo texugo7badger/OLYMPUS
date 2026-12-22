@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0 · v0.2.7 adds the automatic provider ladder (ChatGPT → Cloudflare Workers AI), names the exhausted quota window and keeps Global history clear. Upcoming entries are planning targets.
+> Mission through v0.3.0 · v0.2.8 makes the skills/MCP arsenal visible in the packaged app, restores API-key registration in the status bar and auto-equips keyed MCPs. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 
@@ -68,7 +68,7 @@ the post-v0.1.0 community work.
 | v0.2.5 | S2 | Companion pairing fix + modern minimalist theme-aware icon + dynamic browser/live-preview power (60 FPS rule) | LAN Host origin + bounded companion requests · complete ring+peak+dot mark on full-bleed midnight tile (no white border) desktop/mobile/favicons/hicolor · dynamic/all-live browser+preview policy · hidden guests freed · Electron guest throttling · dynamic roadmap through v0.3.0 · fresh AppImage + APK | E2/E3/E4/i18n | measured |
 | v0.2.6 | S2 | Apollo Global execution and Companion recovery | SOURCE · project-scoped turns, visible results, long drafts and one-use links; physical Android verification pending | E2/E3/E4 | built |
 | v0.2.7 | S3 | Auto provider fallback and Global quota clarity | SOURCE · ChatGPT → Cloudflare Workers AI ladder with visible degradation; legacy queue labels and quota diagnostics; no PAYG/BURN | E2/E3/E4 | built |
-| v0.2.8 | S3 | Companion on physical devices | SEED · Pair, revoke and reconnect | E2/E3/E4 | planned |
+| v0.2.8 | S3 | Arsenal visibility, MCP API-key auto-equip and Mission talents | SOURCE · project/global skills + MCP visibility, status-bar API Keys with dynamic auto-enable, safe Mission community talent-sharing roadmap | E2/E3/E4 | built |
 | v0.2.9 | S3 | Workspace recovery | SEED · Review and rollback rehearsal | E2/E3/E4 | planned |
 | v0.2.10 | S3 | Mission evidence | SEED · Trace release and benchmark provenance | E2/E3/E4 | planned |
 | v0.2.11 | S3 | Project history | SEED · Local context and access boundaries | E2/E3/E4 | planned |

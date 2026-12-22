@@ -15,14 +15,14 @@
 import { NextResponse } from 'next/server';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { syncMcpConfig } from '@/lib/mcp-registry';
-import { findOlympusRoot } from '@/lib/opencode-spawn';
+import { effectiveMcpRoot } from '@/lib/arsenal-roots';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
   try {
-    const root = findOlympusRoot();
+    const root = effectiveMcpRoot();
     const result = syncMcpConfig({ olympusRoot: root });
     if (!result.ok) {
       return NextResponse.json({ ok: false, error: result.error }, { status: 500, headers: NO_CACHE_HEADERS });

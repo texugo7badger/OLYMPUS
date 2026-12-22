@@ -2,6 +2,12 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.8] — 2026-12-21
+
+- Skills and MCP screens now read the effective arsenal: active project `.opencode/skills`, OLYMPUS root, and `~/.config/opencode/skills`, following symlinks and deduplicating by name. The AppImage no longer reports 0 skills/MCPs from its read-only clean-install template.
+- The status-bar API Keys button is back. Keys are stored locally in `~/.olympus/api-configs.json` (0600), injected into spawned OpenCode processes, and saving a complete key set auto-enables the matching MCP (Brave, GitHub, Figma, Grafana). Keyless MCPs start disabled instead of failing on connect.
+- MCP add/sync/toggle/health/diagnostics use the effective writable `opencode.json` (global user config in the packaged app, repository config in development). New `scripts/v0208-arsenal.test.mjs`; fresh APK v0.2.8 (versionCode 208) and AppImage. Mission community talent sharing is recorded as the next step.
+
 ## [v0.2.7] — 2026-12-21
 
 - Apollo Global now auto-selects the best verified provider when the preferred lane is quota-blocked: ChatGPT (fresh positive quota) → Cloudflare Workers AI DeepSeek V4.1 Flash 1214 → GLM 5.3 → GPT-OSS 120B. The fallback is recorded as a visible degradation and never uses PAYG or BURN. Disable with `OLYMPUS_AUTO_PROVIDER_FALLBACK=0`.

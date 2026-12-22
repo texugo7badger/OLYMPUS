@@ -9,7 +9,7 @@ import { useOlympus } from '@/lib/olympus-store';
 import {
  Wifi, WifiOff,
  Minus, Square, X, Copy,
- Sparkles, BookOpen, RefreshCw, Mic, Smartphone, Gem, Ellipsis,
+ Sparkles, BookOpen, RefreshCw, Mic, Smartphone, Gem, Ellipsis, KeyRound,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -36,6 +36,7 @@ class StudioBoundary extends Component<{ children: ReactNode; onClose: () => voi
 const ProjectSwitcher = dynamic(() => import('./project-switcher'), { ssr: false });
 const SupportButton = dynamic(() => import('./support-button'), { ssr: false });
 const MobilePairDialog = dynamic(() => import('./mobile-pair-dialog'), { ssr: false });
+const ApiConfigDialog = dynamic(() => import('./api-config-dialog'), { ssr: false });
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip';
 import { useDocVisible } from '@/lib/use-doc-visible';
@@ -86,6 +87,7 @@ export default function StatusBar() {
   const eventsCount = useOlympus(s => s.events.length);
   const [studio, setStudio] = useState(false);
   const [mobilePair, setMobilePair] = useState(false);
+  const [apiKeysOpen, setApiKeysOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [winWidth, setWinWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1920);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -127,7 +129,7 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.7'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.8'}
             </span>
           )}
         </div>
@@ -212,6 +214,17 @@ export default function StatusBar() {
           </span>
         </div>
         <div className="w-px h-3 bg-olympus-gold/15" />
+        <button
+          type="button"
+          data-status-api-keys
+          onClick={() => setApiKeysOpen(true)}
+          aria-label={t('menu.openKeys', language)}
+          data-tip={t('menu.openKeys', language)}
+          className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-olympus-text-dim transition-colors hover:bg-olympus-gold/10 hover:text-olympus-gold"
+        >
+          <KeyRound size={12} className="text-olympus-gold" />
+          {!hideApiText && <span>{t('menu.openKeys', language)}</span>}
+        </button>
         <SupportButton />
 
         {showCustomWindowControls && (
@@ -233,6 +246,7 @@ export default function StatusBar() {
       </div>
       {studio && <StudioBoundary onClose={() => setStudio(false)}><ImmersivePanel onClose={() => setStudio(false)} /></StudioBoundary>}
       {mobilePair && <MobilePairDialog onClose={() => setMobilePair(false)} />}
+      {apiKeysOpen && <ApiConfigDialog open={apiKeysOpen} onClose={() => setApiKeysOpen(false)} />}
     </div>
   );
 }

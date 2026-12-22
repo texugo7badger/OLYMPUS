@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.7 · README.md</sub>
+<sub>OLYMPUS v0.2.8 · README.md</sub>
 
-> **v0.2.7 — Automatic provider fallback (ChatGPT → Cloudflare Workers AI) and Global quota clarity**
+> **v0.2.8 — Arsenal visibility, MCP API-key auto-equip and status-bar API Keys**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.2.7 — Automatic provider fallback (ChatGPT → Cloudflare Workers AI) and Global quota clarity**
+**v0.2.8 — Arsenal visibility, MCP API-key auto-equip and status-bar API Keys**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 

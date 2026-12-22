@@ -17,7 +17,7 @@ import { listMcpServers } from '@/lib/mcp-registry';
 import { expandMcpPlaceholders, type McpCanonicalEntry } from '@/lib/mcp-shape';
 import { probeMcp, readConfiguredMcpKeys } from '@/lib/mcp-probe';
 import { checkMcpDependency } from '@/lib/mcp-deps';
-import { findOlympusRoot } from '@/lib/opencode-spawn';
+import { effectiveMcpRoot } from '@/lib/arsenal-roots';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,7 +32,7 @@ function redactPlaceholders(value: string): string {
 export async function GET(req: NextRequest) {
   try {
     const doProbe = req.nextUrl.searchParams.get('probe') === '1';
-    const root = (() => { try { return findOlympusRoot(); } catch { return process.cwd(); } })();
+    const root = (() => { try { return effectiveMcpRoot(); } catch { return process.cwd(); } })();
     const keys = readConfiguredMcpKeys();
     const { servers } = listMcpServers();
 

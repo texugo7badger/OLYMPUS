@@ -15,71 +15,15 @@ import os from 'node:os';
 import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { authoringConfig, buildSkillMarkdown, validateSkillDraft } from '@/lib/authoring';
+import { scanArsenalSkills, skillWriteRoot } from '@/lib/arsenal-skills';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-type SkillEntry = { name: string; description: string; dir: string; nested?: string; provenance?: string; evidence?: string[] };
-
-function parseFrontmatter(body: string): { name?: string; description?: string; provenance?: string; evidence?: string[] } {
-  const head = body.slice(0, 4000);
-  const name = /^name:\s*(.+)$/m.exec(head)?.[1]?.trim().replace(/^["']|["']$/g, '');
-  let description = /^description:\s*(.+)$/m.exec(head)?.[1]?.trim().replace(/^["']|["']$/g, '');
-  if (description && /^[>|][+-]?$/.test(description)) {
-    const lines = head.split('\n');
-    const at = lines.findIndex((line) => /^description:\s*[>|]/.test(line));
-    if (at >= 0) {
-      const parts: string[] = [];
-      for (let i = at + 1; i < lines.length; i++) {
-        if (!/^\s+\S/.test(lines[i])) break;
-        parts.push(lines[i].trim());
-      }
-      if (parts.length) description = parts.join(' ');
-    }
-  }
-  const provenance = /^provenance:\s*(.+)$/m.exec(head)?.[1]?.trim().replace(/^["']|["']$/g, '');
-  const evidence: string[] = [];
-  const block = /^evidence:\s*\n((?:\s+-\s+.+\n?)+)/m.exec(head)?.[1] || '';
-  for (const line of block.split('\n')) {
-    const m = /^\s+-\s+(.+)$/.exec(line);
-    if (m) evidence.push(m[1].trim());
-  }
-  return { name, description, provenance, evidence };
-}
+type SkillEntry = { name: string; description: string; dir: string; nested?: string; provenance?: string; evidence?: string[]; source?: string };
 
 function scanSkills(): SkillEntry[] {
-  const root = path.join(process.cwd(), '.opencode', 'skills');
-  let entries: fs.Dirent[] = [];
-  try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { return []; }
-  const skills: SkillEntry[] = [];
-  const readOne = (dir: string, dirLabel: string, nested?: string): SkillEntry | null => {
-    try {
-      const body = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf-8');
-      const meta = parseFrontmatter(body);
-      return {
-        name: meta.name || path.basename(dir),
-        description: meta.description || '',
-        dir: dirLabel,
-        ...(nested ? { nested } : {}),
-        ...(meta.provenance ? { provenance: meta.provenance } : {}),
-        ...(meta.evidence && meta.evidence.length ? { evidence: meta.evidence } : {}),
-      };
-    } catch { return null; }
-  };
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-    const dir = path.join(root, entry.name);
-    const top = readOne(dir, entry.name);
-    if (top) { skills.push(top); continue; }
-    let subs: fs.Dirent[] = [];
-    try { subs = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
-    for (const sub of subs) {
-      if (!sub.isDirectory() || sub.name.startsWith('.')) continue;
-      const nested = readOne(path.join(dir, sub.name), `${entry.name}/${sub.name}`, sub.name);
-      if (nested) skills.push(nested);
-    }
-  }
-  return skills.sort((a, b) => a.name.localeCompare(b.name));
+  return scanArsenalSkills();
 }
 
 export async function GET(req: NextRequest) {
@@ -107,7 +51,7 @@ export async function POST(req: NextRequest) {
   };
   const problems = validateSkillDraft(draft);
   if (problems.length) return NextResponse.json({ ok: false, error: problems.join('; '), problems }, { status: 400, headers: NO_CACHE_HEADERS });
-  const root = path.join(process.cwd(), '.opencode', 'skills');
+  const root = skillWriteRoot();
   const dir = path.join(root, draft.name);
   if (!dir.startsWith(root + path.sep)) return NextResponse.json({ ok: false, error: 'invalid skill path' }, { status: 400, headers: NO_CACHE_HEADERS });
   if (fs.existsSync(dir) && body?.overwrite !== true) {

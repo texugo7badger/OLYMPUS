@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { findArsenalSkillDir } from '@/lib/arsenal-skills';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,10 +50,9 @@ export async function GET(req: NextRequest) {
     if (sub && !/^[a-z0-9-]+$/.test(sub)) {
       return NextResponse.json({ ok: false, error: 'Invalid ?sub=' }, { status: 400 });
     }
-    // Use process.cwd() instead of __dirname (ESM compatibility).
-    // process.cwd() returns the project root in both `next dev` and `next build`.
-    const root = process.cwd();
-    const skillDir = path.join(/*turbopackIgnore: true*/ root, '.opencode', 'skills', name);
+    // Search the active project, OLYMPUS root, and global user skills dir.
+    const found = findArsenalSkillDir(name);
+    const skillDir = found?.dir ?? path.join(process.cwd(), '.opencode', 'skills', name);
     const topSkillFile = path.join(skillDir, 'SKILL.md');
 
     // ── Case A: top-level SKILL.md exists, AND no ?sub= override. ──

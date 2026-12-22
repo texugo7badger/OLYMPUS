@@ -21,7 +21,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { findMcpRequirement, getMcpEnvVarKeys, findMcpServerRequirement } from './mcp-api-requirements';
-import { findOlympusRoot } from './opencode-spawn';
+import { effectiveMcpRoot } from './arsenal-roots';
 import {
   normalizeMcpEntry,
   toRuntimeConfig,
@@ -57,20 +57,7 @@ export const CURATED_MCP_SERVERS = [
  * build-time copy (or nothing) instead of the project.
  */
 function olympusRoot(): string {
-  const hasConfig = (dir: string) => {
-    try { return fs.existsSync(path.join(dir, 'opencode.json')); } catch { return false; }
-  };
-  const env = process.env.OLYMPUS_ROOT;
-  if (env && hasConfig(env)) return env;
-  try {
-    const found = findOlympusRoot();
-    if (hasConfig(found)) return found;
-  } catch { /* fall through */ }
-  try {
-    const rel = process.env.OLYMPUS_ROOT || process.cwd();
-    if (hasConfig(rel)) return rel;
-  } catch { /* fall through */ }
-  return process.cwd();
+  return effectiveMcpRoot();
 }
 
 export interface ListMcpServersOpts {

@@ -1,14 +1,14 @@
 {
-  "version": "0.2.7",
-  "tag": "v0.2.7",
+  "version": "0.2.8",
+  "tag": "v0.2.8",
   "date": "2026-12-21",
   "package": "ai.olympus.mobile",
-  "asset": "OLYMPUS-0.2.7-android.apk",
-  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.7/OLYMPUS-0.2.7-android.apk",
+  "asset": "OLYMPUS-0.2.8-android.apk",
+  "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.8/OLYMPUS-0.2.8-android.apk",
   "size": 57971,
-  "sha256": "06852618be85064e857642dedcb16c2c23c1188557df62c44d684d885f09351b",
+  "sha256": "977addf3cf2c81baec5e029e479c96a41f3f72a69248a51239147ba2f707bea6",
   "minSdk": 26,
   "targetSdk": 34,
   "signing": "APK Signature Scheme v2/v3",
-  "deviceTest": "APK 0.2.7 verified with apksigner/aapt2 (v2/v3, versionCode 207); orbital adaptive icon, theme-aware setup and HTTPS microphone permission. Physical pairing, voice and installation pending."
+  "deviceTest": "APK 0.2.8 verified with apksigner/aapt2 (v2/v3, versionCode 208); orbital adaptive icon, theme-aware setup and HTTPS microphone permission. Physical pairing, voice and installation pending."
 }

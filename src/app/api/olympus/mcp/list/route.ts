@@ -5,7 +5,7 @@
 import { NextResponse } from 'next/server';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { listMcpServers } from '@/lib/mcp-registry';
-import { findOlympusRoot } from '@/lib/opencode-spawn';
+import { effectiveMcpRoot } from '@/lib/arsenal-roots';
 import path from 'node:path';
 
 export const runtime = 'nodejs';
@@ -31,7 +31,7 @@ export async function GET() {
     // mystery again: which opencode.json was read, and how many entries it had.
     let source: { root: string; opencodeJson: string; runtimeEntries: number; catalogEntries: number } | null = null;
     try {
-      const root = findOlympusRoot();
+      const root = effectiveMcpRoot();
       source = {
         root,
         opencodeJson: path.join(root, 'opencode.json'),

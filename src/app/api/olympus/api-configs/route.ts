@@ -6,6 +6,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { MCP_API_REQUIREMENTS } from '@/lib/mcp-api-requirements';
+import { listMcpServers, setMcpEnabled } from '@/lib/mcp-registry';
 
 const CONFIGS_FILE = path.join(os.homedir(), '.olympus', 'api-configs.json');
 
@@ -268,5 +270,22 @@ export async function POST(req: NextRequest) {
   // Return the MERGED count (from all sources) so the UI's
   // status bar updates correctly even if some keys come from .env.
   const allConfigs = loadConfigs();
-  return NextResponse.json({ success: true, count: Object.keys(allConfigs).length });
+
+  // Dynamic auto-equip: once every env var for a shipped MCP is present,
+  // flip its runtime entry on (effective global config in the packaged app).
+  const autoEnabled: string[] = [];
+  try {
+    const known = new Set(listMcpServers().servers.map((s) => s.name));
+    for (const req of MCP_API_REQUIREMENTS) {
+      const ready = req.envVars.every((ev) => typeof allConfigs[ev.key] === 'string' && allConfigs[ev.key].trim().length > 0);
+      if (!ready) continue;
+      for (const name of req.names) {
+        if (!known.has(name)) continue;
+        const res = setMcpEnabled(name, true);
+        if (res.ok) autoEnabled.push(name);
+      }
+    }
+  } catch { /* auto-equip is additive; saving the key still succeeds */ }
+
+  return NextResponse.json({ success: true, count: Object.keys(allConfigs).length, mcpEnabled: [...new Set(autoEnabled)] });
 }

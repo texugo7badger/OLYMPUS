@@ -28,7 +28,7 @@ import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
 import { listMcpServers, type McpRegistryEntry } from '@/lib/mcp-registry';
 import { probeMcpBatch, readConfiguredMcpKeys, type McpProbeResult } from '@/lib/mcp-probe';
 import { checkMcpDependency } from '@/lib/mcp-deps';
-import { findOlympusRoot } from '@/lib/opencode-spawn';
+import { effectiveMcpRoot } from '@/lib/arsenal-roots';
 import { listQuarantine, recordFailure, recordSuccess, type QuarantineEntry } from '@/lib/mcp-quarantine';
 
 export const runtime = 'nodejs';
@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
 
   const registry = listMcpServers();
   const keys = readConfiguredMcpKeys();
-  const root = (() => { try { return findOlympusRoot(); } catch { return process.cwd(); } })();
+  const root = (() => { try { return effectiveMcpRoot(); } catch { return process.cwd(); } })();
 
   const disabled = registry.servers.filter((s) => !s.enabled).map((s) => ({
     name: s.name,
