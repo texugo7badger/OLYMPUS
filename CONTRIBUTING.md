@@ -13,7 +13,7 @@ OLYMPUS is AGPL-3.0-or-later. Contributions are welcome under the [CLA](CLA.md).
 
 - `dev` is the integration branch. All development and testing happens on `dev` (or short-lived branches cut from `dev`).
 - `main` is release-only. Changes reach `main` through a pull request from `dev` after CI is green; direct pushes are blocked by the `Protect Main` ruleset.
-- `main` requires the `core`, `f0` and `privacy` checks, a pull request, resolved review threads, and forbids force pushes and deletion. `dev` forbids force pushes and deletion, and CI runs on every push to `dev`.
+- `main` requires the `core`, `f0` and `privacy` checks, a pull request, resolved review threads, and forbids force pushes and deletion. `dev` forbids force pushes and deletion, and CI runs on every push to `dev`. The scheduled badge refresh commits to `dev`, so it follows the same path to `main`.
 - Never commit secrets, private vault data, host paths or real prompts. Report security issues privately per [SECURITY.md](SECURITY.md).
 
 ## Local setup
