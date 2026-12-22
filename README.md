@@ -16,7 +16,7 @@
 
 <sub>OLYMPUS v0.2.9 · README.md</sub>
 
-> **v0.2.9 — One-shot Cloudflare model pin and stale OpenCode server-lock recovery**
+> **v0.2.9 — Global recovery, memory safety and phase routing**
 >
 > [Open the living guide →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD is canonical and every number carries a tag. The guide holds the measured le
 
 ## Latest
 
-**v0.2.9 — One-shot Cloudflare model pin and stale OpenCode server-lock recovery**
+**v0.2.9 — Global recovery, memory safety and phase routing**
 
 **Modes:** ECO (default) · BALANCED · BURN. BURN is explicit, session-scoped, guarded by `olympus.json` and never bypasses the spend caps. Clean install ships 0 MCP and 0 skills; tools are lazy opt-in from the Market.
 
@@ -86,7 +86,7 @@ Full history: [CHANGELOG.md](CHANGELOG.md). The mission carries the measured det
 
 ## Testing & evidence
 
-**275 PASS / 0 FAIL / 0 declared skip across 275 suites**
+**277 PASS / 0 FAIL / 0 declared skip across 277 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

@@ -1,14 +1,14 @@
 {
-  "version": "0.2.8",
-  "tag": "v0.2.8",
+  "version": "0.2.9",
+  "tag": "v0.2.9",
   "stable": true,
   "tests": {
-    "pass": 275,
+    "pass": 277,
     "fail": 0,
     "skip": 0,
-    "suites": 275
+    "suites": 277
   },
-  "releasedAt": "2026-12-22T01:43:04.631Z",
-  "commit": "ab821f52",
-  "note": "Arsenal visibility in the packaged app: skills are scanned from the active project, OLYMPUS root and ~/.config/opencode/skills (symlinks followed, deduped); MCP screens use the effective writable opencode.json (global user config in the AppImage). Status-bar API Keys dialog restored; saving a complete key set auto-enables Brave/GitHub/Figma/Grafana while keyless servers stay disabled. Battery 275/275, hygiene 13/13; Mission community talents sharing is the next roadmap step."
+  "releasedAt": "2026-12-22T06:35:25.178Z",
+  "commit": "2b7a0193",
+  "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
 }
