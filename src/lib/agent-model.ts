@@ -387,7 +387,7 @@ export async function resolveGuardedModelRoute(
   const byPhase = process.env.OLYMPUS_PHASE_ROUTING === '1' && opts.phase && model.startsWith('opencode-go/');
   // An unknown GO allowance is not entitlement evidence for any other provider.
   // The independent subscription/Workers gate below must succeed in its own right.
-  const goUnavailable = /^judgment-blocked:unknown:go:|^no-eligible-lane:lane-health:quota/.test(decision?.reason ?? '');
+  const goUnavailable = /^judgment-blocked:|^no-eligible-lane:lane-health:quota/.test(decision?.reason ?? '');
   if (decision && fallbackEnabled && !hardBlock && byPhase && (!decision.blocked || quotaBlocked || goUnavailable)) {
     const phase = opts.phase!;
     if (phase !== 'write' && isLaneAvailable(ASTRA, undefined, now)) {

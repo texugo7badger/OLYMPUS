@@ -61,6 +61,8 @@ if (!fs.existsSync(STANDALONE)) {
 const results = [
   sync(path.join(ROOT, '.next', 'static'), path.join(STANDALONE, '.next', 'static'), '.next/static'),
   sync(path.join(ROOT, 'public'), path.join(STANDALONE, 'public'), 'public'),
+  // Runtime data read by provider-registry.ts (entitlements / judgment gates).
+  sync(path.join(ROOT, 'prices'), path.join(STANDALONE, 'prices'), 'prices'),
 ];
 // v0.1.61 — the opt-in MCP kit ships inside the standalone tree: the guide
 // server + lib + guide data + skill source. The clean install still declares

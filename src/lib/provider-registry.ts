@@ -173,8 +173,15 @@ function normalizeProvider(value: unknown): ProviderEntry | null {
 }
 
 export function defaultRegistryPath(): string {
-  return process.env.OLYMPUS_REGISTRY_PATH
-    || path.join(process.env.OLYMPUS_ROOT || process.cwd(), 'prices', 'providers.json');
+  if (process.env.OLYMPUS_REGISTRY_PATH) return process.env.OLYMPUS_REGISTRY_PATH;
+  const fromRoot = path.join(process.env.OLYMPUS_ROOT || process.cwd(), 'prices', 'providers.json');
+  const fromCwd = path.join(process.cwd(), 'prices', 'providers.json');
+  // Packaged Electron sets OLYMPUS_ROOT to the mount root while the Next
+  // server runs in resources/next-standalone. Find the registry in either.
+  for (const candidate of [fromRoot, fromCwd]) {
+    try { if (fs.existsSync(candidate)) return candidate; } catch { /* try next */ }
+  }
+  return fromRoot;
 }
 
 /** Parse + verify a registry payload. Malformed or tampered data throws. */

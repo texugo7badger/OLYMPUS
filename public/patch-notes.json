@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T06:22:09.437Z",
+  "updatedAt": "2026-12-22T06:52:10.809Z",
   "current": "0.2.9",
   "opencode": {
     "package": "@opencode/cli",
@@ -20,6 +20,7 @@
         "Global runs campaigns in sequence, binds OpenCode v2 sessions to the selected project, skips automatic previews and refuses automatic replay of an interrupted turn. Low RAM or swap delays new work.",
         "Optional phase routing prefers GPT-6.3 Astra for planning and review, and DeepSeek V4.1 Flash 1214 for implementation. A short subscription probe confirms access only at that moment; it does not measure remaining quota. Provider limits are respected without PAYG or BURN.",
         "OLYMPUS-private instinct and skill telemetry no longer enters provider request options, removing the unsupported-parameter rejection seen on GPT-6.3 Astra requests; local short-circuit logs and system-prompt hints remain.",
+        "The packaged runtime carries prices/providers.json and resolves it from the Next server directory when needed, so review and planning turns use the same entitlement gates as source runs.",
         "OpenCode recovers malformed/dead-owner locks safely, keeps live owners, and stores server password files with owner-only permissions. Strict project cwd prevents a missing project from silently receiving a prompt in the workspace lane.",
         "Close duplicate OLYMPUS windows after updating; one instance owns port 3737 and the shared OpenCode server."
       ]
