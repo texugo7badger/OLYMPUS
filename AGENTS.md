@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.6 — Apollo Global project execution, Companion recovery and the original theme-aware crossed orbits.**
+> **v0.2.7 — automatic provider ladder (ChatGPT → Cloudflare Workers AI), precise quota diagnostics and clear Global history.**
 
 ## The pantheon
 
