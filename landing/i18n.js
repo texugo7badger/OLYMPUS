@@ -1,3 +1,4 @@
+/* v0.2.12 — compact Apollo Global, live ECO/MODERATE/BURN switcher and packaged runtime roots */
 /* OLYMPUS landing i18n — v0.2.2 (Landing v5). Nine languages, no dependency, no tracking. */
 (function () {
   'use strict';

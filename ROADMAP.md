@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0 · v0.2.11 makes routing permission-first (ECO/MODERATE/BURN, explicit Astra approval, Free eligibility gates) and focuses Mission on eight public views. Upcoming entries are planning targets.
+> Mission through v0.3.0 · v0.2.12 compacts Apollo Global with a visible ECO/MODERATE/BURN switcher, resolves runtime data roots in the packaged app and shuts the DEV loop down promptly. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 
@@ -72,7 +72,7 @@ the post-v0.1.0 community work.
 | v0.2.9 | S3 | Global recovery and phase routing | SOURCE · Cloudflare one-shot pin, dead-owner lock recovery, serial Global campaigns, RAM and swap admission, optional Astra planning and review | E2/E3/E4 | built |
 | v0.2.10 | S3 | Apollo Global, Model Pulse and packaged walker | SOURCE · serial Global execution, browser GPT quota provenance, bundled walker, live operational controls | E2/E3/E4 | measured |
 | v0.2.11 | S3 | Permission-first routing and Mission focus | SOURCE · ECO/MODERATE/BURN presets, Astra permission, Free eligibility gates, simplified Mission and live version | E1/E2/E3/E4 | built |
-| v0.2.12 | S3 | Long-running campaigns | SEED · Resume and interruption tests | E2/E3/E4 | planned |
+| v0.2.12 | S3 | Compact Apollo Global, routing switcher and packaged runtime roots | SOURCE · compact Global console with ECO/MODERATE/BURN, graceful DEV shutdown, weekly GPT window, standalone data roots | E2/E3/E4 | measured |
 | v0.2.13 | S3 | Desktop and mobile baseline | SEED · Measure CPU, memory and latency | E2/E3/E4 | planned |
 | v0.2.14 | S3 | Apollo Voice | SEED · PT-BR and English latency baseline | E2/E3/E4 | planned |
 | v0.2.20 | S3 | Consent-based updates | SEED · Android and PWA rollout rehearsal | E2/E3/E4 | planned |

@@ -22,6 +22,8 @@ export interface GlobalV0211Strings {
   resumeDescription: string;
   decisionDismissed: string;
   atlasActionFailed: string;
+  youLabel: string;
+  historyLabel: string;
 }
 
 export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
@@ -40,6 +42,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: 'Auto-resume is on; the warden recovers the next park.',
     decisionDismissed: 'Decision dismissed',
     atlasActionFailed: 'Atlas action failed',
+    youLabel: 'you',
+    historyLabel: 'History',
   },
   'pt-BR': {
     noSpeech: 'Não entendi o áudio',
@@ -56,6 +60,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: 'Retomada automática ligada; o warden recupera o próximo park.',
     decisionDismissed: 'Decisão dispensada',
     atlasActionFailed: 'Ação do Atlas falhou',
+    youLabel: 'você',
+    historyLabel: 'Histórico',
   },
   es: {
     noSpeech: 'No se reconoció voz',
@@ -72,6 +78,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: 'La reanudación automática está activa; el warden recupera el próximo park.',
     decisionDismissed: 'Decisión descartada',
     atlasActionFailed: 'Falló la acción de Atlas',
+    youLabel: 'tú',
+    historyLabel: 'Historial',
   },
   fr: {
     noSpeech: 'Aucune parole reconnue',
@@ -88,6 +96,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: 'La reprise automatique est active ; le warden récupère le prochain park.',
     decisionDismissed: 'Décision écartée',
     atlasActionFailed: 'Échec de l’action Atlas',
+    youLabel: 'vous',
+    historyLabel: 'Historique',
   },
   de: {
     noSpeech: 'Keine Sprache erkannt',
@@ -104,6 +114,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: 'Die automatische Fortsetzung ist aktiv; der Warden übernimmt den nächsten Park.',
     decisionDismissed: 'Entscheidung verworfen',
     atlasActionFailed: 'Atlas-Aktion fehlgeschlagen',
+    youLabel: 'du',
+    historyLabel: 'Verlauf',
   },
   ja: {
     noSpeech: '音声を認識できませんでした',
@@ -120,6 +132,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: '自動再開が有効です。warden が次の park を回復します。',
     decisionDismissed: '決定を破棄しました',
     atlasActionFailed: 'Atlas の操作に失敗しました',
+    youLabel: 'あなた',
+    historyLabel: '履歴',
   },
   zh: {
     noSpeech: '未识别到语音',
@@ -136,6 +150,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: '自动恢复已开启；warden 会恢复下一个 park。',
     decisionDismissed: '已忽略决定',
     atlasActionFailed: 'Atlas 操作失败',
+    youLabel: '你',
+    historyLabel: '历史',
   },
   ar: {
     noSpeech: 'لم يتم التعرف على الكلام',
@@ -152,6 +168,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: 'الاستئناف التلقائي مفعّل؛ يستعيد warden الحجز التالي.',
     decisionDismissed: 'تم تجاهل القرار',
     atlasActionFailed: 'فشل إجراء Atlas',
+    youLabel: 'أنت',
+    historyLabel: 'السجل',
   },
   ko: {
     noSpeech: '음성을 인식하지 못했습니다',
@@ -168,6 +186,8 @@ export const GLOBAL_V0211: Record<GlobalLang, GlobalV0211Strings> = {
     resumeDescription: '자동 재개가 켜져 있습니다. warden이 다음 park를 복구합니다.',
     decisionDismissed: '결정이 무시되었습니다',
     atlasActionFailed: 'Atlas 작업 실패',
+    youLabel: '나',
+    historyLabel: '기록',
   },
 };
 
@@ -218,6 +238,16 @@ export interface GlobalV0211ExtraStrings {
   contextLimits: string;
   contextLimitsDesc: string;
   contextFootnote: string;
+  connectionLabel: string;
+  freeLabel: string;
+  freeOn: string;
+  freeOff: string;
+  freeEligible: string;
+  freeWaiting: string;
+  freeEnabledToast: string;
+  freeDisabledToast: string;
+  freeToggleFailed: string;
+  smartRouteLabel: string;
 }
 
 const EXTRA_EN: GlobalV0211ExtraStrings = {
@@ -263,6 +293,16 @@ const EXTRA_EN: GlobalV0211ExtraStrings = {
   contextLimits: 'Limits & quota panels',
   contextLimitsDesc: 'show or hide the limit cards on the Cost surface',
   contextFootnote: 'Hiding panels never disables spend caps, the neuron budget or PAYG blocks.',
+  connectionLabel: 'Connection',
+  freeLabel: 'Free',
+  freeOn: 'on',
+  freeOff: 'off',
+  freeEligible: 'eligible',
+  freeWaiting: 'waiting',
+  freeEnabledToast: 'Free routing enabled (opt-in)',
+  freeDisabledToast: 'Free routing disabled',
+  freeToggleFailed: 'Could not update Free routing',
+  smartRouteLabel: 'Smart route',
 };
 
 const EXTRA_PT: GlobalV0211ExtraStrings = {
@@ -308,6 +348,16 @@ const EXTRA_PT: GlobalV0211ExtraStrings = {
   contextLimits: 'Painéis de limites e cotas',
   contextLimitsDesc: 'mostra ou oculta os cartões de limites na tela de custo',
   contextFootnote: 'Ocultar painéis não desliga caps de gasto, orçamento de neurônios nem bloqueios de PAYG.',
+  connectionLabel: 'Conexão',
+  freeLabel: 'Free',
+  freeOn: 'ligado',
+  freeOff: 'desligado',
+  freeEligible: 'elegíveis',
+  freeWaiting: 'aguardando',
+  freeEnabledToast: 'Roteamento Free ativado (opt-in)',
+  freeDisabledToast: 'Roteamento Free desligado',
+  freeToggleFailed: 'Não foi possível atualizar o Free',
+  smartRouteLabel: 'Rota inteligente',
 };
 
 export function globalV0211Extra(language: string | null | undefined): GlobalV0211ExtraStrings {

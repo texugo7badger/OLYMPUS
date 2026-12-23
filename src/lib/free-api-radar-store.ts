@@ -6,9 +6,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { validateFreeRadar, type FreeRadarDocument } from './free-api-radar';
+import { resolveRuntimeRoot } from './runtime-root';
 
 export function freeRadarFile(root?: string): string {
-  const base = root || process.env.OLYMPUS_ROOT || process.cwd();
+  const base = resolveRuntimeRoot(path.join('prices', 'free-radar.json'), root);
   return path.join(base, 'prices', 'free-radar.json');
 }
 

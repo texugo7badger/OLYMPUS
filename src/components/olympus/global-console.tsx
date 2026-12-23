@@ -10,19 +10,28 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX } from 'lucide-react';
+import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX, Flame, Shield, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
 import { setUnattendedEnabled, unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
+import { notifyStrategyLive, subscribeStrategyLive } from '@/lib/strategy-live';
 import { Switch } from '@/components/ui/switch';
 import AnimatedMark from './animated-mark';
+import BurnConfirmDialog from './burn-confirm-dialog';
 import ModelPulse from './model-pulse';
 import GlobalParthenon from './global-parthenon';
 import OlympusDevPanel from './olympus-dev-panel';
 import { useLanguage } from '@/lib/i18n';
 import { globalV0211Strings } from '@/lib/i18n-global-v0211';
 import { speakAs, setVoiceEnabled, unlockVoice, voiceEnabled } from '@/lib/voice';
+
+type GlobalMode = 'eco' | 'moderate' | 'burn';
+const MODE_OPTIONS: Array<{ id: GlobalMode; label: string; icon: typeof Zap }> = [
+  { id: 'eco', label: 'ECO', icon: Zap },
+  { id: 'moderate', label: 'MODERATE', icon: Shield },
+  { id: 'burn', label: 'BURN', icon: Flame },
+];
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
 interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string; legacy?: boolean }
@@ -91,6 +100,10 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const [voiceOn, setVoiceOn] = useState(false);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
+  const [mode, setMode] = useState<GlobalMode>('eco');
+  const [modeGate, setModeGate] = useState<{ allowed: boolean; reason?: string | null } | null>(null);
+  const [modeBusy, setModeBusy] = useState<GlobalMode | null>(null);
+  const [burnOpen, setBurnOpen] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const lastSpokenRef = useRef('');
@@ -117,9 +130,59 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     finally { if (current === request.current) setLoading(false); }
   }, []);
 
+  const loadMode = useCallback(async () => {
+    try {
+      const r = await fetch('/api/olympus/strategy', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      const d = await r.json().catch(() => null);
+      if (d?.ok) {
+        const next: GlobalMode = d.mode === 'burn' ? 'burn' : d.mode === 'moderate' || d.mode === 'balanced' ? 'moderate' : 'eco';
+        setMode(next);
+        setModeGate(d.gate ? { allowed: Boolean(d.gate.allowed), reason: d.gate.reason ?? null } : null);
+      }
+    } catch { /* keep the current mode */ }
+  }, []);
+
+  const applyMode = useCallback(async (target: GlobalMode, burnConfirmed = false) => {
+    if (target === 'burn' && !burnConfirmed) { setBurnOpen(true); return; }
+    if (modeGate && !modeGate.allowed) {
+      toast.error(modeGate.reason || 'Execution is active — pause it to change ECO/MODERATE/BURN');
+      return;
+    }
+    setModeBusy(target);
+    try {
+      const r = await fetch('/api/olympus/strategy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: target, ...(target === 'burn' ? { burnConfirm: true } : {}) }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      const presetId = target === 'moderate' ? 'balanced' : target;
+      await fetch('/api/olympus/presets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set-active', id: presetId }),
+      }).catch(() => null);
+      setMode(target);
+      notifyStrategyLive({ strategy: d.strategy, revision: d.revision });
+      toast.success(`${pt ? 'Modo de roteamento' : 'Routing mode'}: ${target === 'moderate' ? 'MODERATE' : target.toUpperCase()}`);
+      void loadMode();
+    } catch (e: any) {
+      toast.error(e?.message || 'Could not change routing mode');
+    } finally { setModeBusy(null); }
+  }, [modeGate, loadMode, pt]);
+
   useEffect(() => {
     setVoiceOn(voiceEnabled());
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    void loadMode();
+    const iv = setInterval(() => { if (!document.hidden) void loadMode(); }, 15_000);
+    const unsubscribe = subscribeStrategyLive(() => { void loadMode(); });
+    return () => { clearInterval(iv); unsubscribe(); };
+  }, [open, loadMode]);
 
   // v0.2.10 — Apollo Global speaks new answers/blockers; the transcript stays
   // the source of truth and speech is best-effort.
@@ -252,35 +315,93 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     } catch { /* ignore */ }
   };
 
+  const renderMessage = (m: GlobalMessage, i: number) => (
+    <div key={`${m.id || m.ts || 'm'}-${i}`} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
+      <div className={cn('max-w-[82%] rounded-lg border px-2.5 py-1.5 text-[10px] font-mono leading-relaxed whitespace-pre-wrap', m.role === 'user' ? 'border-olympus-gold/20 bg-olympus-gold/10 text-olympus-text' : 'border-olympus-cyan/15 bg-olympus-cyan/5 text-olympus-text')}>
+        <div className="mb-0.5 flex items-center gap-1.5 text-[8px] text-olympus-text-dim">
+          {m.role === 'apollo' && <Workflow size={9} className="text-olympus-gold" aria-hidden />}
+          {m.role === 'apollo' && !m.status && <span>Apollo</span>}
+          {m.role === 'user' && <span>{gt.youLabel}</span>}
+          {m.status && <span className={cn('font-semibold', m.status === 'blocked' || m.status === 'attention' ? 'text-olympus-gold' : 'text-olympus-cyan')} data-turn-status={m.status}>{m.status}</span>}
+        </div>
+        {m.status === 'blocked' && quotaBlockHint(m.text) && (
+          <div className="mb-1 text-[9px] text-olympus-gold" data-quota-hint>{quotaBlockHint(m.text)}</div>
+        )}
+        {m.status === 'queued' && m.id && <button type="button" className="mb-1 text-olympus-gold" onClick={() => void cancel(m.id!)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
+        <div className="[overflow-wrap:anywhere]">
+          {m.role === 'user' && m.text.length > 1800 ? <details><summary>{m.text.slice(0, 150)}… ({m.text.length})</summary>{m.text}</details> : m.text}
+        </div>
+        {m.role === 'user' && <button type="button" className="mt-1.5 text-olympus-gold disabled:opacity-40" disabled={busy || !!text} onClick={() => { setSelected([]); setText(m.text); }}>{pt ? 'Reutilizar como rascunho' : 'Reuse as draft'}</button>}
+        {m.role === 'apollo' && !m.status && !m.id && (
+          <div className="mt-1 text-[8px] text-olympus-text-dim" data-turn-legacy>history · old queue removed</div>
+        )}
+        {Array.isArray(m.queued) && m.queued.length > 0 && m.status && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {m.queued.map((s) => <span key={s} className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] text-olympus-gold">queued · {s}</span>)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   if (!open) return null;
   const body = (
     <>
-        <header className="flex shrink-0 items-center gap-3 border-b border-olympus-gold/15 bg-olympus-card/40 px-4 py-3">
-          <div className="relative flex h-9 w-9 items-center justify-center">
-            <span className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-olympus-gold/30" style={{ animation: 'olympus-plasma 24s linear infinite' }} />
-            <AnimatedMark size={26} />
+        <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-olympus-gold/15 bg-olympus-card/30 px-3 py-2" data-tip="One global lane · opens projects and orchestrates across them">
+          <div className="flex items-center gap-2">
+            <AnimatedMark size={20} />
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-olympus-gold"><Workflow size={12} /> Apollo Global</div>
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[12px] font-mono font-semibold uppercase tracking-[0.16em] text-olympus-gold"><Workflow size={12} /> Apollo Global</div>
-            <div className="text-[9px] font-mono text-olympus-text-dim">One global lane · opens projects and orchestrates across them</div>
-          </div>
-          <button
-            type="button"
-            onClick={() => { const next = !voiceOn; setVoiceOn(next); setVoiceEnabled(next); unlockVoice(); }}
-            aria-pressed={voiceOn}
-            data-global-voice
-            data-tip={voiceOn ? 'Apollo Global voice on' : 'Apollo Global voice off'}
-            className={cn('ml-auto flex items-center gap-1 rounded-lg border px-2 py-1 text-[8px] font-mono transition-colors', voiceOn ? 'border-olympus-cyan/40 bg-olympus-cyan/10 text-olympus-cyan' : 'border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold')}
+          <div
+            className="flex items-center gap-0.5 rounded-lg border border-olympus-gold/15 bg-olympus-bg/60 p-0.5"
+            data-global-mode
+            data-global-mode-current={mode}
+            data-tip={modeGate && !modeGate.allowed ? modeGate.reason ?? undefined : undefined}
           >
-            {voiceOn ? <Volume2 size={10} /> : <VolumeX size={10} />}
-            {pt ? 'voz' : 'voice'}
-          </button>
-          <label className="flex items-center gap-1.5 rounded-lg border border-olympus-purple/25 bg-olympus-purple/5 px-2 py-1 text-[8px] font-mono text-olympus-purple" data-tip="Global unattended: applies across all projects (no per-project global)">
-            unattended
-            <Switch checked={unattended} onCheckedChange={(v) => { setUnattended(v); setUnattendedEnabled(v); }} aria-label="Global unattended" />
-          </label>
-          <button type="button" onClick={clear} aria-label="Clear global conversation" data-tip="Clear global conversation" className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={12} /></button>
-          {!embedded && <button type="button" onClick={() => setOpen(false)} aria-label="Close Apollo Global" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><X size={14} /></button>}
+            {MODE_OPTIONS.map(({ id, label, icon: Icon }) => {
+              const active = mode === id;
+              const busy = modeBusy === id;
+              const locked = Boolean(modeGate && !modeGate.allowed);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-global-mode-option={id}
+                  aria-pressed={active}
+                  disabled={modeBusy !== null || locked}
+                  onClick={() => { if (id === 'burn') setBurnOpen(true); else void applyMode(id); }}
+                  data-tip={locked ? (modeGate?.reason ?? 'Execution active') : label}
+                  className={cn(
+                    'flex h-6 items-center gap-1 rounded-md px-1.5 text-[8px] font-mono transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    active ? 'bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30' : 'text-olympus-text-dim hover:text-olympus-text',
+                  )}
+                >
+                  {busy ? <Loader2 size={9} className="animate-spin" /> : <Icon size={9} />}
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => { const next = !voiceOn; setVoiceOn(next); setVoiceEnabled(next); unlockVoice(); }}
+              aria-pressed={voiceOn}
+              aria-label={voiceOn ? 'Apollo Global voice on' : 'Apollo Global voice off'}
+              data-global-voice
+              data-tip={voiceOn ? 'Apollo Global voice on' : 'Apollo Global voice off'}
+              className={cn('flex h-6 items-center gap-1 rounded-md border px-1.5 text-[8px] font-mono transition-colors', voiceOn ? 'border-olympus-cyan/40 bg-olympus-cyan/10 text-olympus-cyan' : 'border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold')}
+            >
+              {voiceOn ? <Volume2 size={10} /> : <VolumeX size={10} />}
+              {pt ? 'voz' : 'voice'}
+            </button>
+            <label className="flex h-6 items-center gap-1.5 rounded-md border border-olympus-purple/25 bg-olympus-purple/5 px-1.5 text-[8px] font-mono text-olympus-purple" data-tip="Global unattended: applies across all projects (no per-project global)">
+              unattended
+              <Switch checked={unattended} onCheckedChange={(v) => { setUnattended(v); setUnattendedEnabled(v); }} aria-label="Global unattended" />
+            </label>
+            <button type="button" onClick={clear} aria-label="Clear global conversation" data-tip="Clear global conversation" className="rounded p-1 text-olympus-text-dim hover:text-olympus-red"><Trash2 size={12} /></button>
+            {!embedded && <button type="button" onClick={() => setOpen(false)} aria-label="Close Apollo Global" className="rounded p-1 text-olympus-text-dim hover:text-olympus-gold"><X size={14} /></button>}
+          </div>
         </header>
 
         <ModelPulse project={activeSlug} />
@@ -298,36 +419,39 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
 
         <OlympusDevPanel active={open} />
 
-        <div className="shrink-0 border-b border-olympus-gold/10 px-4 py-2.5">
-          <div className="mb-1.5 flex items-center gap-2 text-[8px] font-mono uppercase tracking-wide text-olympus-text-dim">
-            <span>Projects ({projects.length})</span>
-            <span className="text-olympus-text-dim/70">· select targets or let Apollo decide from your message</span>
-            {selected.length > 0 && (
-              <button type="button" onClick={() => setSelected([])} className="ml-auto text-[8px] font-mono text-olympus-gold hover:underline">clear selection ({selected.length})</button>
+        <div className="shrink-0 border-b border-olympus-gold/10 px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-[8px] font-mono text-olympus-text-dim" data-global-execution>
+            <span>Projects · {projects.length}</span>
+            {liveProjects.length > 0 && (
+              <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-olympus-cyan ring-1 ring-olympus-cyan/25">
+                {liveProjects.length} running · {liveProjects.map((p) => p.slug).join(', ')}
+              </span>
             )}
-            <button type="button" onClick={() => void load()} className="ml-auto text-[8px] font-mono text-olympus-text-dim hover:text-olympus-gold" aria-label="Refresh projects">refresh</button>
-          </div>
-          {loading && projects.length === 0 && <div className="text-[9px] font-mono text-olympus-text-dim">reading projects…</div>}
-          {!loading && projects.length === 0 && <div className="text-[9px] font-mono text-olympus-text-dim">No projects yet — create or import a project, then ask Apollo Global to orchestrate.</div>}
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[8px] font-mono text-olympus-text-dim" data-global-execution>
-            <span className={cn('rounded px-1.5 py-0.5 ring-1', liveProjects.length ? 'bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/30' : 'bg-olympus-gold/5 text-olympus-text-dim ring-olympus-gold/15')}>
-              {liveProjects.length ? `${liveProjects.length} running · ${liveProjects.map(p => p.slug).join(', ')}` : (pt ? 'nenhum projeto em running' : 'no project running')}
-            </span>
             {queuedTurns > 0 && <span className="text-olympus-gold">{queuedTurns} {pt ? 'na fila' : 'queued'}</span>}
-            {selected.length > 1 && <span className="text-olympus-gold">{selected.map((s, i) => `${i + 1}. ${s}`).join(' → ')}</span>}
+            {selected.length > 1 && <span className="truncate text-olympus-gold">{selected.map((s, i) => `${i + 1}. ${s}`).join(' → ')}</span>}
+            {selected.length > 0 && (
+              <button type="button" onClick={() => setSelected([])} className="text-olympus-gold hover:underline">
+                {pt ? 'limpar' : 'clear'} ({selected.length})
+              </button>
+            )}
+            <button type="button" onClick={() => void load()} className="ml-auto rounded px-1 py-0.5 hover:text-olympus-gold" aria-label="Refresh projects">refresh</button>
           </div>
-          <div className="flex flex-wrap gap-1.5" data-global-projects>
+          {loading && projects.length === 0 && <div className="mt-1 text-[9px] font-mono text-olympus-text-dim">reading projects…</div>}
+          {!loading && projects.length === 0 && <div className="mt-1 text-[9px] font-mono text-olympus-text-dim">No projects yet — create or import a project, then ask Apollo Global to orchestrate.</div>}
+          <div className="mt-1 flex flex-wrap gap-1" data-global-projects>
             {projects.map((p) => {
               const on = selected.includes(p.slug);
               const isActive = p.slug === activeSlug;
               const order = selected.indexOf(p.slug);
+              const status = p.brief?.status;
+              const dot = status === 'running' ? 'bg-olympus-cyan' : status === 'parked' ? 'bg-olympus-gold' : status === 'done' ? 'bg-olympus-green' : 'bg-olympus-text-dim/40';
               return (
-                <div key={p.slug} className={cn('flex items-center gap-1 rounded-lg border px-1.5 py-1 text-[9px] font-mono transition-colors', on ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold' : isActive ? 'border-olympus-cyan/40 bg-olympus-cyan/5 text-olympus-cyan' : 'border-olympus-gold/15 text-olympus-text-dim')}>
+                <div key={p.slug} className={cn('flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[8px] font-mono transition-colors', on ? 'border-olympus-gold/60 bg-olympus-gold/10 text-olympus-gold' : isActive ? 'border-olympus-cyan/40 bg-olympus-cyan/5 text-olympus-cyan' : 'border-olympus-gold/15 text-olympus-text-dim')}>
                   <button type="button" onClick={() => toggleProject(p.slug)} data-global-project={p.slug} aria-pressed={on} className="flex items-center gap-1.5">
                     <span className={cn('flex h-3 w-3 items-center justify-center rounded border', on ? 'border-olympus-gold bg-olympus-gold/20' : 'border-olympus-gold/25')}>{on && <Check size={8} />}</span>
                     {on && selected.length > 1 && <span className="text-[7px] opacity-80">{order + 1}</span>}
-                    <span className="max-w-[120px] truncate">{p.name || p.slug}</span>
-                    {p.brief?.status && <span className="text-[7px] uppercase opacity-70">{p.brief.status}</span>}
+                    <span className={cn('h-1.5 w-1.5 rounded-full', dot)} data-tip={status || 'idle'} aria-hidden />
+                    <span className="max-w-[110px] truncate">{p.name || p.slug}</span>
                     {p.brief && p.brief.total ? <span className="text-[7px] opacity-60">{p.brief.completed}/{p.brief.total}</span> : null}
                   </button>
                   <button type="button" onClick={() => void openProject(p.slug)} aria-label={`Open ${p.slug}`} data-tip={isActive ? 'Active project' : `Open ${p.slug} as the active project`} className="rounded p-0.5 hover:text-olympus-gold"><FolderOpen size={10} /></button>
@@ -337,62 +461,53 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           </div>
         </div>
 
-        <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3 custom-scroll">
+        <div ref={listRef} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-2 custom-scroll">
           {messages.length === 0 && (
             <div className="mx-auto max-w-md py-6 text-center text-[10px] font-mono leading-relaxed text-olympus-text-dim">
               Send one intent. Apollo Global decides which project(s) to open, queues the work across them and reports back here.
               Try: “fix the failing tests in <span className="text-olympus-gold">project-a</span> and update docs in <span className="text-olympus-gold">project-b</span>”.
             </div>
           )}
-          {messages.map((m, i) => (
-            <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-              <div className={cn('max-w-[85%] rounded-xl border px-3 py-2 text-[10px] font-mono leading-relaxed whitespace-pre-wrap', m.role === 'user' ? 'border-olympus-gold/25 bg-olympus-gold/10 text-olympus-text' : 'border-olympus-cyan/20 bg-olympus-cyan/5 text-olympus-text')}>
-                {m.role === 'apollo' && <div className="mb-1 flex items-center gap-1 text-[8px] uppercase tracking-wide text-olympus-gold"><Workflow size={9} /> Apollo Global</div>}
-                {m.status && <div className="mb-1 text-olympus-gold" data-turn-status={m.status}>{m.status}</div>}
-                {m.status === 'blocked' && quotaBlockHint(m.text) && (
-                  <div className="mb-1 text-[9px] text-olympus-gold" data-quota-hint>{quotaBlockHint(m.text)}</div>
-                )}
-                {m.status === 'queued' && m.id && <button type="button" className="text-olympus-gold" onClick={() => void cancel(m.id!)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
-                <div className="[overflow-wrap:anywhere]">
-                  {m.role === 'user' && m.text.length > 1800 ? <details><summary>{m.text.slice(0, 150)}… ({m.text.length})</summary>{m.text}</details> : m.text}
-                </div>
-                {m.role === 'user' && <button type="button" className="mt-2 text-olympus-gold disabled:opacity-40" disabled={busy || !!text} onClick={() => { setSelected([]); setText(m.text); }}>{pt ? 'Reutilizar como rascunho' : 'Reuse as draft'}</button>}
-                {m.role === 'apollo' && !m.status && !m.id && (
-                  <div className="mt-1.5 text-[8px] text-olympus-text-dim" data-turn-legacy>history · old queue removed</div>
-                )}
-                {Array.isArray(m.queued) && m.queued.length > 0 && m.status && (
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {m.queued.map((s) => <span key={s} className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[8px] text-olympus-gold">queued · {s}</span>)}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
+          {messages.length > 3 && (
+            <details className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-1.5 text-[9px] font-mono text-olympus-text-dim">
+              <summary className="cursor-pointer select-none hover:text-olympus-gold">
+                {`${gt.historyLabel} · ${messages.length - 3}`}
+              </summary>
+              <div className="mt-1.5 space-y-1.5">{messages.slice(0, -3).map(renderMessage)}</div>
+            </details>
+          )}
+          {messages.slice(-3).map((m, i) => renderMessage(m, i))}
         </div>
 
-        <footer className="shrink-0 border-t border-olympus-gold/15 bg-olympus-card/30 px-4 py-3">
-          <div className="flex items-end gap-2">
+        <footer className="shrink-0 border-t border-olympus-gold/15 bg-olympus-card/30 px-3 py-2">
+          <div className="flex items-end gap-1.5">
             <textarea
               ref={composerRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
-              rows={2}
+              rows={1}
               placeholder="Tell Apollo Global what to orchestrate across projects…"
               aria-label="Message Apollo Global"
-              className="min-h-[44px] flex-1 resize-none rounded-lg border border-olympus-gold/20 bg-olympus-bg px-2.5 py-2 text-[10px] font-mono text-olympus-text outline-none placeholder:text-olympus-text-dim focus:border-olympus-gold/50"
+              className="min-h-[38px] flex-1 resize-none rounded-lg border border-olympus-gold/20 bg-olympus-bg px-2.5 py-1.5 text-[10px] font-mono text-olympus-text outline-none placeholder:text-olympus-text-dim focus:border-olympus-gold/50"
             />
             <button type="button" onClick={() => void toggleMic()} disabled={transcribing} aria-label={recording ? gt.stopRecording : gt.speakGlobal} data-tip={recording ? gt.stopTip : gt.voiceTip} data-global-mic
-              className={cn('flex h-10 w-10 items-center justify-center rounded-lg ring-1 transition-colors', recording ? 'bg-olympus-red/15 text-olympus-red ring-olympus-red/40' : 'bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 disabled:opacity-40')}>
+              className={cn('flex h-9 w-9 items-center justify-center rounded-lg ring-1 transition-colors', recording ? 'bg-olympus-red/15 text-olympus-red ring-olympus-red/40' : 'bg-olympus-cyan/10 text-olympus-cyan ring-olympus-cyan/25 hover:bg-olympus-cyan/20 disabled:opacity-40')}>
               {transcribing ? <Loader2 size={13} className="animate-spin" /> : <Mic size={13} />}
             </button>
             <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} data-global-send
-              className="flex h-10 items-center gap-1.5 rounded-lg bg-olympus-gold/15 px-3 text-[10px] font-mono text-olympus-gold ring-1 ring-olympus-gold/35 hover:bg-olympus-gold/25 disabled:opacity-40">
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-olympus-gold/15 px-2.5 text-[9px] font-mono text-olympus-gold ring-1 ring-olympus-gold/35 hover:bg-olympus-gold/25 disabled:opacity-40">
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send
             </button>
           </div>
-          <p className="mt-1.5 text-[10px] font-mono text-olympus-text-dim">Send starts Apollo. Select destinations for long messages or multiple projects. · {selected.join(', ') || activeSlug || '—'}</p>
+          <p className="mt-1 truncate text-[9px] font-mono text-olympus-text-dim">{selected.join(', ') || activeSlug || '—'}</p>
         </footer>
+        <BurnConfirmDialog
+          open={burnOpen}
+          busy={modeBusy === 'burn'}
+          onCancel={() => setBurnOpen(false)}
+          onConfirm={() => { setBurnOpen(false); void applyMode('burn', true); }}
+        />
     </>
   );
   if (embedded) {

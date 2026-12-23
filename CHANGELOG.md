@@ -2,6 +2,16 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.12] — 2026-12-23
+
+- **Compact Apollo Global.** The Global console is minimal by default: one status row for Astra/Sol/executor, collapsible Atlas and DEV panels, compact project chips, only the three newest messages visible (older history collapsed), and a tighter header/composer. The chat history stays intact and expands on demand.
+- **ECO / MODERATE / BURN in Global.** A visible routing-mode switcher reads the live strategy, applies the mode with the same pause gate as Settings, persists the matching preset, and opens the explicit BURN confirmation dialog. Changes propagate to every open surface.
+- **Smart GPT + Free connection.** The compact connection row in Apollo Global shows GPT (Astra/Sol and 5h/month quota) next to Free (active/off, eligible/total and the real blocking reason) with a one-click Free toggle. The smart route uses Free for eligible writes, Sol 6.2 as the write fallback and for planning/review, and Astra only with explicit estimated permission; Free never plans, reviews or judges and stays fail-closed on consent, canary, quota and training policy.
+- **Packaged runtime data roots.** Free-lane data, free-radar prices, community radar and the weekly BenchLM/Community evidence now resolve from the standalone directory when `OLYMPUS_ROOT` points at the AppImage mount root. Packaged MODERATE presets therefore select Astra 6.3 for planning/review and Sol 6.2 for writing. `resolveRuntimeRoot()` now fails closed with a typed error when no candidate carries the marker (an explicit root is authoritative), and callers degrade safely instead of reading an invalid root.
+- **Talent wiring.** Curated talent presets now resolve only live demigods, existing skills and enabled MCPs (no archived agents or disabled MCPs); the deterministic hierarchy benchmark goes from 1/8 to 8/8 wired with zero LLM calls.
+- **DEV workflow and quota fixes.** Disabling or signalling the background DEV loop aborts an in-flight `tsc` validation and exits promptly (with a bounded `SIGKILL` escalation in the API). The ChatGPT usage parser accepts the newer "Weekly limit" label as the second quota window and ignores plan-price lines such as `R$99.90 / month` when locating that window.
+- **Release surfaces.** Version, changelog, guide data, READMEs, manifests, screenshots manifest, APK and AppImage refreshed for v0.2.12.
+
 ## [v0.2.11] — 2026-12-22
 
 - **Permission-first routing.** ECO, MODERATE and BURN are driven by weekly BenchLM.ai and Mission Community evidence. ECO prefers Sol 6.2 plus eligible Free endpoints; MODERATE uses Astra 6.3 / Sol 6.2 by limits; BURN is explicit and session-scoped. Astra always requires an explicit, expiring permission with a spend estimate, and no automatic PAYG is ever selected.

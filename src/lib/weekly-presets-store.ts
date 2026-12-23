@@ -22,6 +22,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { readFreeLanes } from './free-lanes-store';
 import { readFreeRadar } from './free-api-radar-store';
+import { resolveRuntimeRoot } from './runtime-root';
 import {
   buildWeeklyPresets,
   isoWeekKey,
@@ -36,7 +37,7 @@ function homeBase(home?: string): string {
   return home || process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 }
 function rootBase(root?: string): string {
-  return root || process.env.OLYMPUS_ROOT || process.cwd();
+  return resolveRuntimeRoot(path.join('docs', 'guide.html'), root);
 }
 export function weeklyPresetsCacheFile(home?: string): string {
   return path.join(homeBase(home), 'weekly-presets.json');
