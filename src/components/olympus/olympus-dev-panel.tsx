@@ -101,7 +101,7 @@ export default function OlympusDevPanel({ active = true }: Props) {
   const language = useLanguage();
   const pt = language === 'pt-BR';
   const [data, setData] = useState<DevPayload | null>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [reviewed, setReviewed] = useState(false);
   const [cadenceDraft, setCadenceDraft] = useState<Cadence | null>(null);

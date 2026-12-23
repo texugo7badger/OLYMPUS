@@ -68,7 +68,7 @@ export default function GlobalParthenon({
   const [warden, setWarden] = useState<Warden | null>(null);
   const [decision, setDecision] = useState<Decision>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -172,41 +172,37 @@ export default function GlobalParthenon({
   const targetLane = lanes.find((l) => l.slug === targetSlug) ?? null;
 
   return (
-    <section className="shrink-0 border-b border-olympus-gold/10 px-4 py-2" aria-label={pt ? 'Partenon global' : 'Global Parthenon'} data-global-parthenon>
-      <div className="relative overflow-hidden rounded-xl border border-olympus-gold/20 bg-olympus-bg">
-        <img src="/diagrams/parthenon-nakkas.svg" alt="" aria-hidden className="nakkas-full pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" />
-        <img src="/diagrams/parthenon-nakkas-static.svg" alt="" aria-hidden className="nakkas-stable pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-olympus-bg via-olympus-bg/60 to-transparent" />
-        <div className="relative px-2.5 py-1.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Orbit size={11} className="text-olympus-gold" />
-            <span className="text-[8px] font-mono uppercase tracking-[0.22em] text-olympus-gold">{pt ? 'Parthenon global' : 'Global Parthenon'}</span>
-            <span className="rounded border border-olympus-cyan/30 bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip={`${pt ? 'Lane efetiva do Atlas' : 'Atlas effective lane'} · ${atlasSource}`}>{atlasModel ?? 'Atlas'}</span>
-            <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[7px] font-mono text-olympus-cyan">{runningCount} {pt ? 'rodando' : 'running'}</span>
-            <span className={cn('rounded px-1.5 py-0.5 text-[7px] font-mono', parkedCount > 0 ? 'bg-olympus-gold/15 text-olympus-gold' : 'bg-olympus-green/10 text-olympus-green')}>{parkedCount} {pt ? 'parados' : 'parked'}</span>
-            {queuedTurns > 0 && <span className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[7px] font-mono text-olympus-gold">{queuedTurns} {pt ? 'na fila' : 'queued'}</span>}
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              className="ml-auto rounded p-0.5 text-olympus-text-dim hover:text-olympus-gold"
-              aria-label={open ? gx.collapseParthenon : gx.expandParthenon}
-            >
-              {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-            </button>
-          </div>
-          <p className="mt-0.5 truncate text-[8px] font-mono text-olympus-text-dim" data-tip={warden?.lastAction ? `warden: ${warden.lastAction.action} · ${warden.lastAction.slug} · ${warden.lastAction.detail}` : undefined}>
+    <section className="shrink-0 border-b border-olympus-gold/10 px-3 py-1.5" aria-label={pt ? 'Atlas global' : 'Global Atlas'} data-global-parthenon>
+      <div className="rounded-lg border border-olympus-gold/15 bg-olympus-bg px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Orbit size={11} className="text-olympus-gold" />
+          <span className="text-[8px] font-mono text-olympus-gold">Atlas</span>
+          <span className="rounded border border-olympus-cyan/30 bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip={`${pt ? 'Lane efetiva do Atlas' : 'Atlas effective lane'} · ${atlasSource}`}>{atlasModel ?? 'Atlas'}</span>
+          <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[7px] font-mono text-olympus-cyan">{runningCount} {pt ? 'rodando' : 'running'}</span>
+          <span className={cn('rounded px-1.5 py-0.5 text-[7px] font-mono', parkedCount > 0 ? 'bg-olympus-gold/15 text-olympus-gold' : 'bg-olympus-green/10 text-olympus-green')}>{parkedCount} {pt ? 'parados' : 'parked'}</span>
+          {queuedTurns > 0 && <span className="rounded bg-olympus-gold/10 px-1.5 py-0.5 text-[7px] font-mono text-olympus-gold">{queuedTurns} {pt ? 'na fila' : 'queued'}</span>}
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-[8px] font-mono text-olympus-text-dim hover:text-olympus-gold"
+            aria-label={open ? gx.collapseParthenon : gx.expandParthenon}
+          >
+            {open ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+            {open ? (pt ? 'menos' : 'less') : (pt ? 'detalhes' : 'details')}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <>
+          <p className="mt-1 truncate text-[8px] font-mono text-olympus-text-dim" data-tip={warden?.lastAction ? `warden: ${warden.lastAction.action} · ${warden.lastAction.slug} · ${warden.lastAction.detail}` : undefined}>
             {formatGlobal(gx.projectSummary, {
               projects: lanes.length,
               opted: optedInCount,
               last: warden?.lastAction ? formatGlobal(gx.lastAction, { action: warden.lastAction.action, slug: warden.lastAction.slug }) : gx.atlasWatching,
             })}
           </p>
-        </div>
-      </div>
-
-      {open && (
-        <>
           {decision && (
             <div role="alert" className="mt-1.5 rounded-lg border border-olympus-red/40 bg-olympus-red/10 p-2" data-global-parthenon-decision>
               <div className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide text-olympus-red">
@@ -329,15 +325,6 @@ export default function GlobalParthenon({
         </>
       )}
 
-      <style>{`
-        .nakkas-stable { display: none; }
-        [data-motion="stable"] .nakkas-full { display: none; }
-        [data-motion="stable"] .nakkas-stable { display: block; }
-        @media (prefers-reduced-motion: reduce) {
-          .nakkas-full { display: none; }
-          .nakkas-stable { display: block; }
-        }
-      `}</style>
     </section>
   );
 }
