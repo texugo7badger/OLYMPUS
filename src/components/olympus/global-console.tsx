@@ -10,7 +10,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX, Flame, Shield, Zap } from 'lucide-react';
+import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX, Flame, Shield, Zap, Boxes } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
@@ -21,6 +21,7 @@ import AnimatedMark from './animated-mark';
 import BurnConfirmDialog from './burn-confirm-dialog';
 import ModelPulse from './model-pulse';
 import GlobalParthenon from './global-parthenon';
+import ModelBuildDialog from './model-build-dialog';
 import OlympusDevPanel from './olympus-dev-panel';
 import { useLanguage } from '@/lib/i18n';
 import { globalV0211Strings } from '@/lib/i18n-global-v0211';
@@ -39,9 +40,9 @@ interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; ta
 function quotaBlockHint(text: string): string | null {
   if (!/quota-exhausted|Model routing parked/i.test(text)) return null;
   if (/usage-window-monthly-exhausted|monthly quota exhausted/i.test(text)) {
-    return 'OpenCode Go monthly quota exhausted. Auto-routing tries ChatGPT and Cloudflare Workers AI; if none is available the turn parks without PAYG/BURN.';
+    return 'OpenCode Go monthly quota exhausted. Auto-routing tries ChatGPT, Free/DeepSeek and owner-approved Workers PAYG; BURN is never automatic.';
   }
-  return 'Turn blocked by the quota gate. Auto-routing tried the verified alternatives; no PAYG/BURN was used.';
+  return 'Turn blocked by the quota gate. Auto-routing tried the verified alternatives and owner-approved fallbacks.';
 }
 
 export function GlobalPinnedButton() {
@@ -102,6 +103,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const [transcribing, setTranscribing] = useState(false);
   const [mode, setMode] = useState<GlobalMode>('eco');
   const [modeGate, setModeGate] = useState<{ allowed: boolean; reason?: string | null } | null>(null);
+  const [buildOpen, setBuildOpen] = useState(false);
   const [modeBusy, setModeBusy] = useState<GlobalMode | null>(null);
   const [burnOpen, setBurnOpen] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -385,6 +387,16 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
+              onClick={() => setBuildOpen(true)}
+              data-model-build-button
+              data-tip={pt ? 'Ver build de modelos desta sessão' : 'Open this session model build'}
+              aria-label={pt ? 'Ver build de modelos' : 'Open model build'}
+              className="flex h-6 items-center gap-1 rounded-md border border-olympus-gold/25 px-1.5 text-[8px] font-mono text-olympus-gold transition-colors hover:bg-olympus-gold/10"
+            >
+              <Boxes size={10} /> build
+            </button>
+            <button
+              type="button"
               onClick={() => { const next = !voiceOn; setVoiceOn(next); setVoiceEnabled(next); unlockVoice(); }}
               aria-pressed={voiceOn}
               aria-label={voiceOn ? 'Apollo Global voice on' : 'Apollo Global voice off'}
@@ -404,20 +416,11 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           </div>
         </header>
 
-        <ModelPulse project={activeSlug} />
+        <div className="flex min-h-0 flex-1 overflow-hidden" data-global-layout>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <ModelPulse project={activeSlug} />
 
-        <GlobalParthenon
-          projects={projects}
-          activeSlug={activeSlug}
-          selected={selected}
-          queuedTurns={queuedTurns}
-          active={open}
-          onChat={() => { composerRef.current?.focus(); composerRef.current?.scrollIntoView({ block: 'nearest' }); }}
-          onOpenProject={(slug) => void openProject(slug)}
-          onChanged={() => void load()}
-        />
-
-        <OlympusDevPanel active={open} />
+            <OlympusDevPanel active={open} />
 
         <div className="shrink-0 border-b border-olympus-gold/10 px-3 py-1.5">
           <div className="flex flex-wrap items-center gap-1.5 text-[8px] font-mono text-olympus-text-dim" data-global-execution>
@@ -502,12 +505,26 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           </div>
           <p className="mt-1 truncate text-[9px] font-mono text-olympus-text-dim">{selected.join(', ') || activeSlug || '—'}</p>
         </footer>
+          </div>
+          <GlobalParthenon
+            rail
+            projects={projects}
+            activeSlug={activeSlug}
+            selected={selected}
+            queuedTurns={queuedTurns}
+            active={open}
+            onChat={() => { composerRef.current?.focus(); composerRef.current?.scrollIntoView({ block: 'nearest' }); }}
+            onOpenProject={(slug) => void openProject(slug)}
+            onChanged={() => void load()}
+          />
+        </div>
         <BurnConfirmDialog
           open={burnOpen}
           busy={modeBusy === 'burn'}
           onCancel={() => setBurnOpen(false)}
           onConfirm={() => { setBurnOpen(false); void applyMode('burn', true); }}
         />
+        <ModelBuildDialog open={buildOpen} onClose={() => setBuildOpen(false)} project={activeSlug} onChanged={() => void loadMode()} />
     </>
   );
   if (embedded) {

@@ -2,6 +2,13 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [hotfix] — 2026-12-23 (local AppImage; unreleased)
+
+- **ECO/MODERATE/BURN no AppImage:** when `opencode.json` lives on the read-only squashfs mount, the strategy route now persists the authoritative state without trying to rewrite the mount; mode switches no longer fail with 500.
+- **Free no Global:** owner override (`~/.olympus/free-lanes-owner-override.json`) unlocks connected free lanes with pending canary/estimated quota and injects OpenCode `opencode/deepseek-v4.1-flash-free` as the first write lane; default without the file stays fail-closed.
+- **Workers PAYG:** owner consent (`~/.olympus/cloudflare-payg-consent.json`) enables the Workers executor fallback for blocked GO/ChatGPT turns; cost caps still apply and BURN remains explicit.
+- **Build box + Global Parthenon:** the status bar and Global header expose a dynamic model-build dialog (phase models, per-god build, active preset selector) and the Global Parthenon is now a collapsible right-side rail matching project terminals.
+
 ## [v0.2.12] — 2026-12-23
 
 - **Compact Apollo Global.** The Global console is minimal by default: one status row for Astra/Sol/executor, collapsible Atlas and DEV panels, compact project chips, only the three newest messages visible (older history collapsed), and a tighter header/composer. The chat history stays intact and expands on demand.

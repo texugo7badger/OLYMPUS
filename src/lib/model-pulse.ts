@@ -27,6 +27,7 @@ import { loadHopState } from './hop-runtime/hop-state';
 import { readHopOverrides } from './hop-runtime/hop-overrides';
 import { PROJECTS_DIR } from './project-context';
 import { resolveRuntimeRoot } from './runtime-root';
+import { cloudflarePaygApproved } from './owner-consents';
 
 export interface PhaseModelOptions {
   configured: string | null;
@@ -266,7 +267,8 @@ export async function buildModelPulse(opts: { project?: string | null; now?: num
   const astraPermitted = hasAstraPermission(now);
   const astraPermission = astraPermissionStatus(now);
   const solAvailable = astraState === 'available';
-  const executorAvailable = false;
+  const paygApproved = cloudflarePaygApproved(now);
+  const executorAvailable = paygApproved && cfAvailable;
   const phaseRoutingEnabled = process.env.OLYMPUS_PHASE_ROUTING !== '0';
 
   // Smart connection: GPT (subscription quota) for planning/review and as the
@@ -394,9 +396,11 @@ export async function buildModelPulse(opts: { project?: string | null; now?: num
     executor: {
       model: EXECUTOR,
       available: executorAvailable,
-      reason: cfAvailable
-        ? `${CLOUDFLARE_DISPATCH_BLOCK}; local estimate ${cfBudget.usedNeurons ?? 0}/${cfBudget.limitNeurons} neurons today`
-        : (cfProvider?.message || cfBudgetVerdict.reason || 'Cloudflare Workers AI unavailable'),
+      reason: executorAvailable
+        ? `explicit-payg-approved-cloudflare; local estimate ${cfBudget.usedNeurons ?? 0}/${cfBudget.limitNeurons} neurons today`
+        : cfAvailable
+          ? `${CLOUDFLARE_DISPATCH_BLOCK}; local estimate ${cfBudget.usedNeurons ?? 0}/${cfBudget.limitNeurons} neurons today`
+          : (cfProvider?.message || cfBudgetVerdict.reason || 'Cloudflare Workers AI unavailable'),
       budget: {
         state: cfBudgetVerdict.state,
         reason: cfBudgetVerdict.reason,

@@ -240,31 +240,41 @@ export async function POST(req: NextRequest) {
       );
     }
     // strategy is validated above (regex), so shell injection is not possible.
-    let stdout: string;
+    let stdout = '';
     let deferred = false;
-    try {
-      stdout = execSync(`node "${applyScript}" --strategy ${strategy}`, {
-        cwd: root,
-        encoding: 'utf-8',
-        timeout: 30000,
-        stdio: ['pipe', 'pipe', 'pipe'],
-      });
-      // #STRATEGY-RESPECT: the warm serve KEEPS its boot config until it
-      // dies — a switch must KILL it (our child or the guarded adopted
-      // pid), or every session keeps riding the previous strategy's lanes
-      // (the 'marked free but kept riding GO' specimen). #176: when a turn
-      // is streaming the kill is DEFERRED until idle — the live turn is
-      // never cut; the next prompt cold-starts on the fresh config.
-      deferred = killWarmServerForStrategy().deferred;
-    } catch (err: any) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: `apply-strategy.js failed: ${err.stderr || err.stdout || err.message}`,
-          strategy,
-        },
-        { status: 500 },
-      );
+    // Packaged AppImage: the bundled opencode.json lives on a read-only
+    // squashfs mount. Persist the authoritative strategy state (and let the
+    // weekly-preset router honor it) instead of failing on an unwritable
+    // template; dev/source checkouts still rewrite opencode.json as before.
+    let rootWritable = true;
+    try { fs.accessSync(path.join(root, 'opencode.json'), fs.constants.W_OK); } catch { rootWritable = false; }
+    if (rootWritable) {
+      try {
+        stdout = execSync(`node "${applyScript}" --strategy ${strategy}`, {
+          cwd: root,
+          encoding: 'utf-8',
+          timeout: 30000,
+          stdio: ['pipe', 'pipe', 'pipe'],
+        });
+        // #STRATEGY-RESPECT: the warm serve KEEPS its boot config until it
+        // dies — a switch must KILL it (our child or the guarded adopted
+        // pid), or every session keeps riding the previous strategy's lanes
+        // (the 'marked free but kept riding GO' specimen). #176: when a turn
+        // is streaming the kill is DEFERRED until idle — the live turn is
+        // never cut; the next prompt cold-starts on the fresh config.
+        deferred = killWarmServerForStrategy().deferred;
+      } catch (err: any) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: `apply-strategy.js failed: ${err.stderr || err.stdout || err.message}`,
+            strategy,
+          },
+          { status: 500 },
+        );
+      }
+    } else {
+      stdout = `[strategy] read-only runtime root (${root}); persisted strategy state without rewriting opencode.json`;
     }
 
     fs.mkdirSync(path.dirname(providersPath), { recursive: true });

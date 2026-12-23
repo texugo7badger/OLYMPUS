@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/**
+ * v0.2.13 — owner-authorized execution fixes:
+ *   - read-only AppImage strategy switch persists state without rewriting mount;
+ *   - Workers AI PAYG works only with explicit owner consent;
+ *   - connected free lanes + OpenCode DeepSeek free become eligible only with
+ *     the explicit local owner override; default remains fail-closed.
+ *
+ * Run: npx tsx scripts/v0213-owner-fixes.test.mjs
+ * License: AGPL-3.0-or-later (original OLYMPUS code).
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+let failures = 0;
+function check(name, ok, detail = '') {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ` — ${detail}`}`);
+  if (!ok) failures += 1;
+}
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-owner-fixes-'));
+const home = path.join(tmp, 'home');
+fs.mkdirSync(home, { recursive: true });
+const now = Date.parse('2026-12-23T19:20:00Z');
+const prev = { ...process.env };
+try {
+  process.env.OLYMPUS_HOME = home;
+  process.env.HOME = tmp;
+  process.env.OPENCODE_AUTH_CONTENT = JSON.stringify({ opencode: { key: 'test-opencode-key' } });
+  process.env.OPENCODE_DATA_DIR = path.join(tmp, 'no-db');
+  delete process.env.OLYMPUS_CLOUDFLARE_PAYG;
+  delete process.env.OLYMPUS_FREE_OWNER_OVERRIDE;
+  delete process.env.GROQ_API_KEY;
+
+  const consents = await import('../src/lib/owner-consents.ts');
+  const freeStore = await import('../src/lib/free-routing-store.ts');
+  const { resolveGuardedModelRoute } = await import('../src/lib/agent-model.ts');
+  const { EXECUTOR } = await import('../src/lib/phase-routing.ts');
+  const controls = await import('../src/lib/strategy-controls.ts');
+
+  const beforeFree = freeStore.resolveFreeRouting({ root: ROOT, home, now, phase: 'write', mode: 'eco', dataClass: 'internal' });
+  check('O1: default without override stays fail-closed (0 free eligible, no DeepSeek free)',
+    beforeFree.selection.usable.length === 0 && !beforeFree.candidates.some((c) => c.model === 'opencode/deepseek-v4.1-flash-free'),
+    JSON.stringify({ usable: beforeFree.selection.usable.length, total: beforeFree.candidates.length }));
+
+  const baseRoute = await resolveGuardedModelRoute('apollo', 'opencode-go/deepseek-v4.1-flash', {
+    now, home, phase: 'plan', strategy: 'go-eco',
+    goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
+    chatgptQuota: { state: 'unknown', reason: 'test', checkedAt: new Date(now).toISOString() },
+  });
+  check('O2: without consent, exhausted GO + unknown ChatGPT does not fall back to Workers',
+    Boolean(baseRoute?.blocked) || baseRoute?.chosen !== EXECUTOR, JSON.stringify({ chosen: baseRoute?.chosen, reason: baseRoute?.reason }));
+
+  fs.writeFileSync(path.join(home, 'cloudflare-payg-consent.json'), JSON.stringify({
+    schema: consents.CLOUDFLARE_PAYG_CONSENT_SCHEMA, granted: true, grantedAt: new Date(now).toISOString(), scope: 'cloudflare-workers-ai-payg', approvedBy: 'owner',
+  }));
+  fs.writeFileSync(path.join(home, 'free-lanes-owner-override.json'), JSON.stringify({
+    schema: consents.FREE_LANES_OWNER_OVERRIDE_SCHEMA, granted: true, grantedAt: new Date(now).toISOString(), allowPendingCanary: true, allowUnknownQuota: true, allowUnknownTraining: true, approvedBy: 'owner',
+  }));
+  check('O3: explicit consent files are read as granted',
+    consents.cloudflarePaygApproved(now, home) === true && consents.readFreeLanesOwnerOverride(now, home).granted === true);
+
+  controls.setFreeMode(true, home, now);
+  const afterFree = freeStore.resolveFreeRouting({ root: ROOT, home, now, phase: 'write', mode: 'eco', dataClass: 'internal' });
+  check('O4: owner override makes connected free lanes eligible and selects OpenCode DeepSeek free',
+    afterFree.selection.usable.length > 0 && afterFree.selection.chosen?.candidate.model === 'opencode/deepseek-v4.1-flash-free',
+    JSON.stringify({ usable: afterFree.selection.usable.length, chosen: afterFree.selection.chosen?.candidate.model }));
+
+  const writeRoute = await resolveGuardedModelRoute('apollo', 'opencode-go/deepseek-v4.1-flash', {
+    now, home, phase: 'write', strategy: 'go-eco', dataClass: 'internal',
+    goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
+    chatgptQuota: { state: 'unknown', reason: 'test', checkedAt: new Date(now).toISOString() },
+  });
+  check('O5: write route uses free DeepSeek instead of parking',
+    writeRoute?.chosen === 'opencode/deepseek-v4.1-flash-free' && !writeRoute?.blocked,
+    JSON.stringify({ chosen: writeRoute?.chosen, reason: writeRoute?.reason }));
+
+  const planRoute = await resolveGuardedModelRoute('apollo', 'opencode-go/deepseek-v4.1-flash', {
+    now, home, phase: 'plan', strategy: 'go-eco',
+    goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
+    chatgptQuota: { state: 'unknown', reason: 'test', checkedAt: new Date(now).toISOString() },
+  });
+  check('O6: plan route falls back to owner-approved Workers PAYG when ChatGPT is unavailable',
+    planRoute?.chosen === EXECUTOR && !planRoute?.blocked
+    && (planRoute?.prechecks || []).includes('cloudflare-payg'),
+    JSON.stringify({ chosen: planRoute?.chosen, reason: planRoute?.reason, prechecks: planRoute?.prechecks }));
+
+  const strategySrc = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/strategy/route.ts'), 'utf-8');
+  check('O7: strategy route skips apply-strategy on a read-only AppImage root but persists state',
+    /rootWritable/.test(strategySrc) && /read-only runtime root/.test(strategySrc) && /writeStrategyState\(/.test(strategySrc),
+    'read-only branch missing');
+
+  const buildUi = fs.readFileSync(path.join(ROOT, 'src/components/olympus/model-build-dialog.tsx'), 'utf-8');
+  const parthenon = fs.readFileSync(path.join(ROOT, 'src/components/olympus/global-parthenon.tsx'), 'utf-8');
+  check('O8: model-build box + collapsible Global Parthenon rail are wired',
+    /data-model-build-dialog/.test(buildUi) && /set-active/.test(buildUi) && /rail\?: boolean/.test(parthenon) && /data-global-parthenon-collapsed/.test(parthenon) && /data-global-layout/.test(fs.readFileSync(path.join(ROOT, 'src/components/olympus/global-console.tsx'), 'utf-8')),
+    'UI wiring missing');
+} finally {
+  for (const key of Object.keys(process.env)) if (!(key in prev)) delete process.env[key];
+  for (const [key, value] of Object.entries(prev)) if (value !== undefined) process.env[key] = value;
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+console.log(failures === 0 ? '\nv0.2.13 owner fixes: all checks passed' : `\nv0.2.13 owner fixes: ${failures} failure(s)`);
+process.exit(failures === 0 ? 0 : 1);
