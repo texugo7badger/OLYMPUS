@@ -179,7 +179,9 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   useEffect(() => {
     if (!open) return;
     void loadMode();
-    return subscribeStrategyLive(() => { void loadMode(); });
+    const iv = setInterval(() => { if (!document.hidden) void loadMode(); }, 15_000);
+    const unsubscribe = subscribeStrategyLive(() => { void loadMode(); });
+    return () => { clearInterval(iv); unsubscribe(); };
   }, [open, loadMode]);
 
   // v0.2.10 — Apollo Global speaks new answers/blockers; the transcript stays
