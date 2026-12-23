@@ -10,7 +10,7 @@
  */
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Boxes, Loader2, RefreshCw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -28,6 +28,8 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,10 +56,12 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
     if (!open) return;
     void load();
     const iv = setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, 15_000);
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => { clearInterval(iv); window.removeEventListener('keydown', onKey); };
-  }, [open, load, onClose]);
+    // onClose is intentionally read through a ref: parent arrow callbacks
+    // change identity every render and must never restart the fetch loop.
+  }, [open, load]);
 
   const setActivePreset = async (id: string) => {
     setSaving(true);

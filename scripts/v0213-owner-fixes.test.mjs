@@ -97,6 +97,9 @@ try {
   check('O8: model-build box + collapsible Global Parthenon rail are wired',
     /data-model-build-dialog/.test(buildUi) && /set-active/.test(buildUi) && /rail\?: boolean/.test(parthenon) && /data-global-parthenon-collapsed/.test(parthenon) && /data-global-layout/.test(fs.readFileSync(path.join(ROOT, 'src/components/olympus/global-console.tsx'), 'utf-8')),
     'UI wiring missing');
+  check('O9: model-build fetch effect does not depend on the unstable onClose prop (no render/fetch loop)',
+    /onCloseRef\.current = onClose/.test(buildUi) && /\}, \[open, load\]\);/.test(buildUi) && !/\}, \[open, load, onClose\]\);/.test(buildUi),
+    'unstable onClose dependency would restart load every render');
 } finally {
   for (const key of Object.keys(process.env)) if (!(key in prev)) delete process.env[key];
   for (const [key, value] of Object.entries(prev)) if (value !== undefined) process.env[key] = value;
