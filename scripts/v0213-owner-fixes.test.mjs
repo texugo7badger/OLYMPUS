@@ -87,6 +87,22 @@ try {
     && (planRoute?.prechecks || []).includes('cloudflare-payg'),
     JSON.stringify({ chosen: planRoute?.chosen, reason: planRoute?.reason, prechecks: planRoute?.prechecks }));
 
+  const browserUsage = await import('../src/lib/chatgpt-browser-usage.ts');
+  browserUsage.writeChatGptBrowserUsage({ h5RemainingPct: 98, monthlyRemainingPct: 5, plan: 'Plus' }, now - 120_000);
+  const { readChatGptQuotaAssessment } = await import('../src/lib/chatgpt-quota.ts');
+  const fresh = await readChatGptQuotaAssessment(async () => ({ ok: false, status: 401, json: async () => ({}) }), now);
+  check('O10: a 2-minute-old browser anchor is fresh evidence now (checkedAt = probe time, not anchor time)',
+    fresh.state === 'available' && fresh.checkedAt === new Date(now).toISOString(),
+    JSON.stringify(fresh));
+  const solPlan = await resolveGuardedModelRoute('apollo', 'opencode-go/deepseek-v4.1-flash', {
+    now, home, phase: 'plan', strategy: 'go-eco',
+    fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }),
+    goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
+  });
+  check('O11: ECO planning chooses SOL 6.2 (not Workers) when the browser anchor is fresh',
+    solPlan?.chosen === 'openai/gpt-6.2-sol' && !solPlan?.blocked,
+    JSON.stringify({ chosen: solPlan?.chosen, reason: solPlan?.reason }));
+
   const strategySrc = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/strategy/route.ts'), 'utf-8');
   check('O7: strategy route skips apply-strategy on a read-only AppImage root but persists state',
     /rootWritable/.test(strategySrc) && /read-only runtime root/.test(strategySrc) && /writeStrategyState\(/.test(strategySrc),

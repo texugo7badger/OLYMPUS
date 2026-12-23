@@ -48,7 +48,10 @@ export async function readChatGptQuotaAssessment(fetchImpl: typeof fetch = fetch
   const browserFallback = (apiReason: string, apiCheckedAt: string | null): ChatGptQuotaAssessment => {
     const browser = assessChatGptBrowserUsage(readChatGptBrowserUsage(), now);
     if (browser.state !== 'unknown') {
-      return { state: browser.state, reason: `${browser.reason} (api: ${apiReason})`, checkedAt: browser.checkedAt };
+      // The browser anchor is valid for 10 minutes, but the router's quota
+      // evidence window is 30s. This assessment was read NOW from a fresh
+      // anchor, so checkedAt is the probe instant (not the anchor timestamp).
+      return { state: browser.state, reason: `${browser.reason} (api: ${apiReason})`, checkedAt };
     }
     return { state: 'unknown', reason: apiReason, checkedAt: apiCheckedAt };
   };
