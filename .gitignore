@@ -354,3 +354,6 @@ dist-site/
 !scripts/v0209-recovery.test.mjs
 !scripts/v099-preview-mobile.test.mjs
 !scripts/visible-thinking.test.mjs
+!scripts/v0212-smart-connection.test.mjs
+!scripts/v0212-talent-wiring.test.mjs
+!scripts/v0212-runtime-root.test.mjs

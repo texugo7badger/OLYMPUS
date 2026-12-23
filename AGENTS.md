@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.11 — Permission-first routing, live ECO/MODERATE/BURN and a focused Mission.**
+> **v0.2.12 — Compact Apollo Global with live routing modes, standalone data roots and a faster DEV loop.**
 
 ## The pantheon
 

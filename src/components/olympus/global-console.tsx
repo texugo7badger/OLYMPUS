@@ -321,7 +321,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
         <div className="mb-0.5 flex items-center gap-1.5 text-[8px] text-olympus-text-dim">
           {m.role === 'apollo' && <Workflow size={9} className="text-olympus-gold" aria-hidden />}
           {m.role === 'apollo' && !m.status && <span>Apollo</span>}
-          {m.role === 'user' && <span>{pt ? 'você' : 'you'}</span>}
+          {m.role === 'user' && <span>{gt.youLabel}</span>}
           {m.status && <span className={cn('font-semibold', m.status === 'blocked' || m.status === 'attention' ? 'text-olympus-gold' : 'text-olympus-cyan')} data-turn-status={m.status}>{m.status}</span>}
         </div>
         {m.status === 'blocked' && quotaBlockHint(m.text) && (
@@ -347,7 +347,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   if (!open) return null;
   const body = (
     <>
-        <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-olympus-gold/15 bg-olympus-card/30 px-3 py-2" title="One global lane · opens projects and orchestrates across them">
+        <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-olympus-gold/15 bg-olympus-card/30 px-3 py-2" data-tip="One global lane · opens projects and orchestrates across them">
           <div className="flex items-center gap-2">
             <AnimatedMark size={20} />
             <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-olympus-gold"><Workflow size={12} /> Apollo Global</div>
@@ -356,7 +356,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             className="flex items-center gap-0.5 rounded-lg border border-olympus-gold/15 bg-olympus-bg/60 p-0.5"
             data-global-mode
             data-global-mode-current={mode}
-            title={modeGate && !modeGate.allowed ? modeGate.reason ?? undefined : undefined}
+            data-tip={modeGate && !modeGate.allowed ? modeGate.reason ?? undefined : undefined}
           >
             {MODE_OPTIONS.map(({ id, label, icon: Icon }) => {
               const active = mode === id;
@@ -370,7 +370,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
                   aria-pressed={active}
                   disabled={modeBusy !== null || locked}
                   onClick={() => { if (id === 'burn') setBurnOpen(true); else void applyMode(id); }}
-                  title={locked ? (modeGate?.reason ?? 'Execution active') : label}
+                  data-tip={locked ? (modeGate?.reason ?? 'Execution active') : label}
                   className={cn(
                     'flex h-6 items-center gap-1 rounded-md px-1.5 text-[8px] font-mono transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                     active ? 'bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30' : 'text-olympus-text-dim hover:text-olympus-text',
@@ -450,7 +450,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
                   <button type="button" onClick={() => toggleProject(p.slug)} data-global-project={p.slug} aria-pressed={on} className="flex items-center gap-1.5">
                     <span className={cn('flex h-3 w-3 items-center justify-center rounded border', on ? 'border-olympus-gold bg-olympus-gold/20' : 'border-olympus-gold/25')}>{on && <Check size={8} />}</span>
                     {on && selected.length > 1 && <span className="text-[7px] opacity-80">{order + 1}</span>}
-                    <span className={cn('h-1.5 w-1.5 rounded-full', dot)} title={status || 'idle'} aria-hidden />
+                    <span className={cn('h-1.5 w-1.5 rounded-full', dot)} data-tip={status || 'idle'} aria-hidden />
                     <span className="max-w-[110px] truncate">{p.name || p.slug}</span>
                     {p.brief && p.brief.total ? <span className="text-[7px] opacity-60">{p.brief.completed}/{p.brief.total}</span> : null}
                   </button>
@@ -471,7 +471,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           {messages.length > 3 && (
             <details className="rounded-lg border border-olympus-gold/10 bg-olympus-bg/40 px-2.5 py-1.5 text-[9px] font-mono text-olympus-text-dim">
               <summary className="cursor-pointer select-none hover:text-olympus-gold">
-                {pt ? `Histórico · ${messages.length - 3} mensagens` : `History · ${messages.length - 3} messages`}
+                {`${gt.historyLabel} · ${messages.length - 3}`}
               </summary>
               <div className="mt-1.5 space-y-1.5">{messages.slice(0, -3).map(renderMessage)}</div>
             </details>

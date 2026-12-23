@@ -419,10 +419,15 @@ export async function resolveGuardedModelRoute(
       }
       return false;
     };
-    const preset = readWeeklyPresets({ now, root: opts.root, home: opts.home }).presets[mode];
-    const phaseModel = { plan: preset.planningModel, write: preset.writeModel, review: preset.reviewModel, judge: preset.judgeModel }[phase];
-    for (const candidateModel of new Set([phaseModel, preset.fallbackModel])) {
-      if (await tryChatGptLane(candidateModel)) break;
+    try {
+      const preset = readWeeklyPresets({ now, root: opts.root, home: opts.home }).presets[mode];
+      const phaseModel = { plan: preset.planningModel, write: preset.writeModel, review: preset.reviewModel, judge: preset.judgeModel }[phase];
+      for (const candidateModel of new Set([phaseModel, preset.fallbackModel])) {
+        if (await tryChatGptLane(candidateModel)) break;
+      }
+    } catch {
+      // Missing runtime evidence fails closed: keep the existing decision
+      // instead of routing on a preset whose source could not be resolved.
     }
   } else if (decision && fallbackEnabled && !hardBlock && !freeApplied && quotaBlocked && model.startsWith('opencode-go/')) {
     const phase = opts.phase ?? 'write';

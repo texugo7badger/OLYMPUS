@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-22T19:32:29.912Z",
-  "current": "0.2.11",
+  "updatedAt": "2026-12-23T00:23:49.914470Z",
+  "current": "0.2.12",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.7",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI and plugin are updated together only after the isolated conformance gate approves the exact version; 2.6.7 passed the gate on 2026-12-22 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.12",
+      "date": "2026-12-23",
+      "title": "Compact Apollo Global, live ECO/MODERATE/BURN switcher and packaged runtime roots",
+      "highlights": [
+        "Apollo Global is compact by default: a single GPT + Free connection row, collapsible Atlas and DEV panels, compact project chips, only the latest messages visible and a tighter header/composer.",
+        "The smart connection shows real GPT quota and Free eligibility with a one-click Free toggle: Free handles eligible writes, Sol 6.2 is the fallback and planning/review lane, and Astra still requires explicit estimated permission. Free never plans/reviews/judges and fails closed on canary, consent, quota or training policy.",
+        "ECO, MODERATE and BURN are selectable directly in the Global header with the live strategy, the same pause gate as Settings, preset persistence and the explicit BURN confirmation dialog.",
+        "Packaged runtime data roots now resolve from the standalone tree, so Free Lanes, radar data and weekly BenchLM/Community evidence work in the AppImage (MODERATE selects Astra 6.3 for planning/review and Sol 6.2 for writing).",
+        "The background DEV loop aborts an in-flight tsc validation and exits promptly on disable or SIGTERM; the ChatGPT usage parser accepts the newer Weekly limit label as the second quota window."
+      ]
+    },
     {
       "version": "0.2.11",
       "date": "2026-12-22",

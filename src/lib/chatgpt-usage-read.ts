@@ -16,7 +16,9 @@ export interface ChatGptUsageReading {
 const H5 = /(?:5\s*[-\s]?\s*(?:h|horas?|hours?)|janela\s+de\s+5|5-hour|rolling\s+5)/i;
 // ChatGPT's usage page now labels the second window "Weekly limit" in some
 // accounts (formerly monthly). Both names feed the same second-window slot.
-const MONTHLY = /(?:mensal|monthly|m[eê]s|month|semanal|weekly|semana|week)/i;
+// Prefer explicit limit labels: a plan price line such as "R$99.90 / month"
+// must never be mistaken for the second usage window.
+const MONTHLY = /(?:weekly|monthly|semanal|mensal)(?:\s+limit)?|(?:week|month|semana|m[eê]s)\s+limit/i;
 
 function clampPct(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)));

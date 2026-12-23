@@ -12,10 +12,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Cpu, ShieldCheck, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cpu, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { toast } from 'sonner';
 import { useLanguage } from '@/lib/i18n';
 import { globalV0211Extra } from '@/lib/i18n-global-v0211';
 import { useDocVisible } from '@/lib/use-doc-visible';
+import { notifyStrategyLive } from '@/lib/strategy-live';
 import { cn } from '@/lib/utils';
 
 interface GodModel {
@@ -72,6 +74,17 @@ interface Pulse {
     };
   };
   sol?: { model: string; available: boolean; reason: string };
+  free: {
+    active: boolean; freeMode: boolean; consentGranted: boolean; killSwitch: boolean;
+    reason: string; mode: 'eco' | 'moderate' | 'burn';
+    policy: { write: string; plan: string; review: string; judge: string; note: string };
+    eligible: number; total: number; chosen: { model: string; provider: string } | null;
+    topReason: string | null; blocked: Record<string, number>;
+  };
+  smart: {
+    mode: 'eco' | 'moderate' | 'burn'; writeRule: string; writeModel: string;
+    planModel: string; planFallback: string; gptReady: boolean; freeReady: boolean; summary: string;
+  };
   dispatched?: { project: string; hopId: string; god: string; model: string; at: string; status: string } | null;
   executor: {
     model: string; available: boolean; reason: string;
@@ -112,6 +125,7 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
   const visible = useDocVisible();
   const [pulse, setPulse] = useState<Pulse | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [freeBusy, setFreeBusy] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const load = useCallback(async () => {
@@ -143,6 +157,25 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
     finally { setBusy(null); }
   };
 
+  const toggleFree = async () => {
+    if (!pulse || freeBusy) return;
+    const enabled = !pulse.free.active;
+    setFreeBusy(true);
+    try {
+      const r = await fetch('/api/olympus/strategy-controls', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set-free', enabled }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      notifyStrategyLive({ free: enabled, revision: Date.now() });
+      toast.success(enabled ? gx.freeEnabledToast : gx.freeDisabledToast);
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message || gx.freeToggleFailed);
+    } finally { setFreeBusy(false); }
+  };
+
   if (!pulse) return null;
   const permission = pulse.astra.permission;
   const granted = Boolean(permission?.granted ?? pulse.astra.permitted);
@@ -171,11 +204,12 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
     : 'border-olympus-red/25 text-olympus-red';
 
   return (
-    <section className="shrink-0 border-b border-olympus-gold/10 bg-olympus-panel/30 px-3 py-1.5" data-model-pulse data-astra-state={pulse.astra.state} data-astra-permitted={granted ? 'true' : 'false'}>
+    <section className="shrink-0 border-b border-olympus-gold/10 bg-olympus-panel/30 px-3 py-1.5" data-model-pulse data-astra-state={pulse.astra.state} data-astra-permitted={granted ? 'true' : 'false'} data-smart-connection={pulse.smart.mode} data-smart-summary={pulse.smart.summary} data-tip={pulse.smart.summary}>
       <div className="flex flex-wrap items-center gap-1.5 text-[8px] font-mono">
-        <span className="flex items-center gap-1 text-olympus-text-dim"><Cpu size={10} /> {pt ? 'Modelos' : 'Models'}</span>
+        <span className="flex items-center gap-1 text-olympus-text-dim"><Cpu size={10} /> {gx.connectionLabel}</span>
         <span className={cn('flex items-center gap-1 rounded border px-1.5 py-0.5', astraTone)} data-astra-pill data-quota-provenance={pulse.astra.provenance?.source || pulse.astra.source} data-tip={pulse.astra.provenance?.note}>
           <Sparkles size={9} />
+          <span className="font-semibold">GPT</span>
           {astraLabel}
           <span className="text-olympus-text-dim">· 5h {pct(quota.h5)} · {gx.monthLabel} {pct(quota.monthly)}</span>
           {pulse.astra.provenance?.source === 'browser' && (
@@ -187,20 +221,33 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
             <span className="rounded bg-olympus-green/10 px-1 text-olympus-green">{pt ? 'API' : 'API'}</span>
           )}
         </span>
-        {pulse.sol && (
-          <span
-            className={cn('flex items-center gap-1 rounded border px-1.5 py-0.5', pulse.sol.available ? 'border-olympus-cyan/30 text-olympus-cyan' : 'border-olympus-red/25 text-olympus-red')}
-            data-sol-pill
-            data-sol-available={pulse.sol.available ? 'true' : 'false'}
-            data-tip={pulse.sol.reason}
-          >
-            {shortModel(pulse.sol.model)}
-          </span>
-        )}
-        <span className={cn('rounded border px-1.5 py-0.5', budgetTone)} data-executor-budget={budget?.state ?? 'unknown'} data-tip={pulse.executor.reason}>
-          {pt ? 'Executor' : 'Executor'}: {shortModel(pulse.executor.model)}
-          {budget && <span className="ml-1 text-olympus-text-dim">· {fmt(budget.usedNeurons)}/{fmt(budget.limitNeurons)} {gx.neuronsLabel}</span>}
-        </span>
+        <button
+          type="button"
+          onClick={() => void toggleFree()}
+          disabled={freeBusy}
+          aria-pressed={pulse.free.active}
+          data-free-pill
+          data-free-toggle
+          data-free-active={pulse.free.active ? 'true' : 'false'}
+          data-free-eligible={pulse.free.eligible}
+          data-free-total={pulse.free.total}
+          data-free-reason={pulse.free.topReason || pulse.free.reason}
+          data-tip={pulse.smart.summary}
+          className={cn(
+            'flex items-center gap-1 rounded border px-1.5 py-0.5 transition-colors disabled:opacity-50',
+            pulse.free.active
+              ? pulse.free.eligible > 0
+                ? 'border-olympus-green/35 bg-olympus-green/5 text-olympus-green'
+                : 'border-olympus-gold/35 bg-olympus-gold/5 text-olympus-gold'
+              : 'border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold',
+          )}
+        >
+          <Zap size={9} />
+          <span className="font-semibold">{gx.freeLabel}</span>
+          {pulse.free.active ? gx.freeOn : gx.freeOff}
+          <span className="text-olympus-text-dim">· {pulse.free.eligible}/{pulse.free.total} {gx.freeEligible}</span>
+          {pulse.free.active && pulse.free.eligible === 0 && <span className="text-olympus-gold">· {gx.freeWaiting}</span>}
+        </button>
         {pulse.active && (
           <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-olympus-cyan" data-active-model>
             {pt ? 'agora' : 'now'}: {pulse.active.project} · {pulse.active.god} · {pulse.active.hopId} · {shortModel(pulse.active.model)}
@@ -255,7 +302,23 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
       {detailsOpen && (
         <>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[7.5px] font-mono text-olympus-text-dim">
+            <span className="text-olympus-gold">{gx.smartRouteLabel}:</span>
+            <span className="text-olympus-text">{pulse.smart.summary}</span>
             <span>{pulse.phaseRoutingEnabled ? gx.phasePolicy : (pt ? 'roteamento por fase desligado' : 'phase routing off')}</span>
+            {pulse.sol && (
+              <span
+                className={cn('flex items-center gap-1 rounded border px-1.5 py-0.5', pulse.sol.available ? 'border-olympus-cyan/30 text-olympus-cyan' : 'border-olympus-red/25 text-olympus-red')}
+                data-sol-pill
+                data-sol-available={pulse.sol.available ? 'true' : 'false'}
+                data-tip={pulse.sol.reason}
+              >
+                {shortModel(pulse.sol.model)}
+              </span>
+            )}
+            <span className={cn('rounded border px-1.5 py-0.5', budgetTone)} data-executor-budget={budget?.state ?? 'unknown'} data-tip={pulse.executor.reason}>
+              {pt ? 'Executor' : 'Executor'}: {shortModel(pulse.executor.model)}
+              {budget && <span className="ml-1 text-olympus-text-dim">· {fmt(budget.usedNeurons)}/{fmt(budget.limitNeurons)} {gx.neuronsLabel}</span>}
+            </span>
             {pulse.astra.reason && !pulse.astra.available && (
               <span className="truncate text-olympus-text-dim" data-tip={pulse.astra.reason}>{pulse.astra.reason}</span>
             )}

@@ -16,6 +16,8 @@ import { astraPermissionStatus, hasAstraPermission } from './astra-permission';
 import { buildCloudflareBudget, evaluateCloudflareBudgetState, readCloudflareDailyUsage } from './cloudflare-usage';
 import { CLOUDFLARE_DISPATCH_BLOCK } from './cloudflare-quota';
 import { getEffectiveModels } from './effective-models';
+import { resolveFreeRouting } from './free-routing-store';
+import { presetModeForStrategy } from './weekly-presets';
 import { effectiveProjectStrategy, projectGodMap } from './project-strategies';
 import { GOD_IDS } from './model-strategies';
 import { getSubscriptionSnapshot, type SubscriptionLimit } from './subscriptions';
@@ -88,8 +90,8 @@ interface LastDispatched {
 }
 
 function readAppliedConfigModels(): Record<string, string | null> {
-  const root = resolveRuntimeRoot('opencode.json');
   try {
+    const root = resolveRuntimeRoot('opencode.json');
     const cfg = JSON.parse(fs.readFileSync(path.join(root, 'opencode.json'), 'utf-8'));
     const out: Record<string, string | null> = {};
     for (const id of GOD_IDS) {
@@ -266,6 +268,65 @@ export async function buildModelPulse(opts: { project?: string | null; now?: num
   const solAvailable = astraState === 'available';
   const executorAvailable = false;
   const phaseRoutingEnabled = process.env.OLYMPUS_PHASE_ROUTING !== '0';
+
+  // Smart connection: GPT (subscription quota) for planning/review and as the
+  // write fallback; Free only for eligible write work. Never invent eligibility
+  // or route around consent/canary/quota — show the real blocking reason.
+  const effectiveStrategy = project ? effectiveProjectStrategy(project).strategy : global.strategy;
+  const routeMode = presetModeForStrategy(effectiveStrategy);
+  let freeSummary: {
+    active: boolean; freeMode: boolean; consentGranted: boolean; killSwitch: boolean;
+    reason: string; mode: 'eco' | 'moderate' | 'burn';
+    policy: { write: string; plan: string; review: string; judge: string; note: string };
+    eligible: number; total: number; chosen: { model: string; provider: string } | null;
+    topReason: string | null; blocked: Record<string, number>;
+  };
+  try {
+    const state = resolveFreeRouting({
+      now, phase: 'write', mode: routeMode, dataClass: 'internal',
+      minimal: routeMode !== 'eco',
+    });
+    const policy = state.selection.policy.policy;
+    const blocked: Record<string, number> = {};
+    for (const reason of Object.values(state.selection.blockedReasons)) {
+      blocked[reason] = (blocked[reason] ?? 0) + 1;
+    }
+    const chosen = state.selection.chosen;
+    freeSummary = {
+      active: state.status.active,
+      freeMode: state.status.freeMode,
+      consentGranted: state.status.consentGranted,
+      killSwitch: state.status.killSwitch,
+      reason: state.status.reason,
+      mode: routeMode,
+      policy: { write: policy.write, plan: policy.plan, review: policy.review, judge: policy.judge, note: policy.note },
+      eligible: state.selection.usable.length,
+      total: state.candidates.length,
+      chosen: chosen ? { model: chosen.candidate.model, provider: chosen.candidate.provider } : null,
+      topReason: state.selection.usable.length > 0 ? null : (Object.keys(blocked).sort((a, b) => blocked[b] - blocked[a])[0] ?? null),
+      blocked,
+    };
+  } catch {
+    freeSummary = {
+      active: false, freeMode: false, consentGranted: false, killSwitch: false,
+      reason: 'free-status-unavailable', mode: routeMode,
+      policy: { write: 'subscription', plan: 'subscription', review: 'subscription', judge: 'subscription', note: 'Free status unavailable; subscription lanes only.' },
+      eligible: 0, total: 0, chosen: null, topReason: 'free-status-unavailable', blocked: {},
+    };
+  }
+  const freeReady = freeSummary.active && freeSummary.eligible > 0;
+  const smart = {
+    mode: routeMode,
+    writeRule: freeSummary.policy.write,
+    writeModel: freeReady && freeSummary.chosen ? freeSummary.chosen.model : SOL,
+    planModel: ASTRA,
+    planFallback: SOL,
+    gptReady: solAvailable,
+    freeReady,
+    summary: freeReady
+      ? `write: Free ${freeSummary.chosen?.model ?? ''} → GPT ${SOL} fallback · plan/review: GPT ${SOL} (Astra with explicit permission)`
+      : `write: GPT ${SOL} · plan/review: GPT ${SOL} (Astra with explicit permission) · Free: ${freeSummary.topReason ?? freeSummary.reason}`,
+  };
   const phaseBase = { astraAvailable, astraPermitted, solAvailable, executorAvailable, phaseRoutingEnabled };
   const gods = GOD_IDS.map((id) => {
     const predicted = {
@@ -309,7 +370,10 @@ export async function buildModelPulse(opts: { project?: string | null; now?: num
     at: new Date(now).toISOString(),
     project: project || null,
     strategy: global.strategy,
+    effectiveStrategy,
     phaseRoutingEnabled,
+    free: freeSummary,
+    smart,
     astra: {
       model: ASTRA,
       state: astraState,
