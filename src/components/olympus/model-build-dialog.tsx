@@ -94,8 +94,14 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
   ] : [];
 
   return (
-    <div className="fixed inset-0 z-[560] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Model build" data-model-build-dialog onMouseDown={onClose}>
-      <div className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-olympus-gold/30 bg-olympus-panel text-olympus-text shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+    <div
+      className="fixed left-1/2 top-10 z-[560] w-[min(760px,calc(100vw-24px))] -translate-x-1/2"
+      role="dialog"
+      aria-modal="false"
+      aria-label="Model build"
+      data-model-build-dialog
+    >
+      <div className="flex max-h-[calc(100vh-64px)] w-full flex-col overflow-hidden rounded-xl border border-olympus-gold/40 bg-olympus-panel text-olympus-text shadow-2xl">
         <header className="flex shrink-0 items-center gap-2 border-b border-olympus-gold/15 bg-olympus-card/40 px-3 py-2">
           <Boxes size={14} className="text-olympus-gold" />
           <div>
