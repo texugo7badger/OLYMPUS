@@ -6,9 +6,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { validateFreeLanes, type FreeLanesDocument } from './free-lanes';
+import { resolveRuntimeRoot } from './runtime-root';
 
 export function freeLanesFile(root?: string): string {
-  const base = root || process.env.OLYMPUS_ROOT || process.cwd();
+  const base = resolveRuntimeRoot(path.join('data', 'free-lanes.json'), root);
   return path.join(base, 'data', 'free-lanes.json');
 }
 

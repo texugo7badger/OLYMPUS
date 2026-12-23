@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { requireReadAuth } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
+import { resolveRuntimeRoot } from '@/lib/runtime-root';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -63,7 +64,7 @@ function olympusHome(): string {
   return process.env.OLYMPUS_HOME || path.join(os.homedir(), '.olympus');
 }
 function dataFile(): string {
-  return path.join(process.env.OLYMPUS_ROOT || process.cwd(), 'data', 'community-radar.json');
+  return path.join(resolveRuntimeRoot(path.join('data', 'community-radar.json')), 'data', 'community-radar.json');
 }
 function cacheFile(): string {
   return path.join(olympusHome(), 'community-radar-live.json');

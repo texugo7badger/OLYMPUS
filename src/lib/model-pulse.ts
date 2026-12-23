@@ -24,6 +24,7 @@ import { readWalkLock } from './hop-runtime/walk-lock';
 import { loadHopState } from './hop-runtime/hop-state';
 import { readHopOverrides } from './hop-runtime/hop-overrides';
 import { PROJECTS_DIR } from './project-context';
+import { resolveRuntimeRoot } from './runtime-root';
 
 export interface PhaseModelOptions {
   configured: string | null;
@@ -87,7 +88,7 @@ interface LastDispatched {
 }
 
 function readAppliedConfigModels(): Record<string, string | null> {
-  const root = process.env.OLYMPUS_ROOT || process.cwd();
+  const root = resolveRuntimeRoot('opencode.json');
   try {
     const cfg = JSON.parse(fs.readFileSync(path.join(root, 'opencode.json'), 'utf-8'));
     const out: Record<string, string | null> = {};
