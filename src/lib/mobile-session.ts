@@ -87,6 +87,15 @@ export function clearMobileCredential(
   } catch { /* private mode */ }
 }
 
+/** v0.2.14 — a finite session past its expiry is cleared on boot instead of
+ *  being presented as connected until the first 401. */
+export function mobileSessionExpired(
+  meta: Pick<MobileSessionMeta, 'expiresAt'> | null | undefined,
+  now = Date.now(),
+): boolean {
+  return Boolean(meta && typeof meta.expiresAt === 'number' && Number.isFinite(meta.expiresAt) && meta.expiresAt <= now);
+}
+
 export function readMobileSessionMeta(storage?: MobileCredentialStorage): MobileSessionMeta | null {
   if (!storage) return null;
   try {

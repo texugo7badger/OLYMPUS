@@ -322,7 +322,7 @@ export default function ModelPulse({ project, token }: { project?: string | null
           >
             <ShieldCheck size={9} />
             <span>BURN {pulse.guards.burn.active ? (pt ? 'ligado' : 'on') : (pt ? 'desligado' : 'off')}</span>
-            <span>· Astra {pulse.guards.astra.granted ? (pt ? 'aprovado' : 'granted') : (pt ? 'explícito' : 'explicit')}</span>
+            <span>· Astra {pulse.guards.astra.granted ? (pt ? 'aprovado' : 'granted') : (pt ? 'explicito' : 'explicit')}</span>
             <span>· PAYG {pulse.guards.payg.shared ? (pt ? 'ligado' : 'on') : (pt ? 'desligado' : 'off')}</span>
             <span>· caps {pulse.guards.costCaps.ok ? 'ok' : (pt ? 'bloqueado' : 'blocked')}</span>
           </span>
