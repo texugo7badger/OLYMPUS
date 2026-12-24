@@ -82,3 +82,23 @@ jobs:
       # together; the updater rejects anything else.
       - name: Verify updater metadata matches the AppImage
         run: node scripts/verify-updater-metadata.mjs --dir dist-electron
+
+      - name: Write SHA256SUMS
+        run: |
+          set -euo pipefail
+          V="$(cat VERSION)"
+          (cd dist-electron && sha256sum "OLYMPUS-${V}-linux-x86_64.AppImage" > "SHA256SUMS-v${V}.txt")
+
+      # v0.2.14 — the build runs on GitHub; upload the verified installer,
+      # updater metadata and checksum so a release can be published without a
+      # local heavy build.
+      - name: Upload Linux installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: olympus-linux-${{ github.sha }}
+          path: |
+            dist-electron/OLYMPUS-*-linux-x86_64.AppImage
+            dist-electron/latest-linux.yml
+            dist-electron/SHA256SUMS-v*.txt
+          if-no-files-found: error
+          retention-days: 14
