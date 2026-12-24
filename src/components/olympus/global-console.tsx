@@ -24,7 +24,7 @@ import OlympusDevPanel from './olympus-dev-panel';
 import RoutingModeSwitch from './routing-mode-switch';
 import { useLanguage } from '@/lib/i18n';
 import { globalV0211Strings } from '@/lib/i18n-global-v0211';
-import { speakAs, setVoiceEnabled, unlockVoice, voiceEnabled } from '@/lib/voice';
+import { speakAs, stopSpeaking, setVoiceEnabled, unlockVoice, voiceEnabled } from '@/lib/voice';
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
 interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string; legacy?: boolean }
@@ -332,7 +332,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             </button>
             <button
               type="button"
-              onClick={() => { const next = !voiceOn; setVoiceOn(next); setVoiceEnabled(next); unlockVoice(); }}
+              onClick={() => { const next = !voiceOn; setVoiceOn(next); setVoiceEnabled(next); if (next) unlockVoice(); else stopSpeaking(); }}
               aria-pressed={voiceOn}
               aria-label={voiceOn ? 'Apollo Global voice on' : 'Apollo Global voice off'}
               data-global-voice

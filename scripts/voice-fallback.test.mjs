@@ -35,6 +35,15 @@ cooldown.fail('voice-c');
 cooldown.clear();
 assert.equal(cooldown.isCooling('voice-c'), false, 'clear removes all cooldowns');
 
+const { stopSpeaking } = await import('../src/lib/voice.ts');
+assert.doesNotThrow(() => stopSpeaking(), 'stopSpeaking is SSR-safe');
+const voiceSrc = fs.readFileSync(path.join(ROOT, 'src/lib/voice.ts'), 'utf8');
+assert.match(voiceSrc, /export function stopSpeaking\(\)/);
+assert.match(voiceSrc, /stopSpeaking\(\);\s*\n\s*const spoken = toSpeech/);
+assert.match(voiceSrc, /speechSynthesis\.cancel\(\)/);
+const consoleSrc = fs.readFileSync(path.join(ROOT, 'src/components/olympus/global-console.tsx'), 'utf8');
+assert.match(consoleSrc, /stopSpeaking\(\)/, 'turning Global voice off stops the current speech');
+
 const route = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/voice/speak/route.ts'), 'utf8');
 assert.match(route, /orderVoiceCandidates\(pool, index/);
 assert.match(route, /voiceCooldown\.isCooling/);

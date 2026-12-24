@@ -56,6 +56,18 @@ let audioCtx: AudioContext | null = null;
 let voiceUnlocked = false;
 
 /**
+ * v0.2.14 — barge-in / stopSpeaking: immediately stop the neural audio and
+ * the browser speech. Safe during SSR and when nothing is speaking.
+ */
+export function stopSpeaking(): void {
+  try { currentAudio?.pause(); } catch { /* gone */ }
+  currentAudio = null;
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  } catch { /* optional */ }
+}
+
+/**
  * v0.0.99 — THE GESTURE PRIMER.
  *
  * Mobile browsers only allow audio after a user gesture. The god's answer is
@@ -99,6 +111,8 @@ export async function speakAs(
 ): Promise<void> {
   if (!text || typeof window === 'undefined') return;
   unlockVoice();
+  // v0.2.14 — a new reply interrupts the previous one (barge-in).
+  stopSpeaking();
   const spoken = toSpeech(text);
   if (!spoken) return;
   const key = (god || 'apollo').toLowerCase();
@@ -142,8 +156,8 @@ export async function speakAs(
         };
         tick();
       } catch { onLevel?.(0.5); }
-      audio.onended = () => { onState?.(false); onLevel?.(0); URL.revokeObjectURL(url); };
-      audio.onerror = () => { onState?.(false); onLevel?.(0); URL.revokeObjectURL(url); };
+      audio.onended = () => { if (currentAudio === audio) currentAudio = null; onState?.(false); onLevel?.(0); URL.revokeObjectURL(url); };
+      audio.onerror = () => { if (currentAudio === audio) currentAudio = null; onState?.(false); onLevel?.(0); URL.revokeObjectURL(url); };
       await audio.play();
       return;
     }
