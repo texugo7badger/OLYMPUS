@@ -110,9 +110,10 @@ the post-v0.1.0 community work.
 **First light slices landed on `dev` (v0.2.14 in progress, not yet released):**
 R-01 (explicit approval continues pending Global turns + serial stop), R-02
 (standalone `sqlite-vec` copy + pre-boot verification), R-03 (supervisor and
-stale-lock reconciliation) and R-05 (`OLYMPUS_HOME` onboarding). Packaged
-evidence arrives with the v0.2.14 GitHub build; nothing here is marked measured
-until that artifact exists.
+stale-lock reconciliation), R-04 (battery pauses/skips under host memory
+pressure and reports unverified suites) and R-05 (`OLYMPUS_HOME` onboarding).
+Packaged evidence arrives with the v0.2.14 GitHub build; nothing here is marked
+measured until that artifact exists.
 
 ## Where the score stands
 
