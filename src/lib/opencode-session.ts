@@ -270,7 +270,7 @@ export function languageDirective(lang: string | null): string | null {
  * #207: opts carries the conversation + the raw user turn — the language is
  * recorded (sticky) and the LANGUAGE LAW line rides every block.
  */
-export function buildStrategyContextBlock(opts?: { sessionId?: string | null; userText?: string | null; project?: string | null; model?: string | null }): string {
+export function buildStrategyContextBlock(opts?: { sessionId?: string | null; userText?: string | null; project?: string | null; model?: string | null; uiLanguage?: string | null }): string {
   const id = activeStrategyId();
   const builtin = LLM_STRATEGIES[id as keyof typeof LLM_STRATEGIES];
   let label = id;
@@ -322,9 +322,14 @@ export function buildStrategyContextBlock(opts?: { sessionId?: string | null; us
   // post-run by itself.
   lines.push('EXECUTION LAW: if the active project lane carries a dispatch-plan.json, the HOP RUNTIME is the ONLY execution engine — NEVER execute hops yourself, NEVER write component code, NEVER dispatch ANY hop of the plan to ANY god via the task tool (not Atlas, not Athena, not Hephaestus — NOBODY; the 00:49 specimen dispatched hop 3 to Athena by hand and the watchdog fought the child for nine minutes). The post-run walks the plan by itself after your turn ends — you only answer, plan, or interview. If the walk is parked, the user\'s next prompt resumes it automatically.');
   // #207: the user's language — recorded sticky from this turn's raw text.
-  const lang = opts?.userText
-    ? recordUserLanguage(opts?.sessionId ?? null, opts.userText)
-    : conversationLanguage(opts?.sessionId ?? null);
+  // v0.2.13: the explicitly chosen UI language wins; a stale per-session
+  // detection (e.g. "en" from an old English turn) must not contradict the
+  // language marker the user picked in Settings.
+  const uiRaw = String(opts?.uiLanguage || '').trim();
+  const uiLang = uiRaw === 'pt-BR' ? 'pt' : uiRaw;
+  const lang = (uiLang && LANGUAGE_NAMES[uiLang])
+    ? uiLang
+    : (opts?.userText ? recordUserLanguage(opts?.sessionId ?? null, opts.userText) : conversationLanguage(opts?.sessionId ?? null));
   // v0.0.88 — the campaign is visible in EVERY turn (generation, parks,
   // Atlas verdict, last recovery) and carries the steering law that stops a
   // follow-up from rewriting a live plan.
@@ -1552,6 +1557,8 @@ export interface WarmRunOptions {
   text: string;
   /** Agent id (apollo, callimachus, ...). Defaults to the session's agent. */
   agent?: string;
+  /** v0.2.13 — the user's chosen UI language; the LANGUAGE LAW follows it. */
+  uiLanguage?: string | null;
   /** Receives mapped UI events (step_start / text / step_finish / tool.* / error / log). */
   onEvent: (ev: any) => void;
   /** Abort signal (client disconnect). */
@@ -3310,7 +3317,7 @@ async function runWarmMessageAttempt(
         // [\"prompt\"]" / "[\"text\"]" — the user's 21:51 dispatch died
         // there. Try `{ text }` first, flip once on that exact 400, and keep
         // the response usable when the error is something else.
-        const promptText = `${buildStrategyContextBlock({ sessionId: opts.sessionId, userText: opts.text, project: opts.project, model: opts.model })}\n\n${opts.text}`;
+        const promptText = `${buildStrategyContextBlock({ sessionId: opts.sessionId, userText: opts.text, project: opts.project, model: opts.model, uiLanguage: opts.uiLanguage })}\n\n${opts.text}`;
         const promptPath = server.protocol === 'v2'
           ? `/api/session/${opts.sessionId}/prompt`
           : `/session/${opts.sessionId}/message`;

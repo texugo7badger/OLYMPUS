@@ -103,6 +103,13 @@ export interface FreeRouteCandidate {
   source: 'free-lanes' | 'free-radar';
 }
 
+export interface FreeOwnerOverrideInput {
+  granted?: boolean;
+  allowPendingCanary?: boolean;
+  allowUnknownQuota?: boolean;
+  allowUnknownTraining?: boolean;
+}
+
 export interface FreeCandidateGateInput {
   now: number;
   phase: FreeRoutePhase;
@@ -113,6 +120,8 @@ export interface FreeCandidateGateInput {
   providersAvailable: Record<string, boolean>;
   quotaUsed?: Record<string, number>;
   maxAgeMs?: number;
+  /** Explicit local owner override; absent/false keeps the fail-closed default. */
+  ownerOverride?: FreeOwnerOverrideInput;
 }
 
 export interface FreeCandidateAssessment {
@@ -149,22 +158,38 @@ export function evaluateFreeCandidate(candidate: FreeRouteCandidate, input: Free
   if (checked > input.now) return { ...base, usable: false, reason: 'free-not-yet-checked' };
   if (input.now > expires || input.now - checked > maxAge) return { ...base, usable: false, reason: 'free-lane-expired' };
   if (candidate.canary === 'failed') return { ...base, usable: false, reason: 'free-canary-failed' };
-  if (candidate.canary !== 'passed' && candidate.canary !== 'shadow') return { ...base, usable: false, reason: 'free-canary-pending' };
+  const pendingCanaryAllowed = input.ownerOverride?.granted === true && input.ownerOverride.allowPendingCanary === true;
+  if (candidate.canary !== 'passed' && candidate.canary !== 'shadow' && !pendingCanaryAllowed) {
+    return { ...base, usable: false, reason: 'free-canary-pending' };
+  }
   if (candidate.failStreak >= 3) return { ...base, usable: false, reason: 'free-breaker-open' };
   const dataClass = input.dataClass ?? 'internal';
   if (dataClass === 'secret') return { ...base, usable: false, reason: 'free-data-class-secret' };
-  if (dataClass === 'internal' && candidate.training !== 'no') return { ...base, usable: false, reason: 'free-training-blocked-for-internal' };
+  const unknownTrainingAllowed = input.ownerOverride?.granted === true && input.ownerOverride.allowUnknownTraining === true;
+  if (dataClass === 'internal' && candidate.training !== 'no' && !unknownTrainingAllowed) {
+    return { ...base, usable: false, reason: 'free-training-blocked-for-internal' };
+  }
   if (input.providersAvailable[candidate.provider] !== true) return { ...base, usable: false, reason: 'free-provider-unavailable' };
   const used = input.quotaUsed?.[candidate.model] ?? input.quotaUsed?.[candidate.provider];
-  if (candidate.quota?.state !== 'confirmed' || !Number.isFinite(candidate.quota.day)
-    || !candidate.quota.day || candidate.quota.day < 0
-    || used === undefined || !Number.isFinite(used) || used < 0) {
+  const unknownQuotaAllowed = input.ownerOverride?.granted === true && input.ownerOverride.allowUnknownQuota === true;
+  const quotaKnown = candidate.quota?.state === 'confirmed' && Number.isFinite(candidate.quota.day)
+    && Boolean(candidate.quota.day) && candidate.quota.day! >= 0
+    && used !== undefined && Number.isFinite(used) && used >= 0;
+  if (!quotaKnown && !unknownQuotaAllowed) {
     return { ...base, usable: false, reason: 'free-quota-unknown' };
   }
-  if (used >= candidate.quota.day * 0.9) {
+  if (quotaKnown && used! >= candidate.quota!.day! * 0.9) {
     return { ...base, usable: false, reason: 'free-quota-exhausted' };
   }
-  return { ...base, usable: true, reason: candidate.training === 'no' ? 'free-eligible' : 'free-eligible-with-training-warning' };
+  const ownerOverrideUsed = !quotaKnown || (candidate.training !== 'no' && unknownTrainingAllowed)
+    || (candidate.canary !== 'passed' && candidate.canary !== 'shadow' && pendingCanaryAllowed);
+  return {
+    ...base,
+    usable: true,
+    reason: ownerOverrideUsed
+      ? 'free-eligible-owner-override'
+      : candidate.training === 'no' ? 'free-eligible' : 'free-eligible-with-training-warning',
+  };
 }
 
 function rankTier(tier: string): number {

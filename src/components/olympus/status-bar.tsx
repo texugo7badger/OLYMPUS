@@ -9,7 +9,7 @@ import { useOlympus } from '@/lib/olympus-store';
 import {
  Wifi, WifiOff,
  Minus, Square, X, Copy,
- Sparkles, BookOpen, RefreshCw, Mic, Smartphone, Gem, Ellipsis, KeyRound,
+ Sparkles, BookOpen, RefreshCw, Mic, Smartphone, Gem, Ellipsis, KeyRound, Boxes,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -37,6 +37,7 @@ const ProjectSwitcher = dynamic(() => import('./project-switcher'), { ssr: false
 const SupportButton = dynamic(() => import('./support-button'), { ssr: false });
 const MobilePairDialog = dynamic(() => import('./mobile-pair-dialog'), { ssr: false });
 const ApiConfigDialog = dynamic(() => import('./api-config-dialog'), { ssr: false });
+const ModelBuildDialog = dynamic(() => import('./model-build-dialog'), { ssr: false });
 import { cn } from '@/lib/utils';
 import OlympusTooltip from './olympus-tooltip';
 import { useDocVisible } from '@/lib/use-doc-visible';
@@ -88,6 +89,7 @@ export default function StatusBar() {
   const [studio, setStudio] = useState(false);
   const [mobilePair, setMobilePair] = useState(false);
   const [apiKeysOpen, setApiKeysOpen] = useState(false);
+  const [buildOpen, setBuildOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [winWidth, setWinWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1920);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -129,12 +131,23 @@ export default function StatusBar() {
           <span>OLYMPUS</span>
           {!hideVersion && (
             <span className="text-olympus-text-dim font-normal" data-tip="OLYMPUS version">
-              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.12'}
+              v{(typeof window !== 'undefined' && (window as any).__OLYMPUS_VERSION__) || '0.2.13'}
             </span>
           )}
         </div>
 
         <GlobalPinnedButton />
+        <button
+          type="button"
+          onClick={() => setBuildOpen(true)}
+          aria-label="Abrir build de modelos"
+          data-tip="Build de modelos · ECO / MODERATE / BURN"
+          data-model-build-button
+          className="flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-[9px] font-mono text-olympus-text-dim transition-colors hover:bg-olympus-gold/10 hover:text-olympus-gold"
+        >
+          <Boxes size={11} />
+          <span className="hidden lg:inline">build</span>
+        </button>
         <NotificationCenter />
         <RunStatePill />
         {!hideProject && <ProjectSwitcher />}
@@ -247,6 +260,7 @@ export default function StatusBar() {
       {studio && <StudioBoundary onClose={() => setStudio(false)}><ImmersivePanel onClose={() => setStudio(false)} /></StudioBoundary>}
       {mobilePair && <MobilePairDialog onClose={() => setMobilePair(false)} />}
       {apiKeysOpen && <ApiConfigDialog open={apiKeysOpen} onClose={() => setApiKeysOpen(false)} />}
+      {buildOpen && <ModelBuildDialog open={buildOpen} onClose={() => setBuildOpen(false)} />}
     </div>
   );
 }

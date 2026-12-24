@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-23T00:23:49.914470Z",
-  "current": "0.2.12",
+  "updatedAt": "2026-12-24T03:00:00.000Z",
+  "current": "0.2.13",
   "opencode": {
     "package": "@opencode/cli",
     "tested": "2.6.7",
@@ -11,6 +11,18 @@
     "note": "OpenCode v2 never auto-updates under OLYMPUS. The vendored CLI and plugin are updated together only after the isolated conformance gate approves the exact version; 2.6.7 passed the gate on 2026-12-22 with --probe mock (v2 API, sessions, agent/model/prompt, SSE, token usage, abort, schema and clean exit all green, no provider quota spent)."
   },
   "releases": [
+    {
+      "version": "0.2.13",
+      "date": "2026-12-24",
+      "title": "Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell",
+      "highlights": [
+        "Single-project terminals now follow the Apollo Global pattern: compact header with the shared ECO/MODERATE/BURN switch and project build box, Model Pulse connection strip, singular Project strip and the compact Atlas/Apollo Parthenon rail on desktop.",
+        "One shared PAYG toggle in Model Pulse and the build box enables Workers AI overage and OpenCode credits (Go Extra Usage + opencode/ lanes) in ECO, MODERATE and BURN; cost caps, the BURN guard and the local neuron ledger still apply.",
+        "Voice covers all 9 languages: Arabic and Korean voices were added, the pt-BR pool drops the retired Andrew Multilingual voice, each request falls back across the same-gender pool, faster-whisper accepts ar/ko, and the chosen UI language overrides stale per-session language detection.",
+        "Mobile APK/webview: a paired device can open the full Shell 2.0 (device credential exchanged for the httpOnly session cookie and shell marker), auth headers/allowlist cover language, version, theme, Model Pulse, warden, walk plan and tunnel, and the mobile project view shows Model Pulse + PAYG with the compact Parthenon.",
+        "Landing and repository screens were recaptured across all six themes plus the README hero, removing the old v0.2.8 \"What's new\" modal; roadmap, owner benchmarks (docs/OWNER-BENCHMARKS.md) and Mission data are updated for v0.2.13."
+      ]
+    },
     {
       "version": "0.2.12",
       "date": "2026-12-23",

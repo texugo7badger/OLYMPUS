@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ChevronDown, ChevronUp, CirclePause, CirclePlay, FolderOpen, MessageSquare,
+  ChevronDown, ChevronLeft, ChevronUp, CirclePause, CirclePlay, FolderOpen, MessageSquare,
   Orbit, Plus, ShieldAlert, Sun, Workflow, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -52,13 +52,15 @@ interface Props {
   selected: string[];
   queuedTurns: number;
   active?: boolean;
+  /** Right-side collapsible rail, matching the project terminal Parthenon. */
+  rail?: boolean;
   onChat: (god: string) => void;
   onOpenProject: (slug: string) => void;
   onChanged?: () => void;
 }
 
 export default function GlobalParthenon({
-  projects, activeSlug, selected, queuedTurns, active = true, onChat, onOpenProject, onChanged,
+  projects, activeSlug, selected, queuedTurns, active = true, rail = false, onChat, onOpenProject, onChanged,
 }: Props) {
   const language = useLanguage();
   const pt = language === 'pt-BR';
@@ -68,7 +70,7 @@ export default function GlobalParthenon({
   const [warden, setWarden] = useState<Warden | null>(null);
   const [decision, setDecision] = useState<Decision>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(rail);
 
   const load = useCallback(async () => {
     try {
@@ -171,8 +173,34 @@ export default function GlobalParthenon({
   const targetSlug = decision?.slug || (selected.length === 1 ? selected[0] : activeSlug);
   const targetLane = lanes.find((l) => l.slug === targetSlug) ?? null;
 
+  if (rail && !open) {
+    return (
+      <aside className="flex h-full w-10 shrink-0 flex-col items-center gap-2 border-l border-olympus-gold/10 bg-olympus-bg/40 py-2" aria-label={pt ? 'Atlas global compacto' : 'Collapsed global Atlas'} data-global-parthenon data-global-parthenon-collapsed>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={gx.expandParthenon}
+          data-tip={gx.expandParthenon}
+          className="flex h-7 w-7 items-center justify-center rounded-md border border-olympus-gold/20 text-olympus-gold hover:bg-olympus-gold/10"
+        >
+          <ChevronLeft size={13} />
+        </button>
+        <Orbit size={13} className="text-olympus-gold" />
+        <span className="rounded bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip={`${runningCount} ${pt ? 'rodando' : 'running'}`}>{runningCount}</span>
+        <span className={cn('rounded px-1 py-0.5 text-[7px] font-mono', parkedCount > 0 ? 'bg-olympus-gold/15 text-olympus-gold' : 'bg-olympus-green/10 text-olympus-green')} data-tip={`${parkedCount} ${pt ? 'parados' : 'parked'}`}>{parkedCount}</span>
+      </aside>
+    );
+  }
+
   return (
-    <section className="shrink-0 border-b border-olympus-gold/10 px-3 py-1.5" aria-label={pt ? 'Atlas global' : 'Global Atlas'} data-global-parthenon>
+    <section
+      className={rail
+        ? 'h-full w-[300px] shrink-0 overflow-y-auto border-l border-olympus-gold/10 bg-olympus-bg/30 p-2 custom-scroll'
+        : 'shrink-0 border-b border-olympus-gold/10 px-3 py-1.5'}
+      aria-label={pt ? 'Atlas global' : 'Global Atlas'}
+      data-global-parthenon
+      data-global-parthenon-rail={rail ? 'true' : 'false'}
+    >
       <div className="rounded-lg border border-olympus-gold/15 bg-olympus-bg px-2.5 py-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <Orbit size={11} className="text-olympus-gold" />
@@ -232,7 +260,7 @@ export default function GlobalParthenon({
             </div>
           )}
 
-          <div className="mt-1.5 grid grid-cols-1 gap-1.5 md:grid-cols-2">
+          <div className={cn('mt-1.5 grid grid-cols-1 gap-1.5', !rail && 'md:grid-cols-2')}>
             <div className="rounded-lg border border-olympus-gold/20 bg-olympus-gold/5 px-2 py-1.5" data-global-parthenon-apollo>
               <div className="flex items-center gap-1.5">
                 <Sun size={12} className="text-olympus-gold" />

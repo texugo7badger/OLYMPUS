@@ -222,29 +222,28 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
     : verdict === 'DEGRADED' ? 'gold'
       : 'green';
 
+  const runningCount = live ? Math.max(1, health?.running ?? 0) : 0;
+  const parkedCount = health?.parked ? 1 : (patrol?.parked ?? 0);
+
   return (
-    <section className="px-2 pt-2 pb-1.5 border-b border-olympus-gold/10" aria-label={t('parthenon.aria', language)}>
-      {/* The living-machine backdrop: Nakkas animated SVG, static in stable motion. */}
-      <div className="relative overflow-hidden rounded-xl border border-olympus-gold/20 bg-olympus-bg">
-        <img src="/diagrams/parthenon-nakkas.svg" alt="" aria-hidden className="nakkas-full pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-        <img src="/diagrams/parthenon-nakkas-static.svg" alt="" aria-hidden className="nakkas-stable pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-olympus-bg via-olympus-bg/55 to-transparent" />
-        <div className="relative px-2.5 py-2">
-          <div className="flex items-center gap-1.5">
-            <Orbit size={11} className="text-olympus-gold" />
-            <span className="text-[8px] font-mono uppercase tracking-[0.22em] text-olympus-gold">{t('parthenon.atlasAlways', language)}</span>
-            <span className="ml-auto rounded border border-olympus-cyan/30 bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip={`${t('surface.atlasLane', language)} · ${atlasSource}`}>{atlasModel ?? t('surface.atlasNow', language)}</span>
-          </div>
-          <p className="mt-0.5 text-[10px] font-semibold text-olympus-text">{t('parthenon.watching', language)}</p>
-          <p className="text-[8px] font-mono text-olympus-text-dim truncate" data-tip={health?.line ?? undefined}>
-            {health?.line ?? t('parthenon.noCampaign', language)}
-          </p>
+    <section className="px-2 pt-2 pb-1.5" aria-label={t('parthenon.aria', language)} data-project-parthenon-deck>
+      {/* Compact Atlas header, matching the Global Parthenon rail. */}
+      <div className="rounded-lg border border-olympus-gold/15 bg-olympus-bg bg-gradient-to-r from-olympus-bg via-olympus-bg/80 to-olympus-bg/40 px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Orbit size={11} className="text-olympus-gold" aria-label={t('parthenon.atlasAlways', language)} />
+          <span className="text-[8px] font-mono text-olympus-gold">Atlas</span>
+          <span className="rounded border border-olympus-cyan/30 bg-olympus-cyan/10 px-1 py-0.5 text-[7px] font-mono text-olympus-cyan" data-tip={`${t('surface.atlasLane', language)} · ${atlasSource}`}>{atlasModel ?? t('surface.atlasNow', language)}</span>
+          <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-[7px] font-mono text-olympus-cyan">{runningCount} {language === 'pt-BR' ? 'rodando' : 'running'}</span>
+          <span className={cn('rounded px-1.5 py-0.5 text-[7px] font-mono', parkedCount > 0 ? 'bg-olympus-gold/15 text-olympus-gold' : 'bg-olympus-green/10 text-olympus-green')}>{parkedCount} {language === 'pt-BR' ? 'parados' : 'parked'}</span>
         </div>
+        <p className="mt-1 truncate text-[8px] font-mono text-olympus-text-dim" data-tip={health?.reasons?.join('\n') || undefined}>
+          {health?.line ?? t('parthenon.noCampaign', language)}
+        </p>
       </div>
 
       {/* One decision, never a prompt in Apollo's chat. */}
       {decision && (
-        <div role="alert" className="mt-1.5 rounded-lg border border-olympus-red/40 bg-olympus-red/10 p-2">
+        <div role="alert" className="mt-1.5 rounded-lg border border-olympus-red/40 bg-olympus-red/10 p-2" data-project-parthenon-decision>
           <div className="flex items-center gap-1 text-[8px] font-mono uppercase tracking-wide text-olympus-red">
             <ShieldAlert size={10} /> {t('parthenon.needsCall', language)}
           </div>
@@ -275,15 +274,15 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
         </div>
       )}
 
-      {/* Apollo — the planner and the only god who talks. */}
-      <div className="mt-1.5 rounded-lg border border-olympus-gold/20 bg-olympus-gold/5 px-2 py-1.5">
+      {/* Apollo — the planner and the only god who talks (singular project). */}
+      <div className="mt-1.5 rounded-lg border border-olympus-gold/20 bg-olympus-gold/5 px-2 py-1.5" data-project-parthenon-apollo>
         <div className="flex items-center gap-1.5">
           <Sun size={12} className="text-olympus-gold" />
           <span className="text-[10px] font-semibold text-olympus-gold">Apollo</span>
           <span className="text-[7px] font-mono uppercase tracking-wide text-olympus-text-dim">{t('parthenon.apolloRole', language)}</span>
           <span className="ml-auto rounded bg-olympus-gold/10 px-1 py-0.5 text-[7px] font-mono text-olympus-gold">{t('parthenon.state.' + apolloStateKey, language)}</span>
         </div>
-        <p className="mt-0.5 text-[8px] text-olympus-text-dim truncate">
+        <p className="mt-0.5 text-[8px] font-mono text-olympus-text-dim truncate" data-tip={projectSlug ? t('parthenon.projectCampaign', language, { slug: projectSlug, verdict: t('parthenon.verdict.' + verdictKey, language) }) : undefined}>
           {projectSlug ? t('parthenon.projectCampaign', language, { slug: projectSlug, verdict: t('parthenon.verdict.' + verdictKey, language) }) : t('parthenon.startProject', language)}
         </p>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -302,11 +301,8 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
         </div>
       </div>
 
-      {/* v0.1.32 — how many projects fit now, from RAM and cost. */}
-      <CapacityCard active={active} />
-
       {/* Atlas — the operator; quick actions, no model turn. */}
-      <div className="mt-1.5 rounded-lg border border-olympus-cyan/25 bg-olympus-cyan/5 px-2 py-1.5">
+      <div className="mt-1.5 rounded-lg border border-olympus-cyan/25 bg-olympus-cyan/5 px-2 py-1.5" data-project-parthenon-atlas>
         <div className="flex items-center gap-1.5">
           <Orbit size={12} className="text-olympus-cyan" />
           <span className="text-[10px] font-semibold text-olympus-cyan">Atlas</span>
@@ -322,7 +318,7 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
             {t('parthenon.state.' + atlasStateKey, language)}
           </span>
         </div>
-        <p className="mt-0.5 text-[8px] text-olympus-text-dim truncate" data-tip={lane?.lastAction ? `warden: ${lane.lastAction}` : (patrol?.summary ?? health?.reasons?.join('\n'))}>
+        <p className="mt-0.5 text-[8px] font-mono text-olympus-text-dim truncate" data-tip={lane?.lastAction ? `warden: ${lane.lastAction}` : (patrol?.summary ?? health?.reasons?.join('\n'))}>
           {patrol ? `${t('parthenon.parkedStuck', language, { parked: patrol.parked, stuck: patrol.stuck })}${patrol.verdict ? ` · ${patrol.verdict}` : ''}` : (health?.parked ? t('parthenon.parkedAt', language, { hop: health.parked.hopId }) : t('parthenon.noParks', language))}
           {health?.etaMs ? ` · ${t('parthenon.etaLeft', language, { eta: eta(health.etaMs) })}` : ''}
         </p>
@@ -361,6 +357,9 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
           </button>
         </div>
       </div>
+
+      {/* v0.1.32 — how many projects fit now, from RAM and cost. */}
+      <CapacityCard active={active} />
 
       {/* v0.0.91 — the night shift: one tap to run the lane headless, outside
           the app cgroup, with a hard stop and a morning report. */}
@@ -404,7 +403,7 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
       </div>
 
       {evidence && typeof document !== 'undefined' && createPortal((
-        <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/75 backdrop-blur-md p-4" onClick={() => setEvidence(false)}>
+        <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/75 p-4" onClick={() => setEvidence(false)}>
           <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border border-olympus-cyan/30 bg-olympus-panel p-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2">
               <FileSearch size={13} className="text-olympus-cyan" />
@@ -431,16 +430,6 @@ export default function ParthenonCommand({ health, patrol, projectSlug, active =
           </div>
         </div>
       ), document.body)}
-
-      <style>{`
-        .nakkas-stable { display: none; }
-        [data-motion="stable"] .nakkas-full { display: none; }
-        [data-motion="stable"] .nakkas-stable { display: block; }
-        @media (prefers-reduced-motion: reduce) {
-          .nakkas-full { display: none; }
-          .nakkas-stable { display: block; }
-        }
-      `}</style>
     </section>
   );
 }

@@ -29,6 +29,7 @@ import {
 import { resolveSubscriptionAuth } from './subscriptions';
 import { CLOUDFLARE_DISPATCH_BLOCK } from './cloudflare-quota';
 import { cloudflareDbPaths, utcDayBounds } from './cloudflare-usage';
+import { readFreeLanesOwnerOverride } from './owner-consents';
 
 /** Map the Study S10 free-lane ids to the real OpenCode model ids. */
 export const CLOUDFLARE_OPENCODE_MODELS: Record<string, string> = {
@@ -237,7 +238,29 @@ export interface FreeRoutingState {
 export function resolveFreeRouting(opts: FreeRoutingOptions): FreeRoutingState {
   const now = opts.now ?? Date.now();
   const status = freeActivationStatus(now, opts.home);
+  const ownerOverride = readFreeLanesOwnerOverride(now, opts.home);
   const candidates = loadFreeCandidates(opts.root);
+  // Owner-authorized DeepSeek free from the OpenCode Zen catalog: injected
+  // only when the explicit local override is present, so default fail-closed
+  // behavior and the shipped seed counts remain unchanged.
+  if (ownerOverride.granted && !candidates.some((c) => c.model === 'opencode/deepseek-v4.1-flash-free')) {
+    candidates.push({
+      id: 'opencode-deepseek-v4.1-flash-free',
+      model: 'opencode/deepseek-v4.1-flash-free',
+      lane: 'opencode/deepseek-v4.1-flash-free',
+      provider: 'opencode-zen',
+      tier: 'A',
+      training: 'unknown',
+      canary: 'pending',
+      roles: ['write', 'qa'],
+      quota: { unit: 'unknown', state: 'estimated' },
+      checkedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + 7 * 86_400_000).toISOString(),
+      gateGreenRate: null,
+      failStreak: 0,
+      source: 'free-radar',
+    });
+  }
   const availability = freeProviderAvailability(candidates, now);
   const input: FreeCandidateGateInput = {
     now,
@@ -248,6 +271,7 @@ export function resolveFreeRouting(opts: FreeRoutingOptions): FreeRoutingState {
     dataClass: opts.dataClass,
     providersAvailable: availability.providersAvailable,
     quotaUsed: availability.quotaUsed,
+    ownerOverride,
   };
   const selection = selectFreeCandidates(candidates, input);
   return { status, selection, availability, candidates };

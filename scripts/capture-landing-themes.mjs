@@ -221,7 +221,8 @@ async function captureTheme(theme) {
   if (!await waitFor(`document.querySelector('[data-apollo-empty]') && document.body.innerText.includes('v${VERSION}')`, 12000)) {
     throw new Error('Apollo or release version missing from capture');
   }
-  await sleep(1200);
+  await waitFor(`document.querySelector('[data-model-pulse]')`, 12000);
+  await sleep(1400);
   await shot(theme.id, 'hero-apollo');
 
   // 2 · Terminal surface

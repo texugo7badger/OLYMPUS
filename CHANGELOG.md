@@ -2,6 +2,20 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [v0.2.13] — 2026-12-24
+
+- **ECO/MODERATE/BURN no AppImage:** when `opencode.json` lives on the read-only squashfs mount, the strategy route now persists the authoritative state without trying to rewrite the mount; mode switches no longer fail with 500.
+- **Free no Global:** owner override (`~/.olympus/free-lanes-owner-override.json`) unlocks connected free lanes with pending canary/estimated quota and injects OpenCode `opencode/deepseek-v4.1-flash-free` as the first write lane; default without the file stays fail-closed.
+- **Workers PAYG:** owner consent (`~/.olympus/cloudflare-payg-consent.json`) enables the Workers executor fallback for blocked GO/ChatGPT turns; cost caps still apply and BURN remains explicit.
+- **Build box + Global Parthenon:** the status bar and Global header expose a dynamic model-build dialog (phase models, per-god build, active preset selector) and the Global Parthenon is now a collapsible right-side rail matching project terminals. The dialog's fetch effect uses a ref for `onClose`, preventing the render/fetch loop that froze the build screen.
+- **Single terminals follow the Global pattern:** every project terminal now shares Apollo Global's compact header (ECO/MODERATE/BURN switch, project-scoped build box, live model badge), the Model Pulse connection strip, a singular `Project · 1` strip and the compact Atlas/Apollo Parthenon deck in the project rail (visible on desktop even in the compact Apollo surface). Project tabs, custom screens and the compact surface all render the same updated terminal.
+- **Shared PAYG toggle (Workers + OpenCode):** Model Pulse and the build box expose a PAYG switch that writes the owner's local consents for Cloudflare Workers AI overage and OpenCode credits (Go Extra Usage and `opencode/*` lanes), honored in ECO/MODERATE/BURN while cost caps, the BURN guard and the local neuron ledger still apply.
+- **Voice + 9 languages:** edge-tts voice pools now cover Arabic and Korean, the pt-BR pool no longer selects the retired Andrew Multilingual voice, and each request falls back across the same-gender pool before the browser voice; faster-whisper accepts ar/ko; the user's chosen UI language overrides stale per-session language detection in the strategy block.
+- **Mobile APK/webview:** the full Shell 2.0 opens from a paired device (device credential exchanged for the httpOnly session cookie + shell marker), mobile auth headers/allowlist cover language, version, theme, Model Pulse, warden and tunnel, and the mobile project view shows Model Pulse + PAYG with the compact Parthenon deck.
+- **Landing + repository screens:** landing screens (all themes) and the README hero recaptured from the current build; the old v0.2.8 "What's new" modal is gone and the manifest is refreshed.
+
+- **Release surfaces (v0.2.13):** version, changelog, living guide data, 9 READMEs, roadmap, owner benchmarks manual (`docs/OWNER-BENCHMARKS.md`), patch notes, stable/releases/versions/android manifests, hygiene, landing screens (all six themes), README hero, APK and AppImage refreshed for v0.2.13.
+
 ## [v0.2.12] — 2026-12-23
 
 - **Compact Apollo Global.** The Global console is minimal by default: one status row for Astra/Sol/executor, collapsible Atlas and DEV panels, compact project chips, only the three newest messages visible (older history collapsed), and a tighter header/composer. The chat history stays intact and expands on demand.

@@ -12,7 +12,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Cpu, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cloud, Cpu, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/lib/i18n';
 import { globalV0211Extra } from '@/lib/i18n-global-v0211';
@@ -87,7 +87,7 @@ interface Pulse {
   };
   dispatched?: { project: string; hopId: string; god: string; model: string; at: string; status: string } | null;
   executor: {
-    model: string; available: boolean; reason: string;
+    model: string; available: boolean; paygApproved?: boolean; reason: string;
     budget?: { state: string; reason: string; usedNeurons: number | null; limitNeurons: number; usableRemainingNeurons: number | null; resetAt: string };
   };
   active: {
@@ -118,7 +118,7 @@ function usd(n: number | null | undefined): string {
   return `$${n.toFixed(n < 0.01 ? 4 : 2)}`;
 }
 
-export default function ModelPulse({ project }: { project?: string | null } = {}) {
+export default function ModelPulse({ project, token }: { project?: string | null; token?: string | null } = {}) {
   const language = useLanguage();
   const pt = language === 'pt-BR';
   const gx = globalV0211Extra(language);
@@ -126,16 +126,20 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
   const [pulse, setPulse] = useState<Pulse | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [freeBusy, setFreeBusy] = useState(false);
+  const [paygBusy, setPaygBusy] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch(`/api/olympus/model-pulse${project ? `?project=${encodeURIComponent(project)}` : ''}`, { cache: 'no-store' });
+      const r = await fetch(`/api/olympus/model-pulse${project ? `?project=${encodeURIComponent(project)}` : ''}`, {
+        cache: 'no-store',
+        ...(token ? { headers: { 'x-olympus-token': token } } : {}),
+      });
       if (!r.ok) return;
       const d = await r.json();
       if (d?.ok) setPulse(d);
     } catch { /* last good pulse stays */ }
-  }, [project]);
+  }, [project, token]);
 
   useEffect(() => {
     if (!visible) return;
@@ -176,8 +180,28 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
     } finally { setFreeBusy(false); }
   };
 
+  const togglePayg = async () => {
+    if (!pulse || paygBusy) return;
+    const enabled = !(pulse.executor?.paygApproved ?? pulse.executor?.available);
+    setPaygBusy(true);
+    try {
+      const r = await fetch('/api/olympus/strategy-controls', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set-payg', enabled }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+      notifyStrategyLive({ payg: enabled, revision: Date.now() });
+      toast.success(enabled ? 'PAYG on: Workers AI + OpenCode credits' : 'PAYG off');
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message || 'Could not toggle PAYG');
+    } finally { setPaygBusy(false); }
+  };
+
   if (!pulse) return null;
   const permission = pulse.astra.permission;
+  const paygOn = Boolean(pulse.executor?.paygApproved ?? pulse.executor?.available);
   const granted = Boolean(permission?.granted ?? pulse.astra.permitted);
   const pending = permission?.pending ?? null;
   const grant = permission?.grant ?? null;
@@ -247,6 +271,27 @@ export default function ModelPulse({ project }: { project?: string | null } = {}
           {pulse.free.active ? gx.freeOn : gx.freeOff}
           <span className="text-olympus-text-dim">· {pulse.free.eligible}/{pulse.free.total} {gx.freeEligible}</span>
           {pulse.free.active && pulse.free.eligible === 0 && <span className="text-olympus-gold">· {gx.freeWaiting}</span>}
+        </button>
+        <button
+          type="button"
+          onClick={() => void togglePayg()}
+          disabled={paygBusy}
+          aria-pressed={paygOn}
+          data-payg-pill
+          data-payg-toggle
+          data-payg-active={paygOn ? 'true' : 'false'}
+          data-tip="Shared PAYG: Workers AI overage + OpenCode credits. Honored in ECO, MODERATE and BURN; cost caps still apply."
+          className={cn(
+            'flex items-center gap-1 rounded border px-1.5 py-0.5 transition-colors disabled:opacity-50',
+            paygOn
+              ? 'border-olympus-cyan/35 bg-olympus-cyan/5 text-olympus-cyan'
+              : 'border-olympus-gold/20 text-olympus-text-dim hover:text-olympus-gold',
+          )}
+        >
+          <Cloud size={9} />
+          <span className="font-semibold">PAYG</span>
+          {paygOn ? (pt ? 'ligado' : 'on') : (pt ? 'desligado' : 'off')}
+          <span className="text-olympus-text-dim">· Workers + OpenCode</span>
         </button>
         {pulse.active && (
           <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-olympus-cyan" data-active-model>

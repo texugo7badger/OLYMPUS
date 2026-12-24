@@ -39,7 +39,7 @@ def main() -> None:
     )
     segments, info = model.transcribe(
         audio,
-        language=lang if lang in {"en", "pt", "es", "fr", "de", "ja", "zh"} else None,
+        language=lang if lang in {"en", "pt", "es", "fr", "de", "ja", "zh", "ar", "ko"} else None,
         beam_size=1,
         initial_prompt=prompt,
     )

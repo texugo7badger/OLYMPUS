@@ -136,6 +136,25 @@ async function revokeSelf(req: NextRequest): Promise<NextResponse> {
 }
 
 async function exchangeLegacyToken(req: NextRequest, body: any): Promise<NextResponse> {
+  const secure = req.headers.get('x-forwarded-proto') === 'https' || req.nextUrl.protocol === 'https:';
+  const provided = typeof body?.token === 'string' ? body.token.trim() : '';
+  // v0.2.13 — a paired device (scoped `oly_device_…` credential) can open the
+  // full Shell 2.0. The cookie carries the same revocable device credential
+  // plus a shell marker; auth still verifies the device on every request.
+  if (provided.startsWith('oly_device_')) {
+    const origin = resolveMobileRequestOrigin(req, getNetworkMode());
+    if (!origin || req.headers.get('origin') !== origin) {
+      return NextResponse.json({ ok: false, error: 'Same-origin device request is required.' }, { status: 403, headers: NO_CACHE_HEADERS });
+    }
+    const device = createMobileDeviceStore(olympusHome()).verify(provided, origin);
+    if (!device) {
+      return NextResponse.json({ ok: false, error: 'Device credential is invalid or already revoked.' }, { status: 401, headers: NO_CACHE_HEADERS });
+    }
+    const res = NextResponse.json({ ok: true, mode: 'identical' }, { headers: NO_CACHE_HEADERS });
+    res.cookies.set({ name: 'olympus_token', value: provided, httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 60 * 60 * 24 * 30 });
+    res.cookies.set({ name: 'olympus_shell', value: '1', httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 60 * 60 * 24 * 30 });
+    return res;
+  }
   const expected = expectedToken();
   if (!expected) {
     return NextResponse.json(
@@ -143,11 +162,9 @@ async function exchangeLegacyToken(req: NextRequest, body: any): Promise<NextRes
       { status: 500, headers: NO_CACHE_HEADERS },
     );
   }
-  const provided = typeof body?.token === 'string' ? body.token.trim() : '';
   if (!provided || !sameSecret(provided, expected)) {
     return NextResponse.json({ ok: false, error: 'Invalid pairing token' }, { status: 401, headers: NO_CACHE_HEADERS });
   }
-  const secure = req.headers.get('x-forwarded-proto') === 'https' || req.nextUrl.protocol === 'https:';
   const res = NextResponse.json({ ok: true, mode: 'identical' }, { headers: NO_CACHE_HEADERS });
   res.cookies.set({
     name: 'olympus_token',

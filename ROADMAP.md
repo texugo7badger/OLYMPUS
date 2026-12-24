@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0 · v0.2.12 compacts Apollo Global with a visible ECO/MODERATE/BURN switcher, resolves runtime data roots in the packaged app and shuts the DEV loop down promptly. Upcoming entries are planning targets.
+> Mission through v0.3.0 · v0.2.13 brings the Global pattern to single terminals, a shared Workers + OpenCode PAYG toggle, 9-language voice, the mobile full shell and refreshed landing screens. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 
@@ -73,8 +73,8 @@ the post-v0.1.0 community work.
 | v0.2.10 | S3 | Apollo Global, Model Pulse and packaged walker | SOURCE · serial Global execution, browser GPT quota provenance, bundled walker, live operational controls | E2/E3/E4 | measured |
 | v0.2.11 | S3 | Permission-first routing and Mission focus | SOURCE · ECO/MODERATE/BURN presets, Astra permission, Free eligibility gates, simplified Mission and live version | E1/E2/E3/E4 | built |
 | v0.2.12 | S3 | Compact Apollo Global, routing switcher and packaged runtime roots | SOURCE · compact Global console with ECO/MODERATE/BURN, graceful DEV shutdown, weekly GPT window, standalone data roots | E2/E3/E4 | measured |
-| v0.2.13 | S3 | Desktop and mobile baseline | SEED · Measure CPU, memory and latency | E2/E3/E4 | planned |
-| v0.2.14 | S3 | Apollo Voice | SEED · PT-BR and English latency baseline | E2/E3/E4 | planned |
+| v0.2.13 | S3 | Global-pattern single terminals, shared PAYG and 9-language voice | MEASURED · single terminals share the Global compact header/Model Pulse/Parthenon rail; shared Workers + OpenCode PAYG toggle in ECO/MODERATE/BURN; edge-tts + whisper cover 9 languages; paired mobile opens the full shell; 6-theme landing screens recaptured | E1/E2/E3/E4/i18n | measured |
+| v0.2.14 | S3 | Apollo Voice control | SEED · PT-BR/English latency baseline measured in v0.2.13; barge-in and persistent STT worker planned | E2/E3/E4 | planned |
 | v0.2.20 | S3 | Consent-based updates | SEED · Android and PWA rollout rehearsal | E2/E3/E4 | planned |
 | v0.2.25 | S3 | Optional assistant and teaching | SEED · Accessibility and resource measurements | E2/E3/E4 | planned |
 | v0.2.40 | S3 | Repository workflows | SEED · Project isolation and file navigation | E2/E3/E4 | planned |

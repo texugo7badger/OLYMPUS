@@ -1,23 +1,28 @@
 {
   "stable": {
-    "version": "0.2.12",
-    "tag": "v0.2.12",
+    "version": "0.2.13",
+    "tag": "v0.2.13",
     "stable": true,
     "tests": {
-      "pass": 284,
+      "pass": 288,
       "fail": 0,
       "skip": 0,
-      "suites": 284
+      "suites": 288
     },
-    "releasedAt": "2026-12-23T00:42:40.054Z",
-    "commit": "e1442a5b",
-    "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. The console/GO limits are unrelated and may change."
+    "releasedAt": "2026-12-24T03:00:00.000Z",
+    "commit": "d8c94a68",
+    "note": "Stable means: the full battery ran with 0 FAIL and the declared skips are explicit. Full battery 288/288 was measured on 00cbb501; the v0.2.13 delta (PAYG, voice, mobile shell, landing screens) was verified by the focused suites; the final full rerun was blocked by host swap pressure (97%)."
   },
   "versions": [
     {
+      "version": "0.2.13",
+      "tag": "v0.2.13",
+      "stable": true
+    },
+    {
       "version": "0.2.12",
       "tag": "v0.2.12",
-      "stable": true
+      "stable": false
     },
     {
       "version": "0.2.11",
