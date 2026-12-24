@@ -16,11 +16,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { toNarration } from '@/lib/narration';
+import { createVoiceCooldown, orderVoiceCandidates } from '@/lib/voice-pool';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const GODS = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 'hermes', 'persephone', 'prometheus', 'callimachus'];
+// v0.2.14 — a voice that failed recently is tried last, not first.
+const voiceCooldown = createVoiceCooldown();
 
 /** Curated free neural voices per language, split by the god's voice gender:
  *  a male god must never be read by a female voice (the v0.0.37 PT-BR pool
@@ -28,7 +31,9 @@ const GODS = ['apollo', 'atlas', 'artemis', 'athena', 'dionysus', 'hephaestus', 
  *  pitch/rate, so two gods sharing a voice stay distinct. */
 const VOICES: Record<string, { male: string[]; female: string[] }> = {
   en: {
-    male: ['en-US-AndrewNeural', 'en-US-BrianNeural', 'en-GB-RyanNeural', 'en-US-GuyNeural', 'en-GB-ThomasNeural', 'en-US-SteffanNeural'],
+    // v0.2.14 — Brian first: the v0.2.13 baseline measured Andrew failing and
+    // adding ~3.5s before the pool fallback; Andrew stays as last resort.
+    male: ['en-US-BrianNeural', 'en-GB-RyanNeural', 'en-US-GuyNeural', 'en-GB-ThomasNeural', 'en-US-SteffanNeural', 'en-US-AndrewNeural'],
     female: ['en-GB-SoniaNeural', 'en-US-AriaNeural', 'en-US-EmmaNeural', 'en-US-MichelleNeural'],
   },
   'pt-BR': {
@@ -50,7 +55,7 @@ const VOICES: Record<string, { male: string[]; female: string[] }> = {
     female: ['de-DE-KatjaNeural', 'de-DE-AmalaNeural', 'de-DE-SeraphinaMultilingualNeural'],
   },
   ja: {
-    male: ['ja-JP-KeitaNeural', 'en-US-AndrewMultilingualNeural', 'en-US-BrianMultilingualNeural'],
+    male: ['ja-JP-KeitaNeural', 'en-US-BrianMultilingualNeural', 'en-US-AndrewMultilingualNeural'],
     female: ['ja-JP-NanamiNeural', 'en-US-AvaMultilingualNeural', 'en-US-EmmaMultilingualNeural'],
   },
   zh: {
@@ -115,7 +120,7 @@ export async function POST(req: NextRequest) {
   // voice is retired upstream). Try the rest of the same-gender pool before
   // giving up, so a transient failure never drops a reply to the robotic
   // browser voice.
-  const candidates = pool.map((_, i) => pool[(index + i) % pool.length]);
+  const candidates = orderVoiceCandidates(pool, index, (voice) => voiceCooldown.isCooling(voice));
   const failures: string[] = [];
   for (const voice of candidates) {
     try {
@@ -135,6 +140,7 @@ export async function POST(req: NextRequest) {
         child.stdin?.end();
       });
       if (!audio.length) throw new Error('empty audio');
+      voiceCooldown.succeed(voice);
       return new NextResponse(audio as unknown as BodyInit, {
         status: 200,
         headers: {
@@ -145,6 +151,7 @@ export async function POST(req: NextRequest) {
         },
       });
     } catch (e: any) {
+      voiceCooldown.fail(voice);
       failures.push(`${voice}: ${String(e?.message || e).slice(0, 120)}`);
     }
   }

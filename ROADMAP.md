@@ -112,9 +112,10 @@ R-01 (explicit approval continues pending Global turns + serial stop + one-click
 approve on `attention`), R-02 (standalone `sqlite-vec` copy + pre-boot
 verification), R-03 (supervisor and stale-lock reconciliation), R-04 (battery
 pauses/skips under host memory pressure and reports unverified suites), R-05
-(`OLYMPUS_HOME` onboarding) and R-10 (read-only `projects:state` inventory).
-Packaged evidence arrives with the v0.2.14 GitHub build; nothing here is marked
-measured until that artifact exists.
+(`OLYMPUS_HOME` onboarding), R-06 (known-good voice first + failure cooldown)
+and R-10 (read-only `projects:state` inventory). Packaged evidence arrives with
+the v0.2.14 GitHub build; nothing here is marked measured until that artifact
+exists.
 
 ## Where the score stands
 

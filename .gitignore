@@ -368,3 +368,5 @@ dist-site/
 !scripts/host-pressure.test.mjs
 # v0.2.14 — hermetic read-only project inventory (temp vault, no real projects).
 !scripts/project-state.test.mjs
+# v0.2.14 — hermetic voice fallback ordering/cooldown (no audio/network).
+!scripts/voice-fallback.test.mjs
