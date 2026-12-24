@@ -1,6 +1,6 @@
 # OLYMPUS Roadmap
 
-> Mission through v0.3.0 · v0.2.13 brings the Global pattern to single terminals, a shared Workers + OpenCode PAYG toggle, 9-language voice, the mobile full shell and refreshed landing screens. Upcoming entries are planning targets.
+> Mission through v0.3.0 · v0.2.14 ships the v0.2.13 friction-audit reliability slices: Global approval loop, verified packaged runtime, truthful supervisor state, memory-budgeted battery, portable HOME, voice fallback and barge-in, mobile session lifetime, release artifacts and visible guardrails. Upcoming entries are planning targets.
 
 **v0.2.5** — v0.2.5 fixes the companion setup (LAN Host-origin pairing so one-use QR/sessions/devices work; bounded dialog requests), replaces the OLYMPUS mark with the modern minimalist theme-aware icon (one ring + peak + single dot) across desktop, mobile, APK splash/setup/launcher and landing/mission favicons, and adds a user-configurable browser/live-preview power policy — Dynamic (default: only the on-screen tab/preview stays live at 60 FPS; hidden guests unmount and free RAM) or All live — with Electron guest throttling via IPC.
 

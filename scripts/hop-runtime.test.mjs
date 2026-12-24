@@ -31,6 +31,9 @@ import { fileURLToPath } from 'node:url';
 // ~/.olympus/user-activity.json was active).
 const TEST_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'olympus-hop-home-'));
 process.env.OLYMPUS_HOME = TEST_HOME;
+// The fixture asserts the default concurrency cap; a launcher-exported
+// OLYMPUS_HOP_CONCURRENCY=1 (serial host) must not leak into the suite.
+delete process.env.OLYMPUS_HOP_CONCURRENCY;
 // v0.1.27 — the fixture asserts the CONCURRENCY cap, not the host's RAM.
 // A real 3-walk machine (or the battery's own Electron + previews) can drop
 // the walker to 1 via isMemoryPressure; pin a healthy signal for the fixture.

@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.13 · README.pt-BR.md</sub>
+<sub>OLYMPUS v0.2.14 · README.pt-BR.md</sub>
 
-> **v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell**
+> **v0.2.14 — Execution reliability: Global approval loop, verified runtime, truthful state and visible guardrails**
 >
 > [Abrir o guia vivo →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD é canônico e cada número carrega uma etiqueta. O guia tem o ledger medido
 
 ## Última versão
 
-**v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell**
+**v0.2.14 — Execution reliability: Global approval loop, verified runtime, truthful state and visible guardrails**
 
 **Modos:** ECO (padrão) · MODERATE · BURN. BURN é explícito, por sessão, guardado por `olympus.json` e nunca fura os tetos de gasto. A instalação limpa traz 0 MCP e 0 skills; ferramentas são opt-in lazy do Market.
 

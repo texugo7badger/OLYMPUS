@@ -1,4 +1,4 @@
-/* v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell */
+/* v0.2.14 — Execution reliability: Global approval loop, verified runtime, truthful state and visible guardrails */
 /* OLYMPUS landing i18n — v0.2.2 (Landing v5). Nine languages, no dependency, no tracking. */
 (function () {
   'use strict';
