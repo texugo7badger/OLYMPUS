@@ -107,6 +107,12 @@ the post-v0.1.0 community work.
 | R-11 | P2 | Governance | PAYG/BURN/Astra/cost-cap guardrails need visible UI and ledger audit evidence | v0.2.20 | Route test blocks BURN/Astra without permission; ledger shows no unauthorized spend; guard visible in UI |
 | R-12 | P2 | Portfolio | One named project scope was absent from the vault | owner decision | Owner confirms repository/folder or drops the scope; no code change before that |
 
+**First light slices landed on `dev` (v0.2.14 in progress, not yet released):**
+R-02 (standalone `sqlite-vec` copy + pre-boot verification), R-03 (supervisor and
+stale-lock reconciliation) and R-05 (`OLYMPUS_HOME` onboarding). Packaged
+evidence arrives with the v0.2.14 GitHub build; nothing here is marked measured
+until that artifact exists.
+
 ## Where the score stands
 
 The independent analysis v3 (v0.0.71) scored **6.29 → 6**: product shipped,

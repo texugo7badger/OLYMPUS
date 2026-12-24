@@ -19,9 +19,9 @@ import path from 'node:path';
 import { requireAuth, requireReadAuth } from '@/lib/auth';
 import { getVaultRoot } from '@/lib/vault-root';
 import { NO_CACHE_HEADERS } from '@/app/api/olympus/_lib/no-cache';
-import { listSupervisors, startDetachedWalk, stopSupervisor } from '@/lib/hop-runtime/supervisor';
+import { listSupervisors, reconcileSupervisor, startDetachedWalk, stopSupervisor } from '@/lib/hop-runtime/supervisor';
 import { clearPaused, isPaused, setPaused } from '@/lib/atlas-pause';
-import { readWalkLock } from '@/lib/hop-runtime/walk-lock';
+import { clearStaleWalkLock, readWalkLock } from '@/lib/hop-runtime/walk-lock';
 import { loadHopState } from '@/lib/hop-runtime/hop-state';
 import { readHopTelemetry } from '@/lib/hop-runtime/walker';
 
@@ -40,14 +40,19 @@ export async function GET(req: NextRequest) {
   const denied = requireReadAuth(req);
   if (denied) return denied;
   const vault = getVaultRoot();
-  const supervisors = listSupervisors().map((view) => {
-    const slug = view.state?.slug ?? '';
+  const supervisors = listSupervisors().map((raw) => {
+    const slug = raw.state?.slug ?? '';
+    // v0.2.14 — never return `running` for a dead pid; reconcile once to failed.
+    const view = slug ? reconcileSupervisor(slug) : raw;
     const laneRoot = view.state?.laneRoot ?? path.join(vault, '02_Projects', slug);
-    const lock = readWalkLock(laneRoot);
+    const before = readWalkLock(laneRoot);
+    const staleLockCleared = before.holder && !before.alive ? clearStaleWalkLock(laneRoot) : false;
+    const lock = staleLockCleared ? { holder: null, alive: false, ageMs: 0 } : before;
     const hopState = (() => { try { return loadHopState(laneRoot); } catch { return null; } })();
     return {
       ...view,
       paused: isPaused(slug),
+      staleLockCleared,
       lock: lock.holder ? { pid: lock.holder.pid, alive: lock.alive, ageMs: lock.ageMs } : null,
       hops: hopState ? {
         completed: hopState.completed?.length ?? 0,

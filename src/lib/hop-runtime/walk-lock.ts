@@ -215,6 +215,20 @@ export function readWalkLock(laneRoot: string): { holder: WalkLockHolder | null;
 }
 
 /**
+ * v0.2.14 — remove a lock whose holder is dead, from another boot or silent
+ * past the TTL. A live holder is never touched; returns true only when a
+ * stale lock file was actually removed.
+ */
+export function clearStaleWalkLock(laneRoot: string): boolean {
+  const { holder, alive } = readWalkLock(laneRoot);
+  if (!holder || alive) return false;
+  try {
+    fs.unlinkSync(walkLockPath(laneRoot));
+    return true;
+  } catch { return false; }
+}
+
+/**
  * v0.0.72 — every LIVE walk in the vault. A strategy switch rewrites
  * `opencode.json`; doing that mid-hop is what broke the AIME campaign
  * (the warm server cached the old config and answered "Agent not found").

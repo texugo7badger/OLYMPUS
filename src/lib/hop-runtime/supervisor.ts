@@ -117,6 +117,23 @@ export function readSupervisor(slug: string): SupervisorView {
   return { state, alive: state.status === 'running' && sameBoot && pidAlive(state.pid), ageMs };
 }
 
+/**
+ * v0.2.14 — reconcile a state that claims `running` while its pid is gone.
+ * The UI must never render a dead walker as running: the state becomes
+ * `failed` with the dead pid named, once, and the returned view reflects it.
+ * A live supervisor (pid + same boot) is never touched.
+ */
+export function reconcileSupervisor(slug: string): SupervisorView {
+  const view = readSupervisor(slug);
+  if (!view.state || view.state.status !== 'running' || view.alive) return view;
+  const state = markSupervisor(slug, {
+    status: 'failed',
+    finishedAt: new Date().toISOString(),
+    outcome: `stale supervisor: pid ${view.state.pid} is not alive`,
+  });
+  return { ...view, state: state ?? view.state };
+}
+
 /** Every supervisor on disk, newest first. */
 export function listSupervisors(): SupervisorView[] {
   let files: string[] = [];
