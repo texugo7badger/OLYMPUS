@@ -88,6 +88,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const [selected, setSelected] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [unattended, setUnattended] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
@@ -177,9 +178,14 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
 
   const send = async (override?: string) => {
     const prompt = (override ?? text).trim();
-    if (!prompt || busy) return;
+    if (!prompt) return;
+    if (busy) {
+      setSendError(pt ? 'Aguarde o turno atual terminar antes de enviar.' : 'Wait for the current turn to finish before sending.');
+      return;
+    }
     if (selected.length > 1 && !window.confirm(`${pt ? 'Enviar o texto completo a' : 'Send the full text to'} ${selected.join(', ')}?`)) return;
     setBusy(true);
+    setSendError(null);
     try {
       const r = await fetch('/api/olympus/global/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-olympus-language': language },
@@ -196,7 +202,11 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
       }
       if (Array.isArray(d.queued) && d.queued.length > 0) toast.success(`Apollo Global queued ${d.queued.length} project(s)`);
       void load();
-    } catch (e: any) { toast.error(e?.message || 'Apollo Global could not route the prompt'); }
+    } catch (e: any) {
+      const message = e?.message || 'Apollo Global could not route the prompt';
+      setSendError(message);
+      toast.error(message);
+    }
     finally { setBusy(false); }
   };
 
@@ -412,6 +422,11 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send
             </button>
           </div>
+          {sendError && (
+            <div role="alert" data-global-send-error className="mt-1 rounded border border-olympus-gold/30 bg-olympus-gold/10 px-2 py-1 text-[9px] font-mono text-olympus-gold">
+              {sendError}
+            </div>
+          )}
           <p className="mt-1 truncate text-[9px] font-mono text-olympus-text-dim">{selected.join(', ') || activeSlug || '—'}</p>
         </footer>
           </div>
