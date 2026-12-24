@@ -113,7 +113,8 @@ approve on `attention`), R-02 (standalone `sqlite-vec` copy + pre-boot
 verification), R-03 (supervisor and stale-lock reconciliation), R-04 (battery
 pauses/skips under host memory pressure and reports unverified suites), R-05
 (`OLYMPUS_HOME` onboarding), R-06 (known-good voice first + failure cooldown),
-R-07 (full-shell exchange retry + visible error), R-09 (Release workflow
+R-07 (full-shell exchange retry + visible error + cookie lifetime tied to device
+expiry), R-09 (Release workflow
 uploads AppImage + updater metadata + checksum), R-10 (read-only
 `projects:state` inventory) and R-11 (visible guardrails pill in Model Pulse +
 `guards` on strategy-controls + BURN/Astra gate tests).
