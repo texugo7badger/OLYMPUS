@@ -101,6 +101,10 @@ try {
   assert.match(ui, /data-global-send-error/, 'Global console shows a persistent send error');
   assert.match(ui, /data-global-approve/, 'attention turns expose a one-click approve action');
   assert.match(ui, /Aprovado, execute o plano agora\./, 'approve action sends the explicit approval command');
+  assert.match(ui, /data-global-attention-count/, 'Global shows how many turns await approval');
+  assert.match(ui, /aguardando aprovação/, 'awaiting-approval chip is localized');
+  assert.match(ui, /TURN_STATUS_LABELS/, 'turn states render human labels');
+  assert.match(ui, /data-turn-status=\{m\.status\}/, 'raw turn status stays available for checks');
 } finally {
   if (previousHome === undefined) delete process.env.OLYMPUS_HOME;
   else process.env.OLYMPUS_HOME = previousHome;
