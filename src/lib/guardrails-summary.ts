@@ -10,7 +10,7 @@
 import { burnGuardStatus } from './burn-guard';
 import { astraPermissionStatus } from './astra-permission';
 import { readCloudflarePaygConsent, readOpenCodePaygConsent } from './owner-consents';
-import { checkCostCaps } from './cost-caps';
+import { checkCostCaps, readLedgerRows, windowUsage } from './cost-caps';
 
 export interface GuardrailsSummary {
   burn: {
@@ -24,6 +24,8 @@ export interface GuardrailsSummary {
   astra: { granted: boolean; pending: boolean; note: string };
   payg: { workers: boolean; opencode: boolean; shared: boolean };
   costCaps: { ok: boolean; enabled: boolean; reason: string | null };
+  /** Read-only 24h view of the local cost ledger (no writes, no provider call). */
+  ledger: { rows: number; rows24h: number; spend24hUsd: number; tokens24h: number };
   ok: boolean;
   at: string;
 }
@@ -42,6 +44,10 @@ export function buildGuardrailsSummary(opts: { now?: number; home?: string } = {
   const caps = (() => {
     try { return checkCostCaps(home, now); } catch { return { ok: true as const, enabled: false }; }
   })();
+  const ledgerRows = (() => {
+    try { return readLedgerRows(home); } catch { return []; }
+  })();
+  const day = windowUsage(ledgerRows, 24 * 60 * 60 * 1000, now);
   return {
     burn: burn ? {
       active: burn.active,
@@ -61,6 +67,12 @@ export function buildGuardrailsSummary(opts: { now?: number; home?: string } = {
       ok: caps.ok !== false,
       enabled: caps.ok === false ? true : caps.enabled === true,
       reason: caps.ok === false ? caps.reason : null,
+    },
+    ledger: {
+      rows: ledgerRows.length,
+      rows24h: day.rows,
+      spend24hUsd: Math.round(day.spendUsd * 10000) / 10000,
+      tokens24h: day.tokens,
     },
     ok: caps.ok !== false,
     at: new Date(now).toISOString(),

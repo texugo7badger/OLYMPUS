@@ -102,6 +102,7 @@ interface Pulse {
     astra: { granted: boolean; pending: boolean; note: string };
     payg: { workers: boolean; opencode: boolean; shared: boolean };
     costCaps: { ok: boolean; enabled: boolean; reason: string | null };
+    ledger: { rows: number; rows24h: number; spend24hUsd: number; tokens24h: number };
     ok: boolean;
     at: string;
   };
@@ -314,7 +315,8 @@ export default function ModelPulse({ project, token }: { project?: string | null
             data-astra-granted={pulse.guards.astra.granted ? 'true' : 'false'}
             data-payg-shared={pulse.guards.payg.shared ? 'true' : 'false'}
             data-cost-caps-ok={pulse.guards.costCaps.ok ? 'true' : 'false'}
-            data-tip={pulse.guards.costCaps.reason || pulse.guards.astra.note}
+            data-ledger-spend24h={pulse.guards.ledger.spend24hUsd}
+            data-tip={`${pulse.guards.costCaps.reason || pulse.guards.astra.note} · ledger 24h: $${pulse.guards.ledger.spend24hUsd.toFixed(2)} (${pulse.guards.ledger.rows24h} rows)`}
             className={cn(
               'flex items-center gap-1 rounded border px-1.5 py-0.5',
               pulse.guards.costCaps.ok ? 'border-olympus-gold/20 text-olympus-text-dim' : 'border-olympus-red/35 text-olympus-red',
