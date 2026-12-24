@@ -150,9 +150,14 @@ async function exchangeLegacyToken(req: NextRequest, body: any): Promise<NextRes
     if (!device) {
       return NextResponse.json({ ok: false, error: 'Device credential is invalid or already revoked.' }, { status: 401, headers: NO_CACHE_HEADERS });
     }
-    const res = NextResponse.json({ ok: true, mode: 'identical' }, { headers: NO_CACHE_HEADERS });
-    res.cookies.set({ name: 'olympus_token', value: provided, httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 60 * 60 * 24 * 30 });
-    res.cookies.set({ name: 'olympus_shell', value: '1', httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge: 60 * 60 * 24 * 30 });
+    // v0.2.14 — the full-shell cookie must not outlive a finite device
+    // session: Max-Age follows device.expiresAt (infinite devices keep the
+    // 30-day default). Auth still verifies the device on every request.
+    const expiresAt = typeof device.expiresAt === 'number' && Number.isFinite(device.expiresAt) ? device.expiresAt : null;
+    const maxAge = expiresAt ? Math.max(0, Math.floor((expiresAt - Date.now()) / 1000)) : 60 * 60 * 24 * 30;
+    const res = NextResponse.json({ ok: true, mode: 'identical', expiresAt }, { headers: NO_CACHE_HEADERS });
+    res.cookies.set({ name: 'olympus_token', value: provided, httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge });
+    res.cookies.set({ name: 'olympus_shell', value: '1', httpOnly: true, sameSite: 'strict', secure, path: '/', maxAge });
     return res;
   }
   const expected = expectedToken();

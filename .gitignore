@@ -376,3 +376,5 @@ dist-site/
 !scripts/release-artifacts.test.mjs
 # v0.2.14 — BURN/Astra/PAYG guardrail gates + route visibility.
 !scripts/guardrails-gates.test.mjs
+# v0.2.14 — mobile full-shell cookie lifetime follows finite device expiry.
+!scripts/mobile-session-cookie.test.mjs
