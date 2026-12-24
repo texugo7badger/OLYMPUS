@@ -59,7 +59,7 @@ export function buildGuardrailsSummary(opts: { now?: number; home?: string } = {
     payg: { workers, opencode, shared: workers || opencode },
     costCaps: {
       ok: caps.ok !== false,
-      enabled: caps.enabled === true,
+      enabled: caps.ok === false ? true : caps.enabled === true,
       reason: caps.ok === false ? caps.reason : null,
     },
     ok: caps.ok !== false,
