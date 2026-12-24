@@ -443,6 +443,13 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} send
             </button>
           </div>
+          {attentionTurns > 0 && (
+            <p data-global-attention-hint className="mt-1 text-[9px] font-mono text-olympus-gold">
+              {pt
+                ? 'Turnos aguardando aprovacao: use Aprovar e executar ou envie "Aprovado, execute o plano agora".'
+                : 'Turns awaiting approval: use Approve & run or send "Approved, execute the plan now."'}
+            </p>
+          )}
           {sendError && (
             <div role="alert" data-global-send-error className="mt-1 rounded border border-olympus-gold/30 bg-olympus-gold/10 px-2 py-1 text-[9px] font-mono text-olympus-gold">
               {sendError}

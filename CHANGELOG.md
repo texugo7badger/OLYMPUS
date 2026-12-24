@@ -4,6 +4,7 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [Unreleased]
 
+- **Global approval hint (R-08).** When turns await approval, the Global composer shows a localized hint naming **Aprovar e executar** and the explicit approval command.
 - **Mobile session expiry (R-07).** On boot the mobile app clears a finite session that expired while closed (`mobileSessionExpired`) and shows a localized “session expired” message in all 9 languages instead of presenting a stale connected state; `mobile-session-cookie` test extended.
 - **i18n guard in core CI.** `i18n-strict` now runs in the hermetic core suite, catching hardcoded accented UI strings before merge; the Global/Model Pulse labels use the repo's accent-free inline style.
 - **Voice barge-in (R-06).** New `stopSpeaking()` pauses the current neural audio and cancels browser speech; `speakAs` calls it before a new reply so a new answer interrupts the previous one, and turning Global voice off stops playback immediately. `voice-fallback` covers SSR safety and the wiring.

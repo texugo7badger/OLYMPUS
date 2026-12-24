@@ -105,6 +105,8 @@ try {
   assert.match(ui, /aguardando aprovacao/, 'awaiting-approval chip is localized');
   assert.match(ui, /TURN_STATUS_LABELS/, 'turn states render human labels');
   assert.match(ui, /data-turn-status=\{m\.status\}/, 'raw turn status stays available for checks');
+  assert.match(ui, /data-global-attention-hint/, 'composer shows the approval hint when turns await approval');
+  assert.match(ui, /Aprovado, execute o plano agora/, 'hint names the explicit approval command');
 } finally {
   if (previousHome === undefined) delete process.env.OLYMPUS_HOME;
   else process.env.OLYMPUS_HOME = previousHome;

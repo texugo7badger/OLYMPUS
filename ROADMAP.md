@@ -116,7 +116,7 @@ pauses/skips under host memory pressure and reports unverified suites), R-05
 barge-in/stopSpeaking), R-07 (full-shell exchange retry + visible error + cookie
 lifetime tied to device expiry + expired session cleared on boot), R-08
 (localized Global turn labels +
-awaiting-approval count), R-09 (Release workflow
+awaiting-approval count + composer approval hint), R-09 (Release workflow
 uploads AppImage + updater metadata + checksum), R-10 (read-only
 `projects:state` inventory) and R-11 (visible guardrails pill in Model Pulse +
 `guards` on strategy-controls + BURN/Astra gate tests).
