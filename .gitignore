@@ -378,3 +378,5 @@ dist-site/
 !scripts/guardrails-gates.test.mjs
 # v0.2.14 — mobile full-shell cookie lifetime follows finite device expiry.
 !scripts/mobile-session-cookie.test.mjs
+# v0.2.14 — battery --list/--only filtering (pure helper).
+!scripts/battery-select.test.mjs

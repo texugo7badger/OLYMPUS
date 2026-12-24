@@ -4,6 +4,7 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [Unreleased]
 
+- **Battery suite selection (R-09).** `scripts/battery.mjs` supports `--list`, `--help` and `--only`/`--suite <csv>` (exact or substring, case-insensitive) so focused checks can run without the full sweep; unknown arguments or an empty selection fail closed. New `battery-select` suite runs in core CI.
 - **Global approval hint (R-08).** When turns await approval, the Global composer shows a localized hint naming **Aprovar e executar** and the explicit approval command.
 - **Mobile session expiry (R-07).** On boot the mobile app clears a finite session that expired while closed (`mobileSessionExpired`) and shows a localized “session expired” message in all 9 languages instead of presenting a stale connected state; `mobile-session-cookie` test extended.
 - **i18n guard in core CI.** `i18n-strict` now runs in the hermetic core suite, catching hardcoded accented UI strings before merge; the Global/Model Pulse labels use the repo's accent-free inline style.
