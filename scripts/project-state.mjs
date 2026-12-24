@@ -12,7 +12,7 @@
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
 import path from 'node:path';
-import { formatProjectStates, listProjectStates, olympusHome, vaultRoot } from './lib/project-state.mjs';
+import { formatProjectStates, listProjectStates, olympusHome, summarizeProjectStates, vaultRoot } from './lib/project-state.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => {
@@ -22,10 +22,12 @@ const valueOf = (flag) => {
 const vault = valueOf('--vault') || vaultRoot();
 const home = valueOf('--home') || olympusHome();
 const rows = listProjectStates({ vault, home });
+const summary = summarizeProjectStates(rows);
 
 if (args.includes('--json')) {
-  console.log(JSON.stringify({ vault, home, projects: rows }, null, 2));
+  console.log(JSON.stringify({ vault, home, summary, projects: rows }, null, 2));
 } else {
   console.log(`project-state: ${rows.length} project(s) · vault ${vault}`);
+  console.log(`summary: dirty=${summary.dirty} no-git=${summary.noGit} stale-supervisor=${summary.staleSupervisors} parked=${summary.parked} next=${summary.withNext} pending-hops=${summary.withPendingHops}`);
   console.log(formatProjectStates(rows));
 }
