@@ -29,6 +29,16 @@ import { speakAs, setVoiceEnabled, unlockVoice, voiceEnabled } from '@/lib/voice
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
 interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string; legacy?: boolean }
 
+// v0.2.14 — human labels for turn states; data-turn-status keeps the raw id.
+const TURN_STATUS_LABELS: Record<string, { pt: string; en: string }> = {
+  queued: { pt: 'na fila', en: 'queued' },
+  running: { pt: 'rodando', en: 'running' },
+  answered: { pt: 'respondido', en: 'answered' },
+  blocked: { pt: 'bloqueado', en: 'blocked' },
+  interrupted: { pt: 'interrompido', en: 'interrupted' },
+  attention: { pt: 'atenção', en: 'attention' },
+};
+
 function quotaBlockHint(text: string): string | null {
   if (!/quota-exhausted|Model routing parked/i.test(text)) return null;
   if (/usage-window-monthly-exhausted|monthly quota exhausted/i.test(text)) {
@@ -104,6 +114,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const running = messages.some(m => m.status === 'queued' || m.status === 'running');
   const liveProjects = projects.filter(p => p.brief?.status === 'running');
   const queuedTurns = messages.filter(m => m.status === 'queued').length;
+  const attentionTurns = messages.filter(m => m.role === 'apollo' && m.status === 'attention').length;
 
   const load = useCallback(async () => {
     const current = ++request.current;
@@ -272,7 +283,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           {m.role === 'apollo' && <Workflow size={9} className="text-olympus-gold" aria-hidden />}
           {m.role === 'apollo' && !m.status && <span>Apollo</span>}
           {m.role === 'user' && <span>{gt.youLabel}</span>}
-          {m.status && <span className={cn('font-semibold', m.status === 'blocked' || m.status === 'attention' ? 'text-olympus-gold' : 'text-olympus-cyan')} data-turn-status={m.status}>{m.status}</span>}
+          {m.status && <span className={cn('font-semibold', m.status === 'blocked' || m.status === 'attention' ? 'text-olympus-gold' : 'text-olympus-cyan')} data-turn-status={m.status}>{TURN_STATUS_LABELS[m.status]?.[pt ? 'pt' : 'en'] || m.status}</span>}
         </div>
         {m.status === 'blocked' && quotaBlockHint(m.text) && (
           <div className="mb-1 text-[9px] text-olympus-gold" data-quota-hint>{quotaBlockHint(m.text)}</div>
@@ -355,6 +366,11 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
               </span>
             )}
             {queuedTurns > 0 && <span className="text-olympus-gold">{queuedTurns} {pt ? 'na fila' : 'queued'}</span>}
+            {attentionTurns > 0 && (
+              <span className="rounded bg-olympus-gold/15 px-1.5 py-0.5 text-olympus-gold" data-global-attention-count={attentionTurns}>
+                {attentionTurns} {pt ? 'aguardando aprovação' : 'awaiting approval'}
+              </span>
+            )}
             {selected.length > 1 && <span className="truncate text-olympus-gold">{selected.map((s, i) => `${i + 1}. ${s}`).join(' → ')}</span>}
             {selected.length > 0 && (
               <button type="button" onClick={() => setSelected([])} className="text-olympus-gold hover:underline">
