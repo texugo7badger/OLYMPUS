@@ -20,7 +20,7 @@ fs.mkdirSync(beta, { recursive: true });
 fs.mkdirSync(path.join(home, 'supervisor'), { recursive: true });
 
 try {
-  const { listProjectStates, formatProjectStates, inspectProject } = await import('./lib/project-state.mjs');
+  const { listProjectStates, formatProjectStates, inspectProject, summarizeProjectStates } = await import('./lib/project-state.mjs');
 
   // alpha: git repo with one modified file, 2-hop plan, 1 done, next plan, stale supervisor + dead lock.
   execFileSync('git', ['init', '-q'], { cwd: alpha });
@@ -63,6 +63,20 @@ try {
   assert.match(text, /beta · no-git · plan 0 hop\(s\) · supervisor none · lock none/);
   assert.equal(formatProjectStates([]), '(no projects)');
   assert.equal(inspectProject('missing', path.join(vault, '02_Projects', 'missing'), { home }).git.repo, false);
+
+  assert.deepEqual(summarizeProjectStates(rows), {
+    total: 2,
+    dirty: 1,
+    noGit: 1,
+    staleSupervisors: 1,
+    parked: 1,
+    withNext: 1,
+    withPendingHops: 1,
+  });
+  assert.deepEqual(summarizeProjectStates([]), { total: 0, dirty: 0, noGit: 0, staleSupervisors: 0, parked: 0, withNext: 0, withPendingHops: 0 });
+  const cli = fs.readFileSync(new URL('./project-state.mjs', import.meta.url), 'utf8');
+  assert.match(cli, /summarizeProjectStates\(rows\)/);
+  assert.match(cli, /summary: dirty=/);
 } finally {
   fs.rmSync(ROOT, { recursive: true, force: true });
 }

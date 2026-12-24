@@ -96,6 +96,20 @@ export function listProjectStates({ vault = vaultRoot(), home = olympusHome() } 
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
+/** v0.2.14 — one-line health counts for the read-only inventory. */
+export function summarizeProjectStates(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  return {
+    total: list.length,
+    dirty: list.filter((row) => row.git?.repo && ((row.git.dirty ?? 0) > 0 || (row.git.untracked ?? 0) > 0)).length,
+    noGit: list.filter((row) => !row.git?.repo).length,
+    staleSupervisors: list.filter((row) => row.supervisor?.status === 'running' && !row.supervisor.alive).length,
+    parked: list.filter((row) => Boolean(row.hopState?.parked)).length,
+    withNext: list.filter((row) => Boolean(row.plan?.next)).length,
+    withPendingHops: list.filter((row) => row.hopState && row.hopState.completed < row.hopState.total).length,
+  };
+}
+
 export function formatProjectStates(rows) {
   if (!rows.length) return '(no projects)';
   return rows.map((row) => {
