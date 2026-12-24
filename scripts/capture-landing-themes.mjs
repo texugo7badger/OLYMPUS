@@ -130,6 +130,26 @@ async function setPhone() {
 }
 let shotCount = 0;
 async function shot(themeId, name) {
+  // v0.2.13 — never let the update/onboarding wizard or patch-notes overlay
+  // sit over a landing screenshot. The wizard can mount late (async fetch),
+  // so dismiss it right before every capture, not only at boot.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const acted = await ev(`(()=>{
+      let acted = false;
+      const click = (el) => { if (el) { try { el.click(); acted = true; } catch {} } };
+      const w = document.querySelector('[data-onboarding-wizard]');
+      if (w) {
+        click(w.querySelector('button[aria-label]'));
+        if (!acted) click([...w.querySelectorAll('button')].find((b) => /got it|later|entendi|depois/i.test(b.textContent || '')));
+      }
+      const p = document.querySelector('[aria-label="OLYMPUS patch notes and updates"]');
+      if (p) click(p.querySelector('[data-slot="dialog-close"]') || p.querySelector('button[aria-label]'));
+      return acted;
+    })()`);
+    if (!acted) break;
+    await sleep(250);
+  }
+  await waitFor(`!document.querySelector('[data-onboarding-wizard]') && !document.querySelector('[aria-label="OLYMPUS patch notes and updates"]')`, 4000);
   const dir = path.join(OUT_ROOT, themeId);
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${name}.png`);
