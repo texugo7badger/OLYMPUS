@@ -82,6 +82,29 @@ for (const f of ['websocket.js', 'websocket-server.js', 'stream.js', 'receiver.j
   check(`ws/lib/${f} is packed`, fs.existsSync(path.join(WS_LIB, f)));
 }
 
+// ── 3b. sqlite-vec for the detached walker (v0.2.14) ──────────────────────
+// The bundled walk-lane.cjs keeps sqlite-vec external. Next's tracer omitted
+// the package and its platform binary in v0.2.13, so the packaged walker
+// crashed at boot with "Cannot find module 'sqlite-vec'". Resolve it from the
+// standalone tree exactly as the walker does and require a non-empty binary.
+{
+  const req = createRequire(path.join(STANDALONE, 'package.json'));
+  try {
+    const vec = req('sqlite-vec');
+    check('require("sqlite-vec") from the standalone tree', typeof vec?.load === 'function' && typeof vec?.getLoadablePath === 'function');
+    const loadable = typeof vec?.getLoadablePath === 'function' ? vec.getLoadablePath() : '';
+    check('sqlite-vec platform binary is packed', !!loadable && fs.existsSync(loadable) && fs.statSync(loadable).size > 0, loadable || 'no loadable path');
+  } catch (e) {
+    fail('require("sqlite-vec") from the standalone tree', e?.message || String(e));
+  }
+  const walkerFile = path.join(STANDALONE, 'scripts', 'walk-lane.cjs');
+  let walkerRequiresVec = false;
+  try {
+    walkerRequiresVec = fs.existsSync(walkerFile) && /require\(["']sqlite-vec["']\)/.test(fs.readFileSync(walkerFile, 'utf8'));
+  } catch { /* reported below */ }
+  check('packaged detached walker resolves sqlite-vec', walkerRequiresVec, walkerRequiresVec ? 'external require present' : 'walk-lane.cjs does not require sqlite-vec');
+}
+
 // ── 4. BUILD_ID parity (a stale standalone serves the wrong chunks) ────────
 {
   const readId = (p) => { try { return fs.readFileSync(p, 'utf-8').trim(); } catch { return null; } };

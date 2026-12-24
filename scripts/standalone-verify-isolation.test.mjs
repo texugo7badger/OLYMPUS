@@ -103,7 +103,17 @@ try {
   put('.next/standalone/docs/guide.html', '<html>fixture</html>\n');
   put('.next/standalone/docs/guide.manifest.json', '{}');
   put('.next/standalone/VERSION', '0.0.0\n');
-  put('.next/standalone/scripts/walk-lane.cjs', '// fixture walker\n' + 'x'.repeat(100_001));
+  put('.next/standalone/scripts/walk-lane.cjs', 'const vec = require("sqlite-vec");\n// fixture walker\n' + 'x'.repeat(100_001));
+  const vecOs = process.platform === 'win32' ? 'windows' : process.platform;
+  const vecExt = process.platform === 'win32' ? 'dll' : process.platform === 'darwin' ? 'dylib' : 'so';
+  const vecPlatformPkg = `sqlite-vec-${vecOs}-${process.arch}`;
+  const putSqliteVec = () => {
+    put('.next/standalone/node_modules/sqlite-vec/package.json', '{"name":"sqlite-vec","main":"index.cjs"}');
+    put('.next/standalone/node_modules/sqlite-vec/index.cjs', `module.exports={ load(){}, getLoadablePath(){ return require.resolve(${JSON.stringify(`${vecPlatformPkg}/vec0.${vecExt}`)}); } };`);
+    put(`.next/standalone/node_modules/${vecPlatformPkg}/package.json`, JSON.stringify({ name: vecPlatformPkg }));
+    put(`.next/standalone/node_modules/${vecPlatformPkg}/vec0.${vecExt}`, 'fixture-extension\n');
+  };
+  putSqliteVec();
   put('.next/standalone/data/free-lanes.json', JSON.stringify({ schema: 'free-lanes@1', lanes: [{ id: 'fixture' }] }));
   for (const rel of ['data/community-radar.json', 'data/curation-flows.json', 'prices/free-radar.json', 'prices/providers.json']) {
     put('.next/standalone/' + rel, '{}\n');
@@ -157,6 +167,16 @@ http.createServer((req, res) => {
   const report = JSON.parse(fs.readFileSync(path.join(fixture, 'fixture-smoke.json'), 'utf8'));
   assert.notEqual(report.home, parent.HOME);
   assert.equal(fs.existsSync(report.home), false, 'temporary smoke home is cleaned after the child exits');
+
+  // v0.2.14 — a standalone without sqlite-vec or its platform binary must fail
+  // before boot (the v0.2.13 AppImage shipped the crash to the user).
+  fs.rmSync(path.join(fixture, '.next/standalone/node_modules', vecPlatformPkg), { recursive: true, force: true });
+  fs.rmSync(path.join(fixture, 'fixture-smoke.json'), { force: true });
+  const missingVec = runVerifier();
+  assert.notEqual(missingVec.status, 0, 'a standalone without sqlite-vec must fail closed');
+  assert.match(missingVec.stdout, /FAIL  require\("sqlite-vec"\) from the standalone tree/);
+  assert.equal(fs.existsSync(path.join(fixture, 'fixture-smoke.json')), false, 'static failure must prevent boot');
+  putSqliteVec();
 
   const serverFile = path.join(fixture, '.next/standalone/server.js');
   const healthyServer = fs.readFileSync(serverFile, 'utf8');

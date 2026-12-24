@@ -358,3 +358,5 @@ dist-site/
 !scripts/v0212-talent-wiring.test.mjs
 !scripts/v0212-runtime-root.test.mjs
 !scripts/v0213-owner-fixes.test.mjs
+# v0.2.14 — hermetic onboarding/OLYMPUS_HOME isolation (temp dirs, no vault).
+!scripts/onboarding-home.test.mjs
