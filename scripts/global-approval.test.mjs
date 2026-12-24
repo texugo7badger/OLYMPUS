@@ -99,6 +99,8 @@ try {
   assert.match(route, /unattended: true/);
   const ui = fs.readFileSync(path.join(ROOT, 'src/components/olympus/global-console.tsx'), 'utf8');
   assert.match(ui, /data-global-send-error/, 'Global console shows a persistent send error');
+  assert.match(ui, /data-global-approve/, 'attention turns expose a one-click approve action');
+  assert.match(ui, /Aprovado, execute o plano agora\./, 'approve action sends the explicit approval command');
 } finally {
   if (previousHome === undefined) delete process.env.OLYMPUS_HOME;
   else process.env.OLYMPUS_HOME = previousHome;

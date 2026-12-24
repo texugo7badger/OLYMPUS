@@ -108,10 +108,11 @@ the post-v0.1.0 community work.
 | R-12 | P2 | Portfolio | One named project scope was absent from the vault | owner decision | Owner confirms repository/folder or drops the scope; no code change before that |
 
 **First light slices landed on `dev` (v0.2.14 in progress, not yet released):**
-R-01 (explicit approval continues pending Global turns + serial stop), R-02
-(standalone `sqlite-vec` copy + pre-boot verification), R-03 (supervisor and
-stale-lock reconciliation), R-04 (battery pauses/skips under host memory
-pressure and reports unverified suites) and R-05 (`OLYMPUS_HOME` onboarding).
+R-01 (explicit approval continues pending Global turns + serial stop + one-click
+approve on `attention`), R-02 (standalone `sqlite-vec` copy + pre-boot
+verification), R-03 (supervisor and stale-lock reconciliation), R-04 (battery
+pauses/skips under host memory pressure and reports unverified suites), R-05
+(`OLYMPUS_HOME` onboarding) and R-10 (read-only `projects:state` inventory).
 Packaged evidence arrives with the v0.2.14 GitHub build; nothing here is marked
 measured until that artifact exists.
 
