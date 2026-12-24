@@ -85,7 +85,11 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
   if (!open) return null;
 
   const mode = pulse?.smart?.mode || pulse?.free?.mode || 'eco';
-  const activePreset = presets?.activePresetId || 'auto';
+  const storedPreset = presets?.activePresetId || 'auto';
+  const modePreset = mode === 'moderate' ? 'balanced' : mode;
+  // Built-in presets mirror the live routing mode; a stale stored mode preset
+  // (e.g. balanced after switching to ECO) must never mislabel the build.
+  const activePreset = ['eco', 'balanced', 'burn'].includes(storedPreset) && storedPreset !== modePreset ? modePreset : storedPreset;
   const userPresets: any[] = Array.isArray(presets?.presets) ? presets.presets : [];
   const gods: any[] = Array.isArray(pulse?.gods) ? pulse.gods : [];
   const phaseRows = pulse?.smart ? [
@@ -126,7 +130,7 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
                   <span className={cn('rounded border px-1.5 py-0.5', pulse.astra?.available ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Astra {pulse.astra?.available ? 'available' : (pulse.astra?.permitted ? 'no quota' : 'not permitted')}</span>
                   <span className={cn('rounded border px-1.5 py-0.5', pulse.sol?.available ? 'border-olympus-cyan/40 text-olympus-cyan' : 'border-olympus-gold/25 text-olympus-gold')}>SOL 6.2 {pulse.sol?.available ? 'available' : 'unavailable'}</span>
                   <span className={cn('rounded border px-1.5 py-0.5', pulse.free?.eligible > 0 ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Free {pulse.free?.eligible ?? 0}/{pulse.free?.total ?? 0} {pulse.free?.chosen?.model ? `· ${pulse.free.chosen.model}` : ''}</span>
-                  <span className={cn('rounded border px-1.5 py-0.5', pulse.executor?.available ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Workers {pulse.executor?.available ? 'PAYG active' : 'blocked'}</span>
+                  <span className={cn('rounded border px-1.5 py-0.5', pulse.executor?.available && pulse.executor?.budget?.state !== 'exhausted' ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Workers {pulse.executor?.available && pulse.executor?.budget?.state !== 'exhausted' ? 'PAYG active' : 'blocked'}</span>
                 </div>
               </section>
 

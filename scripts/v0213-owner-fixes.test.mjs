@@ -140,6 +140,18 @@ try {
     /<InteractiveTerminal project=\{tab\.project\} active=\{visible\} compact=\{compact\} \/>/.test(fs.readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf-8'))
     && /<InteractiveTerminal project=\{activeProject \?\? undefined\} active compact=\{false\} \/>/.test(fs.readFileSync(path.join(ROOT, 'src/components/olympus/screen-stage.tsx'), 'utf-8')),
     'a terminal surface still bypasses the shared terminal');
+
+  const { parseGlobalOperation } = await import('../src/lib/global-operations.ts');
+  const masterPrompt = `[PROMPT MESTRE — GLOBAL / APOLLO OLYMPUS]\n\nVocê é o Apollo/Global. ${'regra '.repeat(40)}\nCOMO fallback (respeitando o orçamento local); BURN nunca automático; Astra nunca em execução; os projetos 7badger, mirante e texugo estão em execução conforme o plano. ${'detalhe '.repeat(200)}`;
+  check('O16: a long master prompt containing status-like words is a real task, never a local status/resume command',
+    masterPrompt.length > 240 && parseGlobalOperation(masterPrompt) === null,
+    JSON.stringify(parseGlobalOperation(masterPrompt)));
+  check('O17: short operational commands still classify as status/resume',
+    parseGlobalOperation('status')?.kind === 'status'
+    && parseGlobalOperation('quais projetos estão rodando?')?.kind === 'status'
+    && parseGlobalOperation('execute todos os projetos')?.kind === 'resume'
+    && parseGlobalOperation('plano aprovado, pode executar')?.kind === 'resume',
+    'operational command classification regressed');
 } finally {
   for (const key of Object.keys(process.env)) if (!(key in prev)) delete process.env[key];
   for (const [key, value] of Object.entries(prev)) if (value !== undefined) process.env[key] = value;

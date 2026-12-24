@@ -25,6 +25,12 @@ function norm(value: string): string {
     .replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+/** Operational commands are short, unambiguous utterances — never a task
+ *  prompt. A long prompt can contain "como", "projetos" and "em execução" in
+ *  different sentences; matching those across a 7 KiB prompt swallowed the
+ *  whole task into a local status summary. */
+const OPERATIONAL_MAX_CHARS = 240;
+
 /** Recognise only unambiguous operational commands; real tasks go to Apollo. */
 export function parseGlobalOperation(text: string): GlobalOperation | null {
   const clean = norm(text);
@@ -35,13 +41,14 @@ export function parseGlobalOperation(text: string): GlobalOperation | null {
     const name = create[1].trim().replace(/^["'“”]+|["'“”]+$/g, '').replace(/[.!?]+$/g, '').trim();
     if (name && name.length <= 80) return { kind: 'create-project', name };
   }
-  if (
+  const short = clean.length <= OPERATIONAL_MAX_CHARS;
+  if (short && (
     /\b(?:quais|que|como)\b.*\b(?:projetos?|campanhas?)\b.*\b(?:running|rodando|executando|em execucao|ativos?|andamento|progresso)\b/.test(clean)
     || /^(?:mostre|me diga|informe|liste|ver|veja)\b.*\b(?:running|rodando|executando|em execucao)\b/.test(clean)
-  ) return { kind: 'status' };
-  if (/^(?:plano\s+)?aprovad[oa]\b/.test(clean)
+  )) return { kind: 'status' };
+  if (short && /^(?:plano\s+)?aprovad[oa]\b/.test(clean)
     && /\b(?:execut\w*|continu\w*|rod\w*|retom\w*|start|run|resume|go)\b/.test(clean)) return { kind: 'resume' };
-  if (/^(?:execute|executar|rode|rodar|continue|continuar|retome|retomar|resume|run|start)\b/.test(clean)
+  if (short && /^(?:execute|executar|rode|rodar|continue|continuar|retome|retomar|resume|run|start)\b/.test(clean)
     && (/\b(?:em serie|todos?|todas?|plano|campanh\w*|projetos?|restantes?)\b/.test(clean)
       || /^(?:execute agora|continue agora|retome agora|execute o plano)[.!]*$/.test(clean))) return { kind: 'resume' };
   return null;
