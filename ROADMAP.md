@@ -74,8 +74,10 @@ the post-v0.1.0 community work.
 | v0.2.11 | S3 | Permission-first routing and Mission focus | SOURCE · ECO/MODERATE/BURN presets, Astra permission, Free eligibility gates, simplified Mission and live version | E1/E2/E3/E4 | built |
 | v0.2.12 | S3 | Compact Apollo Global, routing switcher and packaged runtime roots | SOURCE · compact Global console with ECO/MODERATE/BURN, graceful DEV shutdown, weekly GPT window, standalone data roots | E2/E3/E4 | measured |
 | v0.2.13 | S3 | Global-pattern single terminals, shared PAYG and 9-language voice | MEASURED · single terminals share the Global compact header/Model Pulse/Parthenon rail; shared Workers + OpenCode PAYG toggle in ECO/MODERATE/BURN; edge-tts + whisper cover 9 languages; paired mobile opens the full shell; 6-theme landing screens recaptured | E1/E2/E3/E4/i18n | measured |
-| v0.2.14 | S3 | Apollo Voice control | SEED · PT-BR/English latency baseline measured in v0.2.13; barge-in and persistent STT worker planned | E2/E3/E4 | planned |
-| v0.2.20 | S3 | Consent-based updates | SEED · Android and PWA rollout rehearsal | E2/E3/E4 | planned |
+| v0.2.14 | S3 | Execution reliability — Global closed loop, packaged runtime, truthful state and portable HOME | SEED · R-01..R-05 from the v0.2.13 friction audit: approval continues execution with serial handoff; sqlite-vec packaged and verified; PID/lock/state truth; RAM/swap admission; OLYMPUS_HOME onboarding | E1/E2/E3/E4 | planned |
+| v0.2.15 | S3 | Voice, mobile and terminal UX hardening | SEED · R-06..R-08: TTS retry/streaming and per-language preflight (en/ar/ko), persistent STT worker and barge-in; atomic mobile full-shell exchange; composer send state and coherent labels | E2/E3/E4/i18n | planned |
+| v0.2.16 | S3 | Battery, CI and worktree hygiene | SEED · R-09/R-10: memory-budgeted serial battery with honest unverified report; standalone artifact gate; single project-state inventory and explicit plan policy | E2/E3/E4 | planned |
+| v0.2.20 | S3 | Consent-based updates and visible guardrails | SEED · R-11 + Android and PWA rollout rehearsal: PAYG/BURN/Astra/cost caps auditable in the UI and ledger | E2/E3/E4 | planned |
 | v0.2.25 | S3 | Optional assistant and teaching | SEED · Accessibility and resource measurements | E2/E3/E4 | planned |
 | v0.2.40 | S3 | Repository workflows | SEED · Project isolation and file navigation | E2/E3/E4 | planned |
 | v0.2.60 | S3 | Stabilization | SEED · Privacy, performance and usability review | E2/E3/E4 | planned |
@@ -83,6 +85,27 @@ the post-v0.1.0 community work.
 | v0.3.0 | S3 | OLYMPUS v0.3.0 — research-driven next horizon: websearch-grounded self-improvement base, multi-project orchestration, skill/demigod ecosystem, mobile parity | new-session websearch study · roadmap v0.3.0 · measured baseline | E1/E2/E3/E4 | planned |
 
 <!-- OLYMPUS:FORWARD:END -->
+
+## v0.2.13 friction audit — reliability first (v0.2.14 → v0.2.20)
+
+> **SOURCE · v0.2.13 session retrospective.** Neutral product language; no
+> project names, prompts, host paths or credentials. Every row is a planned
+> gate until measured; the road rows above carry the matching version.
+
+| ID | Pri | Area | Friction observed | Target | Acceptance gate |
+|---|---|---|---|---|---|
+| R-01 | P0 | Global | Apollo Global dispatches but stops on `attention`; an approval stayed unsent in the composer; no handoff pause between serial projects | v0.2.14 | One explicit approval continues execution; optional stop-after-project handoff; 0 stuck composer states |
+| R-02 | P0 | Runtime | Packaged walker omitted `sqlite-vec` and crashed at boot with `Cannot find module 'sqlite-vec'`; the standalone gate did not catch it | v0.2.14 | `sqlite-vec` + platform binary shipped and asserted; walker boot smoke in the artifact gate |
+| R-03 | P0 | State | Supervisor and lock stayed `running` with a dead PID while run-state and hop-state disagreed | v0.2.14 | Dead PID reconciles to failed/attention and stale lock clears in <30 s; one source of truth in the UI |
+| R-04 | P0 | Resources | Host RAM/swap pressure blocked the full 288-suite battery and competed with walker and builds | v0.2.14 | Memory-budgeted serial execution; walker survives >80% swap; full battery without OOM/swap kill |
+| R-05 | P0 | Onboarding | Onboarding ignored `OLYMPUS_HOME`, so the wizard reappeared over isolated captures | v0.2.14 | Isolated `HOME`/`OLYMPUS_HOME` keeps wizard state; captures show no overlay |
+| R-06 | P1 | Voice | TTS failed or fell back in en/ar/ko; cold STT latency; no barge-in/stopSpeaking | v0.2.15 | Per-language TTS preflight + retry/streaming; persistent STT worker; barge-in measured in `docs/OWNER-BENCHMARKS.md` |
+| R-07 | P1 | Mobile | Full-shell exchange depended on cookie + shell marker + reload; 401/allowlist flow was brittle | v0.2.15 | Paired PWA/APK opens the shell without manual reload; session expiry/renewal and 401 diagnostics covered |
+| R-08 | P1 | UX | Composer send state, `running`/`attention`/`IDLE` labels and Model Pulse/PAYG/Parthenon discoverability caused friction | v0.2.15 | Coherent labels from one source; explicit send state; two-project usability check with no ambiguous state |
+| R-09 | P1 | CI | Heavy battery lacked a memory budget and an explicit `unverified` report; artifact gate missed native dependencies | v0.2.16 | Serial battery with budget and honest `unverified` marker; CI validates standalone/AppImage |
+| R-10 | P1 | Projects | Dirty worktrees, degraded campaigns and silently preserved prior plans had no single inventory or policy | v0.2.16 | One project-state inventory (git dirty + hop-state + campaign) and explicit plan-write policy |
+| R-11 | P2 | Governance | PAYG/BURN/Astra/cost-cap guardrails need visible UI and ledger audit evidence | v0.2.20 | Route test blocks BURN/Astra without permission; ledger shows no unauthorized spend; guard visible in UI |
+| R-12 | P2 | Portfolio | One named project scope was absent from the vault | owner decision | Owner confirms repository/folder or drops the scope; no code change before that |
 
 ## Where the score stands
 

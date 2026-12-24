@@ -2,6 +2,10 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
+## [Unreleased]
+
+- **Roadmap and Mission — v0.2.13 friction audit.** The session retrospective is recorded as R-01..R-12 in the living guide data (`DTA.v0213.frictions`), the Mission roadmap (`DTA.road`) and the forward table in `ROADMAP.md`. The next cycle is reliability-first: **v0.2.14** closes the Global loop, packages and verifies the runtime, reconciles supervisor/lock state, budgets resources and honors `OLYMPUS_HOME`; **v0.2.15** hardens voice, mobile full shell and terminal UX; **v0.2.16** covers battery/CI truth and project-state hygiene; **v0.2.20** adds visible consent/guardrail evidence. `docs/OWNER-BENCHMARKS.md` keeps the measured v0.2.13 baseline; planned rows stay `SEED` until measured.
+
 ## [v0.2.13] — 2026-12-24
 
 - **ECO/MODERATE/BURN no AppImage:** when `opencode.json` lives on the read-only squashfs mount, the strategy route now persists the authoritative state without trying to rewrite the mount; mode switches no longer fail with 500.
