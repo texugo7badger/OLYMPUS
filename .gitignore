@@ -374,3 +374,5 @@ dist-site/
 !scripts/guardrails-summary.test.mjs
 # v0.2.14 — release workflow artifact/checksum contract.
 !scripts/release-artifacts.test.mjs
+# v0.2.14 — BURN/Astra/PAYG guardrail gates + route visibility.
+!scripts/guardrails-gates.test.mjs
