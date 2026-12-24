@@ -32,6 +32,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import { pressureLabel, readHostPressure, waitForHostRoom } from './lib/host-pressure.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 // v0.0.90 — per-suite stdout/stderr for a named failure (never a bare exit 1).
@@ -53,7 +54,8 @@ const suites = readdirSync(join(ROOT, 'scripts'))
   .filter((f) => f.endsWith('.test.mjs'))
   .sort();
 
-let pass = 0, fail = 0, skipped = 0;
+let pass = 0, fail = 0, skipped = 0, pressureSkips = 0;
+const pressureSkipList = [];
 console.log(`battery: ${suites.length} suites — the invocation of record: npx tsx, ${SUITE_TIMEOUT_MS / 1000}s per-suite patience`);
 console.log(`battery surface: the repo ${ROOT}`);
 console.log(`battery prereq: opencode-run state ${existsSync(OPENCODE_RUN_STATE) ? 'PRESENT' : `ABSENT — run \`opencode models\` once (the dispatch-spine class crashes with '__filename is not defined' without it)`}`);
@@ -65,6 +67,20 @@ for (const suite of suites) {
     console.log(`SKIP  ${suite} — ${envReason}`);
     skipped++;
     continue;
+  }
+  // v0.2.14 — never start a heavy suite while the host is swapping out. Wait
+  // for room; if pressure persists, declare the suite unverified instead of
+  // locking the machine or reporting a false green.
+  if (readHostPressure().pressure) {
+    const room = await waitForHostRoom();
+    if (room.pressure) {
+      pressureSkips++;
+      skipped++;
+      pressureSkipList.push(suite);
+      console.log(`SKIP  ${suite} — host memory pressure (${pressureLabel(room)}) — unverified`);
+      continue;
+    }
+    console.log(`WAIT  ${suite} — host pressure cleared after ${Math.round(room.waitedMs / 1000)}s (${pressureLabel(room)})`);
   }
   const r = spawnSync('npx', ['tsx', join(ROOT, 'scripts', suite)], {
     encoding: 'utf-8',
@@ -80,7 +96,11 @@ for (const suite of suites) {
 }
 
 console.log('');
-console.log(`battery: ${pass} PASS / ${fail} FAIL / ${skipped} SKIP (declared) of ${suites.length}`);
+console.log(`battery: ${pass} PASS / ${fail} FAIL / ${skipped} SKIP (${pressureSkips} pressure-unverified) of ${suites.length}`);
 if (fail > 0) { console.error('battery: FAIL — see the per-suite lines above'); process.exit(1); }
+if (pressureSkips > 0) {
+  console.error(`battery: PARTIAL — ${pressureSkips} suite(s) unverified under host memory pressure: ${pressureSkipList.slice(0, 8).join(', ')}${pressureSkipList.length > 8 ? '…' : ''}`);
+  process.exit(2);
+}
 console.log('battery: green (skips declared, never silent)');
 process.exit(0);

@@ -46,12 +46,63 @@ export function parseGlobalOperation(text: string): GlobalOperation | null {
     /\b(?:quais|que|como)\b.*\b(?:projetos?|campanhas?)\b.*\b(?:running|rodando|executando|em execucao|ativos?|andamento|progresso)\b/.test(clean)
     || /^(?:mostre|me diga|informe|liste|ver|veja)\b.*\b(?:running|rodando|executando|em execucao)\b/.test(clean)
   )) return { kind: 'status' };
-  if (short && /^(?:plano\s+)?aprovad[oa]\b/.test(clean)
-    && /\b(?:execut\w*|continu\w*|rod\w*|retom\w*|start|run|resume|go)\b/.test(clean)) return { kind: 'resume' };
+  // v0.2.14 — approval utterances: "Aprovado, desenvolva um de cada vez",
+  // "Autorizo a sessão e a execução deste plano", "Pode executar", "Siga".
+  // The lead must be an approval, so a real task such as "Implemente o painel
+  // de faturas e rode os testes" still goes to Apollo.
+  if (short && /^(?:(?:plano\s+)?aprovad[oa]|autorizad[oa])[.!]*$/.test(clean)) return { kind: 'resume' };
+  const approvalLead = /^(?:(?:plano\s+)?aprovad[oa]\b|autoriz\w*\b|pode\s+(?:executar|continuar|desenvolver|seguir|ir|rodar|come[cç]ar)\b|ok[,!. ]+(?:pode\s+)?(?:executar|continuar|desenvolver|seguir)\b)/;
+  const approvalAction = /\b(?:execu\w*|continu\w*|rod\w*|retom\w*|start|run|resume|go|desenvolv\w*|implement\w*|prossig\w*|sig\w*|fa[cç]a|faz\w*|trabalh\w*)\b/;
+  if (short && approvalLead.test(clean) && approvalAction.test(clean)) return { kind: 'resume' };
+  if (short && /^(?:siga|prossiga|pode seguir|pode ir)[.!]*$/.test(clean)) return { kind: 'resume' };
   if (short && /^(?:execute|executar|rode|rodar|continue|continuar|retome|retomar|resume|run|start)\b/.test(clean)
     && (/\b(?:em serie|todos?|todas?|plano|campanh\w*|projetos?|restantes?)\b/.test(clean)
       || /^(?:execute agora|continue agora|retome agora|execute o plano)[.!]*$/.test(clean))) return { kind: 'resume' };
   return null;
+}
+
+/** A Global history row shape needed to find pending approvals. */
+export interface GlobalHistoryRow {
+  role?: string;
+  status?: string;
+  targets?: string[];
+  ts?: string;
+}
+
+/**
+ * v0.2.14 — projects whose latest Apollo turn is `attention`. An approval
+ * ("Aprovado, desenvolva...") must continue those turns instead of creating a
+ * brand-new plan prompt. Chronological history; a later answered/blocked row
+ * clears the pending approval for that project.
+ */
+export function pendingAttentionProjects(rows: GlobalHistoryRow[]): string[] {
+  const latest = new Map<string, { status: string; ts: string }>();
+  for (const row of rows) {
+    if (row.role !== 'apollo' || !row.status) continue;
+    const slug = row.targets?.[0];
+    if (!slug) continue;
+    latest.set(slug, { status: row.status, ts: String(row.ts || '') });
+  }
+  return [...latest.entries()]
+    .filter(([, value]) => value.status === 'attention')
+    .sort((a, b) => a[1].ts.localeCompare(b[1].ts))
+    .map(([slug]) => slug);
+}
+
+/**
+ * v0.2.14 — resume target selection: explicit selection/mention wins, then
+ * pending `attention` turns, then campaigns that still have work on disk.
+ */
+export function selectResumeTargets(opts: {
+  explicitTargets: string[] | null;
+  attention: string[];
+  pendingCampaigns: string[];
+}): string[] {
+  const unique = (list: string[]) => [...new Set(list.filter((s): s is string => typeof s === 'string' && !!s))];
+  if (opts.explicitTargets && opts.explicitTargets.length) return unique(opts.explicitTargets);
+  const attention = unique(opts.attention);
+  if (attention.length) return attention;
+  return unique(opts.pendingCampaigns);
 }
 
 /** Apply an explicit queue order without dropping or duplicating targets. */

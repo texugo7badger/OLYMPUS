@@ -362,3 +362,7 @@ dist-site/
 !scripts/onboarding-home.test.mjs
 # v0.2.14 — hermetic supervisor/lock reconciliation (temp dirs, no vault).
 !scripts/supervisor-state.test.mjs
+# v0.2.14 — hermetic Global approval parsing/handoff (temp home, no vault).
+!scripts/global-approval.test.mjs
+# v0.2.14 — hermetic battery host-pressure admission (pure meminfo fixtures).
+!scripts/host-pressure.test.mjs

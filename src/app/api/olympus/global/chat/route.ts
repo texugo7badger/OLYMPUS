@@ -20,7 +20,7 @@ import { activeGlobalTurns, clearGlobalChat, readGlobalChat, updateGlobalTurn } 
 import { buildProjectBrief } from '@/lib/project-brief';
 import { dispatchGlobal, GLOBAL_MAX_BYTES } from '@/lib/global-dispatch';
 import { routeGlobalPrompt } from '@/lib/global-orchestrator';
-import { orderResumeTargets, parseGlobalOperation, readGlobalOrder, saveGlobalOrder } from '@/lib/global-operations';
+import { orderResumeTargets, parseGlobalOperation, pendingAttentionProjects, readGlobalOrder, saveGlobalOrder, selectResumeTargets } from '@/lib/global-operations';
 import { runApprovedResume } from '@/lib/global-resume';
 import { PROJECTS_DIR } from '@/lib/project-context';
 import { POST as runAction } from '../../action/route';
@@ -98,21 +98,26 @@ export async function POST(req: NextRequest) {
     return target?.path && fs.existsSync(target.path) ? target.path : join(PROJECTS_DIR, slug);
   };
   const allSlugs = projects.map((p) => p.slug);
+  const history = readGlobalChat();
+  const attentionPending = new Set(operation?.kind === 'resume' ? pendingAttentionProjects(history) : []);
   let queued = route.targets;
   let executionOrder: string[] = [];
   if (operation?.kind === 'status') {
     queued = selected.length || route.mentioned.length ? route.targets : allSlugs;
   } else if (operation?.kind === 'resume') {
-    let resumeTargets = route.targets;
-    if (!selected.length && !route.mentioned.length) {
-      resumeTargets = projects.filter((p) => {
-        const laneRoot = laneRootOf(p.slug);
-        const brief = buildProjectBrief(laneRoot, { fresh: true });
-        return (brief.total > 0 && brief.completed < brief.total)
-          || brief.status === 'parked' || brief.status === 'running'
-          || fs.existsSync(join(laneRoot, 'dispatch-plan.next.json'));
-      }).map((p) => p.slug);
-    }
+    const explicitTargets = selected.length || route.mentioned.length ? route.targets : null;
+    const pendingCampaigns = explicitTargets ? [] : projects.filter((p) => {
+      const laneRoot = laneRootOf(p.slug);
+      const brief = buildProjectBrief(laneRoot, { fresh: true });
+      return (brief.total > 0 && brief.completed < brief.total)
+        || brief.status === 'parked' || brief.status === 'running'
+        || fs.existsSync(join(laneRoot, 'dispatch-plan.next.json'));
+    }).map((p) => p.slug);
+    const resumeTargets = selectResumeTargets({
+      explicitTargets,
+      attention: [...attentionPending].filter((slug) => allSlugs.includes(slug)),
+      pendingCampaigns,
+    });
     executionOrder = orderResumeTargets(resumeTargets, body.order ?? readGlobalOrder());
     if (Array.isArray(body.order)) saveGlobalOrder(body.order);
     queued = executionOrder;
@@ -124,7 +129,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Select the intended project(s) before sending this message.', suggested: route.targets }, { status: 409 });
   }
   if (activeGlobalTurns.size + queued.length > 20) return NextResponse.json({ error: 'Global queue full. Wait for a reply.' }, { status: 429 });
-  const history = readGlobalChat();
   if (history.some((m, i) => m.role === 'user' && m.text === text && history.slice(i + 1, i + 1 + (m.targets?.length ?? 0))
     .some(row => row.id && activeGlobalTurns.has(row.id) && queued.includes(row.targets?.[0] ?? '')))) {
     return NextResponse.json({ error: 'This request is already pending. Check its status before retrying.' }, { status: 409 });
@@ -138,6 +142,19 @@ export async function POST(req: NextRequest) {
   const { messages, settled } = dispatchGlobal(text, queued, async (project, conversationId, signal, onProgress) => {
     const target = getProject(project);
     if (!target) throw new Error('Project unavailable');
+    if (operation?.kind === 'resume' && attentionPending.has(project)) {
+      // v0.2.14 — the project's last Apollo turn asked for approval. Continue
+      // that same conversation with the explicit owner approval and the
+      // unattended directive so it executes instead of presenting the plan again.
+      const approvalText = pt
+        ? `${text}\n\n[Apollo Global] Aprovação explícita do dono: execute agora o plano/roteiro que você apresentou, sem pedir nova autorização.`
+        : `${text}\n\n[Apollo Global] Explicit owner approval: execute the plan/roadmap you presented now without asking for another authorization.`;
+      const request = new NextRequest(url, {
+        method: 'POST', headers, signal,
+        body: JSON.stringify({ action: 'prompt', source: 'global', project, conversationId, text: approvalText, unattended: true }),
+      });
+      return runAction(request);
+    }
     if (operation?.kind === 'resume') {
       return runApprovedResume({ slug: project, laneRoot: laneRootOf(project), signal, onProgress });
     }
