@@ -4,6 +4,7 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [Unreleased]
 
+- **Strategy-controls POST guards (R-11).** Every `strategy-controls` POST response (`set-payg`, `set-cloudflare-payg`, `set-opencode-payg`, `set-free`) now carries the updated `guards` summary, so callers see PAYG state without a second GET; `guardrails-gates` asserts it on enable and revoke.
 - **Project-state summary (R-10).** `npm run projects:state` now prints a one-line health summary (`dirty`, `no-git`, `stale-supervisor`, `parked`, `next`, `pending-hops`) and includes the same `summary` object in `--json`; `project-state` test covers populated and empty summaries.
 - **Ledger 24h summary in guardrails (R-11).** `buildGuardrailsSummary()` now includes a read-only 24h ledger view (`rows`, `rows24h`, `spend24hUsd`, `tokens24h`) from `metrics/cost.jsonl`; Model Pulse exposes it in the guardrails pill (`data-ledger-spend24h`) and tooltip. `guardrails-summary` covers empty, recent and older-than-24h rows.
 - **Battery suite selection (R-09).** `scripts/battery.mjs` supports `--list`, `--help` and `--only`/`--suite <csv>` (exact or substring, case-insensitive) so focused checks can run without the full sweep; unknown arguments or an empty selection fail closed. New `battery-select` suite runs in core CI.

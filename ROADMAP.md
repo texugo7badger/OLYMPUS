@@ -120,8 +120,8 @@ awaiting-approval count + composer approval hint), R-09 (Release workflow
 uploads AppImage + updater metadata + checksum + battery `--only/--list`),
 R-10 (read-only
 `projects:state` inventory + health summary) and R-11 (visible guardrails pill in Model Pulse +
-`guards` on strategy-controls + BURN/Astra gate tests + read-only 24h ledger
-summary).
+`guards` on strategy-controls GET/POST + BURN/Astra gate tests + read-only 24h
+ledger summary).
 Packaged evidence arrives with the v0.2.14 GitHub build; nothing here is marked
 measured until that artifact exists.
 
