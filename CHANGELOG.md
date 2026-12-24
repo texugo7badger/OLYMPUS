@@ -8,6 +8,7 @@ All notable changes to OLYMPUS are documented in this file.
 - **Free no Global:** owner override (`~/.olympus/free-lanes-owner-override.json`) unlocks connected free lanes with pending canary/estimated quota and injects OpenCode `opencode/deepseek-v4.1-flash-free` as the first write lane; default without the file stays fail-closed.
 - **Workers PAYG:** owner consent (`~/.olympus/cloudflare-payg-consent.json`) enables the Workers executor fallback for blocked GO/ChatGPT turns; cost caps still apply and BURN remains explicit.
 - **Build box + Global Parthenon:** the status bar and Global header expose a dynamic model-build dialog (phase models, per-god build, active preset selector) and the Global Parthenon is now a collapsible right-side rail matching project terminals. The dialog's fetch effect uses a ref for `onClose`, preventing the render/fetch loop that froze the build screen.
+- **Single terminals follow the Global pattern:** every project terminal now shares Apollo Global's compact header (ECO/MODERATE/BURN switch, project-scoped build box, live model badge), the Model Pulse connection strip, a singular `Project · 1` strip and the compact Atlas/Apollo Parthenon deck in the project rail (visible on desktop even in the compact Apollo surface). Project tabs, custom screens and the compact surface all render the same updated terminal.
 
 ## [v0.2.12] — 2026-12-23
 

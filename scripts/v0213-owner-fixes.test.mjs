@@ -116,6 +116,30 @@ try {
   check('O9: model-build fetch effect does not depend on the unstable onClose prop (no render/fetch loop)',
     /onCloseRef\.current = onClose/.test(buildUi) && /\}, \[open, load\]\);/.test(buildUi) && !/\}, \[open, load, onClose\]\);/.test(buildUi),
     'unstable onClose dependency would restart load every render');
+
+  const terminalUi = fs.readFileSync(path.join(ROOT, 'src/components/olympus/interactive-terminal.tsx'), 'utf-8');
+  const commandUi = fs.readFileSync(path.join(ROOT, 'src/components/olympus/parthenon-command.tsx'), 'utf-8');
+  const modeSwitch = fs.readFileSync(path.join(ROOT, 'src/components/olympus/routing-mode-switch.tsx'), 'utf-8');
+  const globalUi = fs.readFileSync(path.join(ROOT, 'src/components/olympus/global-console.tsx'), 'utf-8');
+  check('O12: single terminal adopts the Global pattern (shared mode switch, Model Pulse, build box, singular project strip)',
+    /import RoutingModeSwitch/.test(terminalUi) && /<RoutingModeSwitch active=\{active\}/.test(terminalUi)
+    && /<ModelPulse project=\{projectSlug\}/.test(terminalUi) && /<ModelBuildDialog open=\{buildOpen\}/.test(terminalUi)
+    && /data-project-strip/.test(terminalUi) && /data-project-layout/.test(terminalUi) && /data-project-parthenon-rail/.test(terminalUi)
+    && /hidden md:flex/.test(terminalUi) && /data-project-terminal-compact/.test(terminalUi),
+    'single terminal is missing the Global pattern');
+  check('O13: project Parthenon uses the compact Global deck (no Nakkas backdrop) for one project',
+    /data-project-parthenon-deck/.test(commandUi) && /data-project-parthenon-apollo/.test(commandUi) && /data-project-parthenon-atlas/.test(commandUi)
+    && !/parthenon-nakkas/.test(commandUi) && /<ParthenonCommand/.test(fs.readFileSync(path.join(ROOT, 'src/components/olympus/god-panel.tsx'), 'utf-8')),
+    'project Parthenon still uses the old deck');
+  check('O14: Global and single terminals share the same ECO/MODERATE/BURN switch with BURN confirm',
+    /import RoutingModeSwitch/.test(globalUi) && /<RoutingModeSwitch active=\{open\}/.test(globalUi)
+    && /data-routing-mode-option/.test(modeSwitch) && /BurnConfirmDialog/.test(modeSwitch)
+    && /notifyStrategyLive/.test(modeSwitch) && /set-active/.test(modeSwitch),
+    'routing mode switch is not shared');
+  check('O15: every terminal instance uses the updated InteractiveTerminal (project tabs, compact Apollo surface, screens)',
+    /<InteractiveTerminal project=\{tab\.project\} active=\{visible\} compact=\{compact\} \/>/.test(fs.readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf-8'))
+    && /<InteractiveTerminal project=\{activeProject \?\? undefined\} active compact=\{false\} \/>/.test(fs.readFileSync(path.join(ROOT, 'src/components/olympus/screen-stage.tsx'), 'utf-8')),
+    'a terminal surface still bypasses the shared terminal');
 } finally {
   for (const key of Object.keys(process.env)) if (!(key in prev)) delete process.env[key];
   for (const [key, value] of Object.entries(prev)) if (value !== undefined) process.env[key] = value;

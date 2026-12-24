@@ -10,29 +10,21 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX, Flame, Shield, Zap, Boxes } from 'lucide-react';
+import { Workflow, Loader2, Send, Trash2, X, Check, FolderOpen, Mic, Volume2, VolumeX, Boxes } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useOlympus } from '@/lib/olympus-store';
 import { setUnattendedEnabled, unattendedEnabled, UNATTENDED_EVENT } from '@/lib/autonomy';
-import { notifyStrategyLive, subscribeStrategyLive } from '@/lib/strategy-live';
 import { Switch } from '@/components/ui/switch';
 import AnimatedMark from './animated-mark';
-import BurnConfirmDialog from './burn-confirm-dialog';
 import ModelPulse from './model-pulse';
 import GlobalParthenon from './global-parthenon';
 import ModelBuildDialog from './model-build-dialog';
 import OlympusDevPanel from './olympus-dev-panel';
+import RoutingModeSwitch from './routing-mode-switch';
 import { useLanguage } from '@/lib/i18n';
 import { globalV0211Strings } from '@/lib/i18n-global-v0211';
 import { speakAs, setVoiceEnabled, unlockVoice, voiceEnabled } from '@/lib/voice';
-
-type GlobalMode = 'eco' | 'moderate' | 'burn';
-const MODE_OPTIONS: Array<{ id: GlobalMode; label: string; icon: typeof Zap }> = [
-  { id: 'eco', label: 'ECO', icon: Zap },
-  { id: 'moderate', label: 'MODERATE', icon: Shield },
-  { id: 'burn', label: 'BURN', icon: Flame },
-];
 
 interface GlobalProject { slug: string; name: string; path?: string; stacks?: string[]; brief?: { status?: string; completed?: number; total?: number; parked?: string | null } | null }
 interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; targets?: string[]; queued?: string[]; status?: string; id?: string; legacy?: boolean }
@@ -40,7 +32,7 @@ interface GlobalMessage { role: 'user' | 'apollo'; text: string; ts?: string; ta
 function quotaBlockHint(text: string): string | null {
   if (!/quota-exhausted|Model routing parked/i.test(text)) return null;
   if (/usage-window-monthly-exhausted|monthly quota exhausted/i.test(text)) {
-    return 'OpenCode Go monthly quota exhausted. Auto-routing tries ChatGPT, Free/DeepSeek and owner-approved Workers PAYG; BURN is never automatic.';
+    return 'OpenCode Go monthly quota exhausted. Auto-routing tries ChatGPT, Free/DeepSeek and owner-approved Cloudflare Workers AI (PAYG); BURN is never automatic.';
   }
   return 'Turn blocked by the quota gate. Auto-routing tried the verified alternatives and owner-approved fallbacks.';
 }
@@ -101,11 +93,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
   const [voiceOn, setVoiceOn] = useState(false);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
-  const [mode, setMode] = useState<GlobalMode>('eco');
-  const [modeGate, setModeGate] = useState<{ allowed: boolean; reason?: string | null } | null>(null);
   const [buildOpen, setBuildOpen] = useState(false);
-  const [modeBusy, setModeBusy] = useState<GlobalMode | null>(null);
-  const [burnOpen, setBurnOpen] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const lastSpokenRef = useRef('');
@@ -132,59 +120,9 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
     finally { if (current === request.current) setLoading(false); }
   }, []);
 
-  const loadMode = useCallback(async () => {
-    try {
-      const r = await fetch('/api/olympus/strategy', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-      const d = await r.json().catch(() => null);
-      if (d?.ok) {
-        const next: GlobalMode = d.mode === 'burn' ? 'burn' : d.mode === 'moderate' || d.mode === 'balanced' ? 'moderate' : 'eco';
-        setMode(next);
-        setModeGate(d.gate ? { allowed: Boolean(d.gate.allowed), reason: d.gate.reason ?? null } : null);
-      }
-    } catch { /* keep the current mode */ }
-  }, []);
-
-  const applyMode = useCallback(async (target: GlobalMode, burnConfirmed = false) => {
-    if (target === 'burn' && !burnConfirmed) { setBurnOpen(true); return; }
-    if (modeGate && !modeGate.allowed) {
-      toast.error(modeGate.reason || 'Execution is active — pause it to change ECO/MODERATE/BURN');
-      return;
-    }
-    setModeBusy(target);
-    try {
-      const r = await fetch('/api/olympus/strategy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: target, ...(target === 'burn' ? { burnConfirm: true } : {}) }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d?.ok) throw new Error(d?.error || `HTTP ${r.status}`);
-      const presetId = target === 'moderate' ? 'balanced' : target;
-      await fetch('/api/olympus/presets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'set-active', id: presetId }),
-      }).catch(() => null);
-      setMode(target);
-      notifyStrategyLive({ strategy: d.strategy, revision: d.revision });
-      toast.success(`${pt ? 'Modo de roteamento' : 'Routing mode'}: ${target === 'moderate' ? 'MODERATE' : target.toUpperCase()}`);
-      void loadMode();
-    } catch (e: any) {
-      toast.error(e?.message || 'Could not change routing mode');
-    } finally { setModeBusy(null); }
-  }, [modeGate, loadMode, pt]);
-
   useEffect(() => {
     setVoiceOn(voiceEnabled());
   }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    void loadMode();
-    const iv = setInterval(() => { if (!document.hidden) void loadMode(); }, 15_000);
-    const unsubscribe = subscribeStrategyLive(() => { void loadMode(); });
-    return () => { clearInterval(iv); unsubscribe(); };
-  }, [open, loadMode]);
 
   // v0.2.10 — Apollo Global speaks new answers/blockers; the transcript stays
   // the source of truth and speech is best-effort.
@@ -354,43 +292,14 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             <AnimatedMark size={20} />
             <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-olympus-gold"><Workflow size={12} /> Apollo Global</div>
           </div>
-          <div
-            className="flex items-center gap-0.5 rounded-lg border border-olympus-gold/15 bg-olympus-bg/60 p-0.5"
-            data-global-mode
-            data-global-mode-current={mode}
-            data-tip={modeGate && !modeGate.allowed ? modeGate.reason ?? undefined : undefined}
-          >
-            {MODE_OPTIONS.map(({ id, label, icon: Icon }) => {
-              const active = mode === id;
-              const busy = modeBusy === id;
-              const locked = Boolean(modeGate && !modeGate.allowed);
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  data-global-mode-option={id}
-                  aria-pressed={active}
-                  disabled={modeBusy !== null || locked}
-                  onClick={() => { if (id === 'burn') setBurnOpen(true); else void applyMode(id); }}
-                  data-tip={locked ? (modeGate?.reason ?? 'Execution active') : label}
-                  className={cn(
-                    'flex h-6 items-center gap-1 rounded-md px-1.5 text-[8px] font-mono transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                    active ? 'bg-olympus-gold/15 text-olympus-gold ring-1 ring-olympus-gold/30' : 'text-olympus-text-dim hover:text-olympus-text',
-                  )}
-                >
-                  {busy ? <Loader2 size={9} className="animate-spin" /> : <Icon size={9} />}
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          <RoutingModeSwitch active={open} />
           <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setBuildOpen(true)}
               data-model-build-button
-              data-tip={pt ? 'Ver build de modelos desta sessão' : 'Open this session model build'}
-              aria-label={pt ? 'Ver build de modelos' : 'Open model build'}
+              data-tip="Open this session model build"
+              aria-label="Open model build"
               className="flex h-6 items-center gap-1 rounded-md border border-olympus-gold/25 px-1.5 text-[8px] font-mono text-olympus-gold transition-colors hover:bg-olympus-gold/10"
             >
               <Boxes size={10} /> build
@@ -518,13 +427,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             onChanged={() => void load()}
           />
         </div>
-        <BurnConfirmDialog
-          open={burnOpen}
-          busy={modeBusy === 'burn'}
-          onCancel={() => setBurnOpen(false)}
-          onConfirm={() => { setBurnOpen(false); void applyMode('burn', true); }}
-        />
-        <ModelBuildDialog open={buildOpen} onClose={() => setBuildOpen(false)} project={activeSlug} onChanged={() => void loadMode()} />
+        <ModelBuildDialog open={buildOpen} onClose={() => setBuildOpen(false)} project={activeSlug} />
     </>
   );
   if (embedded) {

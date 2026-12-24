@@ -9,7 +9,7 @@ import {
   Send, Loader2, CornerDownLeft, ChevronRight,
   Zap, CheckCircle2, AlertCircle, Users, Sun, Hammer, Bird,
   Compass, Target, Wine, Flower2, Flame, Square, RefreshCw, Paperclip, Sparkles, type LucideIcon,
-  Landmark, Terminal as TerminalIcon, ImageIcon, Globe, X, Pencil, GitFork, Copy, Check, Eraser, Orbit,
+  Landmark, Terminal as TerminalIcon, ImageIcon, Globe, X, Pencil, GitFork, Copy, Check, Eraser, Orbit, Boxes,
 } from 'lucide-react';
 import { marked } from 'marked';
 import { marksPrompt, type PreviewMark } from '@/lib/marks-format';
@@ -27,6 +27,10 @@ import ContextIndicator from './context-indicator';
 // Issue #42: the Parthenon panel. One card per god — status, current tool,
 // step count — and a click focuses the message stream on that god.
 import GodPanel, { ParthenonRailCollapsed, type GodState } from './god-panel';
+import AnimatedMark from './animated-mark';
+import ModelPulse from './model-pulse';
+import ModelBuildDialog from './model-build-dialog';
+import RoutingModeSwitch from './routing-mode-switch';
 // Issue #43: the Plan panel. A todo list is a plan; this one stays pinned to
 // the bottom of the Parthenon column instead of scrolling away with the log.
 import PlanPanel, { normalizeTodoEvent, type PlanItem } from './plan-panel';
@@ -447,6 +451,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
   const [showContext, setShowContext] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [unattended, setUnattended] = useState(false);
+  const [buildOpen, setBuildOpen] = useState(false);
   // #MINITASK (2026-10-25): the hop currently in flight, surfaced as a
   // mini-card above the transcript so the user can see WHO is doing WHAT
   // without scrolling. Polled from /api/olympus/run-state (10s, paused when
@@ -2481,41 +2486,40 @@ export default function InteractiveTerminal({ project = null, active = true, com
   }, [messages]);
 
   return (
-    <div className="w-full h-full bg-olympus-bg flex flex-col overflow-hidden">
-      <div className="min-h-8 shrink-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-3 py-1 border-b border-olympus-gold/10 bg-olympus-panel">
-        <div className="flex min-w-0 items-center gap-1.5 text-[10px] font-mono">
+    <div className="w-full h-full bg-olympus-bg flex flex-col overflow-hidden" data-project-terminal data-project-terminal-compact={compact ? 'true' : 'false'}>
+      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-olympus-gold/15 bg-olympus-card/30 px-3 py-2" data-project-terminal-header>
+        <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-mono font-semibold text-olympus-gold">
+          <AnimatedMark size={20} />
           <Landmark size={11} style={{ color: GOD_COLOR }} className="shrink-0" />
-          <span style={{ color: GOD_COLOR }} className="truncate font-semibold">{t('nav.apollo', language)}</span>
-          <button
-            type="button"
-            onClick={() => setSurface('brain')}
-            aria-label="Open the brain box"
-            data-tip="Open the brain box"
-            className="ml-1 flex h-6 items-center gap-1 rounded border border-olympus-gold/15 px-1.5 text-[9px] text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
-          >
-            <Orbit size={10} />
-            <span className="tabular-nums">{graphData?.nodes?.length ?? 0}</span>
-          </button>
-          <span className="hidden text-olympus-text-dim sm:inline">-</span>
-          {/* Only one mode now. Always "Interactive Mode" (green). */}
-          <span className="hidden text-[9px] text-olympus-green sm:inline">
-            Interactive Mode
-          </span>
-          <span className="hidden sm:inline-flex">
-            <ProjectStrategyBadge projectSlug={projectSlug} god={focusedGod ?? 'apollo'} className="ml-1" />
-          </span>
-          {unattended && (
-            <span className="hidden text-[8px] font-mono uppercase tracking-wide px-1 py-0.5 rounded bg-olympus-purple/15 text-olympus-purple ring-1 ring-olympus-purple/30 sm:inline" data-tip="No human at the keyboard: gates auto-approve and parks resume within the budget">
-              unattended
+          <span className="truncate">{t('nav.apollo', language)}</span>
+          {(activeProject?.name || projectSlug) && (
+            <span className="max-w-[160px] truncate rounded border border-olympus-gold/20 bg-olympus-gold/5 px-1.5 py-0.5 text-[8px] font-normal text-olympus-text-dim" data-project-terminal-slug>
+              {activeProject?.name || projectSlug}
             </span>
           )}
-          {/* Compact "ctx N%" + bar.
-              Placed next to the title so it reads as a session-state
-              indicator (like a status LED) rather than a control. The
-              "new session" button only renders when quality is warning
-              or critical, so this slot is normally just the percentage
-              + bar (subtle, no clutter). */}
-          <div className="ml-2 hidden items-center sm:flex">
+        </div>
+        <button
+          type="button"
+          onClick={() => setSurface('brain')}
+          aria-label="Open the brain box"
+          data-tip="Open the brain box"
+          className="flex h-6 items-center gap-1 rounded border border-olympus-gold/15 px-1.5 text-[9px] font-mono text-olympus-text-dim transition-colors hover:border-olympus-gold/40 hover:text-olympus-gold"
+        >
+          <Orbit size={10} />
+          <span className="tabular-nums">{graphData?.nodes?.length ?? 0}</span>
+        </button>
+        <RoutingModeSwitch active={active} />
+        <span className="hidden sm:inline-flex">
+          <ProjectStrategyBadge projectSlug={projectSlug} god={focusedGod ?? 'apollo'} />
+        </span>
+        <span className="hidden text-[9px] text-olympus-green sm:inline">Interactive Mode</span>
+        {unattended && (
+          <span className="hidden text-[8px] font-mono uppercase tracking-wide px-1 py-0.5 rounded bg-olympus-purple/15 text-olympus-purple ring-1 ring-olympus-purple/30 sm:inline" data-tip="No human at the keyboard: gates auto-approve and parks resume within the budget">
+            unattended
+          </span>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-1.5 text-[9px] font-mono text-olympus-text-dim">
+          <div className="hidden items-center sm:flex">
             <ContextIndicator
               project={projectSlug}
               getSummary={buildConversationSummary}
@@ -2525,10 +2529,17 @@ export default function InteractiveTerminal({ project = null, active = true, com
               onDone={handleNewSessionDone}
             />
           </div>
-        </div>
-        <div className="hidden shrink-0 items-center gap-1 text-[9px] font-mono text-olympus-text-dim sm:flex">
-          {/* Active CLI badge */}
-          <span className="hidden xl:flex items-center gap-1 px-1.5 py-0.5 rounded bg-olympus-gold/10 ring-1 ring-olympus-gold/20 mr-1">
+          <button
+            type="button"
+            onClick={() => setBuildOpen(true)}
+            data-model-build-button
+            data-tip="Open this project model build"
+            aria-label="Open model build"
+            className="flex h-6 items-center gap-1 rounded-md border border-olympus-gold/25 px-1.5 text-[8px] font-mono text-olympus-gold transition-colors hover:bg-olympus-gold/10"
+          >
+            <Boxes size={10} /> build
+          </button>
+          <span className="hidden xl:flex items-center gap-1 px-1.5 py-0.5 rounded bg-olympus-gold/10 ring-1 ring-olympus-gold/20">
             <span style={{ color: GOD_COLOR }}>CLI:</span>
             <span style={{ color: GOD_COLOR }} className="font-semibold">{activeCli}</span>
           </span>
@@ -2536,16 +2547,10 @@ export default function InteractiveTerminal({ project = null, active = true, com
             <UsageMeter />
             <OpencodeUpdateBadge />
           </div>
-          {/* Removed the 2-way mode toggle (Apollo | OpenCode).
-              Only the Interactive (Apollo) chat remains. The OpenCode Chat pane
-              and the TUI are gone from this surface. */}
           <Users size={9} style={{ color: GOD_COLOR }} className="hidden xl:inline" />
           <span className="hidden xl:inline">{godStateList.filter(s => s.status !== 'idle').length} gods</span>
           {todos.length > 0 && (
-            <>
-              <span className="hidden text-olympus-text-dim sm:inline">-</span>
-              <span className="hidden sm:inline">{todos.filter(t => t.status !== 'done').length}/{todos.length} todos</span>
-            </>
+            <span className="hidden sm:inline">{todos.filter(t => t.status !== 'done').length}/{todos.length} todos</span>
           )}
           <OlympusTooltip content={worklogCopied ? 'Worklog copied' : 'Copy the chat worklog (turns, tools, system lines)'} side="bottom">
             <button
@@ -2568,11 +2573,40 @@ export default function InteractiveTerminal({ project = null, active = true, com
           <OlympusTooltip content="Reset terminal (clears all messages + context)" side="bottom">
             <button
               onClick={() => setShowResetConfirm(true)}
-              className="ml-2 text-olympus-text-dim hover:text-olympus-red transition-colors"
+              className="text-olympus-text-dim hover:text-olympus-red transition-colors"
             >
               <RefreshCw size={10} />
             </button>
           </OlympusTooltip>
+        </div>
+      </header>
+
+      {/* v0.2.13 — the same compact connection strip as Apollo Global,
+          scoped to this single project. */}
+      <ModelPulse project={projectSlug} />
+
+      {/* v0.2.13 — singular project strip (the Global projects strip, for one). */}
+      <div className="shrink-0 border-b border-olympus-gold/10 px-3 py-1.5" data-project-strip>
+        <div className="flex flex-wrap items-center gap-1.5 text-[8px] font-mono text-olympus-text-dim">
+          <span>Project · 1</span>
+          {projectSlug ? (
+            <span className="flex items-center gap-1 rounded-md border border-olympus-gold/15 px-1.5 py-0.5 text-[8px] font-mono">
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  activeProject?.brief?.status === 'running' ? 'bg-olympus-cyan'
+                    : activeProject?.brief?.status === 'parked' ? 'bg-olympus-gold'
+                      : activeProject?.brief?.status === 'done' ? 'bg-olympus-green'
+                        : 'bg-olympus-text-dim/40',
+                )}
+                aria-hidden
+              />
+              <span className="max-w-[160px] truncate">{activeProject?.name || projectSlug}</span>
+              {activeProject?.brief?.total ? <span className="text-[7px] opacity-60">{activeProject.brief.completed}/{activeProject.brief.total}</span> : null}
+              <span className="text-[7px] opacity-60">{activeProject?.brief?.status || 'idle'}</span>
+            </span>
+          ) : <span>no project selected</span>}
+          {todos.length > 0 && <span>{todos.filter(t => t.status !== 'done').length}/{todos.length} todos</span>}
         </div>
       </div>
 
@@ -2637,11 +2671,11 @@ export default function InteractiveTerminal({ project = null, active = true, com
           revoke confirmations, so it stays out of the terminal's state. */}
       {showPermissions && <PermissionsPanel onClose={() => setShowPermissions(false)} />}
 
-      <div className="flex-1 min-h-0 flex">
+      <div className="flex min-h-0 flex-1 overflow-hidden" data-project-layout>
         {/* Only the Interactive (Apollo) chat remains.
             The OpenCode Mode toggle and the TerminalTabs rendering are gone.
             The Apollo chat uses /api/olympus/action (god delegation, todos, etc.). */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           {/* #MINITASK: hop-in-flight mini-card — shows the current hop so the
             user sees WHO is doing WHAT without scrolling the transcript. */}
         {currentHop && (
@@ -2995,11 +3029,13 @@ export default function InteractiveTerminal({ project = null, active = true, com
           </div>
         </div>
 
-        {!compact && (godStateList.length > 0 || todos.length > 0) && (
+        {(godStateList.length > 0 || todos.length > 0) && (
           parthenonCollapsed ? (
-            <ParthenonRailCollapsed states={godStateList} focusedGod={focusedGod} onFocus={setFocusedGod} onExpand={() => setParthenonCollapsed(false)} />
+            <div className="hidden md:flex h-full shrink-0" data-project-parthenon-collapsed>
+              <ParthenonRailCollapsed states={godStateList} focusedGod={focusedGod} onFocus={setFocusedGod} onExpand={() => setParthenonCollapsed(false)} />
+            </div>
           ) : (
-            <div className="w-60 shrink-0 border-l border-olympus-gold/10 bg-olympus-panel flex flex-col min-h-0">
+            <div className="hidden md:flex w-[300px] shrink-0 border-l border-olympus-gold/10 bg-olympus-bg/30 flex-col min-h-0" data-project-parthenon-rail>
               {/* The cards scroll; the plan does not. A checklist you have to
                   scroll to find is not telling you what is happening now. */}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scroll">
@@ -3010,6 +3046,7 @@ export default function InteractiveTerminal({ project = null, active = true, com
           )
         )}
       </div>
+      <ModelBuildDialog open={buildOpen} onClose={() => setBuildOpen(false)} project={projectSlug} />
     </div>
   );
 }
