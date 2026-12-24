@@ -24,7 +24,10 @@
  *     overlay sources; without it the dispatch-spine class crashes with
  *     `__filename is not defined` — here it is a NAMED prerequisite.
  *
- * Usage: node scripts/battery.mjs   (or: npm run battery)
+ * Usage:
+ *   node scripts/battery.mjs                         full sweep
+ *   node scripts/battery.mjs --list                  list suites (no run)
+ *   node scripts/battery.mjs --only guardrails,docs  filtered sweep (substring/exact)
  * Exit 0 = every run suite green (skips are declared, never silent).
  * License: AGPL-3.0-or-later (original OLYMPUS code).
  */
@@ -33,6 +36,7 @@ import { existsSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { pressureLabel, readHostPressure, waitForHostRoom } from './lib/host-pressure.mjs';
+import { parseBatteryArgs, selectBatterySuites } from './lib/battery-select.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 // v0.0.90 — per-suite stdout/stderr for a named failure (never a bare exit 1).
@@ -50,12 +54,34 @@ const ENV_DEPENDENT = new Map([
   ['parallel-pantheon.test.mjs', 'reads REAL vault state (the LIVE-VS-VAULT surface — N29 class; green on the user\'s box by design)'],
 ]);
 
-const suites = readdirSync(join(ROOT, 'scripts'))
+let cli;
+try {
+  cli = parseBatteryArgs(process.argv.slice(2));
+} catch (error) {
+  console.error(`battery: ${error?.message || error}`);
+  process.exit(1);
+}
+if (cli.help) {
+  console.log('usage: node scripts/battery.mjs [--list] [--only <suite[,suite...]>]');
+  process.exit(0);
+}
+const allSuites = readdirSync(join(ROOT, 'scripts'))
   .filter((f) => f.endsWith('.test.mjs'))
   .sort();
+const suites = selectBatterySuites(allSuites, cli.only);
+if (cli.list) {
+  for (const suite of suites) console.log(suite);
+  console.log(`battery: ${suites.length} of ${allSuites.length} suite(s)`);
+  process.exit(0);
+}
+if (cli.only.length && suites.length === 0) {
+  console.error(`battery: no suite matches --only ${cli.only.join(', ')}`);
+  process.exit(1);
+}
 
 let pass = 0, fail = 0, skipped = 0, pressureSkips = 0;
 const pressureSkipList = [];
+if (cli.only.length) console.log(`battery: filter "${cli.only.join(', ')}" — ${suites.length} of ${allSuites.length} suites`);
 console.log(`battery: ${suites.length} suites — the invocation of record: npx tsx, ${SUITE_TIMEOUT_MS / 1000}s per-suite patience`);
 console.log(`battery surface: the repo ${ROOT}`);
 console.log(`battery prereq: opencode-run state ${existsSync(OPENCODE_RUN_STATE) ? 'PRESENT' : `ABSENT — run \`opencode models\` once (the dispatch-spine class crashes with '__filename is not defined' without it)`}`);
