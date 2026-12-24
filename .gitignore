@@ -372,3 +372,5 @@ dist-site/
 !scripts/voice-fallback.test.mjs
 # v0.2.14 — hermetic guardrails summary (temp home, no providers).
 !scripts/guardrails-summary.test.mjs
+# v0.2.14 — release workflow artifact/checksum contract.
+!scripts/release-artifacts.test.mjs

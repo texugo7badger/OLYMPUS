@@ -4,6 +4,7 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [Unreleased]
 
+- **GitHub release artifacts (R-09).** The Release workflow now writes `SHA256SUMS-v<version>.txt` and uploads the verified AppImage, `latest-linux.yml` and checksum as the `olympus-linux-<sha>` artifact (`if-no-files-found: error`, 14-day retention), so a release can be built and published from GitHub without a local heavy build. New `release-artifacts` suite runs in core CI.
 - **Visible guardrails (R-11).** Model Pulse now carries a read-only guardrails pill showing BURN (off/on/kill switch), Astra (explicit permission vs granted), shared PAYG and cost-cap state, sourced from `buildGuardrailsSummary()` (burn-guard, astra-permission, owner-consents, cost-caps) with `data-*` attributes for UI checks. New `guardrails-summary` suite runs in core CI.
 - **Mobile full-shell exchange (R-07).** The shell token exchange retries a transient 5xx/network failure once and surfaces the real 401/403/HTTP reason via toast instead of silently staying on the 401 shell; the hash is stripped only by the success reload. `mobile-companion` M-24 covers the retry and error path.
 - **Voice fallback reliability (R-06).** The free edge-tts lane tries known-good English/Japanese voices first (Brian before Andrew, which failed in the v0.2.13 baseline) and demotes any recently failed voice to the end of the same-gender pool for 5 minutes instead of paying its timeout on every request; a success clears the cooldown. New `voice-fallback` suite runs in core CI.
