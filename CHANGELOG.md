@@ -4,6 +4,8 @@ All notable changes to OLYMPUS are documented in this file.
 
 ## [Unreleased]
 
+- **Mobile session expiry (R-07).** On boot the mobile app clears a finite session that expired while closed (`mobileSessionExpired`) and shows a localized “session expired” message in all 9 languages instead of presenting a stale connected state; `mobile-session-cookie` test extended.
+- **i18n guard in core CI.** `i18n-strict` now runs in the hermetic core suite, catching hardcoded accented UI strings before merge; the Global/Model Pulse labels use the repo's accent-free inline style.
 - **Voice barge-in (R-06).** New `stopSpeaking()` pauses the current neural audio and cancels browser speech; `speakAs` calls it before a new reply so a new answer interrupts the previous one, and turning Global voice off stops playback immediately. `voice-fallback` covers SSR safety and the wiring.
 - **Global turn labels and approval count (R-08).** Global Console renders localized human labels for turn states (na fila / rodando / respondido / bloqueado / interrompido / atenção) while keeping `data-turn-status` raw, and shows an “N aguardando aprovação / awaiting approval” chip derived from `attention` turns.
 - **GitHub release artifacts (R-09).** The Release workflow now writes `SHA256SUMS-v<version>.txt` and uploads the verified AppImage, `latest-linux.yml` and checksum as the `olympus-linux-<sha>` artifact (`if-no-files-found: error`, 14-day retention), so a release can be built and published from GitHub without a local heavy build. New `release-artifacts` suite runs in core CI.

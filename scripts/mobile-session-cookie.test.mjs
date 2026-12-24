@@ -71,6 +71,19 @@ try {
   store.revokeDevice(infiniteRedeem.device.id, Date.now());
   const revoked = await exchange(infiniteRedeem.credential);
   assert.equal(revoked.status, 401, 'revoked device credential is refused');
+
+  // v0.2.14 — the mobile app clears a finite session that expired while closed.
+  const { mobileSessionExpired } = await import('../src/lib/mobile-session.ts');
+  assert.equal(mobileSessionExpired({ expiresAt: 1_000 }, 1_001), true, 'past expiry is expired');
+  assert.equal(mobileSessionExpired({ expiresAt: 1_000 }, 999), false, 'before expiry is valid');
+  assert.equal(mobileSessionExpired({ expiresAt: null }, Date.now()), false, 'infinite session never expires');
+  assert.equal(mobileSessionExpired(null, Date.now()), false, 'no meta is not expired');
+  const pageSrc = fs.readFileSync(new URL('../src/app/m/page.tsx', import.meta.url), 'utf8');
+  assert.match(pageSrc, /mobileSessionExpired\(storedMeta\)/);
+  assert.match(pageSrc, /clearMobileCredential\(window\.sessionStorage, window\.localStorage\)/);
+  assert.match(pageSrc, /m\.sessionExpired/);
+  const i18n = fs.readFileSync(new URL('../src/lib/i18n-mobile.ts', import.meta.url), 'utf8');
+  assert.equal((i18n.match(/'m\.sessionExpired':/g) || []).length, 9, 'session-expired copy exists in all 9 languages');
 } finally {
   if (previousHome === undefined) delete process.env.OLYMPUS_HOME;
   else process.env.OLYMPUS_HOME = previousHome;

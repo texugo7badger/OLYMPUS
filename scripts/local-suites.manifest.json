@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T18:56:20.656Z",
+  "generatedAt": "2026-12-24T21:08:57.189Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -41,6 +41,7 @@
     "host-guard.test.mjs",
     "host-pressure.test.mjs",
     "i18n-audit.test.mjs",
+    "i18n-strict.test.mjs",
     "instinct-curation.test.mjs",
     "instinct-quarantine.test.mjs",
     "lane-lock.test.mjs",
@@ -152,10 +153,6 @@
     },
     {
       "suite": "hop-runtime.test.mjs",
-      "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
-    },
-    {
-      "suite": "i18n-strict.test.mjs",
       "reason": "tracked, but needs the local OpenCode run state/overlay (or a live lane); core CI runs only the hermetic set"
     },
     {
@@ -947,8 +944,8 @@
   ],
   "count": {
     "total": 298,
-    "public": 85,
-    "trackedLocal": 73,
+    "public": 86,
+    "trackedLocal": 72,
     "local": 140
   }
 }

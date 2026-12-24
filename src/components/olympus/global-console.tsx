@@ -36,7 +36,7 @@ const TURN_STATUS_LABELS: Record<string, { pt: string; en: string }> = {
   answered: { pt: 'respondido', en: 'answered' },
   blocked: { pt: 'bloqueado', en: 'blocked' },
   interrupted: { pt: 'interrompido', en: 'interrupted' },
-  attention: { pt: 'atenção', en: 'attention' },
+  attention: { pt: 'atencao', en: 'attention' },
 };
 
 function quotaBlockHint(text: string): string | null {
@@ -368,7 +368,7 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
             {queuedTurns > 0 && <span className="text-olympus-gold">{queuedTurns} {pt ? 'na fila' : 'queued'}</span>}
             {attentionTurns > 0 && (
               <span className="rounded bg-olympus-gold/15 px-1.5 py-0.5 text-olympus-gold" data-global-attention-count={attentionTurns}>
-                {attentionTurns} {pt ? 'aguardando aprovação' : 'awaiting approval'}
+                {attentionTurns} {pt ? 'aguardando aprovacao' : 'awaiting approval'}
               </span>
             )}
             {selected.length > 1 && <span className="truncate text-olympus-gold">{selected.map((s, i) => `${i + 1}. ${s}`).join(' → ')}</span>}

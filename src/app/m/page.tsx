@@ -47,7 +47,7 @@ import CompanionBriefing from '@/components/olympus/companion-briefing';
 import { CompanionNotificationsSheet, CompanionToast } from '@/components/olympus/companion-notifications';
 import type { ProjectBriefing } from '@/lib/project-briefing';
 import { briefingSpeech, isBriefingIntent } from '@/lib/companion-text';
-import { readMobileCredential, readMobileSessionMeta, redeemMobilePairingSession, writeMobileCredential, writeMobileSessionMeta, type MobileSessionMeta } from '@/lib/mobile-session';
+import { clearMobileCredential, mobileSessionExpired, readMobileCredential, readMobileSessionMeta, redeemMobilePairingSession, writeMobileCredential, writeMobileSessionMeta, type MobileSessionMeta } from '@/lib/mobile-session';
 
 type Project = {
   slug: string;
@@ -198,16 +198,26 @@ export default function MobileCompanion() {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
       const scoped = readMobileCredential(window.sessionStorage, window.localStorage);
-      setSessionMeta(readMobileSessionMeta(window.localStorage));
-      if (scoped) {
-        setToken(scoped);
-      } else if (fromHash) {
-        // Legacy capability fragment (the desktop QR still emits #t=).
-        try { localStorage.setItem(TOKEN_KEY, fromHash); } catch { /* private */ }
-        setToken(fromHash);
+      const storedMeta = readMobileSessionMeta(window.localStorage);
+      if (mobileSessionExpired(storedMeta)) {
+        // v0.2.14 — finite session expired while the app was closed: clear the
+        // stored credential/meta and explain why the pairing screen is back.
+        clearMobileCredential(window.sessionStorage, window.localStorage);
+        setSessionMeta(null);
+        setToken(null);
+        setError(t('m.sessionExpired', language));
       } else {
-        const stored = localStorage.getItem(TOKEN_KEY) || '';
-        if (stored) setToken(stored);
+        setSessionMeta(storedMeta);
+        if (scoped) {
+          setToken(scoped);
+        } else if (fromHash) {
+          // Legacy capability fragment (the desktop QR still emits #t=).
+          try { localStorage.setItem(TOKEN_KEY, fromHash); } catch { /* private */ }
+          setToken(fromHash);
+        } else {
+          const stored = localStorage.getItem(TOKEN_KEY) || '';
+          if (stored) setToken(stored);
+        }
       }
     } catch { /* no storage */ }
     if (pairingCode) {
