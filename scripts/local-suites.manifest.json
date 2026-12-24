@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T19:36:29.067Z",
+  "generatedAt": "2026-12-24T17:20:56.653Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -50,6 +50,7 @@
     "mission.test.mjs",
     "mobile-companion.test.mjs",
     "olympus-guide.test.mjs",
+    "onboarding-home.test.mjs",
     "opencode-providers.test.mjs",
     "parthenon-live.test.mjs",
     "perf-process-tree.test.mjs",
@@ -66,6 +67,7 @@
     "retrieval-hibernate.test.mjs",
     "rlm-envelope.test.mjs",
     "standalone-verify-isolation.test.mjs",
+    "supervisor-state.test.mjs",
     "task-router.test.mjs",
     "terminal-paste.test.mjs",
     "theme-gallery.test.mjs",
@@ -456,7 +458,7 @@
     },
     {
       "suite": "continuation-cure.test.mjs",
-      "reason": "reads the local app home (~/.olympus)"
+      "reason": "reads the maintainer vault/lanes (OLYMPUS-VAULT)"
     },
     {
       "suite": "craft-apps.test.mjs",
@@ -936,8 +938,8 @@
     }
   ],
   "count": {
-    "total": 288,
-    "public": 75,
+    "total": 290,
+    "public": 77,
     "trackedLocal": 73,
     "local": 140
   }

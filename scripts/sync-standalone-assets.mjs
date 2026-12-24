@@ -68,6 +68,20 @@ const results = [
   // an empty list in the AppImage.
   sync(path.join(ROOT, 'data'), path.join(STANDALONE, 'data'), 'data'),
 ];
+
+// v0.2.13 — the detached walker bundle keeps sqlite-vec external. Next's
+// tracer omitted it (and its platform binary), so the packaged walk-lane.cjs
+// crashed at boot with "Cannot find module 'sqlite-vec'". Copy the package
+// and every installed sqlite-vec-* platform package into the standalone tree.
+try {
+  for (const name of fs.readdirSync(path.join(ROOT, 'node_modules'))) {
+    if (name === 'sqlite-vec' || name.startsWith('sqlite-vec-')) {
+      const from = path.join(ROOT, 'node_modules', name);
+      const to = path.join(STANDALONE, 'node_modules', name);
+      if (fs.existsSync(from)) results.push(sync(from, to, `node_modules/${name}`));
+    }
+  }
+} catch { /* node_modules absent in a pruned build */ }
 // v0.1.61 — the opt-in MCP kit ships inside the standalone tree: the guide
 // server + lib + guide data + skill source. The clean install still declares
 // 0 MCP and 0 skills; the kit is opt-in at runtime (npm run guide:install).
