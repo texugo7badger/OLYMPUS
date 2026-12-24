@@ -1,10 +1,13 @@
 /**
  * /api/olympus/onboarding — v0.1.59: wizard state (first run + seen version).
  *
- * Stored at ~/.olympus/onboarding-completed as JSON
+ * Stored at <OLYMPUS_HOME>/onboarding-completed (default ~/.olympus) as JSON
  * `{ completed, completedAt, seenVersion }` (legacy plain-timestamp files are
  * still read as completed with no seenVersion, so the update wizard shows
  * once for the current version).
+ *
+ * v0.2.14 — honor OLYMPUS_HOME so isolated/portable runs keep their own
+ * wizard state instead of reading and writing the real user's home.
  *
  * License: AGPL-3.0-or-later.
  */
@@ -16,7 +19,13 @@ import { homedir } from 'node:os';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ONBOARDING_FILE = join(homedir(), '.olympus', 'onboarding-completed');
+function olympusHome(): string {
+  return process.env.OLYMPUS_HOME || join(homedir(), '.olympus');
+}
+
+function onboardingFile(): string {
+  return join(olympusHome(), 'onboarding-completed');
+}
 
 function currentVersion(): string {
   for (const file of [join(process.cwd(), 'VERSION'), join(process.cwd(), '..', 'VERSION')]) {
@@ -36,7 +45,7 @@ interface StoredState { completed: boolean; completedAt: string | null; seenVers
 
 function readState(): StoredState {
   try {
-    const raw = fs.readFileSync(ONBOARDING_FILE, 'utf-8').trim();
+    const raw = fs.readFileSync(onboardingFile(), 'utf-8').trim();
     if (!raw) return { completed: false, completedAt: null, seenVersion: null };
     if (raw.startsWith('{')) {
       const parsed = JSON.parse(raw);
@@ -54,8 +63,8 @@ function readState(): StoredState {
 }
 
 function writeState(state: StoredState): void {
-  fs.mkdirSync(join(homedir(), '.olympus'), { recursive: true });
-  fs.writeFileSync(ONBOARDING_FILE, JSON.stringify(state), { mode: 0o600 });
+  fs.mkdirSync(olympusHome(), { recursive: true });
+  fs.writeFileSync(onboardingFile(), JSON.stringify(state), { mode: 0o600 });
 }
 
 export async function GET() {
@@ -77,7 +86,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     if (body?.completed === false) {
-      try { fs.unlinkSync(ONBOARDING_FILE); } catch { /* absent */ }
+      try { fs.unlinkSync(onboardingFile()); } catch { /* absent */ }
       return NextResponse.json({ ok: true, completed: false, completedAt: null, seenVersion: null });
     }
     const previous = readState();
