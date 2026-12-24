@@ -577,19 +577,42 @@ export default function OlympusWorkspace() {
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       const token = hash.get('t');
       if (token) {
-        fetch('/api/olympus/mobile/session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token }),
-        }).then((r) => {
-          if (r.ok) {
-            // v0.2.13 — reload once after the httpOnly cookie is set: the
-            // shell's boot fetches started before this exchange and would
-            // otherwise keep their 401 results. The hash is already stripped,
-            // so the reload cannot loop.
-            window.location.replace(window.location.pathname + window.location.search);
+        // v0.2.14 — retry a transient exchange failure once, then surface the
+        // real reason instead of silently staying on the 401 shell. The hash
+        // is stripped only by the reload on success, so reopening/refreshing
+        // can retry without a loop.
+        const exchange = async () => {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const r = await fetch('/api/olympus/mobile/session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token }),
+              });
+              if (r.ok) {
+                // reload once after the httpOnly cookie is set: the shell's
+                // boot fetches started before this exchange and would
+                // otherwise keep their 401 results.
+                window.location.replace(window.location.pathname + window.location.search);
+                return;
+              }
+              if (attempt === 0 && r.status >= 500) {
+                await new Promise((resolve) => setTimeout(resolve, 350));
+                continue;
+              }
+              const d = await r.json().catch(() => ({}));
+              toast.error(d?.error || `Mobile session exchange failed (HTTP ${r.status}). Reopen the pairing link.`);
+              return;
+            } catch {
+              if (attempt === 0) {
+                await new Promise((resolve) => setTimeout(resolve, 350));
+                continue;
+              }
+              toast.error('Mobile session exchange failed. Check the connection and reopen the pairing link.');
+            }
           }
-        }).catch(() => {});
+        };
+        void exchange();
       }
     } catch { /* non-DOM */ }
   }, [setSurface]);

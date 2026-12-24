@@ -71,6 +71,10 @@ expect('M-23: the theme writes back to the PC', /api\/olympus\/theme/.test(page)
 expect('M-13: the desktop shows the QR, rotates and toggles the bind', /(pair\.qr|pair\?\.widgetQr|pair\?\.qr)/.test(dialog) && /action: 'rotate'/.test(dialog) && /action: 'set-mode'/.test(dialog), 'dialog incomplete');
 const statusBar = fs.readFileSync(OLYMPUS + '/src/components/olympus/status-bar.tsx', 'utf-8');
 expect('M-14: the status bar mounts the pairing dialog', /MobilePairDialog/.test(statusBar) && /setMobilePair\(true\)/.test(statusBar), 'not mounted');
+const shellPage = fs.readFileSync(OLYMPUS + '/src/app/page.tsx', 'utf-8');
+expect('M-24: the full-shell exchange retries transient failures and surfaces errors',
+  /attempt < 2/.test(shellPage) && /Mobile session exchange failed/.test(shellPage) && /toast\.error/.test(shellPage) && /window\.location\.replace/.test(shellPage),
+  'exchange retry/error missing');
 
 fs.rmSync(tmpHome, { recursive: true, force: true });
 console.log(failures === 0 ? '\nmobile-companion: all green.' : `\nmobile-companion: ${failures} failure(s).`);
