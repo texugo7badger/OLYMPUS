@@ -370,3 +370,5 @@ dist-site/
 !scripts/project-state.test.mjs
 # v0.2.14 — hermetic voice fallback ordering/cooldown (no audio/network).
 !scripts/voice-fallback.test.mjs
+# v0.2.14 — hermetic guardrails summary (temp home, no providers).
+!scripts/guardrails-summary.test.mjs
