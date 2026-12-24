@@ -178,7 +178,12 @@ function authenticateMobileDevice(req: NextRequest, mode: string): NextResponse 
       { status: 401 },
     );
   }
-  if (!isMobileDeviceRouteAllowed(req.method || '', req.nextUrl.pathname)) {
+  // v0.2.13 — "Open the full shell": a paired device that exchanged its
+  // credential for the httpOnly session cookie gets the same Shell 2.0
+  // surface. The device credential is still verified on every request
+  // (revocation and origin binding stay in force).
+  const shell = (() => { try { return req.cookies?.get?.('olympus_shell')?.value === '1'; } catch { return false; } })();
+  if (!shell && !isMobileDeviceRouteAllowed(req.method || '', req.nextUrl.pathname)) {
     return NextResponse.json(
       { error: 'Forbidden: this route is outside the mobile device scope' },
       { status: 403 },

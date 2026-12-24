@@ -77,12 +77,12 @@ try {
     writeRoute?.chosen === 'opencode/deepseek-v4.1-flash-free' && !writeRoute?.blocked,
     JSON.stringify({ chosen: writeRoute?.chosen, reason: writeRoute?.reason }));
 
-  const planRoute = await resolveGuardedModelRoute('apollo', 'opencode-go/deepseek-v4.1-flash', {
+  const planRoute = await resolveGuardedModelRoute('apollo', 'openai/gpt-6.2-sol', {
     now, home, phase: 'plan', strategy: 'go-eco',
     goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
     chatgptQuota: { state: 'unknown', reason: 'test', checkedAt: new Date(now).toISOString() },
   });
-  check('O6: plan route falls back to owner-approved Workers PAYG when ChatGPT is unavailable',
+  check('O6: a blocked subscription lane still falls back to owner-approved Workers PAYG',
     planRoute?.chosen === EXECUTOR && !planRoute?.blocked
     && (planRoute?.prechecks || []).includes('cloudflare-payg'),
     JSON.stringify({ chosen: planRoute?.chosen, reason: planRoute?.reason, prechecks: planRoute?.prechecks }));
@@ -152,6 +152,69 @@ try {
     && parseGlobalOperation('execute todos os projetos')?.kind === 'resume'
     && parseGlobalOperation('plano aprovado, pode executar')?.kind === 'resume',
     'operational command classification regressed');
+
+  const { routeGodModel } = await import('../src/lib/agent-model.ts');
+  const paygModel = 'opencode/gpt-6.1-sol';
+  consents.writeOwnerPaygConsent(false, now, home);
+  const paygOff = routeGodModel('apollo', paygModel, { now, home, phase: 'write' });
+  const goOff = routeGodModel('apollo', 'opencode-go/deepseek-v4.1-flash', {
+    now, home, phase: 'plan', strategy: 'go-eco',
+    goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
+  });
+  consents.writeOwnerPaygConsent(true, now, home);
+  const paygOn = routeGodModel('apollo', paygModel, { now, home, phase: 'write' });
+  const goOn = routeGodModel('apollo', 'opencode-go/deepseek-v4.1-flash', {
+    now, home, phase: 'plan', strategy: 'go-eco',
+    goQuota: { state: 'exhausted', reason: 'test', checkedAt: new Date(now).toISOString() },
+  });
+  const workersOn = routeGodModel('apollo', EXECUTOR, { now, home, phase: 'write' });
+  check('O18: one shared PAYG toggle enables Workers AI overage + OpenCode credits (Go Extra Usage + opencode/ lanes) in ECO/MODERATE/BURN',
+    Boolean(paygOff?.blocked) && /payg-not-authorized/.test(String(paygOff?.reason))
+    && Boolean(goOff?.blocked) && /quota-exhausted/.test(String(goOff?.reason))
+    && paygOn?.chosen === paygModel && !paygOn?.blocked && /explicit-payg-approved/.test(String(paygOn?.reason))
+    && goOn?.chosen === 'opencode-go/deepseek-v4.1-flash' && !goOn?.blocked && /explicit-payg-approved-opencode-go/.test(String(goOn?.reason))
+    && workersOn?.chosen === EXECUTOR && !workersOn?.blocked && (workersOn?.prechecks || []).includes('cloudflare-payg')
+    && consents.readCloudflarePaygConsent(now, home).granted === true
+    && consents.readOpenCodePaygConsent(now, home).granted === true
+    && consents.ownerPaygApproved(now, home) === true,
+    JSON.stringify({ paygOff: paygOff?.reason, goOff: goOff?.reason, paygOn: paygOn?.reason, goOn: goOn?.reason, workersOn: workersOn?.reason }));
+
+  const controlsSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/strategy-controls/route.ts'), 'utf-8');
+  const pulseUi = fs.readFileSync(path.join(ROOT, 'src/components/olympus/model-pulse.tsx'), 'utf-8');
+  const buildUi2 = fs.readFileSync(path.join(ROOT, 'src/components/olympus/model-build-dialog.tsx'), 'utf-8');
+  check('O19: the UI exposes the PAYG toggle in Model Pulse and the build box (shared Workers + OpenCode)',
+    /set-payg/.test(controlsSrc) && /writeOwnerPaygConsent/.test(controlsSrc)
+    && /data-payg-toggle/.test(pulseUi) && /set-payg/.test(pulseUi) && /Workers \+ OpenCode/.test(pulseUi)
+    && /data-build-payg-toggle/.test(buildUi2) && /PAYG Workers \+ OpenCode/.test(buildUi2),
+    'PAYG toggle missing');
+
+  const mobileAccess = fs.readFileSync(path.join(ROOT, 'src/lib/mobile-device-access.ts'), 'utf-8');
+  const mobilePage = fs.readFileSync(path.join(ROOT, 'src/app/m/page.tsx'), 'utf-8');
+  const mobileParthenon = fs.readFileSync(path.join(ROOT, 'src/components/olympus/mobile-parthenon.tsx'), 'utf-8');
+  const authSrc = fs.readFileSync(path.join(ROOT, 'src/lib/auth.ts'), 'utf-8');
+  const sessionSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/mobile/session/route.ts'), 'utf-8');
+  check('O20: mobile/webview auth + full shell are fixed (allowlist, device-credential exchange, theme/Parthenon headers)',
+    /'\/api\/olympus\/language'/.test(mobileAccess) && /'\/api\/olympus\/model-pulse'/.test(mobileAccess)
+    && /'\/api\/olympus\/atlas\/warden'/.test(mobileAccess) && /'\/api\/olympus\/mobile\/tunnel'/.test(mobileAccess)
+    && /mobileFetch\('\/api\/olympus\/theme', \{ cache: 'no-store', headers \}\)/.test(mobilePage)
+    && /<ModelPulse project=\{active\} token=\{token\}/.test(mobilePage)
+    && /headers = \{\}/.test(mobileParthenon) && /headers \}/.test(mobileParthenon)
+    && /olympus_shell/.test(authSrc) && /olympus_shell/.test(sessionSrc)
+    && /provided\.startsWith\('oly_device_'\)/.test(sessionSrc)
+    && /window\.location\.replace\(window\.location\.pathname \+ window\.location\.search\)/.test(fs.readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf-8')),
+    'mobile/webview fix missing');
+
+  const voiceSpeak = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/voice/speak/route.ts'), 'utf-8');
+  const voiceStatus = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/voice/status/route.ts'), 'utf-8');
+  const sttSrc = fs.readFileSync(path.join(ROOT, 'scripts/stt-whisper.py'), 'utf-8');
+  const actionSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/olympus/action/route.ts'), 'utf-8');
+  const sessionLib = fs.readFileSync(path.join(ROOT, 'src/lib/opencode-session.ts'), 'utf-8');
+  check('O21: voice + language cover all 9 languages and the UI language overrides stale session detection',
+    /ar: \{/.test(voiceSpeak) && /ko: \{/.test(voiceSpeak) && /for \(const voice of candidates\)/.test(voiceSpeak)
+    && /languages: 9/.test(voiceStatus) && /"ar", "ko"/.test(sttSrc)
+    && /ar: 'العربية', ko: '한국어'/.test(actionSrc) && /uiLanguage/.test(actionSrc) && /uiLanguage/.test(sessionLib)
+    && /const uiLang = uiRaw === 'pt-BR' \? 'pt' : uiRaw/.test(sessionLib),
+    'voice/language coverage incomplete');
 } finally {
   for (const key of Object.keys(process.env)) if (!(key in prev)) delete process.env[key];
   for (const [key, value] of Object.entries(prev)) if (value !== undefined) process.env[key] = value;

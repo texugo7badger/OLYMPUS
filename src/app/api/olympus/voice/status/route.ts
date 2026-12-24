@@ -31,7 +31,7 @@ export async function GET() {
     stt: stt && ffmpeg,
     ffmpeg,
     godVoices: 10,
-    languages: 7,
+    languages: 9,
     // v0.0.78 — the ladder, probed (never claimed): Chatterbox → Kokoro →
     // edge-tts. `preferred` is the one the speak route should use.
     engines,

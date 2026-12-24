@@ -33,26 +33,27 @@ interface Props {
   open: boolean;
   health: Health;
   active: string | null;
+  headers?: Record<string, string>;
   onClose: () => void;
   onAsk: (text: string) => void;
   onNewProject: () => void;
   onChanged?: () => void;
 }
 
-export default function MobileParthenon({ open, health, active, onClose, onAsk, onNewProject, onChanged }: Props) {
+export default function MobileParthenon({ open, health, active, headers = {}, onClose, onAsk, onNewProject, onChanged }: Props) {
   const [warden, setWarden] = useState<Warden | null>(null);
   const [decision, setDecision] = useState<Decision | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch('/api/olympus/atlas/warden', { cache: 'no-store' });
+      const r = await fetch('/api/olympus/atlas/warden', { cache: 'no-store', headers });
       if (!r.ok) return;
       const d = await r.json();
       setWarden(d?.state ?? null);
       setDecision(d?.decision ?? null);
     } catch { /* the sheet still shows the health */ }
-  }, []);
+  }, [headers]);
 
   useEffect(() => {
     void load();
@@ -64,7 +65,7 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
     setBusy(action);
     try {
       const r = await fetch('/api/olympus/atlas/warden', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, slug: active }),
       });
       const d = await r.json().catch(() => ({}));
@@ -78,14 +79,14 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
     } catch (e: any) {
       toast.error('Atlas could not act', { description: e?.message || String(e) });
     } finally { setBusy(null); }
-  }, [active, load, onChanged, onClose, onNewProject]);
+  }, [active, headers, load, onChanged, onClose, onNewProject]);
 
   const pause = useCallback(async () => {
     if (!active) return;
     setBusy('pause');
     try {
       const r = await fetch('/api/olympus/walk/supervisor', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'stop', slug: active }),
       });
       const d = await r.json().catch(() => ({}));
@@ -94,14 +95,14 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
       await load(); onChanged?.();
     } catch (e: any) { toast.error('Pause failed', { description: e?.message || String(e) }); }
     finally { setBusy(null); }
-  }, [active, load, onChanged]);
+  }, [active, headers, load, onChanged]);
 
   const applyNext = useCallback(async () => {
     if (!active || !health?.nextPlan) return;
     setBusy('apply');
     try {
       const r = await fetch('/api/olympus/walk/plan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: active, action: 'apply' }),
       });
       const d = await r.json().catch(() => ({}));
@@ -110,7 +111,7 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
       await load(); onChanged?.();
     } catch (e: any) { toast.error('Apply failed', { description: e?.message || String(e) }); }
     finally { setBusy(null); }
-  }, [active, health?.nextPlan, load, onChanged]);
+  }, [active, headers, health?.nextPlan, load, onChanged]);
 
   const verdict = health?.verdict ?? 'PAUSED';
   const live = (health?.running ?? 0) > 0 || verdict === 'HEALTHY';
@@ -153,14 +154,11 @@ export default function MobileParthenon({ open, health, active, onClose, onAsk, 
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/65" onClick={onClose} role="dialog" aria-modal="true" aria-label="Parthenon">
       <div className="max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border-t border-olympus-gold/25 bg-olympus-panel pb-[calc(env(safe-area-inset-bottom)+16px)]" onClick={(e) => e.stopPropagation()}>
-        <div className="relative overflow-hidden border-b border-olympus-gold/15">
-          <img src="/diagrams/parthenon-nakkas.svg" alt="" aria-hidden className="nakkas-full pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-          <img src="/diagrams/parthenon-nakkas-static.svg" alt="" aria-hidden className="nakkas-stable pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-olympus-bg via-olympus-bg/50 to-transparent" />
-          <div className="relative flex items-center gap-2 px-4 py-3">
+        <div className="border-b border-olympus-gold/15 bg-gradient-to-r from-olympus-bg via-olympus-bg/80 to-olympus-bg/40">
+          <div className="flex items-center gap-2 px-4 py-3">
             <Sparkles size={14} className="text-olympus-gold" />
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold tracking-wide">Parthenon</div>
+              <div className="text-[13px] font-semibold tracking-wide">Atlas</div>
               <div className="truncate text-[10px] font-mono text-olympus-text-dim">{active ?? 'no project'} · {health?.line ?? 'no campaign'}</div>
             </div>
             <button onClick={onClose} aria-label="Close Parthenon" className="flex h-10 w-10 items-center justify-center rounded-full border border-olympus-gold/20 text-olympus-text-dim"><X size={16} /></button>

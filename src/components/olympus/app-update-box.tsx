@@ -178,7 +178,10 @@ export default function AppUpdateBox() {
     // The main process checks 5s after launch; the source/dev fallback checks
     // the stable manifest immediately so the box can appear during loading.
     if (stored.checkOnStartup) {
-      void fetch('/api/olympus/version', { cache: 'no-store' })
+      void fetch('/api/olympus/version', {
+        cache: 'no-store',
+        ...((() => { try { const t = localStorage.getItem('olympus:mobile-device-credential'); return t ? { headers: { 'x-olympus-token': t } } : {}; } catch { return {}; } })()),
+      })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (!alive || !d?.ok) return;

@@ -32,9 +32,12 @@ const VOICES: Record<string, { male: string[]; female: string[] }> = {
     female: ['en-GB-SoniaNeural', 'en-US-AriaNeural', 'en-US-EmmaNeural', 'en-US-MichelleNeural'],
   },
   'pt-BR': {
-    // v0.0.68 — the multilingual neural voices speak Portuguese too; without
+    // v0.2.13 — the multilingual neural voices speak Portuguese too; without
     // them six male gods shared Antonio (the "same voice" complaint).
-    male: ['pt-BR-AntonioNeural', 'en-US-AndrewMultilingualNeural', 'en-US-BrianMultilingualNeural', 'de-DE-FlorianMultilingualNeural', 'fr-FR-RemyMultilingualNeural'],
+    // `en-US-AndrewMultilingualNeural` is excluded: edge-tts returns
+    // NoAudioReceived for it on this service (verified 2026-12-24), which
+    // made Atlas fall back to the browser voice.
+    male: ['pt-BR-AntonioNeural', 'en-US-BrianMultilingualNeural', 'de-DE-FlorianMultilingualNeural', 'fr-FR-RemyMultilingualNeural', 'en-AU-WilliamMultilingualNeural'],
     female: ['pt-BR-FranciscaNeural', 'pt-BR-ThalitaMultilingualNeural', 'en-US-AvaMultilingualNeural', 'en-US-EmmaMultilingualNeural'],
   },
   es: { male: ['es-ES-AlvaroNeural'], female: ['es-ES-ElviraNeural', 'es-ES-XimenaNeural'] },
@@ -53,6 +56,14 @@ const VOICES: Record<string, { male: string[]; female: string[] }> = {
   zh: {
     male: ['zh-CN-YunxiNeural', 'zh-CN-YunjianNeural', 'zh-CN-YunyangNeural'],
     female: ['zh-CN-XiaoxiaoNeural', 'zh-CN-XiaoyiNeural'],
+  },
+  ar: {
+    male: ['ar-SA-HamedNeural', 'ar-EG-ShakirNeural'],
+    female: ['ar-SA-ZariyahNeural', 'ar-EG-SalmaNeural'],
+  },
+  ko: {
+    male: ['ko-KR-InJoonNeural', 'ko-KR-HyunsuMultilingualNeural'],
+    female: ['ko-KR-SunHiNeural'],
   },
 };
 
@@ -86,7 +97,8 @@ export async function POST(req: NextRequest) {
   if (!text) return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 
   const god = String(body?.god || 'apollo').toLowerCase();
-  const lang = String(body?.language || 'en');
+  const rawLang = String(body?.language || 'en');
+  const lang = rawLang === 'pt' ? 'pt-BR' : rawLang;
   const family = VOICES[lang] ?? VOICES.en;
   const gender = GOD_GENDER[god] ?? 'male';
   const pool = family[gender];
@@ -94,43 +106,52 @@ export async function POST(req: NextRequest) {
   // exact same voice when the language offers more than one.
   const sameGender = GODS.filter((g) => (GOD_GENDER[g] ?? 'male') === gender);
   const index = Math.max(0, sameGender.indexOf(god));
-  const voice = pool[index % pool.length];
   const profile = PROFILE[god] ?? PROFILE.apollo;
   const rate = signed(Math.round((profile.rate - 1) * 50) - 4, '%');
   const pitch = signed(Math.round((profile.pitch - 1) * 40), 'Hz');
   const script = path.join(process.cwd(), 'scripts', 'tts-edge.py');
 
-  try {
-    const audio = await new Promise<Buffer>((resolve, reject) => {
-      const child = execFile('python3', [script, voice, rate, pitch], {
-        maxBuffer: 12 * 1024 * 1024,
-        timeout: 35_000,
-        encoding: 'buffer',
-      }, (err, stdout, stderr) => {
-        if (err) {
-          reject(new Error(`${err.message} ${String(stderr).slice(0, 300)}`));
-          return;
-        }
-        resolve(stdout as Buffer);
+  // edge-tts occasionally returns NoAudioReceived for a single voice (or a
+  // voice is retired upstream). Try the rest of the same-gender pool before
+  // giving up, so a transient failure never drops a reply to the robotic
+  // browser voice.
+  const candidates = pool.map((_, i) => pool[(index + i) % pool.length]);
+  const failures: string[] = [];
+  for (const voice of candidates) {
+    try {
+      const audio = await new Promise<Buffer>((resolve, reject) => {
+        const child = execFile('python3', [script, voice, rate, pitch], {
+          maxBuffer: 12 * 1024 * 1024,
+          timeout: 25_000,
+          encoding: 'buffer',
+        }, (err, stdout, stderr) => {
+          if (err) {
+            reject(new Error(`${err.message} ${String(stderr).slice(-240)}`));
+            return;
+          }
+          resolve(stdout as Buffer);
+        });
+        child.stdin?.write(text);
+        child.stdin?.end();
       });
-      child.stdin?.write(text);
-      child.stdin?.end();
-    });
-    if (!audio.length) throw new Error('empty audio');
-    return new NextResponse(audio as unknown as BodyInit, {
-      status: 200,
-      headers: {
-        'Content-Type': 'audio/mpeg',
-        'Content-Length': String(audio.length),
-        'Cache-Control': 'no-store',
-      },
-    });
-  } catch (e: any) {
-    return NextResponse.json({
-      ok: false,
-      fallback: 'browser',
-      error: `free neural voice unavailable: ${e?.message || e}`,
-      hint: 'pip install --user --break-system-packages edge-tts',
-    }, { status: 503 });
+      if (!audio.length) throw new Error('empty audio');
+      return new NextResponse(audio as unknown as BodyInit, {
+        status: 200,
+        headers: {
+          'Content-Type': 'audio/mpeg',
+          'Content-Length': String(audio.length),
+          'Cache-Control': 'no-store',
+          'X-Olympus-Voice': voice,
+        },
+      });
+    } catch (e: any) {
+      failures.push(`${voice}: ${String(e?.message || e).slice(0, 120)}`);
+    }
   }
+  return NextResponse.json({
+    ok: false,
+    fallback: 'browser',
+    error: `free neural voice unavailable: ${failures.slice(0, 2).join(' | ') || 'no candidate'}`,
+    hint: 'pip install --user --break-system-packages edge-tts',
+  }, { status: 503 });
 }

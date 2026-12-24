@@ -30,6 +30,7 @@ import TaskSheetModal from '@/components/olympus/task-sheet-modal';
 import SubscriptionLimits from '@/components/olympus/subscription-limits';
 import MobileParthenon from '@/components/olympus/mobile-parthenon';
 import MobileTerminalSheet from '@/components/olympus/mobile-terminal-sheet';
+import ModelPulse from '@/components/olympus/model-pulse';
 import PreviewSurface from '@/components/olympus/preview-surface';
 import MobileQrScan from '@/components/olympus/mobile-qr-scan';
 import { THEME_PRESETS, applyTheme, normalizeThemeState, resolvePalette, themedFaviconSvg, type ThemeState } from '@/lib/theme';
@@ -341,7 +342,7 @@ export default function MobileCompanion() {
 
   const pullTheme = useCallback(async () => {
     try {
-      const r = await mobileFetch('/api/olympus/theme', { cache: 'no-store' });
+      const r = await mobileFetch('/api/olympus/theme', { cache: 'no-store', headers });
       const d = await r.json();
       if (!d?.ok || !d.state) return;
       const stamp = String(d.updatedAt || '');
@@ -352,7 +353,7 @@ export default function MobileCompanion() {
       setTheme(next);
       try { localStorage.setItem(THEME_KEY, JSON.stringify(next)); } catch { /* private */ }
     } catch { /* offline */ }
-  }, []);
+  }, [headers]);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -1211,6 +1212,9 @@ export default function MobileCompanion() {
         ) : (
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
+              <div className="mb-2 overflow-hidden rounded-xl border border-olympus-gold/10">
+                <ModelPulse project={active} token={token} />
+              </div>
               <div className="rounded-2xl border border-olympus-gold/12 bg-olympus-panel/50 p-3.5">
                 <div className="flex items-center gap-2">
                   <span className={cn('h-2 w-2 rounded-full', campaign === 'running' ? 'bg-olympus-green animate-pulse' : campaign === 'parked' ? 'bg-olympus-amber-soft' : 'bg-olympus-text-dim/40')} />
@@ -1851,6 +1855,7 @@ export default function MobileCompanion() {
         open={parthenonOpen}
         health={run?.hops?.campaignHealth}
         active={active || null}
+        headers={headers}
         onClose={() => setParthenonOpen(false)}
         onAsk={(text) => { setParthenonOpen(false); void askApollo(text); }}
         onNewProject={() => { router.push('/?newProject=1'); }}

@@ -107,7 +107,10 @@ function usePatchNotesData() {
         if (!r.ok) throw new Error(`patch notes HTTP ${r.status}`);
         return r.json() as Promise<PatchNotesData>;
       }),
-      fetch('/api/olympus/version', { cache: 'no-store' }).then((r) => (r.ok ? r.json() as Promise<VersionInfo> : null)),
+      fetch('/api/olympus/version', {
+        cache: 'no-store',
+        ...((() => { try { const t = localStorage.getItem('olympus:mobile-device-credential'); return t ? { headers: { 'x-olympus-token': t } } : {}; } catch { return {}; } })()),
+      }).then((r) => (r.ok ? r.json() as Promise<VersionInfo> : null)),
       fetch(`/api/olympus/opencode-update${force ? '?force=1' : ''}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() as Promise<OpencodeInfo> : null)),
     ]);
     setState({

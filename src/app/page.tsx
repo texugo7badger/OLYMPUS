@@ -582,7 +582,13 @@ export default function OlympusWorkspace() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token }),
         }).then((r) => {
-          if (r.ok) window.history.replaceState({}, '', window.location.pathname + window.location.search);
+          if (r.ok) {
+            // v0.2.13 — reload once after the httpOnly cookie is set: the
+            // shell's boot fetches started before this exchange and would
+            // otherwise keep their 401 results. The hash is already stripped,
+            // so the reload cannot loop.
+            window.location.replace(window.location.pathname + window.location.search);
+          }
         }).catch(() => {});
       }
     } catch { /* non-DOM */ }

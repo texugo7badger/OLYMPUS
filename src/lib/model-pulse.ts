@@ -396,6 +396,7 @@ export async function buildModelPulse(opts: { project?: string | null; now?: num
     executor: {
       model: EXECUTOR,
       available: executorAvailable,
+      paygApproved,
       reason: executorAvailable
         ? `explicit-payg-approved-cloudflare; local estimate ${cfBudget.usedNeurons ?? 0}/${cfBudget.limitNeurons} neurons today`
         : cfAvailable

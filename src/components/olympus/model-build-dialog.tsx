@@ -27,6 +27,7 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
   const [presets, setPresets] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [paygBusy, setPaygBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onCloseRef = useRef(onClose);
   // Keep the latest close handler in a ref without writing a ref during
@@ -82,9 +83,29 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
     } finally { setSaving(false); }
   };
 
+  const togglePayg = async () => {
+    if (!pulse || paygBusy) return;
+    const enabled = !(pulse.executor?.paygApproved ?? pulse.executor?.available);
+    setPaygBusy(true);
+    try {
+      const res = await fetch('/api/olympus/strategy-controls', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set-payg', enabled }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d?.ok) throw new Error(d?.error || `HTTP ${res.status}`);
+      toast.success(enabled ? 'PAYG on: Workers AI + OpenCode credits' : 'PAYG off');
+      await load();
+      onChanged?.();
+    } catch (e: any) {
+      toast.error(e?.message || 'Could not toggle PAYG');
+    } finally { setPaygBusy(false); }
+  };
+
   if (!open) return null;
 
   const mode = pulse?.smart?.mode || pulse?.free?.mode || 'eco';
+  const paygOn = Boolean(pulse?.executor?.paygApproved ?? pulse?.executor?.available);
   const storedPreset = presets?.activePresetId || 'auto';
   const modePreset = mode === 'moderate' ? 'balanced' : mode;
   // Built-in presets mirror the live routing mode; a stale stored mode preset
@@ -130,7 +151,20 @@ export default function ModelBuildDialog({ open, onClose, project, onChanged }: 
                   <span className={cn('rounded border px-1.5 py-0.5', pulse.astra?.available ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Astra {pulse.astra?.available ? 'available' : (pulse.astra?.permitted ? 'no quota' : 'not permitted')}</span>
                   <span className={cn('rounded border px-1.5 py-0.5', pulse.sol?.available ? 'border-olympus-cyan/40 text-olympus-cyan' : 'border-olympus-gold/25 text-olympus-gold')}>SOL 6.2 {pulse.sol?.available ? 'available' : 'unavailable'}</span>
                   <span className={cn('rounded border px-1.5 py-0.5', pulse.free?.eligible > 0 ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Free {pulse.free?.eligible ?? 0}/{pulse.free?.total ?? 0} {pulse.free?.chosen?.model ? `· ${pulse.free.chosen.model}` : ''}</span>
-                  <span className={cn('rounded border px-1.5 py-0.5', pulse.executor?.available && pulse.executor?.budget?.state !== 'exhausted' ? 'border-olympus-green/40 text-olympus-green' : 'border-olympus-gold/25 text-olympus-gold')}>Workers {pulse.executor?.available && pulse.executor?.budget?.state !== 'exhausted' ? 'PAYG active' : 'blocked'}</span>
+                  <button
+                    type="button"
+                    onClick={() => void togglePayg()}
+                    disabled={paygBusy}
+                    aria-pressed={paygOn}
+                    data-build-payg-toggle
+                    data-build-payg-active={paygOn ? 'true' : 'false'}
+                    className={cn(
+                      'rounded border px-1.5 py-0.5 transition-colors disabled:opacity-50',
+                      paygOn ? 'border-olympus-cyan/40 text-olympus-cyan hover:bg-olympus-cyan/10' : 'border-olympus-gold/25 text-olympus-gold hover:bg-olympus-gold/10',
+                    )}
+                  >
+                    PAYG Workers + OpenCode {paygOn ? 'on' : 'off'}
+                  </button>
                 </div>
               </section>
 

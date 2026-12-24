@@ -602,7 +602,7 @@ ${uiReferencesBlock}`
     const uiLanguage = req.headers.get('x-olympus-language') || 'en';
     const languageNames: Record<string, string> = {
       en: 'English', 'pt-BR': 'Português (Brazil)', es: 'Español', fr: 'Français',
-      de: 'Deutsch', ja: '日本語', zh: '中文',
+      de: 'Deutsch', ja: '日本語', zh: '中文', ar: 'العربية', ko: '한국어',
     };
     const languageMarker = action === 'prompt'
       ? `\n\n[OLYMPUS-LANGUAGE ${uiLanguage}] The interface language is ${languageNames[uiLanguage] ?? 'English'}. ALL user-facing prose in your reply — explanations, plans, questions, summaries, choices and UI copy — must be written in ${languageNames[uiLanguage] ?? 'English'}. Code, identifiers, file paths, commands and upstream component names stay as-is.`
@@ -636,6 +636,7 @@ ${uiReferencesBlock}`
       text: runText,
       phase: promptPhase,
       globalTurn: body.source === 'global',
+      uiLanguage,
       agent,
       extraEnv: unattended
         ? { OLYMPUS_TASK_CLASSIFICATION: classificationEnv, OLYMPUS_UNATTENDED: '1' }
@@ -1014,6 +1015,10 @@ interface WarmStreamOptions {
   /** #211: the run is unattended (#51) — the plan-walk gate auto-approves,
    *  parks auto-resume, and the morning digest lands when it settles. */
   unattended?: boolean;
+  /** v0.2.13 — the user's chosen UI language (x-olympus-language); the
+   *  strategy block's LANGUAGE LAW follows it instead of a stale session
+   *  detection. */
+  uiLanguage?: string;
 }
 
 /**
@@ -1274,7 +1279,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
         }
         // Prepend the authoritative strategy block (same as the warm path) so
         // the model never infers the strategy from model IDs.
-        const text = `${buildStrategyContextBlock({ sessionId: opts.conversationId, userText: opts.text, project: opts.project ?? opts.intent?.slug, model: turnModel })}\n\n${opts.text}`;
+        const text = `${buildStrategyContextBlock({ sessionId: opts.conversationId, userText: opts.text, project: opts.project ?? opts.intent?.slug, model: turnModel, uiLanguage: opts.uiLanguage })}\n\n${opts.text}`;
         const args = [
           'run', ...(serialHost() ? ['--standalone'] : []), '--format', 'json',
           ...(sessionId ? ['--session', sessionId] : []),
@@ -1557,6 +1562,7 @@ function streamWarm(req: NextRequest, opts: WarmStreamOptions) {
           preventReplay: opts.globalTurn,
           text: opts.text,
           agent: opts.agent,
+          uiLanguage: opts.uiLanguage,
           // v0.0.96 — the burn roster applies at the next message; the
           // current stream is never cut. resolveBurnModelForGod is a cheap
           // sync read of the last decision file.

@@ -34,7 +34,7 @@ import { CLOUDFLARE_DISPATCH_BLOCK, type CloudflareQuotaAssessment } from './clo
 import { pinnedModelForGod } from './model-pins';
 import { presetModelForGod } from './user-presets';
 import { ASTRA, EXECUTOR, SOL } from './phase-routing';
-import { cloudflarePaygApproved } from './owner-consents';
+import { ownerPaygApproved } from './owner-consents';
 import { hasAstraPermission } from './astra-permission';
 import { presetModeForStrategy, type WeeklyPresetMode } from './weekly-presets';
 import { bestFreeModelFor, resolveFreeRouting, type FreeRoutingOptions } from './free-routing-store';
@@ -227,7 +227,7 @@ export function routeGodModel(
   }
   if (!model.startsWith('opencode-go/')) {
     if (isWorkersAiModel(model)) {
-      const payg = opts.paygApproved === true || cloudflarePaygApproved(now, opts.home);
+      const payg = opts.paygApproved === true || ownerPaygApproved(now, opts.home);
       if (payg) {
         const caps = checkCostCaps(undefined, now);
         if (!caps.ok) return blockedCustomDecision(god, model, phase, now, `cost-caps:${caps.reason}`, ['cost-caps']);
@@ -273,12 +273,32 @@ export function routeGodModel(
     // OpenCode Zen / PAYG lanes are never an automatic fallback: they require
     // an explicit, approved purchase (own budget) or the turn parks.
     if (model.startsWith('opencode/')) {
-      if (opts.paygApproved === true) {
-        return customAllowedDecision(god, model, phase, now, 'explicit-payg-approved', { evidenceTags: ['SOURCE'], prechecks: ['payg-approval'] });
+      if (opts.paygApproved === true || ownerPaygApproved(now, opts.home)) {
+        const caps = checkCostCaps(undefined, now);
+        if (!caps.ok) return blockedCustomDecision(god, model, phase, now, `cost-caps:${caps.reason}`, ['cost-caps']);
+        return customAllowedDecision(god, model, phase, now, 'explicit-payg-approved', { evidenceTags: ['SOURCE'], prechecks: ['payg-approval', 'opencode-payg'] });
       }
       return blockedCustomDecision(god, model, phase, now, 'payg-not-authorized', ['payg-approval']);
     }
     return blockedCustomDecision(god, model, phase, now, 'quota-evidence-unsupported-provider', ['quota-evidence']);
+  }
+  if (model.startsWith('opencode-go/')) {
+    const base = routerContext(god, model, phase, now, opts.goQuota, opts.strategy);
+    // v0.2.13 — the owner's shared PAYG toggle also covers OpenCode credits
+    // (Go Extra Usage): when the subscription window is exhausted/unknown and
+    // no hard guard (BURN/broker/cost-caps) blocks the turn, the requested GO
+    // lane may continue on credits. The degradation is explicit in the reason.
+    if (base?.blocked
+        && (opts.paygApproved === true || ownerPaygApproved(now, opts.home))
+        && /^(?:no-eligible-lane:)?quota-(?:exhausted|unknown|stale|missing)/.test(base.reason ?? '')) {
+      const caps = checkCostCaps(undefined, now);
+      if (!caps.ok) return blockedCustomDecision(god, model, phase, now, `cost-caps:${caps.reason}`, ['cost-caps']);
+      return customAllowedDecision(god, model, phase, now, 'explicit-payg-approved-opencode-go', {
+        evidenceTags: ['SOURCE'],
+        prechecks: [...new Set([...(base.prechecks || []), 'payg-approval', 'opencode-payg'])],
+      });
+    }
+    return base;
   }
   return routerContext(god, model, phase, now, opts.goQuota, opts.strategy);
 }
@@ -374,7 +394,7 @@ export async function resolveGuardedModelRoute(
     chatgptQuota = await readChatGptQuotaAssessment(opts.fetchImpl, now);
   }
   const astraPermitted = opts.astraPermitted ?? hasAstraPermission(now);
-  const paygApproved = opts.paygApproved ?? cloudflarePaygApproved(now, opts.home);
+  const paygApproved = opts.paygApproved ?? ownerPaygApproved(now, opts.home);
   let decision = routeGodModel(god, model, {
     ...opts, now, goQuota, chatgptQuota, astraPermitted, paygApproved,
   });

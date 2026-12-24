@@ -82,7 +82,11 @@ async function reconcileLanguageOnBoot(hadLocal: boolean, localStamp: string): P
   bootSynced = true;
   const companion = window.location.pathname.startsWith('/m');
   try {
-    const r = await fetch('/api/olympus/language', { cache: 'no-store' });
+    const mobileToken = (() => { try { return window.localStorage.getItem('olympus:mobile-device-credential') || ''; } catch { return ''; } })();
+    const r = await fetch('/api/olympus/language', {
+      cache: 'no-store',
+      ...(mobileToken ? { headers: { 'x-olympus-token': mobileToken } } : {}),
+    });
     const d = await r.json().catch(() => null);
     const serverLang = isLanguage(d?.language) ? d.language : null;
     const serverStamp = typeof d?.updatedAt === 'string' ? d.updatedAt : '';
