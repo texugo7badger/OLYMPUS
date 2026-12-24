@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
       controls: readStrategyControls(),
       weekly: weeklySafe(),
       gate: strategyChangeGate(),
+      guards: buildGuardrailsSummary(),
     }, { headers: NO_CACHE_HEADERS });
   }
   if (action === 'set-opencode-payg') {
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
       controls: readStrategyControls(),
       weekly: weeklySafe(),
       gate: strategyChangeGate(),
+      guards: buildGuardrailsSummary(),
     }, { headers: NO_CACHE_HEADERS });
   }
   const free = setFreeMode(body.enabled);
@@ -103,5 +105,6 @@ export async function POST(req: NextRequest) {
     controls: readStrategyControls(),
     weekly: weeklySafe(),
     gate: strategyChangeGate(),
+    guards: buildGuardrailsSummary(),
   }, { headers: NO_CACHE_HEADERS });
 }

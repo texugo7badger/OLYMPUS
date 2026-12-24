@@ -67,6 +67,8 @@ try {
     method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ action: 'set-payg', enabled: true }),
   }));
   assert.equal(enable.status, 200, 'PAYG toggle is allowed while idle');
+  const enableBody = await enable.json();
+  assert.equal(enableBody.guards.payg.shared, true, 'POST response carries updated guards immediately');
   const after = await (await get()).json();
   assert.equal(after.payg.workers.granted, true);
   assert.equal(after.payg.opencode.granted, true);
@@ -76,6 +78,8 @@ try {
     method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ action: 'set-payg', enabled: false }),
   }));
   assert.equal(revoke.status, 200);
+  const revokeBody = await revoke.json();
+  assert.equal(revokeBody.guards.payg.shared, false, 'revoke POST response reflects PAYG off');
   const final = await (await get()).json();
   assert.equal(final.guards.payg.shared, false);
 } finally {
