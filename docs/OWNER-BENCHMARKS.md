@@ -9,7 +9,7 @@ This is the manual for measuring the owner's own OLYMPUS runs and publishing onl
 3. Run the fixed task set or a real campaign on the active project; the app flushes one row per `(session, agent)` when the turn goes idle, when recording is toggled off, and best-effort on shutdown.
 4. Read the aggregate KPIs (dispatches, tokens, success rate, short-circuit rate, p50/p95 duration) and the per-god and per-demigod breakdowns. Project scope and Global scope are separate.
 
-Raw rows live under `~/OLYMPUS-VAULT/07_Reviews/benchmarks/dispatches.jsonl`. The Mission snapshots live encrypted under `<vault>/07_Reviews/mission` (AES-256-GCM with `~/.olympus/mission.key`, 0600).
+Raw rows live under `<vault>/07_Reviews/benchmarks/dispatches.jsonl`. The Mission snapshots live encrypted under `<vault>/07_Reviews/mission` (AES-256-GCM with `~/.olympus/mission.key`, 0600).
 
 ## 2. Measure the voice lane
 

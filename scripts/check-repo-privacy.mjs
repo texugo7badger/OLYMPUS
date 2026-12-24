@@ -42,6 +42,8 @@ const PUBLIC_DOCS = new Set([
   'docs/quickstart/README.md',
   'docs/quickstart/pt-BR.md',
   'docs/quickstart/es.md',
+  // v0.2.13 — owner benchmark manual referenced by the living guide data.
+  'docs/OWNER-BENCHMARKS.md',
 ]);
 
 const GUIDE_CONTENT_RULES = [
@@ -68,6 +70,7 @@ const PUBLIC_CONTENT_FILES = new Set([
   'docs/quickstart/README.md',
   'docs/quickstart/pt-BR.md',
   'docs/quickstart/es.md',
+  'docs/OWNER-BENCHMARKS.md',
 ]);
 
 // Personal denylist terms live only in an ignored local file, never in public
