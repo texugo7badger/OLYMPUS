@@ -115,7 +115,8 @@ pauses/skips under host memory pressure and reports unverified suites), R-05
 (`OLYMPUS_HOME` onboarding), R-06 (known-good voice first + failure cooldown),
 R-07 (full-shell exchange retry + visible error), R-09 (Release workflow
 uploads AppImage + updater metadata + checksum), R-10 (read-only
-`projects:state` inventory) and R-11 (visible guardrails pill in Model Pulse).
+`projects:state` inventory) and R-11 (visible guardrails pill in Model Pulse +
+`guards` on strategy-controls + BURN/Astra gate tests).
 Packaged evidence arrives with the v0.2.14 GitHub build; nothing here is marked
 measured until that artifact exists.
 

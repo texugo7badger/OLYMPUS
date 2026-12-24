@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T18:43:40.473Z",
+  "generatedAt": "2026-12-24T18:49:10.560Z",
   "note": "PUBLIC suites are tracked and run by .github/workflows/core.yml; TRACKED_LOCAL suites are in the repo but need the local OpenCode run state/overlay; LOCAL suites stay on the maintainer machine and declare why. A fresh clone reproduces the public core; the full battery numbers ride public/stable.json.",
   "public": [
     "alignment-preview.test.mjs",
@@ -35,6 +35,7 @@
     "docs-regen.test.mjs",
     "embedding-cache.test.mjs",
     "global-approval.test.mjs",
+    "guardrails-gates.test.mjs",
     "guardrails-summary.test.mjs",
     "hop-failure-class.test.mjs",
     "host-guard.test.mjs",
@@ -944,8 +945,8 @@
     }
   ],
   "count": {
-    "total": 296,
-    "public": 83,
+    "total": 297,
+    "public": 84,
     "trackedLocal": 73,
     "local": 140
   }

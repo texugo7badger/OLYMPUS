@@ -20,6 +20,7 @@ import { freeActivationStatus, readStrategyControls, setFreeMode } from '@/lib/s
 import { readCloudflarePaygConsent, readOpenCodePaygConsent, writeOwnerPaygConsent, writeCloudflarePaygConsent, writeOpenCodePaygConsent } from '@/lib/owner-consents';
 import { strategyChangeGate } from '@/lib/strategy-gate';
 import { readWeeklyPresets } from '@/lib/weekly-presets-store';
+import { buildGuardrailsSummary } from '@/lib/guardrails-summary';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,7 @@ export async function GET(req: NextRequest) {
     controls: readStrategyControls(),
     weekly: weeklySafe(),
     gate: strategyChangeGate(),
+    guards: buildGuardrailsSummary(),
   }, { headers: NO_CACHE_HEADERS });
 }
 
