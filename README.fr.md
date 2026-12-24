@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.12 · README.fr.md</sub>
+<sub>OLYMPUS v0.2.13 · README.fr.md</sub>
 
-> **v0.2.12 — Compact Apollo Global, live ECO/MODERATE/BURN switcher and packaged runtime roots**
+> **v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell**
 >
 > [Ouvrir le guide vivant →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD est canonique et chaque nombre porte une étiquette. Le guide contient le le
 
 ## Dernière version
 
-**v0.2.12 — Compact Apollo Global, live ECO/MODERATE/BURN switcher and packaged runtime roots**
+**v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell**
 
 **Modes :** ECO (par défaut) · MODERATE · BURN. BURN est explicite, limité à une session, gardé par `olympus.json` et ne contourne jamais les plafonds. L’installation propre fournit 0 MCP et 0 skill ; les outils sont opt-in paresseux depuis le Market.
 
@@ -86,7 +86,7 @@ Historique complet : [CHANGELOG.md](CHANGELOG.md). La mission porte le détail m
 
 ## Tests et preuves
 
-**284 PASS / 0 FAIL / 0 declared skip across 284 suites**
+**288 PASS / 0 FAIL / 0 declared skip across 288 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

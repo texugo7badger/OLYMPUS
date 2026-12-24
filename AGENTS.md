@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.12 — Compact Apollo Global with live routing modes, standalone data roots and a faster DEV loop.**
+> **v0.2.13 — Global-pattern single terminals, shared Workers + OpenCode PAYG, 9-language voice and the mobile full shell.**
 
 ## The pantheon
 

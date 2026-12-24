@@ -2,7 +2,7 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
-## [hotfix] — 2026-12-23 (local AppImage; unreleased)
+## [v0.2.13] — 2026-12-24
 
 - **ECO/MODERATE/BURN no AppImage:** when `opencode.json` lives on the read-only squashfs mount, the strategy route now persists the authoritative state without trying to rewrite the mount; mode switches no longer fail with 500.
 - **Free no Global:** owner override (`~/.olympus/free-lanes-owner-override.json`) unlocks connected free lanes with pending canary/estimated quota and injects OpenCode `opencode/deepseek-v4.1-flash-free` as the first write lane; default without the file stays fail-closed.
@@ -13,6 +13,8 @@ All notable changes to OLYMPUS are documented in this file.
 - **Voice + 9 languages:** edge-tts voice pools now cover Arabic and Korean, the pt-BR pool no longer selects the retired Andrew Multilingual voice, and each request falls back across the same-gender pool before the browser voice; faster-whisper accepts ar/ko; the user's chosen UI language overrides stale per-session language detection in the strategy block.
 - **Mobile APK/webview:** the full Shell 2.0 opens from a paired device (device credential exchanged for the httpOnly session cookie + shell marker), mobile auth headers/allowlist cover language, version, theme, Model Pulse, warden and tunnel, and the mobile project view shows Model Pulse + PAYG with the compact Parthenon deck.
 - **Landing + repository screens:** landing screens (all themes) and the README hero recaptured from the current build; the old v0.2.8 "What's new" modal is gone and the manifest is refreshed.
+
+- **Release surfaces (v0.2.13):** version, changelog, living guide data, 9 READMEs, roadmap, owner benchmarks manual (`docs/OWNER-BENCHMARKS.md`), patch notes, stable/releases/versions/android manifests, hygiene, landing screens (all six themes), README hero, APK and AppImage refreshed for v0.2.13.
 
 ## [v0.2.12] — 2026-12-23
 
