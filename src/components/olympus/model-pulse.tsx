@@ -97,6 +97,14 @@ interface Pulse {
     demigods?: string[]; skills?: string[]; mcps?: string[]; artifacts?: string[];
     permissions?: { tools: number; paths: number; deniedTools: number };
   } | null;
+  guards?: {
+    burn: { active: boolean; allowed: boolean; killSwitch: boolean; blockedReason: string | null; ceilingUsd: number; remainingUsd: number };
+    astra: { granted: boolean; pending: boolean; note: string };
+    payg: { workers: boolean; opencode: boolean; shared: boolean };
+    costCaps: { ok: boolean; enabled: boolean; reason: string | null };
+    ok: boolean;
+    at: string;
+  };
   gods: GodModel[];
 }
 
@@ -296,6 +304,27 @@ export default function ModelPulse({ project, token }: { project?: string | null
         {pulse.active && (
           <span className="rounded bg-olympus-cyan/10 px-1.5 py-0.5 text-olympus-cyan" data-active-model>
             {pt ? 'agora' : 'now'}: {pulse.active.project} · {pulse.active.god} · {pulse.active.hopId} · {shortModel(pulse.active.model)}
+          </span>
+        )}
+        {pulse.guards && (
+          <span
+            data-guardrails-pill
+            data-burn-active={pulse.guards.burn.active ? 'true' : 'false'}
+            data-burn-kill={pulse.guards.burn.killSwitch ? 'true' : 'false'}
+            data-astra-granted={pulse.guards.astra.granted ? 'true' : 'false'}
+            data-payg-shared={pulse.guards.payg.shared ? 'true' : 'false'}
+            data-cost-caps-ok={pulse.guards.costCaps.ok ? 'true' : 'false'}
+            data-tip={pulse.guards.costCaps.reason || pulse.guards.astra.note}
+            className={cn(
+              'flex items-center gap-1 rounded border px-1.5 py-0.5',
+              pulse.guards.costCaps.ok ? 'border-olympus-gold/20 text-olympus-text-dim' : 'border-olympus-red/35 text-olympus-red',
+            )}
+          >
+            <ShieldCheck size={9} />
+            <span>BURN {pulse.guards.burn.active ? (pt ? 'ligado' : 'on') : (pt ? 'desligado' : 'off')}</span>
+            <span>· Astra {pulse.guards.astra.granted ? (pt ? 'aprovado' : 'granted') : (pt ? 'explícito' : 'explicit')}</span>
+            <span>· PAYG {pulse.guards.payg.shared ? (pt ? 'ligado' : 'on') : (pt ? 'desligado' : 'off')}</span>
+            <span>· caps {pulse.guards.costCaps.ok ? 'ok' : (pt ? 'bloqueado' : 'blocked')}</span>
           </span>
         )}
         <button

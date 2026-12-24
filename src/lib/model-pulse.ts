@@ -28,6 +28,7 @@ import { readHopOverrides } from './hop-runtime/hop-overrides';
 import { PROJECTS_DIR } from './project-context';
 import { resolveRuntimeRoot } from './runtime-root';
 import { cloudflarePaygApproved } from './owner-consents';
+import { buildGuardrailsSummary } from './guardrails-summary';
 
 export interface PhaseModelOptions {
   configured: string | null;
@@ -413,6 +414,7 @@ export async function buildModelPulse(opts: { project?: string | null; now?: num
     },
     active,
     dispatched: lastDispatched,
+    guards: buildGuardrailsSummary({ now, home: home() }),
     gods,
   };
 }

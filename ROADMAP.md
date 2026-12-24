@@ -113,9 +113,10 @@ approve on `attention`), R-02 (standalone `sqlite-vec` copy + pre-boot
 verification), R-03 (supervisor and stale-lock reconciliation), R-04 (battery
 pauses/skips under host memory pressure and reports unverified suites), R-05
 (`OLYMPUS_HOME` onboarding), R-06 (known-good voice first + failure cooldown),
-R-07 (full-shell exchange retry + visible error) and R-10 (read-only
-`projects:state` inventory). Packaged evidence arrives with the v0.2.14 GitHub
-build; nothing here is marked measured until that artifact exists.
+R-07 (full-shell exchange retry + visible error), R-10 (read-only
+`projects:state` inventory) and R-11 (visible guardrails pill in Model Pulse).
+Packaged evidence arrives with the v0.2.14 GitHub build; nothing here is marked
+measured until that artifact exists.
 
 ## Where the score stands
 
