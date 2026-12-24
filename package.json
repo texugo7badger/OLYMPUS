@@ -80,6 +80,7 @@
     "perf:routes": "npx tsx scripts/perf-routes.mjs",
     "seed:knowledge": "node scripts/seed-knowledge-base.mjs",
     "projects:migrate": "node scripts/migrate-projects-to-vault.mjs",
+    "projects:state": "node scripts/project-state.mjs",
     "local:probe": "node scripts/local-llm-probe.js",
     "badges:update": "node scripts/update-badges.mjs",
     "measure:close": "npx tsx scripts/measure-close.test.mjs",

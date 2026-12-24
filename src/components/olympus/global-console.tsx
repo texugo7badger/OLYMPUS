@@ -278,6 +278,11 @@ export default function GlobalConsole({ embedded = false }: { embedded?: boolean
           <div className="mb-1 text-[9px] text-olympus-gold" data-quota-hint>{quotaBlockHint(m.text)}</div>
         )}
         {m.status === 'queued' && m.id && <button type="button" className="mb-1 text-olympus-gold" onClick={() => void cancel(m.id!)}>{pt ? 'Cancelar' : 'Cancel'}</button>}
+        {m.role === 'apollo' && m.status === 'attention' && (
+          <button type="button" data-global-approve disabled={busy} onClick={() => void send(pt ? 'Aprovado, execute o plano agora.' : 'Approved, execute the plan now.')} className="mb-1 rounded border border-olympus-gold/40 bg-olympus-gold/15 px-1.5 py-0.5 text-[8px] font-mono text-olympus-gold disabled:opacity-40">
+            {pt ? 'Aprovar e executar' : 'Approve & run'}
+          </button>
+        )}
         <div className="[overflow-wrap:anywhere]">
           {m.role === 'user' && m.text.length > 1800 ? <details><summary>{m.text.slice(0, 150)}… ({m.text.length})</summary>{m.text}</details> : m.text}
         </div>
