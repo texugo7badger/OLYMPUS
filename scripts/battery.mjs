@@ -122,7 +122,8 @@ for (const suite of suites) {
 }
 
 console.log('');
-console.log(`battery: ${pass} PASS / ${fail} FAIL / ${skipped} SKIP (${pressureSkips} pressure-unverified) of ${suites.length}`);
+const skipLabel = pressureSkips > 0 ? `${pressureSkips} pressure-unverified` : 'declared';
+console.log(`battery: ${pass} PASS / ${fail} FAIL / ${skipped} SKIP (${skipLabel}) of ${suites.length}`);
 if (fail > 0) { console.error('battery: FAIL — see the per-suite lines above'); process.exit(1); }
 if (pressureSkips > 0) {
   console.error(`battery: PARTIAL — ${pressureSkips} suite(s) unverified under host memory pressure: ${pressureSkipList.slice(0, 8).join(', ')}${pressureSkipList.length > 8 ? '…' : ''}`);

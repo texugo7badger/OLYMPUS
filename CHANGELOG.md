@@ -2,7 +2,7 @@
 
 All notable changes to OLYMPUS are documented in this file.
 
-## [Unreleased]
+## [v0.2.14] — 2026-12-24
 
 - **Strategy-controls POST guards (R-11).** Every `strategy-controls` POST response (`set-payg`, `set-cloudflare-payg`, `set-opencode-payg`, `set-free`) now carries the updated `guards` summary, so callers see PAYG state without a second GET; `guardrails-gates` asserts it on enable and revoke.
 - **Project-state summary (R-10).** `npm run projects:state` now prints a one-line health summary (`dirty`, `no-git`, `stale-supervisor`, `parked`, `next`, `pending-hops`) and includes the same `summary` object in `--json`; `project-state` test covers populated and empty summaries.
@@ -25,6 +25,8 @@ All notable changes to OLYMPUS are documented in this file.
 - **Portable onboarding (R-05).** `/api/olympus/onboarding` reads and writes `<OLYMPUS_HOME>/onboarding-completed` (default `~/.olympus`), so isolated runs and screenshot captures no longer inherit the real user's wizard state; new `onboarding-home` suite runs in core CI.
 - **Truthful supervisor and lock state (R-03).** `/api/olympus/walk/supervisor` reconciles a persisted `running` state with a dead PID to `failed` (naming the PID) and clears stale walk locks without touching a live holder; new `supervisor-state` suite runs in core CI.
 - **Roadmap and Mission — v0.2.13 friction audit.** The session retrospective is recorded as R-01..R-12 in the living guide data (`DTA.v0213.frictions`), the Mission roadmap (`DTA.road`) and the forward table in `ROADMAP.md`. The next cycle is reliability-first: **v0.2.14** closes the Global loop, packages and verifies the runtime, reconciles supervisor/lock state, budgets resources and honors `OLYMPUS_HOME`; **v0.2.15** hardens voice, mobile full shell and terminal UX; **v0.2.16** covers battery/CI truth and project-state hygiene; **v0.2.20** adds visible consent/guardrail evidence. `docs/OWNER-BENCHMARKS.md` keeps the measured v0.2.13 baseline; planned rows stay `SEED` until measured.
+
+- **Release surfaces (v0.2.14):** version, changelog, living guide data, 9 READMEs, roadmap, owner benchmarks manual, patch notes, stable/releases/versions/android/hygiene manifests, and fresh APK/AppImage for v0.2.14.
 
 ## [v0.2.13] — 2026-12-24
 

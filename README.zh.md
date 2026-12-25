@@ -14,9 +14,9 @@
   <a href="README.ko.md"><img src="public/diagrams/lang-ko.svg" alt="한국어" height="26"></a>
 </p>
 
-<sub>OLYMPUS v0.2.13 · README.zh.md</sub>
+<sub>OLYMPUS v0.2.14 · README.zh.md</sub>
 
-> **v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell**
+> **v0.2.14 — Execution reliability: Global approval loop, verified runtime, truthful state and visible guardrails**
 >
 > [打开活的指南 →](https://olympus.7badger.com/mission/) · [Releases](https://github.com/texugo7badger/OLYMPUS/releases/latest) · [Issues](https://github.com/texugo7badger/OLYMPUS/issues)
 
@@ -78,7 +78,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 最新版本
 
-**v0.2.13 — Global-pattern single terminals, shared PAYG, 9-language voice and the mobile full shell**
+**v0.2.14 — Execution reliability: Global approval loop, verified runtime, truthful state and visible guardrails**
 
 **模式：** ECO（默认）· MODERATE · BURN。BURN 需明确确认、按会话启用，由 `olympus.json` 守护且绝不绕过支出上限。干净安装包含 0 个 MCP 和 0 个技能，工具从 Market 延迟按需安装。
 
@@ -86,7 +86,7 @@ USD 是正典，每个数字都带标签。指南包含实测账本、价格快�
 
 ## 测试与证据
 
-**288 PASS / 0 FAIL / 0 declared skip across 288 suites**
+**299 PASS / 0 FAIL / 0 declared skip across 299 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 

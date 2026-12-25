@@ -2,7 +2,7 @@
 
 > AGPL-3.0-or-later · GO-primary · Apollo-primary · OpenCode-based · 10 gods · 61 demigods · 71 agents
 
-> **v0.2.13 — Global-pattern single terminals, shared Workers + OpenCode PAYG, 9-language voice and the mobile full shell.**
+> **v0.2.14 — Execution reliability: Global approval loop, verified runtime, truthful state and visible guardrails.**
 
 ## The pantheon
 

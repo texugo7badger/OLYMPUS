@@ -1,4 +1,4 @@
-# Owner benchmarks — manual guide (v0.2.13)
+# Owner benchmarks — manual guide (v0.2.14)
 
 This is the manual for measuring the owner's own OLYMPUS runs and publishing only tagged, sanitized numbers. Nothing here is published automatically; the public Mission/guide keeps the aggregate and the local vault keeps the raw evidence.
 

@@ -13,9 +13,11 @@ const tmpBase = fs.existsSync('/tmp/opencode') ? '/tmp/opencode' : os.tmpdir();
 const HOME = fs.mkdtempSync(path.join(tmpBase, 'olympus-guardrails-gates-'));
 const previous = {
   OLYMPUS_HOME: process.env.OLYMPUS_HOME,
+  OLYMPUS_VAULT: process.env.OLYMPUS_VAULT,
   OLYMPUS_DECISION_LEDGER: process.env.OLYMPUS_DECISION_LEDGER,
 };
 process.env.OLYMPUS_HOME = HOME;
+process.env.OLYMPUS_VAULT = path.join(HOME, 'vault');
 process.env.OLYMPUS_DECISION_LEDGER = '0';
 
 try {
@@ -85,6 +87,8 @@ try {
 } finally {
   if (previous.OLYMPUS_HOME === undefined) delete process.env.OLYMPUS_HOME;
   else process.env.OLYMPUS_HOME = previous.OLYMPUS_HOME;
+  if (previous.OLYMPUS_VAULT === undefined) delete process.env.OLYMPUS_VAULT;
+  else process.env.OLYMPUS_VAULT = previous.OLYMPUS_VAULT;
   if (previous.OLYMPUS_DECISION_LEDGER === undefined) delete process.env.OLYMPUS_DECISION_LEDGER;
   else process.env.OLYMPUS_DECISION_LEDGER = previous.OLYMPUS_DECISION_LEDGER;
   fs.rmSync(HOME, { recursive: true, force: true });
