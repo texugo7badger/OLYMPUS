@@ -15,6 +15,8 @@ const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/release.yml'), 'u
 assert.match(yml, /olympus\/release\/v\*/, 'release branch trigger stays');
 assert.match(yml, /workflow_dispatch:/, 'manual dispatch stays');
 assert.match(yml, /verify-updater-metadata\.mjs --dir dist-electron/, 'updater metadata gate stays before upload');
+assert.match(yml, /node scripts\/bundle-walker\.mjs/, 'detached walker is bundled before verification');
+assert.ok(yml.indexOf('bundle-walker.mjs') < yml.indexOf('verify-standalone.mjs'), 'walker bundle runs before verify-standalone');
 assert.match(yml, /sha256sum "OLYMPUS-\$\{V\}-linux-x86_64\.AppImage" > "SHA256SUMS-v\$\{V\}\.txt"/, 'checksum is generated for the built AppImage');
 assert.match(yml, /uses: actions\/upload-artifact@v4/, 'artifact upload step present');
 assert.match(yml, /name: olympus-linux-\$\{\{ github\.sha \}\}/, 'artifact name is tied to the built commit');
