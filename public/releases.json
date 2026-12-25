@@ -7,8 +7,8 @@
       "date": "2026-12-24",
       "asset": "OLYMPUS-0.2.14-linux-x86_64.AppImage",
       "url": "https://github.com/texugo7badger/OLYMPUS/releases/download/v0.2.14/OLYMPUS-0.2.14-linux-x86_64.AppImage",
-      "size": 0,
-      "sha256": ""
+      "size": 504810822,
+      "sha256": "148d77825c9be1e6f07bc7031bf2a0c279f1618a635cecc19b9119914ed46f2a"
     },
     {
       "version": "0.2.13",
