@@ -86,7 +86,7 @@ USD가 기준이며 모든 숫자에는 태그가 붙습니다. 가이드에 측
 
 ## 테스트 및 증거
 
-**288 PASS / 0 FAIL / 0 declared skip across 288 suites**
+**299 PASS / 0 FAIL / 0 declared skip across 299 suites**
 
 The public core runs in CI; tracked-local suites need the live app/vault and declare their reason in the suite manifest. `npm run hygiene -- --battery` runs the fourteen gates. The 100-hop certification passed (100/100); the 8-hour soak is **not claimed**. Read the [living guide](https://olympus.7badger.com/mission/).
 
